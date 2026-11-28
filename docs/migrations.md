@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## SvelteKit navigation state types
+
+`createControls(...).setLocale(locale, { state })` now checks `state` against the application's
+`App.PageState`, matching SvelteKit navigation. Correct invalid state values or application
+field declarations. The option remains optional. This changes declarations only; emitted
+JavaScript and navigation behavior are unchanged.
+
 ## SvelteKit cookie lifecycle
 
 `createHandle(web)` owns framework cookie persistence through `event.cookies`; the

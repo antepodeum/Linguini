@@ -7,26 +7,26 @@ export interface LocaleState<Locale extends string> {
   prepareLocale(value: unknown): Promise<Locale>;
   clearCurrentLocaleOverride?(): void;
 }
-export interface SetLocaleOptions {
+export interface SetLocaleOptions<NavigationState extends object = Record<string, unknown>> {
   cookie?: boolean;
   navigate?: boolean;
   replaceState?: boolean;
   invalidateAll?: boolean;
   keepFocus?: boolean;
   noScroll?: boolean;
-  state?: Record<string, unknown>;
+  state?: NavigationState;
 }
-export interface LocaleControlOptions<Locale extends string> {
+export interface LocaleControlOptions<Locale extends string, NavigationState extends object = Record<string, unknown>> {
   browser?: boolean;
   /** Replacing the authoritative request cancels changes that are still being prepared. */
   getRequestIdentity?: () => unknown;
-  navigate?: (href: string, options: SetLocaleOptions) => void | Promise<void>;
+  navigate?: (href: string, options: SetLocaleOptions<NavigationState>) => void | Promise<void>;
   persistLocale?: (locale: Locale) => void | Promise<void>;
   refresh?: () => void;
   destroy?: () => void;
 }
 
-export function createLocaleControl<Locale extends string>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: LocaleControlOptions<Locale> = {}) {
+export function createLocaleControl<Locale extends string, NavigationState extends object = Record<string, unknown>>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: LocaleControlOptions<Locale, NavigationState> = {}) {
   const browser = options.browser ?? (typeof window !== 'undefined' && typeof document !== 'undefined');
   let latestChange = 0;
   let destroyed = false;
@@ -34,7 +34,7 @@ export function createLocaleControl<Locale extends string>(web: LinguiniWebLocal
     return !destroyed && change === latestChange
       && (!options.getRequestIdentity || options.getRequestIdentity() === request);
   }
-  async function setLocale(value: unknown, input: SetLocaleOptions = {}): Promise<Locale> {
+  async function setLocale(value: unknown, input: SetLocaleOptions<NavigationState> = {}): Promise<Locale> {
     if (browser && destroyed) return state.getCurrentLocale();
     const change = browser ? ++latestChange : 0;
     const request = browser ? options.getRequestIdentity?.() : undefined;

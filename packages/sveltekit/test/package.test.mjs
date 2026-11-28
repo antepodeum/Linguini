@@ -44,6 +44,7 @@ import type {createControls} from '@antepodeum/linguini-sveltekit/client';
 import {createReroute} from '@antepodeum/linguini-sveltekit';
 import {createHandle,createLoad} from '@antepodeum/linguini-sveltekit/server';
 import type {Handle} from '@sveltejs/kit';
+declare global { namespace App { interface PageState { activeTab:'shop'|'account'; } } }
 const metadata={locales:['en','fr'] as const,baseLocale:'en' as const,
   get createLinguini():never {throw Error('metadata read a catalog factory');},
   get prepareLinguini():never {throw Error('metadata read message preparation');}};
@@ -57,9 +58,20 @@ const controls=createLocaleControl(web,{
   prepareLocale:async(locale:'en'|'fr')=>locale,
   setCurrentLocale:(locale:'en'|'fr')=>locale,
 },{browser:false});
+void (()=>controls.setLocale('fr',{state:{custom:'host'}}));
+// @ts-expect-error Framework-independent history state remains an object.
+void (()=>controls.setLocale('fr',{state:1}));
 // @ts-expect-error Browser controls omit unused SEO operations.
 void (()=>controls.alternateLinks('/'));
 function checkKitControls(controls:ReturnType<typeof createControls<'en'|'fr'>>) {
+  void controls.setLocale('fr');
+  void controls.setLocale('fr',{state:{activeTab:'shop'}});
+  // @ts-expect-error Kit navigation must retain the application's PageState.
+  void controls.setLocale('fr',{state:{activeTab:'wrong'}});
+  // @ts-expect-error Required PageState fields cannot be omitted inside state.
+  void controls.setLocale('fr',{state:{}});
+  // @ts-expect-error Unknown PageState properties are rejected.
+  void controls.setLocale('fr',{state:{activeTab:'shop',extra:true}});
   // @ts-expect-error Framework controls inherit the explicit SEO boundary.
   void (()=>controls.alternateLinks('/'));
   // @ts-expect-error Framework controls omit optional link-safety methods.
