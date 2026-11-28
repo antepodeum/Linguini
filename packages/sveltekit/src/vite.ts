@@ -10,6 +10,7 @@ import {clientEntry} from './build/client-entry.js';
 import {deferredImports,PREPARE_EXPORT,LOCALE_EXPORT} from './build/deferred-imports.js';
 import {clientNodes,isNodeCapability,SHARED_RUNTIME} from './build/client-nodes.js';
 import {clientLoad,CLIENT_LOAD,CLIENT_LOAD_MODEL} from './build/client-load.js';
+import {pageManifestSource} from './build/page-manifest.js';
 
 const PAGE_MANIFEST = 'virtual:linguini/page-manifest';
 
@@ -116,7 +117,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
       return {id:PAGE_MANIFEST,external:true};
     },
     load(id) {
-      if (id === '\0' + PAGE_MANIFEST) return 'export const payloads = {};';
+      if (id === '\0' + PAGE_MANIFEST) return pageManifestSource({});
     },
     renderChunk(code,chunk) {
       if (!config.build.ssr || !code.includes(PAGE_MANIFEST)) return;
@@ -156,7 +157,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
         }
         const serverOutput = path.resolve(config.root,config.build.outDir,'../server');
         await mkdir(serverOutput,{recursive:true});
-        await writeFile(path.join(serverOutput,'linguini-page-manifest.js'),`export const payloads = ${JSON.stringify(manifest)};\n`);
+        await writeFile(path.join(serverOutput,'linguini-page-manifest.js'),pageManifestSource(manifest));
       },
     },
   }];

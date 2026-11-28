@@ -2428,3 +2428,32 @@ the native NodeNext/Bundler application, checked JavaScript runtime consumer, sc
 and documentation/artifact guards. Live SSR, CSR-disabled pages, and child hydration pass; the
 twenty-one-message / eighteen-function payload retains 17,995 / 7,057 / 5,472 raw/gzip/Brotli bytes
 in English and 18,366 / 7,117 / 5,540 in French. No timing or retained-heap improvement is claimed.
+
+## Prototype-free page asset manifests
+
+GEN-A138 preserves the build's dictionary identity when emitting the Kit server page manifest.
+The planner already used `Object.create(null)`, but inserting `JSON.stringify(manifest)` as a
+JavaScript object literal restored inherited properties. The empty development manifest likewise
+used an ordinary object. A built-server regression reproduced an unknown constructor/constructor
+lookup as a URL containing `function Function()` instead of returning no payload.
+
+One build-only serializer now emits prototype-free literals at route and locale levels for both
+development and production. Special own `__proto__` keys use computed properties, and all keys/
+asset values retain JSON escaping. Runtime lookup remains direct; each dictionary still requires
+one initialization object, with no added per-lookup guard, prototype-mutation call, or interpreter.
+The implementation stays in the Kit build adapter; native message generation and web policy are
+unchanged.
+
+Two executed consumer cases verify development and production manifests, escaped/special own
+keys, missing and inherited routes/locales, a throwing prototype getter, and assets/base prefixes.
+The compiled emitted program is authoritative where host metadata retains removed dependencies.
+All 22 scoped Kit manifest/preload/hook/graph/deferred/loader tests pass, along with the strict
+package build. Fresh local-package installation preserves locked metadata. The real SSR build
+now checks null prototypes on both levels of its actual emitted manifest; concurrent rendering,
+CSR-disabled output, and child hydration pass. Site generation/typechecking reports zero errors
+and warnings. Documentation/artifact guards pass.
+
+The unchanged twenty-one-message / eighteen-function client payload retains 17,995 / 7,057 / 5,472
+raw/gzip/Brotli bytes in English and 18,366 / 7,117 / 5,540 in French. No request, client helper,
+or payload is added. No server-byte reduction, timing, or retained-heap improvement is claimed.
+The wider exact-delivery and platform criteria remain open.

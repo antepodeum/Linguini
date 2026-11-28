@@ -239,6 +239,7 @@ forward the original event to `await linguiniLoad(event)`; forwarding only `loca
 Keep `createClientLoad` in the universal root layout so incoming page code does not read the
 previous page’s messages. Metadata-only projects without the Vite adapter can omit `getPagePayload`.
 This follows [SvelteKit's load dependency rules](https://svelte.dev/docs/kit/load#Rerunning-load-functions).
+`getPagePayload` returns `undefined` when the route or locale has no compiled entry.
 
 ```ts
 // src/app.d.ts

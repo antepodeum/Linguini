@@ -1901,6 +1901,9 @@ and the composed payload/SSR requirements below.
       hydration text. Preserve preload-before-switch, loader cleanup on navigation, HMR, source
       maps, typed calls, and browser/server cookie/routing policy through the migration. Verify
       both direct SSR evaluation and real framework rendering/hydration across the message matrix.
+      Build-emitted server asset manifests now retain prototype-free route/locale maps (GEN-A138).
+      Unknown names no longer resolve inherited functions as payload URLs; compiled helper and
+      fresh SSR checks cover emitted metadata without adding lookup-time guards or client assets.
       Native unnamed form calls now pass shared analyzer validation instead of failing as unknown
       functions (GEN-A41). Alias and named/inline receiver scopes, explicit plural inputs, bad
       arity/types, incomplete variant implementations, and named-function precedence are covered.

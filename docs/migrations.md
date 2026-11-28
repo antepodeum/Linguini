@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Page asset manifest lookup
+
+Rebuild SvelteKit output with the updated adapter to preserve isolated route/locale dictionaries
+in the emitted server manifest. Unknown route or locale names, including inherited object names,
+now return no page payload. Public helper signatures, asset URLs, and application configuration
+are unchanged; no runtime migration is required.
+
 ## Canonical locale guards
 
 Regenerate to reject inherited object names such as `constructor` and `__proto__` during locale

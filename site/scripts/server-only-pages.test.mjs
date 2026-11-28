@@ -54,6 +54,8 @@ test('CSR-disabled pages render localization without client payloads, and childr
   await run(compiler,['build','--svelte','--svelte-host-module','@antepodeum/linguini-sveltekit/client'],{cwd:root});
   assert.equal(await readFile(manifestPath,'utf8'),initialManifest,'warm native metadata must retain exact expression boundaries');
   const {payloads}=await import(pathToFileURL(join(root,'.svelte-kit/output/server/linguini-page-manifest.js')).href);
+  assert.equal(Object.getPrototypeOf(payloads),null);
+  for(const locales of Object.values(payloads)) assert.equal(Object.getPrototypeOf(locales),null);
   const outputRoot=join(root,'build');
   const assertContent=(html,locale,route) => {
     assert.match(html,new RegExp(`<html lang="${locale}"`));
