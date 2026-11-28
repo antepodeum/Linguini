@@ -446,6 +446,14 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       source paths add 2,484 comparisons; six module-shape projects, checked JS/TS, failure
       atomicity, and complete Vite 7/8 consumers cover these requests. Appending other fields,
       cross-field matching, calendars, and selectable zones remain open.
+      Fractional seconds now match pinned seconds patterns (GEN-A105), adding the requested
+      width and localized decimal separator during compilation. Exact/complete matches and
+      ambiguity rejection remain intact. A sixteen-locale pinned ICU corpus supplies 1,920
+      outcomes across 128 plans, including nonzero milliseconds, truncation/padding, BCE/CE,
+      supplementary digits, and combined date/time requests. Native previews and six source
+      paths add 4,320 comparisons; six module-shape projects, checked JS/TS, getter/error
+      observations, and complete Vite 7/8 consumers cover the new matching rule. Broader #158
+      requirements remain open.
       Gregorian quarter fields `Q`/`q` now compile numeric arithmetic or four-name vectors for
       all widths and contexts. Pinned quarter skeletons/symbols are checked across 508 locale
       records; generated requests execute in four locales, with UTC boundaries, Arabic digits,

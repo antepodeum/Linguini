@@ -619,6 +619,11 @@ surface. Current guarantees are:
   weekday); abbreviated months choose medium; other widths choose short. Exact and complete
   width matches retain precedence, and conflicting matches still fail. Composition runs during
   generation and adds no runtime pattern lookup.
+  Requests containing seconds and fractional seconds, such as `HmsSSS` or
+  `yyyyMMddHHmmssSSSSS`, can use a pinned seconds pattern without a fractional field.
+  Compilation adds the locale's decimal separator and requested fraction width immediately
+  after seconds. Fraction output truncates milliseconds below three digits and pads with zeros
+  above three digits. A fractional field without seconds does not enable this matching rule.
   Cross-field substitution, numeric/text conversion, appending other missing fields, and
   host-formatting fallback are absent.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the

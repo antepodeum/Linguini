@@ -5,6 +5,7 @@
 // with that pair to test width adjustment independently of its bundled CLDR version.
 // --combine full long medium short dateSkeleton datePattern timeSkeleton timePattern
 // seeds both components and all four pinned composition widths.
+// An optional --decimal SEPARATOR prefix seeds the pinned fractional-second separator.
 #include <unicode/dtptngen.h>
 #include <unicode/gregocal.h>
 #include <unicode/locid.h>
@@ -16,6 +17,12 @@
 #include <string>
 
 int main(int argc, char** argv) {
+    const bool pinnedDecimal = argc >= 3 && std::string(argv[1]) == "--decimal";
+    const auto decimal = pinnedDecimal ? icu::UnicodeString::fromUTF8(argv[2]) : icu::UnicodeString();
+    if (pinnedDecimal) {
+        argc -= 2;
+        argv += 2;
+    }
     const bool combine = argc == 10 && std::string(argv[1]) == "--combine";
     if (argc != 1 && argc != 3 && !combine) return 2;
     std::string line;
@@ -30,6 +37,7 @@ int main(int argc, char** argv) {
             argc == 3 || combine ? icu::DateTimePatternGenerator::createEmptyInstance(status)
                 : icu::DateTimePatternGenerator::createInstance(locale, status));
         if (!generator || U_FAILURE(status)) return 3;
+        if (pinnedDecimal) generator->setDecimal(decimal);
         if (argc == 3) {
             icu::UnicodeString conflict;
             generator->addPatternWithSkeleton(icu::UnicodeString::fromUTF8(argv[2]),

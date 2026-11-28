@@ -1,0 +1,4 @@
+type Stamp = Date @date(skeleton = "HmsSSS")
+type Alias = Stamp
+enum Mode { receipt }
+root(primary: Alias, value: Date, mode: Mode)

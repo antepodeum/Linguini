@@ -47,6 +47,12 @@ locale overrides; conflicting matches still fail. This adds no runtime lookup or
 Numeric/text conversion, cross-field substitution, appending other missing fields, other calendars,
 and selectable time zones remain unsupported.
 
+Fractional-second skeletons such as `HmsSSS` and `yyyyMMddHHmmssSSSSS` can also match a
+seconds pattern. Regeneration inserts the pinned locale's decimal separator and requested
+fraction width during compilation. Fractions truncate or zero-pad the existing millisecond
+precision; exact/complete records and existing styles retain precedence. No runtime CLDR parser
+or pattern lookup is added. Requests with fractions but no seconds still require a complete match.
+
 ## Default date request reuse
 
 Regenerate output to share the date-only `@date(style = "medium")` implementation with

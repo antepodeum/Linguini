@@ -1527,3 +1527,36 @@ These requests previously failed, so the figures are absolute costs. Application
 no skeleton matcher, CLDR pattern catalog, or composition interpreter. No elapsed-time or heap
 improvement is claimed. Appending other fields, cross-field substitutions, calendars, selectable
 zones, and the broader exact-page delivery matrix remain open.
+
+
+## Fractional-second skeleton matching
+
+GEN-A105 lets seconds-plus-fraction requests match a pinned seconds pattern. The shared planner
+inserts the locale decimal separator and requested `S` width while preserving seconds widths,
+quoting, exact/complete overrides, and ambiguity rejection. Separators containing apostrophes or
+ASCII field letters are escaped as literals. A missing seconds field does not activate this rule.
+Existing selected-pattern templates perform truncation/padding at millisecond precision; there
+is no runtime CLDR pattern parser, new generic formatter, or extra date-field scan.
+
+`tests/support/date-skeleton-fractions.py` reproduces 128 plans and 1,920 independent ICU 78.3
+outcomes across sixteen locales. The oracle is seeded with the pinned seconds/date/composition
+patterns and decimal symbol. Inputs cover zero/nonzero milliseconds, widths one through six,
+negative timestamps, BCE/CE, localized and supplementary digits, and combined date/time requests.
+Generated functions execute numeric and supplied-Date inputs in three host zones, reading
+milliseconds once per call and preserving the caller's thrown error identity.
+
+Native previews execute the complete corpus; six source paths add 4,320 generated/native
+comparisons. Six locale projects exercise defaults, aliases, functions, forms, positional/named
+calls, ordinary/physical/standalone modules, one year read and three fraction reads per message.
+Checked JS/TS covers the curated fixture. Existing snapshots retain their bytes.
+
+The complete three-formatter English consumer emits one import-free chunk:
+
+| Vite | Minified / gzip / Brotli bytes |
+| --- | ---: |
+| 7.3.3 | 1,786 / 880 / 773 |
+| 8.0.13 | 1,742 / 852 / 745 |
+
+The earlier compiler rejected these skeletons, so these are absolute consumer costs. Existing
+formatting bodies retain their behavior; no elapsed-time or heap improvement is claimed. General
+field appending/substitution, calendars, selectable zones, and exact-page delivery remain open.

@@ -28,3 +28,16 @@ fn date_time_composition_preserves_icu_results_and_source_formatter_paths() {
         &["yMMMMdhm", "yyyyMMddHHmm", "yMMMMEEEEdhm"],
     );
 }
+
+#[test]
+fn fractional_seconds_preserve_icu_results_and_source_formatter_paths() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-skeleton-fractions.json"
+    )))
+    .unwrap();
+    date_corpus::assert_date_formatter_corpus(
+        &corpus,
+        &["HmsSSS", "mmssSSSSS", "yyyyMMddHHmmssSSSSS"],
+    );
+}

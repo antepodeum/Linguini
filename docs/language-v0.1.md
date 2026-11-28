@@ -44,6 +44,9 @@ same-field numeric/text width matches include `yyyyMMdd` and `yMMMMd`; matching 
 locale pattern overrides, and hour/minute/second widths retain their locale defaults. Numeric
 and textual fields never convert into each other. When no complete pattern matches, date and
 time fields can resolve separately and combine using the pinned locale's date-time width.
+Seconds plus fractional seconds can match a seconds pattern: `HmsSSS` adds the locale decimal
+separator and requested fraction width during compilation. Fractions use millisecond precision,
+truncating or zero-padding to the requested width.
 Exact and complete same-field matches retain precedence. Conflicting equally close patterns,
 other missing fields, and unsupported fields fail generation.
 Currency formatting accepts static `display = "symbol|code"` and `accounting = "true|false"`

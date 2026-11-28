@@ -25,6 +25,18 @@ fn composed_defaults_functions_and_forms_execute_in_every_module_shape() {
     );
 }
 
+#[test]
+fn fractional_defaults_functions_and_forms_execute_in_every_module_shape() {
+    assert_project_skeletons(
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-fractions.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-fractions/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-fractions/en.lgl"),
+        ["HmsSSS", "mmssSSSSS", "yyyyMMddHHmmssSSSSS"],
+        1,
+        "js-skeleton-fractions",
+    );
+}
+
 fn assert_project_skeletons(
     source: &str,
     schema: &str,
@@ -69,9 +81,10 @@ for(const root of [ordinary,physical,standalone]){{
  for(const sample of {samples}){{
   assert.equal(root(sample.input,sample.input,'receipt'),sample.expected);
   assert.equal(root({{primary:sample.input,value:sample.input,mode:'receipt'}}),sample.expected);
-  let reads=0;const date=new Date(sample.input);const year=date.getUTCFullYear.bind(date);
+  let reads=0,fractionReads=0;const date=new Date(sample.input);const year=date.getUTCFullYear.bind(date),fraction=date.getUTCMilliseconds.bind(date);
   date.getUTCFullYear=()=>{{reads++;return year()}};
-  assert.equal(root(date,date,'receipt'),sample.expected);assert.equal(reads,{year_reads});
+  date.getUTCMilliseconds=()=>{{fractionReads++;return fraction()}};
+  assert.equal(root(date,date,'receipt'),sample.expected);assert.equal(reads,{year_reads});assert.equal(fractionReads,{fraction_reads});
  }}
  const failure=new Error('date getter');const date=new Date(0);date.getUTCFullYear=()=>{{throw failure}};
  assert.throws(()=>root(date,date,'receipt'),error=>error===failure);
@@ -79,7 +92,11 @@ for(const root of [ordinary,physical,standalone]){{
 }}
 console.log('ok');
 "#,
-            samples = serde_json::to_string(&samples).unwrap()
+            samples = serde_json::to_string(&samples).unwrap(),
+            fraction_reads = skeletons
+                .iter()
+                .filter(|skeleton| skeleton.contains('S'))
+                .count()
         );
         assert_eq!(execute_project(&files, &script), "ok");
         if locale == "en" {

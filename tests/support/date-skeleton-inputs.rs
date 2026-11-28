@@ -18,5 +18,7 @@ fn main() {
         ] {
             println!("{locale}\t@dateTimeFormat-{width}\t{pattern}");
         }
+        let numbers = linguini_cldr::compiled_number_formatting(&locale).expect("pinned numbers");
+        println!("{locale}\t@decimal\t{}", numbers.decimal_symbol);
     }
 }

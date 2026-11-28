@@ -8,6 +8,7 @@ use linguini_cldr::CalendarFormatData;
 use std::collections::BTreeMap;
 
 mod composition;
+mod fraction;
 
 type Fields = BTreeMap<char, usize>;
 
@@ -35,7 +36,10 @@ fn component_pattern(
     {
         return Ok((*pattern).to_owned());
     }
-    width_pattern(calendar, skeleton)
+    match width_pattern(calendar, skeleton) {
+        Err(MatchFailure::Missing) => fraction::pattern(calendar, skeleton),
+        other => other,
+    }
 }
 
 fn width_pattern(calendar: &CalendarFormatData, skeleton: &str) -> Result<String, MatchFailure> {
