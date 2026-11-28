@@ -1835,3 +1835,24 @@ passes, but no French before-size, compression, timing, or page-delivery saving 
 All three module shapes execute positional/named calls, independently coerce all three inputs,
 and retain invalid-input/caller error behavior with host Intl disabled. Common request
 collection checks preserve every distinct option; the existing currency corpora check results.
+
+## TypeScript watch configuration revisions
+
+GEN-A119 addresses the macOS TypeScript failure in hosted run 46168014015. The original
+recovery test also reproduces the failure locally: the solution parser can read the new
+output directory while its incremental status skips application emission. Native output alone
+moving to the new directory does not satisfy the test.
+
+The compiler now polls project configs and generated declarations, while unrelated application
+inputs retain their selected watch strategy. A content fingerprint includes extended configs;
+changed content triggers one forced solution build through public TypeScript APIs. Completion
+queries wait until owned compiler timers drain. Message-only changes retain incremental
+behavior and do not rewrite application output. Hashing/polling belongs only to the build tool.
+
+The unchanged full ordinary/solution recovery case passes, including native failures, namespace
+addition/removal, and extended-config output relocation. A separate case suppresses filesystem
+events and executes both relocated outputs. Referenced application/library watch keeps prior
+runtime through TypeScript errors and recovers after correction. Five path/watcher tests verify
+poll selection, unchanged caller options, resource disposal, and missed native events.
+Hosted macOS confirmation and final-source gates remain pending; no application byte or timing
+improvement is claimed.

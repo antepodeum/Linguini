@@ -1666,6 +1666,14 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       PR-only and skips this push. Installed VSIX integration CI and the broader architecture/
       release requirements remain open; a passing run does not close unfinished acceptance criteria.
 
+      GEN-A119 fixes the macOS TypeScript-watch failure from run 46168014015 locally.
+      Both compilers poll known configuration; content revisions trigger one public forced
+      solution build after queued compiler work drains. The original full recovery sequence,
+      dropped-event ordinary/solution watch, referenced-project error recovery, and five
+      path/watcher tests pass. Application watch options and message-only incrementality
+      remain intact. No local native packaging loop was run. Hosted macOS confirmation and
+      the final migrated-source matrix remain required.
+
 - [-] ESM-M12 — Move executable output syntax out of ad hoc Rust strings into canonical
       JavaScript templates or ergonomic, compile-checked typed AST quotation macros in Rust.
       Declarations must use the same shared semantic/type models; no duplicate JS/TS runtime

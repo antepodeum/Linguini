@@ -3,14 +3,18 @@ import { readdirSync } from "node:fs";
 import ts from "typescript";
 import { declarationFingerprint, prepareNative } from "./native.js";
 import {isWithin} from './paths.js';
+import {projectConfigurationFingerprint} from "./projects.js";
 
 /** Own every compiler/native watcher and timer, including solution-builder resources. */
-export function watchSystem(cwd) {
+export function watchSystem(cwd, shouldPoll = () => false) {
   const watchers = new Set();
   const timers = new Set();
   const system = { ...ts.sys, getCurrentDirectory: () => cwd };
   for (const name of ["watchFile", "watchDirectory"]) {
     system[name] = (...args) => {
+      if (name === "watchFile" && shouldPoll(path.resolve(cwd, args[0]))) {
+        args[3] = { ...args[3], watchFile: ts.WatchFileKind.DynamicPriorityPolling };
+      }
       const watcher = ts.sys[name](...args);
       const owned = { close() { watchers.delete(owned); watcher.close(); } };
       watchers.add(owned);
@@ -25,6 +29,7 @@ export function watchSystem(cwd) {
   system.clearTimeout = (timer) => { timers.delete(timer); clearTimeout(timer); };
   return {
     system,
+    hasPendingTimers: () => timers.size > 0,
     close() {
       for (const watcher of [...watchers]) watcher.close();
       for (const timer of timers) clearTimeout(timer);
@@ -69,13 +74,18 @@ export function watchNative(graph, builds, changed, system) {
 
 export function watchTypeScript(context, graph, builds) {
   const { cwd, buildMode, command, direct, root, roots, compilerOptions, report, readGraph, prepareTypes, deliver, options } = context;
-  const resources = watchSystem(cwd);
+  // Native regeneration and TypeScript must both observe configuration/type changes.
+  // Polling only the native watcher can leave the compiler using stale output options.
+  const resources = watchSystem(cwd, file => graph.configFiles.has(file)
+    || (file.endsWith(".d.ts") && builds.some(build => isWithin(build.generated, file))));
   let closeNative = () => {};
   let timer;
   let checkTimer;
   let closed = false;
   let successful = false;
   let nativeValid = true;
+  let configurationFingerprint = projectConfigurationFingerprint(graph);
+  let rebuildSolution = false;
   const failure = (error) => {
     nativeValid = false;
     (options.reportError ?? ((error) => console.error(`[linguini-tsc] ${error.message}`)))(error);
@@ -85,6 +95,11 @@ export function watchTypeScript(context, graph, builds) {
   }
   function refreshSources() {
     graph = readGraph();
+    const fingerprint = projectConfigurationFingerprint(graph);
+    if (fingerprint !== configurationFingerprint) {
+      rebuildSolution ||= buildMode;
+      configurationFingerprint = fingerprint;
+    }
     builds = prepareNative(graph, options);
     graph = readGraph();
     prepareTypes(graph);
@@ -114,8 +129,16 @@ export function watchTypeScript(context, graph, builds) {
       // never infer success from localized diagnostic text or one project alone.
       resources.system.clearTimeout(checkTimer);
       checkTimer = resources.system.setTimeout(() => {
-        if (closed) return;
-        successful = compiler.build() === 0;
+        // A prior completion check may outlive the next invalidation. Let all
+        // compiler work finish before querying; build() can consume that queue.
+        if (closed || resources.hasPendingTimers()) return;
+        if (rebuildSolution) {
+          // A solution's cached build-info timestamps can hide a configuration
+          // revision made during another rebuild. Rebuild once for that revision.
+          const host = ts.createSolutionBuilderHost(resources.system, undefined, report, report);
+          successful = ts.createSolutionBuilder(host, roots, { ...command.options, watch: false, force: true }).build() === 0;
+          rebuildSolution = false;
+        } else successful = compiler.build() === 0;
         if (successful) {
           try { emitRuntime(); } catch (error) { failure(error); }
         }

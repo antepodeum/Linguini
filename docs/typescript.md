@@ -52,11 +52,14 @@ rules. `--build --clean` and `--dry` delegate to TypeScript without generating m
 cleaning removes its own outputs. Native owned output can be rebuilt independently.
 
 Watch mode observes schema/locale files and configuration separately from TypeScript inputs.
-Known source and configuration files use TypeScript's adaptive priority polling, so content
-edits do not depend on operating-system filesystem events being delivered. Unchanged files
-move into slower polling queues to limit idle filesystem work. Directory notifications use the
+Known native source files use TypeScript's adaptive priority polling. Both compiler and native
+watchers also poll project configuration (including extended configs), and the compiler polls
+generated declarations. A missed filesystem notification therefore cannot leave TypeScript
+using stale output settings after native regeneration. Application source watchers retain their
+configured TypeScript strategies. Unchanged polled files move into slower polling queues to limit idle filesystem work. Directory notifications use the
 host's path rules to discover added and removed namespaces, including `/` separators on Windows.
-Polling runs only in the build tool.
+Polling runs only in the build tool. Solution-watch rebuilds outputs once per changed project
+configuration, including extended configs; unchanged configuration content keeps incremental behavior.
 Message text edits refresh runtime output even when declarations stay unchanged and incremental
 TypeScript projects remain up to date. Native failures retain the last valid generated output;
 later edits can recover without restarting watch mode.

@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## TypeScript watch configuration delivery
+
+Watch and solution-watch now poll configuration and generated declarations on the TypeScript
+compiler side as well as the native side. Extended-config changes such as `outDir` therefore
+reach both emitters when filesystem notifications are lost. Solution-watch forces one public
+solution build per configuration-content revision so incremental caches cannot retain an old
+output layout. Application source watch options and message-only incremental behavior remain
+unchanged. No application configuration changes are required.
+
 ## Equivalent currency request identities
 
 Regeneration now shares currency formatters across case variants of an accepted code and

@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
-import {watchNative} from '../src/watch.js';
+import {watchNative,watchSystem} from '../src/watch.js';
 
 test('native watches accept normalized, relative, and ancestor events while excluding sibling sources and disposing resources', context => {
   const root = mkdtempSync(path.join(tmpdir(),'linguini-native-watch-'));
@@ -86,4 +86,33 @@ test('native source edits are observed when filesystem event watchers silently d
     clearTimeout(timer);
     close();
   }
+});
+
+test('compiler-owned files poll while application watch options and cleanup stay intact', context => {
+  const root=path.resolve('target/watch-options');
+  const owned=path.join(root,'base.json');
+  const calls=[];
+  let closed=0;
+  context.mock.method(ts.sys,'watchFile',(...args)=>{
+    calls.push(args);
+    return {close(){closed++;}};
+  });
+  const resources=watchSystem(root,file=>file===owned);
+  const options={watchFile:ts.WatchFileKind.UseFsEvents,fallbackPolling:ts.PollingWatchKind.FixedInterval};
+  const callback=()=>{};
+  resources.system.watchFile('./base.json',callback,500,options);
+  const application=resources.system.watchFile('src/app.ts',callback,250,options);
+  assert.equal(calls[0][0],'./base.json');
+  assert.equal(calls[0][1],callback);
+  assert.equal(calls[0][2],500);
+  assert.deepEqual(calls[0][3],{...options,watchFile:ts.WatchFileKind.DynamicPriorityPolling});
+  assert.equal(calls[1][3],options,'unowned application inputs retain their selected strategy');
+  assert.equal(options.watchFile,ts.WatchFileKind.UseFsEvents,'do not mutate caller options');
+  application.close();
+  assert.equal(resources.hasPendingTimers(),false);
+  resources.system.setTimeout(()=>assert.fail('A disposed compiler timer ran'),0);
+  assert.equal(resources.hasPendingTimers(),true);
+  resources.close();
+  assert.equal(resources.hasPendingTimers(),false);
+  assert.equal(closed,2);
 });

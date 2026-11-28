@@ -1,4 +1,5 @@
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { createHash } from "node:crypto";
 import path from "node:path";
 import { readEcmascriptProjectSync } from "@antepodeum/linguini-project/ecmascript";
 import ts from "typescript";
@@ -106,4 +107,12 @@ function commonDirectory(files) {
     }
   }
   return directory;
+}
+
+export function projectConfigurationFingerprint(graph) {
+  const hash = createHash("sha256");
+  for (const file of [...graph.configFiles].sort()) {
+    hash.update(file).update("\0").update(readFileSync(file)).update("\0");
+  }
+  return hash.digest("hex");
 }

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import { EventEmitter } from "node:events";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -222,8 +224,9 @@ test("watch and solution-watch deliver text-only edits, recover from native erro
   for (const solution of [false, true]) {
     const root = fixture(solution ? { composite: true, declaration: true } : {});
     const nativeErrors = [];
+    const diagnostics = [];
     write(root, "linguini.config.mjs", "throw new Error('native compiler must not evaluate runtime configuration');");
-    const result = compile(root, solution ? ["--build", "--watch"] : ["--watch"], { reportError: (error) => nativeErrors.push(error) });
+    const result = compile(root, solution ? ["--build", "--watch"] : ["--watch"], { reportError: (error) => nativeErrors.push(error), reportDiagnostic: diagnostic => diagnostics.push(diagnostic) });
     try {
       assert.equal(execute(root), "Bonjour Ada");
       assert.ok(!existsSync(path.join(root, "dist/generated/web.js")));
@@ -248,8 +251,42 @@ test("watch and solution-watch deliver text-only edits, recover from native erro
       const base = JSON.parse(readFileSync(path.join(root, "base.json"), "utf8"));
       base.compilerOptions.outDir = "updated-dist";
       write(root, "base.json", JSON.stringify(base));
-      await eventually(() => existsSync(path.join(root, "updated-dist/app.js")) && existsSync(path.join(root, "updated-dist/generated/index.js")));
+      await eventually(() => existsSync(path.join(root, "updated-dist/app.js")) && existsSync(path.join(root, "updated-dist/generated/index.js"))).catch(error => {
+        const state = {
+          mode: solution ? "solution-watch" : "watch",
+          app: existsSync(path.join(root, "updated-dist/app.js")),
+          runtime: existsSync(path.join(root, "updated-dist/generated/index.js")),
+          diagnostics: diagnostics.slice(-5).map(item => item.messageText),
+        };
+        error.message += ` (${JSON.stringify(state)})`;
+        throw error;
+      });
       assert.equal(execute(root, "updated-dist/app.js"), "Encore Ada");
+    } finally { result.close(); }
+  }
+});
+
+test("watch and solution-watch reconfigure output when filesystem events are silently lost", async context => {
+  context.mock.method(fs, "watch", () => {
+    const watcher = new EventEmitter();
+    watcher.close = () => {};
+    return watcher;
+  });
+  for (const solution of [false, true]) {
+    const root = fixture(solution ? { composite: true, declaration: true } : {});
+    const errors = [];
+    const result = compile(root, solution ? ["--build", "--watch"] : ["--watch"], {
+      reportError: error => errors.push(error),
+    });
+    try {
+      assert.equal(execute(root), "Bonjour Ada");
+      const config = JSON.parse(readFileSync(path.join(root, "base.json"), "utf8"));
+      config.compilerOptions.outDir = "updated-dist";
+      write(root, "base.json", JSON.stringify(config));
+      await eventually(() => existsSync(path.join(root, "updated-dist/app.js"))
+        && existsSync(path.join(root, "updated-dist/generated/index.js")));
+      assert.equal(execute(root, "updated-dist/app.js"), "Bonjour Ada");
+      assert.deepEqual(errors, []);
     } finally { result.close(); }
   }
 });
