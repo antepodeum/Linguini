@@ -580,11 +580,14 @@ surface. Current guarantees are:
   selects the locale's pinned standard scientific pattern; English `1234.5` becomes `1.2345E3`.
   The usual `#E0` pattern preserves the input's mantissa precision, with localized exponent
   symbols, signs, and digits. Pinned locale differences are retained: some patterns surround
-  the result with brackets, while Lao and Sinhala omit the exponent. Styles must be static
-  `decimal`, `percent`, or `scientific` values; other styles and unknown options fail validation.
-  All three work in aliases, annotations, nested call arguments, inline bindings, previews,
-  and SSR. Compact, engineering, caller-selected significant precision, and caller-selected
-  numbering-system styles are not exposed.
+  the result with brackets, while Lao and Sinhala omit the exponent.
+  `@number(style = "engineering")` uses exponent groups of three: English `12345.678` becomes
+  `12.345678E3`. It retains locale affixes and fraction/significant-digit requirements, adding
+  a minimal exponent where the pinned scientific pattern has none. Exponent symbols, signs,
+  and digits remain localized. Styles must be static `decimal`, `percent`, `scientific`, or
+  `engineering` values; other styles and unknown options fail validation. All four work in
+  aliases, annotations, nested call arguments, inline bindings, previews, and SSR. Compact,
+  caller-selected significant precision, and caller-selected numbering-system styles are not exposed.
 - `@currency` requires a three-letter ASCII code, matched without case sensitivity. Equivalent
   code spellings and explicit `accounting = "false"` share the default formatter. The optional static `display = "code"` uses the
   uppercase ISO code; `display = "symbol"` shares the default localized-symbol formatter.

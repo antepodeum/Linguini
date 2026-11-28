@@ -57,17 +57,29 @@ pub struct NumberFormatPlan {
 }
 
 impl NumberFormatPlan {
-    /// Resolve a statically selected decimal, percent, or scientific style from pinned locale data.
+    /// Resolve decimal, percent, scientific, or engineering style from pinned locale data.
     /// Unsupported locales/styles or invalid compiled patterns return `None`.
     pub fn number(locale: &str, style: &str) -> Option<Self> {
         let numbers = linguini_cldr::compiled_number_formatting(locale)?;
-        let pattern = match style {
-            "decimal" => &numbers.decimal_pattern,
-            "percent" => &numbers.percent_pattern,
-            "scientific" => &numbers.scientific_pattern,
+        let mut pattern = match style {
+            "decimal" => numbers.decimal_pattern,
+            "percent" => numbers.percent_pattern,
+            "scientific" | "engineering" => numbers.scientific_pattern,
             _ => return None,
         };
-        Self::new(pattern, None, &numbers, None)
+        if style == "engineering" {
+            // Fix exponent layout, retaining pinned fraction/significant digits, affixes, and symbols.
+            // Some locale scientific patterns omit E entirely, so supply its minimum width.
+            pattern.positive.min_integer_digits = pattern.positive.min_integer_digits.min(1);
+            pattern.positive.max_integer_digits = Some(3);
+            pattern.positive.exponent_digits.get_or_insert(1);
+        }
+        let mut plan = Self::new(&pattern, None, &numbers, None)?;
+        if style == "engineering" {
+            // Explicit significant precision must also retain the requested exponent group.
+            plan.scientific.as_mut()?.exponent_step = 3;
+        }
+        Some(plan)
     }
 
     /// Effective precision, including significant precision implied by scientific patterns.

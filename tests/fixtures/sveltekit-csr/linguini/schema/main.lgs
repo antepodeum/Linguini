@@ -12,6 +12,7 @@ unused
 type ExactStamp = Date @date(skeleton = "yyyyMMddHHmmssSSSSS")
 percent(value: Number)
 scientific(value: Number)
+engineering(value: Number)
 currency_code(value: Number)
 precise_stamp(value: ExactStamp)
 fallback_stamp(value: ExactStamp)

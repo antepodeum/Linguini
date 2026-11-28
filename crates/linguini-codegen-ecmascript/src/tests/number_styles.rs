@@ -7,11 +7,12 @@ fn numeric_styles_share_canonical_requests_in_every_module_shape() {
     let schema_source = concat!(
         "type Ratio = Decimal @number(style = \"percent\")\n",
         "type Scientific = Number @number(style = \"scientific\")\n",
+        "type Engineering = Number @number(style = \"engineering\")\n",
         "type Unused = Date @date(style = \"full\")\n",
-        "root(value: Ratio, measure: Scientific, amount: Decimal)\n"
+        "root(value: Ratio, measure: Scientific, amount: Decimal, engineering: Engineering)\n"
     );
     let locale_source =
-        "root = {value}|{measure}|{amount @number}|{amount @number(style = \"decimal\")}\n";
+        "root = {value}|{measure}|{amount @number}|{amount @number(style = \"decimal\")}|{engineering}\n";
     let schema = lower_schema(&parse_schema_in(schema_source, SourceId(1)).unwrap());
     let locales = [EcmaLocaleModule {
         locale: "en".into(),
@@ -33,6 +34,8 @@ fn numeric_styles_share_canonical_requests_in_every_module_shape() {
             "formatNumber",
             "formatNumber_style_percent",
             "formatNumber_style_scientific",
+            "formatNumber_style_engineering",
+            "engineeringWith3IntegerDigits",
             "scientificGeneratedDecimal",
             "parseGeneratedDecimal",
             "scaleBy100",
@@ -54,13 +57,13 @@ const physical=await import({physical:?});
 const standalone=await import('./standalone.js');
 Intl.NumberFormat=class{{constructor(){{throw Error('no host formatter');}}}};
 for(const root of [ordinary.root,physical.message,standalone.message]) {{
- assert.equal(root('0.005','1234','1234.5'),'1%|1.234E3|1,234.5|1,234.5');
- assert.equal(root({{value:'0.005',measure:'1234',amount:'1234.5'}}),'1%|1.234E3|1,234.5|1,234.5');
- assert.equal(root(-0,-0,-0),'-0%|-0E0|-0|-0');
+ assert.equal(root('0.005','1234','1234.5','12345.678'),'1%|1.234E3|1,234.5|1,234.5|12.345678E3');
+ assert.equal(root({{value:'0.005',measure:'1234',amount:'1234.5',engineering:'12345.678'}}),'1%|1.234E3|1,234.5|1,234.5|12.345678E3');
+ assert.equal(root(-0,-0,-0,-0),'-0%|-0E0|-0|-0|-0E0');
  let reads=0;
- assert.equal(root({{toString(){{reads++;return '0.005'}}}},0,0),'1%|0E0|0|0');
+ assert.equal(root({{toString(){{reads++;return '0.005'}}}},0,0,0),'1%|0E0|0|0|0E0');
  assert.equal(reads,1);
- assert.throws(()=>root('invalid',0,0),RangeError);
+ assert.throws(()=>root('invalid',0,0,0),RangeError);
 }}
 console.log('ok');
 "#

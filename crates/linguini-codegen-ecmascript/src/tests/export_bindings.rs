@@ -177,6 +177,8 @@ console.log('verified');
 fn private_source_functions_cannot_redeclare_generated_helpers() {
     for name in [
         "formatNumber",
+        "formatNumber_style_engineering",
+        "engineeringWith3IntegerDigits",
         "normalizeMessageArgs",
         "namedMessageArgs",
         "parseGeneratedDecimal",
@@ -195,7 +197,16 @@ fn private_source_functions_cannot_redeclare_generated_helpers() {
             "schema.lgs",
             "root(value: Number)\n",
         )];
-        let parsed = lower_locale(&parse_locale("fn Helper(value: Number) { _ => USER {value} }\nroot = {Helper(value)} {value @number}\n").unwrap());
+        let engineering = matches!(
+            name,
+            "formatNumber_style_engineering" | "engineeringWith3IntegerDigits"
+        );
+        let formatter = if engineering {
+            "@number(style = \"engineering\")"
+        } else {
+            "@number"
+        };
+        let parsed = lower_locale(&parse_locale(&format!("fn Helper(value: Number) {{ _ => USER {{value}} }}\nroot = {{Helper(value)}} {{value {formatter}}}\n")).unwrap());
         let mut function = parsed.functions()[0].clone();
         function.name = name.into();
         let mut message = parsed.messages()[0].clone();
@@ -254,6 +265,11 @@ fn private_source_functions_cannot_redeclare_generated_helpers() {
             contents: standalone.code,
         });
         let physical = format!("./{}", artifact.module_path);
+        let expected = if engineering {
+            "USER 2 2E0"
+        } else {
+            "USER 2 2"
+        };
         let script = format!(
             r#"
 import assert from 'node:assert/strict';
@@ -261,7 +277,7 @@ const ordinary=await import('./locales/en.js');
 const physical=await import({physical:?});
 const standalone=await import('./standalone.js');
 for(const root of [ordinary.root,physical.message,standalone.message]) {{
-  assert.equal(root({{value:2n}}),'USER 2 2');
+  assert.equal(root({{value:2n}}),{expected:?});
   assert.equal(root(NaN),'USER NaN NaN');
   assert.throws(()=>root('invalid'),RangeError);
 }}

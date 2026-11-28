@@ -10,6 +10,10 @@ fn corpus(style: &str) -> serde_json::Value {
             env!("CARGO_MANIFEST_DIR"),
             "/../../tests/fixtures/codegen/scientific-styles.json"
         )),
+        "engineering" => include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/codegen/engineering-styles.json"
+        )),
         _ => unreachable!(),
     };
     serde_json::from_str(source).unwrap()
@@ -17,7 +21,7 @@ fn corpus(style: &str) -> serde_json::Value {
 
 #[test]
 fn selected_numeric_styles_execute_the_independent_icu_corpora() {
-    for style in ["percent", "scientific"] {
+    for style in ["percent", "scientific", "engineering"] {
         let selected = request(IrFormatterKind::Number, &[("style", style)]);
         let name = formatter_binding(&selected);
         for case in corpus(style)["cases"].as_array().unwrap() {
@@ -71,7 +75,7 @@ console.log('ok');
 
 #[test]
 fn numeric_style_fixtures_share_only_selected_helpers() {
-    for style in ["percent", "scientific"] {
+    for style in ["percent", "scientific", "engineering"] {
         let mut bindings = DigitBindings::default();
         let mut plans = Vec::new();
         let mut source = crate::templates::render(
@@ -103,12 +107,19 @@ fn numeric_style_fixtures_share_only_selected_helpers() {
         );
         assert_eq!(
             source.matches("function roundTo0FractionDigits(").count(),
-            1
+            usize::from(style != "engineering")
         );
-        let filename = if style == "percent" {
-            "percent.js"
-        } else {
-            "scientific-style.js"
+        assert_eq!(
+            source
+                .matches("function engineeringWith3IntegerDigits(")
+                .count(),
+            usize::from(style == "engineering")
+        );
+        let filename = match style {
+            "percent" => "percent.js",
+            "scientific" => "scientific-style.js",
+            "engineering" => "engineering-style.js",
+            _ => unreachable!(),
         };
         let snapshot = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!(
             "../../tests/fixtures/golden/snapshots/js-runtime/{filename}"

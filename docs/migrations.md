@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Source-selectable engineering notation
+
+`@number(style = "engineering")` now compiles exponent groups of three from the locale's
+scientific data. English `12345.678` renders `12.345678E3`. The locale's affixes, symbols, and
+digit requirements remain; engineering supplies an exponent for Lao/Sinhala patterns that
+omit it. Existing scientific/decimal/percent behavior is unchanged. Use an updated native
+compiler before selecting the new style; no adapter or application-policy changes are needed.
+
 ## Bounded plural fraction comparisons
 
 Regeneration also removes unnecessary `BigInt` construction for safely bounded `f` and `t`

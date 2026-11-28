@@ -20,6 +20,7 @@ nested { label = FR_NESTED }
 unused = DO_NOT_SHIP_FR
 percent = {value @number(style = "percent")}
 scientific = {value @number(style = "scientific")}
+engineering = {value @number(style = "engineering")}
 currency_code = {value @currency(code = "USD", display = "code")}
 precise_stamp = {value}
 buddhist_stamp = {value @date(calendar = "buddhist", skeleton = "GyyyyMMdd")}

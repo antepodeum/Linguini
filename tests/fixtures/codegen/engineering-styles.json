@@ -1,0 +1,2181 @@
+{
+  "oracle": "ICU 78.3, exact decimal input, pinned scientific affixes/symbols with three-digit engineering exponent groups; minimal exponent added for patterns without one; full Unicode digit strings applied only to ICU numeric fields",
+  "cases": [
+    {
+      "locale": "en",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4.9E-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5E-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9.99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99.99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999.99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1.234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12.345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12.345678901234567890123456789E-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999.9995E-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999.9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999.9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12.345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-12.345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4,9E-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5E-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9,99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99,99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999,99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1,234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12,345678901234567890123456789E-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999,9995E-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999,9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999,9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12,345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-12,345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4,9E-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5E-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9,99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99,99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999,99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1,234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12,345678901234567890123456789E-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999,9995E-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999,9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999,9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12,345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-12,345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "ar",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "‎-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "‎-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4.9E‎-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E‎-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "‎-5E‎-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E‎-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9.99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99.99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999.99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "‎-1.234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12.345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E‎-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "‎-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12.345678901234567890123456789E‎-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E‎-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999.9995E‎-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E‎-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E‎-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E‎-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999.9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999.9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12.345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "‎-12.345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E‎-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "٠أس٠"
+        },
+        {
+          "input": "-0",
+          "expected": "؜-٠أس٠"
+        },
+        {
+          "input": "1",
+          "expected": "١أس٠"
+        },
+        {
+          "input": "-1",
+          "expected": "؜-١أس٠"
+        },
+        {
+          "input": "0.0049",
+          "expected": "٤٫٩أس؜-٣"
+        },
+        {
+          "input": "0.005",
+          "expected": "٥أس؜-٣"
+        },
+        {
+          "input": "-0.005",
+          "expected": "؜-٥أس؜-٣"
+        },
+        {
+          "input": "0.015",
+          "expected": "١٥أس؜-٣"
+        },
+        {
+          "input": "9.99995",
+          "expected": "٩٫٩٩٩٩٥أس٠"
+        },
+        {
+          "input": "99.99995",
+          "expected": "٩٩٫٩٩٩٩٥أس٠"
+        },
+        {
+          "input": "999.99995",
+          "expected": "٩٩٩٫٩٩٩٩٥أس٠"
+        },
+        {
+          "input": "1234.567",
+          "expected": "١٫٢٣٤٥٦٧أس٣"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "؜-١٫٢٣٤٥٦٧أس٣"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "١٢٫٣٤٥٦٧٨٩٠١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦أس١٨"
+        },
+        {
+          "input": "1e-7",
+          "expected": "١٠٠أس؜-٩"
+        },
+        {
+          "input": "1e6",
+          "expected": "١أس٦"
+        },
+        {
+          "input": "-1e6",
+          "expected": "؜-١أس٦"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "١٢٫٣٤٥٦٧٨٩٠١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦٧٨٩أس؜-١٨"
+        },
+        {
+          "input": "1e100",
+          "expected": "١٠أس٩٩"
+        },
+        {
+          "input": "1e-100",
+          "expected": "١٠٠أس؜-١٠٢"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "٩٩٩٫٩٩٩٥أس؜-٦"
+        },
+        {
+          "input": "0.001",
+          "expected": "١أس؜-٣"
+        },
+        {
+          "input": "0.000001",
+          "expected": "١أس؜-٦"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "١أس؜-٩"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "٩٩٩٫٩٩٩٩٩٩٩٩٩٩أس٠"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "٩٩٩٫٩٩٩٩٩٩٩أس٣"
+        },
+        {
+          "input": "12345.678",
+          "expected": "١٢٫٣٤٥٦٧٨أس٣"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "؜-١٢٫٣٤٥٦٧٨أس٣"
+        },
+        {
+          "input": "1e-9",
+          "expected": "١أس؜-٩"
+        },
+        {
+          "input": "1e9",
+          "expected": "١أس٩"
+        }
+      ]
+    },
+    {
+      "locale": "fa",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "۰×۱۰^۰"
+        },
+        {
+          "input": "-0",
+          "expected": "‎−۰×۱۰^۰"
+        },
+        {
+          "input": "1",
+          "expected": "۱×۱۰^۰"
+        },
+        {
+          "input": "-1",
+          "expected": "‎−۱×۱۰^۰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "۴٫۹×۱۰^‎−۳"
+        },
+        {
+          "input": "0.005",
+          "expected": "۵×۱۰^‎−۳"
+        },
+        {
+          "input": "-0.005",
+          "expected": "‎−۵×۱۰^‎−۳"
+        },
+        {
+          "input": "0.015",
+          "expected": "۱۵×۱۰^‎−۳"
+        },
+        {
+          "input": "9.99995",
+          "expected": "۹٫۹۹۹۹۵×۱۰^۰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "۹۹٫۹۹۹۹۵×۱۰^۰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "۹۹۹٫۹۹۹۹۵×۱۰^۰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "۱٫۲۳۴۵۶۷×۱۰^۳"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "‎−۱٫۲۳۴۵۶۷×۱۰^۳"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "۱۲٫۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸۹۰۱۲۳۴۵۶×۱۰^۱۸"
+        },
+        {
+          "input": "1e-7",
+          "expected": "۱۰۰×۱۰^‎−۹"
+        },
+        {
+          "input": "1e6",
+          "expected": "۱×۱۰^۶"
+        },
+        {
+          "input": "-1e6",
+          "expected": "‎−۱×۱۰^۶"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "۱۲٫۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸۹۰۱۲۳۴۵۶۷۸۹×۱۰^‎−۱۸"
+        },
+        {
+          "input": "1e100",
+          "expected": "۱۰×۱۰^۹۹"
+        },
+        {
+          "input": "1e-100",
+          "expected": "۱۰۰×۱۰^‎−۱۰۲"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "۹۹۹٫۹۹۹۵×۱۰^‎−۶"
+        },
+        {
+          "input": "0.001",
+          "expected": "۱×۱۰^‎−۳"
+        },
+        {
+          "input": "0.000001",
+          "expected": "۱×۱۰^‎−۶"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "۱×۱۰^‎−۹"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "۹۹۹٫۹۹۹۹۹۹۹۹۹۹×۱۰^۰"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "۹۹۹٫۹۹۹۹۹۹۹×۱۰^۳"
+        },
+        {
+          "input": "12345.678",
+          "expected": "۱۲٫۳۴۵۶۷۸×۱۰^۳"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "‎−۱۲٫۳۴۵۶۷۸×۱۰^۳"
+        },
+        {
+          "input": "1e-9",
+          "expected": "۱×۱۰^‎−۹"
+        },
+        {
+          "input": "1e9",
+          "expected": "۱×۱۰^۹"
+        }
+      ]
+    },
+    {
+      "locale": "sv",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0×10^0"
+        },
+        {
+          "input": "-0",
+          "expected": "−0×10^0"
+        },
+        {
+          "input": "1",
+          "expected": "1×10^0"
+        },
+        {
+          "input": "-1",
+          "expected": "−1×10^0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4,9×10^−3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5×10^−3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "−5×10^−3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15×10^−3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9,99995×10^0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99,99995×10^0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999,99995×10^0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234567×10^3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "−1,234567×10^3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345678901234567890123456×10^18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100×10^−9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1×10^6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "−1×10^6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12,345678901234567890123456789×10^−18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10×10^99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100×10^−102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999,9995×10^−6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1×10^−3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1×10^−6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1×10^−9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999,9999999999×10^0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999,9999999×10^3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12,345678×10^3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "−12,345678×10^3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1×10^−9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1×10^9"
+        }
+      ]
+    },
+    {
+      "locale": "ee",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 3,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4.9E-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5E-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9.99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99.99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999.99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1.234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12.345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12.345678901234567890123456789E-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999.9995E-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999.9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999.9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12.345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-12.345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "es",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 2,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4,9E-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5E-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9,99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99,99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999,99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1,234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12,345678901234567890123456789E-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999,9995E-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999,9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999,9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12,345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-12,345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "tr",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4,9E-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5E-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9,99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99,99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999,99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1,234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12,345678901234567890123456789E-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999,9995E-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999,9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999,9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12,345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-12,345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "hi",
+      "scientific_pattern": "[#E0]",
+      "pattern": "[###E0]",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "[0E0]"
+        },
+        {
+          "input": "-0",
+          "expected": "-[0E0]"
+        },
+        {
+          "input": "1",
+          "expected": "[1E0]"
+        },
+        {
+          "input": "-1",
+          "expected": "-[1E0]"
+        },
+        {
+          "input": "0.0049",
+          "expected": "[4.9E-3]"
+        },
+        {
+          "input": "0.005",
+          "expected": "[5E-3]"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-[5E-3]"
+        },
+        {
+          "input": "0.015",
+          "expected": "[15E-3]"
+        },
+        {
+          "input": "9.99995",
+          "expected": "[9.99995E0]"
+        },
+        {
+          "input": "99.99995",
+          "expected": "[99.99995E0]"
+        },
+        {
+          "input": "999.99995",
+          "expected": "[999.99995E0]"
+        },
+        {
+          "input": "1234.567",
+          "expected": "[1.234567E3]"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-[1.234567E3]"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "[12.345678901234567890123456E18]"
+        },
+        {
+          "input": "1e-7",
+          "expected": "[100E-9]"
+        },
+        {
+          "input": "1e6",
+          "expected": "[1E6]"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-[1E6]"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "[12.345678901234567890123456789E-18]"
+        },
+        {
+          "input": "1e100",
+          "expected": "[10E99]"
+        },
+        {
+          "input": "1e-100",
+          "expected": "[100E-102]"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "[999.9995E-6]"
+        },
+        {
+          "input": "0.001",
+          "expected": "[1E-3]"
+        },
+        {
+          "input": "0.000001",
+          "expected": "[1E-6]"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "[1E-9]"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "[999.9999999999E0]"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "[999.9999999E3]"
+        },
+        {
+          "input": "12345.678",
+          "expected": "[12.345678E3]"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-[12.345678E3]"
+        },
+        {
+          "input": "1e-9",
+          "expected": "[1E-9]"
+        },
+        {
+          "input": "1e9",
+          "expected": "[1E9]"
+        }
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "𞥐𞤉𞥐"
+        },
+        {
+          "input": "-0",
+          "expected": "-𞥐𞤉𞥐"
+        },
+        {
+          "input": "1",
+          "expected": "𞥑𞤉𞥐"
+        },
+        {
+          "input": "-1",
+          "expected": "-𞥑𞤉𞥐"
+        },
+        {
+          "input": "0.0049",
+          "expected": "𞥔.𞥙𞤉-𞥓"
+        },
+        {
+          "input": "0.005",
+          "expected": "𞥕𞤉-𞥓"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-𞥕𞤉-𞥓"
+        },
+        {
+          "input": "0.015",
+          "expected": "𞥑𞥕𞤉-𞥓"
+        },
+        {
+          "input": "9.99995",
+          "expected": "𞥙.𞥙𞥙𞥙𞥙𞥕𞤉𞥐"
+        },
+        {
+          "input": "99.99995",
+          "expected": "𞥙𞥙.𞥙𞥙𞥙𞥙𞥕𞤉𞥐"
+        },
+        {
+          "input": "999.99995",
+          "expected": "𞥙𞥙𞥙.𞥙𞥙𞥙𞥙𞥕𞤉𞥐"
+        },
+        {
+          "input": "1234.567",
+          "expected": "𞥑.𞥒𞥓𞥔𞥕𞥖𞥗𞤉𞥓"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-𞥑.𞥒𞥓𞥔𞥕𞥖𞥗𞤉𞥓"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "𞥑𞥒.𞥓𞥔𞥕𞥖𞥗𞥘𞥙𞥐𞥑𞥒𞥓𞥔𞥕𞥖𞥗𞥘𞥙𞥐𞥑𞥒𞥓𞥔𞥕𞥖𞤉𞥑𞥘"
+        },
+        {
+          "input": "1e-7",
+          "expected": "𞥑𞥐𞥐𞤉-𞥙"
+        },
+        {
+          "input": "1e6",
+          "expected": "𞥑𞤉𞥖"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-𞥑𞤉𞥖"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "𞥑𞥒.𞥓𞥔𞥕𞥖𞥗𞥘𞥙𞥐𞥑𞥒𞥓𞥔𞥕𞥖𞥗𞥘𞥙𞥐𞥑𞥒𞥓𞥔𞥕𞥖𞥗𞥘𞥙𞤉-𞥑𞥘"
+        },
+        {
+          "input": "1e100",
+          "expected": "𞥑𞥐𞤉𞥙𞥙"
+        },
+        {
+          "input": "1e-100",
+          "expected": "𞥑𞥐𞥐𞤉-𞥑𞥐𞥒"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "𞥙𞥙𞥙.𞥙𞥙𞥙𞥕𞤉-𞥖"
+        },
+        {
+          "input": "0.001",
+          "expected": "𞥑𞤉-𞥓"
+        },
+        {
+          "input": "0.000001",
+          "expected": "𞥑𞤉-𞥖"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "𞥑𞤉-𞥙"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "𞥙𞥙𞥙.𞥙𞥙𞥙𞥙𞥙𞥙𞥙𞥙𞥙𞥙𞤉𞥐"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "𞥙𞥙𞥙.𞥙𞥙𞥙𞥙𞥙𞥙𞥙𞤉𞥓"
+        },
+        {
+          "input": "12345.678",
+          "expected": "𞥑𞥒.𞥓𞥔𞥕𞥖𞥗𞥘𞤉𞥓"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-𞥑𞥒.𞥓𞥔𞥕𞥖𞥗𞥘𞤉𞥓"
+        },
+        {
+          "input": "1e-9",
+          "expected": "𞥑𞤉-𞥙"
+        },
+        {
+          "input": "1e9",
+          "expected": "𞥑𞤉𞥙"
+        }
+      ]
+    },
+    {
+      "locale": "ccp",
+      "scientific_pattern": "#E0",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "𑄶E𑄶"
+        },
+        {
+          "input": "-0",
+          "expected": "-𑄶E𑄶"
+        },
+        {
+          "input": "1",
+          "expected": "𑄷E𑄶"
+        },
+        {
+          "input": "-1",
+          "expected": "-𑄷E𑄶"
+        },
+        {
+          "input": "0.0049",
+          "expected": "𑄺.𑄿E-𑄹"
+        },
+        {
+          "input": "0.005",
+          "expected": "𑄻E-𑄹"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-𑄻E-𑄹"
+        },
+        {
+          "input": "0.015",
+          "expected": "𑄷𑄻E-𑄹"
+        },
+        {
+          "input": "9.99995",
+          "expected": "𑄿.𑄿𑄿𑄿𑄿𑄻E𑄶"
+        },
+        {
+          "input": "99.99995",
+          "expected": "𑄿𑄿.𑄿𑄿𑄿𑄿𑄻E𑄶"
+        },
+        {
+          "input": "999.99995",
+          "expected": "𑄿𑄿𑄿.𑄿𑄿𑄿𑄿𑄻E𑄶"
+        },
+        {
+          "input": "1234.567",
+          "expected": "𑄷.𑄸𑄹𑄺𑄻𑄼𑄽E𑄹"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-𑄷.𑄸𑄹𑄺𑄻𑄼𑄽E𑄹"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "𑄷𑄸.𑄹𑄺𑄻𑄼𑄽𑄾𑄿𑄶𑄷𑄸𑄹𑄺𑄻𑄼𑄽𑄾𑄿𑄶𑄷𑄸𑄹𑄺𑄻𑄼E𑄷𑄾"
+        },
+        {
+          "input": "1e-7",
+          "expected": "𑄷𑄶𑄶E-𑄿"
+        },
+        {
+          "input": "1e6",
+          "expected": "𑄷E𑄼"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-𑄷E𑄼"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "𑄷𑄸.𑄹𑄺𑄻𑄼𑄽𑄾𑄿𑄶𑄷𑄸𑄹𑄺𑄻𑄼𑄽𑄾𑄿𑄶𑄷𑄸𑄹𑄺𑄻𑄼𑄽𑄾𑄿E-𑄷𑄾"
+        },
+        {
+          "input": "1e100",
+          "expected": "𑄷𑄶E𑄿𑄿"
+        },
+        {
+          "input": "1e-100",
+          "expected": "𑄷𑄶𑄶E-𑄷𑄶𑄸"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "𑄿𑄿𑄿.𑄿𑄿𑄿𑄻E-𑄼"
+        },
+        {
+          "input": "0.001",
+          "expected": "𑄷E-𑄹"
+        },
+        {
+          "input": "0.000001",
+          "expected": "𑄷E-𑄼"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "𑄷E-𑄿"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "𑄿𑄿𑄿.𑄿𑄿𑄿𑄿𑄿𑄿𑄿𑄿𑄿𑄿E𑄶"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "𑄿𑄿𑄿.𑄿𑄿𑄿𑄿𑄿𑄿𑄿E𑄹"
+        },
+        {
+          "input": "12345.678",
+          "expected": "𑄷𑄸.𑄹𑄺𑄻𑄼𑄽𑄾E𑄹"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-𑄷𑄸.𑄹𑄺𑄻𑄼𑄽𑄾E𑄹"
+        },
+        {
+          "input": "1e-9",
+          "expected": "𑄷E-𑄿"
+        },
+        {
+          "input": "1e9",
+          "expected": "𑄷E𑄿"
+        }
+      ]
+    },
+    {
+      "locale": "lo",
+      "scientific_pattern": "#",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4,9E-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5E-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9,99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99,99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999,99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1,234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12,345678901234567890123456789E-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999,9995E-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999,9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999,9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12,345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-12,345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "si",
+      "scientific_pattern": "#",
+      "pattern": "###E0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0E0"
+        },
+        {
+          "input": "-0",
+          "expected": "-0E0"
+        },
+        {
+          "input": "1",
+          "expected": "1E0"
+        },
+        {
+          "input": "-1",
+          "expected": "-1E0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "4.9E-3"
+        },
+        {
+          "input": "0.005",
+          "expected": "5E-3"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5E-3"
+        },
+        {
+          "input": "0.015",
+          "expected": "15E-3"
+        },
+        {
+          "input": "9.99995",
+          "expected": "9.99995E0"
+        },
+        {
+          "input": "99.99995",
+          "expected": "99.99995E0"
+        },
+        {
+          "input": "999.99995",
+          "expected": "999.99995E0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234567E3"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1.234567E3"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12.345678901234567890123456E18"
+        },
+        {
+          "input": "1e-7",
+          "expected": "100E-9"
+        },
+        {
+          "input": "1e6",
+          "expected": "1E6"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1E6"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "12.345678901234567890123456789E-18"
+        },
+        {
+          "input": "1e100",
+          "expected": "10E99"
+        },
+        {
+          "input": "1e-100",
+          "expected": "100E-102"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "999.9995E-6"
+        },
+        {
+          "input": "0.001",
+          "expected": "1E-3"
+        },
+        {
+          "input": "0.000001",
+          "expected": "1E-6"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "1E-9"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "999.9999999999E0"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "999.9999999E3"
+        },
+        {
+          "input": "12345.678",
+          "expected": "12.345678E3"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-12.345678E3"
+        },
+        {
+          "input": "1e-9",
+          "expected": "1E-9"
+        },
+        {
+          "input": "1e9",
+          "expected": "1E9"
+        }
+      ]
+    },
+    {
+      "locale": "mr",
+      "scientific_pattern": "[#E0]",
+      "pattern": "[###E0]",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "[०E०]"
+        },
+        {
+          "input": "-0",
+          "expected": "-[०E०]"
+        },
+        {
+          "input": "1",
+          "expected": "[१E०]"
+        },
+        {
+          "input": "-1",
+          "expected": "-[१E०]"
+        },
+        {
+          "input": "0.0049",
+          "expected": "[४.९E-३]"
+        },
+        {
+          "input": "0.005",
+          "expected": "[५E-३]"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-[५E-३]"
+        },
+        {
+          "input": "0.015",
+          "expected": "[१५E-३]"
+        },
+        {
+          "input": "9.99995",
+          "expected": "[९.९९९९५E०]"
+        },
+        {
+          "input": "99.99995",
+          "expected": "[९९.९९९९५E०]"
+        },
+        {
+          "input": "999.99995",
+          "expected": "[९९९.९९९९५E०]"
+        },
+        {
+          "input": "1234.567",
+          "expected": "[१.२३४५६७E३]"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-[१.२३४५६७E३]"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "[१२.३४५६७८९०१२३४५६७८९०१२३४५६E१८]"
+        },
+        {
+          "input": "1e-7",
+          "expected": "[१००E-९]"
+        },
+        {
+          "input": "1e6",
+          "expected": "[१E६]"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-[१E६]"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "[१२.३४५६७८९०१२३४५६७८९०१२३४५६७८९E-१८]"
+        },
+        {
+          "input": "1e100",
+          "expected": "[१०E९९]"
+        },
+        {
+          "input": "1e-100",
+          "expected": "[१००E-१०२]"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "[९९९.९९९५E-६]"
+        },
+        {
+          "input": "0.001",
+          "expected": "[१E-३]"
+        },
+        {
+          "input": "0.000001",
+          "expected": "[१E-६]"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "[१E-९]"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "[९९९.९९९९९९९९९९E०]"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "[९९९.९९९९९९९E३]"
+        },
+        {
+          "input": "12345.678",
+          "expected": "[१२.३४५६७८E३]"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-[१२.३४५६७८E३]"
+        },
+        {
+          "input": "1e-9",
+          "expected": "[१E-९]"
+        },
+        {
+          "input": "1e9",
+          "expected": "[१E९]"
+        }
+      ]
+    },
+    {
+      "locale": "gu",
+      "scientific_pattern": "[#E0]",
+      "pattern": "[###E0]",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "[0E0]"
+        },
+        {
+          "input": "-0",
+          "expected": "-[0E0]"
+        },
+        {
+          "input": "1",
+          "expected": "[1E0]"
+        },
+        {
+          "input": "-1",
+          "expected": "-[1E0]"
+        },
+        {
+          "input": "0.0049",
+          "expected": "[4.9E-3]"
+        },
+        {
+          "input": "0.005",
+          "expected": "[5E-3]"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-[5E-3]"
+        },
+        {
+          "input": "0.015",
+          "expected": "[15E-3]"
+        },
+        {
+          "input": "9.99995",
+          "expected": "[9.99995E0]"
+        },
+        {
+          "input": "99.99995",
+          "expected": "[99.99995E0]"
+        },
+        {
+          "input": "999.99995",
+          "expected": "[999.99995E0]"
+        },
+        {
+          "input": "1234.567",
+          "expected": "[1.234567E3]"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-[1.234567E3]"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "[12.345678901234567890123456E18]"
+        },
+        {
+          "input": "1e-7",
+          "expected": "[100E-9]"
+        },
+        {
+          "input": "1e6",
+          "expected": "[1E6]"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-[1E6]"
+        },
+        {
+          "input": "1.2345678901234567890123456789e-17",
+          "expected": "[12.345678901234567890123456789E-18]"
+        },
+        {
+          "input": "1e100",
+          "expected": "[10E99]"
+        },
+        {
+          "input": "1e-100",
+          "expected": "[100E-102]"
+        },
+        {
+          "input": "0.0009999995",
+          "expected": "[999.9995E-6]"
+        },
+        {
+          "input": "0.001",
+          "expected": "[1E-3]"
+        },
+        {
+          "input": "0.000001",
+          "expected": "[1E-6]"
+        },
+        {
+          "input": "0.000000001",
+          "expected": "[1E-9]"
+        },
+        {
+          "input": "999.9999999999",
+          "expected": "[999.9999999999E0]"
+        },
+        {
+          "input": "999999.9999",
+          "expected": "[999.9999999E3]"
+        },
+        {
+          "input": "12345.678",
+          "expected": "[12.345678E3]"
+        },
+        {
+          "input": "-12345.678",
+          "expected": "-[12.345678E3]"
+        },
+        {
+          "input": "1e-9",
+          "expected": "[1E-9]"
+        },
+        {
+          "input": "1e9",
+          "expected": "[1E9]"
+        }
+      ]
+    }
+  ]
+}

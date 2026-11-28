@@ -31,10 +31,28 @@ fn number_styles_select_complete_pinned_patterns_and_reject_unsupported_requests
             assert_eq!(plan.scale, scale, "{locale}/{style}");
         }
     }
-    for style in ["", "Percent", "engineering", "compact", "percent "] {
+    for style in ["", "Percent", "Engineering", "compact", "percent "] {
         assert!(NumberFormatPlan::number("en", style).is_none(), "{style}");
     }
     assert!(NumberFormatPlan::number("zz", "percent").is_none());
+}
+
+#[test]
+fn engineering_requests_compile_three_digit_exponents_from_locale_scientific_data() {
+    for locale in [
+        "en", "fr", "ru", "ar-EG", "fa", "hi", "ff-Adlm", "ccp", "lo", "si",
+    ] {
+        let numbers = compiled_number_formatting(locale).unwrap();
+        let scientific = NumberFormatPlan::number(locale, "scientific").unwrap();
+        let plan = NumberFormatPlan::number(locale, "engineering").unwrap();
+        let notation = plan.scientific.as_ref().unwrap();
+        assert_eq!(notation.exponent_step, 3, "{locale}");
+        assert_eq!(notation.integer_digits, 1, "{locale}");
+        assert_eq!(notation.exponent_digits, 1, "{locale}");
+        assert_eq!(plan.affixes, scientific.affixes, "{locale}");
+        assert_eq!(plan.digits, numbers.digits, "{locale}");
+        assert_eq!(plan.precision(), NumberPrecisionPlan::Unlimited, "{locale}");
+    }
 }
 
 #[test]

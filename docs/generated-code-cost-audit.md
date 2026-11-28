@@ -2020,3 +2020,35 @@ calls become zero. On Node 24.13.1, raw/gzip/Brotli sizes are:
 These are complete compiled programs from the actual before/after generators, without an
 application wrapper added for the optimization. No timing or retained-heap reduction is claimed;
 modulo-only fraction projections and broader page delivery retain their separate acceptance.
+
+## Source-selectable engineering notation
+
+GEN-A127 exposes the existing engineering arithmetic through static source annotations. The
+shared planner derives exponent groups of three from pinned scientific data before generation.
+There is no new runtime template, style switch, or pattern interpreter. Locale affixes, digit
+strings, exponent symbols, and precision remain selected constants; Lao/Sinhala receive a minimal
+exponent where their scientific patterns omit it. Existing percent/scientific fixtures remain
+byte-identical, and decimal-only projects retain their existing helper demand.
+
+`tests/support/number-engineering.py` reproduces 510 independent ICU 78.3 outcomes across
+seventeen locales using the pinned scientific patterns and explicit engineering skeletons.
+Generated execution matches those results; native previews additionally execute 3,060 engineering
+source paths and 1,020 default-decimal controls. Mixed ordinary, physical, and standalone modules
+verify selected helper sharing, named/positional calls, coercion, errors, and identifier collisions.
+All 92 common-planner, 254 emitter, 60 IR, and 129 CLI unit tests plus CLI integrations pass,
+alongside strict JS/TS, scoped strict Clippy, formatting, and artifact guards.
+
+The SvelteKit SSR fixture deliberately adds one used engineering message to its formatter page.
+It now contains exactly eighteen messages, including fifteen functions, in one selected-locale
+file. The focused browser/SSR check passes: CSR-disabled pages execute all formatter forms
+without client JavaScript, while the separately hydrated child still ships only its two messages.
+Formatter-page raw/gzip/Brotli bytes change as follows on Node 24.13.1:
+
+| Locale | Before engineering message | With engineering message |
+| --- | --- | --- |
+| English | 16,349 / 6,783 / 5,272 | 17,055 / 6,864 / 5,342 |
+| French | 16,451 / 6,828 / 5,367 | 17,157 / 6,911 / 5,377 |
+
+This is the cost of an additional requested operation and message, not an optimization
+comparison. No latency, heap, or general size-reduction claim is made. Broader number styles,
+precision options, and exact page/helper delivery remain separate requirements.

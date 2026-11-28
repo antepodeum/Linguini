@@ -588,8 +588,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       compilation, independently of ordinary number symbols. Generated/native comparisons cover
       Austrian German and Swiss French alongside the existing digit-system corpus.
       Internal scientific lowering also compiles localized exponent separators and signs,
-      preserving bidirectional marks and literal digits within those symbols. Source-selectable scientific
-      and engineering styles remain part of OPT-A1/A2 rather than a completed surface.
+      preserving bidirectional marks and literal digits within those symbols. Standard scientific
+      and engineering notation are now source-selectable (GEN-A92/A127); other unimplemented
+      styles retain their OPT-A1/A2 scope.
       Offline numeric-pattern parsing now honors padding escape characters, restricts padding
       to the four component boundaries, and treats rounding digits 1–9 as mandatory digits
       (GEN-A65). It reuses the shared padding model. All 24 maintainer, 60 common planner, and
@@ -2076,6 +2077,12 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Engineering requests now compile three-digit exponent groups from pinned scientific data
+      (GEN-A127), reusing the existing arithmetic helper without a runtime style switch or CLDR
+      interpreter. Independent ICU results cover 510 inputs across seventeen locales; native
+      source paths, ordinary/physical/standalone modules, strict JS/TS, and live SSR pass.
+      Existing styles remain unchanged. The measured SSR fixture includes exactly one additional
+      used message; its extra payload cost is recorded without a size-reduction claim.
       Equivalent currency code spellings and explicit false accounting now share requests
       (GEN-A118). A reproduced three-formatter English runtime drops from 5,120 to 3,609 raw
       bytes while distinct accounting/display/cash plans remain separate. English/French
