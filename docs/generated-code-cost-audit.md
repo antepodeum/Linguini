@@ -1439,3 +1439,25 @@ Each scenario emits 21 self-contained locale payloads. For the single-call Russi
 
 This establishes literal-outcome demand reduction, without an execution-speed/heap claim or
 completion of repeated normalization, general expression equivalence, or all page configurations.
+
+## Reuse normalized scaling fractions
+
+GEN-A100 removes a second trailing-zero trim from positive decimal scaling. The formatter
+calls scaling directly after input parsing; its fractional suffix is therefore empty or still
+ends in the parser's last nonzero digit. Integer normalization and expansion checks remain.
+Exact rational comparisons cover both supported positive shifts, signed zero, exponent input,
+large fractions, frozen parsed records, and boundary rejection. An operation spy verifies zero
+fraction trims during scaling. The existing independent ICU styles and checked JS/TS pass.
+
+Each complete formatter consumer emits one import-free chunk and retains input coercion and
+caller error identity:
+
+| Consumer | Vite | Before minified / gzip / Brotli | After minified / gzip / Brotli |
+| --- | --- | ---: | ---: |
+| English percent | 7.3.3 | 1,504 / 769 / 705 | 1,486 / 766 / 702 |
+| English percent | 8.0.13 | 1,477 / 749 / 684 | 1,459 / 747 / 680 |
+| English/Russian/Arabic percent | 7.3.3 | 2,061 / 915 / 840 | 2,043 / 912 / 837 |
+| English/Russian/Arabic percent | 8.0.13 | 2,024 / 863 / 793 | 2,006 / 861 / 788 |
+
+The shared helper eliminates one regex/replace operation per scaling call. These results do
+not establish elapsed-time or heap improvements, or eliminate repeated plural normalization.

@@ -2008,6 +2008,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       execute with both shared and isolated helpers; operation spies and frozen-record checks
       cover normalization, padding, carries, and retained limits. Complete engineering consumers
       save 71/70 Brotli bytes on Vite 7/8; unaffected numeric consumers retain their bytes.
+      Positive percent/per-mille scaling also reuses the parser's normalized fraction, removing
+      its second trailing-zero trim (GEN-A100). Exact rational and operation-spy checks preserve
+      signed zero, frozen inputs, expansion limits, and the independent style corpus. Complete
+      Vite 7/8 percent consumers remove 18 minified bytes and 3–5 Brotli bytes.
       Identical date-name vectors also share one binding across selected formatter requests.
       Different widths and Russian formatting/standalone values remain distinct; executed Date
       getter counts are unchanged. Real bundles keep shared tables without retaining the unused

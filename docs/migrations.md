@@ -181,6 +181,10 @@ configuration changes are required.
 
 ## Number styles
 
+Regenerated scaled formatters reuse the input parser's normalized fraction instead of trimming
+it again. Results, input limits, signatures, and coercion behavior are unchanged; no application
+changes are required.
+
 Use `@number(style = "percent")` for ratios: English `0.125` renders as `13%` under the
 existing half-up rounding rule and pinned percent precision. Formatting retains locale-specific
 percent placement, spacing, grouping, and digits; expansion limits also apply after scaling.

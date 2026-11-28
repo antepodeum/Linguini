@@ -379,7 +379,7 @@ function scaleBy100(decimal) {
   if (source.length + 2 > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
   const expanded = source.padEnd(decimalPosition, "0");
   const integer = expanded.slice(0, decimalPosition).replace(/^0+(?=\d)/, "") || "0";
-  const fraction = expanded.slice(decimalPosition).replace(/0+$/, "");
+  const fraction = expanded.slice(decimalPosition);
   return { negative: decimal.negative, integer, fraction };
 }
 

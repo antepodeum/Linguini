@@ -119,3 +119,47 @@ fn numeric_style_fixtures_share_only_selected_helpers() {
         assert_eq!(source, std::fs::read_to_string(snapshot).unwrap());
     }
 }
+
+#[test]
+fn scaling_preserves_canonical_fractions_without_repeating_normalization() {
+    let numbers = compiled_number_formatting("en").unwrap();
+    let mut bindings = DigitBindings::default();
+    let plans = [100, 1000].map(|scale| {
+        let mut pattern = numbers.decimal_pattern;
+        pattern.positive.scale = scale;
+        number_plan(&pattern, None, &numbers, None, &mut bindings)
+    });
+    let helpers = number_helpers(&plans);
+    let script = format!(
+        r#"
+{helpers}
+import assert from 'node:assert/strict';
+const inputs=['0','-0','1','-1','1.20','0.00123','000.0001000','1e-5','1.2300e4',
+ '999999999999999999999.123456789','0.'+'0'.repeat(8184)+'1',
+ ...Array.from({{length:120}},(_,i)=>`${{i%3===0?'-':''}}${{i*137}}.${{String(i*19).padStart(4,'0')}}`)];
+for(const input of inputs){{
+ const decimal=Object.freeze(parseGeneratedDecimal(input));
+ for(const [scale,shift] of [[100,scaleBy100],[1000,scaleBy1000]]){{
+  const denominator=10n**BigInt(decimal.fraction.length);
+  const numerator=BigInt(decimal.integer+decimal.fraction)*BigInt(scale);
+  const expected={{negative:decimal.negative,integer:String(numerator/denominator),
+   fraction:String(numerator%denominator).padStart(decimal.fraction.length,'0').replace(/0+$/,'')}};
+  let trims=0;
+  const original=String.prototype.replace;
+  String.prototype.replace=function(pattern,...args){{
+   if(pattern instanceof RegExp && pattern.source==='0+$') trims++;
+   return Reflect.apply(original,this,[pattern,...args]);
+  }};
+  let actual;
+  try{{actual=shift(decimal)}}finally{{String.prototype.replace=original}}
+  assert.deepEqual(actual,expected,input+'/'+scale);
+  assert.equal(trims,0,'scaling must reuse the parser fraction invariant');
+ }}
+}}
+assert.doesNotThrow(()=>scaleBy100(parseGeneratedDecimal('9'.repeat(8190))));
+assert.throws(()=>scaleBy1000(parseGeneratedDecimal('9'.repeat(8190))),RangeError);
+console.log('ok');
+"#
+    );
+    assert_eq!(execute(&script), "ok");
+}
