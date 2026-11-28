@@ -430,6 +430,14 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       supplied-Date observations, strict JS/TS, and complete Vite 7/8 consumers pass.
       Additional unmatched fields still fail without changing prior output. General distance
       matching, missing-field synthesis, calendars, and selectable zones remain open.
+      Unambiguous same-field numeric/text width matching now also compiles requests such as
+      `yyyyMMdd` and `yMMMMd` (GEN-A101). Exact records, locale overrides, clock-width defaults,
+      numeric/text boundaries, field kinds, and quoting retain their semantics; conflicting ties
+      fail. The unified matcher replaces separate year-width handling. Sixteen locales and
+      256 pinned/ICU plans supply 2,304 expectations; three host zones, native previews, and
+      six source paths add 2,592 native/generated comparisons. Six ordinary/physical/standalone
+      locale projects, checked JS/TS, native failure atomicity, Clippy, and complete Vite 7/8
+      consumers pass. Cross-field matching, missing-field synthesis, calendars, and zones remain open.
       Gregorian quarter fields `Q`/`q` now compile numeric arithmetic or four-name vectors for
       all widths and contexts. Pinned quarter skeletons/symbols are checked across 508 locale
       records; generated requests execute in four locales, with UTC boundaries, Arabic digits,

@@ -28,7 +28,7 @@ Gregorian `y` uses the year within its era (1 BCE is year 1), shares the origina
 and pads to the requested minimum width. Only `yy` truncates to the last two digits. Year-only
 padding requests select their padding helper during generation.
 `date_request_pattern` selects/composes the requested widths or resolves an exact pinned skeleton
-ID or its year-width variant, returning a structured result; `compile_date_pattern`
+ID or unambiguous same-field width match, returning a structured result; `compile_date_pattern`
 parses CLDR quoting and validates supported field widths before target emission. UTC zone
 fields become selected localized name/GMT-zero literals or the specified ISO-zero literals;
 adjacent literals merge. Unsupported fields and unclosed quotes return structured errors with
@@ -605,9 +605,16 @@ surface. Current guarantees are:
   otherwise identical pinned skeleton: `yyMd` and `yyyyMd` use `yMd`'s locale pattern with
   the requested year width. Other field widths, literals, grammatical contexts, and field order
   retain their pinned choices. Exact IDs retain precedence, including locale width overrides.
+  Other same-field requests can select the nearest unambiguous numeric/text width match:
+  `yyyyMMdd` pads numeric date fields, while `yMMMMd` selects wide month names when the
+  pinned pattern uses textual months. Numeric and textual fields never convert into each other.
+  Fields whose skeleton widths already match keep locale overrides, and hour/minute/second
+  fields keep locale widths by default. Quoting and pattern field kinds remain intact.
+  Conflicting equal-distance patterns fail instead of selecting an arbitrary result.
   This follows the [CLDR skeleton adjustment rules](https://www.unicode.org/reports/tr35/48/tr35-dates.html#Matching_Skeletons).
   Other unavailable IDs and unsupported fields fail generation before output changes.
-  General distance matching, missing-field synthesis, and host-formatting fallback are absent.
+  Cross-field substitution, numeric/text conversion, missing-field synthesis, and host-formatting
+  fallback are absent.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
   first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed extended
   years, while `y` renders the year of era. `YY` keeps the last two absolute digits and the sign;

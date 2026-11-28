@@ -23,14 +23,17 @@ literal result, even when those literals have different source spans. Validation
 remain observable. This applies to private standalone and selected page classifiers; public
 classifiers and dispatches without a fallback retain their behavior.
 
-## Date skeleton year widths
+## Date skeleton widths
 
 Regenerate output to use year-width variants such as `@date(skeleton = "yyMd")` or
 `yyyyMMMd`. The compiler selects an otherwise identical pinned skeleton and adjusts its
 year field while preserving locale-specific month/day widths, literals, and grammatical
 contexts. Exact skeletons and existing styles retain their output and precedence. No source
-changes are required. This adds year-width matching; general distance matching, missing-field
-synthesis, other calendars, and selectable time zones remain unsupported.
+changes are required. Regeneration also enables unambiguous same-field numeric/text width
+matches such as `yyyyMMdd` and `yMMMMd`. Matching skeleton widths retain locale pattern
+overrides; hour/minute/second fields retain locale widths by default. Numeric/text conversion,
+cross-field substitution, conflicting equal-distance patterns, missing-field synthesis, other
+calendars, and selectable time zones remain unsupported.
 
 ## Default date request reuse
 

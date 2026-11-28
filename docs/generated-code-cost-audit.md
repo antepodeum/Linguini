@@ -1461,3 +1461,34 @@ caller error identity:
 
 The shared helper eliminates one regex/replace operation per scaling call. These results do
 not establish elapsed-time or heap improvements, or eliminate repeated plural normalization.
+
+## Same-field date skeleton widths
+
+GEN-A101 extends build-time matching from year widths to unambiguous numeric/text widths
+with the same fields. Exact records retain precedence. Matching-width locale overrides,
+default clock widths, quoted literals, field kinds, and grammatical contexts survive adjustment;
+numeric and textual pattern fields never convert into one another. Conflicting equal-distance
+patterns fail. The unified scanner replaces the separate year-width implementation.
+
+The independent ICU oracle is seeded with pinned skeleton/pattern pairs exported through
+`tests/support/date-skeleton-inputs.rs`; `tests/support/date-skeleton-widths.py` reproduces the
+256-plan, sixteen-locale corpus. Its 2,304 expectations cover numeric padding, wide/narrow month
+names, weekday/quarter widths, default clock widths, BCE/era years, and supplementary digits.
+Generated code executes in three host zones. Native previews execute the corpus, while six
+source paths add 2,592 native/generated comparisons using one shared date-corpus harness.
+Six projects exercise defaults, aliases, functions, and callable forms in ordinary/physical/
+standalone output. Getter counts and caller error identity remain observable.
+
+Checked JavaScript/TypeScript, the native unmatched-field preserved-output regression, and
+scoped Clippy pass. Existing code/declaration/map goldens retain their bytes. The complete
+three-format English consumer emits one import-free chunk, preserving two year reads for its
+two date-bearing calls:
+
+| Vite | Minified / gzip / Brotli bytes |
+| --- | ---: |
+| 7.3.3 | 1,703 / 919 / 800 |
+| 8.0.13 | 1,653 / 902 / 789 |
+
+The previous compiler rejected these requests, so these are absolute supported-consumer costs.
+There is no runtime matcher or raw pattern catalog, and no speed/heap claim. Cross-field
+substitution, missing-field synthesis, calendars, zones, and the broader page matrix remain open.

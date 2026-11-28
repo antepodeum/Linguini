@@ -39,9 +39,11 @@ style uses the locale's pinned standard scientific pattern and exponent symbols.
 accepts
 `style = "full|long|medium|short"` and/or `time_style = "full|long|medium|short"`, or an exclusive
 `skeleton = "yMMMd"` selecting an exact pinned Gregorian `availableFormats` ID. Repeating its
-year field also selects a width variant, such as `yyMMMd` or `yyyyMMMd`; all other skeleton
-fields must remain identical. Other unavailable IDs and unsupported fields fail generation.
-Exact quarter IDs such as `yQQQ` and `yQQQQ` support the same year-width adjustment.
+year field also selects a width variant, such as `yyMMMd` or `yyyyMMMd`. Other unambiguous
+same-field numeric/text width matches include `yyyyMMdd` and `yMMMMd`; matching fields retain
+locale pattern overrides, and hour/minute/second widths retain their locale defaults. Numeric
+and textual fields never convert into each other. Conflicting equally close patterns, missing
+fields, and unsupported fields fail generation. Exact IDs retain precedence.
 Currency formatting accepts static `display = "symbol|code"` and `accounting = "true|false"`
 options alongside its three-letter `code`. Omitted display selects the localized symbol;
 code display uses uppercase ISO text with the selected locale's currency pattern and precision.

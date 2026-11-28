@@ -1155,6 +1155,7 @@ fn increment_integer(integer: &mut String) {
 mod tests {
     mod currency_affixes;
     mod currency_display;
+    mod date_corpus;
     mod date_defaults;
     mod decimal_separator;
     mod number_rounding;
@@ -1162,6 +1163,7 @@ mod tests {
     mod optional_integer;
     mod plural_inputs;
     mod scientific;
+    mod skeleton_widths;
     mod year_width;
 
     use linguini_cldr::NumberAffix;

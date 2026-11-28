@@ -10,6 +10,7 @@ mod optional_integer;
 mod padding;
 mod rounding;
 mod scientific;
+mod skeleton_widths;
 mod week_year;
 mod weeks;
 mod year_width;

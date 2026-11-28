@@ -4,7 +4,7 @@ use crate::FormatterRequest;
 use linguini_cldr::{compiled_time_zone_formatting, DateFormatData, FormatWidths};
 use std::fmt;
 
-mod year_width;
+mod skeleton;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternPart {
@@ -69,7 +69,7 @@ impl fmt::Display for DatePatternError {
 
 impl std::error::Error for DatePatternError {}
 
-/// Select CLDR style widths, exact skeletons, or year-width variants of a pinned skeleton.
+/// Select CLDR styles, exact skeletons, or unambiguous same-field width matches.
 pub fn date_request_pattern(
     dates: &DateFormatData,
     request: &FormatterRequest,
@@ -85,7 +85,7 @@ pub fn date_request_pattern(
                     .iter()
                     .find(|(name, _)| *name == skeleton)
                     .map(|(_, pattern)| (*pattern).to_owned())
-                    .or_else(|| year_width::pattern(&calendar, skeleton))
+                    .or_else(|| self::skeleton::pattern(&calendar, skeleton))
             })
             .ok_or_else(|| DatePatternError::MissingSkeleton {
                 locale: dates.locale.to_owned(),
