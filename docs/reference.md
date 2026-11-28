@@ -653,6 +653,8 @@ surface. Current guarantees are:
   `MMMMW`, including patterns such as Scottish Gaelic `yMMM` that contain `Y`. For example,
   English `@date(calendar = "iso8601", skeleton = "yw")` formats 2021-01-01 as
   `week 53 of 2020`. Calendar selection does not request an ISO machine-readable date string.
+  Equal complete date plans share formatter implementations within each locale, including
+  year-week and month-week requests. Each call retains independent input evaluation and Date getter reads.
   Mixed Gregorian/ISO requests share symbols and equal week helpers; different selected rules
   compile into separate scalar arithmetic, with no runtime calendar switch.
   Japanese dates follow the pinned era start days, including changes within a year. For example,

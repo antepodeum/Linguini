@@ -2272,3 +2272,42 @@ features. Checked date consumers pass on TypeScript 5.9.3 and 6.0.3. A forced pa
 against `90d5c10` passes all 223 CLDR checks and identifies exactly the documented
 `DatePatternPlan.week` struct-literal break in the planner; its other 222 checks pass. The
 comparison intentionally fails patch compatibility for that prerelease source change.
+
+## Equal complete date implementations
+
+GEN-A133 extends resolved-plan sharing to ordinary date patterns and finite year/month-week
+plans. Shared planner types still own CLDR resolution; the target caches their complete values
+before projecting syntax or allocating target tables. The existing number/date alias renderer
+uses canonical ESM exports or local constants. Different selected week policies remain distinct.
+No input values or rendered results are cached, and public message wrappers retain identity.
+Internal helper identity and `name` can reflect a canonical implementation.
+
+The regression test fails on the previous compiler's duplicate English bodies, then executes
+both request orders and export modes across six equal/distinct date/week cases. Each call still
+reads the supplied Date independently and preserves getter exceptions and invalid-date errors.
+Ordinary/physical/standalone source execution and strict checked JavaScript on TypeScript 5.9.3
+and 6.0.3 pass. The English ISO standalone golden replaces one duplicate function with a local
+alias; a checked ESM golden verifies the exported alias. Other existing goldens are unchanged.
+All 260 emitter and 130 CLI unit tests plus CLI integrations pass, as does scoped strict Clippy.
+
+`tests/support/date-calendar-costs.mjs` executes the same complete consumers against the
+`61742de` compiler and the updated compiler. Values below are raw / gzip / Brotli bytes.
+Each consumer retains one import-free chunk, all ICU reference results, three caller year
+reads, and thrown getter identity:
+
+| Locale | Vite | Before | Shared plans |
+| --- | --- | --- | --- |
+| en / en-US-u-fw-sun | 7.3.3 | 1,881 / 958 / 845 | 1,775 / 947 / 835 |
+| en / en-US-u-fw-sun | 8.0.13 | 1,827 / 945 / 828 | 1,727 / 936 / 824 |
+| gd | 7.3.3 | 2,184 / 1,118 / 1,018 | 2,081 / 1,109 / 1,015 |
+| gd | 8.0.13 | 2,134 / 1,094 / 996 | 2,033 / 1,087 / 988 |
+| gd-u-rg-uszzzz | 7.3.3 | 2,275 / 1,133 / 1,021 | 2,275 / 1,133 / 1,021 |
+| gd-u-rg-uszzzz | 8.0.13 | 2,223 / 1,104 / 994 | 2,223 / 1,104 / 994 |
+
+Equal-plan consumers emit two date bodies instead of three. The distinct-policy control keeps
+three and retains the same measured sizes. The unchanged twenty-one-message / eighteen-function
+SSR fixture still measures 17,995 / 7,057 / 5,472 bytes in English and 18,366 / 7,117 / 5,540 in
+French; focused SSR, CSR-disabled pages, and child hydration pass. These results establish
+removed duplicate code and measured transfer changes, without a heap or timing claim. Plans
+with different unused metadata are deliberately outside this complete-equality change; broader
+specialization, platform-operation pruning, and exact page-demand acceptance remain open.

@@ -27,6 +27,7 @@ const manifest=JSON.parse(readFileSync(resolve(root,'generated/bundler/manifest.
 const selectors=[{calendar:'iso8601',skeleton:'yMMM'},{calendar:'gregory',skeleton:'yMMM'},{calendar:'iso8601',style:'full'}];
 for (const locale of locales) {
   const runtime=readFileSync(resolve(root,`generated/locales/${locale}/_runtime.js`),'utf8');
+  const dateHelpers=(runtime.match(/function formatDate/g)??[]).length;
   const weekHelpers=(runtime.match(/function getWeekYear\w*\(/g)??[]).length;
   assert.equal(weekHelpers,locale==='gd-u-rg-uszzzz'?2:locale==='gd'?1:0);
   const artifact=manifest.messages['lab.root'].locales[locale].module;
@@ -55,6 +56,6 @@ for (const locale of locales) {
     const failure=new Error('date getter');date.getUTCFullYear=()=>{throw failure;};
     assert.throws(()=>message(date,date,'receipt'),error=>error===failure);
     assert.throws(()=>message(NaN,0,'receipt'),RangeError);
-    console.log(JSON.stringify({version,locale,raw:Buffer.byteLength(code),gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length,weekHelpers,chunks:1}));
+    console.log(JSON.stringify({version,locale,raw:Buffer.byteLength(code),gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length,dateHelpers,weekHelpers,chunks:1}));
   }
 }

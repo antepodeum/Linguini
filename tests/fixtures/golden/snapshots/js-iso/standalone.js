@@ -28,16 +28,7 @@ function formatDate_calendar_iso8601_style_full(value) {
   return formatDate_calendar_iso8601_style_full_weekdays_4[date.getUTCDay()] + ", " + formatDate_calendar_iso8601_style_full_months_4[date.getUTCMonth()] + " " + String(date.getUTCDate()) + ", " + String(year);
 }
 
-/**
- * @param {globalThis.Date | number | string} value
- * @returns {string}
- */
-function formatDate_skeleton_yMMM(value) {
-  const date = coerceDate(value);
-  let year = date.getUTCFullYear();
-  if (year <= 0) year = 1 - year;
-  return formatDate_calendar_iso8601_skeleton_yMMM_months_3[date.getUTCMonth()] + " " + String(year);
-}
+const formatDate_skeleton_yMMM = formatDate_calendar_iso8601_skeleton_yMMM;
 
 /**
  * @param {globalThis.Date | number | string} value

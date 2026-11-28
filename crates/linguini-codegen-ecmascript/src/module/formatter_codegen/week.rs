@@ -6,14 +6,12 @@ use minijinja::context;
 pub(super) fn generate(
     locale: &str,
     dates: &linguini_cldr::DateFormatData,
-    request: &super::super::formatters::FormatterRequest,
+    plan: &linguini_codegen::WeekDatePlan,
+    month_week: bool,
     name: &str,
     exported: bool,
     shared_tables: &mut DateTables,
 ) -> (String, DateHelperRequirements) {
-    let plan = linguini_codegen::week_date_request_plan(locale, request)
-        .expect("validated Gregorian week request")
-        .expect("week request");
     let mut helpers = DateHelperRequirements::default();
     let mut patterns = Vec::new();
     for pattern in &plan.patterns {
@@ -81,7 +79,7 @@ pub(super) fn generate(
     let output = crate::templates::render(
         "formatters/week_date",
         context! {
-            name, exported, branches, factored, month_week => request.argument("skeleton") == Some("MMMMW"),
+            name, exported, branches, factored, month_week,
             month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => patterns.iter().map(pattern_context).collect::<Vec<_>>(),
             fallback => pattern_context(&patterns[plan.selection.fallback]), digits => dates.digits,
             week_year => plan.patterns.iter().any(|pattern| pattern.fields.contains(&'Y')),

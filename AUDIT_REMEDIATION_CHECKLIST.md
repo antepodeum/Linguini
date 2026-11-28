@@ -2086,6 +2086,11 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Equal complete date and finite week plans now share bodies too (GEN-A133), using the same
+      canonical alias renderer as numeric formatters. Distinct week rules stay separate; calls
+      retain their own Date observations. All 260 emitter and 130 CLI unit tests plus integrations,
+      checked JS/TS, Clippy, and focused SSR pass. Complete Vite consumers save 100–106 raw /
+      3–10 Brotli bytes where a body is removed; distinct-policy and SSR measurements stay equal.
       Equal complete numeric plans now share one implementation per emitted locale (GEN-A131).
       Runtime modules use direct ESM aliases, avoiding a local binding; standalone callers retain
       their required alias. Locale-specific affixes, accounting, and cash quanta remain distinct,

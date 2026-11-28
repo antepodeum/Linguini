@@ -34,6 +34,16 @@ symbol. Existing symbol/code output, accounting, and cash precision remain uncha
 an updated compiler before selecting this value. The native CLDR API adds
 `compiled_currency_narrow_symbol`; existing signatures and application policy are unchanged.
 
+## Shared resolved date formatters
+
+Regeneration also shares implementations for equal complete date plans, including year-week
+and month-week plans. Runtime helpers can share function identity through ESM aliases;
+standalone output uses local aliases. Internal helper `name` values can use the canonical binding.
+Different selected week rules remain distinct, including
+mixed Gregorian/ISO requests. Each call still evaluates its input and reads supplied
+Date getters independently. Public message signatures and wrapper identity are unchanged.
+No application configuration changes are required.
+
 ## Shared resolved numeric formatters
 
 Regeneration shares implementations for equal complete numeric plans within each locale.

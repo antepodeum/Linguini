@@ -4,6 +4,7 @@ mod currency_symbols;
 mod currency_usage;
 mod date_composition;
 mod date_fractions;
+mod date_sharing;
 mod day_period_inheritance;
 mod decimal_separator;
 mod digit_callbacks;
@@ -52,7 +53,7 @@ fn generated_date_request(
     super::generated_date_request(
         locale,
         dates,
-        request,
+        &DateFormatterPlan::for_request(locale, dates, request),
         name,
         exported,
         &mut DateTables::new(),

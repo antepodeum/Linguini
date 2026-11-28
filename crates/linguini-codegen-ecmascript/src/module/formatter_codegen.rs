@@ -35,6 +35,7 @@ pub(super) fn formatter_data_declaration(
     let mut output = crate::templates::render("formatters/types", context! { needs_number });
     let mut plans = Vec::new();
     let mut numeric_bindings: Vec<(linguini_codegen::NumberFormatPlan, String)> = Vec::new();
+    let mut date_bindings: Vec<(DateFormatterPlan, String)> = Vec::new();
     let mut date_helpers = DateHelperRequirements::default();
     let mut week_plans = Vec::new();
     let mut date_tables = DateTables::new();
@@ -61,16 +62,7 @@ pub(super) fn formatter_data_declaration(
                 if let Some((_, binding)) =
                     numeric_bindings.iter().find(|(plan, _)| *plan == selected)
                 {
-                    if export_helpers {
-                        output.push_str(
-                            &super::exports::ValueExport::alias(&name, binding).statement(true),
-                        );
-                    } else {
-                        output.push_str(&crate::templates::render(
-                            "module/constant",
-                            context! {name, value => binding, exported => false},
-                        ));
-                    }
+                    output.push_str(&formatter_alias(&name, binding, export_helpers));
                     continue;
                 }
                 let plan = number_plan_context(&selected, &mut digit_bindings);
@@ -83,10 +75,16 @@ pub(super) fn formatter_data_declaration(
             }
             linguini_ir::IrFormatterKind::Date => {
                 let dates = compiled_date_formatting(locale).expect("validated date locale");
+                let selected = DateFormatterPlan::for_request(locale, &dates, request);
+                if let Some((_, binding)) = date_bindings.iter().find(|(plan, _)| *plan == selected)
+                {
+                    output.push_str(&formatter_alias(&name, binding, export_helpers));
+                    continue;
+                }
                 let (source, helpers) = generated_date_request(
                     locale,
                     &dates,
-                    request,
+                    &selected,
                     &name,
                     export_helpers,
                     &mut date_tables,
@@ -101,6 +99,7 @@ pub(super) fn formatter_data_declaration(
                 }
                 date_helpers.japanese |= helpers.japanese;
                 date_helpers.japanese_year |= helpers.japanese_year;
+                date_bindings.push((selected, name));
             }
             linguini_ir::IrFormatterKind::Unknown(_) => unreachable!("validated formatter request"),
         }
@@ -315,21 +314,64 @@ struct DateHelperRequirements {
 
 type DateTables = std::collections::BTreeMap<String, Vec<&'static str>>;
 
+fn formatter_alias(name: &str, binding: &str, exported: bool) -> String {
+    if exported {
+        super::exports::ValueExport::alias(name, binding).statement(true)
+    } else {
+        crate::templates::render(
+            "module/constant",
+            minijinja::context! {name, value => binding, exported},
+        )
+    }
+}
+
+/// Common semantic plans wrapped only to select target syntax and share target bindings.
+#[derive(PartialEq, Eq)]
+enum DateFormatterPlan {
+    Pattern(linguini_codegen::DatePatternPlan),
+    Week {
+        plan: linguini_codegen::WeekDatePlan,
+        month: bool,
+    },
+}
+
+impl DateFormatterPlan {
+    fn for_request(
+        locale: &str,
+        dates: &linguini_cldr::DateFormatData,
+        request: &super::formatters::FormatterRequest,
+    ) -> Self {
+        if let Some(plan) = linguini_codegen::week_date_request_plan(locale, request)
+            .expect("validated CLDR week request")
+        {
+            Self::Week {
+                plan,
+                month: request.argument("skeleton") == Some("MMMMW"),
+            }
+        } else {
+            Self::Pattern(
+                linguini_codegen::DatePatternPlan::for_request(locale, dates, request)
+                    .expect("validated CLDR date request"),
+            )
+        }
+    }
+}
+
 fn generated_date_request(
     locale: &str,
     dates: &linguini_cldr::DateFormatData,
-    request: &super::formatters::FormatterRequest,
+    plan: &DateFormatterPlan,
     name: &str,
     exported: bool,
     shared_tables: &mut DateTables,
 ) -> (String, DateHelperRequirements) {
-    if matches!(request.argument("skeleton"), Some("yw" | "MMMMW")) {
-        return week::generate(locale, dates, request, name, exported, shared_tables);
-    }
-
-    let plan = linguini_codegen::DatePatternPlan::for_request(locale, dates, request)
-        .expect("validated CLDR date request");
-    let pattern = project_date_parts(&plan, dates, name, locale, shared_tables);
+    let plan = match plan {
+        DateFormatterPlan::Week { plan, month } => {
+            return week::generate(locale, dates, plan, *month, name, exported, shared_tables);
+        }
+        DateFormatterPlan::Pattern(plan) => plan,
+    };
+    let pattern = project_date_parts(plan, dates, name, locale, shared_tables);
     (
         crate::templates::render(
             "formatters/date",
