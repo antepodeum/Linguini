@@ -4,6 +4,17 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Explicit SvelteKit cookie persistence
+
+For a cookie-writing policy, pass `persistCookie: persistLocaleCookie` to `createHandle` and
+import the helper from `@antepodeum/linguini-web/server`. `persistCookie: false` still disables
+hook writes. Boolean `true`, or omitting the transport while the policy writes cookies, now
+produces a migration error. This prevents silently dropping persistence when upgrading.
+Cookie serialization and sink selection remain in the web adapter; metadata-only hooks no
+longer import their implementation. Supplied asynchronous transports finish before the response
+is returned, and their failures propagate. Switch-endpoint persistence stays owned by the
+selected web switch handler.
+
 ## Explicit SvelteKit switch handlers
 
 Replace `createHandle(web, { switchRoute: routeOptions })` with

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createWebLocaleI18n,pathLocale,cookieLocale,localStorageLocale} from '@antepodeum/linguini-web';
-import {createLocaleSwitchHandler} from '@antepodeum/linguini-web/server';
+import {createLocaleSwitchHandler,persistLocaleCookie} from '@antepodeum/linguini-web/server';
 import {createReroute} from '../dist/index.js';
 import {createHandle,createLoad} from '../dist/server.js';
 
@@ -39,9 +39,11 @@ test('hooks retain request-local metadata across concurrent rendering without me
 
 test('application hook configuration controls redirects, exclusions, and cookie persistence', async () => {
   const web=createWebLocaleI18n(runtime,{routing:{localePrefix:'always'},locale:{sources:[cookieLocale({name:'LANG',httpOnly:true})]},routes:{exclude:['/api/**']}},environment);
+  assert.throws(()=>createHandle(web),/requires persistCookie/);
+  assert.throws(()=>createHandle(web,{persistCookie:true}),/Pass persistLocaleCookie/);
   let resolved=0;
   const resolve=async()=>{resolved++;return new Response('normal');};
-  const handle=createHandle(web);
+  const handle=createHandle(web,{persistCookie:persistLocaleCookie});
   const redirect=await handle({event:event('/app/page',{cookie:'LANG=fr'}),resolve});
   assert.equal(redirect.status,307);
   assert.equal(redirect.headers.get('location'),'/app/fr/page');
@@ -53,7 +55,7 @@ test('application hook configuration controls redirects, exclusions, and cookie 
   assert.equal(excluded.locals.linguini,undefined);
   const pathless=createWebLocaleI18n(runtime,{routing:{localePrefix:'never'},locale:{sources:[cookieLocale({name:'LANG'})]}},environment);
   const immutable=await fetch('data:text/plain,streamed');
-  const response=await createHandle(pathless)({event:event('/app/page',{cookie:'LANG=ar'}),resolve:async()=>immutable});
+  const response=await createHandle(pathless,{persistCookie:persistLocaleCookie})({event:event('/app/page',{cookie:'LANG=ar'}),resolve:async()=>immutable});
   assert.equal(await response.text(),'streamed');
   assert.match(response.headers.get('set-cookie'),/^LANG=ar;/);
   const untouched=new Response('plain');
@@ -65,11 +67,32 @@ test('server switching is optional runtime policy and storage-only resolution is
   const web=createWebLocaleI18n(runtime,{routing:{localePrefix:'never'},locale:{sources:[cookieLocale({name:'LANG'})]}},environment);
   assert.throws(()=>createHandle(web,{switchRoute:{path:'/locale/{locale}'}}),/switchHandler/);
   const switchHandler=createLocaleSwitchHandler(web,{path:'/locale/{locale}'});
-  const handle=createHandle(web,{switchHandler});
+  const handle=createHandle(web,{switchHandler,persistCookie:false});
   const response=await handle({event:event('/app/locale/fr?return=/app/page'),resolve(){throw Error('switch must bypass rendering');}});
   assert.equal(response.status,303);
   assert.equal(response.headers.get('location'),'/app/page');
   assert.match(response.headers.get('set-cookie'),/^LANG=fr;/);
+});
+
+test('hook persistence awaits selected transports and preserves failures', async () => {
+  const web=createWebLocaleI18n(runtime,{routing:{localePrefix:'never'},locale:{sources:[cookieLocale({name:'LANG'})]}},environment);
+  let release,started;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const entered=new Promise(resolve=>{started=resolve;});
+  const handle=createHandle(web,{persistCookie:async (...args)=>{
+    started();await gate;persistLocaleCookie(...args);
+  }});
+  let published=false;
+  const request={event:event('/app/page',{cookie:'LANG=fr'}),resolve:async()=>new Response('rendered')};
+  const pending=handle(request).then(response=>{published=true;return response;});
+  await entered;
+  assert.equal(published,false);
+  release();
+  const response=await pending;
+  assert.equal(await response.text(),'rendered');
+  assert.match(response.headers.get('set-cookie'),/^LANG=fr;/);
+  const failure=new Error('persistence failed');
+  await assert.rejects(createHandle(web,{persistCookie:async()=>{throw failure;}})(request),error=>error===failure);
 });
 
 test('localized canonical URLs leave trailing-slash normalization to SvelteKit', async () => {

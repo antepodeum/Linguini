@@ -1740,3 +1740,25 @@ hook/graph checks pass, alongside a packed strict-TypeScript consumer (including
 and wrong-handler negative cases) and all documented SvelteKit variants. This is an ownership
 and graph-reachability correction; no timing or retained-heap improvement is claimed. Generic
 browser controls and other optional platform operations retain their WEB-A13 acceptance work.
+
+
+## Explicit cookie persistence in SvelteKit
+
+GEN-A112 completes the server hook's transport boundary: `persistCookie` accepts the existing
+web helper or `false`. Cookie-writing policies require an explicit choice; omitted transports
+and the retired boolean `true` fail at construction instead of silently losing persistence.
+The hook imports helper types only and waits for a selected transport before returning its
+response. A switch endpoint continues to own its own selected persistence independently.
+
+The metadata-only production graph excludes both web `cookie.js` and `server.js`, with no
+serializer or header-writing markers in its single import-free chunk. Cookie policy validation
+remains part of metadata normalization. The pre-change graph control fails. Selected execution
+preserves canonical redirects, route exclusions, immutable response headers/body, explicit
+opt-outs, asynchronous completion, and thrown identity. Eleven hook/graph checks pass, as do
+packed strict TypeScript with positive/negative/async contracts and all documented Kit variants.
+
+The real site passes type checking, production build, exact graphs (three pages, nine locales,
+27 self-contained payloads), and ten browser/live-SSR checks after selecting the shared helper
+in its hook. The measured message payload bytes retain their preceding values. These checks establish
+ownership and graph reachability; no timing or heap reduction is claimed. Generic browser
+control transports retain their separate WEB-A13 work.

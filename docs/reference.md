@@ -49,6 +49,10 @@ Cookie serialization is an explicit `serializeLocaleCookie(web, locale, input)` 
 `@antepodeum/linguini-web`; server writes use `persistLocaleCookie(web, target, locale, input)`
 from `@antepodeum/linguini-web/server`. The metadata/routing object holds normalized policy,
 without owning those implementations. Client controls and framework hooks compose them.
+SvelteKit hooks receive cookie persistence as `persistCookie: persistLocaleCookie`, or `false`
+to disable writes. Cookie-writing policies require an explicit choice. Optional switch endpoints
+use `switchHandler: createLocaleSwitchHandler(web, options)` from the same web server entry.
+Metadata-only hooks import neither transport implementation.
 For `secure: "auto"`, cookie helpers select the per-call origin, configured environment origin,
 then browser location. Explicit per-call secure flags and fixed cookie policies retain priority.
 Configured environment origins must be absolute HTTP(S) strings or URL objects without

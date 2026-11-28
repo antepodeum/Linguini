@@ -98,11 +98,12 @@ Create the request hooks and root data loader:
 ```ts
 // src/hooks.server.ts
 import { createHandle, getPagePayload } from "@antepodeum/linguini-sveltekit/server";
-import { createLocaleSwitchHandler } from "@antepodeum/linguini-web/server";
+import { createLocaleSwitchHandler, persistLocaleCookie } from "@antepodeum/linguini-web/server";
 import { createRequestWeb } from "$lib/linguini-web";
 const web = createRequestWeb();
 export const handle = createHandle(web, {
   getPagePayload,
+  persistCookie: persistLocaleCookie,
   switchHandler: createLocaleSwitchHandler(web, {
     path: "/_linguini/locale/{locale}", returnQuery: "return", status: 303,
   }),

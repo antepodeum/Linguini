@@ -1245,6 +1245,13 @@ TypeScript, and application/bundler imports select their capabilities.
       selected hook execution, packed positive/negative TypeScript contracts, and every
       documented Kit variant pass. Browser controls and remaining optional operations stay open.
 
+      Kit cookie persistence also uses an explicit shared web helper (GEN-A112), eliminating
+      cookie/server transport implementations from metadata-only hook graphs. Cookie-writing
+      policies require the helper or an explicit opt-out. Selected async transports finish before
+      response publication; failures retain identity. Packed strict types, documented Kit variants,
+      eleven hook/graph checks, site build/types/27-payload graphs, and ten browser/live-SSR
+      checks pass. Generic browser-control transport selection remains open.
+
 - [x] WEB-A14 — Normalize one `LocaleSwitchPlan` shared by browser and server transports.
 - [x] WEB-A15 — Use `localizeHref` for all path-based transitions.
 - [x] WEB-A16 — Create an optional runtime switch handler with validated same-origin return targets.

@@ -5,6 +5,8 @@ Configure the web runtime in application code, then create hooks with `createHan
 `createReroute`. Routing and persistence policy does not enter native codegen.
 Optional switch endpoints use `createLocaleSwitchHandler` from the web package; pass the
 result as `createHandle(web, { switchHandler })`.
+Cookie-writing policies also pass `persistCookie: persistLocaleCookie` from the web server
+adapter, or `persistCookie: false` to disable hook persistence.
 
 The Vite adapter compiles one initial payload per composed page and locale. Pass
 `getPagePayload` to `createHandle` and the root `createLoad`; use `createClientLoad` from

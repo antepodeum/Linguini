@@ -1,13 +1,12 @@
 import type { Handle, RequestEvent } from '@sveltejs/kit';
 import type { LinguiniLocaleRequestContext, LinguiniWebLocale } from '@antepodeum/linguini-web';
 import { createLocaleRequestContext } from '@antepodeum/linguini-web';
-import { persistLocaleCookie } from '@antepodeum/linguini-web/server';
-import type { createLocaleSwitchHandler } from '@antepodeum/linguini-web/server';
+import type { createLocaleSwitchHandler, persistLocaleCookie } from '@antepodeum/linguini-web/server';
 import {createPagePreload,pagePreloadHeader} from './page-preload.js';
 import type { PagePayload, SerializedLinguiniContext } from './types.js';
 
 export interface HandleOptions {
-  persistCookie?: boolean;
+  persistCookie?: typeof persistLocaleCookie | false;
   getPagePayload?: LoadOptions['getPagePayload'];
   switchHandler?: ReturnType<typeof createLocaleSwitchHandler>;
 }
@@ -19,7 +18,15 @@ export function createHandle<Locale extends string>(web: LinguiniWebLocale<Local
   if (web.options.locale.sources.length === 1 && web.options.locale.sources[0] === 'local-storage') {
     throw new TypeError('SvelteKit SSR requires a server-readable locale source');
   }
-  const persistCookie = options.persistCookie !== false && web.options.locale.switch.writesCookie;
+  const cookiePersistence = options.persistCookie;
+  if (cookiePersistence !== undefined && cookiePersistence !== false && typeof cookiePersistence !== 'function') {
+    throw new TypeError('Pass persistLocaleCookie as persistCookie, or false to disable persistence');
+  }
+  const writesCookie = web.options.locale.switch.writesCookie;
+  if (writesCookie && cookiePersistence === undefined) {
+    throw new TypeError('Cookie switching requires persistCookie: persistLocaleCookie, or persistCookie: false');
+  }
+  const persistCookie = writesCookie ? cookiePersistence : undefined;
   const switchLocale = options.switchHandler;
   return async ({event, resolve}) => {
     if (web.shouldExclude(event.url)) return resolve(event);
@@ -40,7 +47,7 @@ export function createHandle<Locale extends string>(web: LinguiniWebLocale<Local
     // would alternate with SvelteKit's own canonical redirect indefinitely.
     if (location && new URL(location, event.url).pathname.replace(/\/+$/, '') !== event.url.pathname.replace(/\/+$/, '')) {
       const response = new Response(null, {status:307, headers:{location}});
-      if (persistCookie) persistLocaleCookie(web, response, locale, {origin:event.url.origin});
+      if (persistCookie) await persistCookie(web, response, locale, {origin:event.url.origin});
       return response;
     }
     const payload = !event.isDataRequest && event.route?.id && options.getPagePayload
@@ -57,7 +64,7 @@ export function createHandle<Locale extends string>(web: LinguiniWebLocale<Local
     // Fetch responses may have immutable headers; preserve their streaming body.
     const persisted = new Response(response.body, {status:response.status, statusText:response.statusText, headers:response.headers});
     if (header) persisted.headers.set('link',header + ', ' + response.headers.get('link'));
-    if (persistCookie) persistLocaleCookie(web, persisted, locale, {origin:event.url.origin});
+    if (persistCookie) await persistCookie(web, persisted, locale, {origin:event.url.origin});
     return persisted;
   };
 }
