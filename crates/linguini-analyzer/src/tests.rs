@@ -1379,3 +1379,27 @@ fn inherited_globals_keep_priority_whole_declarations_and_source_local_diagnosti
         "{diagnostics:?}"
     );
 }
+
+#[test]
+fn alias_typed_form_properties_keep_their_resolved_argument_type() {
+    let schema = parse_schema("enum Fruit { apple }\nenum Gender { male }\ntype Tone = Gender\ntype Voice = Tone\nroot(fruit: Fruit, value: String)\n").unwrap();
+    let declarations = r#"impl Fruit { apple { Tone = male
+Voice = male } }
+form Pronoun(Gender) { male => He }
+fn Forward(tone: Tone) { _ => {Pronoun(tone)} }
+"#;
+    let source = format!("{declarations}root = {{Pronoun(fruit.Tone)}} / {{Pronoun(fruit.Voice)}} / {{Forward(fruit.Voice)}} / {{fn(copy: fruit.Voice) {{ _ => {{Pronoun(copy)}} }} }}\n");
+    let diagnostics = analyze_project_expressions(&schema, &parse_locale(&source).unwrap());
+    assert!(diagnostics.is_empty(), "{diagnostics:#?}");
+    for value in ["Pronoun(value)", "Forward(value)"] {
+        let invalid = parse_locale(&format!("{declarations}root = {{{value}}}\n")).unwrap();
+        let diagnostics = analyze_project_expressions(&schema, &invalid);
+        assert_eq!(diagnostics.len(), 1, "{diagnostics:?}");
+        assert!(
+            diagnostics[0]
+                .message
+                .contains("expects `Gender`, got `String`"),
+            "{diagnostics:?}"
+        );
+    }
+}

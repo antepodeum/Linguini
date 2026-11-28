@@ -1086,8 +1086,11 @@ impl Fruit {
 ```
 
 **Enum-valued properties** use `TypeName = value`. When the PascalCase key
-resolves to an enum, locale-expression analysis treats property access as that
-enum type. The current analyzer does not yet validate the property's text value
+resolves to an enum or a chain of enum aliases, locale-expression analysis treats property
+access as the underlying enum type. For example, with `type Tone = Gender`, `fruit.Tone`
+can be passed to a function expecting `Gender` or another alias of that enum. This also
+applies to inherited forms and captured inline bindings. The current analyzer does not yet
+validate the property's text value
 against the enum variants.
 
 ```lgl fragment=property-declarations

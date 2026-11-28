@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Enum-alias form properties
+
+Enum-valued form properties now resolve alias chains before function/form argument checks.
+Programs such as `Pronoun(fruit.Tone)`, where `Tone` aliases the expected `Gender` enum,
+no longer fail with a spurious type mismatch. Inherited forms and inline captures use the same
+resolved type. String arguments still fail those checks. This corrects validation; the
+source syntax, public signatures, and generated enum representation are unchanged.
+
 ## SvelteKit navigation state types
 
 `createControls(...).setLocale(locale, { state })` now checks `state` against the application's

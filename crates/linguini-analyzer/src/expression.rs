@@ -522,7 +522,11 @@ fn collect_form_properties(
                 attribute.span,
             ),
             LocaleValue::Text(_) if enum_names.contains(attribute.name.value.as_str()) => {
-                FormProperty::typed(&attribute.name.value, &attribute.name.value, attribute.span)
+                FormProperty::typed(
+                    &attribute.name.value,
+                    resolve_schema_type(&attribute.name.value, type_aliases),
+                    attribute.span,
+                )
             }
             LocaleValue::Text(_) | LocaleValue::Object(_) => {
                 FormProperty::new(&attribute.name.value, attribute.span)

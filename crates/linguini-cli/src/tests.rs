@@ -3,6 +3,8 @@ use clap::CommandFactory;
 use std::fs;
 use tempfile::{Builder, TempDir};
 
+mod form_aliases;
+
 fn temp_project_dir(name: &str) -> std::io::Result<TempDir> {
     Builder::new()
         .prefix(&format!("linguini-{name}-"))

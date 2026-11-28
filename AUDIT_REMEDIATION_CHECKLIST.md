@@ -346,6 +346,11 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 
 - [x] #98 — Analyze `foo()` as a call.
 - [x] #99 — Resolve and type-check complete property paths.
+      Enum-alias property results now use the same canonical enum type as function arguments
+      (GEN-A116), fixing false errors for direct/chained aliases. All 62 analyzer tests and a
+      real inherited English/French check/preview/build/execution case pass. Invalid arguments
+      still fail without overwriting prior output; the existing one-member source grammar and
+      generated representations remain unchanged. Strict analyzer/CLI Clippy passes.
 - [x] #100 — Check form and method call arity and types.
 - [x] #101 — Require numeric plural selectors.
 - [x] #102 — Type-check user-function arguments.
