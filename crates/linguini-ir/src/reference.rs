@@ -1780,7 +1780,10 @@ fn validate_formatters(
         let (allowed, expected_type): (&[&str], Option<&str>) = match &formatter.kind {
             FormatterKind::Number => (&["style"], Some("numeric")),
             FormatterKind::Currency => (&["code", "accounting", "display"], Some("numeric")),
-            FormatterKind::Date => (&["style", "time_style", "skeleton"], Some("Date")),
+            FormatterKind::Date => (
+                &["style", "time_style", "skeleton", "calendar"],
+                Some("Date"),
+            ),
             FormatterKind::Unknown(name) => {
                 errors.push(IrReferenceError::new(
                     "IR028",
@@ -1863,6 +1866,14 @@ fn validate_formatters(
                         "currency formatter option `display` must be symbol or code",
                         span,
                     ));
+                }
+                ("date", "calendar")
+                    if !matches!(
+                        argument.value.as_str(),
+                        "gregory" | "gregorian" | "buddhist" | "roc"
+                    ) =>
+                {
+                    errors.push(IrReferenceError::new("IR031", "date formatter option `calendar` must be gregory, gregorian, buddhist, or roc", span));
                 }
                 ("date", "style")
                     if !matches!(

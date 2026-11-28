@@ -23,3 +23,5 @@ scientific = {value @number(style = "scientific")}
 currency_code = {value @currency(code = "USD", display = "code")}
 precise_stamp = {value}
 fallback_stamp = EN_FALLBACK {value}
+buddhist_stamp = {value @date(calendar = "buddhist", skeleton = "GyyyyMMdd")}
+roc_stamp = {value @date(calendar = "roc", skeleton = "Gy")}

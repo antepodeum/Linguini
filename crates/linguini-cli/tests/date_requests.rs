@@ -4,6 +4,33 @@ use tempfile::TempDir;
 
 #[test]
 fn native_year_width_requests_build_preview_and_retain_output_on_missing_fields() {
+    assert_date_requests(
+        include_str!("../../../tests/fixtures/codegen/date-year-widths/schema.lgs"),
+        include_str!("../../../tests/fixtures/codegen/date-year-widths/en.lgl"),
+        include_str!("../../../tests/fixtures/codegen/date-year-widths.json"),
+        r#"[{"skeleton":"yyyyMd"},{"skeleton":"yyMMM"},{"skeleton":"yyyyyyQQQQ"}]"#,
+        ("yyyyMd", "yyyyMdP", "skeleton"),
+    );
+}
+
+#[test]
+fn native_calendar_requests_build_preview_and_retain_output_on_invalid_calendar() {
+    assert_date_requests(
+        include_str!("../../../tests/fixtures/codegen/date-calendars/schema.lgs"),
+        include_str!("../../../tests/fixtures/codegen/date-calendars/en.lgl"),
+        include_str!("../../../tests/fixtures/codegen/date-calendars.json"),
+        r#"[{"calendar":"buddhist","skeleton":"GyyyyMMdd"},{"calendar":"roc","skeleton":"Gy"},{"calendar":"buddhist","skeleton":"GyyyyMMddHmsSSS"}]"#,
+        ("buddhist", "not-a-calendar", "calendar"),
+    );
+}
+
+fn assert_date_requests(
+    schema: &str,
+    source: &str,
+    corpus: &str,
+    selectors: &str,
+    invalid: (&str, &str, &str),
+) {
     let project = TempDir::new().unwrap();
     let root = project.path();
     fs::create_dir_all(root.join("schema")).unwrap();
@@ -11,8 +38,6 @@ fn native_year_width_requests_build_preview_and_retain_output_on_missing_fields(
     fs::write(root.join("package.json"), "{\"type\":\"module\"}").unwrap();
     fs::write(root.join("linguini.toml"),
         "[project]\nname=\"year-widths\"\ndefault_locale=\"en\"\nlocales=[\"en\",\"ru\",\"gd\",\"ar-EG\",\"ff-Adlm\",\"ccp\"]\n[paths]\nschema=\"schema\"\nlocale=\"locales\"\n[targets.ts]\nout=\"generated\"\n").unwrap();
-    let schema = include_str!("../../../tests/fixtures/codegen/date-year-widths/schema.lgs");
-    let source = include_str!("../../../tests/fixtures/codegen/date-year-widths/en.lgl");
     fs::write(root.join("schema/main.lgs"), schema).unwrap();
     for locale in ["en", "ru", "gd", "ar-EG", "ff-Adlm", "ccp"] {
         fs::write(root.join(format!("locales/main/{locale}.lgl")), source).unwrap();
@@ -24,20 +49,19 @@ fn native_year_width_requests_build_preview_and_retain_output_on_missing_fields(
             .assert()
             .success();
     }
-    fs::write(
-        root.join("expected.json"),
-        include_str!("../../../tests/fixtures/codegen/date-year-widths.json"),
-    )
-    .unwrap();
+    fs::write(root.join("expected.json"), corpus).unwrap();
+    fs::write(root.join("selectors.json"), selectors).unwrap();
     let result = std::process::Command::new("node").args(["--input-type=module","--eval",r#"
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const {cases}=JSON.parse(readFileSync('./expected.json','utf8'));
+const selectors=JSON.parse(readFileSync('./selectors.json','utf8'));
 const manifest=JSON.parse(readFileSync('./generated/bundler/manifest.json','utf8'));
 for(const locale of ['en','ru','gd','ar-EG','ff-Adlm','ccp']) {
  const {main}=await import('./generated/locales/'+locale+'.js');
  const {message}=await import('./generated/'+manifest.messages['main.root'].locales[locale].module);
- const selected=['yyyyMd','yyMMM','yyyyyyQQQQ'].map(skeleton=>cases.find(sample=>sample.locale===locale&&sample.skeleton===skeleton));
+ const selected=selectors.map(selector=>cases.find(sample=>sample.locale===locale&&Object.entries(selector).every(([key,value])=>(sample.arguments??sample)[key]===value)));
+ assert.ok(selected.every(Boolean),locale);
  for(const [index,sample] of selected[0].samples.entries()) {
   const expected=selected.map(value=>value.samples[index].expected).join('|');
   for(const fn of [main.root,message]) {
@@ -55,7 +79,7 @@ for(const locale of ['en','ru','gd','ar-EG','ff-Adlm','ccp']) {
     let original = fs::read(root.join("generated/locales/en/_runtime.js")).unwrap();
     fs::write(
         root.join("schema/main.lgs"),
-        schema.replace("yyyyMd", "yyyyMdP"),
+        schema.replace(invalid.0, invalid.1),
     )
     .unwrap();
     assert_cmd::cargo::cargo_bin_cmd!("linguini")
@@ -63,7 +87,7 @@ for(const locale of ['en','ru','gd','ar-EG','ff-Adlm','ccp']) {
         .arg("build")
         .assert()
         .failure()
-        .stderr(contains("skeleton"));
+        .stderr(contains(invalid.2));
     assert_eq!(
         fs::read(root.join("generated/locales/en/_runtime.js")).unwrap(),
         original

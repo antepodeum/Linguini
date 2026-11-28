@@ -8,5 +8,5 @@
     "strict": true,
     "target": "ES2022"
   },
-  "include": ["date.js", "consumer.js", "week-year.js", "month-week-*.js", "constant-weeks.js", "../js-year-widths/standalone.js", "../js-year-widths/consumer.ts", "../js-date-defaults/standalone.js", "../js-date-defaults/consumer.ts", "../js-skeleton-widths/standalone.js", "../js-skeleton-widths/consumer.ts", "../js-skeleton-composition/standalone.js", "../js-skeleton-composition/consumer.ts", "../js-skeleton-fractions/standalone.js", "../js-skeleton-fractions/consumer.ts"]
+  "include": ["date.js", "consumer.js", "week-year.js", "month-week-*.js", "constant-weeks.js", "../js-year-widths/standalone.js", "../js-year-widths/consumer.ts", "../js-date-defaults/standalone.js", "../js-date-defaults/consumer.ts", "../js-skeleton-widths/standalone.js", "../js-skeleton-widths/consumer.ts", "../js-skeleton-composition/standalone.js", "../js-skeleton-composition/consumer.ts", "../js-skeleton-fractions/standalone.js", "../js-skeleton-fractions/consumer.ts", "../js-calendars/standalone.js", "../js-calendars/consumer.ts"]
 }

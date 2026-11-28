@@ -1,9 +1,8 @@
 //! Native previews of ISO strings and numeric timestamps through the shared CLDR planner.
 
-use linguini_cldr::{compiled_calendar_formatting, compiled_date_formatting};
+use linguini_cldr::compiled_date_formatting;
 use linguini_codegen::{
-    date_request_pattern, decimal_digit_symbols, DateFormatPart, DatePatternPlan, FormatterRequest,
-    GregorianWeekYearPlan,
+    decimal_digit_symbols, DateFormatPart, DatePatternPlan, FormatterRequest, GregorianWeekYearPlan,
 };
 use linguini_ir::{IrFormatter, IrFormatterArgument, IrFormatterKind};
 
@@ -45,16 +44,13 @@ fn format_date_input(
 ) -> Result<String, RenderError> {
     let dates = compiled_date_formatting(locale)
         .ok_or_else(|| super::missing_cldr_data("date formatting", locale))?;
-    let calendar = compiled_calendar_formatting(dates.locale, "gregory")
-        .ok_or_else(|| super::missing_cldr_data("Gregorian calendar", locale))?;
     let request = FormatterRequest::new(&IrFormatter {
         kind: IrFormatterKind::Date,
         arguments: arguments.to_owned(),
     });
     let week = linguini_codegen::week_date_request_plan(locale, &request).map_err(pattern_error)?;
     let ordinary = if week.is_none() {
-        let pattern = date_request_pattern(&dates, &request).map_err(pattern_error)?;
-        Some(DatePatternPlan::new(locale, &pattern, &calendar).map_err(pattern_error)?)
+        Some(DatePatternPlan::for_request(locale, &dates, &request).map_err(pattern_error)?)
     } else {
         None
     };
@@ -108,12 +104,24 @@ fn format_date_input(
                 }
                 let numeric = match symbol {
                     'y' => {
-                        let year = if date.year <= 0 {
-                            1 - date.year
-                        } else {
-                            date.year
-                        };
-                        pad(if width == 2 { year % 100 } else { year }, width)
+                        let year = plan.calendar_year.year(date.year);
+                        let magnitude = year.unsigned_abs();
+                        let mut text = pad(
+                            if width == 2 {
+                                magnitude % 100
+                            } else {
+                                magnitude
+                            },
+                            width,
+                        );
+                        if year < 0 {
+                            let numbers = linguini_cldr::compiled_number_formatting(locale)
+                                .ok_or_else(|| {
+                                    super::missing_cldr_data("numeric date symbols", locale)
+                                })?;
+                            text.insert_str(0, numbers.minus_sign);
+                        }
+                        text
                     }
                     'Y' => {
                         let plan = GregorianWeekYearPlan::for_locale(locale)
@@ -165,7 +173,7 @@ fn format_date_input(
                     }
                     'G' => {
                         output.push_str(
-                            if date.year <= 0 {
+                            if plan.calendar_year.era(date.year) == 0 {
                                 symbols.bc
                             } else {
                                 symbols.ad

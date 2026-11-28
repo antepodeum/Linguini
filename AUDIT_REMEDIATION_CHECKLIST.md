@@ -458,6 +458,14 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       overrides (GEN-A108). Traditional Chinese and Latin Serbian retain their language rules;
       generated Traditional Chinese executes night/morning/afternoon boundaries and the optional
       midnight point. Pinned artifacts remain unchanged, and no runtime rule resolver is added.
+      Static Buddhist/ROC requests now select their pinned patterns and year/era arithmetic
+      through the shared request plan (GEN-A109). Single Buddhist eras become literals; signed
+      Buddhist years and both ROC eras retain exact output. Seventeen locales check 408 ICU
+      plans and 6,120 outcomes, with raw optional-midnight differences retained explicitly.
+      Native previews and six source paths add 9,180 comparisons; six module-shape projects
+      and prerender/live SSR/hydration exercise the new requests with one selected page payload.
+      General calendars (including Japanese), non-Gregorian count-dependent weeks, and zones
+      remain open.
       Gregorian quarter fields `Q`/`q` now compile numeric arithmetic or four-name vectors for
       all widths and contexts. Pinned quarter skeletons/symbols are checked across 508 locale
       records; generated requests execute in four locales, with UTC boundaries, Arabic digits,

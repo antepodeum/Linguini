@@ -45,15 +45,58 @@ fn assert_project_skeletons(
     year_reads: usize,
     golden_directory: &str,
 ) {
+    assert_project_requests(
+        source,
+        schema,
+        locale_source,
+        skeletons.map(|skeleton| serde_json::json!({"skeleton":skeleton})),
+        year_reads,
+        golden_directory,
+    );
+}
+
+#[test]
+fn calendar_defaults_functions_and_forms_execute_in_every_module_shape() {
+    assert_project_requests(
+        include_str!("../../../../tests/fixtures/codegen/date-calendars.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-calendars/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-calendars/en.lgl"),
+        [
+            serde_json::json!({"calendar":"buddhist","skeleton":"GyyyyMMdd"}),
+            serde_json::json!({"calendar":"roc","skeleton":"Gy"}),
+            serde_json::json!({"calendar":"buddhist","skeleton":"GyyyyMMddHmsSSS"}),
+        ],
+        3,
+        "js-calendars",
+    );
+}
+
+fn assert_project_requests(
+    source: &str,
+    schema: &str,
+    locale_source: &str,
+    selectors: [serde_json::Value; 3],
+    year_reads: usize,
+    golden_directory: &str,
+) {
     let corpus: serde_json::Value = serde_json::from_str(source).unwrap();
     for locale in ["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm"] {
         let (files, physical) = root_project_files(locale, schema, locale_source);
-        let selected = skeletons.map(|skeleton| {
+        let selected = selectors.each_ref().map(|selector| {
             corpus["cases"]
                 .as_array()
                 .unwrap()
                 .iter()
-                .find(|case| case["locale"] == locale && case["skeleton"] == skeleton)
+                .find(|case| {
+                    case["locale"] == locale
+                        && match case.get("arguments") {
+                            Some(arguments) => arguments == selector,
+                            None => {
+                                selector.as_object().unwrap().len() == 1
+                                    && case["skeleton"] == selector["skeleton"]
+                            }
+                        }
+                })
                 .unwrap()
         });
         let samples = selected[0]["samples"]
@@ -93,9 +136,11 @@ for(const root of [ordinary,physical,standalone]){{
 console.log('ok');
 "#,
             samples = serde_json::to_string(&samples).unwrap(),
-            fraction_reads = skeletons
+            fraction_reads = selectors
                 .iter()
-                .filter(|skeleton| skeleton.contains('S'))
+                .filter(|selector| selector["skeleton"]
+                    .as_str()
+                    .is_some_and(|skeleton| skeleton.contains('S')))
                 .count()
         );
         assert_eq!(execute_project(&files, &script), "ok");

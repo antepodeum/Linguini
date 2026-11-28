@@ -16,7 +16,7 @@ representations; the common production dependency graph excludes backend and bro
 Plural category demand merges identical decoded literal outcomes across source locations,
 while preserving selector validation and coercion. Observable category results and unmatched
 dispatch errors still require the full classifier.
-`date_field_symbols` resolves Gregorian month/weekday contexts and widths, AM/PM values, and era
+`date_field_symbols` resolves selected-calendar month/weekday contexts and widths, AM/PM values, and era
 labels through the pinned calendar data before emission. `CalendarFormatData::symbol` provides
 the shared data lookup; generated JavaScript receives only the selected literals/name tables.
 `day_period_plan` resolves fixed (`b`) and flexible (`B`) day periods into disjoint intervals and
@@ -27,6 +27,10 @@ field letters do not change that precision. Midnight refers to the start of the 
 Gregorian `y` uses the year within its era (1 BCE is year 1), shares the original year with `G`,
 and pads to the requested minimum width. Only `yy` truncates to the last two digits. Year-only
 padding requests select their padding helper during generation.
+`DatePatternPlan::for_request` resolves static calendar selection, patterns, and field demand
+together. Its `calendar_year: CalendarYearPlan` carries the selected constant offset and era
+semantics for native previews and target emitters. `date_request_calendar` provides the pinned
+record to other backends; missing/unsupported calendars return structured errors.
 `date_request_pattern` selects/composes the requested widths or resolves an exact pinned skeleton
 ID or unambiguous same-field width match, returning a structured result; `compile_date_pattern`
 parses CLDR quoting and validates supported field widths before target emission. UTC zone
@@ -461,7 +465,7 @@ operation in isolation against executed generated code and an exact rational rou
 Significant rounding retains the expansion bound for precision derived from the input value;
 static CLDR choices are validated during generation.
 Date symbol selection distinguishes formatting `M` from standalone `L`, narrow month/weekday
-names, short weekday names, and locale/width-specific AM/PM and Gregorian era labels. Identical
+names, short weekday names, and locale/width-specific AM/PM and selected-calendar era labels. Identical
 name tables across selected date formatters in a locale runtime share one binding. Widths and
 contexts with different values retain separate tables. These choices follow the
 [pinned CLDR date-field rules](https://www.unicode.org/reports/tr35/tr35-78/tr35-dates.html#Date_Field_Symbol_Table).
@@ -482,10 +486,12 @@ or pass an alphabet on each call. `decimal_digit_symbols` validates ten Unicode 
 text label is free of ASCII digits. Patterns with literal digits or labels such as `Q1` retain
 substitution on numeric fields alone, preserving the text.
 
-Exact Gregorian `availableFormats` IDs such as `yMMMd` and `Hm` are selectable with
-`skeleton`. The ID is resolved during generation; emitted formatters contain its selected
-fields and literals. Closest-match skeletons, field-width adjustment, combined date/time
-skeleton synthesis, extended calendars, and selectable zones remain under remediation.
+Pinned `availableFormats` IDs such as `yMMMd` and `Hm` are selectable with `skeleton`.
+Unambiguous same-field width adjustment, date/time composition, and fractional seconds
+resolve during generation; emitted formatters contain the selected operations and literals.
+`calendar` selects Gregorian (default), Buddhist, or ROC patterns and era arithmetic.
+General closest-match synthesis, further calendars, and selectable zones remain under remediation.
+See the formatter options below for matching rules and limits.
 Numeric grouping uses a direct string loop compiled for the selected primary/secondary widths,
 with separate output for equal widths and no group array, reversal, or join. Executed cases cover
 width boundaries, padding, Unicode separators, negative zero, and the decimal input-size limit.
@@ -592,7 +598,14 @@ surface. Current guarantees are:
   date-time pattern. Quoted literal text and literal braces in either component are preserved.
   Date-only `style = "medium"` shares the default formatter implementation; explicit date-plus-time
   requests remain distinct from time-only requests.
-  Rendering uses pinned Gregorian patterns plus
+  `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"buddhist"`, or `"roc"`.
+  It selects the pinned calendar's patterns, symbols, and era arithmetic at generation time.
+  For example, `@date(calendar = "buddhist", skeleton = "GyyyyMMdd")` formats 2024 as
+  Buddhist year 2567; `@date(calendar = "roc", skeleton = "Gy")` changes era at 1912-01-01.
+  Buddhist years retain zero and negative values with the localized minus sign; ROC years
+  count positively within each era. Buddhist era labels become literals, with no year read
+  when the pattern needs only the era. Explicit Gregorian/default requests share one formatter.
+  Rendering uses pinned selected-calendar patterns plus
   context/width-specific month, weekday, and quarter names, eras, and localized fixed/flexible
   day periods. Time fields are evaluated in UTC; zone-bearing widths use pinned localized
   UTC names, falling back to the localized GMT-zero label when the selected name is absent.
@@ -600,7 +613,7 @@ surface. Current guarantees are:
   `DatePatternPlan` for selected fields/symbols, equal day-period plans, and safe digit substitution.
   Missing required symbols produce structured validation errors. Target emitters retain their
   bindings and syntax; neither consumes raw CLDR pattern data at runtime. Alternatively, `skeleton = "yMMMd"` or `skeleton = "Hm"`
-  selects an exact ID from that locale's pinned Gregorian `availableFormats`. Skeleton IDs
+  selects an exact ID from that locale's pinned selected-calendar `availableFormats`. Skeleton IDs
   cannot be combined with `style` or `time_style`. A repeated year field can also select an
   otherwise identical pinned skeleton: `yyMd` and `yyyyMd` use `yMd`'s locale pattern with
   the requested year width. Other field widths, literals, grammatical contexts, and field order
@@ -627,8 +640,8 @@ surface. Current guarantees are:
   Cross-field substitution, numeric/text conversion, appending other missing fields, and
   host-formatting fallback are absent.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
-  first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed extended
-  years, while `y` renders the year of era. `YY` keeps the last two absolute digits and the sign;
+  first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed Gregorian
+  week years for all supported calendars; `y` follows the selected calendar's era rules. `YY` keeps the last two absolute digits and the sign;
   other widths set the minimum digit count. `skeleton = "yw"` also compiles week-of-year
   field `w` and its CLDR plural-dependent wording. For example, `2021-01-01` is week 53 of
   2020 in `en-GB`, and week 1 of 2021 in `en`. The selected
@@ -643,7 +656,9 @@ surface. Current guarantees are:
   year or leap-year arithmetic for this request. Both week families require pinned calendar
   and territory week data. Cardinal rules are needed only when count-dependent patterns differ.
   When a locale has no cardinal record, equal compiled variants produce one unconditional
-  pattern; differing wording or missing fallback data still fails generation. Explicit plural
+  pattern; differing wording or missing fallback data still fails generation. The `yw` and
+  `MMMMW` families currently require Gregorian; selecting another calendar fails generation.
+  Explicit plural
   operations retain their existing cardinal-data requirement.
   Week preferences follow the pinned CLDR 48
   [first-day precedence](https://github.com/unicode-org/cldr/blob/release-48/docs/ldml/tr35-dates.md#first-day-overrides):
@@ -662,8 +677,8 @@ surface. Current guarantees are:
   and preserves the effective minimum-days rule. Thus `2021-01-03` is week 1 of 2021 in
   `en-GB-u-fw-sun`, versus week 53 of 2020 in `en-GB`. These preferences become constants
   during compilation; generated JavaScript carries no validity tables or locale parser.
-  Selectable time zones, non-Gregorian calendars, general closest-match skeletons, and synthesized
-  date/time combinations remain under remediation. Native `generate` date samples include
+  Selectable time zones, further calendars (including Japanese), general closest-match
+  skeletons, and other missing-field synthesis remain under remediation. Native `generate` date samples include
   `YYYY-MM-DD` at UTC midnight, a zone-less noon, and a date-time with an explicit offset.
   They reuse the same request, pattern, symbol, day-period, and week-rule planners. The preview
   parser normalizes explicit offsets to UTC, preserves millisecond precision, and handles

@@ -1,4 +1,4 @@
-//! Build-time CLDR date-pattern compilation for the supported Gregorian/UTC fields.
+//! Build-time CLDR date-pattern compilation for the supported solar-calendar/UTC fields.
 
 use crate::FormatterRequest;
 use linguini_cldr::{compiled_time_zone_formatting, DateFormatData, FormatWidths};
@@ -14,9 +14,14 @@ pub enum DatePatternPart {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternError {
+    UnsupportedCalendar {
+        locale: String,
+        calendar: String,
+    },
     ConflictingSkeletonStyles,
     MissingSkeleton {
         locale: String,
+        calendar: String,
         skeleton: String,
     },
     UnclosedQuote {
@@ -38,13 +43,26 @@ pub enum DatePatternError {
 impl fmt::Display for DatePatternError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::UnsupportedCalendar { locale, calendar } => write!(
+                f,
+                "unsupported or unavailable date calendar {calendar:?} in {locale:?}"
+            ),
             Self::ConflictingSkeletonStyles => write!(
                 f,
                 "date skeleton cannot be combined with style or time_style"
             ),
-            Self::MissingSkeleton { locale, skeleton } => write!(
+            Self::MissingSkeleton {
+                locale,
+                calendar,
+                skeleton,
+            } => write!(
                 f,
-                "no pinned Gregorian date pattern for skeleton {skeleton:?} in {locale:?}"
+                "no pinned {} date pattern for skeleton {skeleton:?} in {locale:?}",
+                if calendar == "gregory" {
+                    "Gregorian"
+                } else {
+                    calendar
+                }
             ),
             Self::UnclosedQuote { offset } => {
                 write!(f, "unclosed date-pattern quote at byte {offset}")
@@ -69,21 +87,45 @@ impl fmt::Display for DatePatternError {
 
 impl std::error::Error for DatePatternError {}
 
+/// Resolve a supported static calendar through the pinned CLDR locale fallback policy.
+pub fn date_request_calendar(
+    locale: &str,
+    request: &FormatterRequest,
+) -> Result<linguini_cldr::CalendarFormatData, DatePatternError> {
+    let calendar = request.argument("calendar").unwrap_or("gregory");
+    crate::CalendarYearPlan::for_calendar(calendar)
+        .and_then(|_| linguini_cldr::compiled_calendar_formatting(locale, calendar))
+        .ok_or_else(|| DatePatternError::UnsupportedCalendar {
+            locale: locale.to_owned(),
+            calendar: calendar.to_owned(),
+        })
+}
+
 /// Select CLDR styles/skeleton widths, composing separately matched date/time fields if needed.
 pub fn date_request_pattern(
     dates: &DateFormatData,
     request: &FormatterRequest,
 ) -> Result<String, DatePatternError> {
+    let calendar = date_request_calendar(dates.locale, request)?;
+    pattern_for_calendar(dates, request, &calendar)
+}
+
+pub(crate) fn pattern_for_calendar(
+    dates: &DateFormatData,
+    request: &FormatterRequest,
+    calendar: &linguini_cldr::CalendarFormatData,
+) -> Result<String, DatePatternError> {
     if let Some(skeleton) = request.argument("skeleton") {
         if request.argument("style").is_some() || request.argument("time_style").is_some() {
             return Err(DatePatternError::ConflictingSkeletonStyles);
         }
-        return linguini_cldr::compiled_calendar_formatting(dates.locale, "gregory")
-            .and_then(|calendar| self::skeleton::pattern(&calendar, skeleton))
-            .ok_or_else(|| DatePatternError::MissingSkeleton {
+        return self::skeleton::pattern(calendar, skeleton).ok_or_else(|| {
+            DatePatternError::MissingSkeleton {
                 locale: dates.locale.to_owned(),
+                calendar: calendar.calendar.to_owned(),
                 skeleton: skeleton.to_owned(),
-            });
+            }
+        });
     }
     let select = |widths: FormatWidths, style: &str| match style {
         "full" => widths.full,
@@ -93,12 +135,25 @@ pub fn date_request_pattern(
     };
     let style = request.argument("style");
     let time_style = request.argument("time_style");
+    let (date_formats, time_formats, date_time_formats) = if calendar.calendar == "gregory" {
+        (
+            dates.date_formats,
+            dates.time_formats,
+            dates.date_time_formats,
+        )
+    } else {
+        (
+            calendar.date_formats,
+            calendar.time_formats,
+            calendar.date_time_formats,
+        )
+    };
     let date = (style.is_some() || time_style.is_none())
-        .then(|| select(dates.date_formats, style.unwrap_or("medium")));
-    let time = time_style.map(|style| select(dates.time_formats, style));
+        .then(|| select(date_formats, style.unwrap_or("medium")));
+    let time = time_style.map(|style| select(time_formats, style));
     Ok(match (date, time) {
         (Some(date), Some(time)) => compose_date_time_pattern(
-            select(dates.date_time_formats, style.unwrap_or("medium")),
+            select(date_time_formats, style.unwrap_or("medium")),
             date,
             time,
         ),

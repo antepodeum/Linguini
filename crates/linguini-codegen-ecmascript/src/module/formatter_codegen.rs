@@ -291,9 +291,9 @@ fn generated_date_request(
         return week::generate(locale, dates, request, name, exported, shared_tables);
     }
 
-    let pattern = linguini_codegen::date_request_pattern(dates, request)
+    let plan = linguini_codegen::DatePatternPlan::for_request(locale, dates, request)
         .expect("validated CLDR date request");
-    let pattern = date_parts(&pattern, dates, name, locale, shared_tables);
+    let pattern = project_date_parts(&plan, dates, name, locale, shared_tables);
     (
         crate::templates::render(
             "formatters/date",
@@ -312,6 +312,7 @@ struct CompiledDatePattern {
     localize_result: bool,
 }
 
+#[cfg(test)]
 fn date_parts(
     pattern: &str,
     dates: &linguini_cldr::DateFormatData,
@@ -418,7 +419,8 @@ fn project_date_parts(
         parts.push(context! { kind => "field", field => character.to_string(), width, table, numeric, period, fraction_zeros, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc });
     }
     helpers.week_year = fields.contains(&'Y');
-    let minus_sign = helpers.week_year.then(|| {
+    let signed_calendar_year = plan.calendar_year.single_era && fields.contains(&'y');
+    let minus_sign = (helpers.week_year || signed_calendar_year).then(|| {
         compiled_number_formatting(requested_locale)
             .expect("validated numeric date symbols")
             .minus_sign
@@ -437,11 +439,15 @@ fn project_date_parts(
         clock: context! {
             exact_time => exact_count > 1 && (fields.contains(&'m') || fields.contains(&'s') || fields.contains(&'S')),
             year => fields.contains(&'y'),
+            year_offset => plan.calendar_year.offset,
+            single_era => plan.calendar_year.single_era,
+            signed_calendar_year,
+            signed_calendar_year_parts => signed_calendar_year && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.symbol == 'y' && field.width > 1))),
             week_year => fields.contains(&'Y'),
             month_week => fields.contains(&'W'),
             minus_sign,
             signed_week_year,
-            era => fields.contains(&'G'),
+            era => fields.contains(&'G') && !plan.calendar_year.single_era,
             hours => has_periods,
             minutes => (exact_periods || total_minutes) && fields.contains(&'m'),
             seconds => exact_periods && fields.contains(&'s'),

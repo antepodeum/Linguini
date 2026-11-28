@@ -840,10 +840,32 @@ fn validated_ir_accepts_date_time_styles_and_rejects_unknown_widths() {
 #[test]
 fn date_skeletons_are_static_field_ids_and_exclude_style_options() {
     let schema = lower_schema(&parse_schema("message(value: Date)\n").unwrap());
+    let duplicate =
+        parse_locale("message = {value @date(calendar = \"roc\", calendar = \"buddhist\")}\n")
+            .unwrap_err();
+    assert!(duplicate.iter().any(|error| error
+        .message
+        .contains("duplicate annotation argument `calendar`")));
     let locale = |arguments: &str| {
         lower_locale(&parse_locale(&format!("message = {{value @date({arguments})}}\n")).unwrap())
     };
     validate_ir(&schema, &locale("skeleton = \"yMMMd\"")).unwrap();
+    for calendar in ["gregory", "gregorian", "buddhist", "roc"] {
+        validate_ir(
+            &schema,
+            &locale(&format!("calendar = {calendar:?}, skeleton = \"GyMd\"")),
+        )
+        .unwrap();
+    }
+    for arguments in ["calendar = \"japanese\"", "calendar = \"unknown\""] {
+        assert!(
+            validate_ir(&schema, &locale(arguments))
+                .unwrap_err()
+                .iter()
+                .any(|error| error.code == "IR031"),
+            "{arguments}"
+        );
+    }
     for (arguments, expected) in [
         ("skeleton = \"\"", "nonempty sequence"),
         ("skeleton = \"y-MM-dd\"", "ASCII field letters"),

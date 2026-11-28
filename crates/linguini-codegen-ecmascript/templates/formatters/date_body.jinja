@@ -3,12 +3,12 @@
   const weekYear = getWeekYear(date, extendedYear, month);
 {% endif %}{% if clock.signed_week_year %}  const weekYearMagnitude = Math.abs(weekYear);
   const weekYearSign = weekYear < 0 ? {{ clock.minus_sign|js }} : "";
-{% endif %}{% if clock.year %}  const year = extendedYear > 0 ? extendedYear : 1 - extendedYear;
-{% endif %}{% elif clock.year %}{% if clock.era %}  const extendedYear = date.getUTCFullYear();
+{% endif %}{% if clock.year and clock.year_offset == 0 %}  const year = extendedYear > 0 ? extendedYear : 1 - extendedYear;
+{% endif %}{% elif clock.year and clock.year_offset == 0 %}{% if clock.era %}  const extendedYear = date.getUTCFullYear();
   const year = extendedYear > 0 ? extendedYear : 1 - extendedYear;
 {% else %}  let year = date.getUTCFullYear();
   if (year <= 0) year = 1 - year;
-{% endif %}{% endif %}{% if clock.hours %}  const hours = date.getUTCHours();
+{% endif %}{% endif %}{% if clock.year_offset != 0 %}{% include "formatters/calendar_year" %}{% endif %}{% if clock.hours %}  const hours = date.getUTCHours();
 {% endif %}{% if clock.minutes %}  const minutes = date.getUTCMinutes();
 {% endif %}{% if clock.seconds %}  const seconds = date.getUTCSeconds();
 {% endif %}{% if clock.milliseconds %}  const milliseconds = date.getUTCMilliseconds();

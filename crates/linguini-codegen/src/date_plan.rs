@@ -70,6 +70,7 @@ pub enum DateFormatPart {
 /// Selected symbol values and semantic field demand, without target bindings or syntax.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatePatternPlan {
+    pub calendar_year: crate::CalendarYearPlan,
     pub parts: Vec<DateFormatPart>,
     pub periods: Vec<DayPeriodPlan>,
     pub fields: BTreeSet<char>,
@@ -91,9 +92,9 @@ impl DateLiteralChoice {
         let first = patterns.first()?;
         if patterns.len() < 2
             || patterns.iter().all(|pattern| pattern.parts == first.parts)
-            || patterns
-                .iter()
-                .any(|pattern| pattern.periods != first.periods)
+            || patterns.iter().any(|pattern| {
+                pattern.periods != first.periods || pattern.calendar_year != first.calendar_year
+            })
         {
             return None;
         }
@@ -136,6 +137,17 @@ impl DateLiteralChoice {
 }
 
 impl DatePatternPlan {
+    /// Resolve static calendar/pattern selection and field semantics together.
+    pub fn for_request(
+        locale: &str,
+        dates: &linguini_cldr::DateFormatData,
+        request: &crate::FormatterRequest,
+    ) -> Result<Self, DatePlanError> {
+        let calendar = crate::date_request_calendar(dates.locale, request)?;
+        let pattern = crate::date_pattern::pattern_for_calendar(dates, request, &calendar)?;
+        Self::new(locale, &pattern, &calendar)
+    }
+
     pub fn new(
         locale: &str,
         pattern: &str,
@@ -161,6 +173,13 @@ impl DatePatternPlan {
         parsed: Vec<DatePatternPart>,
         calendar: &CalendarFormatData,
     ) -> Result<Self, DatePlanError> {
+        let calendar_year =
+            crate::CalendarYearPlan::for_calendar(calendar.calendar).ok_or_else(|| {
+                DatePatternError::UnsupportedCalendar {
+                    locale: locale.to_owned(),
+                    calendar: calendar.calendar.to_owned(),
+                }
+            })?;
         let mut parts = Vec::with_capacity(parsed.len());
         let mut periods = Vec::new();
         let mut fields = BTreeSet::new();
@@ -168,12 +187,11 @@ impl DatePatternPlan {
         for part in &parsed {
             let (symbol, width) = match part {
                 DatePatternPart::Literal(value) => {
-                    parts.push(DateFormatPart::Literal(value.clone()));
+                    append_literal(&mut parts, value);
                     continue;
                 }
                 DatePatternPart::Field { symbol, width } => (*symbol, *width),
             };
-            fields.insert(symbol);
             let symbols = date_field_symbols(calendar, symbol, width).ok_or_else(|| {
                 DatePlanError::MissingFieldSymbols {
                     locale: locale.to_owned(),
@@ -186,6 +204,11 @@ impl DatePatternPlan {
                     .into_iter()
                     .flatten(),
             );
+            if symbol == 'G' && calendar_year.single_era {
+                append_literal(&mut parts, symbols.ad.expect("validated constant era"));
+                continue;
+            }
+            fields.insert(symbol);
             if let Some(names) = &symbols.names {
                 textual_symbols.extend(names.iter().copied());
             }
@@ -205,12 +228,33 @@ impl DatePatternPlan {
                 period,
             }));
         }
+        let signed_year =
+            fields.contains(&'Y') || (calendar_year.single_era && fields.contains(&'y'));
+        let numbers = signed_year
+            .then(|| linguini_cldr::compiled_number_formatting(locale))
+            .flatten();
+        if let Some(numbers) = numbers {
+            textual_symbols.push(numbers.minus_sign);
+        }
         Ok(Self {
-            can_localize_whole_result: can_localize_date_result(&parsed, textual_symbols),
+            calendar_year,
+            can_localize_whole_result: (!signed_year || numbers.is_some())
+                && can_localize_date_result(&parsed, textual_symbols),
             parts,
             periods,
             fields,
         })
+    }
+}
+
+fn append_literal(parts: &mut Vec<DateFormatPart>, value: &str) {
+    if value.is_empty() {
+        return;
+    }
+    if let Some(DateFormatPart::Literal(previous)) = parts.last_mut() {
+        previous.push_str(value);
+    } else {
+        parts.push(DateFormatPart::Literal(value.to_owned()));
     }
 }
 

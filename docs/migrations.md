@@ -38,6 +38,23 @@ its localized night/morning/afternoon periods, retaining the documented optional
 No runtime CLDR resolver is added. Rust SDK exhaustive matches on `LocaleFallbackComponent`
 must handle the new `DayPeriods` variant.
 
+## Buddhist and ROC date requests
+
+`@date` and schema date annotations accept `calendar = "buddhist"` or `calendar = "roc"`
+with styles or skeletons. Omitted calendars retain Gregorian output; explicit `gregory` and
+`gregorian` share that default implementation. Regenerate output to enable the new requests.
+Calendar patterns, symbols, offsets, and era choices resolve during compilation; no runtime
+calendar table, option object, or pattern parser is added. Buddhist years preserve their sign
+and zero; ROC eras change at Gregorian 1912-01-01. Week-year `Y` remains Gregorian. The `yw`
+and `MMMMW` families still require Gregorian; Japanese calendars and selectable zones remain
+unsupported. Application date inputs and UTC semantics are unchanged.
+
+Rust backend authors can use `CalendarYearPlan`, `date_request_calendar`, and
+`DatePatternPlan::for_request`. `DatePatternPlan` gains `calendar_year`; literal-choice merging
+requires matching year plans. Exhaustive `DatePatternError` matches must handle
+`UnsupportedCalendar` and the added `calendar` field on `MissingSkeleton`. Use the request
+constructor to normalize Gregorian aliases and date-only medium requests.
+
 ## Date skeleton widths
 
 Regenerate output to use year-width variants such as `@date(skeleton = "yyMd")` or
@@ -53,7 +70,7 @@ when there is no complete matching record. Compilation joins those patterns with
 short/medium/long/full date-time composition, selected from the requested month/weekday fields.
 Narrow months use the short composition. Existing complete matches retain precedence, including
 locale overrides; conflicting matches still fail. This adds no runtime lookup or CLDR parsing.
-Numeric/text conversion, cross-field substitution, appending other missing fields, other calendars,
+Numeric/text conversion, cross-field substitution, appending other missing fields, further calendars,
 and selectable time zones remain unsupported.
 
 Fractional-second skeletons such as `HmsSSS` and `yyyyMMddHHmmssSSSSS` can also match a

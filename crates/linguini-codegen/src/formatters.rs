@@ -17,12 +17,43 @@ pub struct FormatterRequest {
 impl FormatterRequest {
     pub fn new(formatter: &IrFormatter) -> Self {
         let mut formatter = formatter.clone();
+        if formatter.kind == IrFormatterKind::Date {
+            for argument in &mut formatter.arguments {
+                if argument.name == "calendar" && argument.value == "gregorian" {
+                    argument.value = "gregory".into();
+                }
+            }
+            if formatter
+                .arguments
+                .iter()
+                .filter(|argument| argument.name == "calendar")
+                .count()
+                == 1
+            {
+                formatter
+                    .arguments
+                    .retain(|argument| argument.name != "calendar" || argument.value != "gregory");
+            }
+        }
         let default = match formatter.kind {
             IrFormatterKind::Number => Some(("style", "decimal")),
             IrFormatterKind::Currency => Some(("display", "symbol")),
-            // With time_style, an explicit date style adds the date component. Keeping all
-            // multi-argument requests also preserves skeleton conflicts and invalid IR.
-            IrFormatterKind::Date if formatter.arguments.len() == 1 => Some(("style", "medium")),
+            // A static calendar does not add a time or conflict with date-only medium.
+            // All other multi-argument shapes retain conflict/duplicate validation.
+            IrFormatterKind::Date
+                if formatter.arguments.len() == 1
+                    || (formatter.arguments.len() == 2
+                        && formatter
+                            .arguments
+                            .iter()
+                            .any(|argument| argument.name == "calendar")
+                        && formatter
+                            .arguments
+                            .iter()
+                            .any(|argument| argument.name == "style")) =>
+            {
+                Some(("style", "medium"))
+            }
             _ => None,
         };
         if let Some((name, value)) = default {
@@ -311,6 +342,22 @@ mod tests {
         let default = request(&[]);
         let medium = request(&[("style", "medium")]);
         assert_eq!(default, medium);
+        for calendar in ["gregory", "gregorian"] {
+            assert_eq!(default, request(&[("calendar", calendar)]));
+            assert_eq!(
+                default,
+                request(&[("calendar", calendar), ("style", "medium")])
+            );
+        }
+        for calendar in ["buddhist", "roc"] {
+            assert_eq!(
+                request(&[("calendar", calendar)]),
+                request(&[("calendar", calendar), ("style", "medium")])
+            );
+            assert_ne!(default, request(&[("calendar", calendar)]));
+        }
+        let duplicate = request(&[("calendar", "gregory"), ("calendar", "gregorian")]);
+        assert_eq!(duplicate.formatter.arguments.len(), 2);
         for arguments in [
             vec![("style", "medium"), ("time_style", "short")],
             vec![("style", "medium"), ("skeleton", "yMd")],

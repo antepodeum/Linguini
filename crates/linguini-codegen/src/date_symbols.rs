@@ -81,7 +81,14 @@ pub fn date_field_symbols(
                 5 => "eraNarrow",
                 _ => "eraAbbr",
             };
-            symbols.ad = Some(calendar.symbol(&format!("eras.{era_width}.1"))?);
+            symbols.ad = Some(calendar.symbol(&format!(
+                "eras.{era_width}.{}",
+                if crate::CalendarYearPlan::for_calendar(calendar.calendar)?.single_era {
+                    0
+                } else {
+                    1
+                }
+            ))?);
             symbols.bc = Some(calendar.symbol(&format!("eras.{era_width}.0"))?);
         }
         _ => {}

@@ -76,6 +76,13 @@ The calendar profile covers Gregorian, Buddhist, ROC, and Japanese data: 3,060 l
 pairs, contextual symbols, eras, skeletons, day periods, week rules, and GMT formats. Equal
 symbol tables share storage. Hawaiian retains its explicit unsupported Roman-month exclusion.
 
+The shared date planner selects Gregorian, Buddhist, or ROC request records before emission.
+`CalendarYearPlan` supplies a constant year offset and single/two-era semantics to both native
+previews and ECMAScript templates. Buddhist `G` folds into adjacent literals. Calendar IDs,
+pattern matching, and symbol lookup remain compiler operations; generated output contains
+only selected arithmetic, scalar comparisons, and literals. Japanese data remains available
+to the compiler but application requests are not yet supported.
+
 Supplemental day-period lookup uses structural locale parents through the explicit `DayPeriods`
 component. Main-locale parent overrides and non-default-script roots do not apply: `zh-Hant`
 and `zh-TW` inherit Chinese rules, while retaining their own localized calendar symbols.

@@ -1,0 +1,8 @@
+{% if clock.year or clock.era %}{% if clock.single_era %}  const year = {{ "extendedYear" if clock.week_year else "date.getUTCFullYear()" }} + {{ clock.year_offset }};
+{% if clock.signed_calendar_year_parts %}  const yearMagnitude = Math.abs(year);
+  const yearSign = year < 0 ? {{ clock.minus_sign|js }} : "";
+{% endif %}{% elif clock.era %}  const calendarYear = {{ "extendedYear" if clock.week_year else "date.getUTCFullYear()" }} - {{ 0 - clock.year_offset }};
+{% if clock.year %}  const year = calendarYear > 0 ? calendarYear : 1 - calendarYear;
+{% endif %}{% else %}  let year = {{ "extendedYear" if clock.week_year else "date.getUTCFullYear()" }} - {{ 0 - clock.year_offset }};
+  if (year <= 0) year = 1 - year;
+{% endif %}{% endif -%}

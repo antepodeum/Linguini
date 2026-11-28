@@ -180,6 +180,10 @@ fn environment() -> &'static EcmaTemplateEngine {
                 include_str!("../templates/formatters/date_body.jinja"),
             ),
             (
+                "formatters/calendar_year",
+                include_str!("../templates/formatters/calendar_year.jinja"),
+            ),
+            (
                 "formatters/week_date",
                 include_str!("../templates/formatters/week_date.jinja"),
             ),

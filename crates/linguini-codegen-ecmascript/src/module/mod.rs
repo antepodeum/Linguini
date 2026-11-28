@@ -531,10 +531,6 @@ fn validate_formatter_data(
                 locale: locale_name.to_owned(),
             }
         })?;
-        let calendar = linguini_cldr::compiled_calendar_formatting(dates.locale, "gregory")
-            .ok_or_else(|| EcmaCodegenError::MissingDateFormatting {
-                locale: locale_name.to_owned(),
-            })?;
         for request in linguini_codegen::formatter_requests(schema, locale) {
             if request.formatter.kind == linguini_ir::IrFormatterKind::Date {
                 if linguini_codegen::week_date_request_plan(locale_name, &request)
@@ -549,16 +545,14 @@ fn validate_formatter_data(
                 {
                     continue;
                 }
-                let pattern =
-                    linguini_codegen::date_request_pattern(&dates, &request).map_err(|error| {
-                        EcmaCodegenError::InvalidDatePattern {
-                            locale: locale_name.to_owned(),
-                            pattern: request.argument("skeleton").unwrap_or_default().to_owned(),
-                            error,
-                        }
+                linguini_codegen::DatePatternPlan::for_request(locale_name, &dates, &request)
+                    .map_err(|error| {
+                        let pattern = linguini_codegen::date_request_pattern(&dates, &request)
+                            .unwrap_or_else(|_| {
+                                request.argument("skeleton").unwrap_or_default().to_owned()
+                            });
+                        date_plan_error(locale_name, &pattern, error)
                     })?;
-                linguini_codegen::DatePatternPlan::new(locale_name, &pattern, &calendar)
-                    .map_err(|error| date_plan_error(locale_name, &pattern, error))?;
             }
         }
     }

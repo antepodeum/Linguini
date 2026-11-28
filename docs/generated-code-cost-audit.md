@@ -1644,3 +1644,48 @@ replaces `B` with AM/PM. Only `zh-TW/hhmm` changes among the 256 plans: all nine
 remain checked, including optional midnight. The oracle records its explicit skeleton and
 retains differing raw ICU output alongside the selected CLDR midnight policy. The shared
 maintainer helper can also select a calendar or a complete pinned pattern for later corpora.
+
+
+## Compiled Buddhist and ROC calendars
+
+GEN-A109 selects a static `calendar` request before date-pattern and symbol compilation.
+Gregorian remains the default, including its `gregorian` alias. Buddhist year arithmetic uses
+`Gregorian year + 543`, preserving zero and signed years; ROC subtracts 1911 and selects the
+positive year within its era. Week-year `Y` retains Gregorian week-year semantics. The shared
+`CalendarYearPlan` and request planner feed both native previews and ECMAScript templates.
+A single Buddhist era folds into surrounding literals and needs no year getter. ROC eras use
+a direct comparison; no runtime calendar selector, catalog, pattern interpreter, or `Intl`
+formatter is emitted. Existing Gregorian curated output retains its bytes.
+
+The independent maintainer ICU helper selects the requested proleptic solar calendar and seeds
+pinned styles, skeletons, composition widths, and decimal symbols. The 17-locale corpus covers
+408 plans and 6,120 expected results, including both ROC eras, signed/zero Buddhist years,
+localized and supplementary digits, fractions, and the ECMAScript Date range. Forty-eight
+samples retain differing raw ICU output as `icu_expected` alongside the explicitly selected
+optional CLDR midnight label. Generated execution checks three host zones, supplied-Date
+getter counts, invalid dates, and thrown getter identity. Native previews plus six source paths
+supply 9,180 comparisons; six projects execute ordinary, physical, and standalone output.
+
+A complete English three-formatter consumer emits one import-free chunk:
+
+| Vite | Minified / gzip / Brotli bytes |
+| --- | ---: |
+| 7.3.3 | 1,761 / 913 / 805 |
+| 8.0.13 | 1,721 / 884 / 785 |
+
+These are absolute costs for newly supported requests, without a previous supported baseline.
+They do not establish elapsed-time or retained-heap improvements.
+
+The permanent production SvelteKit gate also includes both calendar requests, including an
+offset input crossing the ROC era boundary. A separate executed mixed `yyyy Y G` regression
+checks ICU reference outcomes while retaining one UTC year read. Eight prerendered pages and eight concurrent live
+responses render the expected locale text; hydrated pages retain it after a real client action.
+The formatter page has exactly fifteen messages (twelve functions and three values), delivered
+in one selected-locale file. Its English payload is 5,983 / 2,295 / 2,075 bytes, and French is
+6,086 / 2,345 / 2,133 bytes (raw / gzip / Brotli). The separate two-message control retains no
+formatter helpers; scripting-disabled pages request no localization assets. No inactive locale
+or catalog is loaded. The official Svelte autofixer reports no component issues.
+
+Native `check`/`build`/`generate` integration also rejects an invalid calendar without mutating
+previous output. Shared planner/IR suites, existing date previews, generated JS/TS checks, and
+scoped Clippy pass. Further calendars, count-dependent non-Gregorian weeks, and zones remain open.

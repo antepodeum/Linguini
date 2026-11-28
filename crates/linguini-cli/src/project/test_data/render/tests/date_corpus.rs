@@ -5,10 +5,20 @@ pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons
     let empty = IrModule::default();
     for case in records {
         let renderer = Renderer::new(&empty, &empty, case["locale"].as_str().unwrap());
-        let args = [IrFormatterArgument {
-            name: "skeleton".into(),
-            value: case["skeleton"].as_str().unwrap().into(),
-        }];
+        let args = if let Some(arguments) = case["arguments"].as_object() {
+            arguments
+                .iter()
+                .map(|(name, value)| IrFormatterArgument {
+                    name: name.clone(),
+                    value: value.as_str().unwrap().into(),
+                })
+                .collect::<Vec<_>>()
+        } else {
+            vec![IrFormatterArgument {
+                name: "skeleton".into(),
+                value: case["skeleton"].as_str().unwrap().into(),
+            }]
+        };
         for sample in case["samples"].as_array().unwrap() {
             assert_eq!(
                 renderer
@@ -25,15 +35,20 @@ pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons
         .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
         .collect::<Vec<_>>();
-    for &skeleton in skeletons {
-        let schema_source = concat!(
-            "type Stamp = Date @date(skeleton = \"$SKELETON\")\ntype Alias = Stamp\n",
-            "enum Mode { receipt }\n",
-            "sample0(value: Alias)\nsample1(value: Date)\nsample2(value: Date)\n",
-            "sample3(value: Date)\nsample4(value: Date, mode: Mode)\nsample5(value: Stamp)\n"
-        )
-        .replace("$SKELETON", skeleton);
-        let locale_source = concat!(
+    let calendars = records
+        .iter()
+        .map(|case| case["arguments"]["calendar"].as_str())
+        .collect::<std::collections::BTreeSet<_>>();
+    for calendar in calendars {
+        for &skeleton in skeletons {
+            let schema_source = concat!(
+                "type Stamp = Date @date(skeleton = \"$SKELETON\")\ntype Alias = Stamp\n",
+                "enum Mode { receipt }\n",
+                "sample0(value: Alias)\nsample1(value: Date)\nsample2(value: Date)\n",
+                "sample3(value: Date)\nsample4(value: Date, mode: Mode)\nsample5(value: Stamp)\n"
+            )
+            .replace("$SKELETON", skeleton);
+            let locale_source = concat!(
             "fn Echo(value: String) { _ => {value} }\n",
             "impl Mode { receipt { form label(value: Date) { _ => {value @date(skeleton = \"$SKELETON\")} } } }\n",
             "sample0 = {value}\nsample1 = {value @date(skeleton = \"$SKELETON\")}\n",
@@ -41,35 +56,51 @@ pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons
             "sample3 = {fn(copy: value @date(skeleton = \"$SKELETON\")) { _ => {copy} }}\n",
             "sample4 = {mode.label(value)}\nsample5 = {fn(copy: value) { _ => {copy} }}\n"
         ).replace("$SKELETON",skeleton);
-        let schema = lower_schema(&parse_schema(&schema_source).unwrap());
-        let module = lower_locale(&parse_locale(&locale_source).unwrap());
-        let mut cases = Vec::new();
-        for case in records.iter().filter(|case| case["skeleton"] == skeleton) {
-            let locale = case["locale"].as_str().unwrap();
-            let renderer = Renderer::new(&schema, &module, locale);
-            for sample in case["samples"].as_array().unwrap() {
-                for index in 0..6 {
-                    let mut args = BTreeMap::from([(
-                        "value".into(),
-                        SampleValue::Number(sample["input"].to_string()),
-                    )]);
-                    if index == 4 {
-                        args.insert("mode".into(), SampleValue::String("receipt".into()));
-                    }
-                    assert_eq!(
-                        renderer
-                            .render_message(&format!("sample{index}"), &args)
-                            .unwrap(),
-                        sample["expected"].as_str().unwrap(),
-                        "{locale}/{skeleton}/{index}/{}",
-                        sample["iso"]
-                    );
-                    cases.push(serde_json::json!({"locale":locale,"index":index,
+            let (schema_source, locale_source) = if let Some(calendar) = calendar {
+                let prefix = format!("@date(calendar = {calendar:?}, ");
+                (
+                    schema_source.replace("@date(", &prefix),
+                    locale_source.replace("@date(", &prefix),
+                )
+            } else {
+                (schema_source, locale_source)
+            };
+            let schema = lower_schema(&parse_schema(&schema_source).unwrap());
+            let module = lower_locale(&parse_locale(&locale_source).unwrap());
+            let mut cases = Vec::new();
+            for case in records.iter().filter(|case| {
+                (case["skeleton"]
+                    .as_str()
+                    .or_else(|| case["arguments"]["skeleton"].as_str())
+                    == Some(skeleton))
+                    && case["arguments"]["calendar"].as_str() == calendar
+            }) {
+                let locale = case["locale"].as_str().unwrap();
+                let renderer = Renderer::new(&schema, &module, locale);
+                for sample in case["samples"].as_array().unwrap() {
+                    for index in 0..6 {
+                        let mut args = BTreeMap::from([(
+                            "value".into(),
+                            SampleValue::Number(sample["input"].to_string()),
+                        )]);
+                        if index == 4 {
+                            args.insert("mode".into(), SampleValue::String("receipt".into()));
+                        }
+                        assert_eq!(
+                            renderer
+                                .render_message(&format!("sample{index}"), &args)
+                                .unwrap(),
+                            sample["expected"].as_str().unwrap(),
+                            "{locale}/{skeleton}/{index}/{}",
+                            sample["iso"]
+                        );
+                        cases.push(serde_json::json!({"locale":locale,"index":index,
                         "args":if index==4 {serde_json::json!([sample["input"],"receipt"])}else{serde_json::json!([sample["input"]])},
                         "expected":sample["expected"]}));
+                    }
                 }
             }
+            parity::assert_generated_samples(&schema_source, &locale_source, &locales, &cases);
         }
-        parity::assert_generated_samples(&schema_source, &locale_source, &locales, &cases);
     }
 }

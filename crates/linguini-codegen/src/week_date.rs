@@ -47,6 +47,7 @@ impl WeekDatePlan {
         let missing = || {
             DatePlanError::Pattern(DatePatternError::MissingSkeleton {
                 locale: locale.to_owned(),
+                calendar: calendar.calendar.to_owned(),
                 skeleton: skeleton.to_owned(),
             })
         };
@@ -169,14 +170,7 @@ pub fn week_date_request_plan(
         return Err(DatePatternError::ConflictingSkeletonStyles.into());
     }
     let skeleton = request.argument("skeleton").expect("week skeleton");
-    let missing = || {
-        DatePlanError::Pattern(DatePatternError::MissingSkeleton {
-            locale: locale.to_owned(),
-            skeleton: skeleton.to_owned(),
-        })
-    };
-    let calendar =
-        linguini_cldr::compiled_calendar_formatting(locale, "gregory").ok_or_else(missing)?;
+    let calendar = crate::date_request_calendar(locale, request)?;
     let rules = linguini_cldr::built_in_plural_rules(locale);
     WeekDatePlan::compile(locale, &calendar, rules.as_ref(), skeleton).map(Some)
 }

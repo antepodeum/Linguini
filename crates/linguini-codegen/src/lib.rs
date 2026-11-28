@@ -2,6 +2,7 @@
 //!
 //! Target backends own syntax, identifier escaping, runtime templates, and file emission.
 
+mod calendar_year;
 mod date_pattern;
 mod date_plan;
 mod date_symbols;
@@ -28,8 +29,10 @@ mod types;
 mod week_date;
 mod week_year;
 
+pub use calendar_year::CalendarYearPlan;
 pub use date_pattern::{
-    compile_date_pattern, date_request_pattern, DatePatternError, DatePatternPart,
+    compile_date_pattern, date_request_calendar, date_request_pattern, DatePatternError,
+    DatePatternPart,
 };
 pub use date_plan::{
     DateFieldPlan, DateFormatPart, DateLiteralChoice, DatePatternPlan, DatePlanError,
