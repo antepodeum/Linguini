@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Callable root `then` messages
+
+The ECMAScript project validator now rejects a selected parameterized root message named
+`then`. It previously produced a catalog that could hang during `prepareLinguini()` or a
+locale's dynamic import because JavaScript treats a callable `then` as a Promise callback.
+Place that message in a namespace, for example `status.then`. Plain text `then` values,
+namespaces named `then`, and messages excluded by tree shaking remain supported.
+
 ## Direct message argument records
 
 Regenerate shared and message artifacts together. Ordinary message functions now import

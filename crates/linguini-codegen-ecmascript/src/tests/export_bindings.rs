@@ -1,6 +1,93 @@
 use super::*;
 use linguini_ir::{IrModuleBuilder, IrTextPart, LocaleIr, SchemaIr};
 
+#[test]
+fn selected_callable_root_then_is_rejected_before_catalog_emission() {
+    let schema = lower_schema(&parse_schema("root\nthen(value: String)\n").unwrap());
+    let locales = [EcmaLocaleModule {
+        locale: "en".into(),
+        module: lower_locale(&parse_locale("root = Ready\nthen = {value}\n").unwrap()),
+    }];
+    let mut options = project_options("en");
+    for included in [vec![], vec!["then".into()], vec!["root".into()]] {
+        options.included_messages = included;
+        let error = ValidatedEcmaProject::try_new(&schema, &locales, &options).unwrap_err();
+        assert_eq!(error, EcmaCodegenError::CallableRootThen);
+        assert_eq!(error.to_string(), "ECMAScript catalogs cannot expose a callable root message `then`: JavaScript treats it as a Promise callback; place the message in a namespace");
+    }
+    options.tree_shaking = true;
+    options.included_messages = vec!["then".into()];
+    assert_eq!(
+        ValidatedEcmaProject::try_new(&schema, &locales, &options).unwrap_err(),
+        EcmaCodegenError::CallableRootThen,
+    );
+    options.included_messages = vec!["root".into()];
+    let project = ValidatedEcmaProject::try_new(&schema, &locales, &options).unwrap();
+    let files = crate::generate_project_files(&project).unwrap();
+    assert_eq!(
+        execute_project(
+            &files,
+            r#"
+import assert from 'node:assert/strict';
+const {prepareLinguini}=await import('./index.js');
+const catalog=await prepareLinguini('en');
+assert.equal(catalog.root,'Ready');
+assert.equal(Object.hasOwn(catalog,'then'),false);
+console.log('verified');
+"#
+        ),
+        "verified"
+    );
+}
+
+#[test]
+fn noncallable_and_namespaced_then_catalogs_prepare_eager_and_lazy_locales() {
+    for (schema_text, locale_text, expression) in [
+        ("then\n", "then = Later\n", "catalog.then"),
+        (
+            "group { then(value: String) }\n",
+            "group { then = {value} }\n",
+            "catalog.group.then('Later')",
+        ),
+        (
+            "then { message(value: String) }\n",
+            "then { message = {value} }\n",
+            "catalog.then.message('Later')",
+        ),
+    ] {
+        let schema = lower_schema(&parse_schema(schema_text).unwrap());
+        let locale = lower_locale(&parse_locale(locale_text).unwrap());
+        let locales = ["en", "fr"].map(|name| EcmaLocaleModule {
+            locale: name.into(),
+            module: locale.clone(),
+        });
+        let options = project_options("en");
+        let project = ValidatedEcmaProject::try_new(&schema, &locales, &options).unwrap();
+        let files = crate::generate_project_files(&project).unwrap();
+        let script = format!(
+            r#"
+import assert from 'node:assert/strict';
+const {{createLinguini,prepareLinguini}}=await import('./index.js');
+let timer;
+try {{
+  await Promise.race([
+    (async()=>{{
+      for(const locale of ['en','fr']) {{
+        const catalog=await prepareLinguini(locale);
+        assert.equal(catalog,createLinguini(locale));
+        assert.equal({expression},'Later');
+      }}
+    }})(),
+    new Promise((_,reject)=>{{timer=setTimeout(()=>reject(new Error('catalog preparation did not settle')),2000);}}),
+  ]);
+}} finally {{ clearTimeout(timer); }}
+console.log('verified');
+"#
+        );
+        assert_eq!(execute_project(&files, &script), "verified");
+    }
+}
+
 fn public_models() -> (SchemaIr, LocaleIr) {
     let numeric = lower_schema(&parse_schema("root(value: Number)\n").unwrap());
     let formatted = lower_locale(&parse_locale("root = {value @number}\n").unwrap());

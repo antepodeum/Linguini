@@ -137,6 +137,7 @@ pub enum EcmaCodegenError {
     UnknownIncludedMessage {
         message: String,
     },
+    CallableRootThen,
     UnknownLocale {
         locale: String,
     },
@@ -259,6 +260,9 @@ impl fmt::Display for EcmaCodegenError {
             Self::UnknownIncludedMessage { message } => write!(
                 formatter,
                 "configured included message or namespace `{message}` is not present in the schema"
+            ),
+            Self::CallableRootThen => formatter.write_str(
+                "ECMAScript catalogs cannot expose a callable root message `then`: JavaScript treats it as a Promise callback; place the message in a namespace",
             ),
             Self::UnknownLocale { locale } => {
                 write!(formatter, "configured locale `{locale}` is not present in the project")
@@ -410,6 +414,13 @@ impl<'a> ValidatedEcmaProject<'a> {
         } else {
             schema.as_module().clone()
         };
+        if visible_schema
+            .messages()
+            .iter()
+            .any(|message| message.name == "then" && !message.parameters.is_empty())
+        {
+            return Err(EcmaCodegenError::CallableRootThen);
+        }
         for locale in &locales {
             for message in visible_schema.messages() {
                 if !locale

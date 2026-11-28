@@ -2393,6 +2393,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      A callable root `then` is now diagnosed before ECMAScript catalog emission (GEN-A123).
+      The reproduced async preparation hang follows JavaScript thenable assimilation. Eager/lazy
+      controls retain nested callable messages, text values, namespaces, and excluded messages;
+      no runtime wrapper or delivery bytes are added. Broader representation criteria remain open.
       Ordinary/physical message functions now read native arguments and validated records
       directly (GEN-A121), removing rest/result-array construction while preserving eager reads,
       validation, overloads, and function shape. Nested arrows and the SDK array adapter remain.

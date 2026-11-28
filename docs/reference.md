@@ -1444,6 +1444,13 @@ static locale imports. Omit the field for eager loading.
 The generated runtime index imports only the base locale statically. Direct
 synchronous use of `createLinguini()` for another locale requires an earlier
 `await prepareLinguini(locale)`; otherwise it fails with a preparation error.
+
+A parameterized root message named `then` is rejected by the ECMAScript project validator:
+JavaScript would treat the catalog as a thenable and invoke that message during Promise
+resolution. Use a namespace such as `status.then`. Parameterless text values, namespaces named
+`then`, and excluded messages are permitted. This follows JavaScript's
+[dynamic import and thenable semantics](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import#module_namespace_object).
+
 Svelte and SvelteKit integrations perform this preparation for their normal
 switch and request flows. Pending loads are deduplicated, and non-base locale
 loaders use bundler-visible dynamic `import()` edges.
