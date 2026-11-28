@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Checked JavaScript catalog types
+
+Generated project entries now reference the schema-owned message contract in JSDoc, matching
+their declarations. Checked JavaScript consumers can no longer assign catalog namespaces,
+message callables, or nested values; these properties were already readonly in `.d.ts` output.
+Regenerate and remove such assignments if your project consumes JSDoc directly. Runtime catalog
+construction and execution are unchanged; no application configuration changes are required.
+
 ## Native declaration source maps
 
 Regeneration now adds `.d.ts.map` companions and map trailers for locale namespaces/barrels,

@@ -2345,3 +2345,29 @@ ownership/provenance. The unchanged twenty-one-message / eighteen-function SSR p
 17,995 / 7,057 / 5,472 raw/gzip/Brotli bytes in English and 18,366 / 7,117 / 5,540 in French.
 No runtime byte, heap, or latency reduction is claimed. Remaining project-entry signature sharing
 and broader architecture/delivery acceptance are not closed by this provenance fix.
+
+## Shared project entry signatures
+
+GEN-A135 completes the project-entry signature audit. Provider/configuration options, function
+parameters/results, locale predicates, directions, loaders, and legacy locale-input aliases now
+come from one canonical template description used by JSDoc and declarations. Message-call and
+schema-helper signatures retain their existing shared models. Thin framework bindings reference
+the maintained runtime package types rather than duplicating their implementation contracts.
+
+The audit found a real discrepancy: project-entry JSDoc inferred its catalog from the base
+locale implementation, admitting assignments that the schema-owned readonly declaration rejected.
+Both surfaces now use the schema contract. The fresh native consumer first verifies declarations
+with `allowJs: false`, executes all message/provider/configuration forms, and then regenerates
+without declarations and checks the same application against JSDoc. Under both NodeNext and
+Bundler, positive calls pass and invalid calls, non-finite locale callbacks, and catalog mutations
+remain errors. Before the fix, the three readonly assertions failed as unused error directives.
+
+All 262 emitter tests pass without snapshot updates in the final run. Exactly five project-entry
+JavaScript goldens change one JSDoc typedef each; declarations, runtime bodies, and map goldens
+are unchanged. Strict schema/project/complete-project checks pass on TypeScript 5.9.3 and 6.0.3.
+Native namespace integration, scoped strict Clippy, site regeneration/typechecking, and live
+SSR/CSR-disabled/child-hydration checks pass. The twenty-one-message / eighteen-function payload
+retains 17,995 / 7,057 / 5,472 raw/gzip/Brotli bytes in English and 18,366 / 7,117 / 5,540 in French.
+Together with GEN-A134's provenance and full TypeScript-package/packed-framework checks, this
+closes ESM-A5's canonical runtime/type contract. Exact page delivery, broader CLDR specialization,
+and final architecture/platform verification remain separate open criteria.

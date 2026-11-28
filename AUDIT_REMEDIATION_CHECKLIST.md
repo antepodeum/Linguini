@@ -1360,7 +1360,7 @@ TypeScript, and application/bundler imports select their capabilities.
 - [x] ESM-A4 — Introduce one shared language-neutral `TypeModel`. Public message parameters lower
   once into backend-neutral string, Boolean, numeric-input, date-input, or named types; TypeScript
   and JSDoc renderers consume that model, and signature generation no longer maps source types.
-- [-] ESM-A5 — Render canonical JavaScript plus JSDoc from the shared semantic models and
+- [x] ESM-A5 — Render canonical JavaScript plus JSDoc from the shared semantic models and
       templates. Exact bundler message and semantic leaves must preserve expression evaluation,
       form dispatch, local/inline functions, call signatures, imports, demand-selected runtime
       helpers, and source mappings. Locale namespaces and barrels must preserve recursive message
@@ -1382,8 +1382,15 @@ TypeScript, and application/bundler imports select their capabilities.
       Fresh strict NodeNext/Bundler consumers run native output without `allowJs`; type failures,
       sparse fallback, and rebased maps are covered. All 262 emitter tests, CLI/thin-generator
       checks, seventeen TypeScript tests, packed framework types, Clippy, site typechecking,
-      and live SSR pass. JavaScript goldens/payload sizes stay unchanged. Finish the remaining
-      project-entry signature/model audit before closing this criterion.
+      and live SSR pass. GEN-A135 completes the project-entry model audit: provider/configuration
+      and locale signatures share one template description, and JSDoc uses the schema-owned
+      readonly catalog contract. The same fresh application passes strict declarations without
+      `allowJs` and declaration-free checked JSDoc under NodeNext/Bundler; invalid calls, callbacks,
+      and catalog assignments are rejected. TypeScript 5.9/6.0, exact emitter/native goldens,
+      strict Clippy, site typechecking, and SSR pass. Five entry goldens change only the catalog
+      typedef; runtime bodies, declarations, map goldens, and payload sizes remain unchanged.
+      Exact page delivery, remaining helper specialization, and final architecture/platform
+      gates retain their separate open criteria.
 - [x] ESM-A6 — Render `.d.ts` from the same `TypeModel`. Message overloads, object leaves, enum and
   alias declarations, and runtime annotations now share the sole source-type lowering function.
 - [x] ESM-A7 — Maintain one JavaScript implementation per runtime family. Remove public TS

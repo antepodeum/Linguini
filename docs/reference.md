@@ -308,6 +308,9 @@ build-time templates. The schema-owned contract and locale declarations share na
 rendering with per-message and group provenance.
 Schema argument helpers also derive JSDoc and declaration signatures from one shared description,
 including mutable/readonly array overloads and validated-record results.
+Project provider/configuration and locale-metadata signatures likewise share one description
+for JSDoc and declarations. Both type surfaces expose the schema-owned, recursively readonly
+message catalog, including parameterless values and nested namespaces.
 Generated internal bindings retain readable source names and qualified components when safe.
 Reserved compiler prefixes and ambiguous identifier spellings are encoded deterministically to
 prevent collisions with source declarations. These internal names are not a public import API.

@@ -10,7 +10,7 @@ export {
 } from "./locale.js";
 
 /** @typedef {import("./locale.js").Locale} Locale */
-/** @typedef {typeof locale_en} LinguiniMessages */
+/** @typedef {import("./messages.js").LinguiniMessages} LinguiniMessages */
 /** @typedef {LinguiniMessages} Linguini */
 /**
  * @typedef {object} LinguiniProviderOptions

@@ -217,6 +217,10 @@ fn environment() -> &'static EcmaTemplateEngine {
                 include_str!("../templates/plural_operands.jinja"),
             ),
             (
+                "project/signatures",
+                include_str!("../templates/project/signatures.jinja"),
+            ),
+            (
                 "provider_runtime",
                 include_str!("../templates/provider_runtime.jinja"),
             ),

@@ -1,11 +1,8 @@
+{% import 'project/signatures' as signatures -%}
 /** @type {Map<Locale, Promise<Linguini>>} */
 const pendingLocales = new Map();
 
-/**
- * @param {Locale} language
- * @returns {Promise<Linguini>}
- */
-export async function prepareLinguini(language) {
+{{ signatures.runtime(signatures.prepare) }}
   const locale = normalizeLocale(language) ?? baseLocale;
   const available = localeModules[locale];
   if (available) return available;
@@ -21,40 +18,28 @@ export async function prepareLinguini(language) {
   return task;
 }
 
-/**
- * @param {Locale} language
- * @returns {Linguini}
- */
-export function createLinguini(language) {
+{{ signatures.runtime(signatures.create) }}
   const locale = normalizeLocale(language) ?? baseLocale;
   const messages = localeModules[locale];
   if (messages) return messages;
   throw new Error(`Linguini: locale ${JSON.stringify(locale)} is not prepared; call prepareLinguini(locale) first`);
 }
 
-/**
- * @param {LinguiniProviderOptions} [options]
- * @returns {Linguini}
- */
-export function createLinguiniProvider(options = {}) {
+{{ signatures.runtime(signatures.provider) }}
   const resolve = options.getLocale ?? options.resolveLanguage ?? (() => baseLocale);
-  return new Proxy(/** @type {Linguini} */ ({}), {
+  return new Proxy(/** @type { {{- signatures.types.messages -}} } */ ({}), {
     get(_target, property) {
       return createLinguini(resolve())[/** @type {keyof Linguini} */ (property)];
     },
   });
 }
 
-/**
- * @param {{ "{{" }}language: Locale | (() => Locale)}} options
- * @returns {Linguini}
- */
-export function configureLinguini(options) {
+{{ signatures.runtime(signatures.configure) }}
   if (typeof options.language === "function") {
     return createLinguiniProvider({ resolveLanguage: options.language });
   }
   return createLinguini(options.language);
 }
 
-/** @type {Linguini} */
+/** @type { {{- signatures.types.messages -}} } */
 export const lgl = createLinguini(baseLocale);

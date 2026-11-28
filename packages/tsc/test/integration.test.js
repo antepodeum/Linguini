@@ -117,7 +117,7 @@ receipt = {Count(count)}|{Echo(count @number(style = "engineering"))}|{value}|{m
 `;
     write(root, "locale/main/en.lgl", "greeting = Hello {name}\nnested {\n  title = BASE_READY\n}\n" + body);
     write(root, "locale/main/fr.lgl", "greeting = Bonjour {name}\n" + body);
-    write(root, "src/app.ts", `import {createLinguini, prepareLinguini} from './generated/index.js';
+    write(root, "src/app.ts", `import {createLinguini, prepareLinguini, createLinguiniProvider, configureLinguini, isLocale, normalizeLocale, getTextDirection} from './generated/index.js';
 import type {Locale} from './generated/index.js';
 const en = createLinguini('en');
 const date = new Date('2021-01-01');
@@ -131,8 +131,32 @@ const fr = createLinguini(locale);
 const title: string = fr.main.nested.title;
 if (title !== 'BASE_READY') throw Error(title);
 if (fr.main.greeting({name:'Ada'}) !== 'Bonjour Ada') throw Error('wrong locale');
+const provider = createLinguiniProvider({getLocale: () => 'en'});
+if (provider.main.nested.title !== title) throw Error('wrong provider');
+const configured = configureLinguini({language: () => locale});
+if (configured.main.greeting('Ada') !== 'Bonjour Ada') throw Error('wrong configured provider');
+if (configureLinguini({language:'en'}) !== en) throw Error('wrong static configuration');
+const legacy = createLinguiniProvider({resolveLanguage: () => locale});
+if (legacy.main.nested.title !== title) throw Error('wrong resolver alias');
+const candidate: unknown = 'en';
+if (isLocale(candidate)) {const supported: Locale = candidate; void supported;}
+if (normalizeLocale(candidate) !== 'en' || getTextDirection('en') !== 'ltr') throw Error('wrong metadata');
 if (fr.main.receipt(date, 2, 'receipt') !== 'MANY|2E0|semaine 53 de 2020|items|INLINE_MANY') throw Error('wrong localized forms');
 if (false) {
+  // @ts-expect-error Catalog namespaces remain readonly on both type surfaces.
+  en.main = en.main;
+  // @ts-expect-error Message callables remain readonly on both type surfaces.
+  en.main.receipt = en.main.receipt;
+  // @ts-expect-error Parameterless values remain readonly on both type surfaces.
+  en.main.nested.title = 'changed';
+  // @ts-expect-error Provider callbacks retain finite locale results.
+  createLinguiniProvider({getLocale: () => 'de'});
+  // @ts-expect-error Configured language callbacks retain finite locale results.
+  configureLinguini({language: () => 'de'});
+  // @ts-expect-error Configuration requires a language.
+  configureLinguini({});
+  // @ts-expect-error Direction lookup retains finite locale inputs.
+  getTextDirection('de');
   // @ts-expect-error Native Date inputs reject booleans.
   en.main.receipt(true, 2, 'receipt');
   // @ts-expect-error Numeric inputs reject Date objects.
@@ -165,6 +189,16 @@ console.log(${JSON.stringify(resolution)});
         assert(existsSync(path.resolve(path.dirname(mapFile), source)), source);
       }
     }
+    // Check the same application against freshly generated JSDoc without adjacent declarations.
+    const nativeConfig = path.join(root, "linguini.toml");
+    write(root, "linguini.toml", readFileSync(nativeConfig,"utf8").replace("declaration = true", "declaration = false"));
+    const base = JSON.parse(readFileSync(path.join(root,"base.json"),"utf8"));
+    Object.assign(base.compilerOptions,{allowJs:true,checkJs:true,noEmit:true});
+    write(root,"base.json",JSON.stringify(base));
+    compile(root);
+    assert(!existsSync(path.join(root,"src/generated/index.d.ts")), "JSDoc validation must not resolve a declaration companion");
+    assert(!existsSync(path.join(root,"src/generated/locales/en/main.d.ts")), "namespace declarations must also be absent");
+
   }
 });
 

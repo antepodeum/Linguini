@@ -1,0 +1,66 @@
+{% set language_name = 'LinguiniLanguage' -%}
+{% set language_input_name = 'LinguiniLanguageInput' -%}
+{% set locale_expression = '(typeof locales)[number]' -%}
+{% set direction_values = '"ltr" | "rtl"' -%}
+{% set types = {
+  'unknown': 'unknown', 'locale': 'Locale', 'locale_input': 'Locale',
+  'messages': 'Linguini', 'schema_messages': 'LinguiniMessages',
+  'prepared_messages': 'Promise<Linguini>', 'provider_options': 'LinguiniProviderOptions',
+  'locale_predicate': 'locale is Locale', 'normalized_locale': 'Locale | undefined',
+  'direction': 'TextDirection',
+  'modules': 'Partial<Record<Locale, LinguiniMessages>>',
+  'loaders': 'Record<Locale, () => Promise<LinguiniMessages>>'
+} -%}
+{% set provider_fields = [
+  {'name':'getLocale','kind':'locale_callback','optional':true},
+  {'name':'resolveLanguage','kind':'locale_callback','optional':true}
+] -%}
+{% set configuration_fields = [{'name':'language','kind':'locale_or_callback'}] -%}
+{% set prepare = {'name':'prepareLinguini','is_async':true,'parameters':[{'name':'language','kind':'locale_input'}],'result':'prepared_messages'} -%}
+{% set create = {'name':'createLinguini','parameters':[{'name':'language','kind':'locale_input'}],'result':'messages'} -%}
+{% set provider = {'name':'createLinguiniProvider','parameters':[{'name':'options','kind':'provider_options','optional':true,'default':'{}'}],'result':'messages'} -%}
+{% set configure = {'name':'configureLinguini','parameters':[{'name':'options','kind':'configuration'}],'result':'messages'} -%}
+{% set provider_functions = [prepare, create, provider, configure] -%}
+{% set is_locale = {'name':'isLocale','parameters':[{'name':'locale','kind':'unknown'}],'result':'locale_predicate'} -%}
+{% set normalize = {'name':'normalizeLocale','parameters':[{'name':'locale','kind':'unknown'}],'result':'normalized_locale'} -%}
+{% set direction = {'name':'getTextDirection','parameters':[{'name':'locale','kind':'locale'}],'result':'direction'} -%}
+{% set locale_functions = [is_locale, normalize, direction] -%}
+
+{% macro ty(kind, target) -%}
+{%- if kind == 'locale_input' and target == 'declaration' -%}{{ language_input_name }}
+{%- elif kind == 'locale_callback' -%}() => {{ ty('locale_input', target) }}
+{%- elif kind == 'locale_or_callback' -%}{{ ty('locale_input', target) }} | (() => {{ ty('locale_input', target) }})
+{%- elif kind == 'configuration' -%}
+{%- if target == 'declaration' -%}{
+{% for field in configuration_fields %}  {{ field.name }}: {{ ty(field.kind, target) }};
+{% endfor %}}
+{%- else -%}{{ '{' }}{% for field in configuration_fields %}{{ field.name }}: {{ ty(field.kind, target) }}{{ '; ' if not loop.last }}{% endfor %}{{ '}' }}
+{%- endif -%}
+{%- else -%}{{ types[kind] }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro runtime(signature) -%}
+/**
+{% for parameter in signature.parameters %} * @param { {{- ty(parameter.kind, 'jsdoc') -}} } {% if parameter.optional|default(false) %}[{{ parameter.name }}]{% else %}{{ parameter.name }}{% endif %}
+{% endfor %} * @returns { {{- ty(signature.result, 'jsdoc') -}} }
+ */
+export {% if signature.is_async|default(false) %}async {% endif %}function {{ signature.name }}({% for parameter in signature.parameters %}{{ parameter.name }}{% if parameter.default is defined %} = {{ parameter.default }}{% endif %}{{ ', ' if not loop.last }}{% endfor %}) {
+{%- endmacro %}
+
+{% macro declaration(signature) -%}
+export declare function {{ signature.name }}({% for parameter in signature.parameters %}{{ parameter.name }}{{ '?' if parameter.optional|default(false) }}: {{ ty(parameter.kind, 'declaration') }}{{ ', ' if not loop.last }}{% endfor %}): {{ ty(signature.result, 'declaration') }};
+{%- endmacro %}
+
+{% macro provider_options(target) -%}
+{%- if target == 'declaration' -%}
+export type {{ types.provider_options }} = {
+{% for field in provider_fields %}  {{ field.name }}{{ '?' if field.optional }}: {{ ty(field.kind, target) }};
+{% endfor %}};
+{%- else -%}
+/**
+ * @typedef {object} {{ types.provider_options }}
+{% for field in provider_fields %} * @property {({{ ty(field.kind, target) }}){{ '=' if field.optional }}} {{ field.name }}
+{% endfor %} */
+{%- endif -%}
+{%- endmacro %}

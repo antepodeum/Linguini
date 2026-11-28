@@ -1,3 +1,4 @@
+{% import 'project/signatures' as signatures -%}
 import {{ base_binding }} from {{ base_path }};
 import { baseLocale, normalizeLocale } from "./locale.js";
 export {
@@ -10,20 +11,16 @@ export {
 } from "./locale.js";
 
 /** @typedef {import("./locale.js").Locale} Locale */
-/** @typedef {typeof {{ base_binding }}} LinguiniMessages */
+/** @typedef {import("./messages.js").LinguiniMessages} LinguiniMessages */
 /** @typedef {LinguiniMessages} Linguini */
-/**
- * @typedef {object} LinguiniProviderOptions
- * @property {(() => Locale)=} getLocale
- * @property {(() => Locale)=} resolveLanguage
- */
+{{ signatures.provider_options('jsdoc') }}
 
-/** @type {Partial<Record<Locale, LinguiniMessages>>} */
+/** @type { {{- signatures.types.modules -}} } */
 export const localeModules = {
   {{ base_property }}: {{ base_binding }},
 };
 
-/** @type {Record<Locale, () => Promise<LinguiniMessages>>} */
+/** @type { {{- signatures.types.loaders -}} } */
 export const localeLoaders = {
 {% for locale in locales %}  {{ locale.property }}: () => {% if locale.is_base %}Promise.resolve({{ base_binding }}){% else %}import({{ locale.path }}).then((module) => module.default){% endif %},
 {% endfor %}};

@@ -1,3 +1,4 @@
+{% import 'project/signatures' as signatures -%}
 import type { Locale } from "./locale.js";
 export {
   locales,
@@ -12,28 +13,17 @@ export type * from "./shared.js";
 import type { LinguiniMessages } from "./messages.js";
 export type { LinguiniMessages } from "./messages.js";
 
-export declare const localeModules: Partial<Record<Locale, LinguiniMessages>>;
+export declare const localeModules: {{ signatures.types.modules }};
 
-export declare const localeLoaders: Record<Locale, () => Promise<LinguiniMessages>>;
+export declare const localeLoaders: {{ signatures.types.loaders }};
 
-type LinguiniLanguage = Locale;
-export type Linguini = LinguiniMessages;
+type {{ signatures.language_name }} = {{ signatures.types.locale }};
+export type {{ signatures.types.messages }} = {{ signatures.types.schema_messages }};
 
-type LinguiniLanguageInput = LinguiniLanguage;
+type {{ signatures.language_input_name }} = {{ signatures.language_name }};
 
-export type LinguiniProviderOptions = {
-  getLocale?: () => LinguiniLanguageInput;
-  resolveLanguage?: () => LinguiniLanguageInput;
-};
+{{ signatures.provider_options('declaration') }}
 
-export declare function prepareLinguini(language: LinguiniLanguageInput): Promise<Linguini>;
+{% for signature in signatures.provider_functions %}{{ signatures.declaration(signature) }}
 
-export declare function createLinguini(language: LinguiniLanguageInput): Linguini;
-
-export declare function createLinguiniProvider(options?: LinguiniProviderOptions): Linguini;
-
-export declare function configureLinguini(options: {
-  language: LinguiniLanguageInput | (() => LinguiniLanguageInput);
-}): Linguini;
-
-export declare const lgl: Linguini;
+{% endfor %}export declare const lgl: {{ signatures.types.messages }};
