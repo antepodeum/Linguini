@@ -1,6 +1,9 @@
 import path from "node:path";
 import { build, version as viteVersion } from "vite";
 import {withPreparedMessages} from './deferred-plan.js';
+import {emittedImports} from './import-demand.js';
+import {analysisImports} from './preload-analysis.js';
+export {emittedImports} from './import-demand.js';
 
 const singleChunk = Number(viteVersion.split(".")[0]) >= 8
   ? { codeSplitting: false }
@@ -127,7 +130,7 @@ async function analyzePage(context, entries, config, followDeferred) {
           throw new Error(`Linguini page analysis needs transformed module ${original}`);
         }
         return {
-          code: info.code,
+          code: analysisImports(context,info.code),
           moduleSideEffects: info.moduleSideEffects,
           syntheticNamedExports: info.syntheticNamedExports,
         };
@@ -171,9 +174,11 @@ async function analyzePage(context, entries, config, followDeferred) {
         }
         const id = target.facadeModuleId.slice(BOUNDARY.length);
         const previous = boundaries.get(id);
-        const requested = [...new Set(imported.exports ?? target.exports)].sort();
-        const exports = [...new Set([...(previous?.exports.flat() ?? []),...requested])].sort();
         const known = context.getModuleInfo(id)?.exports;
+        // A callable `then` can replace the import's namespace during Promise resolution.
+        // Opaque consumption must use source exports, not an already narrowed facade.
+        const requested = [...new Set((known?.includes('then') ? known : imported.exports) ?? known ?? [])].sort();
+        const exports = [...new Set([...(previous?.exports.flat() ?? []),...requested])].sort();
         if (!known || exports.some(name => !known.includes(name))) {
           throw new Error(`Linguini deferred analysis cannot resolve consumed exports of ${id}`);
         }
@@ -187,46 +192,6 @@ async function analyzePage(context, entries, config, followDeferred) {
     boundaries:[...boundaries.values()].sort((left,right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)};
 }
 
-export function emittedImports(context,code) {
-  const pending = [{node:context.parse(code),ancestors:[]}];
-  const imports = [];
-  while (pending.length) {
-    const {node,ancestors} = pending.pop();
-    if (!node || typeof node !== 'object' || typeof node.type !== 'string') continue;
-    if (node.type === 'ImportExpression') imports.push({source:node.source,dynamic:true,exports:consumedExports(node,ancestors)});
-    else if (['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type) && node.source) {
-      imports.push({source:node.source,dynamic:false});
-    }
-    for (const child of Object.values(node)) {
-      if (Array.isArray(child)) pending.push(...child.map(value => ({node:value,ancestors:[node,...ancestors].slice(0,3)})));
-      else if (child && typeof child === 'object') pending.push({node:child,ancestors:[node,...ancestors].slice(0,3)});
-    }
-  }
-  return imports;
-}
-
-function consumedExports(expression,ancestors) {
-  let [parent,grandparent] = ancestors;
-  if (parent?.type === 'AwaitExpression') {
-    expression = parent;
-    parent = grandparent;
-  }
-  if (parent?.type === 'VariableDeclarator' && parent.init === expression && parent.id.type === 'ObjectPattern') {
-    const names = [];
-    for (const property of parent.id.properties) {
-      if (property.type !== 'Property' || property.computed) return undefined;
-      const name = property.key.type === 'Identifier' ? property.key.name : property.key.value;
-      if (typeof name !== 'string') return undefined;
-      names.push(name);
-    }
-    return names;
-  }
-  if (parent?.type === 'MemberExpression' && parent.object === expression) {
-    const name = parent.computed ? parent.property.value : parent.property.name;
-    if (typeof name === 'string' && name !== 'then') return [name];
-  }
-  if (parent?.type === 'ExpressionStatement') return [];
-}
 
 function graphHasMessages(context,entry) {
   const pending = [entry];

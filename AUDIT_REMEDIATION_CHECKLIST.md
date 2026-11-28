@@ -2507,7 +2507,12 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       local number integer calls roughly halve and mixed inputs improve about 23%. Currency
       timing shows no comparable gain. The broader representation/page-demand audit stays open.
 
-- [-] OPT-A8 — Minimize localization requests, transferred bytes, and runtime work. SSR must
+- [-] OPT-A8 — Minimize localization requests, transferred bytes, and runtime work. Promise
+      callbacks now select their static lazy exports through Vite preload transport (GEN-A124).
+      The reproduced closure drops from three message records to one, retaining one locale
+      file and byte-identical application preload code. Thirteen executed forms share Vite 7/8
+      coverage; opaque namespaces remain conservative and callback-own `arguments` is diagnosed
+      after exposing actual Vite 8 export loss. Broader deferred shapes remain open. SSR must
       return final translated text in initial HTML without fetching messages in the browser;
       JavaScript-disabled pages need no locale payload. For hydration, place only the selected
       page/locale dependency closure in existing page JavaScript where possible; otherwise use

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import {mkdtemp,rm,writeFile} from 'node:fs/promises';
+import {mkdtemp,mkdir,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 
 /** Run the same dependency-closure contract against the consuming Vite host. */
 export async function verifyDeferredDemand({build,pageMessagePlan,compilePageBundles}) {
@@ -55,10 +56,110 @@ export async function verifyDeferredDemand({build,pageMessagePlan,compilePageBun
           messages:escape ? ['two','unused'] : ['two'],deferred:[]},
       ]);
     }
+    await verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBundles});
     await verifyPreparedVariants(root,{build,pageMessagePlan,compilePageBundles});
   } finally {
     await rm(root,{recursive:true,force:true});
   }
+}
+
+async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBundles}) {
+  await writeFile(path.join(root,'package.json'),'{"type":"module"}');
+  const entry=path.join(root,'promise-entry.js');
+  const target=path.join(root,'promise-lazy.js');
+  const exports='export {one as render,one as arguments,two as default,unused as debug} from "./shared.js";';
+  const messages=new Map();
+  for (const name of ['one','two','unused']) {
+    const module=path.join(root,`${name}-promise.js`);
+    await writeFile(module,`export const message=()=>${JSON.stringify(name.toUpperCase())};`);
+    messages.set(name,{locales:new Map([['en',{module}]])});
+  }
+  const all=['one','two','unused'];
+  const cases=[
+    ['namespace=>namespace.render()',['one'],'ONE'],
+    ['({render})=>render()',['one'],'ONE'],
+    ['namespace=>namespace["render"]()',['one'],'ONE'],
+    ['namespace=>[namespace.render(),namespace.default()]',['one','two'],['ONE','TWO']],
+    ['namespace=>()=>namespace.render()',['one'],'ONE'],
+    ['namespace=>namespace',all,['ONE','TWO','UNUSED']],
+    ['namespace=>namespace[globalThis.__linguiniDemandSelected]()',all,'UNUSED'],
+    ['namespace=>eval("namespace.debug()")',all,'UNUSED'],
+    ['function(namespace){return namespace.render();}',['one'],'ONE'],
+    ['function(namespace){return namespace.arguments();}',['one'],'ONE'],
+    ['function(namespace){return ({arguments:namespace.render()}).arguments;}',['one'],'ONE'],
+    ['namespace=>{const inner=function(value){return arguments[0];};return inner(namespace.render());}',['one'],'ONE'],
+    ['namespace=>namespace.render()',all,'ONE',true],
+  ];
+  for (const [index,[callback,expected,expectedValue,thenable]] of cases.entries()) {
+    await writeFile(target,exports+(thenable ? 'import {one} from "./shared.js";export function then(resolve){resolve({render:one});}' : ''));
+    await writeFile(entry,`export function action(){return import('./promise-lazy.js').then(${callback});}`);
+    let plan,receipt;
+    const host={
+      name:'promise-demand-fixture',
+      resolveId(id){if(id.startsWith('virtual:'))return '\0'+id;},
+      load(id){
+        if(id.startsWith('\0virtual:')) {
+          const name=Buffer.from(id.split('/').at(-1),'hex').toString('utf8');
+          return `export function message(){return ${JSON.stringify(name.toUpperCase())};}`;
+        }
+      },
+    };
+    const run=(prepare=true,modulePreload=false)=>build({configFile:false,root,logLevel:'silent',plugins:[{
+      ...host,
+      async generateBundle(){
+        if (!prepare) return;
+        const entries=[entry],config={root,build:{target:'es2022',minify:true,assetsDir:'assets'}};
+        plan=await pageMessagePlan(this,entries,config);
+        receipt=await compilePageBundles(this,[{id:'/',entries}],
+          {messages,baseLocale:'en',effectiveLocales:['en']},config);
+      },
+    }],build:{write:false,modulePreload,rollupOptions:{input:entry,preserveEntrySignatures:'strict'}}});
+    const result=await run();
+    assert.deepEqual(plan.messages,[],callback);
+    assert.deepEqual(plan.deferred.find(boundary=>boundary.id===target)?.messages,expected,callback);
+    const payload=receipt.deferred[target]['/'].en;
+    assert.deepEqual(payload.messages,expected,callback);
+    const assets=result.output.filter(item=>item.type==='asset');
+    assert.equal(assets.length,1,callback);
+    const source=assets.find(asset=>asset.fileName===payload.file).source;
+    assert.doesNotMatch(source,/\bimport\b/);
+    const module=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+    assert.deepEqual(Object.keys(module.messages).sort(),expected.map(name=>String(all.indexOf(name))).sort(),callback);
+    for (const name of expected) assert.equal(module.messages[all.indexOf(name)](),name.toUpperCase(),callback);
+    const output=path.join(root,'promise-output',String(index));
+    for (const chunk of result.output.filter(item=>item.type==='chunk')) {
+      const file=path.join(output,chunk.fileName);
+      await mkdir(path.dirname(file),{recursive:true});
+      await writeFile(file,chunk.code);
+    }
+    const application=await import(pathToFileURL(path.join(output,result.output.find(item=>item.type==='chunk'&&item.isEntry).fileName)).href);
+    const previous=globalThis.__linguiniDemandSelected;
+    try {
+      globalThis.__linguiniDemandSelected='debug';
+      let value=await application.action();
+      if (typeof value==='function') value=value();
+      else if (value&&typeof value==='object'&&!Array.isArray(value)) value=[value.render(),value.default(),value.debug()];
+      assert.deepEqual(value,expectedValue,callback);
+    } finally {
+      if (previous===undefined) delete globalThis.__linguiniDemandSelected;
+      else globalThis.__linguiniDemandSelected=previous;
+    }
+    if (index===0) for (const preload of [false,true]) {
+      const reference=await run(false,preload);
+      const planned=preload ? await run(true,preload) : result;
+      const chunks=output=>output.output.filter(item=>item.type==='chunk').map(item=>[item.fileName,item.code]).sort();
+      assert.deepEqual(chunks(planned),chunks(reference),'analysis must preserve the application preload program byte-for-byte');
+    }
+  }
+  await writeFile(entry,"export function action(){return import('./promise-lazy.js').then(function(namespace){return arguments[0].render();});}");
+  await writeFile(target,exports);
+  await assert.rejects(build({configFile:false,root,logLevel:'silent',plugins:[{
+    name:'unsupported-promise-arguments',
+    resolveId(id){if(id.startsWith('virtual:'))return '\0'+id;},
+    load(id){if(id.startsWith('\0virtual:'))return 'export function message(){return globalThis.message();}';},
+    async generateBundle(){await pageMessagePlan(this,[entry],{root,build:{target:'es2022'}});},
+  }],build:{write:false,rollupOptions:{input:entry,preserveEntrySignatures:'strict'}}}),
+  /cannot determine deferred import exports accessed through callback arguments; use a named namespace parameter/);
 }
 
 

@@ -1911,3 +1911,25 @@ SSR, English/French hydration, and no-script disabled-CSR behavior. Payload cost
 15,723/6,758/5,267 and 15,824/6,803/5,298 before this change. The separate two-message page still
 omits numeric/date machinery. No request-count improvement is claimed. Broader helper demand,
 normalization reuse, representations, and exact delivery remain open.
+
+## Promise callback namespace demand
+
+GEN-A124 reproduces a lazy action using `import(...).then(module => module.render())` that
+retained `one`, `two`, and `unused` message records. Static member-use analysis now selects only
+`one`. The complete closure remains one import-free locale asset; both the payload and native
+application callback execute. Destructured, computed-literal, multi-export, closure, ordinary
+function, and property-name controls use the same build contract on Vite 7 and 8. Namespace
+escapes, dynamic keys, eval, and `then` exports retain their source namespace, avoiding false
+pruning from already narrowed analysis facades. Function-own `arguments` is diagnosed because
+the Vite 8 application build lost needed exports in that form.
+
+Only the dependency-analysis copy unwraps proven Vite preload imports. Nested loader effects
+remain; unrelated functions, shadowed aliases, and unknown dependency/origin expressions are
+preserved. With preload enabled and disabled, planned and reference application chunks are
+byte-identical. This change adds no application wrapper or message request. It removes two
+observed records in the reproduced action; no general timing or heap reduction is claimed.
+
+Verification passes all 16 Vite core tests, the shared installed Vite 8 demand/consumer contract,
+the production site build/graph, and twelve browser/live-SSR checks. Existing formatter-page
+payload measurements remain 16,350/16,451 raw bytes for English/French; their compression
+receipts remain unchanged. No broader page-delivery completion is implied.

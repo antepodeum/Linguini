@@ -1,0 +1,90 @@
+/** Infer statically consumed import exports without treating escaped namespaces as finite. */
+export function emittedImports(context,code) {
+  const pending = [{node:context.parse(code),ancestors:[]}];
+  const imports = [];
+  while (pending.length) {
+    const {node,ancestors} = pending.pop();
+    if (!node || typeof node !== 'object' || typeof node.type !== 'string') continue;
+    if (node.type === 'ImportExpression') imports.push({source:node.source,dynamic:true,exports:consumedExports(node,ancestors)});
+    else if (['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type) && node.source) {
+      imports.push({source:node.source,dynamic:false});
+    }
+    for (const child of Object.values(node)) {
+      if (Array.isArray(child)) pending.push(...child.map(value => ({node:value,ancestors:[node,...ancestors].slice(0,3)})));
+      else if (child && typeof child === 'object') pending.push({node:child,ancestors:[node,...ancestors].slice(0,3)});
+    }
+  }
+  return imports;
+}
+
+function consumedExports(expression,ancestors) {
+  let [parent,grandparent] = ancestors;
+  if (parent?.type === 'AwaitExpression') {
+    expression = parent;
+    parent = grandparent;
+  }
+  if (parent?.type === 'VariableDeclarator' && parent.init === expression && parent.id.type === 'ObjectPattern') {
+    return objectExports(parent.id);
+  }
+  if (parent?.type === 'MemberExpression' && parent.object === expression) {
+    const name = parent.computed ? parent.property.value : parent.property.name;
+    if (typeof name === 'string' && name !== 'then') return [name];
+    if (name === 'then' && grandparent?.type === 'CallExpression' && grandparent.callee === parent) {
+      return callbackExports(grandparent.arguments[0]);
+    }
+  }
+  if (parent?.type === 'ExpressionStatement') return [];
+}
+
+function callbackExports(callback) {
+  if (!['ArrowFunctionExpression','FunctionExpression'].includes(callback?.type)
+    || callback.params.length !== 1) return;
+  const parameter = callback.params[0];
+  const namespace = parameter.type === 'Identifier' ? parameter.name : undefined;
+  const destructured = parameter.type === 'ObjectPattern' ? objectExports(parameter) : undefined;
+  if (!namespace && !destructured) return;
+  const names = new Set(destructured);
+  const ownArguments = callback.type === 'FunctionExpression';
+  const pending = [{node:callback.body,parent:undefined,ownArguments}];
+  if (destructured) pending.push({node:parameter,parent:callback,ownArguments});
+  while (pending.length) {
+    const {node,parent,ownArguments} = pending.pop();
+    if (!node || typeof node !== 'object' || typeof node.type !== 'string') continue;
+    if (node.type === 'Identifier' && propertyName(node,parent)) continue;
+    if (node.type === 'Identifier' && node.name === 'arguments' && ownArguments) {
+      throw new Error('Linguini cannot determine deferred import exports accessed through callback arguments; use a named namespace parameter');
+    }
+    // Direct eval can hide namespace reads. Declarations/shadowed parameters
+    // also fail the member-reference check, retaining the source namespace.
+    if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'eval') return;
+    if (node.type === 'Identifier' && node.name === namespace) {
+      if (parent?.type !== 'MemberExpression' || parent.object !== node) return;
+      const name = parent.computed ? parent.property.value : parent.property.name;
+      if (typeof name !== 'string') return;
+      names.add(name);
+    }
+    const childArguments = ['FunctionExpression','FunctionDeclaration'].includes(node.type) ? false : ownArguments;
+    for (const child of Object.values(node)) {
+      if (Array.isArray(child)) pending.push(...child.map(value => ({node:value,parent:node,ownArguments:childArguments})));
+      else if (child && typeof child === 'object') pending.push({node:child,parent:node,ownArguments:childArguments});
+    }
+  }
+  return [...names].sort();
+}
+
+function propertyName(node,parent) {
+  return (parent?.type === 'MemberExpression' && parent.property === node && !parent.computed)
+    || (['Property','MethodDefinition','PropertyDefinition'].includes(parent?.type)
+      && parent.key === node && !parent.computed && !parent.shorthand);
+}
+
+function objectExports(pattern) {
+  const names = [];
+  for (const property of pattern.properties) {
+    if (property.type !== 'Property' || property.computed) return;
+    const name = property.key.type === 'Identifier' ? property.key.name : property.key.value;
+    if (typeof name !== 'string') return;
+    names.push(name);
+  }
+  return names;
+}

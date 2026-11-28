@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Promise callback message demand
+
+Rebuild application bundles to prune unused messages from static namespace reads in callbacks
+such as `import('./action').then(module => module.render())`. This changes build-time analysis;
+application preload code is preserved. Escapes, dynamic keys, and modules exporting `then`
+retain their declared namespace. A function callback that reads the namespace through its own
+`arguments` now produces an explicit diagnostic; use its named parameter instead.
+
 ## Callable root `then` messages
 
 The ECMAScript project validator now rejects a selected parameterized root message named

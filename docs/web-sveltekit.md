@@ -86,6 +86,12 @@ The build also selects the root loader implementation: projects without addition
 closures retain the base loader, without deferred callbacks or their conditional branches.
 SSR always uses that base loader. Applications keep the same public `/load` import.
 
+Static callback reads such as `import('./action').then(module => module.render())` select only
+the consumed exports, just like `await` and destructuring. Escaping namespaces, dynamic keys,
+and lazy modules exporting `then` retain the declared namespace and its dependencies.
+Access through a function callback's own `arguments` is diagnosed; name its namespace parameter
+instead. This avoids a host-dependent loss of exports during bundling.
+
 Nested lazy imports receive their own additional closure. Messages guaranteed to be prepared
 by the initial page or every parent import are omitted from the child's payload. A direct
 path to that child retains the messages it needs independently. The build intersects all parent
