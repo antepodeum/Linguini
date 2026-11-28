@@ -2,6 +2,30 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {chromium} from 'playwright';
 import {serve,createSsrServer} from './browser-host.mjs';
+import {execFile} from 'node:child_process';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {promisify} from 'node:util';
+
+test('built homepage SSR runs outside the source project working directory', async context => {
+  const cwd=await mkdtemp(join(tmpdir(),'linguini-ssr-cwd-'));
+  context.after(()=>rm(cwd,{recursive:true,force:true}));
+  const helper=new URL('./browser-host.mjs',import.meta.url).href;
+  const script=`
+    import assert from 'node:assert/strict';
+    import {createSsrServer} from ${JSON.stringify(helper)};
+    const server=await createSsrServer();
+    await Promise.all(['en','fr','ru'].map(async locale=>{
+      const response=await server.respond(new Request('http://localhost/'+locale+'/'),{getClientAddress:()=> '127.0.0.1'});
+      assert.equal(response.status,200,locale);
+      const html=await response.text();
+      assert.ok(html.includes('<pre'),locale);
+      assert.ok(html.includes('<span style="color:'),locale);
+    }));
+  `;
+  await promisify(execFile)(process.execPath,['--input-type=module','--eval',script],{cwd});
+});
 
 test('French prerender hydrates its selected locale and loads only its page payload before explicit switching', {timeout:30_000}, async context => {
   const {payloads} = await import('../.svelte-kit/output/server/linguini-page-manifest.js');
