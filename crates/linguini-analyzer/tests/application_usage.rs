@@ -1421,6 +1421,43 @@ fn imported_svelte_runes_and_markup_keep_exact_references() {
 }
 
 #[test]
+fn component_expression_boundaries_do_not_join_adjacent_calls_or_members() {
+    for body in [
+        "<h1>{l.main.title}</h1><button onclick={() => 0}>Click</button>",
+        "<input title={l.main.title} onchange={() => 0}>",
+        "<h1>{l.main.title}</h1><p>{['separate']}</p>",
+        "<h1>{l.main.title}</h1><script>(() => 0)();</script>",
+        "<template><h1>{{ l.main.title }}</h1><button @click=\"() => 0\">Click</button></template>",
+        "<template><input :title=\"l.main.title\" @change=\"() => 0\"></template>",
+    ] {
+        let source = format!("<script>import {{l}} from 'generated';</script>{body}");
+        let usage = ApplicationUsage::from_source_in(&source, SourceId(191));
+        let references = usage.references().collect::<Vec<_>>();
+        assert_eq!(references.len(), 1, "{source}");
+        assert_eq!(references[0].canonical_path, "main.title", "{source}");
+        assert_eq!(
+            references[0].kind,
+            ApplicationReferenceKind::Value,
+            "{source}"
+        );
+        let start = source.find("l.main.title").unwrap();
+        assert_eq!(
+            references[0].span,
+            Span::in_source(SourceId(191), start, start + "l.main.title".len())
+        );
+        assert!(usage.dynamic_references().next().is_none(), "{source}");
+        assert!(usage.imports().next().unwrap().exact_uses_only, "{source}");
+    }
+    let script =
+        "import {l} from 'generated'; const text=l.main.title /* same JS expression */\n();";
+    let usage = ApplicationUsage::from_source(script);
+    assert_eq!(
+        usage.references().next().unwrap().kind,
+        ApplicationReferenceKind::Call
+    );
+}
+
+#[test]
 fn imported_svelte_object_reads_do_not_look_like_shadow_bindings() {
     let source = r#"<script lang="ts">
   import { l } from "$lib/generated/linguini/svelte";

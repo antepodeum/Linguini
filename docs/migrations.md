@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Component expression boundaries
+
+Component interpolation, attribute, and script expressions now retain separate analysis
+boundaries. Existing parameterless message references beside arrow handlers or other expressions
+build without a false call-arity error. Regenerate native manifests; no source changes are required.
+
 ## Scoped plural category demand
 
 `compile_message_module` now removes unobserved plural predicates from its private classifier,

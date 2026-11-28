@@ -1,0 +1,20 @@
+[project]
+name = "csr-fixture"
+default_locale = "en"
+locales = ["en", "fr"]
+
+[paths]
+schema = "linguini/schema"
+locale = "linguini/locale"
+
+[targets.ts]
+out = "src/lib/generated/linguini"
+gitignore = false
+
+[targets.ts.bundler]
+sources = ["src"]
+locale_loading = "dynamic"
+
+[targets.ts.bundler.dynamic]
+mode = "bundle"
+allow = ["main.nested.label"]

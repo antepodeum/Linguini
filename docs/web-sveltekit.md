@@ -65,6 +65,10 @@ The hook adds a preload beside SvelteKit's hydration preloads, guarded by `(scri
 For live SSR it adds the selected file to SvelteKit's HTTP `Link` hints; prerendered HTML
 receives the matching link tag. Both paths preserve streaming and avoid a message request
 when scripting is disabled.
+Pages with an effective [`csr = false`](https://svelte.dev/docs/kit/page-options#csr) render
+their messages on the server without a localization preload or browser message request. This
+applies to inherited and page-level options, for prerendered HTML and live SSR. A child that
+re-enables CSR receives its own selected-locale payload before hydration.
 Deferred reads of messages already in the page payload reuse that preparation. Their unused
 module exports do not widen the page: the build checks what the page consumes across dynamic
 boundaries. When a lazy module needs additional messages, the adapter compiles only that

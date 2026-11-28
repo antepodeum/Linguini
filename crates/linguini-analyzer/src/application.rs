@@ -954,7 +954,7 @@ fn variable_binding_scope(
         }
         if matches!(
             tokens.get(cursor).map(|token| &token.kind),
-            Some(TokenKind::Semicolon)
+            Some(TokenKind::Semicolon | TokenKind::Boundary)
         ) || matches!(
             token_spelling(tokens, source, cursor),
             Some("=" | ";" | "=>")
@@ -1006,7 +1006,7 @@ fn variable_binding_scope(
     if (keyword + 1..pattern_open).any(|index| {
         matches!(
             tokens.get(index).map(|token| &token.kind),
-            Some(TokenKind::Semicolon)
+            Some(TokenKind::Semicolon | TokenKind::Boundary)
         ) || token_spelling(tokens, source, index) == Some("=")
     }) {
         return None;
@@ -1180,7 +1180,7 @@ fn signature_tail(tokens: &[Token], source: &str, close: usize) -> Option<Signat
         }
         if matches!(
             tokens.get(index).map(|token| &token.kind),
-            Some(TokenKind::Semicolon)
+            Some(TokenKind::Semicolon | TokenKind::Boundary)
         ) || token_spelling(tokens, source, index) == Some("}")
         {
             return None;
@@ -1266,7 +1266,7 @@ fn function_parameter_list(tokens: &[Token], source: &str, open: usize) -> bool 
         cursor = previous;
         if matches!(
             tokens.get(cursor).map(|token| &token.kind),
-            Some(TokenKind::Semicolon)
+            Some(TokenKind::Semicolon | TokenKind::Boundary)
         ) || matches!(
             token_spelling(tokens, source, cursor),
             Some("{" | "}" | "=" | ";")
@@ -1344,7 +1344,7 @@ fn is_import_declaration(tokens: &[Token], source: &str, index: usize) -> bool {
         cursor = previous;
         if matches!(
             tokens.get(cursor).map(|token| &token.kind),
-            Some(TokenKind::Semicolon)
+            Some(TokenKind::Semicolon | TokenKind::Boundary)
         ) || token_spelling(tokens, source, cursor) == Some(";")
         {
             break;
@@ -1434,7 +1434,7 @@ fn is_binding_pattern_delimiter(tokens: &[Token], source: &str, open: usize) -> 
         cursor = previous;
         if matches!(
             tokens.get(cursor).map(|token| &token.kind),
-            Some(TokenKind::Semicolon)
+            Some(TokenKind::Semicolon | TokenKind::Boundary)
         ) || token_spelling(tokens, source, cursor) == Some("=")
         {
             return false;
@@ -1481,7 +1481,7 @@ fn token_spelling<'a>(tokens: &'a [Token], source: &'a str, index: usize) -> Opt
         TokenKind::Question => Some("?"),
         TokenKind::OpenBracket => Some("["),
         TokenKind::CloseBracket => Some("]"),
-        TokenKind::Semicolon => Some(";"),
+        TokenKind::Semicolon | TokenKind::Boundary => Some(";"),
         _ => None,
     }
 }
@@ -1619,6 +1619,8 @@ enum TokenKind {
     OpenBracket,
     CloseBracket,
     Semicolon,
+    /// A host-language boundary between independent script/template expressions.
+    Boundary,
     Other,
 }
 
@@ -1845,7 +1847,10 @@ fn can_start_regex(tokens: &[Token], source: &str) -> bool {
                 | "void"
                 | "yield"
         ),
-        TokenKind::OpenBracket | TokenKind::Question | TokenKind::Semicolon => true,
+        TokenKind::OpenBracket
+        | TokenKind::Question
+        | TokenKind::Semicolon
+        | TokenKind::Boundary => true,
         TokenKind::Other => {
             let spelling = &source[previous.start..previous.end];
             if matches!(spelling, "+" | "-")
@@ -1937,7 +1942,10 @@ fn can_start_markup(tokens: &[Token], source: &str, position: usize) -> bool {
     };
     match &previous.kind {
         TokenKind::Identifier(name) => matches!(name.as_str(), "return" | "yield"),
-        TokenKind::OpenBracket | TokenKind::Question | TokenKind::Semicolon => true,
+        TokenKind::OpenBracket
+        | TokenKind::Question
+        | TokenKind::Semicolon
+        | TokenKind::Boundary => true,
         TokenKind::Other => {
             let spelling = &source[previous.start..previous.end];
             matches!(spelling, "(" | "{" | "," | ":" | "=" | "!" | "&" | "|")
@@ -2033,8 +2041,7 @@ fn lex_markup(
             if lex_svelte_block_close(source, position) {
                 continue;
             }
-            *position += 1;
-            lex_code(source, position, true, tokens, uncertain_syntax);
+            lex_markup_expression(source, position, tokens, uncertain_syntax);
             continue;
         }
         let Some(character) = source[*position..].chars().next() else {
@@ -2139,8 +2146,7 @@ fn lex_markup_opening(
                 *position += 1;
             }
             b'{' => {
-                *position += 1;
-                lex_code(source, position, true, tokens, uncertain_syntax);
+                lex_markup_expression(source, position, tokens, uncertain_syntax);
             }
             b'>' => {
                 *position += 1;
@@ -2201,6 +2207,18 @@ fn lex_svelte_block_close(source: &str, position: &mut usize) -> bool {
     true
 }
 
+fn lex_markup_expression(
+    source: &str,
+    position: &mut usize,
+    tokens: &mut Vec<Token>,
+    uncertain_syntax: &mut bool,
+) {
+    push_token(tokens, TokenKind::Boundary, *position, *position);
+    *position += 1;
+    lex_code(source, position, true, tokens, uncertain_syntax);
+    push_token(tokens, TokenKind::Boundary, *position, *position);
+}
+
 fn lex_code_fragment(
     source: &str,
     start: usize,
@@ -2216,7 +2234,9 @@ fn lex_code_fragment(
         token.start += start;
         token.end += start;
     }
+    push_token(tokens, TokenKind::Boundary, start, start);
     tokens.extend(fragment);
+    push_token(tokens, TokenKind::Boundary, end, end);
     *uncertain_syntax |= fragment_uncertain;
 }
 
@@ -2837,6 +2857,9 @@ fn call_end(tokens: &[Token], source: &str, start: usize) -> Option<usize> {
     }
     let mut depth = 0_usize;
     for (index, token) in tokens.iter().enumerate().skip(start) {
+        if matches!(token.kind, TokenKind::Boundary) {
+            return None;
+        }
         if !matches!(token.kind, TokenKind::Other) {
             continue;
         }
@@ -2865,7 +2888,7 @@ fn declaration_binding(tokens: &[Token], source: &str, factory: usize) -> Option
 
     let statement_start = tokens[..equals]
         .iter()
-        .rposition(|token| matches!(token.kind, TokenKind::Semicolon))
+        .rposition(|token| matches!(token.kind, TokenKind::Semicolon | TokenKind::Boundary))
         .map_or(0, |index| index + 1);
     for declaration in (statement_start..equals).rev() {
         if !matches!(
@@ -2944,6 +2967,9 @@ fn is_invocation(tokens: &[Token], source: &str, index: usize) -> bool {
 fn import_end(tokens: &[Token], source: &str, start: usize) -> usize {
     let mut saw_module = false;
     for index in start + 1..tokens.len() {
+        if matches!(tokens[index].kind, TokenKind::Boundary) {
+            return index;
+        }
         if matches!(tokens[index].kind, TokenKind::StringLiteral(_)) {
             saw_module = true;
         }

@@ -718,6 +718,8 @@ duplicate the message implementation.
 A bare identifier inside a namespace block is a message with no parameters.
 Empty parentheses are not an alternate spelling: write `label`, not `label()`.
 Generated parameterless leaves are string values and cannot be called.
+Svelte/Vue interpolation and attribute expressions are analyzed separately, so a neighboring
+event handler does not turn a value reference into a call.
 
 ```lgs
 email_input {

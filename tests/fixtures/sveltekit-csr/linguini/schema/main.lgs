@@ -1,0 +1,11 @@
+enum Item { apple }
+layout
+title
+client_title
+greet(name: String)
+count(item: Item, value: Number)
+direct(item: Item, value: Number)
+inline(value: Number)
+stamp(value: Date)
+nested { label }
+unused

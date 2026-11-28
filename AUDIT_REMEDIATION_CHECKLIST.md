@@ -1739,6 +1739,18 @@ and the composed payload/SSR requirements below.
       Message/link/lifecycle insertions also share quote-aware component tag boundaries. Real
       Svelte client/server compilation covers generic constraints containing `>` and `module`,
       script-like HTML/CSS comments, and separate module/instance scripts without extra scripts.
+      Component script/interpolation/attribute boundaries now also stay distinct in native
+      analysis (GEN-A103). A parameterless value next to an arrow handler no longer becomes a
+      false call; member tails, byte spans, import safety, and ordinary JS calls retain coverage.
+      The real Kit fixture covers inherited CSR disablement, a server-page override of a CSR-enabled
+      layout, and a universal-page override of a server disablement. English/French prerenders
+      and concurrent live responses retain layout/component messages, named/positional calls,
+      local/inline functions, named/direct forms, formatting, nested paths, and finite dynamic reads.
+      Chromium with scripting enabled/disabled requests zero scripts or locale files on disabled
+      pages. Re-enabled hydration fetches one two-message selected-locale payload; an explicit
+      full-page transition to disabled CSR fetches none. Cold/warm native metadata, all 133
+      analyzer tests, scoped Clippy, and the existing live-SSR browser control pass. The fixture
+      is part of the existing browser CI gate; broader exact-delivery criteria remain open.
 - [-] MOD-A5 — Support SSR for every message form listed in ESM-A3, including finite dynamic
       references and sparse fallback. Resolve each request's messages/locale on the server without
       browser APIs or client-only preparation; isolate concurrent requests and prove matching

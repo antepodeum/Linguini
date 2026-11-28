@@ -1,0 +1,20 @@
+fn Label(Plural) { one => one
+  _ => many
+}
+impl Item { apple { one => DIRECT_APPLE
+  _ => DIRECT_APPLES
+  form label(Plural) { one => apple
+  _ => apples
+} } }
+layout = EN_LAYOUT
+title = EN_SERVER_ONLY
+client_title = EN_CLIENT_PAGE
+greet = Hello {name}
+count = {Label(value)} {item.label(value)}
+direct = {item(value)}
+inline = {fn(Plural(value)) { one => EN_INLINE_ONE
+  _ => EN_INLINE_MANY
+}}
+stamp = {value @date(skeleton = "yyyyMMdd")}
+nested { label = EN_NESTED }
+unused = DO_NOT_SHIP_EN
