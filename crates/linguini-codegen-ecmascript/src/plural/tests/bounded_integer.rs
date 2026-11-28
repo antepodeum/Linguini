@@ -242,10 +242,9 @@ fn fraction_number_selection_preserves_moduli_safe_limits_and_nonzero_reuse() {
     for locale in ["lv", "mk", "sr", "is"] {
         let rules = built_in_plural_rules(locale).unwrap();
         let generated = generate_plural_function_with_visibility("classify", &rules, false);
-        assert_eq!(
-            generated.contains("BigInt("),
-            locale == "is",
-            "exact decimal suffix or whole-operand control: {locale}"
+        assert!(
+            !generated.contains("BigInt("),
+            "exact decimal suffix: {locale}"
         );
         script.push_str(&format!("{{\n{generated}\nassert.equal(classify('0.'+'0'.repeat(8190)+'1'),'one',{locale:?});\n}}\n"));
     }
@@ -304,6 +303,20 @@ fn decimal_fraction_suffixes_preserve_full_fraction_and_count_observations() {
         "f % 1000000000000000 = 1",
         "f % 10000000000000000 = 1",
         "t % 10000000000000000000 = 1",
+        "f = 0 or f % 100 = 21",
+        "f != 0 or f % 100 = 21",
+        "f in 0 or f % 100 = 21",
+        "f not in 0 or f % 100 = 21",
+        "f within 0 or f % 100 = 21",
+        "f not within 0 or f % 100 = 21",
+        "t = 0 or t % 100 = 21",
+        "t != 0 or t % 100 = 21",
+        "t in 0 or t % 100 = 21",
+        "t not in 0 or t % 100 = 21",
+        "t within 0 or t % 100 = 21",
+        "t not within 0 or t % 100 = 21",
+        "f = 0 and f % 100 = 0 and n = 1",
+        "t = 0 and t % 100 = 0 and n within 1..2",
     ] {
         let rules = PluralRules {
             locale: source.into(),
@@ -343,14 +356,16 @@ finally {{globalThis.BigInt=original;}}
 "#,calls=usize::from(digits>15)));
         }
     }
-    for locale in ["lv", "mk", "sr"] {
+    for locale in ["lv", "mk", "sr", "is"] {
         let rules = built_in_plural_rules(locale).unwrap();
         let generated = generate_plural_function_with_visibility("classify", &rules, false);
         assert!(!generated.contains("BigInt("), "{locale}");
-        assert!(
-            !generated.contains("const fraction ="),
-            "no expanded fraction: {locale}"
-        );
+        if locale != "is" {
+            assert!(
+                !generated.contains("const fraction ="),
+                "no expanded fraction: {locale}"
+            );
+        }
         assert_plural_snapshot(
             &format!("plural-{locale}"),
             &generate_plural_function("classify", &rules),

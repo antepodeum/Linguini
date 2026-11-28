@@ -20,6 +20,11 @@ and digit-count tests retain their meaning. Mixed whole-value/non-decimal-modulo
 their precision requirements. The common planner adds `operand_tail_digits`; its existing
 `integer_tail_digits` API is unchanged. No application source changes are required.
 
+The decision planner also separates zero-only whole-fraction tests when they coexist with
+decimal moduli. Icelandic retains its whole-fraction zero distinction through significant
+fraction length while its modulo tests use an exact numeric suffix. Other mixed full-value
+and non-decimal-modulo requirements remain unchanged. Regenerate to receive this optimization.
+
 ## Bounded plural fraction comparisons
 
 Regeneration also removes unnecessary `BigInt` construction for safely bounded `f` and `t`

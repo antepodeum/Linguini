@@ -2066,7 +2066,8 @@ Latvian, Macedonian, and Serbian retain native reference outcomes without fracti
 or expanded fraction strings. Twenty synthetic predicates cover mixed full/modulo requirements,
 count/nonzero observations, compact shifts, 15/16/19-digit precision, and both signs. Constructor
 probes on 8,192-digit inputs verify that wide projected operands receive at most their selected
-suffix width. Icelandic's mixed whole-value demand remains an exact arbitrary-precision control.
+suffix width. Icelandic's mixed whole-value demand remained an arbitrary-precision control at
+this revision; GEN-A129 below addresses its zero-only test.
 Four new curated classifiers pass strict JS/TS; 36 parsed ordinary/physical/standalone source
 cases retain coercion, error, category, and demand semantics. All 93 common, 255 emitter, and
 129 CLI unit tests plus integrations and scoped strict Clippy pass. Existing snapshots remain
@@ -2089,3 +2090,35 @@ small and maximum-length fractions, and removes four observed `BigInt` calls. On
 These are executed before/after generated programs, without an optimization-specific wrapper.
 No timing or retained-heap improvement is claimed. Whole-value-plus-modulo projection and
 broader exact page/helper delivery remain separate requirements.
+
+## Mixed zero tests and decimal fraction suffixes
+
+GEN-A129 separates whole-fraction zero tests before projecting decimal moduli. A fraction
+integer (`f` or `t`) is zero exactly when its significant fraction length (`w`) is zero. The
+shared decision planner uses that identity only when all other demands on the same operand
+are decimal moduli. Other whole-value comparisons, non-decimal moduli, and zero-only
+classifiers remain unchanged. This preserves the full zero distinction when the suffix is
+zero but the whole fraction is nonzero.
+
+Icelandic now uses an exact two-digit trimmed fraction suffix without `BigInt`. Common tests
+cover all six relation operators and conservative controls; generated execution adds fourteen
+mixed predicates with native reference outcomes across both signs. The existing category-demand
+matrix includes Icelandic, and 36 composed source cases verify ordinary, physical, and standalone
+modules. Maximum-length inputs, coercion/error observations, strict JS/TS, all 94 common and
+255 emitter tests, and scoped strict Clippy pass. Previous classifier snapshots stay unchanged;
+the new curated Icelandic expectation is additional.
+
+Preserved-before/current CLI programs reproduce through
+`node tests/support/plural-fraction-costs.mjs BEFORE_BINARY AFTER_BINARY is`. Both Vite consumers
+contain one chunk and no imports; positional/named calls retain their small/maximum-length
+results and remove four observed constructors. On Node 24.13.1:
+
+| Host | Before raw / gzip / Brotli | After raw / gzip / Brotli |
+| --- | --- | --- |
+| Vite 7.3.3 | 1,390 / 820 / 727 | 1,393 / 812 / 717 |
+| Vite 8.0.13 | 1,360 / 791 / 704 | 1,363 / 782 / 695 |
+
+Raw output grows three bytes because the full zero fact remains distinct from the suffix.
+Compressed output shrinks, and unnecessary arbitrary-precision construction is removed.
+No timing or retained-heap improvement is claimed; broader mixed-value and delivery work
+remains separate.

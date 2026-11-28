@@ -11,7 +11,7 @@ import {build as vite8,version as version8} from '../../site/node_modules/vite/d
 const [before,after,...requested]=process.argv.slice(2);
 if (!before||!after) throw Error('Usage: node tests/support/plural-fraction-costs.mjs BEFORE_BINARY AFTER_BINARY [LOCALES...]');
 const locales=requested.length?requested:['da','lt'];
-assert.ok(locales.every(locale=>['da','lt','lv','mk','sr'].includes(locale)),'unknown audit locale');
+assert.ok(locales.every(locale=>['da','lt','lv','mk','sr','is'].includes(locale)),'unknown audit locale');
 const repository=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const root=resolve(repository,'target/plural-fraction-costs');
 rmSync(root,{recursive:true,force:true});

@@ -27,7 +27,9 @@ relations keep their precision requirements; one bounded operand cannot narrow a
 when all its relations use power-of-ten moduli. ECMAScript reads only that fraction suffix,
 using exact number arithmetic through fifteen digits and bounded arbitrary precision above it.
 Whole-fraction nonzero checks and visible/significant digit counts retain their full meaning.
-Mixed full-value or non-decimal-modulo relations prevent suffix projection for that operand.
+Mixed nonzero full-value or non-decimal-modulo relations prevent suffix projection for that
+operand. When a whole-value test compares only against zero, the decision planner can express
+it through significant fraction length (`w`) before projecting that operand's decimal moduli.
 Native bundler manifests include `plural_runtimes` only when a selected message closure
 uses plural classification. Projects without that demand omit this optional field.
 `date_field_symbols` resolves selected-calendar month/weekday contexts and widths, AM/PM values, and era

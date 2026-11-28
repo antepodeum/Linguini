@@ -14,7 +14,7 @@ fn standalone_plural_closures_share_demand_and_preserve_full_module_observations
             let standalone = &files.iter().find(|file| file.path == "standalone.js").unwrap().contents;
             let classifier = format!("function plural{}(", locale[..1].to_uppercase() + &locale[1..]);
             assert_eq!(standalone.matches(&classifier).count(), 1);
-            if ["da","lt","lv","mk","sr"].contains(&locale) {assert!(!standalone.contains("BigInt("));}
+            if ["da","lt","lv","mk","sr","is"].contains(&locale) {assert!(!standalone.contains("BigInt("));}
             if reduced && locale == "ru" { assert!(!standalone.contains("return \"many\"")); }
             let script = format!(r#"
 import assert from 'node:assert/strict';
@@ -37,7 +37,7 @@ for(const fn of [ordinary,physical,standalone]){{
 }}
 globalThis.BigInt=originalBigInt;
 console.log('ok');
-"#, calls = if root.contains('|') {2} else {1}, bounded = ["da","lt","lv","mk","sr"].contains(&locale));
+"#, calls = if root.contains('|') {2} else {1}, bounded = ["da","lt","lv","mk","sr","is"].contains(&locale));
             assert_eq!(execute_project(&files, &script), "ok", "{locale}/{body}/{root}");
         }
     }

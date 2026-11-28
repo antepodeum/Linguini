@@ -126,6 +126,7 @@ impl PluralDecisionPlan {
             .filter(|category| category.category != "other")
             .cloned()
             .collect::<Vec<_>>();
+        project_fraction_zero_tests(&mut categories);
         let mut terms = categories
             .iter()
             .flat_map(|category| &category.rule.conditions);
@@ -153,6 +154,49 @@ impl PluralDecisionPlan {
             term.relations.drain(..guards.len());
         }
         Self { guards, categories }
+    }
+}
+
+/// A fraction integer is zero exactly when it has no significant fractional digits.
+/// Separate that whole-value fact only when it enables an otherwise decimal-modulo suffix.
+fn project_fraction_zero_tests(categories: &mut [PluralCategoryRule]) {
+    let projected = [Operand::F, Operand::T]
+        .into_iter()
+        .filter(|operand| {
+            let mut zero = false;
+            let mut modulo = false;
+            let valid = categories
+                .iter()
+                .flat_map(|category| &category.rule.conditions)
+                .flat_map(|condition| &condition.relations)
+                .filter(|relation| relation.expression.operand == *operand)
+                .all(|relation| {
+                    if relation.expression.modulo.is_some() {
+                        modulo = true;
+                        decimal_modulo_digits(relation.expression.modulo).is_some()
+                    } else {
+                        let zero_only = !relation.ranges.ranges.is_empty()
+                            && relation
+                                .ranges
+                                .ranges
+                                .iter()
+                                .all(|range| range.start == 0 && range.end == 0);
+                        zero |= zero_only;
+                        zero_only
+                    }
+                });
+            valid && zero && modulo
+        })
+        .collect::<Vec<_>>();
+    for relation in categories
+        .iter_mut()
+        .flat_map(|category| &mut category.rule.conditions)
+        .flat_map(|condition| &mut condition.relations)
+    {
+        if relation.expression.modulo.is_none() && projected.contains(&relation.expression.operand)
+        {
+            relation.expression.operand = Operand::W;
+        }
     }
 }
 
@@ -648,6 +692,72 @@ mod tests {
                 "{source}"
             );
             assert_eq!(requirements.operand_tail_digits(Operand::V), None);
+        }
+    }
+
+    #[test]
+    fn mixed_fraction_zero_tests_keep_whole_value_meaning_while_projecting_moduli() {
+        for operand in ["f", "t"] {
+            for operator in ["=", "!=", "in", "not in", "within", "not within"] {
+                let source = format!("{operand} {operator} 0 or {operand} % 100 = 21");
+                let rules = PluralRules {
+                    locale: source.clone(),
+                    categories: vec![PluralCategoryRule {
+                        category: "one".into(),
+                        source: source.clone(),
+                        rule: linguini_cldr::parse_plural_rule(&source).unwrap(),
+                    }],
+                };
+                let plan = PluralDecisionPlan::for_rules(&rules);
+                let requirements = PluralRequirements::for_relations(
+                    plan.categories
+                        .iter()
+                        .flat_map(|category| &category.rule.conditions)
+                        .flat_map(|condition| &condition.relations),
+                );
+                assert!(requirements.needs(Operand::W), "{source}");
+                assert_eq!(
+                    requirements.operand_tail_digits(if operand == "f" {
+                        Operand::F
+                    } else {
+                        Operand::T
+                    }),
+                    Some(2),
+                    "{source}"
+                );
+                for value in [
+                    "0", "1", "0.0", "1.00", "1.100", "0.01", "0.21", "0.02100", "0.21000",
+                    "1.2005c3",
+                ] {
+                    let operands = linguini_cldr::PluralOperands::parse(value).unwrap();
+                    assert_eq!(
+                        plan.categories[0].rule.matches(&operands),
+                        rules.categories[0].rule.matches(&operands),
+                        "{source}/{value}"
+                    );
+                }
+            }
+        }
+        for source in [
+            "t = 0",
+            "t = 0 or t % 3 = 1",
+            "t = 0 or t % 100 = 21 or t = 1",
+            "f = 0 or t % 100 = 21",
+        ] {
+            let rule = linguini_cldr::parse_plural_rule(source).unwrap();
+            let rules = PluralRules {
+                locale: source.into(),
+                categories: vec![PluralCategoryRule {
+                    category: "one".into(),
+                    source: source.into(),
+                    rule: rule.clone(),
+                }],
+            };
+            assert_eq!(
+                PluralDecisionPlan::for_rules(&rules).categories[0].rule,
+                rule,
+                "{source}"
+            );
         }
     }
 
