@@ -1,0 +1,15 @@
+let marker = Name
+fn Echo(payload: String) { _ => {payload} }
+impl Item {
+  entry {
+    one => One
+    _ => Many
+    name = {Echo(marker)}
+    length = Length
+    caller = Caller
+    arguments = Arguments
+    __proto__ = Proto
+    label = Label
+  }
+}
+root = {item(count)}|{item.name}|{item.length}|{item.caller}|{item.arguments}|{item.__proto__}|{item.label}

@@ -1,0 +1,2 @@
+enum Item { entry }
+root(item: Item, count: Number)

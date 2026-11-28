@@ -16,6 +16,15 @@ pub(super) fn form_object(
     options: &EcmaOptions,
     facts: &ExpressionFacts,
 ) -> String {
+    let define_fields = entries.iter().any(|entry| {
+        matches!(entry,
+            IrFormEntry::Attribute { name, .. }
+                if matches!(
+                    name.as_str(),
+                    "name" | "length" | "caller" | "arguments" | "__proto__"
+                )
+        )
+    });
     let fields = entries
         .iter()
         .filter_map(|entry| match entry {
@@ -49,7 +58,7 @@ pub(super) fn form_object(
     });
     crate::templates::render(
         "expression",
-        minijinja::context! { kind => "object", fields, dispatcher },
+        minijinja::context! { kind => "object", fields, dispatcher, define_fields },
     )
 }
 

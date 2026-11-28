@@ -1738,6 +1738,13 @@ and the composed payload/SSR requirements below.
       named/unnamed forms, and positional/named calls. Negative tests keep categories distinct
       from numeric parameters/intrinsic inputs and retain previous output on failed builds.
       This is a focused semantic correction; the full framework/SSR matrix remains open.
+      Callable rows also support attributes named `name`, `length`, `caller`, `arguments`,
+      and `__proto__` without cold-module errors or prototype mutation (GEN-A96). Static
+      field-name demand selects one direct property-definition call only for affected rows.
+      Native check/build/preview, ordinary/physical/standalone execution, initializer order
+      and error identity, independent-name controls, strict JS/TS consumers, and complete
+      Vite 7/8 bundles pass. Existing ordinary-field output and observation tests remain intact.
+      Broader callable-attribute pruning and the framework/SSR matrix remain open.
       The built SvelteKit server now renders concurrent French/Russian/English requests with values,
       recursive namespaces, named/positional calls, forms/plurals, and number/currency/date formatters.
       Chromium verifies French hydration text and locale switching. The production message lab

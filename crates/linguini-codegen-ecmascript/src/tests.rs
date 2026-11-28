@@ -8,6 +8,7 @@ use std::fs;
 use std::path::Path;
 
 mod bindings;
+mod callable_fields;
 mod constant_week_dates;
 mod currency_display;
 mod date_types;

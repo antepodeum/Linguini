@@ -1324,3 +1324,29 @@ request/cache behavior remain intact. No additional classifier request is introd
 checks establish this category-selection boundary, without a speed/heap claim or completion of
 equivalent-outcome merging, repeated normalization, opaque callable-form properties, unselected
 adapter capabilities, or the complete composed-page configuration matrix.
+
+## Callable-row intrinsic attribute names
+
+GEN-A96 fixes cold module failure for callable rows with attributes named `name`, `length`,
+`caller`, `arguments`, or `__proto__`. The compiler selects static own data descriptors for
+affected rows and emits one direct property-definition call. Initializers still evaluate in
+source order; the row stays callable and keeps its function prototype. A type-only generic
+assertion retains callable/field inference without a runtime wrapper or field-policy table.
+Rows without these names retain the existing emission path.
+
+The shared source fixture executes native check/build/preview and ordinary/physical/standalone
+ESM, including named calls, eager initializer counts, thrown error identity, and own-property
+flags. Independent-name cases prove every collision selects the corrected path; an ordinary
+label control retains assignment emission. The curated checked-JavaScript program and positive/
+negative TypeScript calls join the existing runtime CI gate. All pre-existing goldens retain
+their bytes.
+
+Complete fixture consumers execute as one import-free chunk on Node 24.13.1:
+
+| Vite | Minified / gzip / Brotli bytes |
+| --- | ---: |
+| 7.3.3 | 1,887 / 902 / 801 |
+| 8.0.13 | 1,848 / 878 / 779 |
+
+The previous program throws before rendering, so these are absolute corrected-consumer costs,
+not a speed or size-improvement claim. Broader callable-attribute pruning remains open.

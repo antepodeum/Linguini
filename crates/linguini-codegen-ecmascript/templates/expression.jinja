@@ -1,7 +1,12 @@
 {%- if kind == "object" -%}
+{% if dispatcher is not none and define_fields %}/** @type {<T extends object, U>(target: T, properties: { [K in keyof U]: { value: U[K]; writable: true; enumerable: true; configurable: true } }) => T & U} */ (Object.defineProperties)({{ dispatcher }}, {
+{% for field in fields %}  {{ field.key }}: { value: {{ field.value|replace("\n", "\n  ") }}, writable: true, enumerable: true, configurable: true },
+{% endfor %}})
+{%- else -%}
 {% if dispatcher is not none and fields %}Object.assign({{ dispatcher }}, {% endif %}{% if dispatcher is none or fields %}{% if fields %}{
 {% for field in fields %}  {{ field.key }}: {{ field.value|replace("\n", "\n  ") }},
 {% endfor %}}{% else %}{}{% endif %}{% else %}{{ dispatcher }}{% endif %}{% if dispatcher is not none and fields %}){% endif %}
+{%- endif -%}
 {%- elif kind == "concat" -%}
 {% for value in values %}{{ value }}{{ " + " if not loop.last }}{% else %}""{% endfor %}
 {%- elif kind == "string" -%}

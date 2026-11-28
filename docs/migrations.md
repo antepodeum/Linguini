@@ -19,6 +19,14 @@ closure, including lazy payloads. Older prebuilt manifests remain usable with fu
 Routing, application configuration, public category results, and physical module signatures are
 unchanged. The Rust SDK exposes `compile_plural_runtime_variants` for bundler artifact planners.
 
+## Callable form attribute names
+
+Regenerate output for callable enum rows with attributes named `name`, `length`, `caller`,
+`arguments`, or `__proto__`. These attributes now work as own data properties instead of
+throwing during module loading or invoking an inherited prototype setter. The row remains
+callable, attribute initializers retain their order, and public signatures are unchanged.
+No source changes are required.
+
 ## Canonical runtime artifact paths in the Rust SDK
 
 Manually constructed locale, locale-global, and locale-runtime artifact records must now use

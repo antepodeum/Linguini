@@ -288,6 +288,11 @@ they would shadow a required function, formatter, or runtime helper; private bin
 readable numeric suffixes. Named-object keys and declaration signatures keep the source names.
 Named function calls retain precedence over same-named parameters, and a call does not inherit
 that parameter's implicit display formatter.
+
+Callable enum rows may also expose attributes named `name`, `length`, `caller`, `arguments`,
+or `__proto__`. These are own data properties; they do not replace the callable row's prototype
+or prevent it from loading. Attribute initializers retain their source evaluation order.
+
 Native filesystem qualification uses the same lexical rules for message, function, form, and
 inline parameters. Rust project loaders use `linguini_ir::qualify_locale_module` with the
 corresponding freshly lowered schema before merging namespaced locales; the schema retains
