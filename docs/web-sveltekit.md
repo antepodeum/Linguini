@@ -56,6 +56,10 @@ page and locale, folding sparse fallback per message. Internal numeric binding k
 shipping canonical message paths or a client route/locale loader table. The maintained TypeScript
 runtime owns preparation and locale state; generated assets contain compiled messages and their
 selected dependencies. SSR still evaluates messages synchronously using its request locale.
+Percent/scientific number styles, currency code display, and composed fractional-second dates
+use the same compiled formatters in SSR and hydration. A sparse message can inherit fallback
+text while its formatters follow the request locale; its dependencies are folded into that
+page's selected payload.
 
 The root server load supplies only the selected payload URL alongside request metadata. The
 universal root load prepares that payload before SvelteKit publishes the incoming page, including

@@ -18,3 +18,7 @@ inline = {fn(Plural(value)) { one => FR_INLINE_ONE
 stamp = {value @date(skeleton = "yyyyMMdd")}
 nested { label = FR_NESTED }
 unused = DO_NOT_SHIP_FR
+percent = {value @number(style = "percent")}
+scientific = {value @number(style = "scientific")}
+currency_code = {value @currency(code = "USD", display = "code")}
+precise_stamp = {value}

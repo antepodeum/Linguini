@@ -1791,6 +1791,14 @@ and the composed payload/SSR requirements below.
       and error identity, independent-name controls, strict JS/TS consumers, and complete
       Vite 7/8 bundles pass. Existing ordinary-field output and observation tests remain intact.
       Broader callable-attribute pruning and the framework/SSR matrix remain open.
+      The real Kit CSR fixture also renders percent/scientific styles, currency code display,
+      schema-aliased fractional date/time skeletons, and a base-only formatted message in English
+      and French. Eight prerendered pages and eight concurrent live responses, both locales' hydration and no-JS views, and
+      cold/warm native manifests pass. Fallback text keeps request-locale formatting. The composed
+      page loads one exact thirteen-message payload (ten functions, three values), excludes inactive
+      messages/catalogs and runtime CLDR lookup, and makes no localization request without JS.
+      The two-message control and CSR-disabled zero-script pages retain their assertions. This
+      extends the framework matrix without closing the remaining policy/HMR/platform criteria.
       The built SvelteKit server now renders concurrent French/Russian/English requests with values,
       recursive namespaces, named/positional calls, forms/plurals, and number/currency/date formatters.
       Chromium verifies French hydration text and locale switching. The production message lab

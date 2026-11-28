@@ -5,11 +5,22 @@ import {cp,mkdir,mkdtemp,readFile,rm,symlink} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
+import {gzipSync,brotliCompressSync} from 'node:zlib';
 import {chromium} from 'playwright';
 import {serve,createSsrServer} from './browser-host.mjs';
 
 const run=promisify(execFile);
 const repository=fileURLToPath(new URL('../../',import.meta.url));
+const formattedText=locale=>({
+  'style-percent':locale==='fr'?'13\u00a0%':'13%',
+  'style-scientific':locale==='fr'?'1,2345E3':'1.2345E3',
+  'currency-code':locale==='fr'?'1,01\u00a0USD':'USD\u00a01.01',
+  'precise-stamp':locale==='fr'?'01/01/2024 00:00:00,12300':'01/01/2024, 00:00:00.12300',
+  'fallback-stamp':'EN_FALLBACK '+(locale==='fr'?'01/01/2024 00:00:00,12300':'01/01/2024, 00:00:00.12300'),
+});
+async function assertFormattedPage(page,locale) {
+  for(const [field,value] of Object.entries(formattedText(locale))) assert.equal(await page.locator(`[data-${field}]`).textContent(),value);
+}
 
 test('CSR-disabled pages render localization without client payloads, and children can re-enable hydration', {timeout:60_000}, async context => {
   await mkdir(join(repository,'target'),{recursive:true});
@@ -44,28 +55,39 @@ test('CSR-disabled pages render localization without client payloads, and childr
       assert.doesNotMatch(html,/SERVER_ONLY|EN_NESTED|FR_NESTED/);
     } else {
       for(const value of [prefix+'_SERVER_ONLY',prefix+'_NESTED',prefix+'_INLINE_MANY',locale==='fr'?'DIRECT_POMMES':'DIRECT_APPLES',locale==='fr'?'Bonjour Ada':'Hello Ada',locale==='fr'?'plusieurs pommes':'many apples',locale==='fr'?'02/01/2024':'01/02/2024']) assert.ok(html.includes(value),value);
-      assert.doesNotMatch(html,/<script\b|modulepreload|\/assets\/linguini\//);
+      for(const [field,value] of Object.entries(formattedText(locale))) assert.ok(html.includes(value),JSON.stringify({locale,route,field,value,rendered:html.match(new RegExp(`data-${field}[^>]*>(.*?)</p>`))?.[1]}));
+      if(route!=='formatters') assert.doesNotMatch(html,/<script\b|modulepreload|\/assets\/linguini\//);
     }
   };
   for(const locale of ['en','fr']) {
-    for(const route of ['server-only','explicit-off','hydrated']) {
+    for(const route of ['server-only','explicit-off','hydrated','formatters']) {
       const html=await readFile(join(outputRoot,locale,route,'index.html'),'utf8');
       assertContent(html,locale,route);
-      if(route==='hydrated') assert.ok(html.includes('/'+payloads['/hydrated'][locale]));
+      if(route==='hydrated'||route==='formatters') assert.ok(html.includes('/'+payloads['/'+route][locale]));
     }
     const payloadFile=join(outputRoot,payloads['/hydrated'][locale]);
     const payload=await import(pathToFileURL(payloadFile).href);
     assert.deepEqual(Object.values(payload.messages).sort(),[locale.toUpperCase()+'_CLIENT_PAGE',locale.toUpperCase()+'_LAYOUT'].sort());
     const code=await readFile(payloadFile,'utf8');
     assert.doesNotMatch(code,/SERVER_ONLY|parseGeneratedDecimal|coerceDate|DO_NOT_SHIP/);
+    const formatterFile=join(outputRoot,payloads['/formatters'][locale]);
+    const formatterPayload=await import(pathToFileURL(formatterFile).href);
+    assert.equal(Object.keys(formatterPayload.messages).length,13);
+    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,10);
+    const formatterCode=await readFile(formatterFile,'utf8');
+    context.diagnostic(JSON.stringify({page:'formatters',locale,raw:Buffer.byteLength(formatterCode),gzip:gzipSync(formatterCode).length,brotli:brotliCompressSync(formatterCode).length}));
+    assert.doesNotMatch(formatterCode,/CLIENT_PAGE|DO_NOT_SHIP|Intl\.|availableFormats|import\(/);
+    const inactive=locale==='fr'?'EN':'FR';
+    assert.doesNotMatch(formatterCode,new RegExp(inactive+'_(LAYOUT|SERVER_ONLY|NESTED)'));
+    assert.match(formatterCode,/EN_FALLBACK/,'base-only formatter must be folded into the selected payload');
   }
   const ssr=await createSsrServer(root);
-  await Promise.all(['en','fr'].flatMap(locale=>['server-only','explicit-off','hydrated'].map(async route=>{
+  await Promise.all(['en','fr'].flatMap(locale=>['server-only','explicit-off','hydrated','formatters'].map(async route=>{
     const response=await ssr.respond(new Request(`http://localhost/${locale}/${route}/`),{getClientAddress:()=> '127.0.0.1'});
     assert.equal(response.status,200);
     assertContent(await response.text(),locale,route);
     const header=response.headers.get('link')??'';
-    if(route==='hydrated') assert.ok(header.includes('/'+payloads['/hydrated'][locale]));
+    if(route==='hydrated'||route==='formatters') assert.ok(header.includes('/'+payloads['/'+route][locale]));
     else assert.doesNotMatch(header,/modulepreload|\/assets\/linguini\//);
   })));
   const browser=await chromium.launch();
@@ -84,6 +106,18 @@ test('CSR-disabled pages render localization without client payloads, and childr
           assert.equal(await page.locator('h1').textContent(),'FR_SERVER_ONLY');
           assert.equal(await page.locator('[data-count]').textContent(),'plusieurs pommes');
           assert.deepEqual(scripts,[],'server-only rendering must request no JavaScript or locale payload');
+        }
+        assert.deepEqual(errors,[]);
+        for(const locale of ['en','fr']) {
+          scripts.length=0;
+          await page.goto(`${origin}/${locale}/formatters/`);
+          await assertFormattedPage(page,locale);
+          if(javaScriptEnabled) {
+            await page.getByRole('button',{name:'Clicks 0'}).click();
+            assert.equal(await page.getByRole('button').textContent(),'Clicks 1');
+            await assertFormattedPage(page,locale);
+            assert.deepEqual(scripts.filter(url=>url.includes('/assets/linguini/')),[`${origin}/`+payloads['/formatters'][locale]]);
+          } else assert.deepEqual(scripts.filter(url=>url.includes('/assets/linguini/')),[],'formatter SSR needs no locale request');
         }
         assert.deepEqual(errors,[]);
         if(javaScriptEnabled) {

@@ -9,3 +9,9 @@ inline(value: Number)
 stamp(value: Date)
 nested { label }
 unused
+type ExactStamp = Date @date(skeleton = "yyyyMMddHHmmssSSSSS")
+percent(value: Number)
+scientific(value: Number)
+currency_code(value: Number)
+precise_stamp(value: ExactStamp)
+fallback_stamp(value: ExactStamp)

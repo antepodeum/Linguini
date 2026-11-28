@@ -18,3 +18,8 @@ inline = {fn(Plural(value)) { one => EN_INLINE_ONE
 stamp = {value @date(skeleton = "yyyyMMdd")}
 nested { label = EN_NESTED }
 unused = DO_NOT_SHIP_EN
+percent = {value @number(style = "percent")}
+scientific = {value @number(style = "scientific")}
+currency_code = {value @currency(code = "USD", display = "code")}
+precise_stamp = {value}
+fallback_stamp = EN_FALLBACK {value}

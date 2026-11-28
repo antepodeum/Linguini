@@ -175,6 +175,9 @@ the composed-page graph and request checks specified in ESM-A3/MOD-A4.
 
 | GEN-A106 | Fixed | Short fractional widths still call `padEnd` with static lengths and a static zero digit. | Emit compact zero suffix literals for widths 4–12, retaining the final slice and the existing dynamic form for larger widths. A control fails before the change; all 1,000 millisecond values across sixteen widths plus custom getter values preserve output, one read/conversion, and caller error identity. Operation spies observe no `padEnd` for the selected widths. The full emitter suite, pinned ICU corpus, checked JS/TS, and complete Vite 7/8 consumers pass. The three-formatter consumer saves fourteen minified bytes and one/two gzip bytes, while Brotli grows one/four bytes; no elapsed-time or heap improvement is claimed. |
 
+
+| GEN-A107 | Verified compiled-style SSR and hydration | New style/skeleton requests had independent emitter/native coverage but no composed production-page coverage with formatted sparse fallback. | Extend the permanent Kit fixture with percent/scientific styles, currency code display, schema-aliased fractional date/time input, and a base-only formatted message. Eight prerendered pages and eight concurrent live responses, concurrent requests, English/French hydration, and no-JS views pass. The page delivers one thirteen-message file, folding fallback text and request-locale formatter dependencies into the same payload. The two-message control still excludes all formatters; CSR-disabled pages request no scripts. Native cold/warm manifests, official Svelte checks, and post-hydration text assertions retain exact boundaries. Other page/policy/platform acceptance remains open. |
+
 Named generated imports with unresolved uses now fail explicitly rather than retaining
 their catalog barrel. Native token analysis resolves a static property/method tail to its
 known message prefix, including quoted members and Unicode comments. Cold/warm manifests

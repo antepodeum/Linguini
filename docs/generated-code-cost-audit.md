@@ -1586,3 +1586,33 @@ The same complete English three-formatter consumer still emits one import-free c
 
 Two runtime `padEnd` method calls become static suffix concatenation. Raw/gzip output shrinks;
 Brotli grows by one/four bytes. This does not establish elapsed-time or retained-heap gains.
+
+
+## Compiled formatters on composed SSR pages
+
+GEN-A107 extends `tests/fixtures/sveltekit-csr` through the existing production browser gate.
+A hydrated page composes a layout and child component with values, functions, direct/named forms,
+finite nested references, percent/scientific styles, currency code display, schema-aliased
+fractional date/time skeletons, and a base-only formatted message. The selected payload has exactly
+thirteen messages: ten functions and three values. Fallback text retains request-locale formatting,
+matching both prerender/live SSR and the DOM after hydration completes.
+
+| Selected locale | Raw / gzip / Brotli localization bytes | Initial localization requests |
+| --- | ---: | ---: |
+| English | 5,597 / 2,194 / 1,976 | 1 |
+| French | 5,704 / 2,252 / 2,042 | 1 |
+
+The production Vite 8 payload folds fallback dependencies into that file without importing another
+locale payload. Inactive messages, client-control-page text, host `Intl` formatting, and CLDR
+pattern lookup are absent. The separate two-message hydrated page still delivers only its two
+strings without formatter helpers. CSR-disabled pages continue to render the expanded message
+matrix without requesting scripts or localization assets. The CSR-enabled formatter page also
+renders both locales without a localization request when scripting is disabled; framework module
+preloads are outside these localization-byte counts.
+
+The gate verifies eight prerendered pages and eight concurrent live responses, concurrent request isolation, both locale
+payloads, both locales' browser text before/after hydration, and scripting-disabled views against
+prerendered and live hosts. Native metadata is identical across cold/warm builds, and the official
+Svelte autofixer reports no component issues. CI already invokes this browser gate. These absolute
+costs do not establish a before/after speed or heap improvement, or complete the broader framework,
+policy, HMR, and platform matrix.
