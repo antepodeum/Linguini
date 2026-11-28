@@ -2052,3 +2052,40 @@ Formatter-page raw/gzip/Brotli bytes change as follows on Node 24.13.1:
 This is the cost of an additional requested operation and message, not an optimization
 comparison. No latency, heap, or general size-reduction claim is made. Broader number styles,
 precision options, and exact page/helper delivery remain separate requirements.
+
+## Decimal-modulo plural fraction suffixes
+
+GEN-A128 extends the shared decimal-suffix proof independently to `f` and `t`. A full-value
+relation or non-power-of-ten modulus prevents that operand's projection. Fraction suffixes of
+at most fifteen digits use exact number arithmetic; wider suffixes retain bounded `BigInt`.
+The selected largest modulus is redundant and omitted. Visible fraction suffixes come directly
+from the validated input digits, without expanding leading fractional zeros. Whole-fraction
+nonzero checks and visible/significant digit counts remain separate from the projection.
+
+Latvian, Macedonian, and Serbian retain native reference outcomes without fraction constructors
+or expanded fraction strings. Twenty synthetic predicates cover mixed full/modulo requirements,
+count/nonzero observations, compact shifts, 15/16/19-digit precision, and both signs. Constructor
+probes on 8,192-digit inputs verify that wide projected operands receive at most their selected
+suffix width. Icelandic's mixed whole-value demand remains an exact arbitrary-precision control.
+Four new curated classifiers pass strict JS/TS; 36 parsed ordinary/physical/standalone source
+cases retain coercion, error, category, and demand semantics. All 93 common, 255 emitter, and
+129 CLI unit tests plus integrations and scoped strict Clippy pass. Existing snapshots remain
+unchanged.
+
+The actual previous compiler was preserved before rebuilding. Reproduce complete consumer
+comparisons with `node tests/support/plural-fraction-costs.mjs BEFORE_BINARY AFTER_BINARY lv mk sr`.
+Every resulting consumer has one chunk and no imports, retains positional/named results for
+small and maximum-length fractions, and removes four observed `BigInt` calls. On Node 24.13.1:
+
+| Host / locale | Before raw / gzip / Brotli | After raw / gzip / Brotli |
+| --- | --- | --- |
+| Vite 7.3.3 / lv | 1,494 / 863 / 769 | 1,491 / 836 / 747 |
+| Vite 7.3.3 / mk | 1,387 / 813 / 723 | 1,352 / 777 / 690 |
+| Vite 7.3.3 / sr | 1,455 / 861 / 763 | 1,416 / 813 / 720 |
+| Vite 8.0.13 / lv | 1,462 / 836 / 749 | 1,459 / 811 / 723 |
+| Vite 8.0.13 / mk | 1,357 / 785 / 698 | 1,322 / 751 / 665 |
+| Vite 8.0.13 / sr | 1,425 / 834 / 738 | 1,386 / 787 / 699 |
+
+These are executed before/after generated programs, without an optimization-specific wrapper.
+No timing or retained-heap improvement is claimed. Whole-value-plus-modulo projection and
+broader exact page/helper delivery remain separate requirements.

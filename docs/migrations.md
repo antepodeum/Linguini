@@ -12,6 +12,14 @@ digit requirements remain; engineering supplies an exponent for Lao/Sinhala patt
 omit it. Existing scientific/decimal/percent behavior is unchanged. Use an updated native
 compiler before selecting the new style; no adapter or application-policy changes are needed.
 
+## Decimal suffixes for plural fractions
+
+Regeneration specializes fraction operands used exclusively with decimal moduli. Latvian,
+Macedonian, and Serbian classifiers avoid full fraction integer construction; full nonzero
+and digit-count tests retain their meaning. Mixed whole-value/non-decimal-modulo rules keep
+their precision requirements. The common planner adds `operand_tail_digits`; its existing
+`integer_tail_digits` API is unchanged. No application source changes are required.
+
 ## Bounded plural fraction comparisons
 
 Regeneration also removes unnecessary `BigInt` construction for safely bounded `f` and `t`

@@ -12,8 +12,9 @@
 {% endif %}{% if "integer_value" in operations %}  const integerValue = {{ "Number" if numbers.integer else "BigInt" }}(integer);
 {% endif %}{% if "visible_fraction_digits" in operations %}  const visibleFractionDigits = Math.max(0, digitCount - decimalPosition);
 {% endif %}{% if "significant_fraction_digits" in operations %}  const significantFractionDigits = trimmedFraction.length;
-{% endif %}{% if "fraction_value" in operations %}  const fractionValue = {{ "Number" if numbers.fraction else "BigInt" }}(fraction{% if not numbers.fraction %} || "0"{% endif %});
-{% endif %}{% if "significant_fraction_value" in operations %}  const significantFractionValue = {{ "Number" if numbers.significant_fraction else "BigInt" }}(trimmedFraction{% if not numbers.significant_fraction %} || "0"{% endif %});
+{% endif %}{% if "fraction_value" in operations %}  const fractionValue = {% if numbers.fraction_tail_digits is not none %}decimalPosition >= digitCount ? 0{{ "" if numbers.fraction else "n" }}
+    : {{ "Number" if numbers.fraction else "BigInt" }}(digits.slice(Math.max(0, decimalPosition, digitCount - {{ numbers.fraction_tail_digits }})));{% else %}{{ "Number" if numbers.fraction else "BigInt" }}(fraction{% if not numbers.fraction %} || "0"{% endif %});{% endif %}
+{% endif %}{% if "significant_fraction_value" in operations %}  const significantFractionValue = {{ "Number" if numbers.significant_fraction else "BigInt" }}(trimmedFraction{% if numbers.significant_fraction_tail_digits is not none %}.slice(-{{ numbers.significant_fraction_tail_digits }}){% endif %}{% if not numbers.significant_fraction %} || "0"{% endif %});
 {% endif %}{% if "has_fraction" in operations %}  const hasFraction = {% if "fraction_value_for_predicate" in operations %}fractionValue !== 0{{ "" if numbers.fraction else "n" }}{% elif "trimmed_fraction_for_predicate" in operations %}trimmedFraction !== ""{% elif "fraction_for_predicate" in operations %}/[1-9]/.test(fraction){% else %}decimalPosition < digitCount && /[1-9]/.test(digits.slice(Math.max(0, decimalPosition))){% endif %};
 {% endif %}{% if "compact_exponent" in operations %}  const compactExponent = typeof value === "string" ? exponent : 0;
 {% endif %}

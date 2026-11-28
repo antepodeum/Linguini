@@ -9,6 +9,8 @@ struct NumericOperands {
     integer: bool,
     fraction: bool,
     significant_fraction: bool,
+    fraction_tail_digits: Option<usize>,
+    significant_fraction_tail_digits: Option<usize>,
 }
 
 impl NumericOperands {
@@ -18,13 +20,20 @@ impl NumericOperands {
                 .operand_comparison_bound(operand)
                 .is_some_and(|bound| bound <= 9_007_199_254_740_991)
         };
+        let fraction_tail_digits = requirements.operand_tail_digits(Operand::F);
+        let significant_fraction_tail_digits = requirements.operand_tail_digits(Operand::T);
         Self {
             integer: requirements
                 .integer_tail_digits()
                 .is_some_and(|digits| digits <= 15)
                 || bounded(Operand::I),
-            fraction: bounded(Operand::F),
-            significant_fraction: bounded(Operand::T),
+            fraction: fraction_tail_digits.is_some_and(|digits| digits <= 15)
+                || bounded(Operand::F),
+            significant_fraction: significant_fraction_tail_digits
+                .is_some_and(|digits| digits <= 15)
+                || bounded(Operand::T),
+            fraction_tail_digits,
+            significant_fraction_tail_digits,
         }
     }
 
@@ -38,7 +47,17 @@ impl NumericOperands {
     }
 
     fn context(self) -> minijinja::Value {
-        context! {integer => self.integer, fraction => self.fraction, significant_fraction => self.significant_fraction}
+        context! {integer => self.integer, fraction => self.fraction, significant_fraction => self.significant_fraction,
+        fraction_tail_digits => self.fraction_tail_digits, significant_fraction_tail_digits => self.significant_fraction_tail_digits}
+    }
+
+    fn tail_digits(self, operand: Operand, integer_tail_digits: Option<usize>) -> Option<usize> {
+        match operand {
+            Operand::N | Operand::I => integer_tail_digits,
+            Operand::F => self.fraction_tail_digits,
+            Operand::T => self.significant_fraction_tail_digits,
+            _ => None,
+        }
     }
 }
 
@@ -111,7 +130,13 @@ fn generate_plural_plan(
         let mut operations = requirements
             .operands()
             .iter()
-            .flat_map(|operand| operand_operations(*operand, integer_tail))
+            .flat_map(|operand| {
+                operand_operations(
+                    *operand,
+                    integer_tail,
+                    numbers.fraction_tail_digits.is_some(),
+                )
+            })
             .copied()
             .filter(|operation| {
                 if defined_operations.contains(operation) {
@@ -125,7 +150,9 @@ fn generate_plural_plan(
         // Reuse a fraction required by another operand when it is already available.
         // N alone only needs a nonzero-digit test, without zero-padding an expanded value.
         if operations.contains(&"has_fraction") {
-            if defined_operations.contains(&"fraction_value") {
+            if defined_operations.contains(&"fraction_value")
+                && numbers.fraction_tail_digits.is_none()
+            {
                 operations.push("fraction_value_for_predicate");
             } else if defined_operations.contains(&"trimmed_fraction") {
                 operations.push("trimmed_fraction_for_predicate");
@@ -140,7 +167,11 @@ fn generate_plural_plan(
             .moduli()
             .iter()
             .filter_map(|expression| {
-                let name = modulo_name(expression.operand, expression.modulo, integer_tail_digits)?;
+                let name = modulo_name(
+                    expression.operand,
+                    expression.modulo,
+                    numbers.tail_digits(expression.operand, integer_tail_digits),
+                )?;
                 if defined_moduli.contains(&name) {
                     return None;
                 }
@@ -221,7 +252,7 @@ fn relation_context(
         modulo_name(
             relation.expression.operand,
             relation.expression.modulo,
-            integer_tail_digits,
+            numbers.tail_digits(relation.expression.operand, integer_tail_digits),
         ),
         numbers.bigint(relation.expression.operand),
     )
@@ -261,24 +292,27 @@ fn predicate_context(
 fn modulo_name(
     operand: Operand,
     modulo: Option<u64>,
-    integer_tail_digits: Option<usize>,
+    tail_digits: Option<usize>,
 ) -> Option<String> {
     modulo
         .filter(|value| *value != 0)
         .filter(|value| {
             // The selected decimal suffix is already smaller than its largest modulus.
-            !(matches!(operand, Operand::N | Operand::I)
-                && integer_tail_digits.is_some_and(|digits| *value == 10_u64.pow(digits as u32)))
+            !tail_digits.is_some_and(|digits| *value == 10_u64.pow(digits as u32))
         })
         .map(|value| {
             format!(
                 "{}Modulo{value}",
-                operand_binding(operand, integer_tail_digits.is_some())
+                operand_binding(operand, tail_digits.is_some())
             )
         })
 }
 
-fn operand_operations(operand: Operand, integer_tail: bool) -> &'static [&'static str] {
+fn operand_operations(
+    operand: Operand,
+    integer_tail: bool,
+    fraction_tail: bool,
+) -> &'static [&'static str] {
     match operand {
         Operand::N if integer_tail => &["digits", "integer_tail", "has_fraction"],
         Operand::I if integer_tail => &["digits", "integer_tail"],
@@ -291,6 +325,7 @@ fn operand_operations(operand: Operand, integer_tail: bool) -> &'static [&'stati
             "trimmed_fraction",
             "significant_fraction_digits",
         ],
+        Operand::F if fraction_tail => &["digits", "fraction_value"],
         Operand::F => &["digits", "fraction", "fraction_value"],
         Operand::T => &[
             "digits",

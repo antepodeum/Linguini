@@ -23,6 +23,11 @@ precision. Accepted input lengths, visible fractions, and compact exponents rema
 `operand_comparison_bound(Operand::F)` and `operand_comparison_bound(Operand::T)` provide
 independent bounds for visible and trailing-zero-trimmed fraction integers. Selected modulo
 relations keep their precision requirements; one bounded operand cannot narrow another.
+`operand_tail_digits` also proves a decimal suffix width independently for each storage group
+when all its relations use power-of-ten moduli. ECMAScript reads only that fraction suffix,
+using exact number arithmetic through fifteen digits and bounded arbitrary precision above it.
+Whole-fraction nonzero checks and visible/significant digit counts retain their full meaning.
+Mixed full-value or non-decimal-modulo relations prevent suffix projection for that operand.
 Native bundler manifests include `plural_runtimes` only when a selected message closure
 uses plural classification. Projects without that demand omit this optional field.
 `date_field_symbols` resolves selected-calendar month/weekday contexts and widths, AM/PM values, and era

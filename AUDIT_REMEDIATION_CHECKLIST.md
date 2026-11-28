@@ -2407,6 +2407,13 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      Decimal-modulo fraction operands now use independently proven suffixes (GEN-A128).
+      Latvian/Macedonian/Serbian avoid full fraction expansion and arbitrary-precision
+      construction, while nonzero checks and visible/significant counts retain their meaning.
+      Mixed whole-value/non-decimal-modulo demands preserve their precision; Icelandic remains
+      an explicit whole-operand control. All 93 common, 255 emitter, and 129 CLI unit tests plus
+      integrations pass. Complete Vite 7/8 consumers remove four observed constructors and save
+      22–43 Brotli bytes; no timing or retained-heap claim is made. Broader operand work stays open.
       Bounded fraction integers now use the same shared proof independently (GEN-A126).
       Mixed number/bigint, wide endpoints, modulo, nonzero reuse, compact shifts, visible zeros,
       and large inputs retain their semantics. All 91 common/254 emitter tests, strict JS/TS,

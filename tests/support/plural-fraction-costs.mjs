@@ -8,8 +8,10 @@ import {gzipSync,brotliCompressSync} from 'node:zlib';
 import {build as vite7,version as version7} from '../../packages/vite/node_modules/vite/dist/node/index.js';
 import {build as vite8,version as version8} from '../../site/node_modules/vite/dist/node/index.js';
 
-const [before,after]=process.argv.slice(2);
-if (!before||!after) throw Error('Usage: node tests/support/plural-fraction-costs.mjs BEFORE_BINARY AFTER_BINARY');
+const [before,after,...requested]=process.argv.slice(2);
+if (!before||!after) throw Error('Usage: node tests/support/plural-fraction-costs.mjs BEFORE_BINARY AFTER_BINARY [LOCALES...]');
+const locales=requested.length?requested:['da','lt'];
+assert.ok(locales.every(locale=>['da','lt','lv','mk','sr'].includes(locale)),'unknown audit locale');
 const repository=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const root=resolve(repository,'target/plural-fraction-costs');
 rmSync(root,{recursive:true,force:true});
@@ -19,11 +21,11 @@ for (const [revision,compiler] of [['before',before],['after',after]]) {
   mkdirSync(resolve(directory,'schema'),{recursive:true});
   mkdirSync(resolve(directory,'locales/lab'),{recursive:true});
   writeFileSync(resolve(directory,'package.json'),'{"type":"module"}');
-  writeFileSync(resolve(directory,'linguini.toml'),'[project]\nname="plural-fractions"\ndefault_locale="da"\nlocales=["da","lt"]\n[paths]\nschema="schema"\nlocale="locales"\n[targets.ts]\nout="generated"\n');
+  writeFileSync(resolve(directory,'linguini.toml'),`[project]\nname="plural-fractions"\ndefault_locale=${JSON.stringify(locales[0])}\nlocales=${JSON.stringify(locales)}\n[paths]\nschema="schema"\nlocale="locales"\n[targets.ts]\nout="generated"\n`);
   writeFileSync(resolve(directory,'schema/lab.lgs'),'root(value: Number)\n');
-  for (const locale of ['da','lt']) writeFileSync(resolve(directory,`locales/lab/${locale}.lgl`),'root = {Plural(value)}\n');
+  for (const locale of locales) writeFileSync(resolve(directory,`locales/lab/${locale}.lgl`),'root = {Plural(value)}\n');
   execFileSync(resolve(compiler),['build'],{cwd:directory,stdio:'pipe'});
-  for (const locale of ['da','lt']) {
+  for (const locale of locales) {
     const source=readFileSync(resolve(directory,`generated/locales/${locale}/_runtime.js`),'utf8');
     assert.equal(/BigInt\((?:trimmedFraction|fraction)/.test(source),revision==='before',`${revision}/${locale}`);
     writeFileSync(resolve(directory,`${locale}.js`),`import {lab} from './generated/locales/${locale}/lab.js';export const message=lab.root;`);
@@ -31,7 +33,7 @@ for (const [revision,compiler] of [['before',before],['after',after]]) {
   projects.push(directory);
 }
 const bigint=globalThis.BigInt;
-for (const [version,build] of [[version7,vite7],[version8,vite8]]) for (const locale of ['da','lt']) {
+for (const [version,build] of [[version7,vite7],[version8,vite8]]) for (const locale of locales) {
   let expected;
   for (const [index,revision] of ['before','after'].entries()) {
     const directory=projects[index];
@@ -50,7 +52,7 @@ for (const [version,build] of [[version7,vite7],[version8,vite8]]) for (const lo
     let values;
     try {
       values=['0.01','0.'+'9'.repeat(8191)].map(value=>message(value));
-      assert.deepEqual(values,locale==='da'?['one','one']:['many','many']);
+      assert.deepEqual(values,locale==='da'?['one','one']:locale==='lt'?['many','many']:['one','other']);
       assert.deepEqual([message({value:'0.01'}),message({value:'0.'+'9'.repeat(8191)})],values);
     } finally {globalThis.BigInt=bigint;}
     if (index===0) expected=values;else assert.deepEqual(values,expected);

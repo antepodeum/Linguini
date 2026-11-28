@@ -205,7 +205,7 @@ fn integer_category_period(categories: &[PluralCategoryRule]) -> Option<u64> {
 pub struct PluralRequirements {
     operands: Vec<Operand>,
     moduli: Vec<OperandExpression>,
-    integer_tail_digits: Option<usize>,
+    tail_digits: [Option<usize>; 3],
     // `n`/`i` share integer storage; `f` and `t` retain independent bounds.
     comparison_bounds: [Option<u64>; 3],
 }
@@ -224,11 +224,15 @@ impl PluralRequirements {
 
     pub fn for_relations<'a>(relations: impl IntoIterator<Item = &'a Relation>) -> Self {
         let mut requirements = Self::default();
-        let mut integer_tail_digits = Some(0);
+        let mut tail_digits = [Some(0); 3];
         let mut comparison_bounds = [Some(0); 3];
         for relation in relations {
             let operand = relation.expression.operand;
             if let Some(group) = comparison_group(operand) {
+                tail_digits[group] = tail_digits[group].and_then(|digits| {
+                    decimal_modulo_digits(relation.expression.modulo)
+                        .map(|needed| digits.max(needed))
+                });
                 comparison_bounds[group] = comparison_bounds[group].and_then(|bound| {
                     relation.expression.modulo.is_none().then(|| {
                         relation
@@ -237,12 +241,6 @@ impl PluralRequirements {
                             .iter()
                             .fold(bound, |bound, range| bound.max(range.start).max(range.end))
                     })
-                });
-            }
-            if matches!(operand, Operand::N | Operand::I) {
-                integer_tail_digits = integer_tail_digits.and_then(|digits| {
-                    decimal_modulo_digits(relation.expression.modulo)
-                        .map(|needed| digits.max(needed))
                 });
             }
             if !requirements.operands.contains(&operand) {
@@ -254,7 +252,7 @@ impl PluralRequirements {
                 requirements.moduli.push(relation.expression.clone());
             }
         }
-        requirements.integer_tail_digits = integer_tail_digits.filter(|digits| *digits > 0);
+        requirements.tail_digits = tail_digits.map(|digits| digits.filter(|digits| *digits > 0));
         for operand in &requirements.operands {
             if let Some(group) = comparison_group(*operand) {
                 requirements.comparison_bounds[group] = comparison_bounds[group];
@@ -276,7 +274,14 @@ impl PluralRequirements {
     /// A bounded decimal integer suffix is sufficient only when every `n`/`i` relation
     /// uses a power-of-ten modulus. Fraction conditions on `n` remain independently required.
     pub fn integer_tail_digits(&self) -> Option<usize> {
-        self.integer_tail_digits
+        self.operand_tail_digits(Operand::I)
+    }
+
+    /// Decimal suffix width when every relation on this storage group uses a power-of-ten
+    /// modulus. `n`/`i` share a group; `f` and `t` are independent. Whole-fraction nonzero and
+    /// visible/significant digit-count tests cannot use the projected suffix.
+    pub fn operand_tail_digits(&self, operand: Operand) -> Option<usize> {
+        comparison_group(operand).and_then(|group| self.tail_digits[group])
     }
 
     /// Largest integer comparison endpoint when no `n`/`i` relation uses a modulus.
@@ -606,6 +611,43 @@ mod tests {
                     .flat_map(|condition| &condition.relations),
             );
             assert_eq!(requirements.integer_tail_digits(), digits, "{source}");
+        }
+    }
+
+    #[test]
+    fn fraction_suffix_proofs_cover_all_relations_without_cross_operand_narrowing() {
+        for (source, expected) in [
+            ("f % 10 = 1", [None, Some(1), None]),
+            ("t % 100 = 1", [None, None, Some(2)]),
+            ("f % 10 = 1 or f % 100 = 2", [None, Some(2), None]),
+            ("f % 10 = 1 or f = 2", [None, None, None]),
+            ("t % 100 = 1 or t % 3 = 2", [None, None, None]),
+            ("f % 20 = 1", [None, None, None]),
+            ("f % 0 = 1", [None, None, None]),
+            ("t % 1 = 0", [None, None, None]),
+            ("f % 10000000000000000000 = 1", [None, Some(19), None]),
+            (
+                "n = 1 and f % 100 = 0 and t % 10 = 1",
+                [None, Some(2), Some(1)],
+            ),
+            (
+                "i % 10 = 1 and f = 2 and t % 100 = 1",
+                [Some(1), None, Some(2)],
+            ),
+        ] {
+            let rule = linguini_cldr::parse_plural_rule(source).unwrap();
+            let requirements = PluralRequirements::for_relations(
+                rule.conditions
+                    .iter()
+                    .flat_map(|condition| &condition.relations),
+            );
+            assert_eq!(
+                [Operand::I, Operand::F, Operand::T]
+                    .map(|operand| requirements.operand_tail_digits(operand)),
+                expected,
+                "{source}"
+            );
+            assert_eq!(requirements.operand_tail_digits(Operand::V), None);
         }
     }
 

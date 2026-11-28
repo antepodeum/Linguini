@@ -242,11 +242,140 @@ fn fraction_number_selection_preserves_moduli_safe_limits_and_nonzero_reuse() {
     for locale in ["lv", "mk", "sr", "is"] {
         let rules = built_in_plural_rules(locale).unwrap();
         let generated = generate_plural_function_with_visibility("classify", &rules, false);
-        assert!(
+        assert_eq!(
             generated.contains("BigInt("),
-            "modulo precision must remain: {locale}"
+            locale == "is",
+            "exact decimal suffix or whole-operand control: {locale}"
         );
         script.push_str(&format!("{{\n{generated}\nassert.equal(classify('0.'+'0'.repeat(8190)+'1'),'one',{locale:?});\n}}\n"));
+    }
+    execute(&script);
+}
+
+#[test]
+fn decimal_fraction_suffixes_preserve_full_fraction_and_count_observations() {
+    use linguini_cldr::{parse_plural_rule, PluralCategoryRule, PluralRules};
+    let samples = [
+        "0",
+        "0.0",
+        "0.00",
+        "0.01",
+        "0.0010",
+        "0.00100",
+        "0.11",
+        "0.21",
+        "0.100",
+        "1",
+        "1.0",
+        "1.100",
+        "1.200",
+        "2.00",
+        "1.0021",
+        "1.2005c3",
+        "1.2100c2",
+        "0.00021c3",
+        "0.00021c0",
+        "12345.67890c3",
+        "0.9007199254740991",
+        "0.9007199254740992",
+        "0.9007199254740993",
+        "0.1000000000000000001",
+        "0.9999999999999999999",
+    ];
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for source in [
+        "f % 10 = 1",
+        "f % 100 = 21",
+        "t % 10 = 1",
+        "t % 100 = 21",
+        "f % 100 = 0 and n = 1",
+        "f % 100 = 0 and n within 1..2",
+        "f % 100 = 0 or n = 1",
+        "n = 1 or f % 100 = 0",
+        "f % 10 = 0 and w = 3",
+        "f % 10 = 0 and v = 4",
+        "t % 100 = 1 and w = 4",
+        "t % 100 = 1 and n within 0..1",
+        "f % 10 = 1 and t % 100 = 21",
+        "f % 10 = 1 or f = 21",
+        "f % 10 = 1 or f % 3 = 1",
+        "t % 10 = 1 or t = 21",
+        "t % 20 = 1",
+        "f % 1000000000000000 = 1",
+        "f % 10000000000000000 = 1",
+        "t % 10000000000000000000 = 1",
+    ] {
+        let rules = PluralRules {
+            locale: source.into(),
+            categories: vec![PluralCategoryRule {
+                category: "one".into(),
+                source: source.into(),
+                rule: parse_plural_rule(source).unwrap(),
+            }],
+        };
+        let generated = generate_plural_function_with_visibility("classify", &rules, false);
+        let cases = samples
+            .iter()
+            .flat_map(|value| [(*value).to_owned(), format!("-{value}")])
+            .map(|value| serde_json::json!([value, rules.category_for(&value).unwrap()]))
+            .collect::<Vec<_>>();
+        script.push_str(&format!("{{\n{generated}\nfor(const [value,expected] of {cases}) assert.equal(classify(value),expected,{source:?});\n}}\n",cases=serde_json::to_string(&cases).unwrap()));
+        if let Some(digits) = match source {
+            "f % 1000000000000000 = 1" => Some(15),
+            "f % 10000000000000000 = 1" => Some(16),
+            "t % 10000000000000000000 = 1" => Some(19),
+            _ => None,
+        } {
+            if digits == 19 {
+                assert_plural_snapshot(
+                    "plural-fraction-wide",
+                    &generate_plural_function("classify", &rules),
+                );
+            }
+            script.push_str(&format!(r#"{{
+{generated}
+const original=globalThis.BigInt;
+let calls=0;
+globalThis.BigInt=value=>{{calls++;assert.ok(value.length<={digits});return original(value);}};
+try {{assert.equal(classify('0.'+'9'.repeat(8191-{digits})+'0'.repeat({digits}-1)+'1'),'one');assert.equal(calls,{calls});}}
+finally {{globalThis.BigInt=original;}}
+}}
+"#,calls=usize::from(digits>15)));
+        }
+    }
+    for locale in ["lv", "mk", "sr"] {
+        let rules = built_in_plural_rules(locale).unwrap();
+        let generated = generate_plural_function_with_visibility("classify", &rules, false);
+        assert!(!generated.contains("BigInt("), "{locale}");
+        assert!(
+            !generated.contains("const fraction ="),
+            "no expanded fraction: {locale}"
+        );
+        assert_plural_snapshot(
+            &format!("plural-{locale}"),
+            &generate_plural_function("classify", &rules),
+        );
+        let cases = samples
+            .iter()
+            .map(|value| serde_json::json!([value, rules.category_for(value).unwrap()]))
+            .collect::<Vec<_>>();
+        script.push_str(&format!(r#"{{
+{generated}
+const original=globalThis.BigInt;
+globalThis.BigInt=()=>{{throw Error('unnecessary fraction constructor');}};
+try {{
+ for(const [value,expected] of {cases}) assert.equal(classify(value),expected,{locale:?});
+ assert.equal(classify('0.'+'9'.repeat(8189)+'21'),'one');
+ assert.equal(classify('0.'+'9'.repeat(8189)+'11'),{eleven:?});
+ assert.equal(classify('0.'+'9'.repeat(8191)),'other');
+ assert.equal(classify('0.'+'0'.repeat(8190)+'1'),'one');
+ assert.throws(()=>classify('0.'+'1'.repeat(8192)),RangeError);
+ assert.equal(classify(Number.MIN_VALUE),'other');
+ let calls=0;assert.equal(classify({{[Symbol.toPrimitive](hint){{assert.equal(hint,'string');calls++;return '0.21';}}}}),'one');assert.equal(calls,1);
+ const error=new Error('coercion');assert.throws(()=>classify({{toString(){{throw error;}}}}),value=>value===error);
+}} finally {{globalThis.BigInt=original;}}
+}}
+"#,cases=serde_json::to_string(&cases).unwrap(),eleven=if locale=="lv" {"one"} else {"other"}));
     }
     execute(&script);
 }
