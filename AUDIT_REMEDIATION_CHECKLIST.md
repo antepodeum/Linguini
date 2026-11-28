@@ -2467,9 +2467,14 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
       dependency tree's Rust 1.87 `cargo-msrv verify` check pass locally.
 - [-] DIST-A8 — Complete signed/checksummed release and marketplace CI.
       Release jobs now build/test one WASM artifact, reuse it across six native VSIX jobs, package
-      a universal VSIX, and verify archive SHA-256 sidecars before Open VSX publication. Local
-      package/installed-host checks and workflow lint pass; current remote cross-platform jobs,
-      signing/provenance, and actual marketplace publication remain unverified.
+      a universal VSIX, and verify archive SHA-256 sidecars before Open VSX publication.
+      The release-only pipeline also validates all fourteen npm/seven VSIX archives before signing,
+      emits pinned Sigstore build provenance for those archives and their checksum manifest, and
+      preserves the signed bundle. Both publishers verify the manifest's workflow identity/source
+      commit and every archive hash before publishing; npm keeps its registry provenance.
+      Workflow/composite shell lint and complete/missing-adapter/tampered-VSIX inventory controls
+      pass locally. No native/platform packaging loop was rerun. Hosted signature generation,
+      current remote cross-platform jobs, and actual marketplace publication remain unverified.
 
 ### Bundler-native nested message API
 

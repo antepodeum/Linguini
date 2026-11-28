@@ -85,6 +85,7 @@ Each archive gets a SHA-256 sidecar. `LINGUINI_WASM_DIR` can supply a prebuilt r
 verifies its version and file hashes before reuse.
 `LINGUINI_VSIX_OUT_DIR` selects the archive/sidecar destination; release jobs collect native npm
 and VSIX outputs together so artifact download preserves the flat publish layout.
+See [release verification](../../docs/releasing.md) for archive checksums and signed provenance.
 
 `pnpm test` checks extension policy and workspace/URI handling. `pnpm test:wasm` builds and
 executes the actual WASM protocol in Node and Chromium workers; install Chromium with

@@ -1,0 +1,24 @@
+name: Verify Linguini release archives
+description: Verify the signed checksum manifest and every archive before publication
+inputs:
+  directory:
+    description: Flat directory containing release archives, checksums, and the signed bundle
+    default: release-assets
+runs:
+  using: composite
+  steps:
+    - name: Verify release provenance and archive hashes
+      shell: bash
+      env:
+        RELEASE_DIRECTORY: ${{ inputs.directory }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        cd -- "$RELEASE_DIRECTORY"
+        gh attestation verify SHA256SUMS \
+          --bundle provenance.sigstore.json \
+          --repo "$GITHUB_REPOSITORY" \
+          --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/vscode-extension.yml" \
+          --source-digest "$GITHUB_SHA" \
+          --deny-self-hosted-runners
+        sha256sum -c SHA256SUMS

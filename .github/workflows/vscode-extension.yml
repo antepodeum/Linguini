@@ -28,10 +28,76 @@ jobs:
     with:
       artifact_retention_days: 30
 
+  attest:
+    name: Verify and attest release archives
+    runs-on: ubuntu-24.04
+    needs: packages
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with:
+          pattern: linguini-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify complete archive inventory and VSIX checksums
+        shell: bash
+        working-directory: release-assets
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          native=(darwin-arm64 darwin-x64 linux-arm64 linux-x64 win32-arm64 win32-x64)
+          names=(linguini linguini-project linguini-web linguini-vite linguini-svelte linguini-vue linguini-tsc linguini-sveltekit)
+          for platform in "${native[@]}"; do names+=("linguini-$platform"); done
+          packages=(*.tgz)
+          vsixes=(*.vsix)
+          if (( ${#packages[@]} != ${#names[@]} || ${#vsixes[@]} != 7 )); then
+            echo 'Expected all 14 npm archives and 7 VSIX archives before signing.' >&2
+            exit 1
+          fi
+          for name in "${names[@]}"; do
+            files=(antepodeum-"$name"-[0-9]*.tgz)
+            if (( ${#files[@]} != 1 )); then
+              printf 'Expected exactly one archive for %s.\n' "$name" >&2
+              exit 1
+            fi
+          done
+          for platform in "${native[@]}" universal; do
+            test -f "linguini-vscode-$platform.vsix"
+            sha256sum -c "linguini-vscode-$platform.vsix.sha256"
+          done
+          sha256sum "${packages[@]}" "${vsixes[@]}" > SHA256SUMS
+      - name: Sign archive and checksum provenance
+        id: provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: |
+            release-assets/*.tgz
+            release-assets/*.vsix
+            release-assets/SHA256SUMS
+          create-storage-record: false
+      - name: Preserve signed bundle
+        env:
+          PROVENANCE_BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: cp -- "$PROVENANCE_BUNDLE" release-assets/provenance.sigstore.json
+      - uses: ./.github/actions/verify-release
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: linguini-provenance
+          path: |
+            release-assets/SHA256SUMS
+            release-assets/provenance.sigstore.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
   publish-ovsx:
     name: Publish Open VSX
     runs-on: ubuntu-24.04
-    needs: packages
+    needs: attest
     if: >-
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish_ovsx)
@@ -55,6 +121,7 @@ jobs:
           pattern: linguini-*
           path: release-assets
           merge-multiple: true
+      - uses: ./.github/actions/verify-release
       - name: Publish native and universal VSIX packages
         shell: bash
         working-directory: editors/vscode
@@ -78,7 +145,7 @@ jobs:
   publish-npm:
     name: Publish native npm packages
     runs-on: ubuntu-24.04
-    needs: packages
+    needs: attest
     if: >-
       (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
       (github.event_name == 'workflow_dispatch' && inputs.publish_npm)
@@ -86,6 +153,7 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
@@ -95,6 +163,7 @@ jobs:
           pattern: linguini-*
           path: release-assets
           merge-multiple: true
+      - uses: ./.github/actions/verify-release
       - name: Publish dependencies before adapters and launcher
         shell: bash
         run: |
