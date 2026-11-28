@@ -1,4 +1,4 @@
-import { normalizeMessageArgs } from "./shared.js";
+import { namedMessageArgs } from "./shared.js";
 
 /** @typedef {import("./shared.js").Item} Item */
 /**
@@ -86,12 +86,11 @@ const __lgl_keys_root = ["item", "count"];
  * @param {{ item: Item; count: number | bigint | string }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function message(...__lgl_args) {
-  const [item, count] = /** @type {[item: Item, count: number | bigint | string]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_root));
+/** @returns {string} */
+export function message() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_root);
+  const item = /** @type {Item} */ (__lgl_named_args ? __lgl_named_args.item : arguments[0]);
+  const count = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.count : arguments[1]);
   return __lgl_form_Item[item](count) + "|" + String(__lgl_form_Item[item].name) + "|" + String(__lgl_form_Item[item].length) + "|" + String(__lgl_form_Item[item].caller) + "|" + String(__lgl_form_Item[item]["arguments"]) + "|" + String(__lgl_form_Item[item].__proto__) + "|" + String(__lgl_form_Item[item].label);
 }
 //# sourceMappingURL=standalone.js.map

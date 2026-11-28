@@ -11,16 +11,18 @@
  * @param {readonly string[]} keys
  * @returns {readonly unknown[]}
  */
-{{ code.function('normalizeMessageArgs', [{'name':'values','type':'readonly unknown[]'}, {'name':'keys','type':'readonly string[]'}], 'readonly unknown[]', exported=true) }}  if (values.length !== 1) {
-    return values;
-  }
-  const candidate = values[0];
+{{ code.function('normalizeMessageArgs', [{'name':'values','type':'readonly unknown[]'}, {'name':'keys','type':'readonly string[]'}], 'readonly unknown[]', exported=true) }}  if (values.length !== 1) return values;
+  const record = namedMessageArgs(1, values[0], keys);
+  return record ? keys.map((key) => record[key]) : values;
+}
+
+{{ code.function('namedMessageArgs', [{'name':'length','type':'number'}, {'name':'candidate','type':'unknown'}, {'name':'keys','type':'readonly string[]'}], '{ [key: string]: unknown } | undefined', exported=true) }}  if (length !== 1) return undefined;
   if (typeof candidate !== "object" || candidate === null) {
-    return values;
+    return undefined;
   }
   const record = /** @type { { [key: string]: unknown } } */ (candidate);
   if (!keys.every((key) => Object.prototype.hasOwnProperty.call(record, key))) {
-    return values;
+    return undefined;
   }
   /** @type {(string | symbol)[] | undefined} */
   let unknown;
@@ -34,5 +36,5 @@
       `Linguini message arguments contain unknown keys: ${unknown.map(String).sort().join(", ")}`,
     );
   }
-  return keys.map((key) => record[key]);
+  return record;
 }

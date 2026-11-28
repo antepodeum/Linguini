@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Direct message argument records
+
+Regenerate shared and message artifacts together. Ordinary message functions now import
+`namedMessageArgs` and read positional values directly, avoiding rest/result-array construction.
+Public positional/named overloads, zero function arity, eager property reads, and validation
+remain unchanged. Nested arrows retain their array adapter and function shape. Direct
+`normalizeMessageArgs` callers keep the existing mutable/readonly array contract.
+
 ## TypeScript watch configuration delivery
 
 Watch and solution-watch now poll configuration and generated declarations on the TypeScript

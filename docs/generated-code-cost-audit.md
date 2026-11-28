@@ -1856,3 +1856,58 @@ runtime through TypeScript errors and recovers after correction. Five path/watch
 poll selection, unchanged caller options, resource disposal, and missed native events.
 Hosted macOS confirmation and final-source gates remain pending; no application byte or timing
 improvement is claimed.
+
+## Direct ordinary-message argument records
+
+GEN-A121 removes rest-array and named result-array construction from ordinary message functions,
+including physical leaves. A shared helper validates named keys and returns the original record;
+per-parameter reads remain in schema order before message evaluation, including unused inputs.
+Nested arrow messages retain their array adapter and non-constructor behavior. The public
+`normalizeMessageArgs` array API remains intact and shares the same validation implementation.
+Its non-singleton path still returns the original input without reading its elements.
+
+All 248 emitter and 129 CLI tests pass, along with strict checked JS/application TS and scoped
+Clippy. The executed observation probe covers ordinary/physical/standalone functions, named and
+positional inputs, null-prototype/frozen objects, reserved/private source names, getter/Proxy
+order, thrown identity, unknown strings/symbols, eager unused reads, and zero function arity.
+Valid direct calls execute with `Array.prototype.map` disabled. This verifies removal of those
+construction operations; it is not a measurement of allocated heap bytes or a claim of zero
+allocation. Required own-key snapshots remain.
+
+The complete self-contained consumer programs compare revision `33c79a4` with the new fixtures.
+Each has one chunk and no imports, executes both call forms, and checks valid calls without
+result mapping. The audit uses the normal client minifier configuration rather than library
+mode. Sizes are raw/gzip/Brotli bytes:
+
+| Host | Consumer | Before | After |
+| --- | --- | --- | --- |
+| Vite 7.3.3 | Currency | 3020/1235/1126 | 3068/1251/1141 |
+| Vite 7.3.3 | Callable forms | 1887/902/801 | 1911/909/808 |
+| Vite 8.0.13 | Currency | 2917/1178/1068 | 2967/1191/1081 |
+| Vite 8.0.13 | Callable forms | 1848/878/779 | 1874/884/785 |
+
+Fresh worker VMs isolate timing from operation probes and prior JIT feedback. Each warms 50,000
+calls and measures seven batches; the table reports median milliseconds. The Linux run pins the
+process to one logical CPU. Currency batches have 12,000 calls; callable batches have 50,000.
+Mixed batches alternate positional/named input. These are Node 24.13.1 local observations:
+
+| Host / consumer | Positional before → after | Named before → after | Mixed before → after |
+| --- | --- | --- | --- |
+| Vite 7 / currency | 22.16 → 21.84 | 27.49 → 25.77 | 24.83 → 24.19 |
+| Vite 7 / callable | 19.38 → 18.60 | 39.23 → 33.66 | 28.39 → 25.92 |
+| Vite 8 / currency | 22.14 → 22.03 | 28.14 → 26.48 | 24.82 → 25.30 |
+| Vite 8 / callable | 21.12 → 19.48 | 38.84 → 34.92 | 28.60 → 27.21 |
+
+Unpinned/in-process measurements varied substantially. Even pinned sample ranges overlap;
+no general platform speed guarantee is inferred. The measured named workloads and removed
+array constructions support retaining the small byte increase. Reproduce with
+`taskset -c 0 node tests/support/message-argument-costs.mjs 33c79a4` on an available Linux CPU;
+other hosts can run the same command without `taskset`. The script requires both installed Vite
+projects and baseline Git history, and writes only ignored build output under `target/`.
+
+The real Kit fixture retains its exact 17-message/14-function formatter payload, prerender/live
+SSR, English/French hydration, and no-script disabled-CSR behavior. Payload costs become
+16,350/6,784/5,264 bytes in English and 16,451/6,828/5,367 in French (raw/gzip/Brotli), versus
+15,723/6,758/5,267 and 15,824/6,803/5,298 before this change. The separate two-message page still
+omits numeric/date machinery. No request-count improvement is claimed. Broader helper demand,
+normalization reuse, representations, and exact delivery remain open.

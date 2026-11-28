@@ -1,4 +1,4 @@
-import { normalizeMessageArgs } from "./shared.js";
+import { namedMessageArgs } from "./shared.js";
 
 /** @typedef {import("./shared.js").GeneratedDecimal} GeneratedDecimal */
 /** @typedef {import("./shared.js").GeneratedNumeric} GeneratedNumeric */
@@ -122,12 +122,12 @@ const __lgl_keys_root = ["kind", "measure", "value"];
  * @param {{ kind: GeneratedDecimal; measure: GeneratedNumeric; value: number | bigint | string }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function message(...__lgl_args) {
-  const [kind, measure, value] = /** @type {[kind: GeneratedDecimal, measure: GeneratedNumeric, value: number | bigint | string]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_root));
+/** @returns {string} */
+export function message() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_root);
+  const kind = /** @type {GeneratedDecimal} */ (__lgl_named_args ? __lgl_named_args.kind : arguments[0]);
+  const measure = /** @type {GeneratedNumeric} */ (__lgl_named_args ? __lgl_named_args.measure : arguments[1]);
+  const value = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.value : arguments[2]);
   return String(kind) + " " + String(measure) + " " + formatNumber(value);
 }
 //# sourceMappingURL=standalone.js.map

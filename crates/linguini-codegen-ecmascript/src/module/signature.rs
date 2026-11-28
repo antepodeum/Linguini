@@ -9,7 +9,8 @@ use linguini_ir::IrMessage;
 use std::collections::BTreeSet;
 
 use super::names::{
-    argument_keys_binding_name, emit_docs_with_tags, property_key, safe_identifier, JsDocTag,
+    argument_keys_binding_name, emit_docs_with_tags, property_access, property_key,
+    safe_identifier, JsDocTag,
 };
 use super::type_model::{render_jsdoc_type, render_typescript_type, TypeModel};
 
@@ -125,6 +126,27 @@ impl MessageCallSignature {
         .to_owned()
     }
 
+    /// Read native function arguments directly, preserving named-property evaluation order.
+    pub(crate) fn direct_bindings_statement(&self) -> String {
+        let parameters = self
+            .parameters
+            .iter()
+            .map(|parameter| {
+                minijinja::context! {
+                    binding => &parameter.binding,
+                    access => property_access(&parameter.source_name),
+                    ty => render_jsdoc_type(&parameter.ty),
+                }
+            })
+            .collect::<Vec<_>>();
+        crate::templates::render(
+            "module/normalization",
+            minijinja::context! { direct => true, parameters, keys_binding => &self.keys_binding },
+        )
+        .trim_end()
+        .to_owned()
+    }
+
     /// Static source keys belong to module initialization, never to a message call.
     pub(crate) fn argument_keys_declaration(&self) -> String {
         let keys = self
@@ -220,15 +242,9 @@ impl MessageCallSignature {
         positional.extend(self.positional_doc_tags());
         let mut named = vec![JsDocTag::Overload];
         named.extend(self.named_doc_tags());
-        let implementation = vec![
-            JsDocTag::Param {
-                name: IMPLEMENTATION_ARGS.to_owned(),
-                ty: "...*".to_owned(),
-            },
-            JsDocTag::Returns {
-                ty: "string".to_owned(),
-            },
-        ];
+        let implementation = vec![JsDocTag::Returns {
+            ty: "string".to_owned(),
+        }];
 
         let mut output = String::new();
         emit_docs_with_tags(docs, &positional, "", &mut output);
@@ -379,7 +395,7 @@ mod tests {
         let implementation = signature.javascript_implementation_docs(&["A message".to_owned()]);
         assert_eq!(implementation.matches(" * A message").count(), 2);
         assert_eq!(implementation.matches(" * @overload").count(), 2);
-        assert_eq!(implementation.matches(" * @returns {string}").count(), 3);
+        assert_eq!(implementation.matches("@returns {string}").count(), 3);
         assert!(implementation.contains(" * @param {number | bigint | string} count"));
         assert!(implementation.contains(" * @param {{ count: number | bigint | string }} args"));
     }

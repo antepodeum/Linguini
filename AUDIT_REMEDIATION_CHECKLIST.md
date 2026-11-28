@@ -2389,6 +2389,13 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      Ordinary/physical message functions now read native arguments and validated records
+      directly (GEN-A121), removing rest/result-array construction while preserving eager reads,
+      validation, overloads, and function shape. Nested arrows and the SDK array adapter remain.
+      All 248 emitter/129 CLI tests, checked JS/TS, Clippy, and real SSR/hydration pass.
+      Complete Vite 7/8 programs add 6–16 gzip bytes; isolated pinned-worker timing and payload
+      costs are recorded with limits in the audit. This does not establish zero heap allocation
+      or complete the broader representation/page-demand work.
       Nonzero `n` fraction checks now inspect an existing digit suffix instead of allocating an
       expanded zero-padded fraction (GEN-A110). Integer inputs skip the scan; actual fraction
       operands retain their digits and earlier shared fractions are reused. Twenty-seven pinned

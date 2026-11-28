@@ -18,16 +18,25 @@
  * @returns {readonly unknown[]}
  */
 export function normalizeMessageArgs(values, keys) {
-  if (values.length !== 1) {
-    return values;
-  }
-  const candidate = values[0];
+  if (values.length !== 1) return values;
+  const record = namedMessageArgs(1, values[0], keys);
+  return record ? keys.map((key) => record[key]) : values;
+}
+
+/**
+ * @param {number} length
+ * @param {unknown} candidate
+ * @param {readonly string[]} keys
+ * @returns {{ [key: string]: unknown } | undefined}
+ */
+export function namedMessageArgs(length, candidate, keys) {
+  if (length !== 1) return undefined;
   if (typeof candidate !== "object" || candidate === null) {
-    return values;
+    return undefined;
   }
   const record = /** @type { { [key: string]: unknown } } */ (candidate);
   if (!keys.every((key) => Object.prototype.hasOwnProperty.call(record, key))) {
-    return values;
+    return undefined;
   }
   /** @type {(string | symbol)[] | undefined} */
   let unknown;
@@ -41,5 +50,5 @@ export function normalizeMessageArgs(values, keys) {
       `Linguini message arguments contain unknown keys: ${unknown.map(String).sort().join(", ")}`,
     );
   }
-  return keys.map((key) => record[key]);
+  return record;
 }

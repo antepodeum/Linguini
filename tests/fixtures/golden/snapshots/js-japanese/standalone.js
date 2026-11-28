@@ -1,4 +1,4 @@
-import { normalizeMessageArgs } from "./shared.js";
+import { namedMessageArgs } from "./shared.js";
 
 /** @typedef {import("./shared.js").Mode} Mode */
 /** @typedef {import("./shared.js").Stamp} Stamp */
@@ -860,12 +860,12 @@ const __lgl_keys_root = ["primary", "value", "mode"];
  * @param {{ primary: Alias; value: globalThis.Date | number | string; mode: Mode }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function message(...__lgl_args) {
-  const [primary, value, mode] = /** @type {[primary: Alias, value: globalThis.Date | number | string, mode: Mode]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_root));
+/** @returns {string} */
+export function message() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_root);
+  const primary = /** @type {Alias} */ (__lgl_named_args ? __lgl_named_args.primary : arguments[0]);
+  const value = /** @type {globalThis.Date | number | string} */ (__lgl_named_args ? __lgl_named_args.value : arguments[1]);
+  const mode = /** @type {Mode} */ (__lgl_named_args ? __lgl_named_args.mode : arguments[2]);
   return formatDate_calendar_japanese_skeleton_Gy(primary) + "|" + Echo(formatDate_calendar_japanese_skeleton_GyyyyMMdd(value)) + "|" + __lgl_form_Mode[mode].label(value);
 }
 //# sourceMappingURL=standalone.js.map

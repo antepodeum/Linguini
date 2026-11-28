@@ -1,5 +1,5 @@
 {% if exported|default(true) %}export {% endif %}function {{ name }}({{ parameters }}) {
-  {{ normalization }}
+  {{ normalization|replace("\n", "\n  ") }}
   return {{ body }};
 }
 {{ "\n" if blank_line|default(true) else "" -}}

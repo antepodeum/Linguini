@@ -1,4 +1,4 @@
-import { normalizeMessageArgs } from "../shared.js";
+import { namedMessageArgs } from "../shared.js";
 
 const __lgl_keys_hello = ["name"];
 /**
@@ -11,12 +11,10 @@ const __lgl_keys_hello = ["name"];
  * @param {{ name: string }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function hello(...__lgl_args) {
-  const [name] = /** @type {[name: string]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_hello));
+/** @returns {string} */
+export function hello() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_hello);
+  const name = /** @type {string} */ (__lgl_named_args ? __lgl_named_args.name : arguments[0]);
   return "Salut " + String(name);
 }
 

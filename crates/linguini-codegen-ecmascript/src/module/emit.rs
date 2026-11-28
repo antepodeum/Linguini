@@ -57,7 +57,15 @@ pub fn module_imports(
     });
     let mut shared_helpers = Vec::new();
     if uses_named_message_args {
-        shared_helpers.push("normalizeMessageArgs");
+        for (nested, helper) in [(false, "namedMessageArgs"), (true, "normalizeMessageArgs")] {
+            if schema.messages().iter().any(|signature| {
+                !signature.parameters.is_empty()
+                    && signature.name.contains('.') == nested
+                    && message_implementation(locale, &signature.name).is_some()
+            }) {
+                shared_helpers.push(helper);
+            }
+        }
     }
     if !shared_helpers.is_empty() {
         imports.push(EcmaImport::named(
@@ -424,8 +432,8 @@ fn emit_message_function(
             "module/message",
             minijinja::context! {
                 name, exported => export.is_direct(), blank_line => export.is_direct(),
-                parameters => call_signature.implementation_rest_params(),
-                normalization => call_signature.normalized_bindings_statement(), body,
+                parameters => "",
+                normalization => call_signature.direct_bindings_statement(), body,
             },
         ));
     }

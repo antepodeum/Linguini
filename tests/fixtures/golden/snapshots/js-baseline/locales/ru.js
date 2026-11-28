@@ -1,5 +1,5 @@
 import { email_input } from "./ru/email_input.js";
-import { normalizeMessageArgs } from "../shared.js";
+import { namedMessageArgs } from "../shared.js";
 import { formatCurrency_code_RUB, formatDate_style_short, formatNumber } from "./ru/_runtime.js";
 import { cart_label, __lgl_form_Fruit, Delivered, SizeAdj } from "./ru/_globals.js";
 
@@ -29,12 +29,12 @@ const __lgl_keys_price = ["amount", "date"];
  * @param {{ fruit: Fruit; size: Size; count: number | bigint | string }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function delivery(...__lgl_args) {
-  const [fruit, size, count] = /** @type {[fruit: Fruit, size: Size, count: number | bigint | string]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_delivery));
+/** @returns {string} */
+export function delivery() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_delivery);
+  const fruit = /** @type {Fruit} */ (__lgl_named_args ? __lgl_named_args.fruit : arguments[0]);
+  const size = /** @type {Size} */ (__lgl_named_args ? __lgl_named_args.size : arguments[1]);
+  const count = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.count : arguments[2]);
   return Delivered(count, __lgl_form_Fruit[fruit].Gender) + " " + SizeAdj(size, count, __lgl_form_Fruit[fruit].Gender) + " " + __lgl_form_Fruit[fruit].nom(count);
 }
 
@@ -53,12 +53,11 @@ export function delivery(...__lgl_args) {
  * @param {{ count: number | bigint | string; fruit: Fruit }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function counted(...__lgl_args) {
-  const [count, fruit] = /** @type {[count: number | bigint | string, fruit: Fruit]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_counted));
+/** @returns {string} */
+export function counted() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_counted);
+  const count = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.count : arguments[0]);
+  const fruit = /** @type {Fruit} */ (__lgl_named_args ? __lgl_named_args.fruit : arguments[1]);
   return cart_label + " " + formatNumber(count) + " " + __lgl_form_Fruit[fruit].nom(count);
 }
 
@@ -73,12 +72,11 @@ export function counted(...__lgl_args) {
  * @param {{ amount: Money; date: ShortDate }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function price(...__lgl_args) {
-  const [amount, date] = /** @type {[amount: Money, date: ShortDate]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_price));
+/** @returns {string} */
+export function price() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_price);
+  const amount = /** @type {Money} */ (__lgl_named_args ? __lgl_named_args.amount : arguments[0]);
+  const date = /** @type {ShortDate} */ (__lgl_named_args ? __lgl_named_args.date : arguments[1]);
   return "Цена " + formatCurrency_code_RUB(amount) + " на " + formatDate_style_short(date);
 }
 

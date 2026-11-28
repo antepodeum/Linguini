@@ -1,4 +1,4 @@
-import { normalizeMessageArgs } from "./shared.js";
+import { namedMessageArgs } from "./shared.js";
 
 /** @typedef {import("./shared.js").Item} Item */
 /** @typedef {import("./shared.js").Choice} Choice */
@@ -81,12 +81,12 @@ const __lgl_keys_root = ["value", "item", "choice"];
  * @param {{ value: number | bigint | string; item: Item; choice: Choice }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function message(...__lgl_args) {
-  const [value, item, choice] = /** @type {[value: number | bigint | string, item: Item, choice: Choice]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_root));
+/** @returns {string} */
+export function message() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_root);
+  const value = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
+  const item = /** @type {Item} */ (__lgl_named_args ? __lgl_named_args.item : arguments[1]);
+  const choice = /** @type {Choice} */ (__lgl_named_args ? __lgl_named_args.choice : arguments[2]);
   return Label(value) + "|" + Nested(value, choice) + "|" + __lgl_form_Item[item].label(value);
 }
 //# sourceMappingURL=standalone.js.map

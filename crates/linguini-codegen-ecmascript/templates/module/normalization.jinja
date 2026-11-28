@@ -1,5 +1,10 @@
 {% if declaration|default(false) -%}
 const {{ keys_binding }} = [{% for key in keys %}{{ key|js }}{{ ", " if not loop.last }}{% endfor %}];
+{% elif direct|default(false) -%}
+const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], {{ keys_binding }});
+{% for parameter in parameters -%}
+const {{ parameter.binding }} = /** @type { {{- parameter.ty -}} } */ (__lgl_named_args ? __lgl_named_args{{ parameter.access }} : arguments[{{ loop.index0 }}]);
+{% endfor -%}
 {% else -%}
 const [{% for name in bindings %}{{ name }}{{ ", " if not loop.last }}{% endfor %}] = /** @type { {{- tuple -}} } */ (normalizeMessageArgs({{ arguments }}, {{ keys_binding }}));
 {% endif -%}

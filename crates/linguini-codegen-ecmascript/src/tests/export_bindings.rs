@@ -10,7 +10,12 @@ fn public_models() -> (SchemaIr, LocaleIr) {
     let literal = lower_locale(&parse_locale("root = Catalog\n").unwrap());
     let mut schema = IrModuleBuilder::new().push_enum(choices.enums()[0].clone());
     let mut locale = IrModuleBuilder::new();
-    for name in ["formatNumber", "normalizeMessageArgs", "message"] {
+    for name in [
+        "formatNumber",
+        "normalizeMessageArgs",
+        "namedMessageArgs",
+        "message",
+    ] {
         let mut signature = numeric.messages()[0].clone();
         signature.name = name.into();
         let mut implementation = formatted.messages()[0].clone();
@@ -65,13 +70,14 @@ fn public_value_exports_preserve_names_without_shadowing_compiler_bindings() {
 import assert from 'node:assert/strict';
 const module=await import('./locales/en.js');
 const {createLinguini}=await import('./index.js');
-assert.deepEqual(Object.keys(module).sort(),['String','default','formatNumber','lgl','message','normalizeMessageArgs'].sort());
+assert.deepEqual(Object.keys(module).sort(),['String','default','formatNumber','lgl','message','normalizeMessageArgs','namedMessageArgs'].sort());
 assert.equal(module.formatNumber({value:1234.5}),'1,234.5');
 assert.equal(module.normalizeMessageArgs(2n),'2');
+assert.equal(module.namedMessageArgs(2n),'2');
 assert.equal(module.message(2),'2');
 assert.equal(module.String('first'),'first');
 assert.equal(module.lgl,'Catalog');
-for(const name of ['formatNumber','normalizeMessageArgs','message','String','lgl']) assert.equal(module[name],module.default[name]);
+for(const name of ['formatNumber','normalizeMessageArgs','namedMessageArgs','message','String','lgl']) assert.equal(module[name],module.default[name]);
 assert.equal(createLinguini('en'),module.default);
 console.log('verified');
 "#
@@ -85,6 +91,7 @@ fn private_source_functions_cannot_redeclare_generated_helpers() {
     for name in [
         "formatNumber",
         "normalizeMessageArgs",
+        "namedMessageArgs",
         "parseGeneratedDecimal",
         "roundTo3FractionDigits",
         "throwInvalidNumber",

@@ -371,8 +371,8 @@ fn emit_message_module(
             output.push_str(&crate::templates::render(
                 "module/message",
                 minijinja::context! {
-                    name => "message", parameters => call_signature.implementation_rest_params(),
-                    normalization => call_signature.normalized_bindings_statement(), body, blank_line => false,
+                    name => "message", parameters => "",
+                    normalization => call_signature.direct_bindings_statement(), body, blank_line => false,
                 },
             ));
         }
@@ -439,10 +439,7 @@ fn message_imports(request: MessageImportRequest<'_>) -> Vec<EcmaImport> {
     if request.uses_named_message_args {
         imports.push(EcmaImport::named(
             javascript_import_path(request.shared_import_path),
-            vec![EcmaNamedImport::new(
-                "normalizeMessageArgs",
-                "normalizeMessageArgs",
-            )],
+            vec![EcmaNamedImport::new("namedMessageArgs", "namedMessageArgs")],
         ));
     }
     if let Some(runtime_import_path) = request.runtime_import_path {
@@ -591,7 +588,7 @@ mod tests {
         );
         assert!(result
             .code
-            .contains("normalizeMessageArgs(__lgl_args, __lgl_keys_root)"));
+            .contains("namedMessageArgs(arguments.length, arguments[0], __lgl_keys_root)"));
         assert!(result.code.ends_with("//# sourceMappingURL=root.js.map\n"));
         assert!(result
             .source_map
@@ -755,7 +752,7 @@ mod tests {
         )
         .unwrap();
         assert!(result.code.contains("function pluralEn("));
-        assert!(result.code.contains("import { normalizeMessageArgs }"));
+        assert!(result.code.contains("import { namedMessageArgs }"));
         assert!(result.code.contains("pluralEn(count)"));
     }
 
@@ -801,7 +798,7 @@ mod tests {
             .contains("import { pluralEn } from \"../../../locales/en/_runtime.js\";"));
         assert!(shared
             .code
-            .contains("import { normalizeMessageArgs } from \"../../../shared.js\";"));
+            .contains("import { namedMessageArgs } from \"../../../shared.js\";"));
         assert!(!shared.code.contains("function formatNumber("));
         assert!(!shared.code.contains("function pluralEn("));
 
@@ -867,9 +864,7 @@ mod tests {
         assert!(compiled
             .code
             .contains(" * @param {{ tone: Tone; count: number | bigint | string }} args"));
-        assert!(compiled
-            .code
-            .contains("export function message(...__lgl_args)"));
+        assert!(compiled.code.contains("export function message()"));
         assert!(compiled
             .code
             .contains("/** @typedef {import(\"../../shared.js\").Tone} Tone */"));

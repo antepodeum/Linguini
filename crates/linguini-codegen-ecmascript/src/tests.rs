@@ -1,3 +1,4 @@
+mod argument_records;
 use crate::test_runtime::execute_project;
 use crate::{
     EcmaCodegenError, EcmaGeneratedFile, EcmaLocaleModule, EcmaProjectOptions, ValidatedEcmaProject,
@@ -1307,9 +1308,7 @@ plain = Raw {price @number}
     assert!(shared_module
         .contents
         .contains("@typedef {globalThis.Date | number | string} ShortDate"));
-    assert!(locale_module
-        .contents
-        .contains("export function plain(...__lgl_args)"));
+    assert!(locale_module.contents.contains("export function plain()"));
     assert!(locale_module.contents.contains("formatNumber(price)"));
     let runtime = files
         .iter()

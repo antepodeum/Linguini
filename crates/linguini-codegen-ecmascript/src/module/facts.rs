@@ -33,7 +33,15 @@ impl ExpressionFacts {
             .iter()
             .map(|name| private_value_name(name))
             .chain(super::formatters::formatter_helper_names(schema, module))
-            .chain(["String", "undefined", "normalizeMessageArgs"].map(str::to_owned))
+            .chain(
+                [
+                    "String",
+                    "undefined",
+                    "normalizeMessageArgs",
+                    "namedMessageArgs",
+                ]
+                .map(str::to_owned),
+            )
             .collect();
         Self {
             strings: StringResultFacts::for_module(module),

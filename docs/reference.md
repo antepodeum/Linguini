@@ -153,7 +153,7 @@ A locale variable named `undefined` likewise receives a private binding, keeping
 sentinels intact in standalone output. References distinguish declared globals from lexical
 inputs, so an inline binding with that source name still reads its own value.
 Public message and namespace exports also keep source names such as `formatNumber`,
-`normalizeMessageArgs`, `String`, and `lgl`. Their local JavaScript bindings use collision-safe
+`normalizeMessageArgs`, `namedMessageArgs`, `String`, and `lgl`. Their local JavaScript bindings use collision-safe
 names when necessary; static export aliases and explicit default-catalog fields preserve the
 public API without adding runtime dispatch. Declaration imports, overloads, and default-catalog
 types share the same binding model. Private functions and variables also leave inline formatter
@@ -1382,9 +1382,12 @@ to retain its own tables and dependencies. Named/positional calls, aliases, and 
 existing contracts. Callable/eager forms remain whole; mixed-table initialization and other
 request/runtime overhead remain under remediation.
 
-Message argument keys are initialized once per module. Positional normalization reuses the
-existing argument array; named-object normalization validates all own keys before reading values
-in schema parameter order. Inherited properties do not satisfy required named parameters.
+Message argument keys are initialized once per module. Ordinary message functions read
+positional arguments directly and reuse the validated named record, avoiding rest/result-array
+construction. Nested arrow messages retain the shared array adapter. Both paths validate named
+own keys before reading values in schema parameter order, including unused parameters. Inherited
+properties do not satisfy required named parameters. Positional/named overloads stay unchanged;
+`normalizeMessageArgs` still provides its mutable/readonly array API to direct SDK consumers.
 
 Generated message access is nested by canonical path. Parameterless leaves are
 values (`l.main.title`); parameterized leaves remain callable with their schema

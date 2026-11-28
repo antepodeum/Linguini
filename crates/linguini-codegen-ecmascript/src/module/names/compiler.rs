@@ -1,7 +1,7 @@
 //! Compiler bindings that source-owned values must leave available.
 
 pub(super) fn catalog_name(name: &str) -> bool {
-    matches!(name, "lgl" | "normalizeMessageArgs")
+    matches!(name, "lgl" | "normalizeMessageArgs" | "namedMessageArgs")
         || ["formatNumber", "formatCurrency", "formatDate"]
             .iter()
             .any(|base| {

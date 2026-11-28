@@ -1,4 +1,4 @@
-import { normalizeMessageArgs } from "../shared.js";
+import { namedMessageArgs } from "../shared.js";
 import { Forward } from "./en/_globals.js";
 
 /** @typedef {import("../shared.js").Date} Date */
@@ -17,12 +17,11 @@ const __lgl_keys_root = ["value", "direct"];
  * @param {{ value: Input; direct: globalThis.Date | number | string }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function root(...__lgl_args) {
-  const [value, direct] = /** @type {[value: Input, direct: globalThis.Date | number | string]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_root));
+/** @returns {string} */
+export function root() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_root);
+  const value = /** @type {Input} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
+  const direct = /** @type {globalThis.Date | number | string} */ (__lgl_named_args ? __lgl_named_args.direct : arguments[1]);
   return Forward(value, direct);
 }
 

@@ -1,4 +1,4 @@
-import { normalizeMessageArgs } from "./shared.js";
+import { namedMessageArgs } from "./shared.js";
 
 /** @typedef {import("./shared.js").Mode} Mode */
 /** @typedef {import("./shared.js").Cash} Cash */
@@ -212,12 +212,12 @@ const __lgl_keys_root = ["value", "amount", "mode"];
  * @param {{ value: Amount; amount: number | bigint | string; mode: Mode }} args
  * @returns {string}
  */
-/**
- * @param {...*} __lgl_args
- * @returns {string}
- */
-export function message(...__lgl_args) {
-  const [value, amount, mode] = /** @type {[value: Amount, amount: number | bigint | string, mode: Mode]} */ (normalizeMessageArgs(__lgl_args, __lgl_keys_root));
+/** @returns {string} */
+export function message() {
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_root);
+  const value = /** @type {Amount} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
+  const amount = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.amount : arguments[1]);
+  const mode = /** @type {Mode} */ (__lgl_named_args ? __lgl_named_args.mode : arguments[2]);
   return formatCurrency_accounting_true_code_CHF_display_code_usage_cash(value) + "|" + Echo(formatCurrency_accounting_true_code_CHF_display_code_usage_cash(amount)) + "|" + __lgl_form_Mode[mode].label(amount) + "|" + formatCurrency_code_USD(amount) + "|" + formatCurrency_code_USD(amount);
 }
 //# sourceMappingURL=standalone.js.map
