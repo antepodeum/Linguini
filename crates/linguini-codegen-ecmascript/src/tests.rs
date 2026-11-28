@@ -17,6 +17,7 @@ mod form_demand;
 mod number_styles;
 mod plural_demand;
 mod type_keywords;
+mod year_width;
 
 fn generate_project_files(
     schema: &linguini_ir::SchemaIr,

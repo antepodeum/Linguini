@@ -23,7 +23,7 @@ Gregorian `y` uses the year within its era (1 BCE is year 1), shares the origina
 and pads to the requested minimum width. Only `yy` truncates to the last two digits. Year-only
 padding requests select their padding helper during generation.
 `date_request_pattern` selects/composes the requested widths or resolves an exact pinned skeleton
-ID and returns a structured result; `compile_date_pattern`
+ID or its year-width variant, returning a structured result; `compile_date_pattern`
 parses CLDR quoting and validates supported field widths before target emission. UTC zone
 fields become selected localized name/GMT-zero literals or the specified ISO-zero literals;
 adjacent literals merge. Unsupported fields and unclosed quotes return structured errors with
@@ -594,8 +594,13 @@ surface. Current guarantees are:
   Missing required symbols produce structured validation errors. Target emitters retain their
   bindings and syntax; neither consumes raw CLDR pattern data at runtime. Alternatively, `skeleton = "yMMMd"` or `skeleton = "Hm"`
   selects an exact ID from that locale's pinned Gregorian `availableFormats`. Skeleton IDs
-  cannot be combined with `style` or `time_style`. An unavailable ID or unsupported field
-  fails generation before output changes; no closest-match or host-formatting fallback runs.
+  cannot be combined with `style` or `time_style`. A repeated year field can also select an
+  otherwise identical pinned skeleton: `yyMd` and `yyyyMd` use `yMd`'s locale pattern with
+  the requested year width. Other field widths, literals, grammatical contexts, and field order
+  retain their pinned choices. Exact IDs retain precedence, including locale width overrides.
+  This follows the [CLDR skeleton adjustment rules](https://www.unicode.org/reports/tr35/48/tr35-dates.html#Matching_Skeletons).
+  Other unavailable IDs and unsupported fields fail generation before output changes.
+  General distance matching, missing-field synthesis, and host-formatting fallback are absent.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
   first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed extended
   years, while `y` renders the year of era. `YY` keeps the last two absolute digits and the sign;
@@ -632,7 +637,7 @@ surface. Current guarantees are:
   and preserves the effective minimum-days rule. Thus `2021-01-03` is week 1 of 2021 in
   `en-GB-u-fw-sun`, versus week 53 of 2020 in `en-GB`. These preferences become constants
   during compilation; generated JavaScript carries no validity tables or locale parser.
-  Selectable time zones, non-Gregorian calendars, closest-match skeletons, and synthesized
+  Selectable time zones, non-Gregorian calendars, general closest-match skeletons, and synthesized
   date/time combinations remain under remediation. Native `generate` date samples include
   `YYYY-MM-DD` at UTC midnight, a zone-less noon, and a date-time with an explicit offset.
   They reuse the same request, pattern, symbol, day-period, and week-rule planners. The preview

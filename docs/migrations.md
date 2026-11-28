@@ -19,6 +19,15 @@ closure, including lazy payloads. Older prebuilt manifests remain usable with fu
 Routing, application configuration, public category results, and physical module signatures are
 unchanged. The Rust SDK exposes `compile_plural_runtime_variants` for bundler artifact planners.
 
+## Date skeleton year widths
+
+Regenerate output to use year-width variants such as `@date(skeleton = "yyMd")` or
+`yyyyMMMd`. The compiler selects an otherwise identical pinned skeleton and adjusts its
+year field while preserving locale-specific month/day widths, literals, and grammatical
+contexts. Exact skeletons and existing styles retain their output and precedence. No source
+changes are required. This adds year-width matching; general distance matching, missing-field
+synthesis, other calendars, and selectable time zones remain unsupported.
+
 ## Callable form attribute names
 
 Regenerate output for callable enum rows with attributes named `name`, `length`, `caller`,
@@ -920,8 +929,9 @@ lookup and pattern compilation run in Rust. Generated functions receive only the
 with selected getters, literals, and name tables; no skeleton catalog or pattern parser ships.
 Missing IDs and unsupported fields fail before the native build changes owned output.
 
-This adds exact-ID selection. Closest-match/width-adjusted skeletons, combined date/time
-synthesis, other calendars, and selectable non-UTC zones remain under remediation. Rust users
+This adds exact-ID selection. Year-width adjustment is covered above; general closest matching,
+combined date/time synthesis, other calendars, and selectable non-UTC zones remain under
+remediation. Rust users
 of `linguini_codegen::date_request_pattern` must now handle its `Result<String, DatePatternError>`;
 the shared planner reports missing IDs and conflicting request forms instead of selecting a default.
 

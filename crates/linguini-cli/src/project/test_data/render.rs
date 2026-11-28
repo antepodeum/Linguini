@@ -1161,6 +1161,7 @@ mod tests {
     mod optional_integer;
     mod plural_inputs;
     mod scientific;
+    mod year_width;
 
     use linguini_cldr::NumberAffix;
 

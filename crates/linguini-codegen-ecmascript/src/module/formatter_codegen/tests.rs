@@ -12,6 +12,7 @@ mod rounding;
 mod scientific;
 mod week_year;
 mod weeks;
+mod year_width;
 
 use super::super::formatters::{formatter_binding, FormatterRequest};
 use super::*;

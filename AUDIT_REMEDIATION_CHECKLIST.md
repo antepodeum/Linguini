@@ -415,11 +415,21 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #157 — Support CLDR numbering systems beyond `latn`.
 - [-] #158 — Expand date/calendar/context/time-zone/skeleton support. Exact Gregorian
       `availableFormats` IDs are resolved during Rust compilation, including schema defaults.
-      Source validation rejects style conflicts; unknown IDs and unsupported fields fail before
+      Source validation rejects style conflicts; unsupported requests and fields fail before
       output mutation. Every pinned entry across 508 resolved locale records is checked, and
       generated English/Russian/French/Chinese requests execute with host formatting disabled.
       The nine-locale site also verifies the exact owning-page payload, absence of time-field
       operations, concurrent SSR, hydration, locale navigation, and no-JS requests.
+      Year-width variants now resolve an otherwise identical pinned skeleton during
+      compilation (GEN-A97): `yyMd`/`yyyyMd` retain `yMd`'s other field widths, literals,
+      field kinds, and grammatical choices. Exact records retain precedence. All 508
+      Gregorian records preserve their other fields in the width matrix; 294 independent
+      ICU plans provide 2,646 expectations across fourteen locales, BCE dates, localized/
+      supplementary digits, and Scottish Gaelic week years. Native previews and six source
+      call paths add 2,268 native/generated comparisons; ordinary/physical/standalone graphs,
+      supplied-Date observations, strict JS/TS, and complete Vite 7/8 consumers pass.
+      Additional unmatched fields still fail without changing prior output. General distance
+      matching, missing-field synthesis, calendars, and selectable zones remain open.
       Gregorian quarter fields `Q`/`q` now compile numeric arithmetic or four-name vectors for
       all widths and contexts. Pinned quarter skeletons/symbols are checked across 508 locale
       records; generated requests execute in four locales, with UTC boundaries, Arabic digits,

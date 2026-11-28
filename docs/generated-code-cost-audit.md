@@ -1350,3 +1350,35 @@ Complete fixture consumers execute as one import-free chunk on Node 24.13.1:
 
 The previous program throws before rendering, so these are absolute corrected-consumer costs,
 not a speed or size-improvement claim. Broader callable-attribute pruning remains open.
+
+## Date skeleton year-width adjustment
+
+GEN-A97 resolves year-width variants such as `yyMd` and `yyyyMd` from an otherwise identical
+pinned skeleton during compilation. Exact records retain precedence. The adjustment changes
+only unquoted year runs, retaining the pattern's field kinds, literal bytes, order, and other
+locale width overrides. Templates consume the resulting field plan through existing padding
+and digit helpers; no new runtime matcher, pattern catalog, or formatter option is introduced.
+
+The pinned-record matrix checks all 508 Gregorian locale records. A maintainer ICU 78.3 oracle
+seeds its independent pattern generator with each pinned skeleton/pattern pair, isolating width
+adjustment from its bundled locale data. Proleptic Gregorian UTC formatting supplies 2,646
+expectations across 294 plans, fourteen locales, widths two/four/six, BCE/era years, week-year
+boundaries, and supplementary digits. Generated functions execute those expectations using
+numeric timestamps and supplied Dates in three host zones, preserving one year getter read
+and caller error identity. Native previews execute the same corpus; six source paths add
+2,268 native/generated comparisons. Six projects retain ordinary/physical/standalone behavior.
+
+Native check/build/preview, an unmatched-field failure that preserves previous output, and the
+existing strict date JS/TS gate pass. A complete three-format English consumer uses an aliased
+default, a forwarded formatter result, and a callable form. Both Vite versions emit one
+import-free chunk, execute the corpus, and preserve three year reads for three formatter calls:
+
+| Vite | Minified / gzip / Brotli bytes |
+| --- | ---: |
+| 7.3.3 | 1,745 / 927 / 807 |
+| 8.0.13 | 1,689 / 912 / 804 |
+
+The previous generator rejected these skeletons, so these are absolute supported-consumer
+costs. Existing code/declaration/map goldens retain their bytes. No speed/heap improvement or completion of
+general distance matching, missing-field synthesis, calendars, zones, or the full page matrix
+is claimed.
