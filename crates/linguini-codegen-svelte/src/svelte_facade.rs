@@ -36,8 +36,9 @@ pub fn compile_svelte_module(host: Option<&str>) -> RenderedEcmaModule {
     )));
     module.render(&[])
 }
-pub(crate) fn declaration(host: Option<&str>) -> String {
-    crate::templates::render(
+pub(crate) fn declaration(host: Option<&str>) -> RenderedEcmaModule {
+    crate::templates::declaration(
+        "svelte.d.ts",
         "svelte/facade_declarations",
         minijinja::context! {runtime=>crate::runtime_module(host)},
     )

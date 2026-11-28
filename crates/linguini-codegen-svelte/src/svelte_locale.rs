@@ -26,8 +26,9 @@ pub fn compile_svelte_locale_module(host: Option<&str>) -> RenderedEcmaModule {
     )));
     module.render(&[])
 }
-pub(crate) fn declaration(host: Option<&str>) -> String {
-    crate::templates::render(
+pub(crate) fn declaration(host: Option<&str>) -> RenderedEcmaModule {
+    crate::templates::declaration(
+        "svelte-locale.svelte.d.ts",
         "svelte/locale_declarations",
         minijinja::context! {runtime=>crate::runtime_module(host)},
     )

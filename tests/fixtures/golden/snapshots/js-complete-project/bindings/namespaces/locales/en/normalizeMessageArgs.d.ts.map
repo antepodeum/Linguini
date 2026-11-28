@@ -1,0 +1,1 @@
+{"version":3,"file":"locales/en/normalizeMessageArgs.d.ts","sources":["../../../schema/normalizeMessageArgs.lgs","../../../schema/String.lgs"],"sourcesContent":["hello(name: String)\n","enum Choice { first }\nnumber(value: Choice)\n"],"names":[],"mappings":";;;ACAA;;;ADAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA"}

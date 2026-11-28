@@ -1,0 +1,1 @@
+{"version":3,"file":"locales/en/formatNumber.d.ts","sources":["../../../schema/formatNumber.lgs","../../../schema/String.lgs"],"sourcesContent":["number(value: Number)\n","enum Choice { first }\nnumber(value: Choice)\n"],"names":[],"mappings":";;;ACAA;;;ADAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA"}

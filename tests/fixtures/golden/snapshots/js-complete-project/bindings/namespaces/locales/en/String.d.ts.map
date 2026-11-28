@@ -1,0 +1,1 @@
+{"version":3,"file":"locales/en/String.d.ts","sources":["../../../schema/String.lgs"],"sourcesContent":["enum Choice { first }\nnumber(value: Choice)\n"],"names":[],"mappings":";;;AAAA;;;AACA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA"}

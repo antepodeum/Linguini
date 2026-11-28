@@ -1,0 +1,1 @@
+{"version":3,"file":"locales/en/pluralEn.d.ts","sources":["../../../schema/pluralEn.lgs","../../../schema/String.lgs"],"sourcesContent":["count(value: Number)\n","enum Choice { first }\nnumber(value: Choice)\n"],"names":[],"mappings":";;;ACAA;;;ADAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA;AAAA"}

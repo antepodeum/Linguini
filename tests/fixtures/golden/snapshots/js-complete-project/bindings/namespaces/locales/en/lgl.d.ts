@@ -13,3 +13,4 @@ declare const lgl: {
 };
 
 export default lgl;
+//# sourceMappingURL=lgl.d.ts.map

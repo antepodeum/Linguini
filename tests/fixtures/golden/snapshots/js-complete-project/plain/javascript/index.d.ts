@@ -37,3 +37,4 @@ export declare function configureLinguini(options: {
 }): Linguini;
 
 export declare const lgl: Linguini;
+//# sourceMappingURL=index.d.ts.map

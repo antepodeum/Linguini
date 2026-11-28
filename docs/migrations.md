@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Native declaration source maps
+
+Regeneration now adds `.d.ts.map` companions and map trailers for locale namespaces/barrels,
+project entries, and thin Svelte bindings when maps are enabled. Public namespace type aliases
+also retain the original enum/alias documentation. Message, nested-member, and type-alias
+positions point to their schema definitions. The TypeScript integration delivers and rebases
+these companions for ordinary, referenced, and declaration-only outputs; `allowJs` remains
+unnecessary. No runtime JavaScript or application configuration changes are required.
+
 ## Source-selectable ISO week dates
 
 `@date(calendar = "iso8601")` now selects ISO week rules while retaining Gregorian display

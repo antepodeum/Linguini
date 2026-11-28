@@ -27,3 +27,21 @@ pub(crate) fn render(name: &str, values: Value) -> String {
         })
         .render(name, values)
 }
+
+/// Declaration companions use the same module renderer and map ownership as JavaScript.
+pub(crate) fn declaration(
+    path: &str,
+    name: &str,
+    values: Value,
+) -> linguini_codegen_ecmascript::RenderedEcmaModule {
+    use linguini_codegen_ecmascript::{
+        EcmaModule, EcmaModuleKind, EcmaModuleOutput, EcmaStatement,
+    };
+    let mut module = EcmaModule::new(EcmaModuleOutput::new(
+        EcmaModuleKind::Declaration,
+        path,
+        None,
+    ));
+    module.push_statement(EcmaStatement::type_declaration(render(name, values), None));
+    module.render(&[])
+}

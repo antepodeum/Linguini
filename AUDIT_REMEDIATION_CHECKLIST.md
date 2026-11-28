@@ -1377,6 +1377,13 @@ TypeScript, and application/bundler imports select their capabilities.
       Verify exact JS/declaration/source-map snapshots, executed runtime semantics, strict JSDoc,
       and positive/negative TypeScript consumers without `allowJs`, including Node ESM, bundler,
       plain `tsc`, and real SvelteKit integration after the module/configuration migration.
+      Native locale/project/thin-Svelte declaration companions now own `.d.ts.map` sidecars
+      (GEN-A134), with exact schema positions for messages, nested members, and public type aliases.
+      Fresh strict NodeNext/Bundler consumers run native output without `allowJs`; type failures,
+      sparse fallback, and rebased maps are covered. All 262 emitter tests, CLI/thin-generator
+      checks, seventeen TypeScript tests, packed framework types, Clippy, site typechecking,
+      and live SSR pass. JavaScript goldens/payload sizes stay unchanged. Finish the remaining
+      project-entry signature/model audit before closing this criterion.
 - [x] ESM-A6 — Render `.d.ts` from the same `TypeModel`. Message overloads, object leaves, enum and
   alias declarations, and runtime annotations now share the sole source-type lowering function.
 - [x] ESM-A7 — Maintain one JavaScript implementation per runtime family. Remove public TS

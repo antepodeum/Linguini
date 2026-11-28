@@ -2311,3 +2311,37 @@ French; focused SSR, CSR-disabled pages, and child hydration pass. These results
 removed duplicate code and measured transfer changes, without a heap or timing claim. Plans
 with different unused metadata are deliberately outside this complete-equality change; broader
 specialization, platform-operation pruning, and exact page-demand acceptance remain open.
+
+## Native declaration provenance
+
+GEN-A134 moves locale namespace/barrel and project-entry declarations out of raw-data artifact
+classification and through the structured module/map renderer. Thin Svelte declaration
+companions use the same map-ownership path as their JavaScript bindings. Source-only SDK output
+still omits map companions; mapped native output now owns adjacent `.d.ts.map` files and trailers.
+Metadata-only entry/facade maps contain no fabricated source identities.
+
+Locale signatures, nested members/groups, and public enum/type-alias bindings retain qualified
+schema origins. Namespace aliases also retain their definition documentation. One indexed origin
+map serves each declaration body, counting only appended text; property-key policy is independent
+of whether provenance exists. This preserves existing public keys while enabling mapped locale
+types. Decoded V3 checks verify generated/source positions, nested prefixes, documentation, and
+unchanged source-only declaration bodies where documentation already existed. Native warm-build
+snapshots now include declaration map companions, alongside exact emitted code.
+
+The fresh TypeScript consumer generates actual native output under both NodeNext and Bundler
+resolution, with strict mode and `allowJs: false`. It checks positional/named calls, aliases,
+namespaces, local/inline functions, forms/plurals, engineering/date formatting, finite locales,
+and sparse fallback. Negative calls must remain errors. Both delivered JavaScript and declaration
+maps retain real, relative schema/locale paths after output rebasing, and no TypeScript runtime
+implementation is emitted. All seventeen TypeScript package tests pass, including packed and
+watch/declaration-only delivery; the expanded consumer also passes its final focused rerun.
+
+All 262 emitter tests, the Svelte/Vite generator tests, CLI unit/integration coverage, scoped
+strict Clippy, strict complete-project JS/declaration gates, and the packed framework consumer
+pass. The site regenerates with the native compiler and `svelte-check` reports zero errors and
+warnings. Live SSR, CSR-disabled pages, and child hydration pass. Existing JavaScript goldens
+remain unchanged; declaration goldens add only their map trailers, while new map goldens record
+ownership/provenance. The unchanged twenty-one-message / eighteen-function SSR payload retains
+17,995 / 7,057 / 5,472 raw/gzip/Brotli bytes in English and 18,366 / 7,117 / 5,540 in French.
+No runtime byte, heap, or latency reduction is claimed. Remaining project-entry signature sharing
+and broader architecture/delivery acceptance are not closed by this provenance fix.

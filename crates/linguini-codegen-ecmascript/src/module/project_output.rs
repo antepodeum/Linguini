@@ -217,18 +217,17 @@ fn append_locales(
             if options.declaration {
                 let locale_options = super::project_locale_options(&locale.locale, options);
                 let schema = super::visible_schema(schema, &locale_options);
-                let (path, declaration) = match &artifact.kind {
+                let declaration = match &artifact.kind {
                     EcmaLocaleArtifactKind::Namespace { namespace } => {
                         let schema = super::namespace_module(&schema, namespace);
                         let path =
                             artifact.module_path.trim_end_matches(".js").to_owned() + ".d.ts";
-                        let declaration = decl::generate_locale_declaration_with_shared_import(
+                        decl::locale_declaration_with_shared_import(
                             &schema,
                             &path,
                             &javascript_import_path("../../shared"),
                             Some(namespace),
-                        );
-                        (path, declaration)
+                        )
                     }
                     EcmaLocaleArtifactKind::Barrel => {
                         let namespaces = super::top_level_namespaces(&schema);
@@ -237,17 +236,10 @@ fn append_locales(
                         } else {
                             super::root_module(&schema)
                         };
-                        (
-                            format!("locales/{}.d.ts", locale.locale),
-                            decl::generate_locale_declaration_with_namespaces(
-                                &root,
-                                &locale.locale,
-                                &namespaces,
-                            ),
-                        )
+                        decl::locale_declaration_with_namespaces(&root, &locale.locale, &namespaces)
                     }
                 };
-                data(files, path, declaration);
+                module(files, declaration, vec![]);
             }
         }
     }
@@ -269,18 +261,20 @@ fn append_entries(project: &ValidatedEcmaProject<'_>, files: &mut Vec<ProjectFil
             vec![],
         );
         if options.declaration {
-            let declaration = match artifact.kind {
-                super::EcmaProjectArtifactKind::Locale => {
-                    entry::generate_project_locale_declaration(
-                        &project.locales,
-                        options.base_locale.as_deref(),
-                    )
-                }
-                super::EcmaProjectArtifactKind::Index => {
-                    entry::generate_project_index_declaration()
-                }
-            };
-            data(files, format!("{stem}.d.ts"), declaration);
+            module(
+                files,
+                entry::project_module(
+                    &project.locales,
+                    options.base_locale.as_deref(),
+                    artifact.kind,
+                    EcmaModuleOutput::new(
+                        EcmaModuleKind::Declaration,
+                        format!("{stem}.d.ts"),
+                        None,
+                    ),
+                ),
+                vec![],
+            );
         }
     }
 }
@@ -372,7 +366,7 @@ mod tests {
                             assert!(file.contents.contains("\"mappings\":\""));
                             assert!(!file.contents.contains("\"mappings\":\"\""));
                         }
-                    } else if file.path != ".gitignore" && !file.path.ends_with(".d.ts") {
+                    } else if file.path != ".gitignore" {
                         assert!(files
                             .iter()
                             .any(|item| item.path == format!("{}.map", file.path)));

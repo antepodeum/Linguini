@@ -12,21 +12,23 @@ use super::tree::MessageTree;
 
 pub(super) struct MessageTreeType<'a> {
     target: EcmaModuleKind,
-    origins: Option<DeclarationOrigins<'a>>,
+    root_identifiers: bool,
+    origins: DeclarationOrigins<'a>,
 }
 
 impl<'a> MessageTreeType<'a> {
-    pub(super) fn locale_declaration() -> Self {
+    pub(super) fn locale_declaration(schema: &'a IrModule) -> Self {
         Self {
-            target: EcmaModuleKind::Declaration,
-            origins: None,
+            root_identifiers: false,
+            ..Self::schema(schema, EcmaModuleKind::Declaration)
         }
     }
 
     pub(super) fn schema(schema: &'a IrModule, target: EcmaModuleKind) -> Self {
         Self {
             target,
-            origins: Some(DeclarationOrigins::new(schema)),
+            root_identifiers: true,
+            origins: DeclarationOrigins::new(schema),
         }
     }
 
@@ -34,15 +36,23 @@ impl<'a> MessageTreeType<'a> {
         self.render_tree(tree, "", 0)
     }
 
+    pub(super) fn render_namespace(
+        &self,
+        tree: &MessageTree,
+        name: &str,
+    ) -> (String, Vec<(usize, Span)>) {
+        self.render_tree(tree, name, 0)
+    }
+
     fn key(&self, name: &str, depth: usize) -> String {
-        if self.origins.is_some() && depth == 0 {
+        if self.root_identifiers && depth == 0 {
             safe_identifier(name)
         } else {
             property_key(name)
         }
     }
 
-    fn map(
+    pub(super) fn map(
         &self,
         kind: IrSymbolKind,
         name: &str,
@@ -50,9 +60,8 @@ impl<'a> MessageTreeType<'a> {
         body: &str,
         mappings: &mut Vec<(usize, Span)>,
     ) {
-        if let Some(origins) = &self.origins {
-            origins.map_lines(kind, name, first_line, body, mappings);
-        }
+        self.origins
+            .map_lines(kind, name, first_line, body, mappings);
     }
 
     fn render_tree(

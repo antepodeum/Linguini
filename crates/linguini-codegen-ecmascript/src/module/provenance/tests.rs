@@ -99,6 +99,108 @@ fn positions(map: &str) -> Vec<(usize, usize, usize, usize)> {
 }
 
 #[test]
+fn locale_declarations_map_root_messages_and_nested_namespace_members() {
+    use crate::{
+        compile_ecmascript_project_files, generate_project_files, EcmaLocaleModule,
+        EcmaProjectOptions, ValidatedEcmaProject,
+    };
+    let schema_source = "/// Greeting 😀\nhello(name: String)\nsection {\n  /// Value\n  title\n  nested {\n    /// Receipt\n    order(value: Number)\n  }\n}\n";
+    let locale_source = "hello = Hello {name}\nsection {\n  title = Title\n  nested {\n    order = {value @number}\n  }\n}\n";
+    let schema =
+        linguini_ir::lower_schema_typed(&parse_schema_in(schema_source, SourceId(7)).unwrap());
+    let locales = [EcmaLocaleModule {
+        locale: "en".into(),
+        module: linguini_ir::lower_locale_typed(
+            &linguini_syntax::parse_locale_in(locale_source, SourceId(11)).unwrap(),
+        ),
+    }];
+    let options = EcmaProjectOptions {
+        base_locale: Some("en".into()),
+        gitignore: false,
+        ..Default::default()
+    };
+    let project = ValidatedEcmaProject::try_new(&schema, &locales, &options).unwrap();
+    let sources = [
+        EcmaSource::new(SourceId(7), "schema/main.lgs", schema_source),
+        EcmaSource::new(SourceId(11), "locale/en/main.lgl", locale_source),
+    ];
+    let files = compile_ecmascript_project_files(&project, &sources).unwrap();
+    let plain = generate_project_files(&project).unwrap();
+    for (path, members) in [
+        (
+            "locales/en.d.ts",
+            vec![("export declare function hello", 1, 0)],
+        ),
+        (
+            "locales/en/section.d.ts",
+            vec![
+                ("export declare const section", 2, 0),
+                ("readonly title:", 4, 2),
+                ("readonly nested:", 5, 2),
+                ("readonly order:", 7, 4),
+            ],
+        ),
+    ] {
+        let code = &files
+            .iter()
+            .find(|file| file.path == path)
+            .unwrap()
+            .contents;
+        let map = &files
+            .iter()
+            .find(|file| file.path == format!("{path}.map"))
+            .unwrap()
+            .contents;
+        let decoded = positions(map);
+        for (needle, original_line, original_column) in members {
+            let generated = code.lines().position(|line| line.contains(needle)).unwrap();
+            assert!(
+                decoded.contains(&(generated, 0, original_line, original_column)),
+                "{path}: {needle}: {decoded:?}"
+            );
+        }
+        assert!(map.contains("schema/main.lgs"));
+        let trailer = format!(
+            "//# sourceMappingURL={}.map\n",
+            path.rsplit('/').next().unwrap()
+        );
+        let unmapped = &plain
+            .iter()
+            .find(|file| file.path == path)
+            .unwrap()
+            .contents;
+        assert_eq!(code.strip_suffix(&trailer).unwrap(), unmapped);
+    }
+}
+
+#[test]
+fn public_namespace_type_aliases_retain_definition_docs_and_positions() {
+    let source = "/// Tone documentation 😀\nenum Tone { warm }\n/// Amount documentation\ntype Amount = Number\nmessage(value: Amount, tone: Tone)\n";
+    let mut schema = lower_schema(&parse_schema_in(source, SourceId(17)).unwrap());
+    linguini_ir::qualify_module(&mut schema, "shop");
+    let module = super::super::decl::locale_declaration_with_shared_import(
+        &schema,
+        "locales/en/shop.d.ts",
+        "../../shared.js",
+        Some("shop"),
+    );
+    let rendered = module.render(&[EcmaSource::new(SourceId(17), "schema/shop.lgs", source)]);
+    let decoded = positions(&rendered.source_map);
+    for (name, original_line) in [("Tone", 1), ("Amount", 3)] {
+        assert!(rendered.code.contains(&format!("{name} documentation")));
+        let generated = rendered
+            .code
+            .lines()
+            .position(|line| line.starts_with(&format!("export type {name} =")))
+            .unwrap();
+        assert!(
+            decoded.contains(&(generated, 0, original_line, 0)),
+            "{name}: {decoded:?}"
+        );
+    }
+}
+
+#[test]
 fn schema_types_map_each_symbol_across_source_files_and_targets() {
     let first = "/// Tone 😀\nenum Tone { warm, cool }\nfirst\n";
     let second = "/// Amount\ntype Amount = Number\n/// Shop docs\nshop {\n  /// Greeting\n  hello(name: String, tone: Tone)\n  nested { title }\n  /// Sibling docs\n  sibling { title }\n}\n/// Last docs\ntail { title }\n";

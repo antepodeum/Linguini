@@ -1,0 +1,1 @@
+{"version":3,"file":"shared.d.ts","sources":["../schema/String.lgs"],"sourcesContent":["enum Choice { first }\nnumber(value: Choice)\n"],"names":[],"mappings":"AAAA"}

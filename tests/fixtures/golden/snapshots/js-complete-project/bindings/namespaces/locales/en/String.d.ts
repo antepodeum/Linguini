@@ -24,3 +24,4 @@ declare const lgl: {
 };
 
 export default lgl;
+//# sourceMappingURL=String.d.ts.map

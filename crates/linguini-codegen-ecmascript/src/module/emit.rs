@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use super::exports::ValueExport;
 use super::facts::ExpressionFacts;
@@ -117,37 +117,6 @@ pub fn schema_type_names(schema: &IrModule) -> Vec<String> {
                 .iter()
                 .map(|item| safe_type_identifier(&item.name)),
         )
-        .collect()
-}
-
-pub fn schema_type_aliases(schema: &IrModule) -> Vec<(String, String)> {
-    let names = schema
-        .enums()
-        .iter()
-        .map(|item| item.name.as_str())
-        .chain(schema.type_aliases().iter().map(|item| item.name.as_str()))
-        .collect::<Vec<_>>();
-    let mut public_name_counts = BTreeMap::new();
-    for name in &names {
-        *public_name_counts
-            .entry(name.rsplit('.').next().unwrap_or(name))
-            .or_insert(0_usize) += 1;
-    }
-    let generated_names = names
-        .iter()
-        .map(|name| safe_type_identifier(name))
-        .collect::<BTreeSet<_>>();
-
-    names
-        .into_iter()
-        .filter_map(|name| {
-            let public_name = safe_type_identifier(name.rsplit('.').next().unwrap_or(name));
-            let generated_name = safe_type_identifier(name);
-            (public_name != generated_name
-                && public_name_counts.get(name.rsplit('.').next().unwrap_or(name)) == Some(&1)
-                && !generated_names.contains(&public_name))
-            .then_some((public_name, generated_name))
-        })
         .collect()
 }
 
@@ -574,7 +543,7 @@ fn message_implementation<'a>(module: &'a IrModule, name: &str) -> Option<&'a Ir
 
 #[cfg(test)]
 mod tests {
-    use super::super::decl::generate_locale_declaration_with_shared_import;
+    use super::super::decl::locale_declaration_with_shared_import;
     use linguini_ir::{lower_schema, qualify_module};
     use linguini_syntax::parse_schema;
 
@@ -584,12 +553,9 @@ mod tests {
             &parse_schema("enum Fruit { apple }\ntype Money = Decimal\n").expect("schema"),
         );
         qualify_module(&mut schema, "shop");
-        let output = generate_locale_declaration_with_shared_import(
-            &schema,
-            "locales/en.d.ts",
-            "./shared",
-            None,
-        );
+        let output =
+            locale_declaration_with_shared_import(&schema, "locales/en.d.ts", "./shared", None)
+                .render_code();
 
         assert!(output.contains("export type Fruit = __lgl_name_shop$Fruit;"));
         assert!(output.contains("export type Money = __lgl_name_shop$Money;"));

@@ -94,6 +94,80 @@ test("strict tsc builds execute native JS with rebased maps and inferred or expl
   }
 });
 
+test("fresh native message forms retain declarations and maps without allowJs in NodeNext and Bundler", () => {
+  for (const resolution of ["NodeNext", "Bundler"]) {
+    const root = fixture({moduleResolution: resolution, module: resolution === "NodeNext" ? "NodeNext" : "ESNext"});
+    write(root, "schema/main.lgs", `enum Mode { receipt }
+type WeekStamp = Date @date(calendar = "iso8601", skeleton = "yw")
+type StampAlias = WeekStamp
+greeting(name: String)
+nested { title }
+receipt(value: StampAlias, count: Number, mode: Mode)
+`);
+    const body = `form Count(Plural) { one => ONE
+  _ => MANY
+}
+fn Echo(value: String) { _ => {value} }
+impl Mode { receipt { form label(Plural) { one => item
+  _ => items
+} } }
+receipt = {Count(count)}|{Echo(count @number(style = "engineering"))}|{value}|{mode.label(count)}|{fn(Plural(count)) { one => INLINE_ONE
+  _ => INLINE_MANY
+}}
+`;
+    write(root, "locale/main/en.lgl", "greeting = Hello {name}\nnested {\n  title = BASE_READY\n}\n" + body);
+    write(root, "locale/main/fr.lgl", "greeting = Bonjour {name}\n" + body);
+    write(root, "src/app.ts", `import {createLinguini, prepareLinguini} from './generated/index.js';
+import type {Locale} from './generated/index.js';
+const en = createLinguini('en');
+const date = new Date('2021-01-01');
+const expected = 'MANY|2E0|week 53 of 2020|items|INLINE_MANY';
+const positional: string = en.main.receipt(date, 2n, 'receipt');
+const named: string = en.main.receipt({value: '2021-01-01', count: '2', mode: 'receipt'});
+if (positional !== expected || named !== expected) throw Error(positional + ' / ' + named);
+const locale: Locale = 'fr';
+await prepareLinguini(locale);
+const fr = createLinguini(locale);
+const title: string = fr.main.nested.title;
+if (title !== 'BASE_READY') throw Error(title);
+if (fr.main.greeting({name:'Ada'}) !== 'Bonjour Ada') throw Error('wrong locale');
+if (fr.main.receipt(date, 2, 'receipt') !== 'MANY|2E0|semaine 53 de 2020|items|INLINE_MANY') throw Error('wrong localized forms');
+if (false) {
+  // @ts-expect-error Native Date inputs reject booleans.
+  en.main.receipt(true, 2, 'receipt');
+  // @ts-expect-error Numeric inputs reject Date objects.
+  en.main.receipt(date, date, 'receipt');
+  // @ts-expect-error Enum arguments remain finite.
+  en.main.receipt(date, 2, 'other');
+  // @ts-expect-error Named arguments remain required.
+  en.main.receipt({value: date, count: 2});
+  // @ts-expect-error Extra named arguments remain rejected.
+  en.main.receipt({value: date, count: 2, mode: 'receipt', extra: true});
+  // @ts-expect-error Parameterless messages remain values.
+  en.main.nested.title();
+  // @ts-expect-error Locale names remain finite.
+  createLinguini('de');
+}
+console.log(${JSON.stringify(resolution)});
+`);
+    compile(root);
+    assert.equal(execute(root), resolution);
+    const generated = path.join(root, "dist/generated");
+    const files = fs.readdirSync(generated, {recursive: true});
+    assert(!files.some(file => file.endsWith(".ts") && !file.endsWith(".d.ts")), "native generation must not emit TypeScript runtime implementations");
+    for (const [file, extension] of [["locales/en/main.js.map", ".lgl"], ["locales/en/main.d.ts.map", ".lgs"]]) {
+      const mapFile = path.join(generated, file);
+      const map = JSON.parse(readFileSync(mapFile, "utf8"));
+      assert(map.sources.some(source => source.endsWith(extension)), `${resolution}/${file} source identity`);
+      for (const source of map.sources) {
+        assert(!path.isAbsolute(source));
+        assert(!source.includes("\\"));
+        assert(existsSync(path.resolve(path.dirname(mapFile), source)), source);
+      }
+    }
+  }
+});
+
 test("noEmit and emitDeclarationOnly prepare source types without runtime output", () => {
   for (const flags of [["--noEmit"], ["--declaration", "--emitDeclarationOnly"]]) {
     const root = fixture();

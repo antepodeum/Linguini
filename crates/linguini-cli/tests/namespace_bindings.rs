@@ -66,6 +66,12 @@ fn namespace_bindings_preserve_public_names_and_compiler_helpers() {
             paths.push(format!("locales/en/{namespace}.{extension}"));
         }
     }
+    let declaration_maps = paths
+        .iter()
+        .filter(|path| path.ends_with(".d.ts"))
+        .map(|path| format!("{path}.map"))
+        .collect::<Vec<_>>();
+    paths.extend(declaration_maps);
     let baseline = paths
         .iter()
         .map(|path| fs::read(root.join("generated").join(path)).unwrap())
@@ -76,7 +82,11 @@ fn namespace_bindings_preserve_public_names_and_compiler_helpers() {
             fs::create_dir_all(expected.parent().unwrap()).unwrap();
             fs::write(&expected, bytes).unwrap();
         }
-        assert_eq!(*bytes, fs::read(expected).unwrap(), "{path}");
+        assert_eq!(
+            std::str::from_utf8(bytes).unwrap(),
+            fs::read_to_string(expected).unwrap(),
+            "{path}"
+        );
     }
     assert_cmd::cargo::cargo_bin_cmd!("linguini")
         .current_dir(root)

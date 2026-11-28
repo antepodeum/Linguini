@@ -396,6 +396,10 @@ prepares other locales on demand, deduplicates concurrent loads, and permits ret
 Generated-only entry maps have no source records. `generate_project_files` renders the same
 artifact plan without map companions; `compile_ecmascript_project_files(project, sources)` adds
 owned source maps and validates all source identities before rendering.
+Mapped output includes adjacent `.d.ts.map` files for locale namespaces/barrels, project entries,
+and thin Svelte bindings. Locale declaration messages, nested members, and public type aliases
+retain their schema documentation and source positions. The `@antepodeum/linguini-tsc` integration
+copies and rebases declaration maps along with their `.d.ts` files without requiring `allowJs`.
 
 Web routing, locale-source capabilities, cookie/storage persistence, links, and request handling
 belong to the maintained TypeScript npm adapters. Applications configure `createWebLocaleI18n`

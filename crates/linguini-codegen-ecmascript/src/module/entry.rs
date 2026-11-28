@@ -54,9 +54,18 @@ pub(super) fn project_module(
     kind: EcmaProjectArtifactKind,
     output: EcmaModuleOutput,
 ) -> EcmaModule {
-    let code = match kind {
-        EcmaProjectArtifactKind::Locale => locale::render(locales, base_locale),
-        EcmaProjectArtifactKind::Index => index::render(locales, base_locale),
+    let code = if output.target().is_declaration() {
+        match kind {
+            EcmaProjectArtifactKind::Locale => {
+                generate_project_locale_declaration(locales, base_locale)
+            }
+            EcmaProjectArtifactKind::Index => generate_project_index_declaration(),
+        }
+    } else {
+        match kind {
+            EcmaProjectArtifactKind::Locale => locale::render(locales, base_locale),
+            EcmaProjectArtifactKind::Index => index::render(locales, base_locale),
+        }
     };
     let mut module = EcmaModule::new(output);
     module.push_statement(EcmaStatement::generated(code));

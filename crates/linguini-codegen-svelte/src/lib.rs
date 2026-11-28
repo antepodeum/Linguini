@@ -22,7 +22,7 @@ pub fn generate_project_files(
     options: &SvelteProjectOptions,
     source_maps: bool,
 ) -> Vec<linguini_codegen_ecmascript::EcmaGeneratedFile> {
-    use linguini_codegen_ecmascript::{generated_module_files, EcmaGeneratedFile};
+    use linguini_codegen_ecmascript::generated_module_files;
     let host = options.host_module.as_deref();
     let mut files = generated_module_files(compile_svelte_locale_module(host), source_maps);
     files.extend(generated_module_files(
@@ -30,14 +30,14 @@ pub fn generate_project_files(
         source_maps,
     ));
     if options.declaration {
-        files.push(EcmaGeneratedFile {
-            path: "svelte-locale.svelte.d.ts".into(),
-            contents: svelte_locale::declaration(host),
-        });
-        files.push(EcmaGeneratedFile {
-            path: "svelte.d.ts".into(),
-            contents: svelte_facade::declaration(host),
-        });
+        files.extend(generated_module_files(
+            svelte_locale::declaration(host),
+            source_maps,
+        ));
+        files.extend(generated_module_files(
+            svelte_facade::declaration(host),
+            source_maps,
+        ));
     }
     files
 }
@@ -62,9 +62,13 @@ mod tests {
                         .collect();
                     assert_eq!(
                         files.len(),
-                        2 + usize::from(source_maps) * 2 + usize::from(declaration) * 2
+                        (2 + usize::from(declaration) * 2) * (1 + usize::from(source_maps))
                     );
-                    for name in ["svelte-locale.svelte.js", "svelte.js"] {
+                    for name in ["svelte-locale.svelte.js", "svelte.js"].into_iter().chain(
+                        ["svelte-locale.svelte.d.ts", "svelte.d.ts"]
+                            .into_iter()
+                            .filter(|_| declaration),
+                    ) {
                         let code = files[name];
                         assert!(code.contains(crate::runtime_module(host)));
                         for implementation in [
