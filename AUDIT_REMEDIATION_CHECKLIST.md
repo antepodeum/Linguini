@@ -1671,8 +1671,15 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       solution build after queued compiler work drains. The original full recovery sequence,
       dropped-event ordinary/solution watch, referenced-project error recovery, and five
       path/watcher tests pass. Application watch options and message-only incrementality
-      remain intact. No local native packaging loop was run. Hosted macOS confirmation and
-      the final migrated-source matrix remain required.
+      remain intact. Hosted confirmation now passes in completed
+      [run 46176048017](https://github.com/antepodeum/Linguini/actions/runs/46176048017)
+      on `c394b30`: native TypeScript integration succeeds on macOS, Windows, and Linux
+      (TS 5.8/6), alongside Vite 5–8 and all six installed native npm/VSIX targets.
+      That run is not green: Rust workspace/OS and coverage jobs stop at the same stale CLI
+      namespace shared-helper expectation. `1770291` updates that expectation to the existing
+      argument API; the unchanged integration passes locally without update mode. Newer Vite
+      5–8 jobs also pass for the callback-demand source `7f22f2a` in run 46177900092.
+      No local native packaging loop was run. The complete final-source matrix remains required.
 
 - [-] ESM-M12 — Move executable output syntax out of ad hoc Rust strings into canonical
       JavaScript templates or ergonomic, compile-checked typed AST quotation macros in Rust.

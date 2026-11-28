@@ -1854,8 +1854,11 @@ addition/removal, and extended-config output relocation. A separate case suppres
 events and executes both relocated outputs. Referenced application/library watch keeps prior
 runtime through TypeScript errors and recovers after correction. Five path/watcher tests verify
 poll selection, unchanged caller options, resource disposal, and missed native events.
-Hosted macOS confirmation and final-source gates remain pending; no application byte or timing
-improvement is claimed.
+[Hosted run 46176048017](https://github.com/antepodeum/Linguini/actions/runs/46176048017)
+on `c394b30` now confirms native compiler integration on macOS, Windows, and Linux (TS 5.8/6).
+Its separate Rust/coverage failures stop at a stale namespace argument-helper snapshot; `1770291`
+refreshes that expectation, and the original integration passes locally. The run is not green;
+complete final-source gates remain required. No application byte or timing improvement is claimed.
 
 ## Direct ordinary-message argument records
 
