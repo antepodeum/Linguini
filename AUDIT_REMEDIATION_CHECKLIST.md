@@ -1059,7 +1059,16 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       the exact key-set assertion. All 126 CLI unit tests pass locally; both non-plural
       framework-neutral emission and populated plural-variant controls remain covered.
       The workflow's mutation job is intentionally pull-request-only, so push runs skip it.
-      Fresh hosted confirmation and release signing/publication remain open.
+      [Push run 46161311418](https://github.com/antepodeum/Linguini/actions/runs/46161311418)
+      on `ad3bfe9` now passes all 30 enabled jobs. This confirms the Rust manifest repair,
+      all six installed native VSIX targets (Linux/macOS/Windows, x64/ARM64), universal WASM
+      and automatic fallback, Vite 5–8, platform TypeScript, and the production site. The
+      pull-request-only mutation job is intentionally skipped. The remaining real packed npm
+      compiler gap now has a CI check on every native target: install the actual launcher/native
+      tarballs offline, run check/build, execute positional/named messages and both locales'
+      compiled percent formatters, and verify source provenance. Only syntax, workflow lint,
+      and package-manager policy were checked locally; its hosted execution remains pending.
+      Release signing/publication remain separate under DIST-A8.
 
 - [x] #363 — Land and verify packaging for every publishable crate.
 - [x] #364 — Land commit-SHA-pinned GitHub Actions.
@@ -2724,6 +2733,9 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
   bounded discovery, cancellation/debouncing, dependent diagnostics, workspace symbol resolution,
   and context/type-aware completion are active through the production server.
 - [-] P2-12 — Native npm/VSIX plus universal WASM distribution.
+  Hosted run 46161311418 passes installed native VSIX checks on all six targets and universal
+  WASM/automatic fallback. Native npm archives are built on each target; actual packed launcher
+  compilation/execution is now registered there and still awaits hosted verification.
 - [x] P2-13 — Real TOML parsing and migration diagnostics.
 - [x] P2-14 — Atomic writes and conflict-aware fixes.
 
@@ -2747,6 +2759,9 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
 - [x] P3-4 — ICU/CLDR differential tests cover 152 representative cardinal cases across eight
   structurally distinct plural-rule families.
 - [-] P3-5 — Vite/native VSIX/npm CLI/WASM integration matrix.
+  Run 46161311418 confirms all enabled Vite/native VSIX/WASM/platform jobs. The new real
+  packed npm compiler consumer remains pending on hosted native targets; unit substitution
+  with the Node executable does not establish that contract.
 - [x] P3-6 — Dependency policy, pinned actions, reproducible JS packaging, synced versions.
   Cargo policy/advisory jobs, immutable action SHAs, enforced pnpm boundaries and reviewed build
   scripts, exact native optional versions, and repository-wide version checks are all active.

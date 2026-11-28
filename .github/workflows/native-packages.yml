@@ -130,6 +130,8 @@ jobs:
       - name: Pack native npm package
         working-directory: packages/cli-${{ matrix.platform }}
         run: npm pack --pack-destination ../../release
+      - name: Verify installed npm compiler
+        run: node packages/scripts/check-packed-native.mjs release
       - name: Pack shared project configuration package
         if: matrix.platform == 'linux-x64'
         working-directory: packages/project

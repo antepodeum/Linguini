@@ -1,0 +1,12 @@
+[project]
+name = "packed-native-consumer"
+default_locale = "en"
+locales = ["en", "fr"]
+
+[paths]
+schema = "linguini/schema"
+locale = "linguini/locale"
+
+[targets.ts]
+out = "generated"
+gitignore = false

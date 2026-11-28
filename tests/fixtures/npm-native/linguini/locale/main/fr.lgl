@@ -1,0 +1,3 @@
+title = Compilateur installé
+greet = Bonjour {name}
+percent = {value @number(style = "percent")}

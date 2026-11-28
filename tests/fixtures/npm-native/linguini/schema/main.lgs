@@ -1,0 +1,3 @@
+title
+greet(name: String)
+percent(value: Number)
