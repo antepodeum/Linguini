@@ -69,7 +69,7 @@ impl fmt::Display for DatePatternError {
 
 impl std::error::Error for DatePatternError {}
 
-/// Select CLDR styles, exact skeletons, or unambiguous same-field width matches.
+/// Select CLDR styles/skeleton widths, composing separately matched date/time fields if needed.
 pub fn date_request_pattern(
     dates: &DateFormatData,
     request: &FormatterRequest,
@@ -79,14 +79,7 @@ pub fn date_request_pattern(
             return Err(DatePatternError::ConflictingSkeletonStyles);
         }
         return linguini_cldr::compiled_calendar_formatting(dates.locale, "gregory")
-            .and_then(|calendar| {
-                calendar
-                    .skeletons
-                    .iter()
-                    .find(|(name, _)| *name == skeleton)
-                    .map(|(_, pattern)| (*pattern).to_owned())
-                    .or_else(|| self::skeleton::pattern(&calendar, skeleton))
-            })
+            .and_then(|calendar| self::skeleton::pattern(&calendar, skeleton))
             .ok_or_else(|| DatePatternError::MissingSkeleton {
                 locale: dates.locale.to_owned(),
                 skeleton: skeleton.to_owned(),

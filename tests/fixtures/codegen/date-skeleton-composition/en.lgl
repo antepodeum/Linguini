@@ -1,0 +1,7 @@
+fn Echo(value: String) { _ => {value} }
+impl Mode {
+  receipt {
+    form label(value: Date) { _ => {value @date(skeleton = "yMMMMEEEEdhm")} }
+  }
+}
+root = {primary}|{Echo(value @date(skeleton = "yyyyMMddHHmm"))}|{mode.label(value)}

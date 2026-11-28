@@ -1492,3 +1492,38 @@ two date-bearing calls:
 The previous compiler rejected these requests, so these are absolute supported-consumer costs.
 There is no runtime matcher or raw pattern catalog, and no speed/heap claim. Cross-field
 substitution, missing-field synthesis, calendars, zones, and the broader page matrix remain open.
+
+## Separate date/time skeleton composition
+
+GEN-A104 resolves separately matched date and time fields, then composes the selected pinned
+patterns during generation. Exact/complete matches retain precedence, including locale width
+overrides; a conflicting complete match is not bypassed by splitting. Composition selects full
+for wide month plus weekday, long for wide month, medium for abbreviated month, and short for
+other widths, including narrow months. Inserted patterns retain quoting and literal markers.
+
+`tests/support/date-skeleton-composition.py` seeds ICU 78.3 with pinned date/time and all four
+joining patterns. The sixteen-locale corpus checks 176 composed patterns. It also supplies
+1,125 output expectations for 125 plans, executed with numeric and supplied-Date input in three
+host zones. The other 51 cases verify patterns: ICU deliberately suppresses optional midnight,
+and its generic UTC label differs from the existing pinned standard-name fallback. These are
+explicit compatibility limits, not altered expected output. Existing raw-rule day-period and
+localized-zone tests retain their coverage. The oracle makes a pinned `hm` pattern's `B` explicit
+when necessary so ICU does not replace that exact locale override with implicit `a`.
+
+Native previews consume the compatible output corpus; six source paths add 2,484 generated/native
+comparisons. Six projects exercise schema defaults/aliases, functions, callable forms, positional/
+named arguments, caller error identity, and three year reads in ordinary/physical/standalone output.
+Checked JS/TS covers the curated generated fixture. An unsupported field still preserves prior
+owned output; the old failure input is now a supported composed request.
+
+The complete English consumer calls three combined formatters and emits one import-free chunk:
+
+| Vite | Minified / gzip / Brotli bytes |
+| --- | ---: |
+| 7.3.3 | 2,105 / 1,007 / 884 |
+| 8.0.13 | 2,051 / 1,021 / 885 |
+
+These requests previously failed, so the figures are absolute costs. Application code receives
+no skeleton matcher, CLDR pattern catalog, or composition interpreter. No elapsed-time or heap
+improvement is claimed. Appending other fields, cross-field substitutions, calendars, selectable
+zones, and the broader exact-page delivery matrix remain open.

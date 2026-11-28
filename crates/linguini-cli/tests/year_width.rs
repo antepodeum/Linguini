@@ -55,7 +55,7 @@ for(const locale of ['en','ru','gd','ar-EG','ff-Adlm','ccp']) {
     let original = fs::read(root.join("generated/locales/en/_runtime.js")).unwrap();
     fs::write(
         root.join("schema/main.lgs"),
-        schema.replace("yyyyMd", "yyyyMdHm"),
+        schema.replace("yyyyMd", "yyyyMdP"),
     )
     .unwrap();
     assert_cmd::cargo::cargo_bin_cmd!("linguini")

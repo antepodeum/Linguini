@@ -5,26 +5,9 @@ import json
 import subprocess
 from pathlib import Path
 
-LOCALES = ["en", "ru", "fr", "de", "ga", "gd", "ar-EG", "fa", "ja", "zh", "hi", "fi", "ff-Adlm", "ccp", "es", "zh-TW"]
+from date_skeleton_common import LOCALES, choose_candidate
+
 REQUESTS = ["yyyyMMdd", "yMMMMd", "yMMMMdd", "yMMMMMd", "yMMMMMEd", "yMMMMEEEEd", "MMMMd", "MMMMMd", "yQQQQQ", "yQQQQ", "HHmm", "hhmm", "yMMMM", "yMMMMM", "yyyyMMddEEE", "yyyyMMMMddEEEE"]
-
-
-def fields(skeleton):
-    result = {}
-    for symbol in skeleton:
-        if not symbol.isascii() or not symbol.isalpha():
-            return None
-        result[symbol] = result.get(symbol, 0) + 1
-    return result
-
-
-def width_class(symbol, width):
-    if symbol in "yYS" or symbol in "dHhKkmsMLQq" and width <= 2:
-        return "numeric"
-    if symbol in "MLQqGabB" and width <= 5 or symbol == "E" and width <= 6 or symbol in "ec" and 3 <= width <= 6:
-        return "text"
-    return width
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -40,23 +23,10 @@ def main():
     cases = []
     for locale, patterns in records.items():
         for requested in REQUESTS:
-            target = fields(requested)
-            candidates = []
-            for base, pattern in patterns.items():
-                source = fields(base)
-                if source is None or source.keys() != target.keys():
-                    continue
-                if any(width_class(key, source[key]) != width_class(key, target[key]) for key in source):
-                    continue
-                candidates.append((sum(abs(source[key] - target[key]) for key in source), base, pattern))
-            if not candidates:
+            selected_input = choose_candidate(patterns, requested)
+            if selected_input is None:
                 continue
-            distance = min(row[0] for row in candidates)
-            candidates = [row for row in candidates if row[0] == distance]
-            # Conflicting equal-distance choices are deliberately outside this bounded matcher.
-            if len(candidates) != 1:
-                continue
-            _, base, pattern = candidates[0]
+            base, pattern = selected_input
             oracle_input = "".join(f"{locale}\t{requested}\t{sample['input']}\n" for sample in timestamps)
             output = subprocess.check_output([args.oracle, base, pattern], input=oracle_input, text=True)
             samples = []

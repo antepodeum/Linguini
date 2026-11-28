@@ -3,17 +3,40 @@ use crate::test_runtime::root_project_files;
 
 #[test]
 fn width_matched_defaults_functions_and_forms_execute_in_every_module_shape() {
-    let corpus: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../tests/fixtures/codegen/date-skeleton-widths.json"
-    ))
-    .unwrap();
+    assert_project_skeletons(
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-widths.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-widths/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-widths/en.lgl"),
+        ["yMMMMd", "yyyyMMdd", "HHmm"],
+        2,
+        "js-skeleton-widths",
+    );
+}
+
+#[test]
+fn composed_defaults_functions_and_forms_execute_in_every_module_shape() {
+    assert_project_skeletons(
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-composition.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-composition/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-skeleton-composition/en.lgl"),
+        ["yMMMMdhm", "yyyyMMddHHmm", "yMMMMEEEEdhm"],
+        3,
+        "js-skeleton-composition",
+    );
+}
+
+fn assert_project_skeletons(
+    source: &str,
+    schema: &str,
+    locale_source: &str,
+    skeletons: [&str; 3],
+    year_reads: usize,
+    golden_directory: &str,
+) {
+    let corpus: serde_json::Value = serde_json::from_str(source).unwrap();
     for locale in ["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm"] {
-        let (files, physical) = root_project_files(
-            locale,
-            include_str!("../../../../tests/fixtures/codegen/date-skeleton-widths/schema.lgs"),
-            include_str!("../../../../tests/fixtures/codegen/date-skeleton-widths/en.lgl"),
-        );
-        let selected = ["yMMMMd", "yyyyMMdd", "HHmm"].map(|skeleton| {
+        let (files, physical) = root_project_files(locale, schema, locale_source);
+        let selected = skeletons.map(|skeleton| {
             corpus["cases"]
                 .as_array()
                 .unwrap()
@@ -48,7 +71,7 @@ for(const root of [ordinary,physical,standalone]){{
   assert.equal(root({{primary:sample.input,value:sample.input,mode:'receipt'}}),sample.expected);
   let reads=0;const date=new Date(sample.input);const year=date.getUTCFullYear.bind(date);
   date.getUTCFullYear=()=>{{reads++;return year()}};
-  assert.equal(root(date,date,'receipt'),sample.expected);assert.equal(reads,2);
+  assert.equal(root(date,date,'receipt'),sample.expected);assert.equal(reads,{year_reads});
  }}
  const failure=new Error('date getter');const date=new Date(0);date.getUTCFullYear=()=>{{throw failure}};
  assert.throws(()=>root(date,date,'receipt'),error=>error===failure);
@@ -61,7 +84,8 @@ console.log('ok');
         assert_eq!(execute_project(&files, &script), "ok");
         if locale == "en" {
             let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../tests/fixtures/golden/snapshots/js-skeleton-widths");
+                .join("../../tests/fixtures/golden/snapshots")
+                .join(golden_directory);
             if std::env::var_os("LINGUINI_UPDATE_SNAPSHOTS").is_some() {
                 fs::create_dir_all(&directory).unwrap();
             }

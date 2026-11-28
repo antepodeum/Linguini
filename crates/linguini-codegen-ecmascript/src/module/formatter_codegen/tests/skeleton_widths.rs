@@ -2,16 +2,35 @@ use super::*;
 
 #[test]
 fn same_field_width_matches_execute_independent_pinned_icu_outcomes() {
-    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+    assert_skeleton_corpus(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/codegen/date-skeleton-widths.json"
-    )))
-    .unwrap();
+    )));
+}
+
+#[test]
+fn composed_date_time_skeletons_execute_independent_pinned_icu_outcomes() {
+    assert_skeleton_corpus(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-skeleton-composition.json"
+    )));
+}
+
+fn assert_skeleton_corpus(source: &str) {
+    let corpus: serde_json::Value = serde_json::from_str(source).unwrap();
     let mut script = String::from("import assert from 'node:assert/strict';\nIntl.DateTimeFormat=class{constructor(){throw Error('no host formatter')}};\n");
     for case in corpus["cases"].as_array().unwrap() {
         let locale = case["locale"].as_str().unwrap();
         let skeleton = case["skeleton"].as_str().unwrap();
         let selected = request(IrFormatterKind::Date, &[("skeleton", skeleton)]);
+        if case.get("date_skeleton").is_some() {
+            let dates = linguini_cldr::compiled_date_formatting(locale).unwrap();
+            assert_eq!(
+                linguini_codegen::date_request_pattern(&dates, &selected).unwrap(),
+                case["icu_pattern"].as_str().unwrap(),
+                "{locale}/{skeleton}"
+            );
+        }
         let name = formatter_binding(&selected);
         let source = formatter_data_declaration(locale, &[selected], false);
         for absent in [
@@ -28,6 +47,17 @@ fn same_field_width_matches_execute_independent_pinned_icu_outcomes() {
             clock,
             "{locale}/{skeleton}"
         );
+        // ICU intentionally suppresses optional midnight labels and does not apply
+        // the UTC standard-name type fallback used by our pinned CLDR contract.
+        // Those cases still verify composition against ICU, while the existing
+        // raw-rule day-period and localized-zone tests own their output semantics.
+        if case["pattern_only"].as_bool() == Some(true) {
+            assert!(
+                case["icu_pattern"].as_str().unwrap().contains(['B', 'v']),
+                "{locale}/{skeleton}"
+            );
+            continue;
+        }
         script.push_str(&format!(
             r#"{{
 {source}

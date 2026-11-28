@@ -9,3 +9,22 @@ fn date_skeleton_widths_preserve_icu_results_and_source_formatter_paths() {
     .unwrap();
     date_corpus::assert_date_formatter_corpus(&corpus, &["yyyyMMdd", "yMMMMd", "HHmm"]);
 }
+
+#[test]
+fn date_time_composition_preserves_icu_results_and_source_formatter_paths() {
+    let mut corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-skeleton-composition.json"
+    )))
+    .unwrap();
+    // ICU's optional midnight and UTC generic-name policies differ from our
+    // existing CLDR contract; their patterns are verified in the emitter test.
+    corpus["cases"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|case| case["pattern_only"] != true);
+    date_corpus::assert_date_formatter_corpus(
+        &corpus,
+        &["yMMMMdhm", "yyyyMMddHHmm", "yMMMMEEEEdhm"],
+    );
+}

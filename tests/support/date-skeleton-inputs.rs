@@ -10,5 +10,13 @@ fn main() {
             assert!(!pattern.contains(['\t', '\n', '\r']));
             println!("{locale}\t{skeleton}\t{pattern}");
         }
+        for (width, pattern) in [
+            ("full", calendar.date_time_formats.full),
+            ("long", calendar.date_time_formats.long),
+            ("medium", calendar.date_time_formats.medium),
+            ("short", calendar.date_time_formats.short),
+        ] {
+            println!("{locale}\t@dateTimeFormat-{width}\t{pattern}");
+        }
     }
 }

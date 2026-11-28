@@ -438,6 +438,14 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       six source paths add 2,592 native/generated comparisons. Six ordinary/physical/standalone
       locale projects, checked JS/TS, native failure atomicity, Clippy, and complete Vite 7/8
       consumers pass. Cross-field matching, missing-field synthesis, calendars, and zones remain open.
+      Separate date/time skeleton composition now runs during generation (GEN-A104), retaining
+      complete-match precedence, ambiguity rejection, locale patterns, and all four join widths.
+      Sixteen locales check 176 independent ICU compositions, with 1,125 output expectations
+      across 125 compatible plans. The remaining 51 cases check patterns while retaining the
+      existing CLDR midnight/UTC-name choices that differ from ICU. Native previews and six
+      source paths add 2,484 comparisons; six module-shape projects, checked JS/TS, failure
+      atomicity, and complete Vite 7/8 consumers cover these requests. Appending other fields,
+      cross-field matching, calendars, and selectable zones remain open.
       Gregorian quarter fields `Q`/`q` now compile numeric arithmetic or four-name vectors for
       all widths and contexts. Pinned quarter skeletons/symbols are checked across 508 locale
       records; generated requests execute in four locales, with UTC boundaries, Arabic digits,

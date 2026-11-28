@@ -37,9 +37,15 @@ year field while preserving locale-specific month/day widths, literals, and gram
 contexts. Exact skeletons and existing styles retain their output and precedence. No source
 changes are required. Regeneration also enables unambiguous same-field numeric/text width
 matches such as `yyyyMMdd` and `yMMMMd`. Matching skeleton widths retain locale pattern
-overrides; hour/minute/second fields retain locale widths by default. Numeric/text conversion,
-cross-field substitution, conflicting equal-distance patterns, missing-field synthesis, other
-calendars, and selectable time zones remain unsupported.
+overrides; hour/minute/second fields retain locale widths by default.
+
+Combined date/time skeletons such as `yyyyMMddHHmm` can now resolve each part independently
+when there is no complete matching record. Compilation joins those patterns with the locale's
+short/medium/long/full date-time composition, selected from the requested month/weekday fields.
+Narrow months use the short composition. Existing complete matches retain precedence, including
+locale overrides; conflicting matches still fail. This adds no runtime lookup or CLDR parsing.
+Numeric/text conversion, cross-field substitution, appending other missing fields, other calendars,
+and selectable time zones remain unsupported.
 
 ## Default date request reuse
 
@@ -956,8 +962,8 @@ lookup and pattern compilation run in Rust. Generated functions receive only the
 with selected getters, literals, and name tables; no skeleton catalog or pattern parser ships.
 Missing IDs and unsupported fields fail before the native build changes owned output.
 
-This adds exact-ID selection. Year-width adjustment is covered above; general closest matching,
-combined date/time synthesis, other calendars, and selectable non-UTC zones remain under
+Year/same-field widths and separate date/time composition are covered above; general closest
+matching, appending other fields, other calendars, and selectable non-UTC zones remain under
 remediation. Rust users
 of `linguini_codegen::date_request_pattern` must now handle its `Result<String, DatePatternError>`;
 the shared planner reports missing IDs and conflicting request forms instead of selecting a default.

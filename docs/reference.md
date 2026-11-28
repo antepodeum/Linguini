@@ -613,8 +613,14 @@ surface. Current guarantees are:
   Conflicting equal-distance patterns fail instead of selecting an arbitrary result.
   This follows the [CLDR skeleton adjustment rules](https://www.unicode.org/reports/tr35/48/tr35-dates.html#Matching_Skeletons).
   Other unavailable IDs and unsupported fields fail generation before output changes.
-  Cross-field substitution, numeric/text conversion, missing-field synthesis, and host-formatting
-  fallback are absent.
+  If no complete same-field pattern exists, date and time fields can resolve separately, then
+  combine using the pinned locale's date-time pattern. For example, `yyyyMMddHHmm` combines
+  numeric date and time fields. Wide month names choose the long combination (full with a
+  weekday); abbreviated months choose medium; other widths choose short. Exact and complete
+  width matches retain precedence, and conflicting matches still fail. Composition runs during
+  generation and adds no runtime pattern lookup.
+  Cross-field substitution, numeric/text conversion, appending other missing fields, and
+  host-formatting fallback are absent.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
   first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed extended
   years, while `y` renders the year of era. `YY` keeps the last two absolute digits and the sign;

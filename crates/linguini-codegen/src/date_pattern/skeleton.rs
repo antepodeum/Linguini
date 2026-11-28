@@ -1,4 +1,4 @@
-//! Same-field LDML skeleton width matching, resolved entirely at build time.
+//! LDML skeleton width matching and date/time composition, resolved entirely at build time.
 //!
 //! Other field lengths keep their locale overrides when their skeleton lengths already
 //! match. See UTS #35 48.2, Dates, Matching Skeletons:
@@ -7,10 +7,39 @@
 use linguini_cldr::CalendarFormatData;
 use std::collections::BTreeMap;
 
+mod composition;
+
 type Fields = BTreeMap<char, usize>;
 
 pub(super) fn pattern(calendar: &CalendarFormatData, skeleton: &str) -> Option<String> {
-    let requested = fields(skeleton)?;
+    match component_pattern(calendar, skeleton) {
+        Ok(pattern) => Some(pattern),
+        Err(MatchFailure::Missing) => composition::pattern(calendar, skeleton),
+        Err(MatchFailure::Ambiguous) => None,
+    }
+}
+
+enum MatchFailure {
+    Missing,
+    Ambiguous,
+}
+
+fn component_pattern(
+    calendar: &CalendarFormatData,
+    skeleton: &str,
+) -> Result<String, MatchFailure> {
+    if let Some((_, pattern)) = calendar
+        .skeletons
+        .iter()
+        .find(|(name, _)| *name == skeleton)
+    {
+        return Ok((*pattern).to_owned());
+    }
+    width_pattern(calendar, skeleton)
+}
+
+fn width_pattern(calendar: &CalendarFormatData, skeleton: &str) -> Result<String, MatchFailure> {
+    let requested = fields(skeleton).ok_or(MatchFailure::Missing)?;
     let mut best: Option<(usize, String)> = None;
     let mut ambiguous = false;
     for &(candidate, pattern) in calendar.skeletons {
@@ -35,9 +64,10 @@ pub(super) fn pattern(calendar: &CalendarFormatData, skeleton: &str) -> Option<S
         }
     }
     if ambiguous {
-        None
+        Err(MatchFailure::Ambiguous)
     } else {
         best.map(|(_, pattern)| pattern)
+            .ok_or(MatchFailure::Missing)
     }
 }
 
