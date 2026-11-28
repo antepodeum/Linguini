@@ -1083,8 +1083,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       and package-manager policy were checked locally; its hosted execution remains pending.
       Release signing/publication remain separate under DIST-A8.
       [Run 46164756583](https://github.com/antepodeum/Linguini/actions/runs/46164756583)
-      reaches the new packed consumer: offline installation and the native version check pass,
-      but its check command uses a nonexistent `--project` argument. Check/build now run in the
+      reaches the new packed consumer on all six native targets: offline installation and the
+      native version check pass, but the check command uses a nonexistent `--project` argument.
+      Every failed job log confirms that same cause. Check/build now run in the
       already selected consumer directory. The actual fixture's check/build, generated calls in
       both locales, percent formatting, and source maps pass locally with the existing debug CLI;
       no native packaging loop was rerun. Fresh hosted packed-consumer results remain pending.
