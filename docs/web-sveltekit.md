@@ -87,8 +87,11 @@ closures retain the base loader, without deferred callbacks or their conditional
 SSR always uses that base loader. Applications keep the same public `/load` import.
 
 Static callback reads such as `import('./action').then(module => module.render())` select only
-the consumed exports, just like `await` and destructuring. Escaping namespaces, dynamic keys,
-and lazy modules exporting `then` retain the declared namespace and its dependencies.
+the consumed exports, just like `await` and destructuring. Literal computed keys and templates
+without substitutions also select finite exports. A callback with no parameters requests no
+namespace exports; the imported module's initialization and its message dependencies still run.
+If that module needs no messages, no additional locale payload is emitted. Escaping namespaces,
+dynamic keys, and lazy modules exporting `then` retain the declared namespace and its dependencies.
 Access through a function callback's own `arguments` is diagnosed; name its namespace parameter
 instead. This avoids a host-dependent loss of exports during bundling.
 

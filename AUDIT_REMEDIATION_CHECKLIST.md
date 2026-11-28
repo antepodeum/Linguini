@@ -2589,7 +2589,13 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       local number integer calls roughly halve and mixed inputs improve about 23%. Currency
       timing shows no comparable gain. The broader representation/page-demand audit stays open.
 
-- [-] OPT-A8 — Minimize localization requests, transferred bytes, and runtime work. Promise
+- [-] OPT-A8 — Minimize localization requests, transferred bytes, and runtime work. Ignored lazy
+      namespaces now emit no locale asset when module initialization needs no messages (GEN-A136).
+      Effectful imports retain only initializer dependencies and execute once across repeated
+      actions; literal computed keys/static templates retain finite message demand. Seventeen
+      Vite 7 tests, eleven focused Vite 8 tests, and six Kit linker/loader checks pass, including
+      unchanged application preload chunks. Dynamic/opaque access stays conservative; remaining
+      shared/inlined/differing-demand and exact page criteria stay open. Promise
       callbacks now select their static lazy exports through Vite preload transport (GEN-A124).
       The reproduced closure drops from three message records to one, retaining one locale
       file and byte-identical application preload code. Thirteen executed forms share Vite 7/8

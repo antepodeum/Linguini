@@ -2371,3 +2371,29 @@ retains 17,995 / 7,057 / 5,472 raw/gzip/Brotli bytes in English and 18,366 / 7,1
 Together with GEN-A134's provenance and full TypeScript-package/packed-framework checks, this
 closes ESM-A5's canonical runtime/type contract. Exact page delivery, broader CLDR specialization,
 and final architecture/platform verification remain separate open criteria.
+
+## Ignored lazy namespaces and finite computed keys
+
+GEN-A136 narrows deferred export demand for Promise callbacks with no parameters, plus
+computed literal destructuring and template keys without substitutions. Member and pattern
+reads share one static-property-name interpretation. Callback scanning still rejects hidden
+namespace reads through a function's own `arguments`, including nested arrows; nested ordinary
+functions keep their own arguments. `eval`, dynamic keys, rest parameters, escaped namespaces,
+and callable `then` exports retain conservative behavior. No application source is rewritten
+by this analysis.
+
+The regression fails before the fix because an ignored namespace reports unknown demand.
+Complete consumers now emit zero additional locale assets for pure ignored namespaces, rather
+than retaining unconsumed message exports. Effectful lazy modules retain only their initializer's
+message dependency, and repeated actions execute initialization once with native module caching.
+Finite computed-key consumers retain only `render`'s message. Application chunks remain equal
+to builds without demand planning, with preload both enabled and disabled.
+
+All seventeen Vite 7 tests pass; eleven focused import/page tests also pass on Vite 8. The shared
+consumer contract executes the new cases on both hosts and verifies exact records, asset counts,
+message results, initialization, and module identity. Six Kit deferred-linker/loader checks pass
+after refreshing an outdated local file dependency; the first run failed because that installed
+copy lacked `import-demand.js`. Locked metadata stays unchanged. Documentation registration and
+the tracked-build-artifact guard pass. No timing, heap, or compressed-byte improvement is claimed.
+Shared lazy callers, inlined imports, differing unprepared call-site demands, and final page-level
+acceptance retain their open criteria.

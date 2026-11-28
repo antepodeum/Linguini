@@ -29,3 +29,30 @@ test('analysis recognizes owned preload aliases and preserves nested loader effe
     `${header} export const action=()=>preload(value=>import('./one.js'),${dependencies});`,
   ]) assert.equal(analysisImports(context,input),input);
 });
+
+
+test('deferred export demand recognizes ignored results and finite computed keys conservatively',()=>{
+  const context={parse:parseAst};
+  const selected=source=>emittedImports(context,source).find(item=>item.dynamic)?.exports;
+  for (const callback of [
+    '()=>"READY"', 'function(){return "READY";}',
+    '()=>{const inner=function(value){return arguments[0];};return inner("READY");}',
+  ]) assert.deepEqual(selected(`import('./lazy.js').then(${callback});`),[],callback);
+  for (const expression of [
+    "import('./lazy.js').then(namespace=>namespace[`render`]())",
+    "import('./lazy.js').then(({['render']:render})=>render())",
+    "import('./lazy.js').then(({[`render`]:render})=>render())",
+    "const {[`render`]:render}=await import('./lazy.js');",
+    "const render=(await import('./lazy.js'))[`render`];",
+  ]) assert.deepEqual(selected(expression),['render'],expression);
+  for (const expression of [
+    "import('./lazy.js').then(()=>eval('arguments[0]'))",
+    "import('./lazy.js').then(({[globalThis.key]:render})=>render())",
+    "import('./lazy.js').then(namespace=>namespace[`render${globalThis.key}`]())",
+    "import('./lazy.js').then((...args)=>args[0])",
+  ]) assert.equal(selected(expression),undefined,expression);
+  for (const callback of [
+    'function(){return arguments[0].render();}',
+    'function(){return (()=>arguments[0].render())();}',
+  ]) assert.throws(()=>selected(`import('./lazy.js').then(${callback})`),/callback arguments/,callback);
+});

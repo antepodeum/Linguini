@@ -79,6 +79,9 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     ['namespace=>namespace.render()',['one'],'ONE'],
     ['({render})=>render()',['one'],'ONE'],
     ['namespace=>namespace["render"]()',['one'],'ONE'],
+    ['namespace=>namespace[`render`]()',['one'],'ONE'],
+    ['({["render"]:render})=>render()',['one'],'ONE'],
+    ['({[`render`]:render})=>render()',['one'],'ONE'],
     ['namespace=>[namespace.render(),namespace.default()]',['one','two'],['ONE','TWO']],
     ['namespace=>()=>namespace.render()',['one'],'ONE'],
     ['namespace=>namespace',all,['ONE','TWO','UNUSED']],
@@ -89,9 +92,15 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     ['function(namespace){return ({arguments:namespace.render()}).arguments;}',['one'],'ONE'],
     ['namespace=>{const inner=function(value){return arguments[0];};return inner(namespace.render());}',['one'],'ONE'],
     ['namespace=>namespace.render()',all,'ONE',true],
+    ['()=>"READY"',[],'READY'],
+    ['function(){return "READY";}',[],'READY'],
+    ['()=>{const inner=function(value){return arguments[0];};return inner("READY");}',[],'READY'],
+    ['()=>"READY"',['one'],'READY',false,true],
+    ['()=>"READY"',all,'READY',true],
   ];
-  for (const [index,[callback,expected,expectedValue,thenable]] of cases.entries()) {
-    await writeFile(target,exports+(thenable ? 'import {one} from "./shared.js";export function then(resolve){resolve({render:one});}' : ''));
+  for (const [index,[callback,expected,expectedValue,thenable,effect]] of cases.entries()) {
+    await writeFile(target,exports+(thenable ? 'import {one} from "./shared.js";export function then(resolve){resolve({render:one});}' : '')
+      +(effect ? 'import {one as initialize} from "./shared.js";globalThis.__linguiniDemandEffects.push(initialize());' : ''));
     await writeFile(entry,`export function action(){return import('./promise-lazy.js').then(${callback});}`);
     let plan,receipt;
     const host={
@@ -116,16 +125,18 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     }],build:{write:false,modulePreload,rollupOptions:{input:entry,preserveEntrySignatures:'strict'}}});
     const result=await run();
     assert.deepEqual(plan.messages,[],callback);
-    assert.deepEqual(plan.deferred.find(boundary=>boundary.id===target)?.messages,expected,callback);
-    const payload=receipt.deferred[target]['/'].en;
-    assert.deepEqual(payload.messages,expected,callback);
+    assert.deepEqual(plan.deferred.find(boundary=>boundary.id===target)?.messages??[],expected,callback);
+    const payload=receipt.deferred[target]?.['/'].en;
     const assets=result.output.filter(item=>item.type==='asset');
-    assert.equal(assets.length,1,callback);
-    const source=assets.find(asset=>asset.fileName===payload.file).source;
-    assert.doesNotMatch(source,/\bimport\b/);
-    const module=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
-    assert.deepEqual(Object.keys(module.messages).sort(),expected.map(name=>String(all.indexOf(name))).sort(),callback);
-    for (const name of expected) assert.equal(module.messages[all.indexOf(name)](),name.toUpperCase(),callback);
+    assert.equal(assets.length,expected.length?1:0,callback);
+    if (expected.length) {
+      assert.deepEqual(payload.messages,expected,callback);
+      const source=assets.find(asset=>asset.fileName===payload.file).source;
+      assert.doesNotMatch(source,/\bimport\b/);
+      const module=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+      assert.deepEqual(Object.keys(module.messages).sort(),expected.map(name=>String(all.indexOf(name))).sort(),callback);
+      for (const name of expected) assert.equal(module.messages[all.indexOf(name)](),name.toUpperCase(),callback);
+    } else assert.equal(payload,undefined,'ignored pure namespaces must not emit an empty locale asset');
     const output=path.join(root,'promise-output',String(index));
     for (const chunk of result.output.filter(item=>item.type==='chunk')) {
       const file=path.join(output,chunk.fileName);
@@ -134,17 +145,26 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     }
     const application=await import(pathToFileURL(path.join(output,result.output.find(item=>item.type==='chunk'&&item.isEntry).fileName)).href);
     const previous=globalThis.__linguiniDemandSelected;
+    const previousEffects=globalThis.__linguiniDemandEffects;
     try {
       globalThis.__linguiniDemandSelected='debug';
+      globalThis.__linguiniDemandEffects=[];
       let value=await application.action();
       if (typeof value==='function') value=value();
       else if (value&&typeof value==='object'&&!Array.isArray(value)) value=[value.render(),value.default(),value.debug()];
       assert.deepEqual(value,expectedValue,callback);
+      if (effect) {
+        assert.deepEqual(globalThis.__linguiniDemandEffects,['ONE']);
+        assert.equal(await application.action(),'READY');
+        assert.deepEqual(globalThis.__linguiniDemandEffects,['ONE'],'planning must preserve cached module identity and initialize only once');
+      }
     } finally {
       if (previous===undefined) delete globalThis.__linguiniDemandSelected;
       else globalThis.__linguiniDemandSelected=previous;
+      if (previousEffects===undefined) delete globalThis.__linguiniDemandEffects;
+      else globalThis.__linguiniDemandEffects=previousEffects;
     }
-    if (index===0) for (const preload of [false,true]) {
+    if (index===0 || expected.length===0 || effect) for (const preload of [false,true]) {
       const reference=await run(false,preload);
       const planned=preload ? await run(true,preload) : result;
       const chunks=output=>output.output.filter(item=>item.type==='chunk').map(item=>[item.fileName,item.code]).sort();

@@ -27,7 +27,7 @@ function consumedExports(expression,ancestors) {
     return objectExports(parent.id);
   }
   if (parent?.type === 'MemberExpression' && parent.object === expression) {
-    const name = parent.computed ? parent.property.value : parent.property.name;
+    const name = staticPropertyName(parent);
     if (typeof name === 'string' && name !== 'then') return [name];
     if (name === 'then' && grandparent?.type === 'CallExpression' && grandparent.callee === parent) {
       return callbackExports(grandparent.arguments[0]);
@@ -38,11 +38,11 @@ function consumedExports(expression,ancestors) {
 
 function callbackExports(callback) {
   if (!['ArrowFunctionExpression','FunctionExpression'].includes(callback?.type)
-    || callback.params.length !== 1) return;
+    || callback.params.length > 1) return;
   const parameter = callback.params[0];
-  const namespace = parameter.type === 'Identifier' ? parameter.name : undefined;
-  const destructured = parameter.type === 'ObjectPattern' ? objectExports(parameter) : undefined;
-  if (!namespace && !destructured) return;
+  const namespace = parameter?.type === 'Identifier' ? parameter.name : undefined;
+  const destructured = parameter?.type === 'ObjectPattern' ? objectExports(parameter) : undefined;
+  if (parameter && !namespace && !destructured) return;
   const names = new Set(destructured);
   const ownArguments = callback.type === 'FunctionExpression';
   const pending = [{node:callback.body,parent:undefined,ownArguments}];
@@ -59,7 +59,7 @@ function callbackExports(callback) {
     if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'eval') return;
     if (node.type === 'Identifier' && node.name === namespace) {
       if (parent?.type !== 'MemberExpression' || parent.object !== node) return;
-      const name = parent.computed ? parent.property.value : parent.property.name;
+      const name = staticPropertyName(parent);
       if (typeof name !== 'string') return;
       names.add(name);
     }
@@ -81,10 +81,17 @@ function propertyName(node,parent) {
 function objectExports(pattern) {
   const names = [];
   for (const property of pattern.properties) {
-    if (property.type !== 'Property' || property.computed) return;
-    const name = property.key.type === 'Identifier' ? property.key.name : property.key.value;
+    if (property.type !== 'Property') return;
+    const name = staticPropertyName(property);
     if (typeof name !== 'string') return;
     names.push(name);
   }
   return names;
+}
+
+function staticPropertyName(node) {
+  const key = node.type === 'MemberExpression' ? node.property : node.key;
+  if (!node.computed && key.type === 'Identifier') return key.name;
+  if (key.type === 'Literal' && typeof key.value === 'string') return key.value;
+  if (key.type === 'TemplateLiteral' && key.expressions.length === 0) return key.quasis[0].value.cooked;
 }

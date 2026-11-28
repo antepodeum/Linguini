@@ -102,8 +102,11 @@ query; each backend must prove its representation preserves comparisons beyond t
 ## Promise callback message demand
 
 Rebuild application bundles to prune unused messages from static namespace reads in callbacks
-such as `import('./action').then(module => module.render())`. This changes build-time analysis;
-application preload code is preserved. Escapes, dynamic keys, and modules exporting `then`
+such as `import('./action').then(module => module.render())`. Literal computed keys and templates
+without substitutions now retain the same finite demand. Callbacks with no parameters omit
+unused message exports, while preserving the imported module's initialization and its own
+message dependencies. Pure ignored namespaces produce no empty localization asset.
+This changes build-time analysis; application preload code is preserved. Escapes, dynamic keys, and modules exporting `then`
 retain their declared namespace. A function callback that reads the namespace through its own
 `arguments` now produces an explicit diagnostic; use its named parameter instead.
 
