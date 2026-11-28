@@ -196,7 +196,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       canonical paths while LSP workspace operations enforce document namespace identity.
 - [x] #8 — Use one CLDR-aware locale canonicalization and fallback algorithm everywhere.
 - [-] #9 — Expand CLDR formatting to the documented production contract. Pinned Gregorian,
-      Buddhist, ROC, and Japanese styles and supported skeleton matches now compile to selected
+      ISO, Buddhist, ROC, and Japanese styles and supported skeleton matches now compile to selected
       operations/literals. General closest matching, further calendars, count-dependent
       non-Gregorian weeks, and selectable zones remain open.
 - [x] #10 — Keep builds hermetic. Rust compilation consumes checked-in, hash-verified CLDR
@@ -212,7 +212,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       parsed configuration plus its nested policy models expose immutable accessors instead of
       public fields. Compile-fail contracts reject external mutation.
 - [x] #13 — Provide stable diagnostic codes, categories, severities, and source IDs.
-- [x] #14 — Execute normative documentation as conformance fixtures. All 103 code blocks are
+- [x] #14 — Execute normative documentation as conformance fixtures. All 104 code blocks are
   registered; Linguini syntax and TOML config fences are enforced; extracted JavaScript,
   TypeScript, HTML, and Svelte examples build, typecheck, and execute where runtime-capable.
 - [x] #15 — Add property, platform, generated-code, and real integration coverage. Seeded parser,
@@ -479,6 +479,15 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       All 87 common, 59 IR, 244 emitter, and 127 CLI tests plus scoped Clippy pass. The formatter
       page retains one selected 16-message payload; the unrelated page has no calendar code.
       Further calendars, non-Gregorian count-dependent weeks, and zones remain open.
+      Source `calendar = "iso8601"` now compiles selected week rules while reusing Gregorian
+      display data (GEN-A132). Valid `fw`/`rg` overrides retain first-weekday precedence;
+      mixed Gregorian/ISO requests share equal helpers and retain distinct policies.
+      Thirteen locale tags and 7,943 independent ICU outcomes cover week boundaries, BCE,
+      year zero, TimeClip endpoints, and localized/supplementary digits. Six source paths,
+      ordinary/physical/standalone modules, getter/error observations, SDK helper collisions,
+      checked JS/TS, complete Vite 7/8 consumers, and focused SSR pass. Existing generated
+      artifacts retain their bytes; the extra used SSR message and Rust plan-field migration
+      are recorded in the cost audit. Other calendars, zones, and broader matching remain open.
       Gregorian quarter fields `Q`/`q` now compile numeric arithmetic or four-name vectors for
       all widths and contexts. Pinned quarter skeletons/symbols are checked across 508 locale
       records; generated requests execute in four locales, with UTC boundaries, Arabic digits,

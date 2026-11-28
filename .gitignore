@@ -10,3 +10,5 @@ crates/linguini-cldr-macros/vendor/
 /packages/sveltekit/dist/
 /packages/svelte/dist/
 /packages/vue/dist/
+
+__pycache__/

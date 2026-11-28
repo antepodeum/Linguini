@@ -9,7 +9,7 @@ use std::error::Error;
 use std::fmt;
 
 mod week;
-pub(crate) use week::resolve_week_data;
+pub(crate) use week::{resolve_week_data, resolve_week_data_with_calendar};
 
 /// CLDR data component whose inheritance rules should be followed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -87,6 +87,22 @@ fn japanese_defaults_functions_and_forms_execute_in_every_module_shape() {
     );
 }
 
+#[test]
+fn mixed_iso_defaults_functions_and_forms_execute_in_every_module_shape() {
+    assert_project_requests(
+        include_str!("../../../../tests/fixtures/codegen/date-iso.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-iso/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-iso/en.lgl"),
+        [
+            serde_json::json!({"calendar":"iso8601","skeleton":"yMMM"}),
+            serde_json::json!({"calendar":"gregory","skeleton":"yMMM"}),
+            serde_json::json!({"calendar":"iso8601","style":"full"}),
+        ],
+        3,
+        "js-iso",
+    );
+}
+
 fn assert_project_requests(
     source: &str,
     schema: &str,
@@ -96,7 +112,25 @@ fn assert_project_requests(
     golden_directory: &str,
 ) {
     let corpus: serde_json::Value = serde_json::from_str(source).unwrap();
-    for locale in ["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm", "ja"] {
+    for locale in ["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm", "ja"]
+        .into_iter()
+        .chain(
+            [
+                "gd-u-rg-uszzzz",
+                "en-US-u-fw-sun",
+                "en-AU-u-rg-afzzzz",
+                "en-u-ca-buddhist",
+            ]
+            .into_iter()
+            .filter(|locale| {
+                corpus["cases"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|case| case["locale"] == *locale)
+            }),
+        )
+    {
         let (files, physical) = root_project_files(locale, schema, locale_source);
         let selected = selectors.each_ref().map(|selector| {
             corpus["cases"]

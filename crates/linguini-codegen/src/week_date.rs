@@ -51,14 +51,17 @@ impl WeekDatePlan {
                 skeleton: skeleton.to_owned(),
             })
         };
-        if calendar.calendar != "gregory" || !matches!(skeleton, "yw" | "MMMMW") {
+        if !matches!(calendar.calendar, "gregory" | "iso8601")
+            || !matches!(skeleton, "yw" | "MMMMW")
+        {
             return Err(missing());
         }
-        let week = GregorianWeekYearPlan::for_locale(locale).ok_or_else(|| {
-            DatePlanError::Pattern(DatePatternError::MissingWeekData {
-                locale: locale.to_owned(),
-            })
-        })?;
+        let week =
+            GregorianWeekYearPlan::for_calendar(locale, calendar.calendar).ok_or_else(|| {
+                DatePlanError::Pattern(DatePatternError::MissingWeekData {
+                    locale: locale.to_owned(),
+                })
+            })?;
         let lookup = |name: &str| {
             calendar
                 .skeletons

@@ -1,6 +1,6 @@
 {% if clock.week_year %}{% if not prepared_week|default(false) %}  const extendedYear = date.getUTCFullYear();
   const month = date.getUTCMonth();
-  const weekYear = getWeekYear(date, extendedYear, month);
+  const weekYear = {{ clock.week_year_binding }}(date, extendedYear, month);
 {% endif %}{% if clock.signed_week_year %}  const weekYearMagnitude = Math.abs(weekYear);
   const weekYearSign = weekYear < 0 ? {{ clock.minus_sign|js }} : "";
 {% endif %}{% if clock.year and clock.year_offset == 0 and not clock.japanese %}  const year = extendedYear > 0 ? extendedYear : 1 - extendedYear;

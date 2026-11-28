@@ -14,7 +14,7 @@ pub enum CalendarYearPlan {
 impl CalendarYearPlan {
     pub fn for_calendar(calendar: &str) -> Option<Self> {
         Some(match calendar {
-            "gregory" | "gregorian" => Self::Linear {
+            "gregory" | "gregorian" | "iso8601" => Self::Linear {
                 offset: 0,
                 single_era: false,
             },

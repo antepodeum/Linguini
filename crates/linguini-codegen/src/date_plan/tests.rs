@@ -1,6 +1,53 @@
 use super::*;
 
 #[test]
+fn iso_calendar_plans_select_week_rules_only_for_week_fields() {
+    for (locale, first_day, min_days) in [
+        ("en-US", 1, 4),
+        ("en-US-u-fw-sun", 0, 4),
+        ("en-AU-u-rg-afzzzz", 6, 4),
+    ] {
+        let request = crate::FormatterRequest::new(&linguini_ir::IrFormatter {
+            kind: linguini_ir::IrFormatterKind::Date,
+            arguments: vec![linguini_ir::IrFormatterArgument {
+                name: "calendar".into(),
+                value: "iso8601".into(),
+            }],
+        });
+        let calendar = crate::date_request_calendar(locale, &request).unwrap();
+        assert_eq!(calendar.calendar, "iso8601");
+        let plan = DatePatternPlan::new(locale, "Y 'week'", &calendar).unwrap();
+        assert_eq!(
+            plan.week,
+            crate::GregorianWeekYearPlan::for_week_data(linguini_cldr::WeekData {
+                first_day,
+                min_days
+            })
+        );
+        assert_eq!(
+            DatePatternPlan::new(locale, "yyyy-MM-dd", &calendar)
+                .unwrap()
+                .week,
+            None
+        );
+        assert_eq!(
+            plan.calendar_year,
+            crate::CalendarYearPlan::for_calendar("gregory").unwrap()
+        );
+    }
+    let mut calendar = linguini_cldr::compiled_calendar_formatting("en-US", "gregory").unwrap();
+    let regional = DatePatternPlan::new("en-US", "Y 'regional'", &calendar).unwrap();
+    calendar.calendar = "iso8601";
+    let iso = DatePatternPlan::new("en-US", "Y 'ISO'", &calendar).unwrap();
+    assert_eq!(regional.week.unwrap().year_offset(0, 1, 5), 0);
+    assert_eq!(iso.week.unwrap().year_offset(0, 1, 5), -1);
+    assert!(
+        DateLiteralChoice::for_patterns(&[regional, iso]).is_none(),
+        "different week fields cannot share one numeric expression"
+    );
+}
+
+#[test]
 fn selected_contexts_periods_and_field_demand_are_resolved_together() {
     let calendar = linguini_cldr::compiled_calendar_formatting("ru", "gregory").unwrap();
     let plan =

@@ -287,3 +287,52 @@ console.log('verified');
         assert_eq!(execute_project(&files, &script), "verified", "{name}");
     }
 }
+
+#[test]
+fn sdk_source_functions_cannot_redeclare_selected_iso_helpers() {
+    let schema_source = "root(value: Date)\n";
+    let schema = lower_schema(&parse_schema(schema_source).unwrap());
+    let parsed = lower_locale(&parse_locale("fn Helper(value: Date) { _ => USER }\nroot = {Helper(value)} {value @date(calendar = \"iso8601\", skeleton = \"yMMM\")}\n").unwrap());
+    let name = "getWeekYearSunday4Days";
+    let mut function = parsed.functions()[0].clone();
+    function.name = name.into();
+    let mut message = parsed.messages()[0].clone();
+    for part in &mut message.body.as_mut().unwrap().parts {
+        if let IrTextPart::Placeholder(expression) = part {
+            if expression.path == ["Helper"] {
+                expression.path[0] = name.into();
+            }
+        }
+    }
+    let locales = [EcmaLocaleModule {
+        locale: "gd-u-rg-uszzzz".into(),
+        module: LocaleIr::try_from_module(
+            IrModuleBuilder::new()
+                .push_function(function)
+                .push_message(message)
+                .build()
+                .unwrap(),
+        )
+        .unwrap(),
+    }];
+    let options = project_options("gd-u-rg-uszzzz");
+    let project = ValidatedEcmaProject::try_new(&schema, &locales, &options).unwrap();
+    let sources = [crate::EcmaSource::new(
+        linguini_syntax::SourceId(0),
+        "schema.lgs",
+        schema_source,
+    )];
+    let (files, physical) =
+        crate::test_runtime::root_project_artifacts("gd-u-rg-uszzzz", &project, &sources);
+    let script = format!(
+        r#"
+import assert from 'node:assert/strict';
+const ordinary=(await import('./locales/gd-u-rg-uszzzz.js')).root;
+const physical=(await import({physical:?})).message;
+const standalone=(await import('./standalone.js')).message;
+for(const root of [ordinary,physical,standalone]) assert.equal(root(1609459200000),'USER Faoi 2020');
+console.log('ok');
+"#
+    );
+    assert_eq!(execute_project(&files, &script), "ok");
+}

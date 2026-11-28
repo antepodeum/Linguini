@@ -94,7 +94,22 @@ pub fn date_request_calendar(
 ) -> Result<linguini_cldr::CalendarFormatData, DatePatternError> {
     let calendar = request.argument("calendar").unwrap_or("gregory");
     crate::CalendarYearPlan::for_calendar(calendar)
-        .and_then(|_| linguini_cldr::compiled_calendar_formatting(locale, calendar))
+        .and_then(|_| {
+            linguini_cldr::compiled_calendar_formatting(
+                locale,
+                if calendar == "iso8601" {
+                    "gregory"
+                } else {
+                    calendar
+                },
+            )
+        })
+        .map(|mut data| {
+            if calendar == "iso8601" {
+                data.calendar = "iso8601";
+            }
+            data
+        })
         .ok_or_else(|| DatePatternError::UnsupportedCalendar {
             locale: locale.to_owned(),
             calendar: calendar.to_owned(),
@@ -135,19 +150,20 @@ pub(crate) fn pattern_for_calendar(
     };
     let style = request.argument("style");
     let time_style = request.argument("time_style");
-    let (date_formats, time_formats, date_time_formats) = if calendar.calendar == "gregory" {
-        (
-            dates.date_formats,
-            dates.time_formats,
-            dates.date_time_formats,
-        )
-    } else {
-        (
-            calendar.date_formats,
-            calendar.time_formats,
-            calendar.date_time_formats,
-        )
-    };
+    let (date_formats, time_formats, date_time_formats) =
+        if matches!(calendar.calendar, "gregory" | "iso8601") {
+            (
+                dates.date_formats,
+                dates.time_formats,
+                dates.date_time_formats,
+            )
+        } else {
+            (
+                calendar.date_formats,
+                calendar.time_formats,
+                calendar.date_time_formats,
+            )
+        };
     let date = (style.is_some() || time_style.is_none())
         .then(|| select(date_formats, style.unwrap_or("medium")));
     let time = time_style.map(|style| select(time_formats, style));

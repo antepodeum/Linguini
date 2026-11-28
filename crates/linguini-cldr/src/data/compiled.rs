@@ -180,6 +180,12 @@ pub fn compiled_week_data(locale: &str) -> Option<WeekData> {
     crate::locale::resolve_week_data(locale, generated_week_data)
 }
 
+/// Resolve week preferences with a supplied calendar replacing the locale's `ca` keyword.
+/// Unicode `fw` and valid `rg` overrides retain their first-weekday precedence.
+pub fn compiled_week_data_for_calendar(locale: &str, calendar: &str) -> Option<WeekData> {
+    crate::locale::resolve_week_data_with_calendar(locale, Some(calendar), generated_week_data)
+}
+
 pub fn compiled_time_zone_formatting(locale: &str) -> Option<TimeZoneFormatData> {
     resolve_locale_tag(
         locale,

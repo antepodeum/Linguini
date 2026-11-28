@@ -21,6 +21,13 @@ mod year_width;
 
 use super::super::formatters::{formatter_binding, FormatterRequest};
 use super::*;
+
+fn locale_week_year_helper(locale: &str) -> String {
+    week_year_formatter_helper(
+        "getWeekYear",
+        linguini_codegen::GregorianWeekYearPlan::for_locale(locale).unwrap(),
+    )
+}
 use linguini_cldr::{
     compiled_currency_formatting, NumberAffix, NumberFormatData, NumberPadding, NumberPatternPart,
 };

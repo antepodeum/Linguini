@@ -13,11 +13,17 @@ fn static_solar_calendars_match_pinned_icu_patterns_and_outcomes() {
         "/../../tests/fixtures/codegen/date-japanese.json"
     )))
     .unwrap();
+    let iso: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-iso.json"
+    )))
+    .unwrap();
     for case in corpus["cases"]
         .as_array()
         .unwrap()
         .iter()
         .chain(japanese["cases"].as_array().unwrap())
+        .chain(iso["cases"].as_array().unwrap())
     {
         let locale = case["locale"].as_str().unwrap();
         let arguments = case["arguments"]
@@ -28,18 +34,22 @@ fn static_solar_calendars_match_pinned_icu_patterns_and_outcomes() {
             .collect::<Vec<_>>();
         let selected = request(IrFormatterKind::Date, &arguments);
         let dates = linguini_cldr::compiled_date_formatting(locale).unwrap();
-        assert_eq!(
-            linguini_codegen::date_request_pattern(&dates, &selected).unwrap(),
-            case["icu_pattern"].as_str().unwrap(),
-            "{locale}/{arguments:?}"
-        );
-        let plan =
-            linguini_codegen::DatePatternPlan::for_request(locale, &dates, &selected).unwrap();
-        let year = plan.fields.contains(&'y')
-            || plan.fields.contains(&'Y')
-            || (plan.fields.contains(&'G') && !plan.calendar_year.single_era());
+        let year = if matches!(selected.argument("skeleton"), Some("yw" | "MMMMW")) {
+            selected.argument("skeleton") == Some("yw")
+        } else {
+            assert_eq!(
+                linguini_codegen::date_request_pattern(&dates, &selected).unwrap(),
+                case["icu_pattern"].as_str().unwrap(),
+                "{locale}/{arguments:?}"
+            );
+            let plan =
+                linguini_codegen::DatePatternPlan::for_request(locale, &dates, &selected).unwrap();
+            plan.fields.contains(&'y')
+                || plan.fields.contains(&'Y')
+                || (plan.fields.contains(&'G') && !plan.calendar_year.single_era())
+        };
         let name = formatter_binding(&selected);
-        let source = formatter_data_declaration(locale, &[selected], false);
+        let source = formatter_data_declaration(locale, std::slice::from_ref(&selected), false);
         for absent in [
             "Intl.",
             "availableFormats",
@@ -78,7 +88,11 @@ assert.throws(()=>{name}(new Date(NaN)),RangeError);
             getter = if year {
                 "getUTCFullYear"
             } else {
-                "getUTCHours"
+                if selected.argument("skeleton") == Some("MMMMW") {
+                    "getUTCMonth"
+                } else {
+                    "getUTCHours"
+                }
             }
         ));
     }
@@ -123,7 +137,7 @@ for(const [input,expected] of {samples}) {{
 console.log('ok');
 "#,
                 helpers = date_formatter_helpers(compiled.helpers.padding),
-                week_helper = week_year_formatter_helper("en-GB"),
+                week_helper = locale_week_year_helper("en-GB"),
                 samples = serde_json::json!([
                     [-1830384000001_i64, expected[0]],
                     [1609459200000_i64, expected[1]]
@@ -206,5 +220,47 @@ fn japanese_helpers_follow_field_demand_and_are_shared_across_requests() {
         "binarySearch",
     ] {
         assert!(!source.contains(absent), "{absent}");
+    }
+}
+
+#[test]
+fn mixed_iso_week_helpers_follow_distinct_selected_rules() {
+    let regular = request(IrFormatterKind::Date, &[("skeleton", "yMMM")]);
+    let iso = request(
+        IrFormatterKind::Date,
+        &[("calendar", "iso8601"), ("skeleton", "yMMM")],
+    );
+    for locale in ["gd", "gd-u-rg-uszzzz"] {
+        for requests in [
+            [regular.clone(), iso.clone()],
+            [iso.clone(), regular.clone()],
+        ] {
+            let source = formatter_data_declaration(locale, &requests, true);
+            assert_eq!(source.matches("function getWeekYear(").count(), 1);
+            assert_eq!(
+                source.matches("function getWeekYearSunday4Days(").count(),
+                usize::from(locale != "gd")
+            );
+            for absent in ["\"iso8601\"", "weekData", "firstDay", "minDays", "Intl."] {
+                assert!(!source.contains(absent), "{locale}: {absent}");
+            }
+            if locale != "gd" && requests[0] == regular {
+                let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../tests/fixtures/golden/snapshots/js-date/iso-week.js");
+                if std::env::var_os("LINGUINI_UPDATE_SNAPSHOTS").is_some() {
+                    std::fs::write(&path, &source).unwrap();
+                }
+                assert_eq!(source, std::fs::read_to_string(path).unwrap());
+            }
+        }
+    }
+    for arguments in [
+        vec![("calendar", "iso8601"), ("skeleton", "yyyyMMdd")],
+        vec![("calendar", "iso8601"), ("skeleton", "MMMMW")],
+        vec![("calendar", "iso8601"), ("skeleton", "yw")],
+    ] {
+        let source =
+            formatter_data_declaration("en", &[request(IrFormatterKind::Date, &arguments)], false);
+        assert!(!source.contains("function getWeekYear"));
     }
 }

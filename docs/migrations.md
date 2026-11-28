@@ -4,6 +4,20 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Source-selectable ISO week dates
+
+`@date(calendar = "iso8601")` now selects ISO week rules while retaining Gregorian display
+patterns, symbols, and calendar-year arithmetic. Four-day first weeks default to Monday;
+valid locale `fw` and `rg` overrides still take precedence for the first weekday. Existing
+Gregorian/default locale-extension behavior is preserved. Use an updated compiler before
+selecting the new calendar; generated output needs no adapter or policy changes.
+
+The CLDR Rust API adds `compiled_week_data_for_calendar(locale, calendar)` for an explicit
+calendar preference, reusing locale override validation and precedence. `DatePatternPlan`
+adds `week: Option<GregorianWeekYearPlan>` for selected `Y`/`w`/`W` rules. Direct Rust struct
+literals must initialize this field; prefer `DatePatternPlan::new` or `for_request` to resolve
+it from validated calendar data. This is a prerelease Rust source compatibility change.
+
 ## Source-selectable engineering notation
 
 `@number(style = "engineering")` now compiles exponent groups of three from the locale's

@@ -17,6 +17,16 @@ impl GregorianWeekYearPlan {
         Self::for_week_data(compiled_week_data(locale)?)
     }
 
+    pub(crate) fn for_calendar(locale: &str, calendar: &str) -> Option<Self> {
+        if calendar == "iso8601" {
+            Self::for_week_data(linguini_cldr::compiled_week_data_for_calendar(
+                locale, calendar,
+            )?)
+        } else {
+            Self::for_locale(locale)
+        }
+    }
+
     /// Offset from calendar year for validated Gregorian fields. Month and weekday are
     /// zero-based (January and Sunday); day is one-based.
     pub fn year_offset(self, month: u8, day: u8, weekday: u8) -> i8 {

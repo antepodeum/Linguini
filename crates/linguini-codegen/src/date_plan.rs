@@ -71,6 +71,8 @@ pub enum DateFormatPart {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatePatternPlan {
     pub calendar_year: crate::CalendarYearPlan,
+    /// Selected week rules, present only for `Y`, `w`, or `W` fields.
+    pub week: Option<crate::GregorianWeekYearPlan>,
     pub parts: Vec<DateFormatPart>,
     pub periods: Vec<DayPeriodPlan>,
     pub fields: BTreeSet<char>,
@@ -93,7 +95,9 @@ impl DateLiteralChoice {
         if patterns.len() < 2
             || patterns.iter().all(|pattern| pattern.parts == first.parts)
             || patterns.iter().any(|pattern| {
-                pattern.periods != first.periods || pattern.calendar_year != first.calendar_year
+                pattern.periods != first.periods
+                    || pattern.calendar_year != first.calendar_year
+                    || pattern.week != first.week
             })
         {
             return None;
@@ -245,6 +249,17 @@ impl DatePatternPlan {
                 period,
             }));
         }
+        let week = if fields.iter().any(|field| matches!(field, 'Y' | 'w' | 'W')) {
+            Some(
+                crate::GregorianWeekYearPlan::for_calendar(locale, calendar.calendar).ok_or_else(
+                    || DatePatternError::MissingWeekData {
+                        locale: locale.to_owned(),
+                    },
+                )?,
+            )
+        } else {
+            None
+        };
         let signed_year =
             fields.contains(&'Y') || (calendar_year.signed_year() && fields.contains(&'y'));
         let numbers = signed_year
@@ -255,6 +270,7 @@ impl DatePatternPlan {
         }
         Ok(Self {
             calendar_year,
+            week,
             can_localize_whole_result: (!signed_year || numbers.is_some())
                 && can_localize_date_result(&parsed, textual_symbols),
             parts,

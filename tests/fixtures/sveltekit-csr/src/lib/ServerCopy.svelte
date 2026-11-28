@@ -23,3 +23,4 @@
 <p data-japanese-before>{l.main.japanese_stamp('2019-04-30')}</p>
 <p data-japanese-stamp>{l.main.japanese_stamp('2019-04-30T23:00:00-01:00')}</p>
 <p data-cash-currency>{l.main.cash_currency({value:'1.25'})}</p>
+<p data-iso-stamp>{l.main.iso_stamp('2021-01-01')}</p>

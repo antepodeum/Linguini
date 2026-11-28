@@ -640,13 +640,21 @@ surface. Current guarantees are:
   date-time pattern. Quoted literal text and literal braces in either component are preserved.
   Date-only `style = "medium"` shares the default formatter implementation; explicit date-plus-time
   requests remain distinct from time-only requests.
-  `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"buddhist"`, `"roc"`, or `"japanese"`.
+  `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"iso8601"`, `"buddhist"`, `"roc"`, or `"japanese"`.
   It selects the pinned calendar's patterns, symbols, and era arithmetic at generation time.
   For example, `@date(calendar = "buddhist", skeleton = "GyyyyMMdd")` formats 2024 as
   Buddhist year 2567; `@date(calendar = "roc", skeleton = "Gy")` changes era at 1912-01-01.
   Buddhist years retain zero and negative values with the localized minus sign; ROC years
   count positively within each era. Buddhist era labels become literals, with no year read
   when the pattern needs only the era. Explicit Gregorian/default requests share one formatter.
+  ISO requests reuse Gregorian display patterns, symbols, and calendar years. They select
+  four-day first weeks, with Monday as the default first weekday; valid locale `fw` or `rg`
+  overrides retain precedence for the first weekday. This affects week-based `Y`, `yw`, and
+  `MMMMW`, including patterns such as Scottish Gaelic `yMMM` that contain `Y`. For example,
+  English `@date(calendar = "iso8601", skeleton = "yw")` formats 2021-01-01 as
+  `week 53 of 2020`. Calendar selection does not request an ISO machine-readable date string.
+  Mixed Gregorian/ISO requests share symbols and equal week helpers; different selected rules
+  compile into separate scalar arithmetic, with no runtime calendar switch.
   Japanese dates follow the pinned era start days, including changes within a year. For example,
   `@date(calendar = "japanese", skeleton = "Gy")` formats 2019-04-30 as `31 Heisei` and
   2019-05-01 as `1 Reiwa` in English. Japanese non-numeric year patterns use `元` for year one;

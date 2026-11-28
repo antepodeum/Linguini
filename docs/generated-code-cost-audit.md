@@ -2212,3 +2212,63 @@ The larger English payload grows forty Brotli bytes despite removing a body and 
 raw/gzip output. Sharing is retained for the eliminated duplicate implementation and helper
 identity; compressed-size improvement is not universal. No latency or retained-heap saving is
 claimed. Whole-page compression choices and broader helper/delivery requirements remain open.
+
+## Source-selected ISO week rules
+
+GEN-A132 resolves `calendar = "iso8601"` during compilation. Gregorian patterns, symbols,
+calendar-year arithmetic, and existing formatter templates are reused. Selected week rules
+use four-day first weeks and Monday unless a valid `fw`/`rg` preference overrides the first
+weekday. Existing default/Gregorian locale-extension behavior is preserved. This follows the
+[pinned CLDR week-preference precedence](https://www.unicode.org/reports/tr35/tr35-78/tr35-dates.html#Week_Data).
+The shared `DatePatternPlan.week` stores rules only for `Y`/`w`/`W`; native previews and target
+projection consume that decision. Literal-choice merging rejects different week policies.
+
+Mixed requests share equal week-year helpers and symbol vectors. Distinct policies emit
+separate scalar arithmetic with readable helper names, without a calendar switch or pattern
+interpreter. Year/month-week wording retains the existing build-time integer-plural lowering.
+Requests without week fields emit no week-year helper. Existing application runtime,
+declaration, and map snapshots remain unchanged; new curated snapshots cover the new contract.
+
+`tests/support/date-calendars.py --calendars iso8601 --locales en ru fr gd zh ar-EG ff-Adlm ja ccp gd-u-rg-uszzzz en-US-u-fw-sun en-AU-u-rg-afzzzz en-u-ca-buddhist --output tests/fixtures/codegen/date-iso.json`
+reproduces 169 plans / 7,943 outcomes with ICU 78.3. The corpus includes Gregorian controls,
+week boundaries, BCE/year zero, both TimeClip endpoints, localized/supplementary digits, and
+`fw`/`rg` precedence. ICU supplies calendar arithmetic and formatting; host ICU plural selection
+chooses the pinned count-dependent wording. The ISO symbol table omits month/era names in
+ICU, so the oracle explicitly supplies Gregorian display symbols after adopting the ISO
+calendar. Differing unmodified ICU output is retained as `icu_expected`. Optional midnight
+policy retains the same disclosure. The default Buddhist/ROC generator output remains
+byte-identical. All 7,943 generated outcomes execute in three host time zones. Five selected
+ISO skeletons plus Gregorian controls supply 21,996 comparisons through six native/source
+paths; mixed ordinary/physical/standalone modules preserve getter counts, error identity,
+invalid-input rejection, and SDK source-function collisions.
+
+`node tests/support/date-calendar-costs.mjs target/debug/linguini` builds actual native output
+and executes eight complete Vite consumers, each with one import-free chunk. Values below are
+absolute raw / gzip / Brotli bytes, not a before/after optimization claim:
+
+| Locale | Vite 7.3.3 | Vite 8.0.13 | Week-year helper bodies |
+| --- | --- | --- | --- |
+| en | 1,881 / 958 / 845 | 1,827 / 945 / 828 | 0 |
+| gd | 2,184 / 1,118 / 1,018 | 2,134 / 1,094 / 996 | 1 |
+| gd-u-rg-uszzzz | 2,275 / 1,133 / 1,021 | 2,223 / 1,104 / 994 | 2 |
+| en-US-u-fw-sun | 1,881 / 958 / 845 | 1,827 / 945 / 828 | 0 |
+
+Each bundle executes positional/named calls over its ICU samples, preserves three year reads
+per composed message, and propagates caller getter failures. The SSR fixture adds one used
+ISO `yw` message. Its single selected-locale payload grows from twenty messages / seventeen
+functions to twenty-one / eighteen. English changes from 17,527 / 6,909 / 5,398 to
+17,995 / 7,057 / 5,472 bytes; French changes from 17,895 / 6,964 / 5,469 to
+18,366 / 7,117 / 5,540. This is new requested functionality, not a payload reduction. SSR,
+CSR-disabled pages, child hydration, checked JS/TS, all scoped Rust tests, and getter/error
+checks pass. No heap or latency improvement is claimed. Wider calendar/zone/matching and
+page-delivery criteria remain open.
+
+The additive CLDR lookup and required public `DatePatternPlan.week` field are documented in
+migration notes. Direct Rust struct literals require migration; constructors resolve the new
+field from validated data.
+
+Strict Clippy passes for CLDR, IR, the shared planner, ECMAScript, and CLI with all targets and
+features. Checked date consumers pass on TypeScript 5.9.3 and 6.0.3. A forced patch comparison
+against `90d5c10` passes all 223 CLDR checks and identifies exactly the documented
+`DatePatternPlan.week` struct-literal break in the planner; its other 222 checks pass. The
+comparison intentionally fails patch compatibility for that prerelease source change.

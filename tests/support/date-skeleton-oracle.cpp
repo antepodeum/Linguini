@@ -8,6 +8,7 @@
 // Optional --decimal SEPARATOR and --calendar ID prefixes select pinned input details.
 // --midnight-label LABEL enables CLDR's optional midnight policy and appends raw ICU output.
 #include <unicode/dtptngen.h>
+#include <unicode/dtfmtsym.h>
 #include <unicode/fieldpos.h>
 #include <unicode/fpositer.h>
 #include <unicode/gregocal.h>
@@ -79,7 +80,11 @@ int main(int argc, char** argv) {
         }
         const auto skeleton = icu::UnicodeString::fromUTF8(line.substr(first + 1, second - first - 1));
         const auto pattern = directPattern ? icu::UnicodeString::fromUTF8(argv[2]) : generator->getBestPattern(skeleton, status);
-        icu::SimpleDateFormat formatter(pattern, locale, status);
+        // ISO changes week arithmetic; use Gregorian display symbols, which ICU's
+        // ISO symbol table omits (for example, English month names are empty).
+        auto symbolsLocale = locale;
+        if (calendarName == "iso8601") symbolsLocale.setKeywordValue("calendar", "gregorian", status);
+        icu::SimpleDateFormat formatter(pattern, symbolsLocale, status);
         auto* calendar = icu::Calendar::createInstance(
             icu::TimeZone::createTimeZone(icu::UnicodeString("Etc/UTC")), locale, status);
         auto* gregorian = dynamic_cast<icu::GregorianCalendar*>(calendar);
@@ -89,6 +94,7 @@ int main(int argc, char** argv) {
         }
         gregorian->setGregorianChange(-8640000000000000.0, status);
         formatter.adoptCalendar(calendar);
+        if (calendarName == "iso8601") formatter.adoptDateFormatSymbols(new icu::DateFormatSymbols(symbolsLocale, status));
         if (japaneseYear) {
             auto numbering = locale;
             numbering.setKeywordValue("numbers", "jpanyear", status);
@@ -102,7 +108,13 @@ int main(int argc, char** argv) {
         calendar->setTime(std::stod(line.substr(second + 1)), status);
         icu::FieldPositionIterator positions;
         formatter.format(*calendar, result, &positions, status);
-        const icu::UnicodeString original(result);
+        icu::UnicodeString original(result);
+        if (calendarName == "iso8601") {
+            icu::SimpleDateFormat rawFormatter(pattern, locale, status);
+            rawFormatter.setCalendar(*calendar);
+            original.remove();
+            rawFormatter.format(*calendar, original, nullptr, status);
+        }
         if (allowMidnight && !midnightLabel.isEmpty()) {
             const auto displayed = icu::DateTimePatternGenerator::staticGetSkeleton(pattern, status);
             const bool midnight = calendar->get(UCAL_HOUR_OF_DAY, status) == 0 &&
@@ -126,7 +138,7 @@ int main(int argc, char** argv) {
         pattern.toUTF8String(pattern_text);
         result.toUTF8String(formatted);
         std::cout << pattern_text << '\t' << formatted;
-        if (allowMidnight) {
+        if (allowMidnight || calendarName == "iso8601") {
             std::string unmodified;
             original.toUTF8String(unmodified);
             std::cout << '\t' << unmodified;

@@ -18,6 +18,9 @@ pub(super) fn catalog_name(name: &str) -> bool {
 pub(super) fn inline_name(name: &str) -> bool {
     catalog_name(name)
         || plural_name(name)
+        || name
+            .strip_prefix("getWeekYear")
+            .is_some_and(|tail| tail.as_bytes().first().is_some_and(u8::is_ascii_uppercase))
         || matches!(
             name,
             "message"

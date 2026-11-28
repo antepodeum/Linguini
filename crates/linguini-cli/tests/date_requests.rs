@@ -24,6 +24,17 @@ fn native_calendar_requests_build_preview_and_retain_output_on_invalid_calendar(
     );
 }
 
+#[test]
+fn native_iso_requests_build_preview_and_retain_output_on_invalid_calendar() {
+    assert_date_requests(
+        include_str!("../../../tests/fixtures/codegen/date-iso/schema.lgs"),
+        include_str!("../../../tests/fixtures/codegen/date-iso/en.lgl"),
+        include_str!("../../../tests/fixtures/codegen/date-iso.json"),
+        r#"[{"calendar":"iso8601","skeleton":"yMMM"},{"calendar":"gregory","skeleton":"yMMM"},{"calendar":"iso8601","style":"full"}]"#,
+        ("iso8601", "not-a-calendar", "calendar"),
+    );
+}
+
 fn assert_date_requests(
     schema: &str,
     source: &str,

@@ -10,6 +10,14 @@ pub(crate) fn resolve_week_data(
     locale: &str,
     lookup: impl Fn(&str) -> Option<WeekData>,
 ) -> Option<WeekData> {
+    resolve_week_data_with_calendar(locale, None, lookup)
+}
+
+pub(crate) fn resolve_week_data_with_calendar(
+    locale: &str,
+    calendar: Option<&str>,
+    lookup: impl Fn(&str) -> Option<WeekData>,
+) -> Option<WeekData> {
     let locale = canonical_locale_id(locale).ok()?;
     if locale.private_only {
         return None;
@@ -40,7 +48,11 @@ pub(crate) fn resolve_week_data(
         .or_else(|| likely.as_ref()?.region.as_deref())
         .unwrap_or("001");
     let mut week = lookup(territory).or_else(|| lookup("001"))?;
-    if matches!(locale.unicode_keyword("ca"), Some([calendar]) if calendar == "iso8601") {
+    let iso = calendar.map_or_else(
+        || matches!(locale.unicode_keyword("ca"), Some([calendar]) if calendar == "iso8601"),
+        |calendar| calendar == "iso8601",
+    );
+    if iso {
         // ISO minimum days remain four even if rg or fw selects another first weekday.
         week.min_days = 4;
         if region_override.is_none() {
@@ -62,6 +74,70 @@ pub(crate) fn resolve_week_data(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn explicit_calendar_preferences_reuse_locale_override_precedence() {
+        for (locale, calendar, expected) in [
+            (
+                "en-US",
+                "iso8601",
+                WeekData {
+                    first_day: 1,
+                    min_days: 4,
+                },
+            ),
+            (
+                "en-US-u-fw-sun",
+                "iso8601",
+                WeekData {
+                    first_day: 0,
+                    min_days: 4,
+                },
+            ),
+            (
+                "en-AU-u-rg-afzzzz-sd-cabc",
+                "iso8601",
+                WeekData {
+                    first_day: 6,
+                    min_days: 4,
+                },
+            ),
+            (
+                "en-US-u-ca-iso8601",
+                "gregory",
+                WeekData {
+                    first_day: 0,
+                    min_days: 1,
+                },
+            ),
+            (
+                "en-u-ca-buddhist",
+                "iso8601",
+                WeekData {
+                    first_day: 1,
+                    min_days: 4,
+                },
+            ),
+            (
+                "en-u-fw-friday",
+                "iso8601",
+                WeekData {
+                    first_day: 1,
+                    min_days: 4,
+                },
+            ),
+        ] {
+            assert_eq!(
+                crate::compiled_week_data_for_calendar(locale, calendar),
+                Some(expected),
+                "{locale}/{calendar}"
+            );
+        }
+        assert_eq!(
+            crate::compiled_week_data_for_calendar("x-private", "iso8601"),
+            None
+        );
+    }
 
     #[test]
     fn obsolete_subdivisions_keep_their_validity_and_preference_precedence() {

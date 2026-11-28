@@ -1,9 +1,7 @@
 //! Native previews of ISO strings and numeric timestamps through the shared CLDR planner.
 
 use linguini_cldr::compiled_date_formatting;
-use linguini_codegen::{
-    decimal_digit_symbols, DateFormatPart, DatePatternPlan, FormatterRequest, GregorianWeekYearPlan,
-};
+use linguini_codegen::{decimal_digit_symbols, DateFormatPart, DatePatternPlan, FormatterRequest};
 use linguini_ir::{IrFormatter, IrFormatterArgument, IrFormatterKind};
 
 use super::{append_localized_digits, RenderError, SampleValue};
@@ -131,7 +129,8 @@ fn format_date_input(
                         text
                     }
                     'Y' => {
-                        let plan = GregorianWeekYearPlan::for_locale(locale)
+                        let plan = plan
+                            .week
                             .ok_or_else(|| super::missing_cldr_data("week rules", locale))?;
                         let year = i64::from(date.year)
                             + i64::from(plan.year_offset(date.month - 1, date.day, date.weekday));

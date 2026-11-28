@@ -36,6 +36,7 @@ pub(super) fn formatter_data_declaration(
     let mut plans = Vec::new();
     let mut numeric_bindings: Vec<(linguini_codegen::NumberFormatPlan, String)> = Vec::new();
     let mut date_helpers = DateHelperRequirements::default();
+    let mut week_plans = Vec::new();
     let mut date_tables = DateTables::new();
     for request in requests {
         let name = super::formatters::formatter_binding(request);
@@ -93,7 +94,11 @@ pub(super) fn formatter_data_declaration(
                 output.push_str(&source);
                 date_helpers.padding |= helpers.padding;
                 date_helpers.digits |= helpers.digits;
-                date_helpers.week_year |= helpers.week_year;
+                if let Some(week) = helpers.week_year {
+                    if !week_plans.contains(&week) {
+                        week_plans.push(week);
+                    }
+                }
                 date_helpers.japanese |= helpers.japanese;
                 date_helpers.japanese_year |= helpers.japanese_year;
             }
@@ -114,8 +119,9 @@ pub(super) fn formatter_data_declaration(
             .collect::<Vec<_>>();
         output.push_str(&crate::templates::render("formatters/japanese_helpers", context! {tree => calendar::japanese_tree(eras), year => date_helpers.japanese_year, offsets}));
     }
-    if date_helpers.week_year {
-        output.push_str(&week_year_formatter_helper(locale));
+    for week in week_plans {
+        let name = super::formatter_helpers::week_year_binding(locale, week);
+        output.push_str(&week_year_formatter_helper(&name, week));
     }
     if date_helpers.digits {
         let dates = compiled_date_formatting(locale).expect("validated date locale");
@@ -302,7 +308,7 @@ fn number_padding_context(plan: &linguini_codegen::NumberFormatPlan) -> Option<m
 struct DateHelperRequirements {
     japanese: bool,
     japanese_year: bool,
-    week_year: bool,
+    week_year: Option<linguini_codegen::GregorianWeekYearPlan>,
     padding: bool,
     digits: bool,
 }
@@ -449,12 +455,17 @@ fn project_date_parts(
             (character == 'S' && (4..=12).contains(&width)).then(|| "0".repeat(width - 3));
         parts.push(context! { kind => "field", field => character.to_string(), width, table, numeric, period, fraction_zeros, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc,first_year => symbols.first_year });
     }
-    helpers.week_year = fields.contains(&'Y');
+    helpers.week_year = fields
+        .contains(&'Y')
+        .then(|| plan.week.expect("validated week-year field rules"));
+    let week_year_binding = helpers
+        .week_year
+        .map(|week| super::formatter_helpers::week_year_binding(requested_locale, week));
     helpers.japanese = plan.calendar_year == linguini_codegen::CalendarYearPlan::Japanese
         && (fields.contains(&'y') || fields.contains(&'G'));
     helpers.japanese_year = helpers.japanese && fields.contains(&'y');
     let signed_calendar_year = plan.calendar_year.signed_year() && fields.contains(&'y');
-    let minus_sign = (helpers.week_year || signed_calendar_year).then(|| {
+    let minus_sign = (helpers.week_year.is_some() || signed_calendar_year).then(|| {
         compiled_number_formatting(requested_locale)
             .expect("validated numeric date symbols")
             .minus_sign
@@ -480,6 +491,7 @@ fn project_date_parts(
             signed_calendar_year,
             signed_calendar_year_parts => signed_calendar_year && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.symbol == 'y' && field.width > 1))),
             week_year => fields.contains(&'Y'),
+            week_year_binding,
             month_week => fields.contains(&'W'),
             minus_sign,
             signed_week_year,

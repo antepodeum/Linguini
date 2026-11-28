@@ -3,7 +3,7 @@ use super::*;
 fn runtime(locale: &str, pattern: &str, exported: bool) -> String {
     let dates = linguini_cldr::compiled_date_formatting(locale).unwrap();
     let compiled = date_parts(pattern, &dates, "formatWeekYear", locale);
-    assert!(compiled.helpers.week_year);
+    assert!(compiled.helpers.week_year.is_some());
     let formatter = crate::templates::render(
         "formatters/date",
         minijinja::context! { name => "formatWeekYear", exported, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result },
@@ -12,7 +12,7 @@ fn runtime(locale: &str, pattern: &str, exported: bool) -> String {
     assert_eq!(formatter.matches("date.getUTCMonth()").count(), 1);
     let mut output = formatter;
     output.push_str(&date_formatter_helpers(compiled.helpers.padding));
-    output.push_str(&week_year_formatter_helper(locale));
+    output.push_str(&locale_week_year_helper(locale));
     if compiled.helpers.digits {
         output.push_str(&digit_formatter_helper(dates.digits));
     }
@@ -75,7 +75,7 @@ function reference(date, firstDay, minDays) {
             "new Date(",
         ] {
             // coerceDate constructs the selected input Date; week arithmetic must not allocate one.
-            let helper = week_year_formatter_helper(locale);
+            let helper = locale_week_year_helper(locale);
             assert!(!helper.contains(forbidden), "{locale}: {forbidden}");
         }
         script.push_str(&format!(r#"
@@ -126,8 +126,8 @@ fn week_year_helpers_are_demand_selected_and_preserve_calendar_years() {
     assert!(!selected.contains("weekYearSign"));
     assert!(!selected.contains("weekYearMagnitude"));
     assert!(!selected.contains("padNumber"));
-    assert!(!week_year_formatter_helper("en-US").contains("month === 0"));
-    assert!(week_year_formatter_helper("en-GB").contains("month === 0"));
+    assert!(!locale_week_year_helper("en-US").contains("month === 0"));
+    assert!(locale_week_year_helper("en-GB").contains("month === 0"));
     let emitted = runtime("en-GB", "Y'|'y'|'G'|'MMM'|'QQ", false);
     let script = format!(
         r#"{emitted}

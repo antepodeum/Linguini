@@ -58,12 +58,33 @@ pub(super) fn date_formatter_helpers(padding: bool) -> String {
     templates::render("date_helpers", context! { padding })
 }
 
-pub(super) fn week_year_formatter_helper(locale: &str) -> String {
-    let plan = linguini_codegen::GregorianWeekYearPlan::for_locale(locale)
-        .expect("validated Gregorian week-year data");
+pub(super) fn week_year_binding(
+    locale: &str,
+    plan: linguini_codegen::GregorianWeekYearPlan,
+) -> String {
+    if Some(plan) == linguini_codegen::GregorianWeekYearPlan::for_locale(locale) {
+        return "getWeekYear".to_owned();
+    }
+    let weekday = [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+    ][usize::from((7 - plan.weekday_shift) % 7)];
+    format!("getWeekYear{weekday}{}Days", 7 - plan.anchor_offset)
+}
+
+pub(super) fn week_year_formatter_helper(
+    name: &str,
+    plan: linguini_codegen::GregorianWeekYearPlan,
+) -> String {
     templates::render(
         "week_year_helpers",
         context! {
+            name,
             weekday_shift => plan.weekday_shift, anchor_offset => plan.anchor_offset,
             previous_last_day => plan.previous_last_day, next_first_day => plan.next_first_day,
         },
