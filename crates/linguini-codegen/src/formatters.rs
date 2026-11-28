@@ -35,6 +35,9 @@ impl FormatterRequest {
                     .retain(|argument| argument.name != "calendar" || argument.value != "gregory");
             }
         }
+        if formatter.kind == IrFormatterKind::Currency {
+            normalize_currency_usage(&mut formatter);
+        }
         let default = match formatter.kind {
             IrFormatterKind::Number => Some(("style", "decimal")),
             IrFormatterKind::Currency => Some(("display", "symbol")),
@@ -91,6 +94,36 @@ impl FormatterRequest {
             .iter()
             .find(|item| item.name == name)
             .map(|item| item.value.as_str())
+    }
+}
+
+fn normalize_currency_usage(formatter: &mut IrFormatter) {
+    let mut usages = formatter
+        .arguments
+        .iter()
+        .filter(|argument| argument.name == "usage");
+    let Some(usage) = usages.next() else { return };
+    if usages.next().is_some() {
+        return;
+    }
+    let equivalent = usage.value == "standard"
+        || (usage.value == "cash" && {
+            let mut codes = formatter
+                .arguments
+                .iter()
+                .filter(|argument| argument.name == "code");
+            let code = codes.next();
+            code.filter(|_| codes.next().is_none())
+                .and_then(|code| linguini_cldr::compiled_currency_fraction(&code.value))
+                .is_some_and(|fraction| {
+                    fraction.cash_digits == fraction.digits
+                        && fraction.cash_rounding == fraction.rounding
+                })
+        });
+    if equivalent {
+        formatter
+            .arguments
+            .retain(|argument| argument.name != "usage");
     }
 }
 
@@ -419,5 +452,55 @@ mod tests {
             request(&[("time_style", "long"), ("style", "short")]).key()
         );
         assert_ne!(request(&[("ab", "c")]).key(), request(&[("a", "bc")]).key());
+    }
+
+    #[test]
+    fn equivalent_cash_and_explicit_standard_requests_share_the_default() {
+        let request = |code: &str, usage: Option<&str>| {
+            let mut arguments = vec![linguini_ir::IrFormatterArgument {
+                name: "code".into(),
+                value: code.into(),
+            }];
+            if let Some(usage) = usage {
+                arguments.push(linguini_ir::IrFormatterArgument {
+                    name: "usage".into(),
+                    value: usage.into(),
+                });
+            }
+            FormatterRequest::new(&IrFormatter {
+                kind: IrFormatterKind::Currency,
+                arguments,
+            })
+        };
+        for code in ["USD", "JPY", "BHD", "ZZZ"] {
+            assert_eq!(request(code, None), request(code, Some("standard")));
+            assert_eq!(request(code, None), request(code, Some("cash")));
+        }
+        for code in ["CHF", "CAD", "DKK", "CZK"] {
+            assert_eq!(request(code, None), request(code, Some("standard")));
+            assert_ne!(request(code, None), request(code, Some("cash")));
+        }
+        assert_eq!(
+            request("CHF", Some("invalid")).argument("usage"),
+            Some("invalid")
+        );
+        assert!(crate::NumberFormatPlan::currency_with_usage(
+            "en", "CHF", false, "symbol", "invalid"
+        )
+        .is_none());
+        let mut duplicate = request("CHF", Some("cash")).formatter;
+        duplicate.arguments.push(linguini_ir::IrFormatterArgument {
+            name: "usage".into(),
+            value: "standard".into(),
+        });
+        assert_eq!(
+            FormatterRequest::new(&duplicate)
+                .formatter
+                .arguments
+                .iter()
+                .filter(|argument| argument.name == "usage")
+                .count(),
+            2
+        );
     }
 }

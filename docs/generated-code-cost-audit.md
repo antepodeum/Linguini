@@ -1786,3 +1786,37 @@ pages request no scripts. Measured complete formatter payloads are 15,208/6,667/
 English and 15,311/6,716/5,269 in French (raw/gzip/Brotli). The new arbitrary-Date functionality
 requires historical eras; these are feature costs, not claimed size savings. Further calendar,
 zone, count-dependent week, representation-cost, and exact-delivery criteria remain open.
+
+## Compiled cash currency usage
+
+GEN-A117 adds static `usage = "cash"` through the existing shared currency plan. Compilation
+chooses pinned `cashDigits`/`cashRounding`, including their inherited defaults, before rendering
+the specialized number formatter. Standard usage remains the default. Requests whose selected
+fraction precision and rounding match standard currency behavior share an implementation.
+Generated code contains no usage switch, cash metadata, CLDR pattern parser, or host Intl call.
+No JavaScript formatter template is duplicated for this feature.
+
+The [pinned supplemental currency rules](https://www.unicode.org/reports/tr35/tr35-78/tr35-numbers.html#Supplemental_Currency_Data)
+define both fraction bounds through digits/cashDigits. The independent ICU 78.3 oracle retains
+its own currency rounding and applies those bounds. In particular, ICU's default DKK cash
+precision emits one digit for its 0.5 increment; pinned cashDigits inherits two. The oracle uses
+ICU `Precision::increment(...).withMinFraction(...)` and records every differing unconfigured
+ICU result as `icu_expected`, rather than replacing evidence silently. There are 168 such
+samples, all DKK cash; every other raw ICU result agrees.
+
+The corpus covers 128 plans, eight locales, nine currencies, and 1,792 exact outcomes: standard
+and cash, symbol/code display, accounting, negative zero, half-up ties, cash increments, zero
+fraction currencies, supplementary/bidi digits, unknown codes, and large exact values. Generated
+execution also verifies representable numbers, integer BigInts, single coercion, caller error
+identity, invalid input, and non-finite values. Native/source checks add 2,380 comparisons;
+ordinary/physical/standalone projects exercise aliases, calls, forms, and default sharing.
+All 88 common-plan, 60 IR, 246 emitter, seven scoped CLI currency tests, and strict checked JS/TS
+pass. Existing curated generated expectations retain their bytes.
+
+The production Kit fixture checks prerender/live SSR, hydration, and no-JavaScript output.
+It retains one selected 17-message/14-function formatter payload per locale; the unrelated
+page's two-message payload omits DKK and all numeric/date machinery. Disabled-CSR pages request
+no scripts. Formatter payload sizes are 15,723/6,758/5,267 bytes in English and
+15,824/6,803/5,298 in French (raw/gzip/Brotli). These are feature costs, not size savings.
+Other currency displays, numeric/calendar options, and broader exact-delivery/cost criteria
+remain open.

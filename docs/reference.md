@@ -594,8 +594,15 @@ surface. Current guarantees are:
   to the number. Decimal/currency previews consume
   the shared `NumberFormatPlan` for affixes, grouping thresholds, fraction precision, and
   rounding increments, including the effective supplemental currency override. Invalid or
-  unsupported internal plan shapes fail explicitly. Currency display-name/plural forms and
-  cash-rounding selection are not exposed.
+  unsupported internal plan shapes fail explicitly.
+  Static `usage = "cash"` selects the currency's pinned cash fraction digits and rounding
+  increment. For example, English `@currency(code = "CHF", usage = "cash")` rounds `1.025`
+  to `CHF 1.05`; code-display DKK rounds `1.25` to `DKK 1.50`, retaining its two fraction
+  digits. CZK cash uses zero fraction digits. Omitted usage and `usage = "standard"` keep
+  standard currency precision. Cash and standard requests share an implementation when their
+  pinned precision and rounding are identical. Usage works through the same aliases, calls,
+  previews, and SSR paths; other usage values fail validation. Currency display-name/plural
+  forms are not exposed.
 - `@date` accepts a valid `Date`, epoch-millisecond number, ISO `YYYY-MM-DD`, or
   ISO date-time string. Date-only and zone-less date-time input is interpreted
   in UTC, and output is host-time-zone independent. `style` selects a CLDR date

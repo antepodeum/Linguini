@@ -1,0 +1,3 @@
+fn Echo(value: String) { _ => {value} }
+impl Mode { receipt { form label(value: Decimal) { _ => {value @currency(code = "DKK", usage = "cash", display = "code", accounting = "true")} } } }
+root = {value}|{Echo(amount @currency(code = "CHF", usage = "cash", display = "code", accounting = "true"))}|{mode.label(amount)}|{amount @currency(code = "USD", usage = "cash")}|{amount @currency(code = "USD")}

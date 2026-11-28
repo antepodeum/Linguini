@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Cash currency requests
+
+`@currency(code = "CHF", usage = "cash")` selects pinned cash precision and rounding during
+compilation. `usage = "standard"` and omitted usage preserve existing output. Regenerate to use
+cash formatting; no adapter configuration changes are required. Rust backend authors can use
+`NumberFormatPlan::currency_with_usage`; existing currency constructors retain standard behavior.
+Cash DKK retains the pinned two fraction digits, including `1.50` rather than ICU's default
+one-digit cash display. Unsupported usage values fail source validation.
+
 ## Enum-alias form properties
 
 Enum-valued form properties now resolve alias chains before function/form argument checks.

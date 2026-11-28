@@ -692,6 +692,13 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       workspace Clippy, Rust 1.87 native/WASM, and 223 patch API checks pass. Sixteen complete
       Vite 7/8 consumers retain exact bytes; only selected optional-integer plans gain a zero
       comparison. Broader pattern semantics and final integration criteria remain open.
+      Static cash usage now selects pinned currency precision/rounding in the shared plan
+      (GEN-A117); equivalent cash/default requests share implementations. The 128-plan corpus
+      checks 1,792 ICU outcomes with pinned fraction bounds and preserves 168 raw DKK precision
+      differences. Native/source paths add 2,380 comparisons, with ordinary/physical/standalone,
+      checked JS/TS, and real SSR/hydration coverage. Existing goldens remain unchanged.
+      Other currency displays and broader number-pattern semantics remain open.
+
 - [x] #179 — Validate model limits before narrowing integer casts.
 - [x] #180 — Share the runtime plural grammar. Generated Rust predicates and TypeScript predicates
   both lower the canonical `linguini-cldr::PluralRule`; neither target reparses CLDR rule text.
@@ -2037,6 +2044,9 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Cash usage now selects the pinned fraction bounds and increment before generation
+      (GEN-A117), reusing the existing specialized number templates. No usage dispatcher or
+      cash metadata is emitted; equivalent standard/cash requests share one formatter.
       Fraction widths 4–12 now use compact compiled zero suffixes instead of runtime `padEnd`
       (GEN-A106). The full millisecond domain across sixteen widths, custom getter/coercion
       values, error identity, pinned ICU output, checked JS/TS, and complete Vite 7/8 consumers

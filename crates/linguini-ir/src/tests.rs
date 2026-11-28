@@ -1577,3 +1577,35 @@ fn nested_formatter_results_are_strings_and_all_annotations_are_validated() {
         );
     }
 }
+
+#[test]
+fn currency_usage_is_static_and_validated_in_aliases_and_expressions() {
+    for usage in ["standard", "cash"] {
+        let schema = lower_schema(&parse_schema(&format!("type Price = Decimal @currency(code = \"CHF\", usage = {usage:?})\nroot(value: Price, amount: Decimal)\n")).unwrap());
+        let locale = lower_locale(&parse_locale(&format!("root = {{value}} / {{amount @currency(code = \"DKK\", usage = {usage:?}, accounting = \"true\", display = \"code\")}}\n")).unwrap());
+        validate_ir(&schema, &locale).unwrap();
+    }
+    let schema = lower_schema(&parse_schema("root(value: Decimal)\n").unwrap());
+    for usage in ["Cash", "cash ", "bank", ""] {
+        let locale = lower_locale(
+            &parse_locale(&format!(
+                "root = {{value @currency(code = \"CHF\", usage = {usage:?})}}\n"
+            ))
+            .unwrap(),
+        );
+        let errors = validate_ir(&schema, &locale).unwrap_err();
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.code == "IR031" && error.message.contains("usage")),
+            "{errors:?}"
+        );
+    }
+    let duplicate = parse_locale(
+        "root = {value @currency(code = \"CHF\", usage = \"cash\", usage = \"standard\")}\n",
+    )
+    .unwrap_err();
+    assert!(duplicate.iter().any(|error| error
+        .message
+        .contains("duplicate annotation argument `usage`")));
+}

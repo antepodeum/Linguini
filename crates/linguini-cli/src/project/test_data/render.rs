@@ -639,10 +639,11 @@ impl<'a> Renderer<'a> {
         let code = formatter_argument(arguments, "code").unwrap_or("USD");
         let accounting = formatter_argument(arguments, "accounting") == Some("true");
         let display = formatter_argument(arguments, "display").unwrap_or("symbol");
-        let plan = NumberFormatPlan::currency_with_display(self.locale, code, accounting, display).ok_or_else(|| {
+        let usage = formatter_argument(arguments, "usage").unwrap_or("standard");
+        let plan = NumberFormatPlan::currency_with_usage(self.locale, code, accounting, display, usage).ok_or_else(|| {
             RenderError::Unsupported {
                 detail: format!(
-                    "missing required CLDR currency formatting or fraction data for preview locale `{}` and currency `{code}` with display `{display}`",
+                    "missing required CLDR currency formatting or fraction data for preview locale `{}` and currency `{code}` with display `{display}` and usage `{usage}`",
                     self.locale
                 ),
             }
@@ -1155,6 +1156,7 @@ fn increment_integer(integer: &mut String) {
 mod tests {
     mod currency_affixes;
     mod currency_display;
+    mod currency_usage;
     mod date_corpus;
     mod date_defaults;
     mod decimal_separator;

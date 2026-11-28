@@ -23,6 +23,23 @@ impl NumberFormatPlan {
         accounting: bool,
         display: &str,
     ) -> Option<Self> {
+        Self::currency_with_usage(locale, code, accounting, display, "standard")
+    }
+
+    /// Compile currency precision and rounding for standard or cash usage.
+    /// Unsupported static options, locales, codes, or numeric plans return `None`.
+    pub fn currency_with_usage(
+        locale: &str,
+        code: &str,
+        accounting: bool,
+        display: &str,
+        usage: &str,
+    ) -> Option<Self> {
+        let cash = match usage {
+            "standard" => false,
+            "cash" => true,
+            _ => return None,
+        };
         let code = code.to_ascii_uppercase();
         let numbers = compiled_number_formatting(locale)?;
         let currency = compiled_currency_formatting(locale)?;
@@ -33,8 +50,13 @@ impl NumberFormatPlan {
             _ => return None,
         };
         let mut pattern = select_pattern(&currency, symbol, accounting);
-        pattern.positive.min_fraction_digits = fraction.digits;
-        pattern.positive.max_fraction_digits = fraction.digits;
+        let (digits, rounding) = if cash {
+            (fraction.cash_digits, fraction.cash_rounding)
+        } else {
+            (fraction.digits, fraction.rounding)
+        };
+        pattern.positive.min_fraction_digits = digits;
+        pattern.positive.max_fraction_digits = digits;
         let numbers = linguini_cldr::NumberFormatData {
             decimal_symbol: currency.decimal_symbol,
             group_symbol: currency.group_symbol,
@@ -45,7 +67,7 @@ impl NumberFormatPlan {
             Some(symbol),
             Some(&code),
             &numbers,
-            Some(&fraction.rounding.to_string()),
+            Some(&rounding.to_string()),
         )
     }
 }

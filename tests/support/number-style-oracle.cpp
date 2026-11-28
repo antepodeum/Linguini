@@ -1,11 +1,14 @@
 // Maintainer oracle: compile with pkg-config --cflags --libs icu-i18n icu-uc.
 // Input: locale<TAB>pinned number pattern<TAB>minimum grouping digits<TAB>exact input.
-// Optional arguments: currency code, then symbol/code display. Currency spacing is
+// Optional arguments: currency code, symbol/code display, standard/cash usage, fraction width.
+// Currency spacing is
 // disabled because the supplied pinned pattern already selects its letter-boundary variant.
 #include <unicode/decimfmt.h>
 #include <unicode/dcfmtsym.h>
 #include <unicode/fpositer.h>
 #include <unicode/locid.h>
+#include <unicode/numberformatter.h>
+#include <unicode/formattednumber.h>
 #include <unicode/stringpiece.h>
 #include <unicode/unistr.h>
 #include <unicode/unum.h>
@@ -15,10 +18,12 @@
 #include <vector>
 
 int main(int argc, char** argv) {
-    if (argc != 1 && argc != 3) return 2;
-    const std::string currency = argc == 3 ? argv[1] : "";
-    const std::string display = argc == 3 ? argv[2] : "";
-    if (argc == 3 && (currency.size() != 3 || (display != "symbol" && display != "code"))) return 2;
+    if (argc != 1 && argc != 3 && argc != 4 && argc != 5) return 2;
+    const std::string currency = argc >= 3 ? argv[1] : "";
+    const std::string display = argc >= 3 ? argv[2] : "";
+    const std::string usage = argc >= 4 ? argv[3] : "standard";
+    if (usage != "standard" && usage != "cash") return 2;
+    if (argc >= 3 && (currency.size() != 3 || (display != "symbol" && display != "code"))) return 2;
     std::string line;
     while (std::getline(std::cin, line)) {
         std::array<std::string, 4> fields;
@@ -56,6 +61,7 @@ int main(int argc, char** argv) {
             const UChar code[] = {static_cast<UChar>(currency[0]), static_cast<UChar>(currency[1]),
                 static_cast<UChar>(currency[2]), 0};
             formatter.setCurrency(code, status);
+            if (usage == "cash") formatter.setCurrencyUsage(UCURR_USAGE_CASH, &status);
             if (display == "code") {
                 auto selected = *formatter.getDecimalFormatSymbols();
                 selected.setSymbol(icu::DecimalFormatSymbols::kCurrencySymbol,
@@ -65,20 +71,47 @@ int main(int argc, char** argv) {
         }
         formatter.setMinimumGroupingDigits(std::stoi(fields[2]));
         formatter.setRoundingMode(icu::DecimalFormat::kRoundHalfUp);
+        if (argc == 5) {
+            const int digits = std::stoi(argv[4]);
+            formatter.setMinimumFractionDigits(digits);
+            formatter.setMaximumFractionDigits(digits);
+        }
         icu::UnicodeString result;
-        icu::FieldPositionIterator positions;
-        formatter.format(icu::StringPiece(fields[3]), result, &positions, status);
+        std::vector<std::pair<int32_t, int32_t>> ranges;
+        auto addRange = [&](int field, int32_t start, int32_t end) {
+            if (field == UNUM_INTEGER_FIELD || field == UNUM_FRACTION_FIELD || field == UNUM_EXPONENT_FIELD)
+                ranges.emplace_back(start, end);
+        };
+        if (argc == 5) {
+            const int width = std::stoi(argv[4]);
+            const double increment = formatter.getRoundingIncrement();
+            const auto precision = increment == 0
+                ? icu::number::Precision::fixedFraction(width)
+                : icu::number::Precision::increment(increment).withMinFraction(width);
+            const auto* base = formatter.toNumberFormatter(status);
+            if (!base || U_FAILURE(status)) return 3;
+            auto formatted = base->precision(precision).formatDecimal(icu::StringPiece(fields[3]), status);
+            result = formatted.toString(status);
+            icu::ConstrainedFieldPosition position;
+            position.constrainCategory(UFIELD_CATEGORY_NUMBER);
+            while (formatted.nextPosition(position, status)) {
+                addRange(position.getField(), position.getStart(), position.getLimit());
+            }
+        } else {
+            icu::FieldPositionIterator positions;
+            formatter.format(icu::StringPiece(fields[3]), result, &positions, status);
+            icu::FieldPosition position;
+            while (positions.next(position)) {
+                addRange(position.getField(), position.getBeginIndex(), position.getEndIndex());
+            }
+        }
         if (U_FAILURE(status)) {
             std::cerr << u_errorName(status) << '\n';
             return 3;
         }
         std::vector<bool> numeric(result.length());
-        icu::FieldPosition position;
-        while (positions.next(position)) {
-            if (position.getField() != UNUM_INTEGER_FIELD
-                && position.getField() != UNUM_FRACTION_FIELD
-                && position.getField() != UNUM_EXPONENT_FIELD) continue;
-            for (int32_t index = position.getBeginIndex(); index < position.getEndIndex(); index++) numeric[index] = true;
+        for (const auto& range : ranges) {
+            for (int32_t index = range.first; index < range.second; index++) numeric[index] = true;
         }
         icu::UnicodeString localized;
         for (int32_t index = 0; index < result.length();) {

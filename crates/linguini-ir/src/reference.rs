@@ -1779,7 +1779,9 @@ fn validate_formatters(
     for formatter in formatters {
         let (allowed, expected_type): (&[&str], Option<&str>) = match &formatter.kind {
             FormatterKind::Number => (&["style"], Some("numeric")),
-            FormatterKind::Currency => (&["code", "accounting", "display"], Some("numeric")),
+            FormatterKind::Currency => {
+                (&["code", "accounting", "display", "usage"], Some("numeric"))
+            }
             FormatterKind::Date => (
                 &["style", "time_style", "skeleton", "calendar"],
                 Some("Date"),
@@ -1864,6 +1866,15 @@ fn validate_formatters(
                     errors.push(IrReferenceError::new(
                         "IR031",
                         "currency formatter option `display` must be symbol or code",
+                        span,
+                    ));
+                }
+                ("currency", "usage")
+                    if !matches!(argument.value.as_str(), "standard" | "cash") =>
+                {
+                    errors.push(IrReferenceError::new(
+                        "IR031",
+                        "currency formatter option `usage` must be standard or cash",
                         span,
                     ));
                 }

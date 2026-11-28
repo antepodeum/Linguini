@@ -1,0 +1,4 @@
+type Cash = Decimal @currency(code = "CHF", usage = "cash", display = "code", accounting = "true")
+type Amount = Cash
+enum Mode { receipt }
+root(value: Amount, amount: Decimal, mode: Mode)

@@ -19,3 +19,4 @@
 <p data-roc-stamp>{l.main.roc_stamp('1911-12-31T23:00:00-01:00')}</p>
 <p data-japanese-before>{l.main.japanese_stamp('2019-04-30')}</p>
 <p data-japanese-stamp>{l.main.japanese_stamp('2019-04-30T23:00:00-01:00')}</p>
+<p data-cash-currency>{l.main.cash_currency({value:'1.25'})}</p>
