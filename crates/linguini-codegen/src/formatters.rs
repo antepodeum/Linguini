@@ -8,7 +8,7 @@ use linguini_ir::{
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A canonical formatter request. Argument order never changes its identity;
-/// explicit decimal number styles and symbol currency displays share their default requests.
+/// Explicit decimal, currency-symbol, and date-only medium defaults share requests.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormatterRequest {
     pub formatter: IrFormatter,
@@ -20,6 +20,9 @@ impl FormatterRequest {
         let default = match formatter.kind {
             IrFormatterKind::Number => Some(("style", "decimal")),
             IrFormatterKind::Currency => Some(("display", "symbol")),
+            // With time_style, an explicit date style adds the date component. Keeping all
+            // multi-argument requests also preserves skeleton conflicts and invalid IR.
+            IrFormatterKind::Date if formatter.arguments.len() == 1 => Some(("style", "medium")),
             _ => None,
         };
         if let Some((name, value)) = default {
@@ -289,6 +292,65 @@ mod tests {
                 .count(),
             1
         );
+    }
+
+    #[test]
+    fn date_only_medium_shares_default_without_erasing_time_or_invalid_arguments() {
+        let request = |arguments: &[(&str, &str)]| {
+            FormatterRequest::new(&IrFormatter {
+                kind: IrFormatterKind::Date,
+                arguments: arguments
+                    .iter()
+                    .map(|(name, value)| linguini_ir::IrFormatterArgument {
+                        name: (*name).into(),
+                        value: (*value).into(),
+                    })
+                    .collect(),
+            })
+        };
+        let default = request(&[]);
+        let medium = request(&[("style", "medium")]);
+        assert_eq!(default, medium);
+        for arguments in [
+            vec![("style", "medium"), ("time_style", "short")],
+            vec![("style", "medium"), ("skeleton", "yMd")],
+            vec![("style", "medium"), ("style", "short")],
+            vec![("style", "medium"), ("unknown", "ignored")],
+        ] {
+            let retained = request(&arguments);
+            assert_eq!(retained.formatter.arguments.len(), arguments.len());
+            assert_ne!(retained.key(), default.key());
+        }
+        let mut locales = BTreeSet::new();
+        for locale in linguini_cldr::locale_resolution_candidates() {
+            let Some(dates) = linguini_cldr::compiled_date_formatting(locale) else {
+                continue;
+            };
+            if !locales.insert(dates.locale) {
+                continue;
+            }
+            assert_eq!(
+                crate::date_request_pattern(&dates, &default).unwrap(),
+                dates.date_formats.medium,
+                "{locale}"
+            );
+            assert!(matches!(
+                crate::date_request_pattern(
+                    &dates,
+                    &request(&[("style", "medium"), ("skeleton", "yMd")])
+                ),
+                Err(crate::DatePatternError::ConflictingSkeletonStyles)
+            ));
+            let date_time = request(&[("style", "medium"), ("time_style", "short")]);
+            let time = request(&[("time_style", "short")]);
+            assert_ne!(date_time.key(), time.key());
+            assert_ne!(
+                crate::date_request_pattern(&dates, &date_time).unwrap(),
+                crate::date_request_pattern(&dates, &time).unwrap(),
+                "{locale}"
+            );
+        }
+        assert_eq!(locales.len(), 508);
     }
 
     #[test]

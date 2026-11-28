@@ -1155,6 +1155,7 @@ fn increment_integer(integer: &mut String) {
 mod tests {
     mod currency_affixes;
     mod currency_display;
+    mod date_defaults;
     mod decimal_separator;
     mod number_rounding;
     mod number_styles;

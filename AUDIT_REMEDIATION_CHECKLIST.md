@@ -1930,6 +1930,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Date-only explicit medium style now shares the omitted default request before emission
+      (GEN-A98). The 508-record pattern matrix, four-locale source/SDK/native execution,
+      getter/error observations, checked JS/TS, and complete Vite 7/8 consumers verify reuse
+      without erasing date-plus-time, time-only, skeleton, or invalid-combination semantics.
       Currency code display is now selected statically through the existing shared currency
       planner (GEN-A93). Precision, accounting, letter-boundary spacing, separators, and ISO text
       resolve before emission; default-symbol requests deduplicate. ICU/source/SDK/native/type/

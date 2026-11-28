@@ -1382,3 +1382,26 @@ The previous generator rejected these skeletons, so these are absolute supported
 costs. Existing code/declaration/map goldens retain their bytes. No speed/heap improvement or completion of
 general distance matching, missing-field synthesis, calendars, zones, or the full page matrix
 is claimed.
+
+## Default date request reuse
+
+GEN-A98 canonicalizes date-only `style = "medium"` to the default request before helper
+selection. An alias, direct inputs, a forwarded function result, an inline input, and a
+callable form share one date formatter. Date-plus-time, time-only, and skeleton controls
+retain separate functions. Multi-argument requests retain all arguments for validation.
+
+The pattern matrix covers all 508 Gregorian records. Four locales execute ordinary,
+physical, and standalone output, including named calls, BCE/CE timestamps, caller getter
+counts, and thrown error identity. Native source previews match generated output, and the
+curated consumer passes the existing strict JavaScript/TypeScript gate.
+
+The complete nine-format-use English consumer emits one import-free chunk:
+
+| Vite | Before minified / gzip / Brotli | After minified / gzip / Brotli |
+| --- | ---: | ---: |
+| 7.3.3 | 2,177 / 974 / 860 | 2,043 / 964 / 862 |
+| 8.0.13 | 2,115 / 961 / 851 | 1,987 / 957 / 842 |
+
+Both retain identical outputs and eight year-getter reads for eight date-bearing calls.
+The Vite 7 Brotli result increases by two bytes despite removing a duplicate implementation;
+no across-the-board compressed-size or execution-speed improvement is claimed.

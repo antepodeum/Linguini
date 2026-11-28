@@ -28,6 +28,14 @@ contexts. Exact skeletons and existing styles retain their output and precedence
 changes are required. This adds year-width matching; general distance matching, missing-field
 synthesis, other calendars, and selectable time zones remain unsupported.
 
+## Default date request reuse
+
+Regenerate output to share the date-only `@date(style = "medium")` implementation with
+the omitted date style. Results and call signatures are unchanged; date-plus-time, time-only,
+and skeleton requests retain their semantics. No application changes are required.
+For Rust backend authors, `FormatterRequest::new` canonicalizes this single-argument default;
+multi-argument requests retain all arguments, including invalid combinations for validation.
+
 ## Callable form attribute names
 
 Regenerate output for callable enum rows with attributes named `name`, `length`, `caller`,

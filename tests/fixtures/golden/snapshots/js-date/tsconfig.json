@@ -8,5 +8,5 @@
     "strict": true,
     "target": "ES2022"
   },
-  "include": ["date.js", "consumer.js", "week-year.js", "month-week-*.js", "constant-weeks.js", "../js-year-widths/standalone.js", "../js-year-widths/consumer.ts"]
+  "include": ["date.js", "consumer.js", "week-year.js", "month-week-*.js", "constant-weeks.js", "../js-year-widths/standalone.js", "../js-year-widths/consumer.ts", "../js-date-defaults/standalone.js", "../js-date-defaults/consumer.ts"]
 }
