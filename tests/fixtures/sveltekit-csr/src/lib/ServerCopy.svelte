@@ -15,6 +15,7 @@
 <p data-style-engineering>{l.main.engineering('12345.678')}</p>
 <p data-currency-code>{l.main.currency_code({value:'1.005'})}</p>
 <p data-narrow-currency>{l.main.narrow_currency('1234.5')}</p>
+<p data-standard-currency>{l.main.standard_currency('1234.5')}</p>
 <p data-precise-stamp>{l.main.precise_stamp('2024-01-01T00:00:00.123Z')}</p>
 <p data-fallback-stamp>{l.main.fallback_stamp({value:'2024-01-01T00:00:00.123Z'})}</p>
 <p data-buddhist-stamp>{l.main.buddhist_stamp('2024-01-01')}</p>

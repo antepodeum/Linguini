@@ -24,9 +24,7 @@ fn currency_displays_share_default_symbol_requests_in_every_module_shape() {
             .unwrap()
             .contents;
         for name in [
-            "formatCurrency_code_USD",
             "formatCurrency_code_USD_display_code",
-            "formatCurrency_code_CAD_display_narrowSymbol",
             "parseGeneratedDecimal",
             "roundTo2FractionDigits",
         ] {
@@ -36,6 +34,14 @@ fn currency_displays_share_default_symbol_requests_in_every_module_shape() {
                 "{path}/{name}"
             );
         }
+        assert_eq!(
+            source.matches("function formatCurrency_code_USD(").count()
+                + source
+                    .matches("function formatCurrency_code_CAD_display_narrowSymbol(")
+                    .count(),
+            1,
+            "{path}: identical plans share one body"
+        );
         for absent in [
             "display_symbol",
             "coerceDate",
@@ -51,6 +57,9 @@ import assert from 'node:assert/strict';
 const ordinary=await import('./locales/en.js');
 const physical=await import({physical:?});
 const standalone=await import('./standalone.js');
+const helpers=await import('./locales/en/_runtime.js');
+assert.equal(helpers.formatCurrency_code_USD,helpers.formatCurrency_code_CAD_display_narrowSymbol);
+assert.notEqual(helpers.formatCurrency_code_USD,helpers.formatCurrency_code_USD_display_code);
 Intl.NumberFormat=class{{constructor(){{throw Error('no host formatter');}}}};
 for(const root of [ordinary.root,physical.message,standalone.message]) {{
  assert.equal(root('1.005','1.005'),'USD\u00a01.01|$1.01|$1.01|$1.01');
@@ -60,6 +69,10 @@ for(const root of [ordinary.root,physical.message,standalone.message]) {{
  let reads=0;
  assert.equal(root({{toString(){{reads++;return '1.005'}}}},0),'USD\u00a01.01|$0.00|$0.00|$0.00');
  assert.equal(reads,1);
+ let amountReads=0;
+ const amount={{[Symbol.toPrimitive](hint){{assert.equal(hint,'string');return String(++amountReads)+'.005';}}}};
+ assert.equal(root('1.005',amount),'USD\u00a01.01|$1.01|$2.01|$3.01');
+ assert.equal(amountReads,3,'sharing an implementation must not merge input conversions');
  assert.throws(()=>root('invalid',0),RangeError);
 }}
 console.log('ok');

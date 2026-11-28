@@ -27,6 +27,90 @@ fn selected_request(case: &serde_json::Value) -> FormatterRequest {
 }
 
 #[test]
+fn numeric_plan_sharing_preserves_locale_affixes_precision_and_call_observations() {
+    let requests = [
+        request(IrFormatterKind::Currency, &[("code", "USD")]),
+        request(
+            IrFormatterKind::Currency,
+            &[("code", "CAD"), ("display", "narrowSymbol")],
+        ),
+        request(
+            IrFormatterKind::Currency,
+            &[
+                ("code", "CAD"),
+                ("display", "narrowSymbol"),
+                ("usage", "cash"),
+            ],
+        ),
+        request(
+            IrFormatterKind::Currency,
+            &[("code", "USD"), ("display", "code")],
+        ),
+        request(
+            IrFormatterKind::Currency,
+            &[("code", "USD"), ("accounting", "true")],
+        ),
+        request(IrFormatterKind::Number, &[]),
+    ];
+    let names = requests.iter().map(formatter_binding).collect::<Vec<_>>();
+    for (locale, shared, expected, zero) in [
+        (
+            "en",
+            true,
+            ["$1.03", "$1.03", "$1.05", "USD\u{a0}1.03", "$1.03", "1.03"],
+            "($0.00)",
+        ),
+        (
+            "fr",
+            false,
+            [
+                "1,03\u{a0}$US",
+                "1,03\u{a0}$",
+                "1,05\u{a0}$",
+                "1,03\u{a0}USD",
+                "1,03\u{a0}$US",
+                "1,03",
+            ],
+            "(0,00\u{a0}$US)",
+        ),
+    ] {
+        for reverse in [false, true] {
+            let mut selected = requests.to_vec();
+            if reverse {
+                selected.reverse();
+            }
+            let code = formatter_data_declaration(locale, &selected, false);
+            let script = format!(
+                r#"{code}
+import assert from 'node:assert/strict';
+Intl.NumberFormat=class{{constructor(){{throw Error('no host formatter')}}}};
+const functions=[{names}];
+assert.equal(functions[0]===functions[1],{shared});
+for(const index of [2,3,4,5]) assert.notEqual(functions[0],functions[index]);
+assert.notEqual(functions[1],functions[2]);
+assert.deepEqual(functions.map(format=>format('1.03')),{expected});
+assert.equal(functions[4](-0),{zero:?});
+let calls=0;
+const value={{[Symbol.toPrimitive](hint){{assert.equal(hint,'string');calls++;return '1.03';}}}};
+for(const format of functions) format(value);
+assert.equal(calls,6);
+const error=Error('coercion');
+for(const format of functions) {{
+ assert.throws(()=>format({{toString(){{throw error}}}}),failure=>failure===error);
+ assert.throws(()=>format('invalid'),RangeError);
+ for(const value of [NaN,Infinity,-Infinity]) assert.equal(format(value),String(value));
+}}
+console.log('ok');
+"#,
+                names = names.join(","),
+                expected = serde_json::to_string(&expected).unwrap()
+            );
+            assert_eq!(execute(&script), "ok", "{locale}/{reverse}");
+        }
+    }
+}
+
+#[test]
 fn currency_code_display_matches_the_exact_icu_corpus_without_runtime_policy() {
     let corpus = corpus();
     let cases = corpus["cases"].as_array().unwrap();

@@ -51,7 +51,11 @@ fn cash_and_standard_currency_requests_match_independent_icu_results() {
                 IrFormatterKind::Currency,
                 &[("code", "CAD"), ("display", "narrowSymbol")],
             );
-            let code = formatter_data_declaration(locale, &[selected], true);
+            let equivalent = request(
+                IrFormatterKind::Currency,
+                &[("code", "USD"), ("display", "narrowSymbol")],
+            );
+            let code = formatter_data_declaration(locale, &[selected, equivalent], true);
             let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("../../tests/fixtures/golden/snapshots/js-runtime/currency-narrow.js");
             if std::env::var_os("LINGUINI_UPDATE_SNAPSHOTS").is_some() {

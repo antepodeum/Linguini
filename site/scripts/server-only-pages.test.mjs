@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {execFile} from 'node:child_process';
 import {cp,mkdir,mkdtemp,readFile,rm,symlink} from 'node:fs/promises';
-import {join} from 'node:path';
+import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {gzipSync,brotliCompressSync} from 'node:zlib';
@@ -22,6 +22,7 @@ const formattedText=locale=>({
   'style-engineering':locale==='fr'?'12,345678E3':'12.345678E3',
   'currency-code':locale==='fr'?'1,01\u00a0USD':'USD\u00a01.01',
   'narrow-currency':locale==='fr'?'1\u202f234,50\u00a0$':'$1,234.50',
+  'standard-currency':locale==='fr'?'1\u202f234,50\u00a0$US':'$1,234.50',
   'precise-stamp':locale==='fr'?'01/01/2024 00:00:00,12300':'01/01/2024, 00:00:00.12300',
   'fallback-stamp':'EN_FALLBACK '+(locale==='fr'?'01/01/2024 00:00:00,12300':'01/01/2024, 00:00:00.12300'),
 });
@@ -35,7 +36,8 @@ test('CSR-disabled pages render localization without client payloads, and childr
   context.after(()=>rm(root,{recursive:true,force:true}));
   await cp(join(repository,'tests/fixtures/sveltekit-csr'),root,{recursive:true});
   await symlink(join(repository,'site/node_modules'),join(root,'node_modules'),process.platform==='win32'?'junction':'dir');
-  const compiler=join(repository,'target/debug',process.platform==='win32'?'linguini.exe':'linguini');
+  const compiler=process.env.LINGUINI_TEST_COMPILER ? resolve(process.env.LINGUINI_TEST_COMPILER)
+    : join(repository,'target/debug',process.platform==='win32'?'linguini.exe':'linguini');
   await run(process.execPath,[join(repository,'site/node_modules/vite/bin/vite.js'),'build'],{
     cwd:root,env:{...process.env,LINGUINI_COMMAND:compiler},maxBuffer:4*1024*1024,
   });
@@ -79,8 +81,8 @@ test('CSR-disabled pages render localization without client payloads, and childr
     assert.doesNotMatch(code,/SERVER_ONLY|parseGeneratedDecimal|coerceDate|DKK|Reiwa|Heisei|平成|令和|DO_NOT_SHIP/);
     const formatterFile=join(outputRoot,payloads['/formatters'][locale]);
     const formatterPayload=await import(pathToFileURL(formatterFile).href);
-    assert.equal(Object.keys(formatterPayload.messages).length,19);
-    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,16);
+    assert.equal(Object.keys(formatterPayload.messages).length,20);
+    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,17);
     const formatterCode=await readFile(formatterFile,'utf8');
     context.diagnostic(JSON.stringify({page:'formatters',locale,raw:Buffer.byteLength(formatterCode),gzip:gzipSync(formatterCode).length,brotli:brotliCompressSync(formatterCode).length}));
     assert.doesNotMatch(formatterCode,/CLIENT_PAGE|DO_NOT_SHIP|Intl\.|availableFormats|import\(/);

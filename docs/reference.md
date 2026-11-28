@@ -603,6 +603,9 @@ surface. Current guarantees are:
   letter-boundary patterns, accounting, cash precision, and rounding resolve during compilation;
   no display dispatcher or symbol table is emitted. `compiled_currency_narrow_symbol` exposes
   the same locale-aware lookup to native backends.
+  Equal complete numeric plans within an emitted locale share an internal implementation.
+  Exported helper names and checked call types remain available; each formatter application
+  retains its own input conversion and exceptions.
   For example, English `@currency(code = "USD", display = "code")` formats `1.005` as
   `USD 1.01`. Code display retains the currency's fraction precision and the complete
   letter-boundary pattern, including spacing and accounting negatives. It works in aliases,

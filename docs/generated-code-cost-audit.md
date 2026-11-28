@@ -2162,3 +2162,53 @@ in the separately hydrated child. On Node 24.13.1, formatter-page raw/gzip/Brotl
 This records the cost of an additional requested formatter/message, without an additional
 locale-file request. No latency, retained-heap, or size-reduction claim is made. Wider raw
 currency pattern slots, other styles, and exact helper/page delivery remain separate criteria.
+
+## Sharing complete numeric formatter plans
+
+GEN-A131 compares complete backend-independent `NumberFormatPlan` values before target
+projection. Equal plans share one emitted body per locale. Runtime modules use native ESM
+export aliases, avoiding unnecessary local bindings; standalone callers retain a local alias.
+The comparison includes affixes, grouping, digits, precision, scale, rounding, padding, and
+scientific layout. Date formatting remains outside this numeric comparison. Each source
+application still performs its own conversion; formatted results are not cached.
+
+English standard USD and narrow CAD share their implementation. French USD retains `$US`,
+while narrow CAD uses `$`; they remain separate. CAD cash rounding, accounting negatives,
+ISO-code display, and decimal formatting retain their distinct behavior. Both request orders
+execute exact outputs, negative zero, coercion hints/counts, errors, and nonfinite fallback.
+Ordinary, physical, and standalone source modules preserve independent conversions too.
+Strict JS/TS checks the additional ESM alias and positive/negative helper call types. All
+256 emitter and 129 CLI unit tests plus integrations, scoped strict Clippy, formatting,
+artifact checks, and focused browser/SSR checks pass. The only changed curated runtime adds
+the deliberately requested second export as an alias; its existing formatter body is unchanged.
+
+Reproduce actual preserved-before/current CLI comparisons with
+`node tests/support/formatter-plan-costs.mjs BEFORE_BINARY AFTER_BINARY`. Every complete
+consumer has one chunk and no imports. Three English formatter bodies become two; all three
+French bodies remain distinct. Positional/named calls preserve their results, six input
+conversions, one named getter read, exact large values, signed zero, and exceptions. French
+programs remain byte-identical. On Node 24.13.1:
+
+| Host / locale | Before raw / gzip / Brotli | After raw / gzip / Brotli |
+| --- | --- | --- |
+| Vite 7.3.3 / en | 2,697 / 1,119 / 1,024 | 2,429 / 1,113 / 1,016 |
+| Vite 7.3.3 / fr | 2,717 / 1,141 / 1,056 | 2,717 / 1,141 / 1,056 |
+| Vite 8.0.13 / en | 2,593 / 1,082 / 982 | 2,347 / 1,079 / 977 |
+| Vite 8.0.13 / fr | 2,619 / 1,100 / 1,009 | 2,619 / 1,100 / 1,009 |
+
+The SSR fixture now deliberately requests standard USD alongside narrow CAD. Both compiler
+versions build this same twenty-message/seventeen-function fixture, covering the shared plan
+in English and its distinct French counterpart. The test accepts an optional absolute or
+invocation-relative `LINGUINI_TEST_COMPILER` path for this comparison. Selected-locale files
+remain self-contained; CSR-disabled pages issue no client/localization requests and the
+separately hydrated child still contains only its two messages. Formatter-page costs are:
+
+| Locale | Before raw / gzip / Brotli | After raw / gzip / Brotli |
+| --- | --- | --- |
+| English | 17,775 / 6,916 / 5,358 | 17,527 / 6,909 / 5,398 |
+| French | 17,895 / 6,964 / 5,469 | 17,895 / 6,964 / 5,469 |
+
+The larger English payload grows forty Brotli bytes despite removing a body and shrinking
+raw/gzip output. Sharing is retained for the eliminated duplicate implementation and helper
+identity; compressed-size improvement is not universal. No latency or retained-heap saving is
+claimed. Whole-page compression choices and broader helper/delivery requirements remain open.

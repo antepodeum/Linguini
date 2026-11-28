@@ -20,6 +20,14 @@ symbol. Existing symbol/code output, accounting, and cash precision remain uncha
 an updated compiler before selecting this value. The native CLDR API adds
 `compiled_currency_narrow_symbol`; existing signatures and application policy are unchanged.
 
+## Shared resolved numeric formatters
+
+Regeneration shares implementations for equal complete numeric plans within each locale.
+Runtime modules expose equivalent helper names through ESM aliases; standalone code retains
+local aliases where callers need them. Internal helpers can share function identity. Public
+message signatures, checked helper inputs, and each call's input conversion and exceptions
+remain intact. Locale affixes, accounting, and distinct cash precision still distinguish plans.
+
 ## Decimal suffixes for plural fractions
 
 Regeneration specializes fraction operands used exclusively with decimal moduli. Latvian,

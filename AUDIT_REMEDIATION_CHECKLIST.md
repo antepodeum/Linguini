@@ -2077,6 +2077,14 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Equal complete numeric plans now share one implementation per emitted locale (GEN-A131).
+      Runtime modules use direct ESM aliases, avoiding a local binding; standalone callers retain
+      their required alias. Locale-specific affixes, accounting, and cash quanta remain distinct,
+      and each call retains its own conversion. All 256 emitter and 129 CLI unit tests plus
+      integrations, checked JS/TS, strict Clippy, and focused SSR pass. Complete English Vite
+      consumers shrink 246–268 raw bytes and 5–8 Brotli bytes; the expanded SSR fixture's
+      English Brotli grows forty bytes while raw/gzip shrink. The cost audit records this
+      tradeoff; broader formatter and delivery requirements remain open.
       Narrow currency display now selects pinned symbols and complete boundary patterns during
       compilation (GEN-A130), including standard-symbol fallback, accounting, and cash precision.
       The existing arithmetic templates emit the selected literals without a display dispatcher

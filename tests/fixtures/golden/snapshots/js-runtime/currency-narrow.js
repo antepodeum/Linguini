@@ -24,6 +24,8 @@ export function formatCurrency_code_CAD_display_narrowSymbol(value) {
   return prefix + formatted + suffix;
 }
 
+export { formatCurrency_code_CAD_display_narrowSymbol as formatCurrency_code_USD_display_narrowSymbol };
+
 /**
  * @typedef {object} __lgl_Decimal
  * @property {boolean} negative

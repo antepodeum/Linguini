@@ -34,35 +34,51 @@ pub(super) fn formatter_data_declaration(
     }));
     let mut output = crate::templates::render("formatters/types", context! { needs_number });
     let mut plans = Vec::new();
+    let mut numeric_bindings: Vec<(linguini_codegen::NumberFormatPlan, String)> = Vec::new();
     let mut date_helpers = DateHelperRequirements::default();
     let mut date_tables = DateTables::new();
     for request in requests {
         let name = super::formatters::formatter_binding(request);
         match request.formatter.kind {
             linguini_ir::IrFormatterKind::Number | linguini_ir::IrFormatterKind::Currency => {
-                let plan = if request.formatter.kind == linguini_ir::IrFormatterKind::Currency {
-                    let selected = linguini_codegen::NumberFormatPlan::currency_with_usage(
+                let selected = if request.formatter.kind == linguini_ir::IrFormatterKind::Currency {
+                    linguini_codegen::NumberFormatPlan::currency_with_usage(
                         locale,
                         request.argument("code").unwrap_or("USD"),
                         request.argument("accounting") == Some("true"),
                         request.argument("display").unwrap_or("symbol"),
                         request.argument("usage").unwrap_or("standard"),
                     )
-                    .expect("validated CLDR currency formatting plan");
-                    number_plan_context(&selected, &mut digit_bindings)
+                    .expect("validated CLDR currency formatting plan")
                 } else {
-                    let selected = linguini_codegen::NumberFormatPlan::number(
+                    linguini_codegen::NumberFormatPlan::number(
                         locale,
                         request.argument("style").unwrap_or("decimal"),
                     )
-                    .expect("validated CLDR number formatting plan");
-                    number_plan_context(&selected, &mut digit_bindings)
+                    .expect("validated CLDR number formatting plan")
                 };
+                if let Some((_, binding)) =
+                    numeric_bindings.iter().find(|(plan, _)| *plan == selected)
+                {
+                    if export_helpers {
+                        output.push_str(
+                            &super::exports::ValueExport::alias(&name, binding).statement(true),
+                        );
+                    } else {
+                        output.push_str(&crate::templates::render(
+                            "module/constant",
+                            context! {name, value => binding, exported => false},
+                        ));
+                    }
+                    continue;
+                }
+                let plan = number_plan_context(&selected, &mut digit_bindings);
                 plans.push(plan.clone());
                 output.push_str(&crate::templates::render(
                     "formatters/number",
-                    context! { name, plan, exported => export_helpers },
+                    context! { name => &name, plan, exported => export_helpers },
                 ));
+                numeric_bindings.push((selected, name));
             }
             linguini_ir::IrFormatterKind::Date => {
                 let dates = compiled_date_formatting(locale).expect("validated date locale");
