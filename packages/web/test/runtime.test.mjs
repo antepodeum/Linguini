@@ -244,3 +244,14 @@ test('alternate links are explicit and preserve URL, request, and prefix semanti
     'https://request.test/app/shop','https://request.test/app/fr/shop','https://request.test/app/ar/shop','https://request.test/app/shop',
   ]);
 });
+
+
+test('cookie resolution accepts framework reads without re-parsing stale headers', () => {
+  const web=createWebLocaleI18n(runtime,{locale:{sources:[cookieLocale({name:'LANG'})]}},environment);
+  const input={getCookie:name=>{assert.equal(name,'LANG');return 'fr';}};
+  Object.defineProperty(input,'cookie',{get(){throw Error('raw cookie header must not be read');}});
+  assert.equal(web.resolveLocaleSync(input),'fr');
+  assert.equal(web.resolveLocaleSync({getCookie:()=>undefined,cookie:'LANG=fr'}),'en');
+  const failure=new Error('cookie getter');
+  assert.throws(()=>web.resolveLocaleSync({getCookie(){throw failure;}}),error=>error===failure);
+});

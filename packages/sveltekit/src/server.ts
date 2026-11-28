@@ -1,54 +1,48 @@
-import type { Handle, RequestEvent } from '@sveltejs/kit';
+import { redirect, type Handle, type RequestEvent } from '@sveltejs/kit';
 import type { LinguiniLocaleRequestContext, LinguiniWebLocale } from '@antepodeum/linguini-web';
 import { createLocaleRequestContext } from '@antepodeum/linguini-web';
-import type { createLocaleSwitchHandler, persistLocaleCookie } from '@antepodeum/linguini-web/server';
+import { createLocaleSwitchResolver, type LocaleSwitchRouteOptions } from '@antepodeum/linguini-web/server';
 import {createPagePreload,pagePreloadHeader} from './page-preload.js';
 import type { PagePayload, SerializedLinguiniContext } from './types.js';
 
 export interface HandleOptions {
-  persistCookie?: typeof persistLocaleCookie | false;
+  persistCookie?: boolean;
   getPagePayload?: LoadOptions['getPagePayload'];
-  switchHandler?: ReturnType<typeof createLocaleSwitchHandler>;
+  switchRoute?: LocaleSwitchRouteOptions;
 }
 
 export function createHandle<Locale extends string>(web: LinguiniWebLocale<Locale>, options: HandleOptions = {}): Handle {
-  if ('switchRoute' in options) {
-    throw new TypeError('switchRoute has moved: pass switchHandler from the web adapter');
-  }
   if (web.options.locale.sources.length === 1 && web.options.locale.sources[0] === 'local-storage') {
     throw new TypeError('SvelteKit SSR requires a server-readable locale source');
   }
-  const cookiePersistence = options.persistCookie;
-  if (cookiePersistence !== undefined && cookiePersistence !== false && typeof cookiePersistence !== 'function') {
-    throw new TypeError('Pass persistLocaleCookie as persistCookie, or false to disable persistence');
+  if (options.persistCookie !== undefined && typeof options.persistCookie !== 'boolean') {
+    throw new TypeError('persistCookie must be a boolean');
   }
-  const writesCookie = web.options.locale.switch.writesCookie;
-  if (writesCookie && cookiePersistence === undefined) {
-    throw new TypeError('Cookie switching requires persistCookie: persistLocaleCookie, or persistCookie: false');
-  }
-  const persistCookie = writesCookie ? cookiePersistence : undefined;
-  const switchLocale = options.switchHandler;
+  const persistCookie = options.persistCookie !== false && web.options.locale.switch.writesCookie;
+  const resolveSwitch = options.switchRoute ? createLocaleSwitchResolver(web, options.switchRoute) : undefined;
   return async ({event, resolve}) => {
     if (web.shouldExclude(event.url)) return resolve(event);
-    const switched = switchLocale?.(event);
-    if (switched) return switched;
+    const switched = resolveSwitch?.(event);
+    if (switched) {
+      if (web.options.locale.switch.writesCookie) persistRequestCookie(web, event, switched.locale);
+      redirect(switched.status, switched.location);
+    }
     const input = {
       url: event.url,
       currentUrl: event.url,
       origin: event.url.origin,
       headers: event.request.headers,
-      cookie: event.request.headers.get('cookie') ?? undefined,
+      getCookie: (name: string) => event.cookies.get(name),
     };
     const locale = web.resolveLocaleSync(input);
     const context = createLocaleRequestContext(web, locale, input);
     (event.locals as {linguini?: LinguiniLocaleRequestContext<Locale>}).linguini = context;
-    const location = web.getCanonicalRedirect(event.url, locale);
+    if (persistCookie) persistRequestCookie(web, event, locale);
+    const location = web.getCanonicalRedirect(event.url, locale, input);
     // SvelteKit owns trailingSlash. Redirecting a slash-only difference here
     // would alternate with SvelteKit's own canonical redirect indefinitely.
     if (location && new URL(location, event.url).pathname.replace(/\/+$/, '') !== event.url.pathname.replace(/\/+$/, '')) {
-      const response = new Response(null, {status:307, headers:{location}});
-      if (persistCookie) await persistCookie(web, response, locale, {origin:event.url.origin});
-      return response;
+      redirect(307, location);
     }
     const payload = !event.isDataRequest && event.route?.id && options.getPagePayload
       ? await selectPagePayload(event.locals,options.getPagePayload,event.route.id,locale)
@@ -60,13 +54,20 @@ export function createHandle<Locale extends string>(web: LinguiniWebLocale<Local
       return preload ? preload({html,done:chunk.done}) : html;
     }});
     const header = payload ? pagePreloadHeader(payload,response.headers.get('link'),event.url) : undefined;
-    if (!persistCookie && !header) return response;
+    if (!header) return response;
     // Fetch responses may have immutable headers; preserve their streaming body.
     const persisted = new Response(response.body, {status:response.status, statusText:response.statusText, headers:response.headers});
     if (header) persisted.headers.set('link',header + ', ' + response.headers.get('link'));
-    if (persistCookie) await persistCookie(web, persisted, locale, {origin:event.url.origin});
     return persisted;
   };
+}
+
+function persistRequestCookie<Locale extends string>(web: LinguiniWebLocale<Locale>, event: RequestEvent, locale: Locale) {
+  const {name, secure, ...attributes} = web.options.cookie;
+  event.cookies.set(name, locale, {
+    ...attributes,
+    secure: secure === 'auto' ? event.url.protocol === 'https:' : secure,
+  });
 }
 
 export interface LoadOptions {

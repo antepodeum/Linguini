@@ -4,6 +4,8 @@ export function resolveCookieLocale<Locale extends string>(input: Record<string,
         name: string;
     };
 }, matchLocale: (value: unknown) => Locale | undefined): Locale | undefined {
+    const getCookie = input.getCookie;
+    if (typeof getCookie === 'function') return matchLocale(getCookie(options.cookie.name));
     for (const cookie of String(( input.cookie as string | undefined) ?? "").split(";")) {
         const [rawName, ...rawValue] = cookie.trim().split("=");
         if (rawName !== options.cookie.name)

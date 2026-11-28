@@ -4,26 +4,17 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
-## Explicit SvelteKit cookie persistence
+## SvelteKit cookie lifecycle
 
-For a cookie-writing policy, pass `persistCookie: persistLocaleCookie` to `createHandle` and
-import the helper from `@antepodeum/linguini-web/server`. `persistCookie: false` still disables
-hook writes. Boolean `true`, or omitting the transport while the policy writes cookies, now
-produces a migration error. This prevents silently dropping persistence when upgrading.
-Cookie serialization and sink selection remain in the web adapter; metadata-only hooks no
-longer import their implementation. Supplied asynchronous transports finish before the response
-is returned, and their failures propagate. Switch-endpoint persistence stays owned by the
-selected web switch handler.
+`createHandle(web)` owns framework cookie persistence through `event.cookies`; the
+`persistCookie` option is a boolean and `false` disables normal hook writes. Configure optional
+switch endpoints with `switchRoute: routeOptions`. Remove manual persistence callbacks and
+`switchHandler` wiring from the interim API.
 
-## Explicit SvelteKit switch handlers
-
-Replace `createHandle(web, { switchRoute: routeOptions })` with
-`createHandle(web, { switchHandler: createLocaleSwitchHandler(web, routeOptions) })`.
-Import `createLocaleSwitchHandler` from `@antepodeum/linguini-web/server`. Omit `switchHandler`
-when no switch endpoint is needed. Route policy and implementation have one owner in the web
-adapter; SvelteKit composes the selected handler without importing the unselected implementation.
-Redirects, cookies, exclusions, and return-target validation retain their behavior. The retired
-`switchRoute` option produces a migration error rather than silently dropping the endpoint.
+Cookie changes made by earlier hooks are now visible to locale resolution. Writes happen before
+`resolve`, so route loads see the selected cookie and Kit emits it once. Canonical and switch
+redirects use SvelteKit's redirect lifecycle, including data requests. Web policy, route matching,
+and return-target safety remain shared; cookie serialization and request mutation belong to Kit.
 
 ## Component expression boundaries
 

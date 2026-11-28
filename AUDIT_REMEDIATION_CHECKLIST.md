@@ -1239,18 +1239,16 @@ TypeScript, and application/bundler imports select their capabilities.
       All 27 web tests pass on Node 20/24, together with nine package/parity/documentation and
       production site/SSR/browser/graph gates.
 
-      Kit switch endpoints now compose an explicitly supplied web handler (GEN-A111), removing
-      duplicate adapter route configuration and the unselected route implementation from
-      metadata-only SSR graphs. The existing web factory owns validation and persistence;
-      selected hook execution, packed positive/negative TypeScript contracts, and every
-      documented Kit variant pass. Browser controls and remaining optional operations stay open.
-
-      Kit cookie persistence also uses an explicit shared web helper (GEN-A112), eliminating
-      cookie/server transport implementations from metadata-only hook graphs. Cookie-writing
-      policies require the helper or an explicit opt-out. Selected async transports finish before
-      response publication; failures retain identity. Packed strict types, documented Kit variants,
-      eleven hook/graph checks, site build/types/27-payload graphs, and ten browser/live-SSR
-      checks pass. Generic browser-control transport selection remains open.
+      Kit persistence and redirects now use the framework request lifecycle (GEN-A113),
+      superseding GEN-A111/A112's manual generic-handler/provider wiring. Shared web policy
+      and transport-independent route resolution compose with `event.cookies` and Kit
+      redirects. Simple `switchRoute` configuration and boolean persistence controls remain.
+      Real Kit requests verify upstream cookie writes/deletes, one selected cookie before
+      route rendering, configured attributes, HTTP/HTTPS, normal/data/switch redirects,
+      actual request origins, exclusions, opt-out, and concurrency. Generic HTTP cookie sinks
+      remain absent from metadata-hook graphs; optional route matching may remain through
+      runtime configuration. Scoped tests, packed types, examples, production site/type/graph
+      checks, and twelve browser/live-SSR checks pass. Browser capability selection stays open.
 
 - [x] WEB-A14 — Normalize one `LocaleSwitchPlan` shared by browser and server transports.
 - [x] WEB-A15 — Use `localizeHref` for all path-based transitions.

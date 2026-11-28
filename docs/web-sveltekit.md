@@ -186,27 +186,21 @@ An optional `environment.origin` must be an absolute HTTP(S) string or URL objec
 credentials. Both web factories reject invalid configured origins at construction. Leave it
 unset to use request/browser defaults; per-request URL inputs keep their existing handling.
 
-Pass `persistCookie: persistLocaleCookie` from the web server adapter when the runtime policy
-writes cookies. Use `persistCookie: false` to disable hook writes; a missing transport for a
-cookie-writing policy fails at construction. The hook waits for a supplied asynchronous
-transport before returning the response. Metadata-only hooks omit this transport entirely.
-
-Create switch endpoints with the web adapter and pass the handler to SvelteKit. Omit
-`switchHandler` when no endpoint is needed; request metadata hooks then exclude its implementation.
+The SvelteKit adapter reads and writes through `event.cookies`. Cookie changes from earlier
+hooks are visible to locale resolution, and configured persistence happens before route loads.
+SvelteKit owns serialization and response headers. `persistCookie: false` disables normal hook
+writes; the default follows the application's shared switch policy. An optional `switchRoute`
+uses the same route matching and safe return-target rules as the web adapter, with Kit redirects
+and cookies. No persistence provider or switch-handler factory needs to be wired by the app.
 
 ```ts
 // src/hooks.server.ts
 import { createHandle, getPagePayload } from "@antepodeum/linguini-sveltekit/server";
-import { createLocaleSwitchHandler, persistLocaleCookie } from "@antepodeum/linguini-web/server";
 import { createRequestWeb } from "$lib/linguini-web";
 
-const web = createRequestWeb();
-export const handle = createHandle(web, {
+export const handle = createHandle(createRequestWeb(), {
   getPagePayload,
-  persistCookie: persistLocaleCookie,
-  switchHandler: createLocaleSwitchHandler(web, {
-    path: "/_linguini/locale/{locale}", returnQuery: "return", status: 303,
-  }),
+  switchRoute: { path: "/_linguini/locale/{locale}", returnQuery: "return", status: 303 },
 });
 ```
 
@@ -432,15 +426,12 @@ Compose hooks through SvelteKit's standard interfaces:
 // src/hooks.server.ts
 import { sequence } from "@sveltejs/kit/hooks";
 import { createHandle, getPagePayload } from "@antepodeum/linguini-sveltekit/server";
-import { createLocaleSwitchHandler, persistLocaleCookie } from "@antepodeum/linguini-web/server";
 import { createRequestWeb } from "$lib/linguini-web";
 import { appHandle } from "$lib/server/app-handle";
 
-const web = createRequestWeb();
-const linguiniHandle = createHandle(web, {
+const linguiniHandle = createHandle(createRequestWeb(), {
   getPagePayload,
-  persistCookie: persistLocaleCookie,
-  switchHandler: createLocaleSwitchHandler(web, { path: "/_linguini/locale/{locale}" }),
+  switchRoute: { path: "/_linguini/locale/{locale}" },
 });
 export const handle = sequence(linguiniHandle, appHandle);
 ```

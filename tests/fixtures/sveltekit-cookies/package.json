@@ -1,0 +1,15 @@
+{
+  "name": "linguini-kit-cookies-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@antepodeum/linguini-sveltekit": "*",
+    "@antepodeum/linguini-web": "*"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "^3",
+    "@sveltejs/kit": "^2",
+    "svelte": "^5",
+    "vite": "^8"
+  }
+}

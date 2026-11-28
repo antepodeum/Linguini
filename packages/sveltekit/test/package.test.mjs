@@ -95,15 +95,13 @@ void (()=>localizeLinkHref(web,'/','ar'));
 void (()=>localizeHrefAttribute(web,'/','ar'));
 // @ts-expect-error Link attributes remain typed in installed declarations.
 void (()=>localizeLinkHref(web,'/','fr',{download:'yes'}));
-const handle:Handle=createHandle(web,{persistCookie:persistLocaleCookie,switchHandler:createLocaleSwitchHandler(web,{path:'/locale/{locale}'})});
-// @ts-expect-error Cookie persistence uses an explicit transport or false.
-void (()=>createHandle(web,{persistCookie:true}));
-// @ts-expect-error Configure switch routes in the reusable web adapter.
-void (()=>createHandle(web,{switchRoute:{path:'/locale/{locale}'}}));
-// @ts-expect-error A switch handler receives a request event.
-void (()=>createHandle(web,{switchHandler:(event:string)=>new Response(event)}));
-const asyncHandle:Handle=createHandle(web,{persistCookie:async(runtime,target,locale,input)=>{persistLocaleCookie(runtime,target,locale,input);}});
-void asyncHandle;
+const handle:Handle=createHandle(web,{switchRoute:{path:'/locale/{locale}'}});
+void createHandle(web,{persistCookie:true});
+void createHandle(web,{persistCookie:false});
+// @ts-expect-error Cookie transport is owned by the Kit adapter.
+void (()=>createHandle(web,{persistCookie:persistLocaleCookie}));
+// @ts-expect-error Configure a route instead of wiring an HTTP handler.
+void (()=>createHandle(web,{switchHandler:createLocaleSwitchHandler(web)}));
 const reroute=createReroute(web);
 const load=createLoad<'en'|'fr'>();
 const locale:'en'|'fr'|undefined=load({locals:{}}).linguini?.locale;

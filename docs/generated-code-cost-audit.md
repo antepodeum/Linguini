@@ -1724,41 +1724,29 @@ bytes; no elapsed-time or retained-heap improvement is claimed.
 All 242 ECMAScript emitter tests, scoped Clippy, and the strict generated JavaScript gate pass.
 
 
-## Explicit web switch handlers in SvelteKit
+## Framework-owned SvelteKit cookie lifecycle
 
-GEN-A111 removes generic switch-route construction from the SvelteKit hook. Applications import
-`createLocaleSwitchHandler` from the web adapter and supply its result through `switchHandler`.
-The web package remains the sole implementation/policy owner; Kit only composes a selected
-handler. Its type comes from the existing factory rather than a second callback contract.
-Retired `switchRoute` configuration fails with a migration diagnostic.
+GEN-A113 supersedes GEN-A111/A112's manual `switchHandler` and persistence-callback API.
+Those intermediate changes removed generic HTTP implementation from hook graphs, but imposed
+transport wiring on applications and bypassed Kit's pending cookie state. Shared web policy
+and a transport-independent switch resolver now compose with the Kit adapter's own
+`event.cookies.get/set` and `redirect`. Applications use `createHandle(web)` with optional
+`switchRoute` configuration and boolean `persistCookie` opt-out.
 
-The existing metadata-only production graph gains an absence check for switch-route validation
-and return-query implementation. It fails against the old adapter and passes after the change,
-with one import-free chunk and no catalog or unselected resolver modules. Selected-handler hook
-execution retains redirects, cookies, route exclusions, and streamed metadata handling. All ten
-hook/graph checks pass, alongside a packed strict-TypeScript consumer (including retired-option
-and wrong-handler negative cases) and all documented SvelteKit variants. This is an ownership
-and graph-reachability correction; no timing or retained-heap improvement is claimed. Generic
-browser controls and other optional platform operations retain their WEB-A13 acceptance work.
+Inspection of the installed Kit 2.60.1 runtime confirms that pending cookie changes override
+the request header, and Kit appends them during response finalization. The adapter writes
+before `resolve`, so route loads observe the selected locale cookie. An authoritative cookie
+getter preserves upstream deletions instead of falling back to stale headers. Redirects pass
+through Kit's handling of normal and data requests. Canonical localization receives the actual
+request origin; a real non-localhost server request reproduced the missing-origin bug.
 
-
-## Explicit cookie persistence in SvelteKit
-
-GEN-A112 completes the server hook's transport boundary: `persistCookie` accepts the existing
-web helper or `false`. Cookie-writing policies require an explicit choice; omitted transports
-and the retired boolean `true` fail at construction instead of silently losing persistence.
-The hook imports helper types only and waits for a selected transport before returning its
-response. A switch endpoint continues to own its own selected persistence independently.
-
-The metadata-only production graph excludes both web `cookie.js` and `server.js`, with no
-serializer or header-writing markers in its single import-free chunk. Cookie policy validation
-remains part of metadata normalization. The pre-change graph control fails. Selected execution
-preserves canonical redirects, route exclusions, immutable response headers/body, explicit
-opt-outs, asynchronous completion, and thrown identity. Eleven hook/graph checks pass, as do
-packed strict TypeScript with positive/negative/async contracts and all documented Kit variants.
-
-The real site passes type checking, production build, exact graphs (three pages, nine locales,
-27 self-contained payloads), and ten browser/live-SSR checks after selecting the shared helper
-in its hook. The measured message payload bytes retain their preceding values. These checks establish
-ownership and graph reachability; no timing or heap reduction is claimed. Generic browser
-control transports retain their separate WEB-A13 work.
+The production server fixture exercises upstream writes/deletes, unrelated cookies, one locale
+cookie per response, HTTP/HTTPS security, configured attributes, canonical/switch/data redirects,
+safe return targets, exclusions, opt-out, and concurrent request isolation. Twenty-three scoped
+runtime/hook/graph tests, packed strict TypeScript, every documented Kit variant, site typecheck,
+production build, exact 27-payload graphs, and all twelve browser/live-SSR checks pass.
+The metadata hook still excludes catalog, unselected resolver/SEO/link modules, and generic HTTP
+cookie serialization/server sinks. Shared switch-route matching is intentionally retained by
+optional runtime route configuration; the old GEN-A111 absence assertion is superseded, not
+claimed as passing. Browser optional-capability work remains under WEB-A13. No timing or heap
+improvement is claimed.
