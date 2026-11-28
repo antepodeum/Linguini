@@ -186,14 +186,21 @@ An optional `environment.origin` must be an absolute HTTP(S) string or URL objec
 credentials. Both web factories reject invalid configured origins at construction. Leave it
 unset to use request/browser defaults; per-request URL inputs keep their existing handling.
 
+Create switch endpoints with the web adapter and pass the handler to SvelteKit. Omit
+`switchHandler` when no endpoint is needed; request metadata hooks then exclude its implementation.
+
 ```ts
 // src/hooks.server.ts
 import { createHandle, getPagePayload } from "@antepodeum/linguini-sveltekit/server";
+import { createLocaleSwitchHandler } from "@antepodeum/linguini-web/server";
 import { createRequestWeb } from "$lib/linguini-web";
 
-export const handle = createHandle(createRequestWeb(), {
+const web = createRequestWeb();
+export const handle = createHandle(web, {
   getPagePayload,
-  switchRoute: { path: "/_linguini/locale/{locale}", returnQuery: "return", status: 303 },
+  switchHandler: createLocaleSwitchHandler(web, {
+    path: "/_linguini/locale/{locale}", returnQuery: "return", status: 303,
+  }),
 });
 ```
 
@@ -419,12 +426,14 @@ Compose hooks through SvelteKit's standard interfaces:
 // src/hooks.server.ts
 import { sequence } from "@sveltejs/kit/hooks";
 import { createHandle, getPagePayload } from "@antepodeum/linguini-sveltekit/server";
+import { createLocaleSwitchHandler } from "@antepodeum/linguini-web/server";
 import { createRequestWeb } from "$lib/linguini-web";
 import { appHandle } from "$lib/server/app-handle";
 
-const linguiniHandle = createHandle(createRequestWeb(), {
+const web = createRequestWeb();
+const linguiniHandle = createHandle(web, {
   getPagePayload,
-  switchRoute: { path: "/_linguini/locale/{locale}" },
+  switchHandler: createLocaleSwitchHandler(web, { path: "/_linguini/locale/{locale}" }),
 });
 export const handle = sequence(linguiniHandle, appHandle);
 ```

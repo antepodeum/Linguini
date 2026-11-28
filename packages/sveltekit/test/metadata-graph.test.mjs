@@ -109,6 +109,7 @@ export const load=createLoad();
   assert.deepEqual(chunk.imports,[]);
   assert.deepEqual(chunk.dynamicImports,[]);
   assert.doesNotMatch(chunk.code,/FORBIDDEN_CATALOG_DATA|createLinguini|prepareLinguini|hreflang/);
+  assert.doesNotMatch(chunk.code,/Invalid locale switch route|A locale switch endpoint requires|returnQuery/);
   for (const [id, module] of Object.entries(chunk.modules)) {
     if (/(?:\/catalog\.js|\/alternate-links\.js|\/links\.js|\/sources\/(?:cookie|local-storage|accept-language)\.js)$/.test(id)) {
       assert.equal(module.renderedLength,0,`unexpected metadata-hook dependency: ${id}`);

@@ -4,6 +4,16 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Explicit SvelteKit switch handlers
+
+Replace `createHandle(web, { switchRoute: routeOptions })` with
+`createHandle(web, { switchHandler: createLocaleSwitchHandler(web, routeOptions) })`.
+Import `createLocaleSwitchHandler` from `@antepodeum/linguini-web/server`. Omit `switchHandler`
+when no switch endpoint is needed. Route policy and implementation have one owner in the web
+adapter; SvelteKit composes the selected handler without importing the unselected implementation.
+Redirects, cookies, exclusions, and return-target validation retain their behavior. The retired
+`switchRoute` option produces a migration error rather than silently dropping the endpoint.
+
 ## Component expression boundaries
 
 Component interpolation, attribute, and script expressions now retain separate analysis

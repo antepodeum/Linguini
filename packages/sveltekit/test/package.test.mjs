@@ -38,7 +38,7 @@ test('published runtime packages preserve strict TypeScript, declarations/maps, 
   writeFileSync(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{strict:true,allowJs:false,skipLibCheck:false,module:'NodeNext',moduleResolution:'NodeNext',target:'ES2022',outDir:'output',types:['node','@sveltejs/kit']},include:['consumer.ts']}));
   writeFileSync(path.join(consumer,'consumer.ts'),`
 import {createWebLocaleI18n,pathLocale,cookieLocale,serializeLocaleCookie,alternateLinks,createLocaleRequestContext,shouldLocalizeHref,shouldLocalizeLink,localizeHrefAttribute,localizeLinkHref} from '@antepodeum/linguini-web';
-import {persistLocaleCookie} from '@antepodeum/linguini-web/server';
+import {persistLocaleCookie,createLocaleSwitchHandler} from '@antepodeum/linguini-web/server';
 import {createLocaleControl} from '@antepodeum/linguini-web/client';
 import type {createControls} from '@antepodeum/linguini-sveltekit/client';
 import {createReroute} from '@antepodeum/linguini-sveltekit';
@@ -95,7 +95,11 @@ void (()=>localizeLinkHref(web,'/','ar'));
 void (()=>localizeHrefAttribute(web,'/','ar'));
 // @ts-expect-error Link attributes remain typed in installed declarations.
 void (()=>localizeLinkHref(web,'/','fr',{download:'yes'}));
-const handle:Handle=createHandle(web,{switchRoute:{path:'/locale/{locale}'}});
+const handle:Handle=createHandle(web,{switchHandler:createLocaleSwitchHandler(web,{path:'/locale/{locale}'})});
+// @ts-expect-error Configure switch routes in the reusable web adapter.
+void (()=>createHandle(web,{switchRoute:{path:'/locale/{locale}'}}));
+// @ts-expect-error A switch handler receives a request event.
+void (()=>createHandle(web,{switchHandler:(event:string)=>new Response(event)}));
 const reroute=createReroute(web);
 const load=createLoad<'en'|'fr'>();
 const locale:'en'|'fr'|undefined=load({locals:{}}).linguini?.locale;

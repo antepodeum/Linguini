@@ -1722,3 +1722,21 @@ padding calls before and zero after. This measures the removed operation and com
 bytes; no elapsed-time or retained-heap improvement is claimed.
 
 All 242 ECMAScript emitter tests, scoped Clippy, and the strict generated JavaScript gate pass.
+
+
+## Explicit web switch handlers in SvelteKit
+
+GEN-A111 removes generic switch-route construction from the SvelteKit hook. Applications import
+`createLocaleSwitchHandler` from the web adapter and supply its result through `switchHandler`.
+The web package remains the sole implementation/policy owner; Kit only composes a selected
+handler. Its type comes from the existing factory rather than a second callback contract.
+Retired `switchRoute` configuration fails with a migration diagnostic.
+
+The existing metadata-only production graph gains an absence check for switch-route validation
+and return-query implementation. It fails against the old adapter and passes after the change,
+with one import-free chunk and no catalog or unselected resolver modules. Selected-handler hook
+execution retains redirects, cookies, route exclusions, and streamed metadata handling. All ten
+hook/graph checks pass, alongside a packed strict-TypeScript consumer (including retired-option
+and wrong-handler negative cases) and all documented SvelteKit variants. This is an ownership
+and graph-reachability correction; no timing or retained-heap improvement is claimed. Generic
+browser controls and other optional platform operations retain their WEB-A13 acceptance work.

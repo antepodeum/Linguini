@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createWebLocaleI18n,pathLocale,cookieLocale,localStorageLocale} from '@antepodeum/linguini-web';
+import {createLocaleSwitchHandler} from '@antepodeum/linguini-web/server';
 import {createReroute} from '../dist/index.js';
 import {createHandle,createLoad} from '../dist/server.js';
 
@@ -62,7 +63,9 @@ test('application hook configuration controls redirects, exclusions, and cookie 
 test('server switching is optional runtime policy and storage-only resolution is rejected', async () => {
   assert.throws(()=>createHandle(createWebLocaleI18n(runtime,{locale:{sources:[localStorageLocale()]}})),/server-readable/);
   const web=createWebLocaleI18n(runtime,{routing:{localePrefix:'never'},locale:{sources:[cookieLocale({name:'LANG'})]}},environment);
-  const handle=createHandle(web,{switchRoute:{path:'/locale/{locale}'}});
+  assert.throws(()=>createHandle(web,{switchRoute:{path:'/locale/{locale}'}}),/switchHandler/);
+  const switchHandler=createLocaleSwitchHandler(web,{path:'/locale/{locale}'});
+  const handle=createHandle(web,{switchHandler});
   const response=await handle({event:event('/app/locale/fr?return=/app/page'),resolve(){throw Error('switch must bypass rendering');}});
   assert.equal(response.status,303);
   assert.equal(response.headers.get('location'),'/app/page');

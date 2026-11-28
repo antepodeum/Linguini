@@ -1238,6 +1238,13 @@ TypeScript, and application/bundler imports select their capabilities.
       cancellation and an inaccessible document, including complete minified Vite 7/8 consumers.
       All 27 web tests pass on Node 20/24, together with nine package/parity/documentation and
       production site/SSR/browser/graph gates.
+
+      Kit switch endpoints now compose an explicitly supplied web handler (GEN-A111), removing
+      duplicate adapter route configuration and the unselected route implementation from
+      metadata-only SSR graphs. The existing web factory owns validation and persistence;
+      selected hook execution, packed positive/negative TypeScript contracts, and every
+      documented Kit variant pass. Browser controls and remaining optional operations stay open.
+
 - [x] WEB-A14 — Normalize one `LocaleSwitchPlan` shared by browser and server transports.
 - [x] WEB-A15 — Use `localizeHref` for all path-based transitions.
 - [x] WEB-A16 — Create an optional runtime switch handler with validated same-origin return targets.

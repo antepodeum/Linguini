@@ -1,23 +1,26 @@
 import type { Handle, RequestEvent } from '@sveltejs/kit';
 import type { LinguiniLocaleRequestContext, LinguiniWebLocale } from '@antepodeum/linguini-web';
 import { createLocaleRequestContext } from '@antepodeum/linguini-web';
-import { createLocaleSwitchHandler, persistLocaleCookie } from '@antepodeum/linguini-web/server';
-import type { LocaleSwitchRouteOptions } from '@antepodeum/linguini-web/server';
+import { persistLocaleCookie } from '@antepodeum/linguini-web/server';
+import type { createLocaleSwitchHandler } from '@antepodeum/linguini-web/server';
 import {createPagePreload,pagePreloadHeader} from './page-preload.js';
 import type { PagePayload, SerializedLinguiniContext } from './types.js';
 
 export interface HandleOptions {
   persistCookie?: boolean;
   getPagePayload?: LoadOptions['getPagePayload'];
-  switchRoute?: LocaleSwitchRouteOptions;
+  switchHandler?: ReturnType<typeof createLocaleSwitchHandler>;
 }
 
 export function createHandle<Locale extends string>(web: LinguiniWebLocale<Locale>, options: HandleOptions = {}): Handle {
+  if ('switchRoute' in options) {
+    throw new TypeError('switchRoute has moved: pass switchHandler from the web adapter');
+  }
   if (web.options.locale.sources.length === 1 && web.options.locale.sources[0] === 'local-storage') {
     throw new TypeError('SvelteKit SSR requires a server-readable locale source');
   }
   const persistCookie = options.persistCookie !== false && web.options.locale.switch.writesCookie;
-  const switchLocale = options.switchRoute ? createLocaleSwitchHandler(web, options.switchRoute) : undefined;
+  const switchLocale = options.switchHandler;
   return async ({event, resolve}) => {
     if (web.shouldExclude(event.url)) return resolve(event);
     const switched = switchLocale?.(event);
