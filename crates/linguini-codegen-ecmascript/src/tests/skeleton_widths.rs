@@ -71,6 +71,22 @@ fn calendar_defaults_functions_and_forms_execute_in_every_module_shape() {
     );
 }
 
+#[test]
+fn japanese_defaults_functions_and_forms_execute_in_every_module_shape() {
+    assert_project_requests(
+        include_str!("../../../../tests/fixtures/codegen/date-japanese.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-japanese/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-japanese/en.lgl"),
+        [
+            serde_json::json!({"calendar":"japanese","skeleton":"Gy"}),
+            serde_json::json!({"calendar":"japanese","skeleton":"GyyyyMMdd"}),
+            serde_json::json!({"calendar":"japanese","style":"full"}),
+        ],
+        3,
+        "js-japanese",
+    );
+}
+
 fn assert_project_requests(
     source: &str,
     schema: &str,
@@ -80,7 +96,7 @@ fn assert_project_requests(
     golden_directory: &str,
 ) {
     let corpus: serde_json::Value = serde_json::from_str(source).unwrap();
-    for locale in ["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm"] {
+    for locale in ["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm", "ja"] {
         let (files, physical) = root_project_files(locale, schema, locale_source);
         let selected = selectors.each_ref().map(|selector| {
             corpus["cases"]
@@ -103,11 +119,19 @@ fn assert_project_requests(
             .as_array()
             .unwrap()
             .iter()
-            .enumerate()
-            .map(|(index, sample)| {
+            .map(|sample| {
                 let expected = selected
                     .iter()
-                    .map(|case| case["samples"][index]["expected"].as_str().unwrap())
+                    .map(|case| {
+                        case["samples"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .find(|candidate| candidate["input"] == sample["input"])
+                            .unwrap()["expected"]
+                            .as_str()
+                            .unwrap()
+                    })
                     .collect::<Vec<_>>()
                     .join("|");
                 serde_json::json!({"input":sample["input"],"expected":expected})

@@ -3,6 +3,12 @@
 
 fn main() {
     let mut arguments = std::env::args().skip(1).peekable();
+    if arguments.peek().is_some_and(|value| value == "--japanese-eras") {
+        for (era, year, month, day) in linguini_cldr::japanese_era_starts() {
+            println!("{era}\t{year}\t{month}\t{day}");
+        }
+        return;
+    }
     let calendar_name = if arguments.peek().is_some_and(|value| value == "--calendar") {
         arguments.next();
         arguments.next().expect("calendar name")
@@ -30,6 +36,9 @@ fn main() {
             ] {
                 println!("{locale}\t@{name}-{width}\t{pattern}");
             }
+        }
+        for (index, pattern) in calendar.japanese_year_patterns.iter().enumerate() {
+            println!("{locale}\t@japaneseYear-{index}\t{pattern}");
         }
         let numbers = linguini_cldr::compiled_number_formatting(&locale).expect("pinned numbers");
         println!("{locale}\t@decimal\t{}", numbers.decimal_symbol);

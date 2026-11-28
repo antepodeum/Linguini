@@ -17,3 +17,5 @@
 <p data-fallback-stamp>{l.main.fallback_stamp({value:'2024-01-01T00:00:00.123Z'})}</p>
 <p data-buddhist-stamp>{l.main.buddhist_stamp('2024-01-01')}</p>
 <p data-roc-stamp>{l.main.roc_stamp('1911-12-31T23:00:00-01:00')}</p>
+<p data-japanese-before>{l.main.japanese_stamp('2019-04-30')}</p>
+<p data-japanese-stamp>{l.main.japanese_stamp('2019-04-30T23:00:00-01:00')}</p>

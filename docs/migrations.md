@@ -67,6 +67,21 @@ or scan an empty fraction for integer input. Operands that require actual fracti
 retain them. Public categories, numeric/compact inputs, validation, and coercion behavior are
 unchanged; no application changes are required.
 
+## Japanese date requests
+
+`@date(calendar = "japanese")` now supports pinned styles and matched skeletons, including
+Japanese era names and exact within-year boundaries. Regenerate application output to use it.
+Native previews share the same year/era and first-year rules. Existing calendar output remains
+unchanged. Time-only Japanese requests omit era/year machinery; multiple date requests share
+one compiled era classifier. Non-Gregorian count-dependent weeks and selectable zones remain
+unsupported.
+
+For Rust backend authors, `CalendarYearPlan` becomes an enum with `Linear { offset, single_era }`
+and `Japanese` variants. Replace field access with pattern matching or `single_era()` /
+`signed_year()`. `year` and `era` now receive Gregorian `(year, month, day)`; era IDs are `u16`.
+`DateFieldSymbols` gains `first_year`, and Japanese era `names` are indexed by the pinned era ID.
+The shared date plan resolves algorithmic first-year widths before backend rendering.
+
 ## Buddhist and ROC date requests
 
 `@date` and schema date annotations accept `calendar = "buddhist"` or `calendar = "roc"`
@@ -75,8 +90,8 @@ with styles or skeletons. Omitted calendars retain Gregorian output; explicit `g
 Calendar patterns, symbols, offsets, and era choices resolve during compilation; no runtime
 calendar table, option object, or pattern parser is added. Buddhist years preserve their sign
 and zero; ROC eras change at Gregorian 1912-01-01. Week-year `Y` remains Gregorian. The `yw`
-and `MMMMW` families still require Gregorian; Japanese calendars and selectable zones remain
-unsupported. Application date inputs and UTC semantics are unchanged.
+and `MMMMW` families still require Gregorian; selectable zones remain
+unsupported. Japanese requests are covered above. Application date inputs and UTC semantics are unchanged.
 
 Rust backend authors can use `CalendarYearPlan`, `date_request_calendar`, and
 `DatePatternPlan::for_request`. `DatePatternPlan` gains `calendar_year`; literal-choice merging

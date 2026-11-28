@@ -24,3 +24,4 @@ currency_code = {value @currency(code = "USD", display = "code")}
 precise_stamp = {value}
 buddhist_stamp = {value @date(calendar = "buddhist", skeleton = "GyyyyMMdd")}
 roc_stamp = {value @date(calendar = "roc", skeleton = "Gy")}
+japanese_stamp = {value @date(calendar = "japanese", skeleton = "Gy")}

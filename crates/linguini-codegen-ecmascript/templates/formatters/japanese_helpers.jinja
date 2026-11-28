@@ -1,0 +1,17 @@
+{% macro choose(node, indent) -%}
+{% if node.before is defined %}{{ indent }}if (calendarDay < {{ node.before }}) {
+{{ choose(node.lower, indent + "  ") }}{{ indent }}}
+{{ choose(node.upper, indent) }}{% else %}{{ indent }}return {{ node.era }};
+{% endif %}
+{%- endmacro %}
+{% if year %}const japaneseYearOffsets = [{% for offset in offsets %}{{ offset }}{{ ", " if not loop.last }}{% endfor %}];
+{% endif %}/**
+ * @param {number} year
+ * @param {number} month
+ * @param {number} day
+ * @returns {number}
+ */
+function japaneseEra(year, month, day) {
+  const calendarDay = year * 512 + month * 32 + day;
+{{ choose(tree, "  ") }}}
+{{ "\n" -}}

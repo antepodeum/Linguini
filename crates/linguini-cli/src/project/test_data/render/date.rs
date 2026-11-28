@@ -95,16 +95,23 @@ fn format_date_input(
                 let symbols = &field.symbols;
                 if let Some(names) = &symbols.names {
                     let index = match symbol {
-                        'M' | 'L' => date.month - 1,
-                        'Q' | 'q' => (date.month - 1) / 3,
-                        _ => date.weekday,
+                        'M' | 'L' => usize::from(date.month - 1),
+                        'Q' | 'q' => usize::from((date.month - 1) / 3),
+                        'G' => usize::from(plan.calendar_year.era(date.year, date.month, date.day)),
+                        _ => usize::from(date.weekday),
                     };
-                    output.push_str(names[usize::from(index)]);
+                    output.push_str(names[index]);
                     continue;
                 }
                 let numeric = match symbol {
                     'y' => {
-                        let year = plan.calendar_year.year(date.year);
+                        let year = plan.calendar_year.year(date.year, date.month, date.day);
+                        if year == 1 {
+                            if let Some(first) = symbols.first_year {
+                                output.push_str(first);
+                                continue;
+                            }
+                        }
                         let magnitude = year.unsigned_abs();
                         let mut text = pad(
                             if width == 2 {
@@ -173,7 +180,7 @@ fn format_date_input(
                     }
                     'G' => {
                         output.push_str(
-                            if plan.calendar_year.era(date.year) == 0 {
+                            if plan.calendar_year.era(date.year, date.month, date.day) == 0 {
                                 symbols.bc
                             } else {
                                 symbols.ad

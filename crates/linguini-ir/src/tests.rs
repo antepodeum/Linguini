@@ -850,22 +850,17 @@ fn date_skeletons_are_static_field_ids_and_exclude_style_options() {
         lower_locale(&parse_locale(&format!("message = {{value @date({arguments})}}\n")).unwrap())
     };
     validate_ir(&schema, &locale("skeleton = \"yMMMd\"")).unwrap();
-    for calendar in ["gregory", "gregorian", "buddhist", "roc"] {
+    for calendar in ["gregory", "gregorian", "buddhist", "roc", "japanese"] {
         validate_ir(
             &schema,
             &locale(&format!("calendar = {calendar:?}, skeleton = \"GyMd\"")),
         )
         .unwrap();
     }
-    for arguments in ["calendar = \"japanese\"", "calendar = \"unknown\""] {
-        assert!(
-            validate_ir(&schema, &locale(arguments))
-                .unwrap_err()
-                .iter()
-                .any(|error| error.code == "IR031"),
-            "{arguments}"
-        );
-    }
+    assert!(validate_ir(&schema, &locale("calendar = \"unknown\""))
+        .unwrap_err()
+        .iter()
+        .any(|error| error.code == "IR031"));
     for (arguments, expected) in [
         ("skeleton = \"\"", "nonempty sequence"),
         ("skeleton = \"y-MM-dd\"", "ASCII field letters"),

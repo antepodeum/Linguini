@@ -89,6 +89,8 @@ fn private_source_functions_cannot_redeclare_generated_helpers() {
         "roundTo3FractionDigits",
         "throwInvalidNumber",
         "MAX_GENERATED_DECIMAL_DIGITS",
+        "japaneseEra",
+        "japaneseYearOffsets",
         "createUTCDate", // Retired helper: accepted SDK IR should retain its readable name.
         "lgl",
         "message",

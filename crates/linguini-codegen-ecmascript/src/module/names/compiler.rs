@@ -32,6 +32,8 @@ pub(super) fn inline_name(name: &str) -> bool {
                 | "validateDateFields"
                 | "throwInvalidDate"
                 | "getWeekYear"
+                | "japaneseEra"
+                | "japaneseYearOffsets"
                 | "localizeDigit"
         )
         || [

@@ -27,6 +27,7 @@ int main(int argc, char** argv) {
     icu::UnicodeString midnightLabel;
     bool allowMidnight = false;
     std::string calendarName = "gregorian";
+    bool japaneseYear = false;
     while (argc >= 3) {
         const std::string option(argv[1]);
         if (option == "--decimal") {
@@ -35,6 +36,8 @@ int main(int argc, char** argv) {
         } else if (option == "--calendar") {
             calendarName = argv[2];
             if (calendarName == "gregory") calendarName = "gregorian";
+        } else if (option == "--japanese-year") {
+            japaneseYear = std::string(argv[2]) == "true";
         } else if (option == "--midnight-label") {
             allowMidnight = true;
             midnightLabel = icu::UnicodeString::fromUTF8(argv[2]);
@@ -86,6 +89,11 @@ int main(int argc, char** argv) {
         }
         gregorian->setGregorianChange(-8640000000000000.0, status);
         formatter.adoptCalendar(calendar);
+        if (japaneseYear) {
+            auto numbering = locale;
+            numbering.setKeywordValue("numbers", "jpanyear", status);
+            formatter.adoptNumberFormat(icu::UnicodeString("y"), icu::NumberFormat::createInstance(numbering, status), status);
+        }
         if (U_FAILURE(status)) {
             std::cerr << u_errorName(status) << '\n';
             return 3;

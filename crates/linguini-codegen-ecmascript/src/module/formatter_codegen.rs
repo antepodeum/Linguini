@@ -1,5 +1,6 @@
 //! Locale formatter lowering and demand-selected runtime assembly.
 
+mod calendar;
 mod week;
 
 #[cfg(test)]
@@ -76,6 +77,8 @@ pub(super) fn formatter_data_declaration(
                 date_helpers.padding |= helpers.padding;
                 date_helpers.digits |= helpers.digits;
                 date_helpers.week_year |= helpers.week_year;
+                date_helpers.japanese |= helpers.japanese;
+                date_helpers.japanese_year |= helpers.japanese_year;
             }
             linguini_ir::IrFormatterKind::Unknown(_) => unreachable!("validated formatter request"),
         }
@@ -85,6 +88,14 @@ pub(super) fn formatter_data_declaration(
     }
     if needs_date {
         output.push_str(&date_formatter_helpers(date_helpers.padding));
+    }
+    if date_helpers.japanese {
+        let eras = linguini_cldr::japanese_era_starts();
+        let offsets = eras
+            .iter()
+            .map(|(_, year, ..)| year - 1)
+            .collect::<Vec<_>>();
+        output.push_str(&crate::templates::render("formatters/japanese_helpers", context! {tree => calendar::japanese_tree(eras), year => date_helpers.japanese_year, offsets}));
     }
     if date_helpers.week_year {
         output.push_str(&week_year_formatter_helper(locale));
@@ -272,6 +283,8 @@ fn number_padding_context(plan: &linguini_codegen::NumberFormatPlan) -> Option<m
 
 #[derive(Default)]
 struct DateHelperRequirements {
+    japanese: bool,
+    japanese_year: bool,
     week_year: bool,
     padding: bool,
     digits: bool,
@@ -391,6 +404,7 @@ fn project_date_parts(
                 match character {
                     'M' | 'L' => "months",
                     'Q' | 'q' => "quarters",
+                    'G' => "eras",
                     _ => "weekdays",
                 }
             );
@@ -416,10 +430,13 @@ fn project_date_parts(
         // Short static suffixes replace a padEnd call without expanding large widths.
         let fraction_zeros =
             (character == 'S' && (4..=12).contains(&width)).then(|| "0".repeat(width - 3));
-        parts.push(context! { kind => "field", field => character.to_string(), width, table, numeric, period, fraction_zeros, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc });
+        parts.push(context! { kind => "field", field => character.to_string(), width, table, numeric, period, fraction_zeros, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc,first_year => symbols.first_year });
     }
     helpers.week_year = fields.contains(&'Y');
-    let signed_calendar_year = plan.calendar_year.single_era && fields.contains(&'y');
+    helpers.japanese = plan.calendar_year == linguini_codegen::CalendarYearPlan::Japanese
+        && (fields.contains(&'y') || fields.contains(&'G'));
+    helpers.japanese_year = helpers.japanese && fields.contains(&'y');
+    let signed_calendar_year = plan.calendar_year.signed_year() && fields.contains(&'y');
     let minus_sign = (helpers.week_year || signed_calendar_year).then(|| {
         compiled_number_formatting(requested_locale)
             .expect("validated numeric date symbols")
@@ -427,6 +444,7 @@ fn project_date_parts(
     });
     let signed_week_year = minus_sign.is_some_and(|sign| sign != "-")
         || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.symbol == 'Y' && field.width > 1));
+    let japanese = helpers.japanese;
     CompiledDatePattern {
         localize_result: helpers.digits && plan.can_localize_whole_result,
         parts,
@@ -439,15 +457,16 @@ fn project_date_parts(
         clock: context! {
             exact_time => exact_count > 1 && (fields.contains(&'m') || fields.contains(&'s') || fields.contains(&'S')),
             year => fields.contains(&'y'),
-            year_offset => plan.calendar_year.offset,
-            single_era => plan.calendar_year.single_era,
+            year_offset => match plan.calendar_year { linguini_codegen::CalendarYearPlan::Linear {offset,..} => offset, linguini_codegen::CalendarYearPlan::Japanese => 0 },
+            japanese,
+            single_era => plan.calendar_year.single_era(),
             signed_calendar_year,
             signed_calendar_year_parts => signed_calendar_year && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.symbol == 'y' && field.width > 1))),
             week_year => fields.contains(&'Y'),
             month_week => fields.contains(&'W'),
             minus_sign,
             signed_week_year,
-            era => fields.contains(&'G') && !plan.calendar_year.single_era,
+            era => fields.contains(&'G') && !plan.calendar_year.single_era(),
             hours => has_periods,
             minutes => (exact_periods || total_minutes) && fields.contains(&'m'),
             seconds => exact_periods && fields.contains(&'s'),

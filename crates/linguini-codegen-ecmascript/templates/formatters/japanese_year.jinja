@@ -1,0 +1,8 @@
+{% if not clock.week_year %}  const extendedYear = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+{% endif %}  const day = date.getUTCDate();
+  const era = japaneseEra(extendedYear, month, day);
+{% if clock.year %}  const year = extendedYear - japaneseYearOffsets[era];
+{% endif %}{% if clock.signed_calendar_year_parts %}  const yearMagnitude = Math.abs(year);
+  const yearSign = year < 0 ? {{ clock.minus_sign|js }} : "";
+{% endif -%}

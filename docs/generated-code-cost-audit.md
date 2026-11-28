@@ -1750,3 +1750,39 @@ cookie serialization/server sinks. Shared switch-route matching is intentionally
 optional runtime route configuration; the old GEN-A111 absence assertion is superseded, not
 claimed as passing. Browser optional-capability work remains under WEB-A13. No timing or heap
 improvement is claimed.
+
+
+## Compiled Japanese calendar requests
+
+GEN-A115 exposes the existing pinned Japanese data through the shared request plan. The year
+rule distinguishes constant-offset calendars from Japanese era boundaries. Generation resolves
+labels at the requested width and the `jpanyear` first-year spelling; non-numeric Japanese year
+patterns normalize numeric widths before either backend renders them. This matches the
+[ICU 78.3 pattern behavior](https://github.com/unicode-org/icu/blob/release-78.3/icu4c/source/i18n/smpdtfmt.cpp)
+for the Han year marker, including matched skeletons rather than only named date styles.
+
+A balanced tree of scalar date comparisons is compiled once per selected locale runtime. Calls
+reuse one year/month/day snapshot, and name tables retain only requested widths. An offset
+vector exists only when year output needs it. Time-only requests contain no era classifier,
+offsets, names, or date-field reads. Generated code contains neither raw pattern/calendar
+records nor an era-table interpreter; it does not call host `Intl`. Accepted SDK bindings cannot
+shadow the new helper/constant, and the existing generated code/declaration/map goldens retain
+their bytes. The new checked standalone fixture is a separate curated expectation.
+
+The independent ICU 78.3 corpus checks 99 requests in eleven locales and 3,669 outcomes: the
+day before/on/after every one of the 237 pinned era starts in English/Japanese, all widths of
+named date styles, matched year skeletons, time-only requests, signed/zero/pre-first-era years,
+and the Date range extremes. Generated number/Date inputs execute in three host zones;
+getter counts, caller exceptions, and invalid dates remain checked. Native previews and six
+source paths add 15,057 comparisons. Seven locale projects execute positional/named aliases,
+local functions, callable forms, and ordinary/physical/standalone modules. Strict checked JS/TS,
+all 87 common-plan, 59 IR, 244 emitter, and 127 CLI tests, and scoped strict Clippy pass.
+
+The production fixture adds one Japanese message called on both sides of the Heisei/Reiwa
+boundary, including an input offset crossing midnight. Eight prerenders, eight concurrent live
+responses, English/French hydration, and no-JavaScript views retain one selected 16-message
+formatter payload. The unrelated two-message page contains no date machinery and disabled-CSR
+pages request no scripts. Measured complete formatter payloads are 15,208/6,667/5,180 bytes in
+English and 15,311/6,716/5,269 in French (raw/gzip/Brotli). The new arbitrary-Date functionality
+requires historical eras; these are feature costs, not claimed size savings. Further calendar,
+zone, count-dependent week, representation-cost, and exact-delivery criteria remain open.

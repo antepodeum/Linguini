@@ -180,31 +180,48 @@ impl DatePatternPlan {
                     calendar: calendar.calendar.to_owned(),
                 }
             })?;
+        // CLDR's Japanese year override also applies to matched non-numeric
+        // patterns containing the Han year marker, as in ICU SimpleDateFormat.
+        let japanese_year = !calendar.japanese_year_patterns.is_empty()
+            && parsed
+                .iter()
+                .any(|part| matches!(part, DatePatternPart::Literal(text) if text.contains('年')));
         let mut parts = Vec::with_capacity(parsed.len());
         let mut periods = Vec::new();
         let mut fields = BTreeSet::new();
         let mut textual_symbols = Vec::new();
         for part in &parsed {
-            let (symbol, width) = match part {
+            let (symbol, mut width) = match part {
                 DatePatternPart::Literal(value) => {
                     append_literal(&mut parts, value);
                     continue;
                 }
                 DatePatternPart::Field { symbol, width } => (*symbol, *width),
             };
-            let symbols = date_field_symbols(calendar, symbol, width).ok_or_else(|| {
+            let mut symbols = date_field_symbols(calendar, symbol, width).ok_or_else(|| {
                 DatePlanError::MissingFieldSymbols {
                     locale: locale.to_owned(),
                     symbol,
                     width,
                 }
             })?;
+            if symbol == 'y' && japanese_year {
+                symbols.first_year = Some("元");
+                // Algorithmic jpanyear ignores numeric padding/truncation widths.
+                width = 1;
+            }
             textual_symbols.extend(
-                [symbols.am, symbols.pm, symbols.ad, symbols.bc]
-                    .into_iter()
-                    .flatten(),
+                [
+                    symbols.am,
+                    symbols.pm,
+                    symbols.ad,
+                    symbols.bc,
+                    symbols.first_year,
+                ]
+                .into_iter()
+                .flatten(),
             );
-            if symbol == 'G' && calendar_year.single_era {
+            if symbol == 'G' && calendar_year.single_era() {
                 append_literal(&mut parts, symbols.ad.expect("validated constant era"));
                 continue;
             }
@@ -229,7 +246,7 @@ impl DatePatternPlan {
             }));
         }
         let signed_year =
-            fields.contains(&'Y') || (calendar_year.single_era && fields.contains(&'y'));
+            fields.contains(&'Y') || (calendar_year.signed_year() && fields.contains(&'y'));
         let numbers = signed_year
             .then(|| linguini_cldr::compiled_number_formatting(locale))
             .flatten();

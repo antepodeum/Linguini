@@ -195,9 +195,10 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       references, and provenance through one IR pass; schema and locale tooling resolve the same
       canonical paths while LSP workspace operations enforce document namespace identity.
 - [x] #8 — Use one CLDR-aware locale canonicalization and fallback algorithm everywhere.
-- [-] #9 — Expand CLDR formatting to the documented production contract. Exact pinned Gregorian
-      skeleton IDs now compile to selected fields/literals; closest matching, other calendars,
-      and selectable zones remain open.
+- [-] #9 — Expand CLDR formatting to the documented production contract. Pinned Gregorian,
+      Buddhist, ROC, and Japanese styles and supported skeleton matches now compile to selected
+      operations/literals. General closest matching, further calendars, count-dependent
+      non-Gregorian weeks, and selectable zones remain open.
 - [x] #10 — Keep builds hermetic. Rust compilation consumes checked-in, hash-verified CLDR
       artifacts. The site regenerates localization output through the workspace compiler during
       builds; CI uses the same source build. Application-generated JavaScript, declarations,
@@ -464,8 +465,15 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       plans and 6,120 outcomes, with raw optional-midnight differences retained explicitly.
       Native previews and six source paths add 9,180 comparisons; six module-shape projects
       and prerender/live SSR/hydration exercise the new requests with one selected page payload.
-      General calendars (including Japanese), non-Gregorian count-dependent weeks, and zones
-      remain open.
+      Japanese requests now also compile through the shared calendar rule (GEN-A115): exact
+      era start days, selected era widths, signed years, and first-year spelling/width semantics.
+      One shared balanced classifier replaces runtime data interpretation; time-only requests
+      omit era/year machinery. Eleven locales check 99 ICU requests and 3,669 outcomes, including
+      all 237 boundaries; native/source paths add 15,057 comparisons. Seven module-shape projects,
+      helper binding safety, checked JS/TS, and the real prerender/live SSR/hydration fixture pass.
+      All 87 common, 59 IR, 244 emitter, and 127 CLI tests plus scoped Clippy pass. The formatter
+      page retains one selected 16-message payload; the unrelated page has no calendar code.
+      Further calendars, non-Gregorian count-dependent weeks, and zones remain open.
       Gregorian quarter fields `Q`/`q` now compile numeric arithmetic or four-name vectors for
       all widths and contexts. Pinned quarter skeletons/symbols are checked across 508 locale
       records; generated requests execute in four locales, with UTC boundaries, Arabic digits,

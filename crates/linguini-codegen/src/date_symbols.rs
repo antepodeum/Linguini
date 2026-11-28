@@ -10,6 +10,8 @@ pub struct DateFieldSymbols {
     pub pm: Option<&'static str>,
     pub ad: Option<&'static str>,
     pub bc: Option<&'static str>,
+    /// Algorithmic year-one spelling selected by the complete pattern plan.
+    pub first_year: Option<&'static str>,
 }
 
 /// Resolve CLDR context/width choices in Rust, with no target syntax or runtime lookup data.
@@ -81,9 +83,18 @@ pub fn date_field_symbols(
                 5 => "eraNarrow",
                 _ => "eraAbbr",
             };
+            if calendar.calendar == "japanese" {
+                symbols.names = Some(
+                    linguini_cldr::japanese_era_starts()
+                        .iter()
+                        .map(|(era, ..)| calendar.symbol(&format!("eras.{era_width}.{era}")))
+                        .collect::<Option<Vec<_>>>()?,
+                );
+                return Some(symbols);
+            }
             symbols.ad = Some(calendar.symbol(&format!(
                 "eras.{era_width}.{}",
-                if crate::CalendarYearPlan::for_calendar(calendar.calendar)?.single_era {
+                if crate::CalendarYearPlan::for_calendar(calendar.calendar)?.single_era() {
                     0
                 } else {
                     1

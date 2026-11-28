@@ -1,49 +1,109 @@
-//! Linear solar-calendar years and era boundaries, selected before target emission.
+//! Solar-calendar years and era boundaries, resolved before target emission.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CalendarYearPlan {
-    /// Added to the proleptic Gregorian extended year before era conversion.
-    pub offset: i32,
-    /// A single era retains signed/zero years instead of converting to a positive year of era.
-    pub single_era: bool,
+pub enum CalendarYearPlan {
+    Linear {
+        /// Added to the proleptic Gregorian extended year before era conversion.
+        offset: i32,
+        /// A single era retains signed/zero years.
+        single_era: bool,
+    },
+    Japanese,
 }
 
 impl CalendarYearPlan {
     pub fn for_calendar(calendar: &str) -> Option<Self> {
         Some(match calendar {
-            "gregory" | "gregorian" => Self {
+            "gregory" | "gregorian" => Self::Linear {
                 offset: 0,
                 single_era: false,
             },
-            "buddhist" => Self {
+            "buddhist" => Self::Linear {
                 offset: 543,
                 single_era: true,
             },
-            "roc" => Self {
+            "roc" => Self::Linear {
                 offset: -1911,
                 single_era: false,
             },
+            "japanese" => Self::Japanese,
             _ => return None,
         })
     }
 
-    pub fn year(self, gregorian_year: i32) -> i64 {
-        let relative = i64::from(gregorian_year) + i64::from(self.offset);
-        if self.single_era || relative > 0 {
-            relative
-        } else {
-            1 - relative
+    pub fn single_era(self) -> bool {
+        matches!(
+            self,
+            Self::Linear {
+                single_era: true,
+                ..
+            }
+        )
+    }
+
+    pub fn signed_year(self) -> bool {
+        self.single_era() || self == Self::Japanese
+    }
+
+    pub fn year(self, gregorian_year: i32, month: u8, day: u8) -> i64 {
+        match self {
+            Self::Linear { offset, single_era } => {
+                let relative = i64::from(gregorian_year) + i64::from(offset);
+                if single_era || relative > 0 {
+                    relative
+                } else {
+                    1 - relative
+                }
+            }
+            Self::Japanese => {
+                i64::from(gregorian_year) - i64::from(japanese_era(gregorian_year, month, day).1)
+                    + 1
+            }
         }
     }
 
-    pub fn era(self, gregorian_year: i32) -> u8 {
-        u8::from(!self.single_era && i64::from(gregorian_year) + i64::from(self.offset) > 0)
+    pub fn era(self, gregorian_year: i32, month: u8, day: u8) -> u16 {
+        match self {
+            Self::Linear { offset, single_era } => {
+                u16::from(!single_era && i64::from(gregorian_year) + i64::from(offset) > 0)
+            }
+            Self::Japanese => japanese_era(gregorian_year, month, day).0,
+        }
     }
+}
+
+fn japanese_era(year: i32, month: u8, day: u8) -> &'static (u16, i32, u8, u8) {
+    let eras = linguini_cldr::japanese_era_starts();
+    let end = eras.partition_point(|&(_, y, m, d)| (y, m, d) <= (year, month, day));
+    &eras[end.saturating_sub(1)]
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn japanese_era_dates_use_exact_boundaries_and_preserve_signed_years() {
+        let plan = CalendarYearPlan::Japanese;
+        for (index, &(era, year, month, day)) in
+            linguini_cldr::japanese_era_starts().iter().enumerate()
+        {
+            assert_eq!(usize::from(era), index);
+            assert_eq!(plan.era(year, month, day), era);
+            assert_eq!(plan.year(year, month, day), 1);
+        }
+        for (date, era, year) in [
+            ((2019, 4, 30), 235, 31),
+            ((2019, 5, 1), 236, 1),
+            ((1989, 1, 7), 234, 64),
+            ((1989, 1, 8), 235, 1),
+            ((644, 1, 1), 0, 0),
+            ((0, 1, 1), 0, -644),
+        ] {
+            assert_eq!(plan.era(date.0, date.1, date.2), era);
+            assert_eq!(plan.year(date.0, date.1, date.2), year);
+        }
+    }
 
     #[test]
     fn constant_eras_fold_into_literals_and_mixed_year_plans_do_not_merge() {
@@ -80,15 +140,15 @@ mod tests {
             let plan = CalendarYearPlan::for_calendar(calendar).unwrap();
             for (input, year, era) in cases {
                 assert_eq!(
-                    (plan.year(input), plan.era(input)),
+                    (plan.year(input, 1, 1), plan.era(input, 1, 1)),
                     (year, era),
                     "{calendar}/{input}"
                 );
             }
             for year in [i32::MIN, i32::MAX] {
-                let _ = plan.year(year);
+                let _ = plan.year(year, 1, 1);
             }
         }
-        assert!(CalendarYearPlan::for_calendar("japanese").is_none());
+        assert!(CalendarYearPlan::for_calendar("unknown").is_none());
     }
 }

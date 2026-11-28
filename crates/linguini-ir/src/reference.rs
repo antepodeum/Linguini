@@ -1870,10 +1870,10 @@ fn validate_formatters(
                 ("date", "calendar")
                     if !matches!(
                         argument.value.as_str(),
-                        "gregory" | "gregorian" | "buddhist" | "roc"
+                        "gregory" | "gregorian" | "buddhist" | "roc" | "japanese"
                     ) =>
                 {
-                    errors.push(IrReferenceError::new("IR031", "date formatter option `calendar` must be gregory, gregorian, buddhist, or roc", span));
+                    errors.push(IrReferenceError::new("IR031", "date formatter option `calendar` must be gregory, gregorian, buddhist, roc, or japanese", span));
                 }
                 ("date", "style")
                     if !matches!(

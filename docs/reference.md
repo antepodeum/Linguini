@@ -30,9 +30,9 @@ Gregorian `y` uses the year within its era (1 BCE is year 1), shares the origina
 and pads to the requested minimum width. Only `yy` truncates to the last two digits. Year-only
 padding requests select their padding helper during generation.
 `DatePatternPlan::for_request` resolves static calendar selection, patterns, and field demand
-together. Its `calendar_year: CalendarYearPlan` carries the selected constant offset and era
-semantics for native previews and target emitters. `date_request_calendar` provides the pinned
-record to other backends; missing/unsupported calendars return structured errors.
+together. Its `calendar_year: CalendarYearPlan` selects linear year/era arithmetic or Japanese
+era boundaries and supplies date-aware evaluation for native previews and target emitters.
+`date_request_calendar` provides the pinned record to other backends; missing/unsupported calendars return structured errors.
 `date_request_pattern` selects/composes the requested widths or resolves an exact pinned skeleton
 ID or unambiguous same-field width match, returning a structured result; `compile_date_pattern`
 parses CLDR quoting and validates supported field widths before target emission. UTC zone
@@ -496,7 +496,7 @@ substitution on numeric fields alone, preserving the text.
 Pinned `availableFormats` IDs such as `yMMMd` and `Hm` are selectable with `skeleton`.
 Unambiguous same-field width adjustment, date/time composition, and fractional seconds
 resolve during generation; emitted formatters contain the selected operations and literals.
-`calendar` selects Gregorian (default), Buddhist, or ROC patterns and era arithmetic.
+`calendar` selects Gregorian (default), Buddhist, ROC, or Japanese patterns and era arithmetic.
 General closest-match synthesis, further calendars, and selectable zones remain under remediation.
 See the formatter options below for matching rules and limits.
 Numeric grouping uses a direct string loop compiled for the selected primary/secondary widths,
@@ -605,13 +605,19 @@ surface. Current guarantees are:
   date-time pattern. Quoted literal text and literal braces in either component are preserved.
   Date-only `style = "medium"` shares the default formatter implementation; explicit date-plus-time
   requests remain distinct from time-only requests.
-  `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"buddhist"`, or `"roc"`.
+  `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"buddhist"`, `"roc"`, or `"japanese"`.
   It selects the pinned calendar's patterns, symbols, and era arithmetic at generation time.
   For example, `@date(calendar = "buddhist", skeleton = "GyyyyMMdd")` formats 2024 as
   Buddhist year 2567; `@date(calendar = "roc", skeleton = "Gy")` changes era at 1912-01-01.
   Buddhist years retain zero and negative values with the localized minus sign; ROC years
   count positively within each era. Buddhist era labels become literals, with no year read
   when the pattern needs only the era. Explicit Gregorian/default requests share one formatter.
+  Japanese dates follow the pinned era start days, including changes within a year. For example,
+  `@date(calendar = "japanese", skeleton = "Gy")` formats 2019-04-30 as `31 Heisei` and
+  2019-05-01 as `1 Reiwa` in English. Japanese non-numeric year patterns use `元` for year one;
+  their algorithmic numbering ignores numeric padding widths. Numeric patterns keep ordinary
+  year padding. Before the first pinned era, its signed year continues backward. Era selection
+  is compiled into comparisons; generated code does not parse calendar data or use host `Intl`.
   Rendering uses pinned selected-calendar patterns plus
   context/width-specific month, weekday, and quarter names, eras, and localized fixed/flexible
   day periods. Time fields are evaluated in UTC; zone-bearing widths use pinned localized
@@ -684,7 +690,7 @@ surface. Current guarantees are:
   and preserves the effective minimum-days rule. Thus `2021-01-03` is week 1 of 2021 in
   `en-GB-u-fw-sun`, versus week 53 of 2020 in `en-GB`. These preferences become constants
   during compilation; generated JavaScript carries no validity tables or locale parser.
-  Selectable time zones, further calendars (including Japanese), general closest-match
+  Selectable time zones, further calendars, general closest-match
   skeletons, and other missing-field synthesis remain under remediation. Native `generate` date samples include
   `YYYY-MM-DD` at UTC midnight, a zone-less noon, and a date-time with an explicit offset.
   They reuse the same request, pattern, symbol, day-period, and week-rule planners. The preview

@@ -12,6 +12,8 @@ import {serve,createSsrServer} from './browser-host.mjs';
 const run=promisify(execFile);
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const formattedText=locale=>({
+  'japanese-before':'31 Heisei',
+  'japanese-stamp':'1 Reiwa',
   'roc-stamp':locale==='fr'?"1 RdC":"1 Minguo",
   'buddhist-stamp':locale==='fr'?"01/01/2567 EB":"01/01/2567 BE",
   'style-percent':locale==='fr'?'13\u00a0%':'13%',
@@ -71,11 +73,11 @@ test('CSR-disabled pages render localization without client payloads, and childr
     const payload=await import(pathToFileURL(payloadFile).href);
     assert.deepEqual(Object.values(payload.messages).sort(),[locale.toUpperCase()+'_CLIENT_PAGE',locale.toUpperCase()+'_LAYOUT'].sort());
     const code=await readFile(payloadFile,'utf8');
-    assert.doesNotMatch(code,/SERVER_ONLY|parseGeneratedDecimal|coerceDate|DO_NOT_SHIP/);
+    assert.doesNotMatch(code,/SERVER_ONLY|parseGeneratedDecimal|coerceDate|Reiwa|Heisei|平成|令和|DO_NOT_SHIP/);
     const formatterFile=join(outputRoot,payloads['/formatters'][locale]);
     const formatterPayload=await import(pathToFileURL(formatterFile).href);
-    assert.equal(Object.keys(formatterPayload.messages).length,15);
-    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,12);
+    assert.equal(Object.keys(formatterPayload.messages).length,16);
+    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,13);
     const formatterCode=await readFile(formatterFile,'utf8');
     context.diagnostic(JSON.stringify({page:'formatters',locale,raw:Buffer.byteLength(formatterCode),gzip:gzipSync(formatterCode).length,brotli:brotliCompressSync(formatterCode).length}));
     assert.doesNotMatch(formatterCode,/CLIENT_PAGE|DO_NOT_SHIP|Intl\.|availableFormats|import\(/);
