@@ -2525,12 +2525,19 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
       scope: each registry owns one cache, ref-counted loader lifecycle, and literal dynamic import
       per effective locale; message facades contain no per-message loader maps, preparation caches,
       or unprepared-locale crash branch.
-- [-] BUNDLE-A16 — Scope client message facades and locale entries by normalized application path,
+- [x] BUNDLE-A16 — Scope client message facades and locale entries by normalized application path,
       emit only that application's exact finite message set in each lazy locale payload, release
       inactive Svelte route loaders after navigation, keep SSR eager, and prove build/preview
-      behavior on a three-message production route across English, Russian, and French. Existing
-      application-scoped verification is a baseline; page/component/layout coalescing and the new
-      adapter/configuration path still require the MOD-A4/A5 integration coverage.
+      behavior on a three-message production route across English, Russian, and French.
+      Current npm adapters pass scoped-facade/loader-lifetime and sparse-index controls. The
+      production graph checks three composed pages across nine locales: 27 exact self-contained
+      payloads, including the three-message route, shared components/layouts/functions, and sparse
+      fallback. Ten browser/live-SSR checks prove initial locale selection, cross-page and
+      cross-locale preparation, cached revisits, inactive-route isolation, nested lazy closures,
+      no-JS rendering without message requests, and concurrent SSR. Server graphs contain no
+      client-style dynamic locale entries. Packed runtime APIs retain their typed application
+      configuration; the policy-control regression rejects native policy transport. MOD-A4/A5
+      retain broader framework/configuration acceptance and helper-demand requirements.
 - [x] BUNDLE-A17 — Encode scoped locale payloads as stable indexed arrays and compile numeric
       facade lookups so canonical message paths do not survive in browser chunks, while preserving
       sparse-locale fallback, parameterless values, parameterized calls, and existing unscoped APIs.
@@ -2682,9 +2689,13 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
   source facade before Vite replaces exact static leaves and bounded dynamic paths; 45 plugin tests
   plus real-site positive/negative Svelte/TypeScript checks pass.
 - [x] P2-7 — Positional plus named-object overloads.
-- [-] P2-8 — Typed application runtime configuration with reusable web/Svelte/SvelteKit npm
+- [x] P2-8 — Typed application runtime configuration with reusable web/Svelte/SvelteKit npm
   packages and thin project bindings. The `[web]` TOML contract, native policy plan, and generic
-  runtime generation are removed; verify exact composed-page delivery and bundle demand.
+  runtime generation are removed. Packed strict TypeScript consumers execute hooks and metadata
+  without importing catalogs; the policy-control regression confirms application configuration
+  is not a native generation input. The current three-page/nine-locale production graph and ten
+  browser/live-SSR checks supply composed-page delivery evidence through these adapters.
+  Optional platform-operation pruning and broader host coverage retain WEB-A13/MOD-A4/A5.
 - [x] P2-9 — One shared browser/server locale transition plan.
 - [x] P2-10 — Safe streaming-compatible link localization.
 - [x] P2-11 — Fully incremental/cancellable namespace-aware LSP. Cached versioned document state,

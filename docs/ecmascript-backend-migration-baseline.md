@@ -1,10 +1,13 @@
 # ECMAScript backend migration baseline
 
-This inventory records the original artifact contracts and their current shared-backend ownership.
-Path families include every option-gated instance. All runtime families now use the common
-ECMAScript backend; the final cross-platform non-regression gates are verified in ESM-M11.
+This historical inventory records the original artifact contracts and intermediate migration
+stages. The TypeScript runtime paths, paired APIs, and generated web/SvelteKit modules below
+are retired. Current generation emits JavaScript plus declarations; reusable runtime adapters
+live in npm packages. Use the [migration notes](./migrations.md#canonical-javascript-generation)
+and [current reference](./reference.md) for supported APIs and paths. Final architecture-wide
+verification remains tracked by ESM-M11 in the remediation checklist.
 
-## Generated artifact ownership
+## Historical generated artifact ownership
 
 | Stage | Implementation artifacts | Declaration companions |
 | --- | --- | --- |
@@ -213,7 +216,8 @@ fragment representation; shared schema dispatch is the first converted runtime f
 
 `linguini-codegen` owns shared type models, formatter/plural requirement analysis, and semantic
 message dependency slicing with source provenance. `linguini-codegen-ecmascript` consumes those
-plans and owns target syntax, JS/TS templates, identifier escaping, and module rendering.
+plans and owns target syntax, canonical JavaScript/declaration templates, identifier escaping,
+and module rendering.
 
 The canonical runtime transition supersedes the intermediate paired APIs above: runtime output
 is JavaScript only, with adjacent declarations for TypeScript consumers. See
