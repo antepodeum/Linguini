@@ -2137,7 +2137,7 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       their positive/negative TypeScript consumer passes without `allowJs`. Seventeen registered
       consumer/documentation/site gates pass, including source packaging and production SSR/browser
       checks. This follow-up does not replace the earlier full-run source receipt.
-- [-] OPT-A6 — Generate readable code wherever the compiler has enough semantic information:
+- [x] OPT-A6 — Generate readable code wherever the compiler has enough semantic information:
       use meaningful parameter/local/helper names, clear formatting, and direct control flow.
       Preserve explicit source parameter names; derive readable names for unnamed selectors from
       their semantic types and resolve collisions deterministically. Use opaque internal names
@@ -2235,6 +2235,19 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       API checks, and eleven consumer/documentation gates passing. Eleven changed existing JS
       goldens retain identical executable syntax; existing source maps and frozen comparisons
       stay unchanged. Complete Vite 7/8 consumers execute with byte-identical before/after bundles.
+
+      Final review covers message/callable signatures, explicit and inferred selector names,
+      scoped function/variable/type/export bindings, namespace/member rendering, dispatch blocks,
+      and numeric/date/plural helpers. Current templates and fresh representative outputs use
+      meaningful source/semantic names and direct, consistently indented control flow. Escaped
+      names retain established binding compatibility and injectivity; compiler protocols and
+      collision avoidance retain their necessary private identifiers. The stale `createUTCDate`
+      reservation is removed (GEN-A102); an accepted SDK-IR control fails before that correction
+      and executes ordinary/physical/standalone output after it. Source naming rules stay intact.
+      All 231 emitter tests, both ownership guards, scoped Clippy, and unchanged existing
+      code/declaration/map goldens pass. Previous whole-consumer size receipts above remain
+      applicable to their named fixtures. Remaining formatter specialization, repeated operations,
+      and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
       ISO date coercion now uses one match for calendar fields and timezone instead of three

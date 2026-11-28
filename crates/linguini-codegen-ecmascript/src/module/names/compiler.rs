@@ -29,7 +29,6 @@ pub(super) fn inline_name(name: &str) -> bool {
                 | "throwInvalidNumber"
                 | "padNumber"
                 | "coerceDate"
-                | "createUTCDate"
                 | "validateDateFields"
                 | "throwInvalidDate"
                 | "getWeekYear"

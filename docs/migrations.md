@@ -222,6 +222,8 @@ Generated date formatters now recognize ISO input and its timezone in one pass, 
 shared helper code. Accepted date strings, timezone-free UTC interpretation, numeric inputs,
 supplied Date objects, validation errors, and formatter APIs retain their existing behavior.
 No application changes are required.
+The retired `createUTCDate` helper no longer reserves a private binding: accepted SDK IR
+functions retain that name. Source naming rules and public exports remain unchanged.
 
 ## Native wide rounding increments
 
