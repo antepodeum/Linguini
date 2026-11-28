@@ -1637,3 +1637,10 @@ Pinned compiler tables and their hashes retain their bytes. Correct output can r
 period branches than the previous incorrect AM/PM fallback; no size, timing, or heap reduction
 is claimed. The resolver runs during compilation; generated code retains only selected scalar
 conditions and labels. Rust SDK exhaustive matches must accept the added `DayPeriods` component.
+
+The same-field width corpus also preserves the pinned Traditional Chinese `hm → Bh:mm`
+override when asking ICU to adjust widths. An implicit-hour request otherwise silently
+replaces `B` with AM/PM. Only `zh-TW/hhmm` changes among the 256 plans: all nine timestamps
+remain checked, including optional midnight. The oracle records its explicit skeleton and
+retains differing raw ICU output alongside the selected CLDR midnight policy. The shared
+maintainer helper can also select a calendar or a complete pinned pattern for later corpora.

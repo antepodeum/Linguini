@@ -27,15 +27,28 @@ def main():
             if selected_input is None:
                 continue
             base, pattern = selected_input
-            oracle_input = "".join(f"{locale}\t{requested}\t{sample['input']}\n" for sample in timestamps)
-            output = subprocess.check_output([args.oracle, base, pattern], input=oracle_input, text=True)
+            # Preserve explicit flexible periods in pinned implicit-hour records.
+            # Otherwise ICU rewrites B to a while adjusting the requested widths.
+            oracle_requested, oracle_base = requested, base
+            if "B" in pattern and "B" not in requested:
+                oracle_requested, oracle_base = "B" + requested, "B" + base
+            midnight = ["--midnight-label", patterns["@midnight"]] if "B" in pattern and "@midnight" in patterns else []
+            oracle_input = "".join(f"{locale}\t{oracle_requested}\t{sample['input']}\n" for sample in timestamps)
+            output = subprocess.check_output([args.oracle, *midnight, oracle_base, pattern], input=oracle_input, text=True)
             samples = []
             selected = None
             for sample, line in zip(timestamps, output.splitlines(), strict=True):
-                selected, expected = line.split("\t")
-                samples.append({"input": sample["input"], "iso": sample["iso"], "expected": expected})
-            cases.append({"locale": locale, "skeleton": requested, "base_skeleton": base, "base_pattern": pattern, "icu_pattern": selected, "samples": samples})
-    Path(args.output).write_text(json.dumps({"oracle": "ICU 78.3; pinned same-field skeleton/pattern pairs; proleptic Gregorian UTC", "cases": cases}, ensure_ascii=False, indent=2) + "\n")
+                parts = line.split("\t")
+                selected, expected = parts[:2]
+                result = {"input": sample["input"], "iso": sample["iso"], "expected": expected}
+                if midnight and parts[2] != expected:
+                    result["icu_expected"] = parts[2]
+                samples.append(result)
+            case = {"locale": locale, "skeleton": requested, "base_skeleton": base, "base_pattern": pattern, "icu_pattern": selected, "samples": samples}
+            if oracle_requested != requested:
+                case["oracle_skeleton"] = oracle_requested
+            cases.append(case)
+    Path(args.output).write_text(json.dumps({"oracle": "ICU 78.3; pinned same-field skeleton/pattern pairs and flexible-period overrides; optional CLDR midnight labels; proleptic Gregorian UTC", "midnight_policy": "ICU field spans receive the pinned optional midnight label at displayed midnight; differing unmodified ICU output is retained as icu_expected.", "cases": cases}, ensure_ascii=False, indent=2) + "\n")
     print(f"{len(cases)} plans / {sum(len(case['samples']) for case in cases)} outcomes")
 
 

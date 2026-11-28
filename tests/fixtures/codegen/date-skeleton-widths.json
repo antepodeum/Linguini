@@ -1,5 +1,6 @@
 {
-  "oracle": "ICU 78.3; pinned same-field skeleton/pattern pairs; proleptic Gregorian UTC",
+  "oracle": "ICU 78.3; pinned same-field skeleton/pattern pairs and flexible-period overrides; optional CLDR midnight labels; proleptic Gregorian UTC",
+  "midnight_policy": "ICU field spans receive the pinned optional midnight label at displayed midnight; differing unmodified ICU output is retained as icu_expected.",
   "cases": [
     {
       "locale": "en",
@@ -13560,54 +13561,59 @@
       "skeleton": "hhmm",
       "base_skeleton": "hm",
       "base_pattern": "Bh:mm",
-      "icu_pattern": "ah:mm",
+      "icu_pattern": "Bh:mm",
       "samples": [
         {
           "input": -62198755200000,
           "iso": "-000001-01-01T00:00:00Z",
-          "expected": "上午12:00"
+          "expected": "午夜12:00",
+          "icu_expected": "凌晨12:00"
         },
         {
           "input": -62167219200000,
           "iso": "0000-01-01T00:00:00Z",
-          "expected": "上午12:00"
+          "expected": "午夜12:00",
+          "icu_expected": "凌晨12:00"
         },
         {
           "input": -62132730894000,
           "iso": "0001-02-03T04:05:06Z",
-          "expected": "上午4:05"
+          "expected": "凌晨4:05"
         },
         {
           "input": -59011459201000,
           "iso": "0099-12-31T23:59:59Z",
-          "expected": "下午11:59"
+          "expected": "晚上11:59"
         },
         {
           "input": -59011459200000,
           "iso": "0100-01-01T00:00:00Z",
-          "expected": "上午12:00"
+          "expected": "午夜12:00",
+          "icu_expected": "凌晨12:00"
         },
         {
           "input": 951827696000,
           "iso": "2000-02-29T12:34:56Z",
-          "expected": "下午12:34"
+          "expected": "中午12:34"
         },
         {
           "input": 1609459200000,
           "iso": "2021-01-01T00:00:00Z",
-          "expected": "上午12:00"
+          "expected": "午夜12:00",
+          "icu_expected": "凌晨12:00"
         },
         {
           "input": 1778675696000,
           "iso": "2026-05-13T12:34:56Z",
-          "expected": "下午12:34"
+          "expected": "中午12:34"
         },
         {
           "input": 253402300799000,
           "iso": "9999-12-31T23:59:59Z",
-          "expected": "下午11:59"
+          "expected": "晚上11:59"
         }
-      ]
+      ],
+      "oracle_skeleton": "Bhhmm"
     },
     {
       "locale": "zh-TW",
