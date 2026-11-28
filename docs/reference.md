@@ -13,6 +13,9 @@ and direct/transitive message dependency selection with source provenance. Other
 generators can consume these semantic plans without depending on an output language.
 Target backends own identifier escaping, imports, signatures, templates, and runtime
 representations; the common production dependency graph excludes backend and browser crates.
+Plural category demand merges identical decoded literal outcomes across source locations,
+while preserving selector validation and coercion. Observable category results and unmatched
+dispatch errors still require the full classifier.
 `date_field_symbols` resolves Gregorian month/weekday contexts and widths, AM/PM values, and era
 labels through the pinned calendar data before emission. `CalendarFormatData::symbol` provides
 the shared data lookup; generated JavaScript receives only the selected literals/name tables.

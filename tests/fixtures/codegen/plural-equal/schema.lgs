@@ -1,0 +1,3 @@
+enum Item { entry }
+enum Choice { male, female }
+root(value: Number, item: Item, choice: Choice)

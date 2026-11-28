@@ -36,6 +36,7 @@ enum Fruit { apple }
 enum Callable { entry }
 one(value: Number)
 few(value: Number)
+equal(value: Number)
 category(value: Number)
 named(fruit: Fruit, value: Number)
 direct(fruit: Callable, value: Number)
@@ -52,6 +53,12 @@ fn One(Plural) {
 fn Few(Plural) {
  few => FEW_SELECTED
  _ => FEW_FALLBACK
+}
+fn Equal(Plural) {
+ one => EQUAL_RESULT
+ few => EQUAL_RESULT
+ other => EQUAL_RESULT
+ _ => EQUAL_RESULT
 }
 fn Other(Plural) {
  one => OTHER_ONE
@@ -71,6 +78,7 @@ impl Callable { entry {
 } }
 one = {One(value)}
 few = {Few(value)}
+equal = {Equal(value)}
 category = {Plural(value)}
 named = {fruit.label(value)}
 direct = {fruit(value)}
@@ -84,6 +92,7 @@ unused = UNUSED_MESSAGE
     const selections = [
       ["one",["one","number"]],
       ["mixed",["one","few","named","direct"]],
+      ["equal",["equal"]],
       ["public",["one","category"]],
       ["other",["other"]],
       ["literal",["literal"]],
@@ -110,6 +119,7 @@ unused = UNUSED_MESSAGE
     assert.ok(pluralRuntimes.has("ru-RU"));
     assert.equal(pluralRuntimes.get("ru").messages.get("main.category"),null);
     assert.deepEqual(pluralRuntimes.get("ru").messages.get("main.one"),["one"]);
+    assert.deepEqual(pluralRuntimes.get("ru").messages.get("main.equal"),[]);
     const names = [...messages.keys()].sort();
     const reference = new Map();
     for (const locale of raw.effective_locales) {
@@ -159,6 +169,11 @@ unused = UNUSED_MESSAGE
           assert.doesNotMatch(code,/EXPLICIT_OTHER|return "many"/);
         }
         if (page === "literal") assert.doesNotMatch(code,/8192|BigInt|plural|parseGeneratedDecimal/);
+        if (!legacy && !minify && page === "equal") {
+          assert.match(code,/EQUAL_RESULT/);
+          assert.doesNotMatch(code,/modulo|% 10|return "one"|return "few"|return "many"/);
+          assert.equal((code.match(/function plural(?:Ru(?:Ru)?|Fr)\(/g) ?? []).length,1);
+        }
         if (minify) costs.push({page,locale,legacy,bytes:Buffer.byteLength(code),gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length});
         if (sourcemap) {
           const encoded = /sourceMappingURL=data:application\/json;base64,([^\n]+)/.exec(source)?.[1];

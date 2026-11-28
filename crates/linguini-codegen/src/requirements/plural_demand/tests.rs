@@ -6,6 +6,11 @@ use linguini_syntax::{parse_locale, parse_schema};
 fn selector_demand_unions_dimensions_and_preserves_observable_categories() {
     for (source, expected) in [
         ("fn A(Plural) {\n one => One\n _ => Rest\n}\n", Some(vec!["one"])),
+        ("fn A(Plural) {\n one => Same\n few => Same\n other => Same\n _ => Same\n}\n", Some(vec![])),
+        ("fn A(Plural) {\n one => Same\n few => Same\n _ => Same\n}\nfn B(Plural) {\n one => Different\n _ => Same\n}\n", Some(vec!["one"])),
+        ("fn A(Plural, Choice) {\n one {\n male => Same\n _ => Same\n }\n _ {\n female => Same\n _ => Same\n }\n}\n", Some(vec![])),
+        ("fn A(Plural) {\n one => {first}\n _ => {second}\n}\n", Some(vec!["one"])),
+        ("fn A(Plural) {\n one => Same\n}\n", None),
         ("fn A(Plural) {\n one => One\n _ => Rest\n}\nfn B(Plural) {\n few => Few\n other => Rest\n}\n", Some(vec!["few", "one"])),
         ("fn A(Choice, Plural, payload: String) {\n a {\n one => One\n _ => Rest\n }\n _ => Outer\n}\n", Some(vec!["one"])),
         ("fn A(Plural) {\n one => One\n}\n", None),
@@ -14,6 +19,8 @@ fn selector_demand_unions_dimensions_and_preserves_observable_categories() {
         ("fn A(value: Number) {\n _ => {Plural(value)}\n}\n", None),
         ("root = {Plural(value)}\n", None),
         ("impl Item {\n item {\n form name(Plural) {\n one => Item\n _ => Items\n }\n }\n}\n", Some(vec!["one"])),
+        ("impl Item {\n item {\n form name(Plural) {\n one => Same\n _ => Same\n }\n }\n}\n", Some(vec![])),
+        ("impl Item {\n item {\n one => Same\n _ => Same\n}\n}\n", Some(vec![])),
         ("impl Item {\n item {\n one => Item\n _ => Items\n}\n}\n", Some(vec!["one"])),
     ] {
         let schema = lower_schema_typed(&parse_schema("root\n").unwrap());

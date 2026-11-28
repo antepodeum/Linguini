@@ -1405,3 +1405,37 @@ The complete nine-format-use English consumer emits one import-free chunk:
 Both retain identical outputs and eight year-getter reads for eight date-bearing calls.
 The Vite 7 Brotli result increases by two bytes despite removing a duplicate implementation;
 no across-the-board compressed-size or execution-speed improvement is claimed.
+
+## Equal literal plural outcomes
+
+GEN-A99 removes source-span differences from decoded literal outcome comparison during common
+plural-demand planning. Functions, nested selectors, and forms whose numeric categories all
+produce the same literal retain validation and coercion without numeric category predicates.
+Expression identities remain conservative. The original IR and its source provenance remain
+unchanged; public category results, distinct `other` arms, and missing fallbacks retain the full
+classifier when their distinctions remain observable.
+
+Four locale projects execute ordinary/physical/standalone consumers across numeric/category
+inputs, fractional/compact/huge strings, invalid limits, named arguments, selector coercion
+counts, and thrown error identities. The selected compiler variants have empty category demand.
+The fixture's three calls retain three input coercions and one nested-selector coercion.
+The curated output passes strict JavaScript and TypeScript checking.
+
+One import-free chunk contains the complete three-call Russian consumer:
+
+| Vite | Before minified / gzip / Brotli | After minified / gzip / Brotli |
+| --- | ---: | ---: |
+| 7.3.3 | 1,563 / 861 / 769 | 1,192 / 703 / 617 |
+| 8.0.13 | 1,528 / 842 / 753 | 1,161 / 685 / 603 |
+
+Native page integration also executes the equal-outcome page across three locales, sparse
+fallback, four source-map modes, minification, legacy manifests, and the existing lazy boundary.
+Each scenario emits 21 self-contained locale payloads. For the single-call Russian page:
+
+| Vite | Legacy full classifier minified / gzip / Brotli | Selected classifier minified / gzip / Brotli |
+| --- | ---: | ---: |
+| 7.3.3 | 1,457 / 816 / 717 | 1,086 / 655 / 570 |
+| 8.0.13 | 1,420 / 795 / 694 | 1,053 / 636 / 547 |
+
+This establishes literal-outcome demand reduction, without an execution-speed/heap claim or
+completion of repeated normalization, general expression equivalence, or all page configurations.

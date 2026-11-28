@@ -1,0 +1,24 @@
+fn Label(Plural) {
+  one => Stable
+  few => Stable
+  other => Stable
+  _ => Stable
+}
+fn Nested(Plural, Choice) {
+  one { male => Nested
+    _ => Nested
+  }
+  _ { female => Nested
+    _ => Nested
+  }
+}
+impl Item {
+  entry {
+    form label(Plural) {
+      one => Item
+      few => Item
+      _ => Item
+    }
+  }
+}
+root = {Label(value)}|{Nested(value, choice)}|{item.label(value)}

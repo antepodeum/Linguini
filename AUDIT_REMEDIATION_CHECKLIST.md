@@ -2063,6 +2063,17 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       checks, preserving selected-locale preload, no-JavaScript rendering, and lazy request counts.
       Repeated normalization, opaque callable-form attributes, remaining helper/capability demand,
       and the full composed-page configuration matrix remain open.
+      Equal decoded literal outcomes now merge independently of their source spans (GEN-A99).
+      Common demand covers functions, nested selectors, forms, distinct-result controls, and
+      missing-fallback errors. Four-locale SDK execution and strict JS/TS retain validation,
+      category passthrough, named calls, coercion counts, and caller error identity. Compiler
+      variants carry empty numeric category demand; complete Vite 7/8 standalone consumers
+      save 152/150 Brotli bytes. Expression identity remains conservative, and repeated
+      normalization retains its separate open criterion.
+      Native page integration executes 21 exact locale payloads per scenario on Vite 7/8,
+      including sparse fallback, source maps, minification, legacy manifests, and lazy delivery.
+      The single-call Russian page saves 147 Brotli bytes against its legacy full classifier
+      on both versions without adding a request.
       Namespace/barrel global imports now follow shared direct semantic edges; static namespaces
       and re-export-only barrels omit them. Project and physical-leaf execution covers captured
       globals, alias-typed callable forms, simultaneous inline-input scope, named/positional calls,

@@ -27,7 +27,7 @@ impl PluralCategoryDemand {
         }
     }
 
-    fn record<S>(&mut self, decision: &Decision<S, IrText>, is_plural: &impl Fn(&S) -> bool) {
+    fn record<S, R>(&mut self, decision: &Decision<S, R>, is_plural: &impl Fn(&S) -> bool) {
         let Decision::Branch {
             selector,
             arms,
@@ -68,7 +68,10 @@ impl PluralCategoryDemand {
             })
             .collect::<Vec<_>>();
         if !branches.is_empty() {
-            self.record(&form_dispatch_plan(&branches, (), Clone::clone), &|_| true);
+            self.record(
+                &form_dispatch_plan(&branches, (), |text| text.parts.clone()),
+                &|_| true,
+            );
         }
         for entry in entries {
             match entry {
@@ -89,7 +92,7 @@ impl PluralCategoryDemand {
                                 .is_some_and(|parameter| parameter.ty == "Plural")
                             {
                                 self.record(
-                                    &form_dispatch_plan(branches, (), Clone::clone),
+                                    &form_dispatch_plan(branches, (), |text| text.parts.clone()),
                                     &|_| true,
                                 );
                             }
@@ -157,7 +160,9 @@ pub fn plural_category_demand(schema: &IrModule, locale: &IrModule) -> PluralCat
             &function.parameters,
             &function.branches,
             |index| index,
-            Clone::clone,
+            // Source span/block mode describe the source spelling, not its decoded text.
+            // Expression parts keep their identities, so only proven equal outcomes merge.
+            |text| text.parts.clone(),
         );
         demand.record(&plan, &|index| {
             index.is_some_and(|index| function.parameters[index].ty == "Plural")

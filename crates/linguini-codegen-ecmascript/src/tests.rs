@@ -17,6 +17,7 @@ mod export_bindings;
 mod form_demand;
 mod number_styles;
 mod plural_demand;
+mod plural_equal;
 mod type_keywords;
 mod year_width;
 
