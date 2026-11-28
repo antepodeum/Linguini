@@ -8,7 +8,7 @@ use linguini_ir::{
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A canonical formatter request. Argument order never changes its identity;
-/// Explicit decimal, currency-symbol, and date-only medium defaults share requests.
+/// Equivalent static options and currency code spellings share requests.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormatterRequest {
     pub formatter: IrFormatter,
@@ -36,7 +36,23 @@ impl FormatterRequest {
             }
         }
         if formatter.kind == IrFormatterKind::Currency {
+            for argument in &mut formatter.arguments {
+                if argument.name == "code" {
+                    argument.value.make_ascii_uppercase();
+                }
+            }
             normalize_currency_usage(&mut formatter);
+            if formatter
+                .arguments
+                .iter()
+                .filter(|argument| argument.name == "accounting")
+                .count()
+                == 1
+            {
+                formatter
+                    .arguments
+                    .retain(|argument| argument.name != "accounting" || argument.value != "false");
+            }
         }
         let default = match formatter.kind {
             IrFormatterKind::Number => Some(("style", "decimal")),
@@ -502,5 +518,45 @@ mod tests {
                 .count(),
             2
         );
+    }
+
+    #[test]
+    fn currency_request_collection_folds_spellings_without_erasing_distinct_options() {
+        let schema = lower_schema(
+            &parse_schema(
+                "type Price = Decimal @currency(code = \"usd\")\nmessage(value: Price)\n",
+            )
+            .unwrap(),
+        );
+        let locale = lower_locale(&parse_locale("message = {value} {value @currency(code = \"USD\", accounting = \"false\")} {value @currency(code = \"uSd\", usage = \"cash\")} {value @currency(code = \"USD\", accounting = \"true\")} {value @currency(code = \"usd\", display = \"code\")} {value @currency(code = \"chf\", usage = \"cash\")} {value @currency(code = \"CHF\")}\n").unwrap());
+        let requests = formatter_requests(&schema, &locale);
+        assert_eq!(requests.len(), 5);
+        assert_eq!(
+            requests
+                .iter()
+                .filter(|request| request.argument("accounting") == Some("true"))
+                .count(),
+            1
+        );
+        assert_eq!(
+            requests
+                .iter()
+                .filter(|request| request.argument("display") == Some("code"))
+                .count(),
+            1
+        );
+        assert_eq!(
+            requests
+                .iter()
+                .filter(|request| request.argument("code") == Some("CHF"))
+                .count(),
+            2
+        );
+        assert!(requests
+            .iter()
+            .all(|request| request.argument("accounting") != Some("false")));
+        assert!(requests
+            .iter()
+            .all(|request| matches!(request.argument("code"), Some("USD" | "CHF"))));
     }
 }

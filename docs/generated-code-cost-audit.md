@@ -1820,3 +1820,18 @@ no scripts. Formatter payload sizes are 15,723/6,758/5,267 bytes in English and
 15,824/6,803/5,298 in French (raw/gzip/Brotli). These are feature costs, not size savings.
 Other currency displays, numeric/calendar options, and broader exact-delivery/cost criteria
 remain open.
+
+## Equivalent currency request identities
+
+GEN-A118 reproduces three identical USD formatters from accepted `USD`, `usd`, and `uSd`
+requests with explicit standard usage/accounting defaults. The shared request collector now
+canonicalizes ASCII code case before currency-usage folding, and removes a single false
+accounting option. It preserves duplicate options for validation. True accounting, ISO-code
+display, and materially different cash rules retain distinct identities.
+
+The regression fails with three exported currency formatters before the change and passes with
+one afterward. Its English runtime shrinks from 5,120 to 3,609 raw bytes. French execution also
+passes, but no French before-size, compression, timing, or page-delivery saving is claimed.
+All three module shapes execute positional/named calls, independently coerce all three inputs,
+and retain invalid-input/caller error behavior with host Intl disabled. Common request
+collection checks preserve every distinct option; the existing currency corpora check results.

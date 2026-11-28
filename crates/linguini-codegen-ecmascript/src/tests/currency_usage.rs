@@ -88,3 +88,57 @@ console.log('ok');
         assert_eq!(&fs::read_to_string(directory.join(name)).unwrap(), contents);
     }
 }
+
+#[test]
+fn equivalent_currency_code_spellings_and_accounting_defaults_share_one_formatter() {
+    let schema = "type Standard = Decimal @currency(code = \"USD\")\ntype Explicit = Decimal @currency(code = \"usd\", usage = \"standard\", accounting = \"false\", display = \"symbol\")\ntype Cash = Decimal @currency(code = \"uSd\", usage = \"cash\")\nroot(standard: Standard, explicit: Explicit, cash: Cash)\n";
+    let locale = "root = {standard}|{explicit}|{cash}\n";
+    for language in ["en", "fr"] {
+        let (files, physical) = root_project_files(language, schema, locale);
+        let runtime = &files
+            .iter()
+            .find(|file| file.path == format!("locales/{language}/_runtime.js"))
+            .unwrap()
+            .contents;
+        eprintln!(
+            "currency equivalent requests {language}: {} runtime bytes",
+            runtime.len()
+        );
+        assert_eq!(
+            runtime.matches("export function formatCurrency_").count(),
+            1
+        );
+        assert!(runtime.contains("formatCurrency_code_USD("));
+        let expected = if language == "en" {
+            "$1.01|$1.01|$1.01"
+        } else {
+            "1,01\u{a0}$US|1,01\u{a0}$US|1,01\u{a0}$US"
+        };
+        assert_eq!(
+            execute_project(
+                &files,
+                &format!(
+                    r#"
+import assert from 'node:assert/strict';
+const ordinary=(await import('./locales/{language}.js')).root;
+const physical=(await import({physical:?})).message;
+const standalone=(await import('./standalone.js')).message;
+Intl.NumberFormat=class{{constructor(){{throw Error('no host formatter')}}}};
+for(const root of [ordinary,physical,standalone]) {{
+ assert.equal(root('1.005','1.005','1.005'),{expected:?});
+ assert.equal(root({{standard:'1.005',explicit:'1.005',cash:'1.005'}}),{expected:?});
+ let reads=0;
+ const input={{toString(){{reads++;return '1.005';}}}};
+ assert.equal(root(input,input,input),{expected:?});assert.equal(reads,3);
+ const failure=Error('currency input');
+ assert.throws(()=>root({{toString(){{throw failure;}}}},0,0),error=>error===failure);
+ assert.throws(()=>root('invalid',0,0),RangeError);
+}}
+console.log('ok');
+"#
+                )
+            ),
+            "ok"
+        );
+    }
+}

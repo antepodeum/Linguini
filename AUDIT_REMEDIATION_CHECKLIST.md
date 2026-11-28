@@ -2044,6 +2044,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Equivalent currency code spellings and explicit false accounting now share requests
+      (GEN-A118). A reproduced three-formatter English runtime drops from 5,120 to 3,609 raw
+      bytes while distinct accounting/display/cash plans remain separate. English/French
+      ordinary/physical/standalone execution preserves independent input coercion and errors.
       Cash usage now selects the pinned fraction bounds and increment before generation
       (GEN-A117), reusing the existing specialized number templates. No usage dispatcher or
       cash metadata is emitted; equivalent standard/cash requests share one formatter.

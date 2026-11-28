@@ -576,7 +576,8 @@ surface. Current guarantees are:
   All three work in aliases, annotations, nested call arguments, inline bindings, previews,
   and SSR. Compact, engineering, caller-selected significant precision, and caller-selected
   numbering-system styles are not exposed.
-- `@currency` requires a three-letter code. The optional static `display = "code"` uses the
+- `@currency` requires a three-letter ASCII code, matched without case sensitivity. Equivalent
+  code spellings and explicit `accounting = "false"` share the default formatter. The optional static `display = "code"` uses the
   uppercase ISO code; `display = "symbol"` shares the default localized-symbol formatter.
   For example, English `@currency(code = "USD", display = "code")` formats `1.005` as
   `USD 1.01`. Code display retains the currency's fraction precision and the complete

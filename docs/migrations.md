@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Equivalent currency request identities
+
+Regeneration now shares currency formatters across case variants of an accepted code and
+explicit `accounting = "false"`. Public output text and input evaluation remain unchanged;
+no source changes are required. Accounting, display, and cash requests with genuinely different
+plans remain separate. Rust backend consumers should treat `FormatterRequest` keys as canonical
+identities rather than preserving source option spelling.
+
 ## Cash currency requests
 
 `@currency(code = "CHF", usage = "cash")` selects pinned cash precision and rounding during
