@@ -39,8 +39,8 @@ try {
   await writeFile(path.join(root,'pnpm-workspace.yaml'),`overrides:\n${overrides.join('\n')}\n`);
   run(['install','--offline','--ignore-scripts','--no-frozen-lockfile']);
   assert.equal(run(['exec','linguini','--version']).trim(),`linguini ${manifest.version}`);
-  run(['exec','linguini','check','--project',root]);
-  run(['exec','linguini','build','--project',root]);
+  run(['exec','linguini','check']);
+  run(['exec','linguini','build']);
   const runtime=await import(pathToFileURL(path.join(root,'generated/index.js')).href);
   const en=runtime.createLinguini('en');
   assert.equal(en.main.title,'Packed compiler');
