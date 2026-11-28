@@ -1,0 +1,8 @@
+{% set arrays = ['unknown[]', 'readonly unknown[]'] -%}
+{% set keys_type = 'readonly string[]' -%}
+{% set record_type = '{ [key: string]: unknown }' -%}
+{% set normalize_name = 'normalizeMessageArgs' -%}
+{% set normalize_params = [{'name':'values','type':arrays[1]}, {'name':'keys','type':keys_type}] -%}
+{% set named_name = 'namedMessageArgs' -%}
+{% set named_params = [{'name':'length','type':'number'}, {'name':'candidate','type':'unknown'}, {'name':'keys','type':keys_type}] -%}
+{% set named_result = record_type ~ ' | undefined' -%}

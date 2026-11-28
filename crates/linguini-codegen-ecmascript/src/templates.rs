@@ -220,6 +220,10 @@ fn environment() -> &'static EcmaTemplateEngine {
                 "provider_runtime",
                 include_str!("../templates/provider_runtime.jinja"),
             ),
+            (
+                "shared_signatures",
+                include_str!("../templates/shared_signatures.jinja"),
+            ),
             ("shared", include_str!("../templates/shared.jinja")),
             (
                 "shared_declarations",

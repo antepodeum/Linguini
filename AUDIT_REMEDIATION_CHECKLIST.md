@@ -1717,6 +1717,10 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       identifier/computed-key facts; the existing literal filter handles escaped names.
       All 247 emitter tests preserve generated runtime/declaration/source-map expectations,
       including reserved properties and prototype-safe keys. The broader audit remains open.
+      Schema argument helper typings now also use one signature description for JSDoc and
+      declarations (GEN-A122). All 248 emitter tests pass without snapshot updates; strict
+      consumers check record uncertainty, helper arity/types, and mutable/readonly overloads.
+      Remaining callable/eager helper projection and broader architecture gates stay open.
 
 - [x] ESM-M13 — Emit one JavaScript runtime plus declarations from the shared semantic plan.
       Remove TypeScript implementation generation and per-template TypeScript runtime branches.

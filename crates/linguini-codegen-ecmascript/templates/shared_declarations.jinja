@@ -1,15 +1,11 @@
-export declare function normalizeMessageArgs(
-  values: unknown[],
-  keys: readonly string[],
-): unknown[];
+{% import 'shared_signatures' as signatures -%}
+{% for array in signatures.arrays -%}
+export declare function {{ signatures.normalize_name }}(
+  values: {{ array }},
+  keys: {{ signatures.keys_type }},
+): {{ array }};
 
-export declare function normalizeMessageArgs(
-  values: readonly unknown[],
-  keys: readonly string[],
-): readonly unknown[];
-
-export declare function namedMessageArgs(
-  length: number,
-  candidate: unknown,
-  keys: readonly string[],
-): { [key: string]: unknown } | undefined;
+{% endfor -%}
+export declare function {{ signatures.named_name }}(
+{% for parameter in signatures.named_params %}  {{ parameter.name }}: {{ parameter.type }},
+{% endfor %}): {{ signatures.named_result }};

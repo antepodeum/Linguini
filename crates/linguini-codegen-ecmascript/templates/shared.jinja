@@ -1,26 +1,23 @@
 {% import 'functions' as code -%}
+{% import 'shared_signatures' as signatures -%}
+{% for array in signatures.arrays -%}
 /**
  * @overload
- * @param {unknown[]} values
- * @param {readonly string[]} keys
- * @returns {unknown[]}
+ * @param { {{- array -}} } values
+ * @param { {{- signatures.keys_type -}} } keys
+ * @returns { {{- array -}} }
  */
-/**
- * @overload
- * @param {readonly unknown[]} values
- * @param {readonly string[]} keys
- * @returns {readonly unknown[]}
- */
-{{ code.function('normalizeMessageArgs', [{'name':'values','type':'readonly unknown[]'}, {'name':'keys','type':'readonly string[]'}], 'readonly unknown[]', exported=true) }}  if (values.length !== 1) return values;
-  const record = namedMessageArgs(1, values[0], keys);
+{% endfor -%}
+{{ code.function(signatures.normalize_name, signatures.normalize_params, signatures.arrays[1], exported=true) }}  if (values.length !== 1) return values;
+  const record = {{ signatures.named_name }}(1, values[0], keys);
   return record ? keys.map((key) => record[key]) : values;
 }
 
-{{ code.function('namedMessageArgs', [{'name':'length','type':'number'}, {'name':'candidate','type':'unknown'}, {'name':'keys','type':'readonly string[]'}], '{ [key: string]: unknown } | undefined', exported=true) }}  if (length !== 1) return undefined;
+{{ code.function(signatures.named_name, signatures.named_params, signatures.named_result, exported=true) }}  if (length !== 1) return undefined;
   if (typeof candidate !== "object" || candidate === null) {
     return undefined;
   }
-  const record = /** @type { { [key: string]: unknown } } */ (candidate);
+  const record = /** @type { {{ signatures.record_type }} } */ (candidate);
   if (!keys.every((key) => Object.prototype.hasOwnProperty.call(record, key))) {
     return undefined;
   }
