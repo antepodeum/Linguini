@@ -788,7 +788,7 @@ const REMEDIATION = Object.freeze({
 });
 
 function installHint(project) {
-  if (project.manager === "pnpm") return `cd ${project.path} && pnpm install --offline`;
+  if (project.manager === "pnpm") return `node packages/scripts/install-project-dependencies.mjs ${project.path}`;
   return "Install the workspace dependencies with the repository's documented tool.";
 }
 

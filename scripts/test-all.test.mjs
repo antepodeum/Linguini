@@ -362,7 +362,8 @@ test("preflight reports missing tools and dependencies with remediation", () => 
   });
   assert.equal(check.ok, false);
   assert.match(check.errors.map((error) => error.message).join("\n"), /pnpm/);
-  assert.match(check.errors.map((error) => error.remediation).join("\n"), /pnpm install --offline/);
+  assert.ok(check.errors.some((error) => error.remediation ===
+    "Run `node packages/scripts/install-project-dependencies.mjs site` before running this profile."));
 });
 
 test("preflight deduplicates repeated tool and dependency failures", () => {
