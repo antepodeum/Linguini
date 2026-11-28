@@ -3,6 +3,45 @@
 use linguini_cldr::{Operand, PluralRules, Relation, RelationOperator};
 use minijinja::context;
 
+/// Target representations selected from the complete classifier's comparison requirements.
+#[derive(Clone, Copy)]
+struct NumericOperands {
+    integer: bool,
+    fraction: bool,
+    significant_fraction: bool,
+}
+
+impl NumericOperands {
+    fn for_requirements(requirements: &linguini_codegen::PluralRequirements) -> Self {
+        let bounded = |operand| {
+            requirements
+                .operand_comparison_bound(operand)
+                .is_some_and(|bound| bound <= 9_007_199_254_740_991)
+        };
+        Self {
+            integer: requirements
+                .integer_tail_digits()
+                .is_some_and(|digits| digits <= 15)
+                || bounded(Operand::I),
+            fraction: bounded(Operand::F),
+            significant_fraction: bounded(Operand::T),
+        }
+    }
+
+    fn bigint(self, operand: Operand) -> bool {
+        match operand {
+            Operand::N | Operand::I => !self.integer,
+            Operand::F => !self.fraction,
+            Operand::T => !self.significant_fraction,
+            _ => false,
+        }
+    }
+
+    fn context(self) -> minijinja::Value {
+        context! {integer => self.integer, fraction => self.fraction, significant_fraction => self.significant_fraction}
+    }
+}
+
 pub fn generate_plural_function(function_name: &str, rules: &PluralRules) -> String {
     let export = crate::module::ValueExport::plural(function_name);
     let mut output =
@@ -59,9 +98,7 @@ fn generate_plural_plan(
         ),
     );
     let integer_tail_digits = requirements.integer_tail_digits();
-    let integer_number = requirements
-        .integer_comparison_bound()
-        .is_some_and(|bound| bound <= 9_007_199_254_740_991);
+    let numbers = NumericOperands::for_requirements(&requirements);
     let integer_tail = integer_tail_digits.is_some();
     let native_integer_modulus = plan
         .integer_input_suffix_modulus()
@@ -111,7 +148,7 @@ fn generate_plural_plan(
                 Some(context! {
                     name, binding => operand_binding(expression.operand, integer_tail),
                     modulo => expression.modulo,
-                    bigint => is_bigint(expression.operand, integer_tail_digits, integer_number),
+                    bigint => numbers.bigint(expression.operand),
                 })
             })
             .collect::<Vec<_>>()
@@ -123,7 +160,7 @@ fn generate_plural_plan(
             let requirements = linguini_codegen::PluralRequirements::for_relations([relation]);
             let operations = take_operations(&requirements);
             let moduli = take_moduli(&requirements);
-            context! { relation => relation_context(relation, integer_tail_digits, integer_number), operations, moduli }
+            context! { relation => relation_context(relation, integer_tail_digits, numbers), operations, moduli }
         })
         .collect::<Vec<_>>();
     let integer_input_operations = if native_integer_modulus.is_some() {
@@ -157,9 +194,7 @@ fn generate_plural_plan(
                     condition
                         .relations
                         .iter()
-                        .map(|relation| {
-                            relation_context(relation, integer_tail_digits, integer_number)
-                        })
+                        .map(|relation| relation_context(relation, integer_tail_digits, numbers))
                         .collect::<Vec<_>>()
                 })
                 .collect::<Vec<_>>();
@@ -169,7 +204,7 @@ fn generate_plural_plan(
     crate::templates::render(
         "plural",
         context! {
-            name => function_name, exported, categories, guards, integer_tail_digits, integer_number, fallback, constant_numeric_result, native_integer_modulus, native_fractional_other, integer_input_operations,
+            name => function_name, exported, categories, guards, integer_tail_digits, numbers => numbers.context(), fallback, constant_numeric_result, native_integer_modulus, native_fractional_other, integer_input_operations,
         },
     )
 }
@@ -177,7 +212,7 @@ fn generate_plural_plan(
 fn relation_context(
     relation: &Relation,
     integer_tail_digits: Option<usize>,
-    integer_number: bool,
+    numbers: NumericOperands,
 ) -> minijinja::Value {
     predicate_context(
         relation,
@@ -188,11 +223,7 @@ fn relation_context(
             relation.expression.modulo,
             integer_tail_digits,
         ),
-        is_bigint(
-            relation.expression.operand,
-            integer_tail_digits,
-            integer_number,
-        ),
+        numbers.bigint(relation.expression.operand),
     )
 }
 
@@ -224,16 +255,6 @@ fn predicate_context(
         allow_fraction => matches!(relation.operator, RelationOperator::Within | RelationOperator::NotWithin),
         negated => matches!(relation.operator, RelationOperator::NotEqual | RelationOperator::NotIn | RelationOperator::NotWithin),
         ranges,
-    }
-}
-
-fn is_bigint(operand: Operand, integer_tail_digits: Option<usize>, integer_number: bool) -> bool {
-    match operand {
-        Operand::N | Operand::I => {
-            !integer_number && !integer_tail_digits.is_some_and(|digits| digits <= 15)
-        }
-        Operand::F | Operand::T => true,
-        _ => false,
     }
 }
 

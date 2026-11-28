@@ -1,4 +1,4 @@
-{% macro emit_operands(operations, integer_tail_digits, assign_integer_tail=false, integer_number=false) -%}
+{% macro emit_operands(operations, integer_tail_digits, numbers, assign_integer_tail=false) -%}
 {% if "digits" in operations %}  const digits = `${whole}${sourceFraction}`;
 {% endif %}{% if "integer" in operations %}  const integer = decimalPosition <= 0 ? "0"
     : decimalPosition >= digitCount ? `${digits}${"0".repeat(decimalPosition - digitCount)}`
@@ -9,12 +9,12 @@
 {% endif %}{% if "fraction" in operations %}  const fraction = decimalPosition <= 0 ? `${"0".repeat(-decimalPosition)}${digits}`
     : decimalPosition >= digitCount ? "" : digits.slice(decimalPosition);
 {% endif %}{% if "trimmed_fraction" in operations %}  const trimmedFraction = fraction.replace(/0+$/, "");
-{% endif %}{% if "integer_value" in operations %}  const integerValue = {{ "Number" if integer_number else "BigInt" }}(integer);
+{% endif %}{% if "integer_value" in operations %}  const integerValue = {{ "Number" if numbers.integer else "BigInt" }}(integer);
 {% endif %}{% if "visible_fraction_digits" in operations %}  const visibleFractionDigits = Math.max(0, digitCount - decimalPosition);
 {% endif %}{% if "significant_fraction_digits" in operations %}  const significantFractionDigits = trimmedFraction.length;
-{% endif %}{% if "fraction_value" in operations %}  const fractionValue = BigInt(fraction || "0");
-{% endif %}{% if "significant_fraction_value" in operations %}  const significantFractionValue = BigInt(trimmedFraction || "0");
-{% endif %}{% if "has_fraction" in operations %}  const hasFraction = {% if "fraction_value_for_predicate" in operations %}fractionValue !== 0n{% elif "trimmed_fraction_for_predicate" in operations %}trimmedFraction !== ""{% elif "fraction_for_predicate" in operations %}/[1-9]/.test(fraction){% else %}decimalPosition < digitCount && /[1-9]/.test(digits.slice(Math.max(0, decimalPosition))){% endif %};
+{% endif %}{% if "fraction_value" in operations %}  const fractionValue = {{ "Number" if numbers.fraction else "BigInt" }}(fraction{% if not numbers.fraction %} || "0"{% endif %});
+{% endif %}{% if "significant_fraction_value" in operations %}  const significantFractionValue = {{ "Number" if numbers.significant_fraction else "BigInt" }}(trimmedFraction{% if not numbers.significant_fraction %} || "0"{% endif %});
+{% endif %}{% if "has_fraction" in operations %}  const hasFraction = {% if "fraction_value_for_predicate" in operations %}fractionValue !== 0{{ "" if numbers.fraction else "n" }}{% elif "trimmed_fraction_for_predicate" in operations %}trimmedFraction !== ""{% elif "fraction_for_predicate" in operations %}/[1-9]/.test(fraction){% else %}decimalPosition < digitCount && /[1-9]/.test(digits.slice(Math.max(0, decimalPosition))){% endif %};
 {% endif %}{% if "compact_exponent" in operations %}  const compactExponent = typeof value === "string" ? exponent : 0;
 {% endif %}
 {%- endmacro %}

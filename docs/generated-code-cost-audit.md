@@ -1980,3 +1980,43 @@ suites, strict JS/TS, scoped Clippy, formatting, and artifact ownership checks. 
 integration's stale shared-argument expectations were refreshed in `1770291`; its original
 assertions then pass without snapshot-update mode. Four plural runtime expectations change
 only their integer conversion and proven comparison literals.
+
+## Bounded plural fraction comparisons
+
+GEN-A126 shares the same finite-bound proof across the integer part and the two fraction
+integers. `n`/`i` share storage; `f` and `t` retain independent bounds. The target chooses each
+representation from all surviving rules, so a bounded early comparison cannot narrow a later
+modulo or wide endpoint. Numeric fractions use `Number("") === 0` without a redundant fallback.
+Reusing an already computed fraction for `n`'s nonzero check compares against the selected
+representation's zero.
+
+Danish and Lithuanian execute without `BigInt` construction, including compact shifts, visible
+zeros, subnormal native values, 8,192-digit input limits, and coercion/error identity. Synthetic
+predicates verify mixed number/bigint operands, safe-limit neighbors and trailing zeros, wide
+integer/fraction endpoints, modulo fallbacks, and upper-bound nonzero reuse. Latvian,
+Macedonian, Serbian, and Icelandic retain their required modulo precision. Three curated
+classifiers pass strict JS/TS; parsed source also executes ordinary, physical, and standalone
+message closures. All 91 common-planner and 254 emitter tests, the native CLI namespace
+integration, scoped Clippy, formatting, and artifact guards pass. Existing snapshots are
+unchanged; the three classifiers are additional test expectations.
+
+The previous compiler binary was preserved before rebuilding. Both binaries build identical
+Danish/Lithuanian source projects containing `root = {Plural(value)}`; the audit verifies the
+old fraction constructors in the before output and their absence afterward. Reproduce with:
+
+`node tests/support/plural-fraction-costs.mjs BEFORE_BINARY AFTER_BINARY`.
+
+Each complete Vite consumer contains one chunk and no static/dynamic imports. Positional and
+named calls with small/8,192-digit fractions retain their results. Four observed constructor
+calls become zero. On Node 24.13.1, raw/gzip/Brotli sizes are:
+
+| Host / locale | Before | After |
+| --- | --- | --- |
+| Vite 7.3.3 / da | 1,356 / 793 / 700 | 1,350 / 782 / 692 |
+| Vite 7.3.3 / lt | 1,465 / 833 / 740 | 1,459 / 825 / 733 |
+| Vite 8.0.13 / da | 1,324 / 758 / 671 | 1,318 / 748 / 665 |
+| Vite 8.0.13 / lt | 1,433 / 808 / 722 | 1,427 / 799 / 714 |
+
+These are complete compiled programs from the actual before/after generators, without an
+application wrapper added for the optimization. No timing or retained-heap reduction is claimed;
+modulo-only fraction projections and broader page delivery retain their separate acceptance.

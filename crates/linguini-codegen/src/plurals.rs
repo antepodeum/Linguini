@@ -206,7 +206,8 @@ pub struct PluralRequirements {
     operands: Vec<Operand>,
     moduli: Vec<OperandExpression>,
     integer_tail_digits: Option<usize>,
-    integer_comparison_bound: Option<u64>,
+    // `n`/`i` share integer storage; `f` and `t` retain independent bounds.
+    comparison_bounds: [Option<u64>; 3],
 }
 
 impl PluralRequirements {
@@ -224,11 +225,11 @@ impl PluralRequirements {
     pub fn for_relations<'a>(relations: impl IntoIterator<Item = &'a Relation>) -> Self {
         let mut requirements = Self::default();
         let mut integer_tail_digits = Some(0);
-        let mut integer_comparison_bound = Some(0);
+        let mut comparison_bounds = [Some(0); 3];
         for relation in relations {
             let operand = relation.expression.operand;
-            if matches!(operand, Operand::N | Operand::I) {
-                integer_comparison_bound = integer_comparison_bound.and_then(|bound| {
+            if let Some(group) = comparison_group(operand) {
+                comparison_bounds[group] = comparison_bounds[group].and_then(|bound| {
                     relation.expression.modulo.is_none().then(|| {
                         relation
                             .ranges
@@ -237,6 +238,8 @@ impl PluralRequirements {
                             .fold(bound, |bound, range| bound.max(range.start).max(range.end))
                     })
                 });
+            }
+            if matches!(operand, Operand::N | Operand::I) {
                 integer_tail_digits = integer_tail_digits.and_then(|digits| {
                     decimal_modulo_digits(relation.expression.modulo)
                         .map(|needed| digits.max(needed))
@@ -252,8 +255,10 @@ impl PluralRequirements {
             }
         }
         requirements.integer_tail_digits = integer_tail_digits.filter(|digits| *digits > 0);
-        if requirements.needs(Operand::N) || requirements.needs(Operand::I) {
-            requirements.integer_comparison_bound = integer_comparison_bound;
+        for operand in &requirements.operands {
+            if let Some(group) = comparison_group(*operand) {
+                requirements.comparison_bounds[group] = comparison_bounds[group];
+            }
         }
         requirements
     }
@@ -279,7 +284,23 @@ impl PluralRequirements {
     /// through this bound and larger non-negative inputs always remain above the bound.
     /// Fractional operands and `n`'s nonzero-fraction checks remain independently required.
     pub fn integer_comparison_bound(&self) -> Option<u64> {
-        self.integer_comparison_bound
+        self.operand_comparison_bound(Operand::I)
+    }
+
+    /// Fixed comparison bound for an integer-valued storage operand without a modulus.
+    /// `n` and `i` share their integer part; `f` and `t` have independent requirements.
+    /// Unneeded storage groups, modulo requirements, and other operand kinds return `None`.
+    pub fn operand_comparison_bound(&self, operand: Operand) -> Option<u64> {
+        comparison_group(operand).and_then(|group| self.comparison_bounds[group])
+    }
+}
+
+fn comparison_group(operand: Operand) -> Option<usize> {
+    match operand {
+        Operand::N | Operand::I => Some(0),
+        Operand::F => Some(1),
+        Operand::T => Some(2),
+        _ => None,
     }
 }
 
@@ -615,6 +636,39 @@ mod tests {
                 expected,
                 "{source}"
             );
+        }
+    }
+
+    #[test]
+    fn fraction_comparison_bounds_are_independent_of_integer_and_other_fraction_operands() {
+        for (source, expected) in [
+            ("n = 1 and f % 3 = 2 and t = 7", [Some(1), None, Some(7)]),
+            ("i % 3 = 1 and f = 2", [None, Some(2), None]),
+            ("f = 1 or f % 10 = 1", [None, None, None]),
+            (
+                "f = 9007199254740991 and t = 9007199254740992",
+                [
+                    None,
+                    Some(9_007_199_254_740_991),
+                    Some(9_007_199_254_740_992),
+                ],
+            ),
+            ("t within 1..3 and f != 0", [None, Some(0), Some(3)]),
+            ("w = 1 and v = 2", [None, None, None]),
+        ] {
+            let rule = linguini_cldr::parse_plural_rule(source).unwrap();
+            let requirements = PluralRequirements::for_relations(
+                rule.conditions
+                    .iter()
+                    .flat_map(|condition| &condition.relations),
+            );
+            assert_eq!(
+                [Operand::I, Operand::F, Operand::T]
+                    .map(|operand| requirements.operand_comparison_bound(operand)),
+                expected,
+                "{source}"
+            );
+            assert_eq!(requirements.integer_comparison_bound(), expected[0]);
         }
     }
 }

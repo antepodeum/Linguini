@@ -20,6 +20,9 @@ dispatch errors still require the full classifier.
 when `n`/`i` use no modulus. ECMAScript uses number comparisons only when every endpoint is
 at most `Number.MAX_SAFE_INTEGER`; larger endpoints and remainder operations retain arbitrary
 precision. Accepted input lengths, visible fractions, and compact exponents remain unchanged.
+`operand_comparison_bound(Operand::F)` and `operand_comparison_bound(Operand::T)` provide
+independent bounds for visible and trailing-zero-trimmed fraction integers. Selected modulo
+relations keep their precision requirements; one bounded operand cannot narrow another.
 Native bundler manifests include `plural_runtimes` only when a selected message closure
 uses plural classification. Projects without that demand omit this optional field.
 `date_field_symbols` resolves selected-calendar month/weekday contexts and widths, AM/PM values, and era

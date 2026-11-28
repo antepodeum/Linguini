@@ -3,7 +3,7 @@ use crate::test_runtime::root_project_files;
 
 #[test]
 fn standalone_plural_closures_share_demand_and_preserve_full_module_observations() {
-    for locale in ["ru", "en", "ja"] {
+    for locale in ["ru", "en", "ja", "da", "lt"] {
         for (body, root, reduced) in [
             ("fn A(Plural) {\n one => One\n _ => Rest\n}\n", "{A(value)}", true),
             ("fn A(Plural) {\n one => One\n _ => Rest\n}\nfn B(Plural) {\n few => Few\n _ => Rest\n}\n", "{A(value)}|{B(value)}", true),
@@ -14,12 +14,17 @@ fn standalone_plural_closures_share_demand_and_preserve_full_module_observations
             let standalone = &files.iter().find(|file| file.path == "standalone.js").unwrap().contents;
             let classifier = format!("function plural{}(", locale[..1].to_uppercase() + &locale[1..]);
             assert_eq!(standalone.matches(&classifier).count(), 1);
+            if ["da","lt"].contains(&locale) {assert!(!standalone.contains("BigInt("));}
             if reduced && locale == "ru" { assert!(!standalone.contains("return \"many\"")); }
             let script = format!(r#"
 import assert from 'node:assert/strict';
 const ordinary=(await import('./locales/{locale}.js')).root;
 const physical=(await import({physical:?})).message;
 const standalone=(await import('./standalone.js')).message;
+const fractional=ordinary('0.01');
+const originalBigInt=globalThis.BigInt;
+if({bounded}) globalThis.BigInt=()=>{{throw Error('unnecessary fractional constructor');}};
+for(const fn of [ordinary,physical,standalone]) assert.equal(fn('0.01'),fractional);
 const observe=(fn,value)=>{{try{{return ['value',fn(value)]}}catch(error){{return [error.constructor.name,error.message]}}}};
 const inputs=[...Array.from({{length:401}},(_,i)=>i-200),-0,0.5,Number.MIN_VALUE,Number.MAX_VALUE,Number.MAX_SAFE_INTEGER,
  '0.0','1.0','1.00','1.2','2.5','1c6','1.2c6','-100000000000000000000001','1'.repeat(8192),'1'.repeat(8193),
@@ -30,8 +35,9 @@ for(const fn of [ordinary,physical,standalone]){{
  assert.equal(fn(value),ordinary('21'));assert.equal(reads,{calls});
  const failure=new Error('coercion');assert.throws(()=>fn({{toString(){{throw failure}}}}),error=>error===failure);
 }}
+globalThis.BigInt=originalBigInt;
 console.log('ok');
-"#, calls = if root.contains('|') {2} else {1});
+"#, calls = if root.contains('|') {2} else {1}, bounded = ["da","lt"].contains(&locale));
             assert_eq!(execute_project(&files, &script), "ok", "{locale}/{body}/{root}");
         }
     }

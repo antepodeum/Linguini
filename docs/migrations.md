@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Bounded plural fraction comparisons
+
+Regeneration also removes unnecessary `BigInt` construction for safely bounded `f` and `t`
+comparisons. Native numeric inputs, canonical decimal/compact strings, visible zeros, limits,
+coercion order, and errors keep their existing behavior. No source or adapter changes are required.
+Rust backends can query `PluralRequirements::operand_comparison_bound`; `n`/`i` share their
+integer storage, while the two fraction operands have independent bounds. The earlier
+`integer_comparison_bound` query remains available.
+
 ## Bounded plural integer comparisons
 
 Regeneration removes unnecessary `BigInt` construction when all selected `n`/`i` comparisons

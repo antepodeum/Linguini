@@ -123,3 +123,140 @@ for(const value of ['9'.repeat(8192),BigInt('9'.repeat(8192))]) assert.equal(cla
     }
     execute(&script);
 }
+
+#[test]
+fn bounded_fraction_operands_preserve_visible_digits_compact_shifts_and_large_inputs() {
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for locale in ["da", "lt"] {
+        let rules = built_in_plural_rules(locale).unwrap();
+        let generated = generate_plural_function_with_visibility("classify", &rules, false);
+        assert_plural_snapshot(
+            &format!("plural-{locale}"),
+            &generate_plural_function("classify", &rules),
+        );
+        assert!(!generated.contains("BigInt("), "{locale}");
+        let mut samples = Vec::new();
+        for integer in [0, 1, 2, 3, 10, 11, 12, 21, 101] {
+            for fraction in ["0", "00", "01", "10", "20", "50", "1200", "999"] {
+                for suffix in ["", "c2", "c5"] {
+                    samples.push(format!("{integer}.{fraction}{suffix}"));
+                }
+            }
+        }
+        let cases = samples
+            .iter()
+            .map(|value| serde_json::json!([value, rules.category_for(value).unwrap()]))
+            .collect::<Vec<_>>();
+        let fractional = rules.category_for("0.01").unwrap();
+        script.push_str(&format!(r#"{{
+{generated}
+const original=globalThis.BigInt;
+globalThis.BigInt=()=>{{throw Error('unnecessary fractional construction: {locale}');}};
+try {{
+  for(const [value,expected] of {cases}) assert.equal(classify(value),expected,{locale:?});
+  for(const value of ['0.'+'9'.repeat(8191),'0.'+'0'.repeat(8190)+'1','0.'+'0'.repeat(8190)+'1c5',Number.MIN_VALUE]) assert.equal(classify(value),{fractional:?});
+  assert.equal(classify('0.'+'0'.repeat(8191)),'other');
+  for(const value of ['0.'+'1'.repeat(8192),'bad','1e2',NaN,Infinity]) assert.throws(()=>classify(value),RangeError);
+  let calls=0;assert.equal(classify({{toString(){{calls++;return '0.01';}}}}),{fractional:?});assert.equal(calls,1);
+  const error=new Error('coercion');assert.throws(()=>classify({{toString(){{throw error;}}}}),value=>value===error);
+}} finally {{globalThis.BigInt=original;}}
+}}
+"#, cases=serde_json::to_string(&cases).unwrap()));
+    }
+    execute(&script);
+}
+
+#[test]
+fn fraction_number_selection_preserves_moduli_safe_limits_and_nonzero_reuse() {
+    use linguini_cldr::{parse_plural_rule, PluralCategoryRule, PluralRules};
+    let samples = [
+        "0",
+        "0.0",
+        "0.00",
+        "0.01",
+        "0.02",
+        "0.20",
+        "1.02",
+        "3.02",
+        "0.10",
+        "0.1200",
+        "0.50",
+        "0.9007199254740991",
+        "0.90071992547409910",
+        "0.9007199254740992",
+        "0.9007199254740993",
+        "9007199254740992.02",
+        "9007199254740993.02",
+    ];
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for (source, fraction, trimmed) in [
+        ("f = 0", true, false),
+        ("f = 2 and n within 1..3", true, false),
+        ("f != 0", true, false),
+        ("f within 0..2", true, false),
+        ("t = 0", false, true),
+        ("t in 1..3", false, true),
+        ("t != 0", false, true),
+        ("t not within 0..2", false, true),
+        ("f = 9007199254740991", true, false),
+        ("t = 9007199254740991", false, true),
+        ("f = 9007199254740992", false, false),
+        ("t = 9007199254740992", false, false),
+        ("f = 1 or f % 3 = 1", false, false),
+        ("t = 1 or t % 3 = 1", false, false),
+        ("f = 2 and t % 3 = 2 and n within 1..3", true, false),
+        ("f = 2 and i = 9007199254740992", true, false),
+        ("t = 2 and f % 3 = 2 and n within 1..3", false, true),
+    ] {
+        let rules = PluralRules {
+            locale: source.into(),
+            categories: vec![PluralCategoryRule {
+                category: "one".into(),
+                source: source.into(),
+                rule: parse_plural_rule(source).unwrap(),
+            }],
+        };
+        let generated = generate_plural_function_with_visibility("classify", &rules, false);
+        assert_eq!(
+            generated.contains("const fractionValue = Number(fraction);"),
+            fraction,
+            "{source}"
+        );
+        if source == "f = 2 and t % 3 = 2 and n within 1..3" {
+            assert_plural_snapshot(
+                "plural-mixed-fractions",
+                &generate_plural_function("classify", &rules),
+            );
+        }
+        assert_eq!(
+            generated.contains("const significantFractionValue = Number(trimmedFraction);"),
+            trimmed,
+            "{source}"
+        );
+        let cases = samples
+            .iter()
+            .map(|value| serde_json::json!([value, rules.category_for(value).unwrap()]))
+            .collect::<Vec<_>>();
+        script.push_str(&format!("{{\n{generated}\nfor(const [value,expected] of {cases}) assert.equal(classify(value),expected,{source:?});\n}}\n", cases=serde_json::to_string(&cases).unwrap()));
+    }
+    for locale in ["lv", "mk", "sr", "is"] {
+        let rules = built_in_plural_rules(locale).unwrap();
+        let generated = generate_plural_function_with_visibility("classify", &rules, false);
+        assert!(
+            generated.contains("BigInt("),
+            "modulo precision must remain: {locale}"
+        );
+        script.push_str(&format!("{{\n{generated}\nassert.equal(classify('0.'+'0'.repeat(8190)+'1'),'one',{locale:?});\n}}\n"));
+    }
+    execute(&script);
+}
+
+fn assert_plural_snapshot(name: &str, source: &str) {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!(
+        "../../tests/fixtures/golden/snapshots/js-runtime/{name}.js"
+    ));
+    if std::env::var_os("LINGUINI_UPDATE_SNAPSHOTS").is_some() {
+        std::fs::write(&path, source).unwrap();
+    }
+    assert_eq!(source, std::fs::read_to_string(path).unwrap());
+}

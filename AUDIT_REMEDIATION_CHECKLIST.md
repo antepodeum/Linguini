@@ -2400,6 +2400,12 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      Bounded fraction integers now use the same shared proof independently (GEN-A126).
+      Mixed number/bigint, wide endpoints, modulo, nonzero reuse, compact shifts, visible zeros,
+      and large inputs retain their semantics. All 91 common/254 emitter tests, strict JS/TS,
+      native integration, and Clippy pass. Actual old/current CLI source builds on Vite 7/8
+      retain one import-free chunk, remove four observed constructor calls, and save six raw
+      / 6–8 Brotli bytes per complete consumer. Modulo-only fraction projections remain open.
       Integer comparisons with safe fixed bounds now avoid `BigInt` construction (GEN-A125).
       The common plan proves unmodded endpoint demand; wide endpoints, modulo, and fraction
       operands retain arbitrary precision. Six pinned families and twelve synthetic predicates

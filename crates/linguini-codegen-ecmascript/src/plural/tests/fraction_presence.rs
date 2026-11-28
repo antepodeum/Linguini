@@ -91,7 +91,7 @@ fn nonzero_fraction_checks_avoid_decimal_expansion_and_preserve_operand_semantic
         .contains(&rules.locale.as_str())
         {
             assert!(generated.contains(if rules.locale.starts_with("f =") {
-                "const hasFraction = fractionValue !== 0n;"
+                "const hasFraction = fractionValue !== 0;"
             } else {
                 "const hasFraction = trimmedFraction !== \"\";"
             }));
