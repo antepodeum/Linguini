@@ -18,7 +18,7 @@ function formatDate_skeleton_HmsSSS(value) {
  */
 function formatDate_skeleton_mmssSSSSS(value) {
   const date = coerceDate(value);
-  return padNumber(date.getUTCMinutes(), 2) + ":" + padNumber(date.getUTCSeconds(), 2) + "." + padNumber(date.getUTCMilliseconds(), 3).padEnd(5, "0").slice(0, 5);
+  return padNumber(date.getUTCMinutes(), 2) + ":" + padNumber(date.getUTCSeconds(), 2) + "." + (padNumber(date.getUTCMilliseconds(), 3) + "00").slice(0, 5);
 }
 
 /**
@@ -29,7 +29,7 @@ function formatDate_skeleton_yyyyMMddHHmmssSSSSS(value) {
   const date = coerceDate(value);
   let year = date.getUTCFullYear();
   if (year <= 0) year = 1 - year;
-  return padNumber(date.getUTCMonth() + 1, 2) + "/" + padNumber(date.getUTCDate(), 2) + "/" + padNumber(year, 4) + ", " + padNumber(date.getUTCHours(), 2) + ":" + padNumber(date.getUTCMinutes(), 2) + ":" + padNumber(date.getUTCSeconds(), 2) + "." + padNumber(date.getUTCMilliseconds(), 3).padEnd(5, "0").slice(0, 5);
+  return padNumber(date.getUTCMonth() + 1, 2) + "/" + padNumber(date.getUTCDate(), 2) + "/" + padNumber(year, 4) + ", " + padNumber(date.getUTCHours(), 2) + ":" + padNumber(date.getUTCMinutes(), 2) + ":" + padNumber(date.getUTCSeconds(), 2) + "." + (padNumber(date.getUTCMilliseconds(), 3) + "00").slice(0, 5);
 }
 
 /**

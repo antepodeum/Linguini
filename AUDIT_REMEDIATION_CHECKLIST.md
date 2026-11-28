@@ -1966,6 +1966,11 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Fraction widths 4–12 now use compact compiled zero suffixes instead of runtime `padEnd`
+      (GEN-A106). The full millisecond domain across sixteen widths, custom getter/coercion
+      values, error identity, pinned ICU output, checked JS/TS, and complete Vite 7/8 consumers
+      preserve results. Two calls are removed in the three-formatter consumer; raw/gzip shrinks
+      while Brotli grows one/four bytes. Larger widths retain compact dynamic padding.
       Date-only explicit medium style now shares the omitted default request before emission
       (GEN-A98). The 508-record pattern matrix, four-locale source/SDK/native execution,
       getter/error observations, checked JS/TS, and complete Vite 7/8 consumers verify reuse

@@ -50,7 +50,9 @@ and selectable time zones remain unsupported.
 Fractional-second skeletons such as `HmsSSS` and `yyyyMMddHHmmssSSSSS` can also match a
 seconds pattern. Regeneration inserts the pinned locale's decimal separator and requested
 fraction width during compilation. Fractions truncate or zero-pad the existing millisecond
-precision; exact/complete records and existing styles retain precedence. No runtime CLDR parser
+precision; exact/complete records and existing styles retain precedence. Short zero suffixes
+are compiled as literals; signatures, supplied-Date getter/coercion behavior, and output are unchanged.
+No runtime CLDR parser
 or pattern lookup is added. Requests with fractions but no seconds still require a complete match.
 
 ## Default date request reuse

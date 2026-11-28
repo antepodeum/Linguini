@@ -1560,3 +1560,29 @@ The complete three-formatter English consumer emits one import-free chunk:
 The earlier compiler rejected these skeletons, so these are absolute consumer costs. Existing
 formatting bodies retain their behavior; no elapsed-time or heap improvement is claimed. General
 field appending/substitution, calendars, selectable zones, and exact-page delivery remain open.
+
+
+## Static fractional zero suffixes
+
+GEN-A106 replaces `padEnd` for fraction widths 4–12 with a short compiled zero literal.
+The three-digit `padNumber` result has at least three characters, so appending `width - 3`
+zeros and slicing to the requested width preserves the previous result even for a supplied
+Date getter returning an out-of-range number, string, or object. The slice is retained for
+those observable values. Larger widths keep dynamic padding to avoid expanding literal data.
+
+A control fails before the change because the old formatter invokes `padEnd`. It then passes
+for every millisecond value 0–999 across widths 1–16, plus negative/long/fractional/non-finite
+and nonnumeric getter results, one getter/string conversion, and thrown error identity.
+Operation spies observe zero padding-method calls at widths 4–12 and one for larger widths.
+The 128-plan pinned ICU corpus and six ordinary/physical/standalone projects retain their
+outputs, with one millisecond read per formatter. Strict generated JS/TS passes.
+
+The same complete English three-formatter consumer still emits one import-free chunk:
+
+| Vite | Before minified / gzip / Brotli | After minified / gzip / Brotli |
+| --- | ---: | ---: |
+| 7.3.3 | 1,786 / 880 / 773 | 1,772 / 879 / 774 |
+| 8.0.13 | 1,742 / 852 / 745 | 1,728 / 850 / 749 |
+
+Two runtime `padEnd` method calls become static suffix concatenation. Raw/gzip output shrinks;
+Brotli grows by one/four bytes. This does not establish elapsed-time or retained-heap gains.

@@ -412,7 +412,10 @@ fn project_date_parts(
             || (numeric && width == 2)
             || (matches!(character, 'y' | 'Y') && width > 2);
         helpers.digits |= numeric && dates.digits != "0123456789";
-        parts.push(context! { kind => "field", field => character.to_string(), width, table, numeric, period, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc });
+        // Short static suffixes replace a padEnd call without expanding large widths.
+        let fraction_zeros =
+            (character == 'S' && (4..=12).contains(&width)).then(|| "0".repeat(width - 3));
+        parts.push(context! { kind => "field", field => character.to_string(), width, table, numeric, period, fraction_zeros, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc });
     }
     helpers.week_year = fields.contains(&'Y');
     let minus_sign = helpers.week_year.then(|| {
