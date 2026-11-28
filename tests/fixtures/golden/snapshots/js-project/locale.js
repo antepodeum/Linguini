@@ -9,8 +9,8 @@ export const localeDirections = /** @type {const} */ ({
 /** @typedef {(typeof locales)[number]} Locale */
 /** @typedef {"ltr" | "rtl"} TextDirection */
 
-/** @type {Readonly<Record<string, Locale>>} */
-const localeResolution = {
+const localeResolution = /** @type {Readonly<Record<string, Locale>>} */ (/** @type {unknown} */ ({
+  __proto__: null,
   "en": "en",
   "en-150": "en",
   "en-ag": "en",
@@ -133,14 +133,14 @@ const localeResolution = {
   "hi-latn": "en",
   "ht": "fr",
   "i-default": "en",
-};
+}));
 
 /**
  * @param {unknown} locale
  * @returns {locale is Locale}
  */
 export function isLocale(locale) {
-  return normalizeLocale(locale) !== undefined;
+  return typeof locale === "string" && normalizeLocale(locale) === locale;
 }
 
 /**

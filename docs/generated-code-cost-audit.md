@@ -2397,3 +2397,34 @@ copy lacked `import-demand.js`. Locked metadata stays unchanged. Documentation r
 the tracked-build-artifact guard pass. No timing, heap, or compressed-byte improvement is claimed.
 Shared lazy callers, inlined imports, differing unprepared call-site demands, and final page-level
 acceptance retain their open criteria.
+
+## Canonical locale guards and prototype-free resolution
+
+GEN-A137 fixes two generated entry validation errors. The finite resolution table previously
+inherited `Object.prototype`, so `normalizeLocale("constructor")` returned the Object function
+and `normalizeLocale("__proto__")` returned its prototype; both passed `isLocale`. A prototype-free
+object literal now retains one initialization object and direct lookup, without a constructor,
+prototype-mutation call, or per-lookup own-property guard. TypeScript treats literal `__proto__`
+as an ordinary property, so the private dictionary annotation crosses `unknown` before applying
+the schema-selected locale value type. These annotations erase during bundling.
+
+Separately, `isLocale` previously accepted aliases/case variants without changing their values,
+contradicting its finite canonical type predicate. It now requires the normalized identity to
+equal the original string. Alias resolution remains in `normalizeLocale`; JavaScript direction,
+provider, configuration, and preparation calls retain normalization and base fallback.
+
+The inherited-name regression fails on the old compiler with the Object function in place of
+`undefined`; the separate alias check fails before the predicate correction. Fresh generated
+project entries execute invalid primitives, objects, inherited names, and a throwing
+prototype getter across English, Arabic, and mixed-case regional configuration. Canonical and
+case/alias resolution, directions, provider calls, and preparation remain covered. The native
+NodeNext/Bundler consumer checks both declaration-backed and declaration-free JSDoc applications.
+Four current locale JavaScript goldens change only table initialization/annotations and the guard;
+declaration/map goldens stay unchanged. Frozen comparison implementations remain historical.
+
+All 263 emitter tests and thin-generator ownership checks pass in the final run without snapshot
+updates. Strict project/complete-project consumers pass on TypeScript 5.9.3 and 6.0.3, along with
+the native NodeNext/Bundler application, checked JavaScript runtime consumer, scoped strict Clippy,
+and documentation/artifact guards. Live SSR, CSR-disabled pages, and child hydration pass; the
+twenty-one-message / eighteen-function payload retains 17,995 / 7,057 / 5,472 raw/gzip/Brotli bytes
+in English and 18,366 / 7,117 / 5,540 in French. No timing or retained-heap improvement is claimed.

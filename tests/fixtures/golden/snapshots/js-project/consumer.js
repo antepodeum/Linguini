@@ -25,7 +25,11 @@ function assertEqual(actual, expected) {
 assertEqual(baseLocale, "en");
 assertEqual(locales.join(","), "en,fr");
 assertEqual(normalizeLocale("FR-latn"), "fr");
-assertEqual(isLocale("en-AU"), true);
+assertEqual(isLocale("en-AU"), false);
+assertEqual(isLocale("EN"), false);
+assertEqual(isLocale("en"), true);
+assertEqual(normalizeLocale("constructor"), undefined);
+assertEqual(normalizeLocale("__proto__"), undefined);
 assertEqual(getTextDirection("fr"), "ltr");
 assertEqual(createLinguini("en").hello("Ada"), "Hello Ada");
 assertEqual(configureLinguini({ language: "en" }).hello("Ada"), "Hello Ada");

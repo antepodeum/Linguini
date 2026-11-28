@@ -141,6 +141,12 @@ if (legacy.main.nested.title !== title) throw Error('wrong resolver alias');
 const candidate: unknown = 'en';
 if (isLocale(candidate)) {const supported: Locale = candidate; void supported;}
 if (normalizeLocale(candidate) !== 'en' || getTextDirection('en') !== 'ltr') throw Error('wrong metadata');
+for (const unknown of ['constructor', '__proto__', 'CONSTRUCTOR', null, 42]) {
+  if (normalizeLocale(unknown) !== undefined || isLocale(unknown)) throw Error('inherited or invalid locale accepted');
+}
+for (const [alias,locale] of [['EN','en'],['en-AU','en'],['FR-latn','fr']]) {
+  if (normalizeLocale(alias) !== locale || isLocale(alias)) throw Error('locale alias narrowed without normalization');
+}
 if (fr.main.receipt(date, 2, 'receipt') !== 'MANY|2E0|semaine 53 de 2020|items|INLINE_MANY') throw Error('wrong localized forms');
 if (false) {
   // @ts-expect-error Catalog namespaces remain readonly on both type surfaces.

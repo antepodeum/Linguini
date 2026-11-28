@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Canonical locale guards
+
+Regenerate to reject inherited object names such as `constructor` and `__proto__` during locale
+resolution. Unknown values retain the base-locale fallback in JavaScript provider/preparation calls.
+`isLocale` now returns true only for an exact configured identity, matching its `Locale` type
+predicate. For aliases or case variants, use `normalizeLocale(value)` and check its result against
+`undefined`; for example, `normalizeLocale("en-AU")` can return `"en"` while `isLocale("en-AU")`
+is false when only `"en"` and `"fr"` are configured. No adapter configuration changes are required.
+
 ## Checked JavaScript catalog types
 
 Generated project entries now reference the schema-owned message contract in JSDoc, matching

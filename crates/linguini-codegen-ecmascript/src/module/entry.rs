@@ -99,6 +99,39 @@ mod tests {
     };
 
     #[test]
+    fn locale_resolution_rejects_inherited_names_without_reading_prototype_properties() {
+        for locale in ["en", "ar", "en-US"] {
+            let (files, _) =
+                crate::test_runtime::root_project_files(locale, "root\n", "root = READY\n");
+            let script = r#"
+import assert from 'node:assert/strict';
+import {baseLocale,normalizeLocale,isLocale,getTextDirection,createLinguini,prepareLinguini,configureLinguini,createLinguiniProvider} from './index.js';
+const base=createLinguini(baseLocale),direction=baseLocale==='ar'?'rtl':'ltr';
+const key='zz-linguini',failure=new Error('inherited locale getter');
+Object.defineProperty(Object.prototype,key,{configurable:true,get(){throw failure;}});
+try {
+  for (const value of ['constructor','CONSTRUCTOR','__proto__',key,key.toUpperCase(),'unknown',undefined,null,42,true,Symbol('locale'),{toString(){throw failure;}}]) {
+    assert.equal(normalizeLocale(value),undefined);
+    assert.equal(isLocale(value),false);
+    assert.equal(getTextDirection(value),direction);
+    assert.equal(createLinguini(value),base);
+    assert.equal(await prepareLinguini(value),base);
+    assert.equal(configureLinguini({language:value}),base);
+    assert.equal(createLinguiniProvider({getLocale:()=>value}).root,'READY');
+  }
+  assert.equal(normalizeLocale(baseLocale.toUpperCase()),baseLocale);
+  assert.equal(isLocale(baseLocale.toUpperCase()),false);
+  if (baseLocale==='en') assert.equal(normalizeLocale('en-AU'),baseLocale);
+  if (baseLocale==='en') assert.equal(isLocale('en-AU'),false);
+  assert.equal(isLocale(baseLocale),true);
+} finally {delete Object.prototype[key];}
+console.log('ok');
+"#;
+            assert_eq!(crate::test_runtime::execute_project(&files, script), "ok");
+        }
+    }
+
+    #[test]
     fn project_artifacts_share_target_aware_entry_emission() {
         let schema_text = "hello(name: String)\n";
         let english_text = "hello = Hello {name}\n";

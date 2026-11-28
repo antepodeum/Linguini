@@ -1389,6 +1389,8 @@ TypeScript, and application/bundler imports select their capabilities.
       and catalog assignments are rejected. TypeScript 5.9/6.0, exact emitter/native goldens,
       strict Clippy, site typechecking, and SSR pass. Five entry goldens change only the catalog
       typedef; runtime bodies, declarations, map goldens, and payload sizes remain unchanged.
+      GEN-A137 also makes the canonical locale predicate sound and rejects inherited object names
+      through a prototype-free resolution literal, preserving alias normalization and base fallback.
       Exact page delivery, remaining helper specialization, and final architecture/platform
       gates retain their separate open criteria.
 - [x] ESM-A6 — Render `.d.ts` from the same `TypeModel`. Message overloads, object leaves, enum and

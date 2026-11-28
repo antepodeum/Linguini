@@ -116,6 +116,9 @@ locale-resolution table. It preserves declared spellings, exact-name precedence,
 aliases, likely scripts, and the optional base fallback. Declared tags are canonicalized once
 per plan. The ECMAScript backend renders these results through its locale templates; this
 shared model contains no JavaScript syntax or web routing/persistence policy.
+Generated `normalizeLocale(value)` returns the configured locale identity for supported aliases
+and case variants, or `undefined` for unknown/non-string values. `isLocale(value)` narrows only
+an exact configured identity. Normalize external values before using them as a typed `Locale`.
 The existing `linguini_codegen::ProjectLocalePlan` type remains a forwarding facade with the
 same methods. CLDR owns the implementation, allowing source tools to reuse it independently of
 code generation.

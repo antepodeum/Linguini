@@ -9,13 +9,13 @@ export const localeDirections = /** @type {const} */ ({
 /** @typedef { {{- signatures.locale_expression -}} } Locale */
 /** @typedef { {{- signatures.direction_values -}} } TextDirection */
 
-/** @type {Readonly<Record<string, Locale>>} */
-const localeResolution = {
+const localeResolution = /** @type {Readonly<Record<string, Locale>>} */ (/** @type {unknown} */ ({
+  __proto__: null,
 {% for resolution in resolutions %}  {{ resolution.candidate }}: {{ resolution.locale }},
-{% endfor %}};
+{% endfor %}}));
 
 {{ signatures.runtime(signatures.is_locale) }}
-  return normalizeLocale(locale) !== undefined;
+  return typeof locale === "string" && normalizeLocale(locale) === locale;
 }
 
 {{ signatures.runtime(signatures.normalize) }}
