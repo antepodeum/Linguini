@@ -181,8 +181,17 @@ impl<'project, 'schema> VitePlan<'project, 'schema> {
             "effective_locales": effective_locales,
             "sources": source_table,
             "messages": messages,
-            "plural_runtimes": plurals::plural_artifacts(self, &mut files)?,
         });
+        let plural_runtimes = plurals::plural_artifacts(self, &mut files)?;
+        if !plural_runtimes.is_empty() {
+            manifest
+                .as_object_mut()
+                .expect("manifest is an object")
+                .insert(
+                    "plural_runtimes".to_owned(),
+                    serde_json::json!(plural_runtimes),
+                );
+        }
         if let Some(application_plan) = options.applications {
             let manifest = manifest.as_object_mut().expect("manifest is an object");
             manifest.insert("version".to_owned(), serde_json::json!(1));

@@ -64,6 +64,7 @@ fn selected_artifacts_and_custom_runtime_bindings_work_across_output_roots() {
         )
         .unwrap();
         assert_eq!(manifest["messages"].as_object().unwrap().len(), 1);
+        assert!(manifest.get("plural_runtimes").is_none());
         assert_eq!(
             manifest["runtime_helpers"]["locale_state"]["file"],
             "runtime/locale.js"

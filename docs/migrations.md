@@ -23,7 +23,9 @@ New native Vite artifacts also carry compiler-owned category demand and reachabl
 variants. Rebuild generated output to enable selection of one shared classifier per page/locale
 closure, including lazy payloads. Older prebuilt manifests remain usable with full classifiers.
 Routing, application configuration, public category results, and physical module signatures are
-unchanged. The Rust SDK exposes `compile_plural_runtime_variants` for bundler artifact planners.
+unchanged. Projects without plural usage omit the optional `plural_runtimes` manifest field,
+retaining the legacy manifest shape; consumers may continue accepting an empty object too.
+The Rust SDK exposes `compile_plural_runtime_variants` for bundler artifact planners.
 Regeneration also removes numeric category predicates when every branch has the same decoded
 literal result, even when those literals have different source spans. Validation and coercion
 remain observable. This applies to private standalone and selected page classifiers; public

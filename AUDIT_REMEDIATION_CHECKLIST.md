@@ -1051,6 +1051,16 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       Package-manager policy scans every workflow, including the extracted build workflow.
       Only static workflow/policy validation was run for this matrix change; hosted results
       remain required. Local package smoke reruns were stopped at the user's request.
+
+      [Push run 46157875883](https://github.com/antepodeum/Linguini/actions/runs/46157875883)
+      fails Linux/Windows/macOS Rust tests and coverage at the same strict legacy-manifest
+      assertion: a non-plural project received an empty optional `plural_runtimes` field.
+      Native Vite emission now omits the field when no closure needs a classifier, preserving
+      the exact key-set assertion. All 126 CLI unit tests pass locally; both non-plural
+      framework-neutral emission and populated plural-variant controls remain covered.
+      The workflow's mutation job is intentionally pull-request-only, so push runs skip it.
+      Fresh hosted confirmation and release signing/publication remain open.
+
 - [x] #363 — Land and verify packaging for every publishable crate.
 - [x] #364 — Land commit-SHA-pinned GitHub Actions.
 - [x] #365 — Use `rust-toolchain.toml` for the moving `stable` channel and required components;

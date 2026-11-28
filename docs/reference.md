@@ -16,6 +16,8 @@ representations; the common production dependency graph excludes backend and bro
 Plural category demand merges identical decoded literal outcomes across source locations,
 while preserving selector validation and coercion. Observable category results and unmatched
 dispatch errors still require the full classifier.
+Native bundler manifests include `plural_runtimes` only when a selected message closure
+uses plural classification. Projects without that demand omit this optional field.
 `date_field_symbols` resolves selected-calendar month/weekday contexts and widths, AM/PM values, and era
 labels through the pinned calendar data before emission. `CalendarFormatData::symbol` provides
 the shared data lookup; generated JavaScript receives only the selected literals/name tables.
