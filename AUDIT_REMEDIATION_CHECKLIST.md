@@ -1806,7 +1806,7 @@ and the composed payload/SSR requirements below.
       removal of the old Vite `/svelte` export. All 80 core/framework tests pass on Vite 5–8.
       These representative base-locale boundaries do not close request-selected Vue/React hosts
       or the broader page/locale acceptance in MOD-A4–A5.
-- [-] MOD-A7 — Share common lowering, dependency planning, and type semantics through
+- [x] MOD-A7 — Share common lowering, dependency planning, and type semantics through
       `linguini-codegen`; keep ECMAScript syntax, web platform behavior, and framework dependencies
       within their owning backend/modules. Future language backends must not depend on web policy.
       `ProjectLocalePlan` now owns project fallback matching and finite locale-resolution table
@@ -1882,6 +1882,17 @@ and the composed payload/SSR requirements below.
       rejection of renames that would change a shared body's binding in another locale. All 71
       LSP tests, built Node 20/browser WASM protocol, Clippy, Rust 1.87 native/WASM, and 223 patch
       API checks per affected crate pass. Typed form-property navigation remains separate.
+      Final ownership review confirms neutral owners for type/formatter inference, inline
+      lowering, dispatch decisions, dependency/provenance projections, number/date/week/plural
+      plans, and locale composition. ECMAScript retains identifiers, imports, signatures,
+      templates, and concrete runtime representations; npm adapters retain web/framework policy.
+      A Cargo-metadata regression guard checks the common core/CLDR/syntax/IR/codegen production
+      workspace dependency closure, including renamed, build, and platform-conditioned edges,
+      for backend/browser coupling. Development-only comparison dependencies are excluded.
+      The guard and scoped Clippy pass; the preceding 75 common and 226 ECMAScript tests and
+      shared native/generated formatter corpora verify current consumers. Remaining CLDR domains,
+      finer helper demand, typed property navigation, page delivery, and distribution retain
+      their separate acceptance criteria; they do not change this ownership boundary.
 - [-] MOD-A8 — Update public APIs, migration notes, examples, the real site, package boundaries,
       and CI. Verify canonical JS + `.d.ts`, strict TS without `allowJs`, plain `tsc` build/watch/
       project references, Vite 5–8, and SvelteKit production with the new configuration and modules.

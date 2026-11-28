@@ -11,6 +11,8 @@ and executable examples so public contract drift requires an explicit reviewed u
 analysis, exact formatter requests, closure-free inline-function lowering, static decision trees,
 and direct/transitive message dependency selection with source provenance. Other code
 generators can consume these semantic plans without depending on an output language.
+Target backends own identifier escaping, imports, signatures, templates, and runtime
+representations; the common production dependency graph excludes backend and browser crates.
 `date_field_symbols` resolves Gregorian month/weekday contexts and widths, AM/PM values, and era
 labels through the pinned calendar data before emission. `CalendarFormatData::symbol` provides
 the shared data lookup; generated JavaScript receives only the selected literals/name tables.
