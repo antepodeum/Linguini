@@ -2122,3 +2122,43 @@ Raw output grows three bytes because the full zero fact remains distinct from th
 Compressed output shrinks, and unnecessary arbitrary-precision construction is removed.
 No timing or retained-heap improvement is claimed; broader mixed-value and delivery work
 remains separate.
+
+## Source-selectable narrow currency symbols
+
+GEN-A130 selects `display = "narrowSymbol"` during compilation. The pinned CLDR artifact keeps
+only differences from standard symbols and shares identical override tables across locales.
+The locale-aware native lookup falls back to the standard symbol; the common currency planner
+then resolves complete letter-boundary patterns, accounting, cash precision, and rounding.
+Existing arithmetic templates emit the selected literals without a display switch or symbol
+table. Existing default-runtime snapshots remain unchanged.
+
+The compiler's checked Rust data artifact grows by 348,860 bytes; this is not application
+JavaScript. Its unchanged input-tree hash, updated profile and identity expectations, and
+offline byte-for-byte regeneration check verify the new table. The maintainer also rejects
+malformed present standard/narrow symbol records rather than silently substituting them.
+
+`tests/support/currency-usage.py --display narrowSymbol --output OUTPUT` reproduces 896 ICU
+78.3 outcomes across 64 plans and eight locales. It uses ICU's native narrow unit width, exact
+decimals, pinned patterns/fraction bounds, standard/cash usage, accounting, and full digit
+strings. The original 1,792-outcome standard/code corpus still reproduces byte for byte.
+Generated execution and native previews match the new corpus; aliases, explicit annotations,
+function calls, inline bindings, callable forms, and captured defaults add 336 native/generated
+source comparisons. Ordinary, physical, and standalone modules preserve named/positional calls,
+signed zero, bigint input, coercion, and errors. The new curated formatter passes strict JS/TS.
+All 39 maintainer, 43 CLDR, 60 IR, 94 common-planner, 255 emitter, and 129 CLI unit tests plus
+CLI integrations pass, as do scoped strict Clippy, documentation registration, formatting, and
+artifact ownership checks.
+
+The production SvelteKit fixture adds one used narrow-CAD message. Its selected-locale file now
+contains exactly nineteen messages, including sixteen functions. Live SSR and browser checks
+pass, retaining zero localization/client requests on CSR-disabled pages and only two messages
+in the separately hydrated child. On Node 24.13.1, formatter-page raw/gzip/Brotli bytes are:
+
+| Locale | Before narrow message | With narrow message |
+| --- | --- | --- |
+| English | 17,055 / 6,864 / 5,342 | 17,415 / 6,894 / 5,375 |
+| French | 17,157 / 6,911 / 5,377 | 17,525 / 6,939 / 5,410 |
+
+This records the cost of an additional requested formatter/message, without an additional
+locale-file request. No latency, retained-heap, or size-reduction claim is made. Wider raw
+currency pattern slots, other styles, and exact helper/page delivery remain separate criteria.

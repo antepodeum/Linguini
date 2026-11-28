@@ -51,9 +51,11 @@ separator and requested fraction width during compilation. Fractions use millise
 truncating or zero-padding to the requested width.
 Exact and complete same-field matches retain precedence. Conflicting equally close patterns,
 other missing fields, and unsupported fields fail generation.
-Currency formatting accepts static `display = "symbol|code"` and `accounting = "true|false"`
+Currency formatting accepts static `display = "symbol|code|narrowSymbol"` and `accounting = "true|false"`
 options alongside its three-letter `code`. Omitted display selects the localized symbol;
 code display uses uppercase ISO text with the selected locale's currency pattern and precision.
+Narrow display selects the pinned narrow symbol, falling back to the standard symbol when no
+narrow alternative exists. For example, English CAD uses `$` instead of `CA$`.
 Type restrictions and the remaining skeleton-matching limits are documented in the reference.
 
 Sibling message and group names share one namespace. Duplicate declarations, duplicate enum

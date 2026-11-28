@@ -2,11 +2,20 @@ use super::*;
 
 #[test]
 fn currency_usage_preserves_pinned_precision_rounding_and_source_paths() {
-    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+    let mut corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/codegen/currency-usage.json"
     )))
     .unwrap();
+    let narrow: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/currency-narrow.json"
+    )))
+    .unwrap();
+    corpus["cases"]
+        .as_array_mut()
+        .unwrap()
+        .extend(narrow["cases"].as_array().unwrap().iter().cloned());
     let records = corpus["cases"].as_array().unwrap();
     let empty = IrModule::default();
     for case in records {
@@ -30,9 +39,16 @@ fn currency_usage_preserves_pinned_precision_rounding_and_source_paths() {
             );
         }
     }
-    for code in ["CHF", "DKK"] {
-        let options =
-            format!("code = {code:?}, usage = \"cash\", accounting = \"true\", display = \"code\"");
+    for (code, display) in [
+        ("CHF", "code"),
+        ("DKK", "code"),
+        ("CAD", "narrowSymbol"),
+        ("USD", "narrowSymbol"),
+        ("JPY", "narrowSymbol"),
+    ] {
+        let options = format!(
+            "code = {code:?}, usage = \"cash\", accounting = \"true\", display = {display:?}"
+        );
         let schema_source = format!("type Money = Decimal @currency({options})\ntype Amount = Money\nenum Mode {{ receipt }}\nsample0(value: Amount)\nsample1(value: Decimal)\nsample2(value: Decimal)\nsample3(value: Decimal)\nsample4(value: Decimal, mode: Mode)\nsample5(value: Money)\n");
         let locale_source = format!("fn Echo(value: String) {{ _ => {{value}} }}\nimpl Mode {{ receipt {{ form label(value: Decimal) {{ _ => {{value @currency({options})}} }} }} }}\nsample0 = {{value}}\nsample1 = {{value @currency({options})}}\nsample2 = {{Echo(value @currency({options}))}}\nsample3 = {{fn(copy: value @currency({options})) {{ _ => {{copy}} }} }}\nsample4 = {{mode.label(value)}}\nsample5 = {{fn(copy: value) {{ _ => {{copy}} }} }}\n");
         let schema = lower_schema(&parse_schema(&schema_source).unwrap());
@@ -42,7 +58,7 @@ fn currency_usage_preserves_pinned_precision_rounding_and_source_paths() {
             .filter(|case| {
                 case["arguments"]["code"] == code
                     && case["arguments"]["usage"] == "cash"
-                    && case["arguments"]["display"] == "code"
+                    && case["arguments"]["display"] == display
                     && case["arguments"]["accounting"] == "true"
             })
             .collect::<Vec<_>>();

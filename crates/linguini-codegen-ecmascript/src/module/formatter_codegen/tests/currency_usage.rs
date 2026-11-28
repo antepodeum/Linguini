@@ -2,11 +2,20 @@ use super::*;
 
 #[test]
 fn cash_and_standard_currency_requests_match_independent_icu_results() {
-    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+    let mut corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/codegen/currency-usage.json"
     )))
     .unwrap();
+    let narrow: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/currency-narrow.json"
+    )))
+    .unwrap();
+    corpus["cases"]
+        .as_array_mut()
+        .unwrap()
+        .extend(narrow["cases"].as_array().unwrap().iter().cloned());
     let cases = corpus["cases"].as_array().unwrap();
     for locale in cases
         .iter()
@@ -37,6 +46,19 @@ fn cash_and_standard_currency_requests_match_independent_icu_results() {
             .into_values()
             .collect::<Vec<_>>();
         let source = formatter_data_declaration(locale, &unique, false);
+        if locale == "fr" {
+            let selected = request(
+                IrFormatterKind::Currency,
+                &[("code", "CAD"), ("display", "narrowSymbol")],
+            );
+            let code = formatter_data_declaration(locale, &[selected], true);
+            let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../tests/fixtures/golden/snapshots/js-runtime/currency-narrow.js");
+            if std::env::var_os("LINGUINI_UPDATE_SNAPSHOTS").is_some() {
+                std::fs::write(&path, &code).unwrap();
+            }
+            assert_eq!(code, std::fs::read_to_string(path).unwrap());
+        }
         for absent in [
             "Intl.",
             "usage ===",
@@ -45,6 +67,7 @@ fn cash_and_standard_currency_requests_match_independent_icu_results() {
             "formatGeneratedNumber",
             "coerceDate",
             "scientificGeneratedDecimal",
+            "symbol-alt-narrow",
         ] {
             assert!(!source.contains(absent), "{locale}: {absent}");
         }

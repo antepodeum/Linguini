@@ -1,8 +1,9 @@
 //! Currency-specific CLDR selection shared by every backend and native preview.
 
 use linguini_cldr::{
-    compiled_currency_formatting, compiled_currency_fraction, compiled_currency_symbol,
-    compiled_number_formatting, CurrencyFormatData, NumberAffix, NumberAffixPart, NumberPattern,
+    compiled_currency_formatting, compiled_currency_fraction, compiled_currency_narrow_symbol,
+    compiled_currency_symbol, compiled_number_formatting, CurrencyFormatData, NumberAffix,
+    NumberAffixPart, NumberPattern,
 };
 use unicode_general_category::{get_general_category, GeneralCategory};
 
@@ -15,7 +16,7 @@ impl NumberFormatPlan {
         Self::currency_with_display(locale, code, accounting, "symbol")
     }
 
-    /// Resolve a localized symbol or ISO-code display before selecting the complete pattern.
+    /// Resolve a standard/narrow symbol or ISO code before selecting the complete pattern.
     /// Unsupported displays, locales, malformed codes, or invalid plans return `None`.
     pub fn currency_with_display(
         locale: &str,
@@ -46,6 +47,7 @@ impl NumberFormatPlan {
         let fraction = compiled_currency_fraction(&code)?;
         let symbol = match display {
             "symbol" => compiled_currency_symbol(locale, &code).unwrap_or(&code),
+            "narrowSymbol" => compiled_currency_narrow_symbol(locale, &code).unwrap_or(&code),
             "code" => &code,
             _ => return None,
         };

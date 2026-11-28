@@ -1861,11 +1861,11 @@ fn validate_formatters(
                     ));
                 }
                 ("currency", "display")
-                    if !matches!(argument.value.as_str(), "symbol" | "code") =>
+                    if !matches!(argument.value.as_str(), "symbol" | "code" | "narrowSymbol") =>
                 {
                     errors.push(IrReferenceError::new(
                         "IR031",
-                        "currency formatter option `display` must be symbol or code",
+                        "currency formatter option `display` must be symbol, code, or narrowSymbol",
                         span,
                     ));
                 }

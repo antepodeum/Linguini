@@ -117,6 +117,22 @@ pub fn compiled_currency_symbol(locale: &str, currency: &str) -> Option<&'static
     .map(|(_, symbol)| *symbol)
 }
 
+/// Resolve a pinned narrow currency symbol, falling back to its standard locale symbol.
+pub fn compiled_currency_narrow_symbol(locale: &str, currency: &str) -> Option<&'static str> {
+    resolve_locale_tag(
+        locale,
+        LocaleFallbackComponent::Main,
+        generated_currency_narrow_symbols,
+    )
+    .and_then(|symbols| {
+        symbols
+            .iter()
+            .find(|(code, _)| code.eq_ignore_ascii_case(currency))
+    })
+    .map(|(_, symbol)| *symbol)
+    .or_else(|| compiled_currency_symbol(locale, currency))
+}
+
 /// Returns CLDR supplemental fraction and rounding rules for a currency code.
 ///
 /// CLDR's `DEFAULT` rule applies to well-formed three-letter codes without a

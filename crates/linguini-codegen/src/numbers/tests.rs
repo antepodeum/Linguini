@@ -57,6 +57,19 @@ fn engineering_requests_compile_three_digit_exponents_from_locale_scientific_dat
 
 #[test]
 fn currency_displays_preserve_default_symbols_and_select_code_letter_boundaries() {
+    let narrow =
+        NumberFormatPlan::currency_with_display("en", "CAD", false, "narrowSymbol").unwrap();
+    assert_eq!(narrow.affixes.prefix, "$");
+    assert_eq!(
+        NumberFormatPlan::currency_with_display("en", "cad", false, "narrowSymbol"),
+        Some(narrow)
+    );
+    for code in ["USD", "CHF", "ZZZ"] {
+        assert_eq!(
+            NumberFormatPlan::currency_with_display("en", code, false, "narrowSymbol"),
+            NumberFormatPlan::currency("en", code, false)
+        );
+    }
     for locale in [
         "en", "ru", "ar-EG", "fa", "ee", "es", "de-AT", "fr-CH", "hi", "ff-Adlm", "ccp",
     ] {
@@ -93,7 +106,7 @@ fn currency_displays_preserve_default_symbols_and_select_code_letter_boundaries(
     let accounting = NumberFormatPlan::currency_with_display("en", "USD", true, "code").unwrap();
     assert_eq!(accounting.affixes.negative_prefix, "(USD\u{a0}");
     assert_eq!(accounting.affixes.negative_suffix, ")");
-    for display in ["", "Code", "name", "narrowSymbol"] {
+    for display in ["", "Code", "name", "NarrowSymbol"] {
         assert!(NumberFormatPlan::currency_with_display("en", "USD", false, display).is_none());
     }
     for code in ["US", "USDD", "US1", "ÜSD", " USD"] {

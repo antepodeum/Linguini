@@ -12,6 +12,10 @@ def main():
     parser.add_argument("--source", default="crates/linguini-cldr-macros/vendor/cldr-json/cldr-json")
     parser.add_argument("--oracle", default="target/number-style-oracle")
     parser.add_argument("--output", default="tests/fixtures/codegen/currency-usage.json")
+    parser.add_argument(
+        "--display", nargs="+", choices=["symbol", "code", "narrowSymbol"],
+        default=["symbol", "code"],
+    )
     args = parser.parse_args()
     root = Path(args.source) / "cldr-numbers-full/main"
     fractions = json.loads((Path(args.source) / "cldr-core/supplemental/currencyData.json").read_text())["supplemental"]["currencyData"]["fractions"]
@@ -26,8 +30,15 @@ def main():
         symbols = json.loads((root / locale / "currencies.json").read_text())["main"][locale]["numbers"]["currencies"]
         for accounting in [False, True]:
             key = "accounting" if accounting and "accounting" in patterns else "standard"
-            for display in ["symbol", "code"]:
-                symbol = code if display == "code" else symbols.get(code, {}).get("symbol", code)
+            for display in args.display:
+                record = symbols.get(code, {})
+                standard = record.get("symbol", code)
+                if display == "code":
+                    symbol = code
+                elif display == "narrowSymbol":
+                    symbol = record.get("symbol-alt-narrow", standard)
+                else:
+                    symbol = standard
                 pattern = patterns[key]
                 positive = pattern.split(";")[0]
                 assert positive.count("¤") == 1, pattern

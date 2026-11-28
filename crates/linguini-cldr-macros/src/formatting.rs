@@ -95,6 +95,7 @@ pub(crate) fn generate_formatting_tables(
     let mut number_arms = Vec::new();
     let mut currency_arms = Vec::new();
     let mut symbol_arms = Vec::new();
+    let mut narrow_symbols = BTreeMap::<Vec<(String, String)>, Vec<String>>::new();
     let mut date_arms = Vec::new();
     let mut date_exclusions = Vec::new();
     let numbering_systems = extract_numbering_systems(numbering_systems_path)?;
@@ -111,14 +112,22 @@ pub(crate) fn generate_formatting_tables(
         currency_arms.push(currency_arm(locale, currency));
         let path = numbers_main.join(locale).join("currencies.json");
         let value = read_json(&path)?;
-        let symbols = value["main"][locale]["numbers"]["currencies"]
-            .as_object()
-            .ok_or_else(|| format!("{}: missing currencies object", path.display()))?;
-        let entries = symbols.iter().map(|(code, value)| {
-            let symbol = value["symbol"].as_str().unwrap_or(code);
-            quote! { (#code, #symbol) }
-        });
+        let symbols = extract_currency_symbols(&value, locale)
+            .map_err(|error| format!("{}: {error}", path.display()))?;
+        let entries = symbols
+            .standard
+            .iter()
+            .map(|(code, symbol)| quote! { (#code, #symbol) });
         symbol_arms.push(quote! { #locale => Some(&[#(#entries),*]), });
+        let entries = symbols
+            .narrow
+            .iter()
+            .map(|(code, symbol)| ((*code).to_owned(), (*symbol).to_owned()))
+            .collect();
+        narrow_symbols
+            .entry(entries)
+            .or_default()
+            .push(locale.clone());
 
         let dates_path = dates_main.join(locale).join("ca-gregorian.json");
         let dates_value = read_json(&dates_path)?;
@@ -133,6 +142,12 @@ pub(crate) fn generate_formatting_tables(
     let currency_fractions = extract_currency_fractions(currency_data)?;
     let currency_fraction_rules = currency_fractions.len();
     let currency_fraction_arms = currency_fractions.iter().map(currency_fraction_arm);
+    let narrow_symbol_arms = narrow_symbols.iter().map(|(symbols, locales)| {
+        let entries = symbols
+            .iter()
+            .map(|(code, symbol)| quote! { (#code, #symbol) });
+        quote! { #(#locales)|* => Some(&[#(#entries),*]), }
+    });
 
     let coverage = FormattingCoverage {
         numbering_systems: numbering_systems.len(),
@@ -164,6 +179,10 @@ pub(crate) fn generate_formatting_tables(
                 match locale { #(#symbol_arms)* _ => None }
             }
 
+            fn generated_currency_narrow_symbols(locale: &str) -> Option<&'static [(&'static str, &'static str)]> {
+                match locale { #(#narrow_symbol_arms)* _ => None }
+            }
+
             fn generated_currency_fraction(currency: &str) -> Option<CurrencyFractionData> {
                 match currency {
                     #(#currency_fraction_arms)*
@@ -180,6 +199,47 @@ pub(crate) fn generate_formatting_tables(
         },
         coverage,
     ))
+}
+
+#[derive(Debug)]
+struct CurrencySymbols<'a> {
+    standard: Vec<(&'a str, &'a str)>,
+    narrow: Vec<(&'a str, &'a str)>,
+}
+
+fn extract_currency_symbols<'a>(
+    value: &'a Value,
+    locale: &str,
+) -> Result<CurrencySymbols<'a>, String> {
+    let currencies = value["main"][locale]["numbers"]["currencies"]
+        .as_object()
+        .ok_or("missing currencies object")?;
+    let mut symbols = CurrencySymbols {
+        standard: Vec::new(),
+        narrow: Vec::new(),
+    };
+    for (code, currency) in currencies {
+        let currency = currency
+            .as_object()
+            .ok_or_else(|| format!("invalid currency record `{code}`"))?;
+        let symbol = |field| {
+            currency
+                .get(field)
+                .map(|value| {
+                    value
+                        .as_str()
+                        .filter(|value| !value.is_empty())
+                        .ok_or_else(|| format!("invalid currency `{code}` {field}"))
+                })
+                .transpose()
+        };
+        let standard = symbol("symbol")?.unwrap_or(code);
+        symbols.standard.push((code, standard));
+        if let Some(narrow) = symbol("symbol-alt-narrow")?.filter(|narrow| *narrow != standard) {
+            symbols.narrow.push((code, narrow));
+        }
+    }
+    Ok(symbols)
 }
 
 fn currency_fraction_arm((currency, rule): &(String, CurrencyFractionRule)) -> TokenStream {
@@ -1480,6 +1540,30 @@ mod tests {
                 ),
                 "{pattern}"
             );
+        }
+    }
+
+    #[test]
+    fn narrow_currency_tables_keep_only_distinct_valid_overrides() {
+        let mut value = json!({"main":{"en":{"numbers":{"currencies":{
+            "CAD":{"symbol":"CA$","symbol-alt-narrow":"$"},
+            "USD":{"symbol":"$","symbol-alt-narrow":"$"},
+            "ZZZ":{}
+        }}}}});
+        let symbols = super::extract_currency_symbols(&value, "en").unwrap();
+        assert_eq!(
+            symbols.standard,
+            vec![("CAD", "CA$"), ("USD", "$"), ("ZZZ", "ZZZ")]
+        );
+        assert_eq!(symbols.narrow, vec![("CAD", "$")]);
+        for field in ["symbol", "symbol-alt-narrow"] {
+            for invalid in [json!(""), json!(null), json!(42), json!({})] {
+                value["main"]["en"]["numbers"]["currencies"]["CAD"][field] = invalid;
+                assert!(super::extract_currency_symbols(&value, "en")
+                    .unwrap_err()
+                    .contains(field));
+            }
+            value["main"]["en"]["numbers"]["currencies"]["CAD"][field] = json!("valid");
         }
     }
 

@@ -1,6 +1,6 @@
 // Maintainer oracle: compile with pkg-config --cflags --libs icu-i18n icu-uc.
 // Input: locale<TAB>pinned number pattern<TAB>minimum grouping digits<TAB>exact input.
-// Optional arguments: currency code, symbol/code display, standard/cash usage, fraction width.
+// Optional arguments: currency code, symbol/code/narrowSymbol display, standard/cash usage, fraction width.
 // Currency spacing is
 // disabled because the supplied pinned pattern already selects its letter-boundary variant.
 #include <unicode/decimfmt.h>
@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
     const std::string display = argc >= 3 ? argv[2] : "";
     const std::string usage = argc >= 4 ? argv[3] : "standard";
     if (usage != "standard" && usage != "cash") return 2;
-    if (argc >= 3 && (currency.size() != 3 || (display != "symbol" && display != "code"))) return 2;
+    if (argc >= 3 && (currency.size() != 3 || (display != "symbol" && display != "code" && display != "narrowSymbol"))) return 2;
     std::string line;
     while (std::getline(std::cin, line)) {
         std::array<std::string, 4> fields;
@@ -82,15 +82,20 @@ int main(int argc, char** argv) {
             if (field == UNUM_INTEGER_FIELD || field == UNUM_FRACTION_FIELD || field == UNUM_EXPONENT_FIELD)
                 ranges.emplace_back(start, end);
         };
-        if (argc == 5) {
-            const int width = std::stoi(argv[4]);
-            const double increment = formatter.getRoundingIncrement();
-            const auto precision = increment == 0
-                ? icu::number::Precision::fixedFraction(width)
-                : icu::number::Precision::increment(increment).withMinFraction(width);
+        if (argc == 5 || display == "narrowSymbol") {
             const auto* base = formatter.toNumberFormatter(status);
             if (!base || U_FAILURE(status)) return 3;
-            auto formatted = base->precision(precision).formatDecimal(icu::StringPiece(fields[3]), status);
+            auto selected = *base;
+            if (argc == 5) {
+                const int width = std::stoi(argv[4]);
+                const double increment = formatter.getRoundingIncrement();
+                const auto precision = increment == 0
+                    ? icu::number::Precision::fixedFraction(width)
+                    : icu::number::Precision::increment(increment).withMinFraction(width);
+                selected = selected.precision(precision);
+            }
+            if (display == "narrowSymbol") selected = selected.unitWidth(UNUM_UNIT_WIDTH_NARROW);
+            auto formatted = selected.formatDecimal(icu::StringPiece(fields[3]), status);
             result = formatted.toString(status);
             icu::ConstrainedFieldPosition position;
             position.constrainCategory(UFIELD_CATEGORY_NUMBER);

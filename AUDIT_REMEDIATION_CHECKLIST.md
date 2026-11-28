@@ -2077,6 +2077,13 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Narrow currency display now selects pinned symbols and complete boundary patterns during
+      compilation (GEN-A130), including standard-symbol fallback, accounting, and cash precision.
+      The existing arithmetic templates emit the selected literals without a display dispatcher
+      or currency table. Independent ICU output covers 896 cases; native previews, six source
+      paths, all module shapes, checked JS/TS, and live SSR pass. The SSR fixture's added used
+      message costs 33 Brotli bytes per locale without adding a request. Broader styles and
+      helper/page-delivery requirements remain open.
       Engineering requests now compile three-digit exponent groups from pinned scientific data
       (GEN-A127), reusing the existing arithmetic helper without a runtime style switch or CLDR
       interpreter. Independent ICU results cover 510 inputs across seventeen locales; native

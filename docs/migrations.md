@@ -12,6 +12,14 @@ digit requirements remain; engineering supplies an exponent for Lao/Sinhala patt
 omit it. Existing scientific/decimal/percent behavior is unchanged. Use an updated native
 compiler before selecting the new style; no adapter or application-policy changes are needed.
 
+## Narrow currency symbols
+
+`@currency(code = "CAD", display = "narrowSymbol")` now selects the locale's pinned narrow
+symbol; English `1234.5` renders `$1,234.50`. Missing narrow symbols retain the standard
+symbol. Existing symbol/code output, accounting, and cash precision remain unchanged. Use
+an updated compiler before selecting this value. The native CLDR API adds
+`compiled_currency_narrow_symbol`; existing signatures and application policy are unchanged.
+
 ## Decimal suffixes for plural fractions
 
 Regeneration specializes fraction operands used exclusively with decimal moduli. Latvian,

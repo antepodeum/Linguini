@@ -786,12 +786,13 @@ fn currency_displays_are_static_options_and_formatted_call_arguments_are_strings
         "{value}",
         "{value @currency(code = \"USD\", display = \"code\")}",
         "{value @currency(code = \"USD\", display = \"symbol\", accounting = \"true\")}",
+        "{value @currency(code = \"USD\", display = \"narrowSymbol\", usage = \"cash\")}",
         "{Echo(value @currency(code = \"USD\", display = \"code\"))}",
         "{fn(copy: value @currency(code = \"USD\", display = \"code\")) { _ => {copy} }}",
     ] {
         validate_ir(&schema, &locale(body)).unwrap();
     }
-    for display in ["", "Code", "name", "narrowSymbol"] {
+    for display in ["", "Code", "name", "NarrowSymbol"] {
         let errors = validate_ir(
             &schema,
             &locale(&format!(
@@ -800,7 +801,8 @@ fn currency_displays_are_static_options_and_formatted_call_arguments_are_strings
         )
         .unwrap_err();
         assert!(errors.iter().any(|error| error.code == "IR031"
-            && error.message == "currency formatter option `display` must be symbol or code"));
+            && error.message
+                == "currency formatter option `display` must be symbol, code, or narrowSymbol"));
     }
     let duplicate = parse_locale(
         "message = {value @currency(code = \"USD\", display = \"symbol\", display = \"code\")}\n",

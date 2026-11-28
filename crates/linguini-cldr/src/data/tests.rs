@@ -125,7 +125,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "95181a895f4d0d593336bb7af3b58017d7b0d8c574d048266d0389d02d944e22"
+        "67ca3408635904e52070900a47f564491e7c8e56e28ec28fd7410b410a098caa"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -331,6 +331,19 @@ fn calendar_symbols_and_supplemental_rules_retain_pinned_context_and_boundaries(
 
 #[test]
 fn currency_symbols_resolve_pinned_locale_data_without_host_intl() {
+    for (locale, code, symbol) in [
+        ("en", "CAD", "$"),
+        ("en-US", "usd", "$"),
+        ("fr", "USD", "$"),
+        ("en", "CHF", "CHF"),
+    ] {
+        assert_eq!(
+            super::compiled_currency_narrow_symbol(locale, code),
+            Some(symbol)
+        );
+    }
+    assert_eq!(super::compiled_currency_narrow_symbol("en", "ZZZ"), None);
+    assert_eq!(super::compiled_currency_narrow_symbol("zz", "USD"), None);
     assert_eq!(super::compiled_currency_symbol("en-US", "USD"), Some("$"));
     assert_eq!(super::compiled_currency_symbol("en", "JPY"), Some("¥"));
     assert_eq!(super::compiled_currency_symbol("ru", "RUB"), Some("₽"));

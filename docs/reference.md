@@ -598,6 +598,11 @@ surface. Current guarantees are:
 - `@currency` requires a three-letter ASCII code, matched without case sensitivity. Equivalent
   code spellings and explicit `accounting = "false"` share the default formatter. The optional static `display = "code"` uses the
   uppercase ISO code; `display = "symbol"` shares the default localized-symbol formatter.
+  `display = "narrowSymbol"` selects the pinned narrow symbol with standard-symbol fallback:
+  English CAD uses `$` instead of `CA$`. Different currencies may share that symbol. Selection,
+  letter-boundary patterns, accounting, cash precision, and rounding resolve during compilation;
+  no display dispatcher or symbol table is emitted. `compiled_currency_narrow_symbol` exposes
+  the same locale-aware lookup to native backends.
   For example, English `@currency(code = "USD", display = "code")` formats `1.005` as
   `USD 1.01`. Code display retains the currency's fraction precision and the complete
   letter-boundary pattern, including spacing and accounting negatives. It works in aliases,

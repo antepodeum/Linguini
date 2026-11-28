@@ -1,0 +1,4442 @@
+{
+  "oracle": "ICU 78.3 exact decimals, pinned alpha-next-to-number patterns and fraction widths, standard/cash rounding, half-up ties, legacy spacing disabled, full digit strings",
+  "precision_policy": "Pinned digits/cashDigits set both fraction bounds. Differing raw ICU precision is retained as icu_expected.",
+  "cases": [
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-CHF 0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "CHF 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "CHF 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "CHF 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-CHF 0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "CHF 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-CHF 0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "CHF 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-CHF 2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "CHF 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "CHF 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "CHF 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "CHF 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-CHF 0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "0.025",
+          "expected": "CHF 0.05"
+        },
+        {
+          "input": "0.075",
+          "expected": "CHF 0.10"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-CHF 0.05"
+        },
+        {
+          "input": "0.25",
+          "expected": "CHF 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-CHF 0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "CHF 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-CHF 2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "CHF 1.00"
+        },
+        {
+          "input": "1234.567",
+          "expected": "CHF 1,234.55"
+        },
+        {
+          "input": "999.975",
+          "expected": "CHF 1,000.00"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "CHF 100,000,000,000,000,000,000.00"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "(CHF 0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "CHF 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "CHF 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "CHF 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(CHF 0.03)"
+        },
+        {
+          "input": "0.25",
+          "expected": "CHF 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(CHF 0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "CHF 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(CHF 2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "CHF 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "CHF 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "CHF 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "CHF 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "(CHF 0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "0.025",
+          "expected": "CHF 0.05"
+        },
+        {
+          "input": "0.075",
+          "expected": "CHF 0.10"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(CHF 0.05)"
+        },
+        {
+          "input": "0.25",
+          "expected": "CHF 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(CHF 0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "CHF 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(CHF 2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "CHF 1.00"
+        },
+        {
+          "input": "1234.567",
+          "expected": "CHF 1,234.55"
+        },
+        {
+          "input": "999.975",
+          "expected": "CHF 1,000.00"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "CHF 100,000,000,000,000,000,000.00"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CAD",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "$0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-$0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "$0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "$0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "$0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-$0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "$0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-$0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "$2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-$2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "$1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "$1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "$999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "$99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CAD",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "$0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-$0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "$0.00"
+        },
+        {
+          "input": "0.025",
+          "expected": "$0.05"
+        },
+        {
+          "input": "0.075",
+          "expected": "$0.10"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-$0.05"
+        },
+        {
+          "input": "0.25",
+          "expected": "$0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-$0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "$2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-$2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "$1.00"
+        },
+        {
+          "input": "1234.567",
+          "expected": "$1,234.55"
+        },
+        {
+          "input": "999.975",
+          "expected": "$1,000.00"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "$100,000,000,000,000,000,000.00"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CAD",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤#,##0.00;(¤#,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "$0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "($0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "$0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "$0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "$0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "($0.03)"
+        },
+        {
+          "input": "0.25",
+          "expected": "$0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "($0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "$2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "($2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "$1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "$1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "$999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "$99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CAD",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤#,##0.00;(¤#,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "$0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "($0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "$0.00"
+        },
+        {
+          "input": "0.025",
+          "expected": "$0.05"
+        },
+        {
+          "input": "0.075",
+          "expected": "$0.10"
+        },
+        {
+          "input": "-0.025",
+          "expected": "($0.05)"
+        },
+        {
+          "input": "0.25",
+          "expected": "$0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "($0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "$2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "($2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "$1.00"
+        },
+        {
+          "input": "1234.567",
+          "expected": "$1,234.55"
+        },
+        {
+          "input": "999.975",
+          "expected": "$1,000.00"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "$100,000,000,000,000,000,000.00"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "kr 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-kr 0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "kr 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "kr 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "kr 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-kr 0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "kr 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-kr 0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "kr 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-kr 2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "kr 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "kr 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "kr 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "kr 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "kr 0.00",
+          "icu_expected": "kr 0.0"
+        },
+        {
+          "input": "-0",
+          "expected": "-kr 0.00",
+          "icu_expected": "-kr 0.0"
+        },
+        {
+          "input": "0.024",
+          "expected": "kr 0.00",
+          "icu_expected": "kr 0.0"
+        },
+        {
+          "input": "0.025",
+          "expected": "kr 0.00",
+          "icu_expected": "kr 0.0"
+        },
+        {
+          "input": "0.075",
+          "expected": "kr 0.00",
+          "icu_expected": "kr 0.0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-kr 0.00",
+          "icu_expected": "-kr 0.0"
+        },
+        {
+          "input": "0.25",
+          "expected": "kr 0.50",
+          "icu_expected": "kr 0.5"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-kr 0.50",
+          "icu_expected": "-kr 0.5"
+        },
+        {
+          "input": "2.5",
+          "expected": "kr 2.50",
+          "icu_expected": "kr 2.5"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-kr 2.50",
+          "icu_expected": "-kr 2.5"
+        },
+        {
+          "input": "1.005",
+          "expected": "kr 1.00",
+          "icu_expected": "kr 1.0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "kr 1,234.50",
+          "icu_expected": "kr 1,234.5"
+        },
+        {
+          "input": "999.975",
+          "expected": "kr 1,000.00",
+          "icu_expected": "kr 1,000.0"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "kr 100,000,000,000,000,000,000.00",
+          "icu_expected": "kr 100,000,000,000,000,000,000.0"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "kr 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "(kr 0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "kr 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "kr 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "kr 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(kr 0.03)"
+        },
+        {
+          "input": "0.25",
+          "expected": "kr 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(kr 0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "kr 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(kr 2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "kr 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "kr 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "kr 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "kr 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "kr 0.00",
+          "icu_expected": "kr 0.0"
+        },
+        {
+          "input": "-0",
+          "expected": "(kr 0.00)",
+          "icu_expected": "(kr 0.0)"
+        },
+        {
+          "input": "0.024",
+          "expected": "kr 0.00",
+          "icu_expected": "kr 0.0"
+        },
+        {
+          "input": "0.025",
+          "expected": "kr 0.00",
+          "icu_expected": "kr 0.0"
+        },
+        {
+          "input": "0.075",
+          "expected": "kr 0.00",
+          "icu_expected": "kr 0.0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(kr 0.00)",
+          "icu_expected": "(kr 0.0)"
+        },
+        {
+          "input": "0.25",
+          "expected": "kr 0.50",
+          "icu_expected": "kr 0.5"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(kr 0.50)",
+          "icu_expected": "(kr 0.5)"
+        },
+        {
+          "input": "2.5",
+          "expected": "kr 2.50",
+          "icu_expected": "kr 2.5"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(kr 2.50)",
+          "icu_expected": "(kr 2.5)"
+        },
+        {
+          "input": "1.005",
+          "expected": "kr 1.00",
+          "icu_expected": "kr 1.0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "kr 1,234.50",
+          "icu_expected": "kr 1,234.5"
+        },
+        {
+          "input": "999.975",
+          "expected": "kr 1,000.00",
+          "icu_expected": "kr 1,000.0"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "kr 100,000,000,000,000,000,000.00",
+          "icu_expected": "kr 100,000,000,000,000,000,000.0"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "HUF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.024",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.25",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "2.5",
+          "expected": "Ft 3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-Ft 3"
+        },
+        {
+          "input": "1.005",
+          "expected": "Ft 1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Ft 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Ft 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Ft 100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "HUF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.024",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.25",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "2.5",
+          "expected": "Ft 5"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-Ft 5"
+        },
+        {
+          "input": "1.005",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Ft 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Ft 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Ft 100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "HUF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0",
+          "expected": "(Ft 0)"
+        },
+        {
+          "input": "0.024",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(Ft 0)"
+        },
+        {
+          "input": "0.25",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(Ft 0)"
+        },
+        {
+          "input": "2.5",
+          "expected": "Ft 3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(Ft 3)"
+        },
+        {
+          "input": "1.005",
+          "expected": "Ft 1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Ft 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Ft 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Ft 100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "HUF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0",
+          "expected": "(Ft 0)"
+        },
+        {
+          "input": "0.024",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(Ft 0)"
+        },
+        {
+          "input": "0.25",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(Ft 0)"
+        },
+        {
+          "input": "2.5",
+          "expected": "Ft 5"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(Ft 5)"
+        },
+        {
+          "input": "1.005",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Ft 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Ft 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Ft 100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CZK",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Kč 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-Kč 0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "Kč 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "Kč 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "Kč 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-Kč 0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "Kč 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-Kč 0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "Kč 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-Kč 2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "Kč 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Kč 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "Kč 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Kč 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CZK",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "-0",
+          "expected": "-Kč 0"
+        },
+        {
+          "input": "0.024",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-Kč 0"
+        },
+        {
+          "input": "0.25",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-Kč 0"
+        },
+        {
+          "input": "2.5",
+          "expected": "Kč 3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-Kč 3"
+        },
+        {
+          "input": "1.005",
+          "expected": "Kč 1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Kč 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Kč 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Kč 100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CZK",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Kč 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "(Kč 0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "Kč 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "Kč 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "Kč 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(Kč 0.03)"
+        },
+        {
+          "input": "0.25",
+          "expected": "Kč 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(Kč 0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "Kč 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(Kč 2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "Kč 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Kč 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "Kč 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Kč 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "CZK",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "-0",
+          "expected": "(Kč 0)"
+        },
+        {
+          "input": "0.024",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(Kč 0)"
+        },
+        {
+          "input": "0.25",
+          "expected": "Kč 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(Kč 0)"
+        },
+        {
+          "input": "2.5",
+          "expected": "Kč 3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(Kč 3)"
+        },
+        {
+          "input": "1.005",
+          "expected": "Kč 1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Kč 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Kč 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Kč 100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "USD",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "$0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-$0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "$0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "$0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "$0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-$0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "$0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-$0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "$2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-$2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "$1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "$1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "$999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "$99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "USD",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "$0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-$0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "$0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "$0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "$0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-$0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "$0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-$0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "$2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-$2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "$1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "$1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "$999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "$99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "USD",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤#,##0.00;(¤#,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "$0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "($0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "$0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "$0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "$0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "($0.03)"
+        },
+        {
+          "input": "0.25",
+          "expected": "$0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "($0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "$2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "($2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "$1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "$1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "$999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "$99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "USD",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤#,##0.00;(¤#,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "$0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "($0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "$0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "$0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "$0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "($0.03)"
+        },
+        {
+          "input": "0.25",
+          "expected": "$0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "($0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "$2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "($2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "$1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "$1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "$999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "$99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "JPY",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0",
+          "expected": "-¥0"
+        },
+        {
+          "input": "0.024",
+          "expected": "¥0"
+        },
+        {
+          "input": "0.025",
+          "expected": "¥0"
+        },
+        {
+          "input": "0.075",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-¥0"
+        },
+        {
+          "input": "0.25",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-¥0"
+        },
+        {
+          "input": "2.5",
+          "expected": "¥3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-¥3"
+        },
+        {
+          "input": "1.005",
+          "expected": "¥1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "¥1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "¥1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "¥100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "JPY",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0",
+          "expected": "-¥0"
+        },
+        {
+          "input": "0.024",
+          "expected": "¥0"
+        },
+        {
+          "input": "0.025",
+          "expected": "¥0"
+        },
+        {
+          "input": "0.075",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-¥0"
+        },
+        {
+          "input": "0.25",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-¥0"
+        },
+        {
+          "input": "2.5",
+          "expected": "¥3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-¥3"
+        },
+        {
+          "input": "1.005",
+          "expected": "¥1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "¥1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "¥1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "¥100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "JPY",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤#,##0.00;(¤#,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0",
+          "expected": "(¥0)"
+        },
+        {
+          "input": "0.024",
+          "expected": "¥0"
+        },
+        {
+          "input": "0.025",
+          "expected": "¥0"
+        },
+        {
+          "input": "0.075",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(¥0)"
+        },
+        {
+          "input": "0.25",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(¥0)"
+        },
+        {
+          "input": "2.5",
+          "expected": "¥3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(¥3)"
+        },
+        {
+          "input": "1.005",
+          "expected": "¥1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "¥1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "¥1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "¥100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "JPY",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤#,##0.00;(¤#,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0",
+          "expected": "(¥0)"
+        },
+        {
+          "input": "0.024",
+          "expected": "¥0"
+        },
+        {
+          "input": "0.025",
+          "expected": "¥0"
+        },
+        {
+          "input": "0.075",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(¥0)"
+        },
+        {
+          "input": "0.25",
+          "expected": "¥0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(¥0)"
+        },
+        {
+          "input": "2.5",
+          "expected": "¥3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(¥3)"
+        },
+        {
+          "input": "1.005",
+          "expected": "¥1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "¥1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "¥1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "¥100,000,000,000,000,000,000"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "BHD",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "BHD 0.000"
+        },
+        {
+          "input": "-0",
+          "expected": "-BHD 0.000"
+        },
+        {
+          "input": "0.024",
+          "expected": "BHD 0.024"
+        },
+        {
+          "input": "0.025",
+          "expected": "BHD 0.025"
+        },
+        {
+          "input": "0.075",
+          "expected": "BHD 0.075"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-BHD 0.025"
+        },
+        {
+          "input": "0.25",
+          "expected": "BHD 0.250"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-BHD 0.250"
+        },
+        {
+          "input": "2.5",
+          "expected": "BHD 2.500"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-BHD 2.500"
+        },
+        {
+          "input": "1.005",
+          "expected": "BHD 1.005"
+        },
+        {
+          "input": "1234.567",
+          "expected": "BHD 1,234.567"
+        },
+        {
+          "input": "999.975",
+          "expected": "BHD 999.975"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "BHD 99,999,999,999,999,999,999.975"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "BHD",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "BHD 0.000"
+        },
+        {
+          "input": "-0",
+          "expected": "-BHD 0.000"
+        },
+        {
+          "input": "0.024",
+          "expected": "BHD 0.024"
+        },
+        {
+          "input": "0.025",
+          "expected": "BHD 0.025"
+        },
+        {
+          "input": "0.075",
+          "expected": "BHD 0.075"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-BHD 0.025"
+        },
+        {
+          "input": "0.25",
+          "expected": "BHD 0.250"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-BHD 0.250"
+        },
+        {
+          "input": "2.5",
+          "expected": "BHD 2.500"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-BHD 2.500"
+        },
+        {
+          "input": "1.005",
+          "expected": "BHD 1.005"
+        },
+        {
+          "input": "1234.567",
+          "expected": "BHD 1,234.567"
+        },
+        {
+          "input": "999.975",
+          "expected": "BHD 999.975"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "BHD 99,999,999,999,999,999,999.975"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "BHD",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "BHD 0.000"
+        },
+        {
+          "input": "-0",
+          "expected": "(BHD 0.000)"
+        },
+        {
+          "input": "0.024",
+          "expected": "BHD 0.024"
+        },
+        {
+          "input": "0.025",
+          "expected": "BHD 0.025"
+        },
+        {
+          "input": "0.075",
+          "expected": "BHD 0.075"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(BHD 0.025)"
+        },
+        {
+          "input": "0.25",
+          "expected": "BHD 0.250"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(BHD 0.250)"
+        },
+        {
+          "input": "2.5",
+          "expected": "BHD 2.500"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(BHD 2.500)"
+        },
+        {
+          "input": "1.005",
+          "expected": "BHD 1.005"
+        },
+        {
+          "input": "1234.567",
+          "expected": "BHD 1,234.567"
+        },
+        {
+          "input": "999.975",
+          "expected": "BHD 999.975"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "BHD 99,999,999,999,999,999,999.975"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "BHD",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "BHD 0.000"
+        },
+        {
+          "input": "-0",
+          "expected": "(BHD 0.000)"
+        },
+        {
+          "input": "0.024",
+          "expected": "BHD 0.024"
+        },
+        {
+          "input": "0.025",
+          "expected": "BHD 0.025"
+        },
+        {
+          "input": "0.075",
+          "expected": "BHD 0.075"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(BHD 0.025)"
+        },
+        {
+          "input": "0.25",
+          "expected": "BHD 0.250"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(BHD 0.250)"
+        },
+        {
+          "input": "2.5",
+          "expected": "BHD 2.500"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(BHD 2.500)"
+        },
+        {
+          "input": "1.005",
+          "expected": "BHD 1.005"
+        },
+        {
+          "input": "1234.567",
+          "expected": "BHD 1,234.567"
+        },
+        {
+          "input": "999.975",
+          "expected": "BHD 999.975"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "BHD 99,999,999,999,999,999,999.975"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "ZZZ",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "ZZZ 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-ZZZ 0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "ZZZ 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "ZZZ 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "ZZZ 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-ZZZ 0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "ZZZ 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-ZZZ 0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "ZZZ 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-ZZZ 2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "ZZZ 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "ZZZ 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "ZZZ 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "ZZZ 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "ZZZ",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "ZZZ 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "-ZZZ 0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "ZZZ 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "ZZZ 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "ZZZ 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-ZZZ 0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "ZZZ 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-ZZZ 0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "ZZZ 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-ZZZ 2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "ZZZ 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "ZZZ 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "ZZZ 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "ZZZ 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "ZZZ",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "ZZZ 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "(ZZZ 0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "ZZZ 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "ZZZ 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "ZZZ 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(ZZZ 0.03)"
+        },
+        {
+          "input": "0.25",
+          "expected": "ZZZ 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(ZZZ 0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "ZZZ 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(ZZZ 2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "ZZZ 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "ZZZ 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "ZZZ 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "ZZZ 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "code": "ZZZ",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00;(¤ #,##0.00)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "ZZZ 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "(ZZZ 0.00)"
+        },
+        {
+          "input": "0.024",
+          "expected": "ZZZ 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "ZZZ 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "ZZZ 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(ZZZ 0.03)"
+        },
+        {
+          "input": "0.25",
+          "expected": "ZZZ 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(ZZZ 0.25)"
+        },
+        {
+          "input": "2.5",
+          "expected": "ZZZ 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(ZZZ 2.50)"
+        },
+        {
+          "input": "1.005",
+          "expected": "ZZZ 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "ZZZ 1,234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "ZZZ 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "ZZZ 99,999,999,999,999,999,999.98"
+        }
+      ]
+    },
+    {
+      "locale": "de-CH",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00;¤-#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "CHF-0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "CHF 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "CHF 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "CHF 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "CHF-0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "CHF 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "CHF-0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "CHF 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "CHF-2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "CHF 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "CHF 1'234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "CHF 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "CHF 99'999'999'999'999'999'999.98"
+        }
+      ]
+    },
+    {
+      "locale": "de-CH",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00;¤-#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "CHF-0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "0.025",
+          "expected": "CHF 0.05"
+        },
+        {
+          "input": "0.075",
+          "expected": "CHF 0.10"
+        },
+        {
+          "input": "-0.025",
+          "expected": "CHF-0.05"
+        },
+        {
+          "input": "0.25",
+          "expected": "CHF 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "CHF-0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "CHF 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "CHF-2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "CHF 1.00"
+        },
+        {
+          "input": "1234.567",
+          "expected": "CHF 1'234.55"
+        },
+        {
+          "input": "999.975",
+          "expected": "CHF 1'000.00"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "CHF 100'000'000'000'000'000'000.00"
+        }
+      ]
+    },
+    {
+      "locale": "de-CH",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00;¤-#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "CHF-0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "CHF 0.02"
+        },
+        {
+          "input": "0.025",
+          "expected": "CHF 0.03"
+        },
+        {
+          "input": "0.075",
+          "expected": "CHF 0.08"
+        },
+        {
+          "input": "-0.025",
+          "expected": "CHF-0.03"
+        },
+        {
+          "input": "0.25",
+          "expected": "CHF 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "CHF-0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "CHF 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "CHF-2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "CHF 1.01"
+        },
+        {
+          "input": "1234.567",
+          "expected": "CHF 1'234.57"
+        },
+        {
+          "input": "999.975",
+          "expected": "CHF 999.98"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "CHF 99'999'999'999'999'999'999.98"
+        }
+      ]
+    },
+    {
+      "locale": "de-CH",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00;¤-#,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "-0",
+          "expected": "CHF-0.00"
+        },
+        {
+          "input": "0.024",
+          "expected": "CHF 0.00"
+        },
+        {
+          "input": "0.025",
+          "expected": "CHF 0.05"
+        },
+        {
+          "input": "0.075",
+          "expected": "CHF 0.10"
+        },
+        {
+          "input": "-0.025",
+          "expected": "CHF-0.05"
+        },
+        {
+          "input": "0.25",
+          "expected": "CHF 0.25"
+        },
+        {
+          "input": "-0.25",
+          "expected": "CHF-0.25"
+        },
+        {
+          "input": "2.5",
+          "expected": "CHF 2.50"
+        },
+        {
+          "input": "-2.5",
+          "expected": "CHF-2.50"
+        },
+        {
+          "input": "1.005",
+          "expected": "CHF 1.00"
+        },
+        {
+          "input": "1234.567",
+          "expected": "CHF 1'234.55"
+        },
+        {
+          "input": "999.975",
+          "expected": "CHF 1'000.00"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "CHF 100'000'000'000'000'000'000.00"
+        }
+      ]
+    },
+    {
+      "locale": "da",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0,00 kr."
+        },
+        {
+          "input": "-0",
+          "expected": "-0,00 kr."
+        },
+        {
+          "input": "0.024",
+          "expected": "0,02 kr."
+        },
+        {
+          "input": "0.025",
+          "expected": "0,03 kr."
+        },
+        {
+          "input": "0.075",
+          "expected": "0,08 kr."
+        },
+        {
+          "input": "-0.025",
+          "expected": "-0,03 kr."
+        },
+        {
+          "input": "0.25",
+          "expected": "0,25 kr."
+        },
+        {
+          "input": "-0.25",
+          "expected": "-0,25 kr."
+        },
+        {
+          "input": "2.5",
+          "expected": "2,50 kr."
+        },
+        {
+          "input": "-2.5",
+          "expected": "-2,50 kr."
+        },
+        {
+          "input": "1.005",
+          "expected": "1,01 kr."
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234,57 kr."
+        },
+        {
+          "input": "999.975",
+          "expected": "999,98 kr."
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "99.999.999.999.999.999.999,98 kr."
+        }
+      ]
+    },
+    {
+      "locale": "da",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0,00 kr.",
+          "icu_expected": "0,0 kr."
+        },
+        {
+          "input": "-0",
+          "expected": "-0,00 kr.",
+          "icu_expected": "-0,0 kr."
+        },
+        {
+          "input": "0.024",
+          "expected": "0,00 kr.",
+          "icu_expected": "0,0 kr."
+        },
+        {
+          "input": "0.025",
+          "expected": "0,00 kr.",
+          "icu_expected": "0,0 kr."
+        },
+        {
+          "input": "0.075",
+          "expected": "0,00 kr.",
+          "icu_expected": "0,0 kr."
+        },
+        {
+          "input": "-0.025",
+          "expected": "-0,00 kr.",
+          "icu_expected": "-0,0 kr."
+        },
+        {
+          "input": "0.25",
+          "expected": "0,50 kr.",
+          "icu_expected": "0,5 kr."
+        },
+        {
+          "input": "-0.25",
+          "expected": "-0,50 kr.",
+          "icu_expected": "-0,5 kr."
+        },
+        {
+          "input": "2.5",
+          "expected": "2,50 kr.",
+          "icu_expected": "2,5 kr."
+        },
+        {
+          "input": "-2.5",
+          "expected": "-2,50 kr.",
+          "icu_expected": "-2,5 kr."
+        },
+        {
+          "input": "1.005",
+          "expected": "1,00 kr.",
+          "icu_expected": "1,0 kr."
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234,50 kr.",
+          "icu_expected": "1.234,5 kr."
+        },
+        {
+          "input": "999.975",
+          "expected": "1.000,00 kr.",
+          "icu_expected": "1.000,0 kr."
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "100.000.000.000.000.000.000,00 kr.",
+          "icu_expected": "100.000.000.000.000.000.000,0 kr."
+        }
+      ]
+    },
+    {
+      "locale": "da",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0,00 kr."
+        },
+        {
+          "input": "-0",
+          "expected": "-0,00 kr."
+        },
+        {
+          "input": "0.024",
+          "expected": "0,02 kr."
+        },
+        {
+          "input": "0.025",
+          "expected": "0,03 kr."
+        },
+        {
+          "input": "0.075",
+          "expected": "0,08 kr."
+        },
+        {
+          "input": "-0.025",
+          "expected": "-0,03 kr."
+        },
+        {
+          "input": "0.25",
+          "expected": "0,25 kr."
+        },
+        {
+          "input": "-0.25",
+          "expected": "-0,25 kr."
+        },
+        {
+          "input": "2.5",
+          "expected": "2,50 kr."
+        },
+        {
+          "input": "-2.5",
+          "expected": "-2,50 kr."
+        },
+        {
+          "input": "1.005",
+          "expected": "1,01 kr."
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234,57 kr."
+        },
+        {
+          "input": "999.975",
+          "expected": "999,98 kr."
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "99.999.999.999.999.999.999,98 kr."
+        }
+      ]
+    },
+    {
+      "locale": "da",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0,00 kr.",
+          "icu_expected": "0,0 kr."
+        },
+        {
+          "input": "-0",
+          "expected": "-0,00 kr.",
+          "icu_expected": "-0,0 kr."
+        },
+        {
+          "input": "0.024",
+          "expected": "0,00 kr.",
+          "icu_expected": "0,0 kr."
+        },
+        {
+          "input": "0.025",
+          "expected": "0,00 kr.",
+          "icu_expected": "0,0 kr."
+        },
+        {
+          "input": "0.075",
+          "expected": "0,00 kr.",
+          "icu_expected": "0,0 kr."
+        },
+        {
+          "input": "-0.025",
+          "expected": "-0,00 kr.",
+          "icu_expected": "-0,0 kr."
+        },
+        {
+          "input": "0.25",
+          "expected": "0,50 kr.",
+          "icu_expected": "0,5 kr."
+        },
+        {
+          "input": "-0.25",
+          "expected": "-0,50 kr.",
+          "icu_expected": "-0,5 kr."
+        },
+        {
+          "input": "2.5",
+          "expected": "2,50 kr.",
+          "icu_expected": "2,5 kr."
+        },
+        {
+          "input": "-2.5",
+          "expected": "-2,50 kr.",
+          "icu_expected": "-2,5 kr."
+        },
+        {
+          "input": "1.005",
+          "expected": "1,00 kr.",
+          "icu_expected": "1,0 kr."
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234,50 kr.",
+          "icu_expected": "1.234,5 kr."
+        },
+        {
+          "input": "999.975",
+          "expected": "1.000,00 kr.",
+          "icu_expected": "1.000,0 kr."
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "100.000.000.000.000.000.000,00 kr.",
+          "icu_expected": "100.000.000.000.000.000.000,0 kr."
+        }
+      ]
+    },
+    {
+      "locale": "fr-CH",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0.00 CHF"
+        },
+        {
+          "input": "-0",
+          "expected": "-0.00 CHF"
+        },
+        {
+          "input": "0.024",
+          "expected": "0.02 CHF"
+        },
+        {
+          "input": "0.025",
+          "expected": "0.03 CHF"
+        },
+        {
+          "input": "0.075",
+          "expected": "0.08 CHF"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-0.03 CHF"
+        },
+        {
+          "input": "0.25",
+          "expected": "0.25 CHF"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-0.25 CHF"
+        },
+        {
+          "input": "2.5",
+          "expected": "2.50 CHF"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-2.50 CHF"
+        },
+        {
+          "input": "1.005",
+          "expected": "1.01 CHF"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1'234.57 CHF"
+        },
+        {
+          "input": "999.975",
+          "expected": "999.98 CHF"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "99'999'999'999'999'999'999.98 CHF"
+        }
+      ]
+    },
+    {
+      "locale": "fr-CH",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0.00 CHF"
+        },
+        {
+          "input": "-0",
+          "expected": "-0.00 CHF"
+        },
+        {
+          "input": "0.024",
+          "expected": "0.00 CHF"
+        },
+        {
+          "input": "0.025",
+          "expected": "0.05 CHF"
+        },
+        {
+          "input": "0.075",
+          "expected": "0.10 CHF"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-0.05 CHF"
+        },
+        {
+          "input": "0.25",
+          "expected": "0.25 CHF"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-0.25 CHF"
+        },
+        {
+          "input": "2.5",
+          "expected": "2.50 CHF"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-2.50 CHF"
+        },
+        {
+          "input": "1.005",
+          "expected": "1.00 CHF"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1'234.55 CHF"
+        },
+        {
+          "input": "999.975",
+          "expected": "1'000.00 CHF"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "100'000'000'000'000'000'000.00 CHF"
+        }
+      ]
+    },
+    {
+      "locale": "fr-CH",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "#,##0.00 ¤;(#,##0.00 ¤)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0.00 CHF"
+        },
+        {
+          "input": "-0",
+          "expected": "(0.00 CHF)"
+        },
+        {
+          "input": "0.024",
+          "expected": "0.02 CHF"
+        },
+        {
+          "input": "0.025",
+          "expected": "0.03 CHF"
+        },
+        {
+          "input": "0.075",
+          "expected": "0.08 CHF"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(0.03 CHF)"
+        },
+        {
+          "input": "0.25",
+          "expected": "0.25 CHF"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(0.25 CHF)"
+        },
+        {
+          "input": "2.5",
+          "expected": "2.50 CHF"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(2.50 CHF)"
+        },
+        {
+          "input": "1.005",
+          "expected": "1.01 CHF"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1'234.57 CHF"
+        },
+        {
+          "input": "999.975",
+          "expected": "999.98 CHF"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "99'999'999'999'999'999'999.98 CHF"
+        }
+      ]
+    },
+    {
+      "locale": "fr-CH",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "#,##0.00 ¤;(#,##0.00 ¤)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0.00 CHF"
+        },
+        {
+          "input": "-0",
+          "expected": "(0.00 CHF)"
+        },
+        {
+          "input": "0.024",
+          "expected": "0.00 CHF"
+        },
+        {
+          "input": "0.025",
+          "expected": "0.05 CHF"
+        },
+        {
+          "input": "0.075",
+          "expected": "0.10 CHF"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(0.05 CHF)"
+        },
+        {
+          "input": "0.25",
+          "expected": "0.25 CHF"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(0.25 CHF)"
+        },
+        {
+          "input": "2.5",
+          "expected": "2.50 CHF"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(2.50 CHF)"
+        },
+        {
+          "input": "1.005",
+          "expected": "1.00 CHF"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1'234.55 CHF"
+        },
+        {
+          "input": "999.975",
+          "expected": "1'000.00 CHF"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "100'000'000'000'000'000'000.00 CHF"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "code": "CAD",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0,00 $"
+        },
+        {
+          "input": "-0",
+          "expected": "-0,00 $"
+        },
+        {
+          "input": "0.024",
+          "expected": "0,02 $"
+        },
+        {
+          "input": "0.025",
+          "expected": "0,03 $"
+        },
+        {
+          "input": "0.075",
+          "expected": "0,08 $"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-0,03 $"
+        },
+        {
+          "input": "0.25",
+          "expected": "0,25 $"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-0,25 $"
+        },
+        {
+          "input": "2.5",
+          "expected": "2,50 $"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-2,50 $"
+        },
+        {
+          "input": "1.005",
+          "expected": "1,01 $"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1 234,57 $"
+        },
+        {
+          "input": "999.975",
+          "expected": "999,98 $"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "99 999 999 999 999 999 999,98 $"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "code": "CAD",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0,00 $"
+        },
+        {
+          "input": "-0",
+          "expected": "-0,00 $"
+        },
+        {
+          "input": "0.024",
+          "expected": "0,00 $"
+        },
+        {
+          "input": "0.025",
+          "expected": "0,05 $"
+        },
+        {
+          "input": "0.075",
+          "expected": "0,10 $"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-0,05 $"
+        },
+        {
+          "input": "0.25",
+          "expected": "0,25 $"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-0,25 $"
+        },
+        {
+          "input": "2.5",
+          "expected": "2,50 $"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-2,50 $"
+        },
+        {
+          "input": "1.005",
+          "expected": "1,00 $"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1 234,55 $"
+        },
+        {
+          "input": "999.975",
+          "expected": "1 000,00 $"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "100 000 000 000 000 000 000,00 $"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "code": "CAD",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "#,##0.00 ¤;(#,##0.00 ¤)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0,00 $"
+        },
+        {
+          "input": "-0",
+          "expected": "(0,00 $)"
+        },
+        {
+          "input": "0.024",
+          "expected": "0,02 $"
+        },
+        {
+          "input": "0.025",
+          "expected": "0,03 $"
+        },
+        {
+          "input": "0.075",
+          "expected": "0,08 $"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(0,03 $)"
+        },
+        {
+          "input": "0.25",
+          "expected": "0,25 $"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(0,25 $)"
+        },
+        {
+          "input": "2.5",
+          "expected": "2,50 $"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(2,50 $)"
+        },
+        {
+          "input": "1.005",
+          "expected": "1,01 $"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1 234,57 $"
+        },
+        {
+          "input": "999.975",
+          "expected": "999,98 $"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "99 999 999 999 999 999 999,98 $"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "code": "CAD",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "#,##0.00 ¤;(#,##0.00 ¤)",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0,00 $"
+        },
+        {
+          "input": "-0",
+          "expected": "(0,00 $)"
+        },
+        {
+          "input": "0.024",
+          "expected": "0,00 $"
+        },
+        {
+          "input": "0.025",
+          "expected": "0,05 $"
+        },
+        {
+          "input": "0.075",
+          "expected": "0,10 $"
+        },
+        {
+          "input": "-0.025",
+          "expected": "(0,05 $)"
+        },
+        {
+          "input": "0.25",
+          "expected": "0,25 $"
+        },
+        {
+          "input": "-0.25",
+          "expected": "(0,25 $)"
+        },
+        {
+          "input": "2.5",
+          "expected": "2,50 $"
+        },
+        {
+          "input": "-2.5",
+          "expected": "(2,50 $)"
+        },
+        {
+          "input": "1.005",
+          "expected": "1,00 $"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1 234,55 $"
+        },
+        {
+          "input": "999.975",
+          "expected": "1 000,00 $"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "100 000 000 000 000 000 000,00 $"
+        }
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "‏#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "-0",
+          "expected": "؜-‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "0.024",
+          "expected": "‏٠٫٠٢ CHF"
+        },
+        {
+          "input": "0.025",
+          "expected": "‏٠٫٠٣ CHF"
+        },
+        {
+          "input": "0.075",
+          "expected": "‏٠٫٠٨ CHF"
+        },
+        {
+          "input": "-0.025",
+          "expected": "؜-‏٠٫٠٣ CHF"
+        },
+        {
+          "input": "0.25",
+          "expected": "‏٠٫٢٥ CHF"
+        },
+        {
+          "input": "-0.25",
+          "expected": "؜-‏٠٫٢٥ CHF"
+        },
+        {
+          "input": "2.5",
+          "expected": "‏٢٫٥٠ CHF"
+        },
+        {
+          "input": "-2.5",
+          "expected": "؜-‏٢٫٥٠ CHF"
+        },
+        {
+          "input": "1.005",
+          "expected": "‏١٫٠١ CHF"
+        },
+        {
+          "input": "1234.567",
+          "expected": "‏١٬٢٣٤٫٥٧ CHF"
+        },
+        {
+          "input": "999.975",
+          "expected": "‏٩٩٩٫٩٨ CHF"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "‏٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٫٩٨ CHF"
+        }
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "‏#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "-0",
+          "expected": "؜-‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "0.024",
+          "expected": "‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "0.025",
+          "expected": "‏٠٫٠٥ CHF"
+        },
+        {
+          "input": "0.075",
+          "expected": "‏٠٫١٠ CHF"
+        },
+        {
+          "input": "-0.025",
+          "expected": "؜-‏٠٫٠٥ CHF"
+        },
+        {
+          "input": "0.25",
+          "expected": "‏٠٫٢٥ CHF"
+        },
+        {
+          "input": "-0.25",
+          "expected": "؜-‏٠٫٢٥ CHF"
+        },
+        {
+          "input": "2.5",
+          "expected": "‏٢٫٥٠ CHF"
+        },
+        {
+          "input": "-2.5",
+          "expected": "؜-‏٢٫٥٠ CHF"
+        },
+        {
+          "input": "1.005",
+          "expected": "‏١٫٠٠ CHF"
+        },
+        {
+          "input": "1234.567",
+          "expected": "‏١٬٢٣٤٫٥٥ CHF"
+        },
+        {
+          "input": "999.975",
+          "expected": "‏١٬٠٠٠٫٠٠ CHF"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "‏١٠٠٬٠٠٠٬٠٠٠٬٠٠٠٬٠٠٠٬٠٠٠٬٠٠٠٫٠٠ CHF"
+        }
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "‏#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "-0",
+          "expected": "؜-‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "0.024",
+          "expected": "‏٠٫٠٢ CHF"
+        },
+        {
+          "input": "0.025",
+          "expected": "‏٠٫٠٣ CHF"
+        },
+        {
+          "input": "0.075",
+          "expected": "‏٠٫٠٨ CHF"
+        },
+        {
+          "input": "-0.025",
+          "expected": "؜-‏٠٫٠٣ CHF"
+        },
+        {
+          "input": "0.25",
+          "expected": "‏٠٫٢٥ CHF"
+        },
+        {
+          "input": "-0.25",
+          "expected": "؜-‏٠٫٢٥ CHF"
+        },
+        {
+          "input": "2.5",
+          "expected": "‏٢٫٥٠ CHF"
+        },
+        {
+          "input": "-2.5",
+          "expected": "؜-‏٢٫٥٠ CHF"
+        },
+        {
+          "input": "1.005",
+          "expected": "‏١٫٠١ CHF"
+        },
+        {
+          "input": "1234.567",
+          "expected": "‏١٬٢٣٤٫٥٧ CHF"
+        },
+        {
+          "input": "999.975",
+          "expected": "‏٩٩٩٫٩٨ CHF"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "‏٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٬٩٩٩٫٩٨ CHF"
+        }
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {
+        "code": "CHF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "‏#,##0.00 ¤",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "-0",
+          "expected": "؜-‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "0.024",
+          "expected": "‏٠٫٠٠ CHF"
+        },
+        {
+          "input": "0.025",
+          "expected": "‏٠٫٠٥ CHF"
+        },
+        {
+          "input": "0.075",
+          "expected": "‏٠٫١٠ CHF"
+        },
+        {
+          "input": "-0.025",
+          "expected": "؜-‏٠٫٠٥ CHF"
+        },
+        {
+          "input": "0.25",
+          "expected": "‏٠٫٢٥ CHF"
+        },
+        {
+          "input": "-0.25",
+          "expected": "؜-‏٠٫٢٥ CHF"
+        },
+        {
+          "input": "2.5",
+          "expected": "‏٢٫٥٠ CHF"
+        },
+        {
+          "input": "-2.5",
+          "expected": "؜-‏٢٫٥٠ CHF"
+        },
+        {
+          "input": "1.005",
+          "expected": "‏١٫٠٠ CHF"
+        },
+        {
+          "input": "1234.567",
+          "expected": "‏١٬٢٣٤٫٥٥ CHF"
+        },
+        {
+          "input": "999.975",
+          "expected": "‏١٬٠٠٠٫٠٠ CHF"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "‏١٠٠٬٠٠٠٬٠٠٠٬٠٠٠٬٠٠٠٬٠٠٠٬٠٠٠٫٠٠ CHF"
+        }
+      ]
+    },
+    {
+      "locale": "hi",
+      "arguments": {
+        "code": "HUF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.024",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.25",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "2.5",
+          "expected": "Ft 3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-Ft 3"
+        },
+        {
+          "input": "1.005",
+          "expected": "Ft 1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Ft 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Ft 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Ft 10,00,00,00,00,00,00,00,00,000"
+        }
+      ]
+    },
+    {
+      "locale": "hi",
+      "arguments": {
+        "code": "HUF",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.024",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.25",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "2.5",
+          "expected": "Ft 5"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-Ft 5"
+        },
+        {
+          "input": "1.005",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Ft 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Ft 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Ft 10,00,00,00,00,00,00,00,00,000"
+        }
+      ]
+    },
+    {
+      "locale": "hi",
+      "arguments": {
+        "code": "HUF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.024",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.25",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "2.5",
+          "expected": "Ft 3"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-Ft 3"
+        },
+        {
+          "input": "1.005",
+          "expected": "Ft 1"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Ft 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Ft 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Ft 10,00,00,00,00,00,00,00,00,000"
+        }
+      ]
+    },
+    {
+      "locale": "hi",
+      "arguments": {
+        "code": "HUF",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.024",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.025",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "0.075",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "0.25",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-Ft 0"
+        },
+        {
+          "input": "2.5",
+          "expected": "Ft 5"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-Ft 5"
+        },
+        {
+          "input": "1.005",
+          "expected": "Ft 0"
+        },
+        {
+          "input": "1234.567",
+          "expected": "Ft 1,235"
+        },
+        {
+          "input": "999.975",
+          "expected": "Ft 1,000"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "Ft 10,00,00,00,00,00,00,00,00,000"
+        }
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "kr 𞥐.𞥐𞥐"
+        },
+        {
+          "input": "-0",
+          "expected": "-kr 𞥐.𞥐𞥐"
+        },
+        {
+          "input": "0.024",
+          "expected": "kr 𞥐.𞥐𞥒"
+        },
+        {
+          "input": "0.025",
+          "expected": "kr 𞥐.𞥐𞥓"
+        },
+        {
+          "input": "0.075",
+          "expected": "kr 𞥐.𞥐𞥘"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-kr 𞥐.𞥐𞥓"
+        },
+        {
+          "input": "0.25",
+          "expected": "kr 𞥐.𞥒𞥕"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-kr 𞥐.𞥒𞥕"
+        },
+        {
+          "input": "2.5",
+          "expected": "kr 𞥒.𞥕𞥐"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-kr 𞥒.𞥕𞥐"
+        },
+        {
+          "input": "1.005",
+          "expected": "kr 𞥑.𞥐𞥑"
+        },
+        {
+          "input": "1234.567",
+          "expected": "kr 𞥑⹁𞥒𞥓𞥔.𞥕𞥗"
+        },
+        {
+          "input": "999.975",
+          "expected": "kr 𞥙𞥙𞥙.𞥙𞥘"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "kr 𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙.𞥙𞥘"
+        }
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "false",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "kr 𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥐.𞥐"
+        },
+        {
+          "input": "-0",
+          "expected": "-kr 𞥐.𞥐𞥐",
+          "icu_expected": "-kr 𞥐.𞥐"
+        },
+        {
+          "input": "0.024",
+          "expected": "kr 𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥐.𞥐"
+        },
+        {
+          "input": "0.025",
+          "expected": "kr 𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥐.𞥐"
+        },
+        {
+          "input": "0.075",
+          "expected": "kr 𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥐.𞥐"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-kr 𞥐.𞥐𞥐",
+          "icu_expected": "-kr 𞥐.𞥐"
+        },
+        {
+          "input": "0.25",
+          "expected": "kr 𞥐.𞥕𞥐",
+          "icu_expected": "kr 𞥐.𞥕"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-kr 𞥐.𞥕𞥐",
+          "icu_expected": "-kr 𞥐.𞥕"
+        },
+        {
+          "input": "2.5",
+          "expected": "kr 𞥒.𞥕𞥐",
+          "icu_expected": "kr 𞥒.𞥕"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-kr 𞥒.𞥕𞥐",
+          "icu_expected": "-kr 𞥒.𞥕"
+        },
+        {
+          "input": "1.005",
+          "expected": "kr 𞥑.𞥐𞥐",
+          "icu_expected": "kr 𞥑.𞥐"
+        },
+        {
+          "input": "1234.567",
+          "expected": "kr 𞥑⹁𞥒𞥓𞥔.𞥕𞥐",
+          "icu_expected": "kr 𞥑⹁𞥒𞥓𞥔.𞥕"
+        },
+        {
+          "input": "999.975",
+          "expected": "kr 𞥑⹁𞥐𞥐𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥑⹁𞥐𞥐𞥐.𞥐"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "kr 𞥑𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥑𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐.𞥐"
+        }
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "standard"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "kr 𞥐.𞥐𞥐"
+        },
+        {
+          "input": "-0",
+          "expected": "-kr 𞥐.𞥐𞥐"
+        },
+        {
+          "input": "0.024",
+          "expected": "kr 𞥐.𞥐𞥒"
+        },
+        {
+          "input": "0.025",
+          "expected": "kr 𞥐.𞥐𞥓"
+        },
+        {
+          "input": "0.075",
+          "expected": "kr 𞥐.𞥐𞥘"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-kr 𞥐.𞥐𞥓"
+        },
+        {
+          "input": "0.25",
+          "expected": "kr 𞥐.𞥒𞥕"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-kr 𞥐.𞥒𞥕"
+        },
+        {
+          "input": "2.5",
+          "expected": "kr 𞥒.𞥕𞥐"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-kr 𞥒.𞥕𞥐"
+        },
+        {
+          "input": "1.005",
+          "expected": "kr 𞥑.𞥐𞥑"
+        },
+        {
+          "input": "1234.567",
+          "expected": "kr 𞥑⹁𞥒𞥓𞥔.𞥕𞥗"
+        },
+        {
+          "input": "999.975",
+          "expected": "kr 𞥙𞥙𞥙.𞥙𞥘"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "kr 𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙⹁𞥙𞥙𞥙.𞥙𞥘"
+        }
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {
+        "code": "DKK",
+        "accounting": "true",
+        "display": "narrowSymbol",
+        "usage": "cash"
+      },
+      "pattern": "¤ #,##0.00",
+      "samples": [
+        {
+          "input": "0",
+          "expected": "kr 𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥐.𞥐"
+        },
+        {
+          "input": "-0",
+          "expected": "-kr 𞥐.𞥐𞥐",
+          "icu_expected": "-kr 𞥐.𞥐"
+        },
+        {
+          "input": "0.024",
+          "expected": "kr 𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥐.𞥐"
+        },
+        {
+          "input": "0.025",
+          "expected": "kr 𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥐.𞥐"
+        },
+        {
+          "input": "0.075",
+          "expected": "kr 𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥐.𞥐"
+        },
+        {
+          "input": "-0.025",
+          "expected": "-kr 𞥐.𞥐𞥐",
+          "icu_expected": "-kr 𞥐.𞥐"
+        },
+        {
+          "input": "0.25",
+          "expected": "kr 𞥐.𞥕𞥐",
+          "icu_expected": "kr 𞥐.𞥕"
+        },
+        {
+          "input": "-0.25",
+          "expected": "-kr 𞥐.𞥕𞥐",
+          "icu_expected": "-kr 𞥐.𞥕"
+        },
+        {
+          "input": "2.5",
+          "expected": "kr 𞥒.𞥕𞥐",
+          "icu_expected": "kr 𞥒.𞥕"
+        },
+        {
+          "input": "-2.5",
+          "expected": "-kr 𞥒.𞥕𞥐",
+          "icu_expected": "-kr 𞥒.𞥕"
+        },
+        {
+          "input": "1.005",
+          "expected": "kr 𞥑.𞥐𞥐",
+          "icu_expected": "kr 𞥑.𞥐"
+        },
+        {
+          "input": "1234.567",
+          "expected": "kr 𞥑⹁𞥒𞥓𞥔.𞥕𞥐",
+          "icu_expected": "kr 𞥑⹁𞥒𞥓𞥔.𞥕"
+        },
+        {
+          "input": "999.975",
+          "expected": "kr 𞥑⹁𞥐𞥐𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥑⹁𞥐𞥐𞥐.𞥐"
+        },
+        {
+          "input": "99999999999999999999.975",
+          "expected": "kr 𞥑𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐.𞥐𞥐",
+          "icu_expected": "kr 𞥑𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐.𞥐"
+        }
+      ]
+    }
+  ]
+}
