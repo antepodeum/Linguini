@@ -306,6 +306,14 @@ fn calendar_symbols_and_supplemental_rules_retain_pinned_context_and_boundaries(
         .find(|rule| rule.name == "noon")
         .unwrap();
     assert_eq!(noon.at, Some(720));
+    for (locale, language) in [("zh-Hant", "zh"), ("zh-TW", "zh"), ("sr-Latn-RS", "sr")] {
+        assert_eq!(
+            compiled_day_period_rules(locale),
+            compiled_day_period_rules(language),
+            "{locale}"
+        );
+        assert!(compiled_day_period_rules(locale).is_some(), "{locale}");
+    }
     assert_eq!(
         compiled_time_zone_formatting("fr").unwrap().gmt_format,
         "UTC{0}"

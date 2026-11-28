@@ -1616,3 +1616,24 @@ prerendered and live hosts. Native metadata is identical across cold/warm builds
 Svelte autofixer reports no component issues. CI already invokes this browser gate. These absolute
 costs do not establish a before/after speed or heap improvement, or complete the broader framework,
 policy, HMR, and platform matrix.
+
+
+## Supplemental day-period inheritance
+
+GEN-A108 corrects the lookup of supplemental rules for non-default scripts. Applying main-data
+parent overrides made `zh-Hant`/`zh-TW` lose the Chinese rule set, despite having Traditional
+Chinese day-period labels. `DayPeriods` now selects structural language inheritance separately
+from main-locale data, matching the [ICU supplemental-rule lookup](https://github.com/unicode-org/icu/blob/main/icu4c/source/i18n/dayperiodrules.cpp).
+Latin Serbian also retains its Serbian rules. Localized calendar symbols retain their own context.
+
+The CLDR suite checks the script/regional aliases, while the shared plan checks the early-night
+interval and optional midnight point. Executed generated Traditional Chinese formatters cover
+midnight, minute precision, and each night/morning/noon/afternoon/evening boundary. The prior API
+probe returned no rules and selected AM/PM instead. The existing composition corpus now also
+executes flexible-period samples outside ICU's optional-midnight difference, including inherited
+Traditional Chinese rules. All 43 CLDR tests and scoped Clippy pass.
+
+Pinned compiler tables and their hashes retain their bytes. Correct output can require more
+period branches than the previous incorrect AM/PM fallback; no size, timing, or heap reduction
+is claimed. The resolver runs during compilation; generated code retains only selected scalar
+conditions and labels. Rust SDK exhaustive matches must accept the added `DayPeriods` component.

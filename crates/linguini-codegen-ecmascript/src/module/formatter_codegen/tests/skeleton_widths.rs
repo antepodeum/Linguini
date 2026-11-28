@@ -55,17 +55,34 @@ fn assert_skeleton_corpus(source: &str) {
             clock,
             "{locale}/{skeleton}"
         );
-        // ICU intentionally suppresses optional midnight labels and does not apply
-        // the UTC standard-name type fallback used by our pinned CLDR contract.
-        // Those cases still verify composition against ICU, while the existing
-        // raw-rule day-period and localized-zone tests own their output semantics.
-        if case["pattern_only"].as_bool() == Some(true) {
+        let compatibility = case["pattern_only"].as_bool() == Some(true);
+        if compatibility {
             assert!(
                 case["icu_pattern"].as_str().unwrap().contains(['B', 'v']),
                 "{locale}/{skeleton}"
             );
-            continue;
+            // Generic UTC naming follows the existing pinned standard-name fallback.
+            if skeleton.contains('v') {
+                continue;
+            }
         }
+        // ICU suppresses the optional midnight label. Exercise every other B sample,
+        // including non-default scripts' inherited supplemental interval rules.
+        let has_midnight = compatibility
+            && linguini_cldr::compiled_day_period_rules(locale).is_some_and(|rules| {
+                rules
+                    .iter()
+                    .any(|rule| rule.at == Some(0) && rule.name == "midnight")
+            });
+        let samples = case["samples"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|sample| {
+                !has_midnight
+                    || sample["input"].as_i64().unwrap().rem_euclid(86_400_000) / 60_000 != 0
+            })
+            .collect::<Vec<_>>();
         script.push_str(&format!(
             r#"{{
 {source}
@@ -90,7 +107,7 @@ if({has_fraction}){{
 assert.throws(()=>{name}(new Date(NaN)),RangeError);
 }}
 "#,
-            samples = case["samples"],
+            samples = serde_json::to_string(&samples).unwrap(),
             year_reads = usize::from(skeleton.contains('y')),
             fraction_reads = usize::from(skeleton.contains('S')),
             has_fraction = skeleton.contains('S'),

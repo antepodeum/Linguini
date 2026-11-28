@@ -100,6 +100,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn traditional_script_symbols_use_the_language_supplemental_rules() {
+        let calendar = linguini_cldr::compiled_calendar_formatting("zh-TW", "gregory").unwrap();
+        let plan = day_period_plan(&calendar, 'B', 1).unwrap();
+        assert_eq!(
+            plan.spans[0],
+            DayPeriodSpan {
+                before: 300,
+                value: "凌晨"
+            }
+        );
+        assert!(plan.exact.contains(&ExactDayPeriod {
+            at: 0,
+            value: "午夜"
+        }));
+    }
+
+    #[test]
     fn fixed_and_flexible_periods_resolve_different_symbols_and_intervals() {
         let calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
         let fixed = day_period_plan(&calendar, 'b', 4).unwrap();

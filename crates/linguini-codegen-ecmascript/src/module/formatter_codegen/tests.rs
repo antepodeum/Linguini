@@ -2,6 +2,7 @@ mod currency_display;
 mod currency_symbols;
 mod date_composition;
 mod date_fractions;
+mod day_period_inheritance;
 mod decimal_separator;
 mod digit_callbacks;
 mod month_weeks;

@@ -454,6 +454,10 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       paths add 4,320 comparisons; six module-shape projects, checked JS/TS, getter/error
       observations, and complete Vite 7/8 consumers cover the new matching rule. Broader #158
       requirements remain open.
+      Supplemental day-period lookup now uses structural language parents rather than main-locale
+      overrides (GEN-A108). Traditional Chinese and Latin Serbian retain their language rules;
+      generated Traditional Chinese executes night/morning/afternoon boundaries and the optional
+      midnight point. Pinned artifacts remain unchanged, and no runtime rule resolver is added.
       Gregorian quarter fields `Q`/`q` now compile numeric arithmetic or four-name vectors for
       all widths and contexts. Pinned quarter skeletons/symbols are checked across 508 locale
       records; generated requests execute in four locales, with UTC boundaries, Arabic digits,

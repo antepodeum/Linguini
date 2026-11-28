@@ -18,6 +18,8 @@ pub enum LocaleFallbackComponent {
     Main,
     /// Cardinal plural rules. CLDR 48 has no component-specific parent overrides.
     Plurals,
+    /// Supplemental day-period rules use structural parents, not main-data overrides.
+    DayPeriods,
 }
 
 /// Error returned when a locale is not a well-formed ASCII BCP 47 tag.

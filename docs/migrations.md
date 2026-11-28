@@ -29,6 +29,15 @@ literal result, even when those literals have different source spans. Validation
 remain observable. This applies to private standalone and selected page classifiers; public
 classifiers and dispatches without a fallback retain their behavior.
 
+## Supplemental day-period inheritance
+
+Flexible day periods now inherit supplemental rules through structural language parents.
+Regenerate output for script variants such as `zh-TW` and `sr-Latn`: main-locale inheritance
+could previously lose the language rules and substitute AM/PM. Traditional Chinese now selects
+its localized night/morning/afternoon periods, retaining the documented optional midnight point.
+No runtime CLDR resolver is added. Rust SDK exhaustive matches on `LocaleFallbackComponent`
+must handle the new `DayPeriods` variant.
+
 ## Date skeleton widths
 
 Regenerate output to use year-width variants such as `@date(skeleton = "yyMd")` or

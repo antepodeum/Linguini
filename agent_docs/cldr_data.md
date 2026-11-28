@@ -76,6 +76,12 @@ The calendar profile covers Gregorian, Buddhist, ROC, and Japanese data: 3,060 l
 pairs, contextual symbols, eras, skeletons, day periods, week rules, and GMT formats. Equal
 symbol tables share storage. Hawaiian retains its explicit unsupported Roman-month exclusion.
 
+Supplemental day-period lookup uses structural locale parents through the explicit `DayPeriods`
+component. Main-locale parent overrides and non-default-script roots do not apply: `zh-Hant`
+and `zh-TW` inherit Chinese rules, while retaining their own localized calendar symbols.
+The pinned rules/tables and their hashes are unchanged; compilation resolves the corrected rule
+selection before emitting scalar comparisons and labels.
+
 Week preference validity comes from the pinned territory/subdivision containment and alias
 metadata. The regular sets contain 257 regions and 5,027 subdivisions, excluding grouping
 regions and obsolete aliases. They are checked for exact agreement with the bundled CLDR 48.2

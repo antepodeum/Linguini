@@ -154,7 +154,7 @@ pub fn compiled_calendar_formatting(locale: &str, calendar: &str) -> Option<Cale
 pub fn compiled_day_period_rules(locale: &str) -> Option<&'static [DayPeriodRule]> {
     resolve_locale_tag(
         locale,
-        LocaleFallbackComponent::Main,
+        LocaleFallbackComponent::DayPeriods,
         generated_day_period_rules,
     )
 }
