@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Bounded plural integer comparisons
+
+Regeneration removes unnecessary `BigInt` construction when all selected `n`/`i` comparisons
+have safely representable fixed endpoints and no integer modulus. Public category strings,
+input validation/limits, and accepted `bigint` inputs remain unchanged. No source changes are
+required. Rust backends can reuse the additive `PluralRequirements::integer_comparison_bound`
+query; each backend must prove its representation preserves comparisons beyond that bound.
+
 ## Promise callback message demand
 
 Rebuild application bundles to prune unused messages from static namespace reads in callbacks

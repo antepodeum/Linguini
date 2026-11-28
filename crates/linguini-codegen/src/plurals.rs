@@ -206,6 +206,7 @@ pub struct PluralRequirements {
     operands: Vec<Operand>,
     moduli: Vec<OperandExpression>,
     integer_tail_digits: Option<usize>,
+    integer_comparison_bound: Option<u64>,
 }
 
 impl PluralRequirements {
@@ -223,9 +224,19 @@ impl PluralRequirements {
     pub fn for_relations<'a>(relations: impl IntoIterator<Item = &'a Relation>) -> Self {
         let mut requirements = Self::default();
         let mut integer_tail_digits = Some(0);
+        let mut integer_comparison_bound = Some(0);
         for relation in relations {
             let operand = relation.expression.operand;
             if matches!(operand, Operand::N | Operand::I) {
+                integer_comparison_bound = integer_comparison_bound.and_then(|bound| {
+                    relation.expression.modulo.is_none().then(|| {
+                        relation
+                            .ranges
+                            .ranges
+                            .iter()
+                            .fold(bound, |bound, range| bound.max(range.start).max(range.end))
+                    })
+                });
                 integer_tail_digits = integer_tail_digits.and_then(|digits| {
                     decimal_modulo_digits(relation.expression.modulo)
                         .map(|needed| digits.max(needed))
@@ -241,6 +252,9 @@ impl PluralRequirements {
             }
         }
         requirements.integer_tail_digits = integer_tail_digits.filter(|digits| *digits > 0);
+        if requirements.needs(Operand::N) || requirements.needs(Operand::I) {
+            requirements.integer_comparison_bound = integer_comparison_bound;
+        }
         requirements
     }
 
@@ -258,6 +272,14 @@ impl PluralRequirements {
     /// uses a power-of-ten modulus. Fraction conditions on `n` remain independently required.
     pub fn integer_tail_digits(&self) -> Option<usize> {
         self.integer_tail_digits
+    }
+
+    /// Largest integer comparison endpoint when no `n`/`i` relation uses a modulus.
+    /// A backend can avoid an arbitrary-precision integer if its representation is exact
+    /// through this bound and larger non-negative inputs always remain above the bound.
+    /// Fractional operands and `n`'s nonzero-fraction checks remain independently required.
+    pub fn integer_comparison_bound(&self) -> Option<u64> {
+        self.integer_comparison_bound
     }
 }
 
@@ -563,6 +585,36 @@ mod tests {
                     .flat_map(|condition| &condition.relations),
             );
             assert_eq!(requirements.integer_tail_digits(), digits, "{source}");
+        }
+    }
+
+    #[test]
+    fn integer_comparison_bounds_require_unmodded_integer_relations() {
+        for (source, expected) in [
+            ("i = 1 and v = 0", Some(1)),
+            ("n within 1..3 or i != 7", Some(7)),
+            ("i = 1 and f % 3 = 2", Some(1)),
+            ("n not in 0..9007199254740991", Some(9_007_199_254_740_991)),
+            ("i = 9007199254740992", Some(9_007_199_254_740_992)),
+            ("i = 18446744073709551615", Some(u64::MAX)),
+            ("i % 0 = 1", None),
+            ("i % 1 = 0", None),
+            ("i = 1 or n % 3 = 2", None),
+            ("n % 10 = 1 and i = 1", None),
+            ("v = 0 or f = 2", None),
+            ("", None),
+        ] {
+            let rule = linguini_cldr::parse_plural_rule(source).unwrap();
+            let requirements = PluralRequirements::for_relations(
+                rule.conditions
+                    .iter()
+                    .flat_map(|condition| &condition.relations),
+            );
+            assert_eq!(
+                requirements.integer_comparison_bound(),
+                expected,
+                "{source}"
+            );
         }
     }
 }

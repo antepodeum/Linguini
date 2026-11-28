@@ -16,6 +16,10 @@ representations; the common production dependency graph excludes backend and bro
 Plural category demand merges identical decoded literal outcomes across source locations,
 while preserving selector validation and coercion. Observable category results and unmatched
 dispatch errors still require the full classifier.
+`PluralRequirements::integer_comparison_bound()` exposes the largest integer comparison endpoint
+when `n`/`i` use no modulus. ECMAScript uses number comparisons only when every endpoint is
+at most `Number.MAX_SAFE_INTEGER`; larger endpoints and remainder operations retain arbitrary
+precision. Accepted input lengths, visible fractions, and compact exponents remain unchanged.
 Native bundler manifests include `plural_runtimes` only when a selected message closure
 uses plural classification. Projects without that demand omit this optional field.
 `date_field_symbols` resolves selected-calendar month/weekday contexts and widths, AM/PM values, and era

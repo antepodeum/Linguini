@@ -1,3 +1,4 @@
+mod bounded_integer;
 mod fraction_presence;
 
 use super::{generate_plural_function, generate_plural_function_with_visibility};

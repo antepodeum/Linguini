@@ -50,15 +50,18 @@ fn generate_plural_plan(
     };
     // Every finite ECMAScript number fits the validated decimal expansion limit.
     let constant_numeric_result = plan.guards.is_empty() && plan.categories.is_empty();
-    let integer_tail_digits = linguini_codegen::PluralRequirements::for_relations(
+    let requirements = linguini_codegen::PluralRequirements::for_relations(
         plan.guards.iter().chain(
             plan.categories
                 .iter()
                 .flat_map(|category| &category.rule.conditions)
                 .flat_map(|condition| &condition.relations),
         ),
-    )
-    .integer_tail_digits();
+    );
+    let integer_tail_digits = requirements.integer_tail_digits();
+    let integer_number = requirements
+        .integer_comparison_bound()
+        .is_some_and(|bound| bound <= 9_007_199_254_740_991);
     let integer_tail = integer_tail_digits.is_some();
     let native_integer_modulus = plan
         .integer_input_suffix_modulus()
@@ -108,7 +111,7 @@ fn generate_plural_plan(
                 Some(context! {
                     name, binding => operand_binding(expression.operand, integer_tail),
                     modulo => expression.modulo,
-                    bigint => is_bigint(expression.operand, integer_tail_digits),
+                    bigint => is_bigint(expression.operand, integer_tail_digits, integer_number),
                 })
             })
             .collect::<Vec<_>>()
@@ -120,7 +123,7 @@ fn generate_plural_plan(
             let requirements = linguini_codegen::PluralRequirements::for_relations([relation]);
             let operations = take_operations(&requirements);
             let moduli = take_moduli(&requirements);
-            context! { relation => relation_context(relation, integer_tail_digits), operations, moduli }
+            context! { relation => relation_context(relation, integer_tail_digits, integer_number), operations, moduli }
         })
         .collect::<Vec<_>>();
     let integer_input_operations = if native_integer_modulus.is_some() {
@@ -154,7 +157,9 @@ fn generate_plural_plan(
                     condition
                         .relations
                         .iter()
-                        .map(|relation| relation_context(relation, integer_tail_digits))
+                        .map(|relation| {
+                            relation_context(relation, integer_tail_digits, integer_number)
+                        })
                         .collect::<Vec<_>>()
                 })
                 .collect::<Vec<_>>();
@@ -164,12 +169,16 @@ fn generate_plural_plan(
     crate::templates::render(
         "plural",
         context! {
-            name => function_name, exported, categories, guards, integer_tail_digits, fallback, constant_numeric_result, native_integer_modulus, native_fractional_other, integer_input_operations,
+            name => function_name, exported, categories, guards, integer_tail_digits, integer_number, fallback, constant_numeric_result, native_integer_modulus, native_fractional_other, integer_input_operations,
         },
     )
 }
 
-fn relation_context(relation: &Relation, integer_tail_digits: Option<usize>) -> minijinja::Value {
+fn relation_context(
+    relation: &Relation,
+    integer_tail_digits: Option<usize>,
+    integer_number: bool,
+) -> minijinja::Value {
     predicate_context(
         relation,
         operand_name(relation.expression.operand),
@@ -179,7 +188,11 @@ fn relation_context(relation: &Relation, integer_tail_digits: Option<usize>) -> 
             relation.expression.modulo,
             integer_tail_digits,
         ),
-        is_bigint(relation.expression.operand, integer_tail_digits),
+        is_bigint(
+            relation.expression.operand,
+            integer_tail_digits,
+            integer_number,
+        ),
     )
 }
 
@@ -214,9 +227,11 @@ fn predicate_context(
     }
 }
 
-fn is_bigint(operand: Operand, integer_tail_digits: Option<usize>) -> bool {
+fn is_bigint(operand: Operand, integer_tail_digits: Option<usize>, integer_number: bool) -> bool {
     match operand {
-        Operand::N | Operand::I => !integer_tail_digits.is_some_and(|digits| digits <= 15),
+        Operand::N | Operand::I => {
+            !integer_number && !integer_tail_digits.is_some_and(|digits| digits <= 15)
+        }
         Operand::F | Operand::T => true,
         _ => false,
     }

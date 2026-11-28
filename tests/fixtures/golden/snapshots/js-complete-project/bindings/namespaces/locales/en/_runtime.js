@@ -147,9 +147,9 @@ export function pluralEn(value) {
   const integer = decimalPosition <= 0 ? "0"
     : decimalPosition >= digitCount ? `${digits}${"0".repeat(decimalPosition - digitCount)}`
     : digits.slice(0, decimalPosition);
-  const integerValue = BigInt(integer);
+  const integerValue = Number(integer);
   const visibleFractionDigits = Math.max(0, digitCount - decimalPosition);
-  if (integerValue === 1n && visibleFractionDigits === 0) return "one";
+  if (integerValue === 1 && visibleFractionDigits === 0) return "one";
   return "other";
 }
 

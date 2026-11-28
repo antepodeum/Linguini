@@ -1,4 +1,4 @@
-{% macro emit_operands(operations, integer_tail_digits, assign_integer_tail=false) -%}
+{% macro emit_operands(operations, integer_tail_digits, assign_integer_tail=false, integer_number=false) -%}
 {% if "digits" in operations %}  const digits = `${whole}${sourceFraction}`;
 {% endif %}{% if "integer" in operations %}  const integer = decimalPosition <= 0 ? "0"
     : decimalPosition >= digitCount ? `${digits}${"0".repeat(decimalPosition - digitCount)}`
@@ -9,7 +9,7 @@
 {% endif %}{% if "fraction" in operations %}  const fraction = decimalPosition <= 0 ? `${"0".repeat(-decimalPosition)}${digits}`
     : decimalPosition >= digitCount ? "" : digits.slice(decimalPosition);
 {% endif %}{% if "trimmed_fraction" in operations %}  const trimmedFraction = fraction.replace(/0+$/, "");
-{% endif %}{% if "integer_value" in operations %}  const integerValue = BigInt(integer);
+{% endif %}{% if "integer_value" in operations %}  const integerValue = {{ "Number" if integer_number else "BigInt" }}(integer);
 {% endif %}{% if "visible_fraction_digits" in operations %}  const visibleFractionDigits = Math.max(0, digitCount - decimalPosition);
 {% endif %}{% if "significant_fraction_digits" in operations %}  const significantFractionDigits = trimmedFraction.length;
 {% endif %}{% if "fraction_value" in operations %}  const fractionValue = BigInt(fraction || "0");

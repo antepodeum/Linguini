@@ -1933,3 +1933,47 @@ Verification passes all 16 Vite core tests, the shared installed Vite 8 demand/c
 the production site build/graph, and twelve browser/live-SSR checks. Existing formatter-page
 payload measurements remain 16,350/16,451 raw bytes for English/French; their compression
 receipts remain unchanged. No broader page-delivery completion is implied.
+
+## Bounded plural integer comparisons
+
+GEN-A125 removes `BigInt(integer)` when every selected `n`/`i` relation has no modulus and
+all endpoints are at most `Number.MAX_SAFE_INTEGER`. The shared planner reports the bound;
+ECMAScript retains the original validated integer/fraction split and converts only the integer.
+Values above the bound, including conversion overflow to infinity, remain above every endpoint.
+Visible/nonzero fraction checks remain separate. Larger comparison endpoints, integer moduli,
+and fraction operands retain their existing precision requirements.
+
+Six pinned rule families execute with `BigInt` construction disabled, including 8,192-digit
+strings/bigints, leading zeros, compact shifts, malformed/oversized inputs, and coercion/error
+identity. Twelve synthetic rules compare both signs against the native CLDR evaluator within
+its input domain; explicit wide-input controls cover the larger generated domain. Safe-limit
+fractional boundaries, 64-bit endpoints, and non-decimal modulo fallbacks remain exact.
+
+`taskset -c 0 node tests/support/message-argument-costs.mjs 7f22f2a` builds and executes the
+complete callable and unchanged currency consumers on Node 24.13.1. Each retains one chunk and
+no imports. Callable raw/gzip/Brotli sizes change as follows:
+
+| Host | Before | After |
+| --- | --- | --- |
+| Vite 7.3.3 | 1,911 / 909 / 808 | 1,910 / 904 / 804 |
+| Vite 8.0.13 | 1,874 / 884 / 785 | 1,873 / 879 / 780 |
+
+Currency program sizes and bytes remain unchanged. Its timing control varied substantially
+in this run, including a named-call median of 40.46 versus 59.23 ms for identical Vite 8 code.
+These measurements do not establish latency changes. The verified result is removal of the
+unnecessary integer construction, exact outputs, and the recorded complete-program sizes;
+no retained-heap or general performance claim is made.
+
+The minified complete Vite 7/8 callable programs execute both a positional small integer and
+a named 8,192-digit bigint with identical results. Constructor probes record two `BigInt`
+calls before and zero after. Fresh production build/graph and all twelve browser/live-SSR
+checks pass. English formatter-page raw/gzip/Brotli sizes change from
+16,350 / 6,784 / 5,264 to 16,349 / 6,783 / 5,272: Brotli grows eight bytes despite the raw
+reduction. French formatter-page sizes remain 16,451 / 6,828 / 5,367. The optimization is
+retained for the eliminated construction; compressed-size improvement is not universal.
+
+Verification also passes all 90 common-planner and 252 emitter tests, the CLI unit/integration
+suites, strict JS/TS, scoped Clippy, formatting, and artifact ownership checks. The namespace
+integration's stale shared-argument expectations were refreshed in `1770291`; its original
+assertions then pass without snapshot-update mode. Four plural runtime expectations change
+only their integer conversion and proven comparison literals.
