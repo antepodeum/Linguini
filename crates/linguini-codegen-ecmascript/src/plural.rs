@@ -68,7 +68,7 @@ fn generate_plural_plan(
     let mut defined_moduli = Vec::new();
     let mut defined_operations = Vec::new();
     let mut take_operations = |requirements: &linguini_codegen::PluralRequirements| {
-        requirements
+        let mut operations = requirements
             .operands()
             .iter()
             .flat_map(|operand| operand_operations(*operand, integer_tail))
@@ -81,7 +81,19 @@ fn generate_plural_plan(
                     true
                 }
             })
-            .collect::<Vec<_>>()
+            .collect::<Vec<_>>();
+        // Reuse a fraction required by another operand when it is already available.
+        // N alone only needs a nonzero-digit test, without zero-padding an expanded value.
+        if operations.contains(&"has_fraction") {
+            if defined_operations.contains(&"fraction_value") {
+                operations.push("fraction_value_for_predicate");
+            } else if defined_operations.contains(&"trimmed_fraction") {
+                operations.push("trimmed_fraction_for_predicate");
+            } else if defined_operations.contains(&"fraction") {
+                operations.push("fraction_for_predicate");
+            }
+        }
+        operations
     };
     let mut take_moduli = |requirements: &linguini_codegen::PluralRequirements| {
         requirements
@@ -232,15 +244,9 @@ fn modulo_name(
 
 fn operand_operations(operand: Operand, integer_tail: bool) -> &'static [&'static str] {
     match operand {
-        Operand::N if integer_tail => &["digits", "integer_tail", "fraction", "has_fraction"],
+        Operand::N if integer_tail => &["digits", "integer_tail", "has_fraction"],
         Operand::I if integer_tail => &["digits", "integer_tail"],
-        Operand::N => &[
-            "digits",
-            "integer",
-            "integer_value",
-            "fraction",
-            "has_fraction",
-        ],
+        Operand::N => &["digits", "integer", "integer_value", "has_fraction"],
         Operand::I => &["digits", "integer", "integer_value"],
         Operand::V => &["visible_fraction_digits"],
         Operand::W => &[

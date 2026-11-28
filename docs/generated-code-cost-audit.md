@@ -1689,3 +1689,36 @@ or catalog is loaded. The official Svelte autofixer reports no component issues.
 Native `check`/`build`/`generate` integration also rejects an invalid calendar without mutating
 previous output. Shared planner/IR suites, existing date previews, generated JS/TS checks, and
 scoped Clippy pass. Further calendars, count-dependent non-Gregorian weeks, and zones remain open.
+
+
+## Plural fraction presence without expansion
+
+GEN-A110 removes a representation that `n` did not need: an expanded fraction string, including
+leading zeros for negative exponents, used only by a nonzero-digit regex. A compiled predicate
+now checks the existing digit suffix, and short-circuits when the decimal position reaches the
+end. Other operands still receive their exact visible/trimmed fraction when needed. If such a
+fraction value or trimmed string already exists in the current stage or an earlier guard, the
+predicate compares it directly instead of scanning it again.
+Lazy category/operand order, CLDR rule conditions, and validation limits remain intact.
+
+A failing pre-change control requires Arabic `n` output to omit fraction construction. The
+regression then executes 27 pinned rule sets and eight synthetic `n`/`f`/`t`/`w` combinations
+against the separate Rust evaluator. It covers integer/fraction boundaries, visible trailing
+zeros, compact shifts, signed input, localized rule combinations, native subnormal/scientific
+numbers, category passthrough, coercion count, thrown identity, and length limits. Giant Arabic
+integer cases have explicit reference categories beyond the Rust evaluator's u64 bound.
+The public Arabic runtime is a curated strict-JavaScript fixture.
+
+Both complete exported classifiers remain single import-free chunks and retain reference results
+and error classes through production minification:
+
+| Vite | Before minified / gzip / Brotli | After minified / gzip / Brotli |
+| --- | ---: | ---: |
+| 7.3.3 | 925 / 540 / 488 | 901 / 533 / 480 |
+| 8.0.13 | 908 / 530 / 475 | 884 / 525 / 468 |
+
+Operation spies for `1e-7` and both signs of `Number.MIN_VALUE` observe three expanded-prefix
+padding calls before and zero after. This measures the removed operation and complete classifier
+bytes; no elapsed-time or retained-heap improvement is claimed.
+
+All 242 ECMAScript emitter tests, scoped Clippy, and the strict generated JavaScript gate pass.

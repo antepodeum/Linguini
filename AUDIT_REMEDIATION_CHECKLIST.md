@@ -2303,6 +2303,13 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      Nonzero `n` fraction checks now inspect an existing digit suffix instead of allocating an
+      expanded zero-padded fraction (GEN-A110). Integer inputs skip the scan; actual fraction
+      operands retain their digits and earlier shared fractions are reused. Twenty-seven pinned
+      rule sets and eight synthetic combinations preserve categories, compact shifts, visible
+      zeros, subnormals, coercion/error identity, and validation bounds. A strict Arabic runtime
+      and complete Vite 7/8 classifiers remove three observed padding calls and save 24 minified
+      / 7–8 Brotli bytes. Broader representation/delivery requirements remain open.
       ISO date coercion now uses one match for calendar fields and timezone instead of three
       date-time regex scans (GEN-A90). The single-use date-only wrapper is inlined into its
       selected branch. Executed spies require one regex for strings, none for non-strings, and

@@ -1,3 +1,5 @@
+mod fraction_presence;
+
 use super::{generate_plural_function, generate_plural_function_with_visibility};
 use linguini_cldr::built_in_plural_rules;
 use std::io::Write;

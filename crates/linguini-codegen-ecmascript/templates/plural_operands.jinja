@@ -10,11 +10,11 @@
     : decimalPosition >= digitCount ? "" : digits.slice(decimalPosition);
 {% endif %}{% if "trimmed_fraction" in operations %}  const trimmedFraction = fraction.replace(/0+$/, "");
 {% endif %}{% if "integer_value" in operations %}  const integerValue = BigInt(integer);
-{% endif %}{% if "has_fraction" in operations %}  const hasFraction = /[1-9]/.test(fraction);
 {% endif %}{% if "visible_fraction_digits" in operations %}  const visibleFractionDigits = Math.max(0, digitCount - decimalPosition);
 {% endif %}{% if "significant_fraction_digits" in operations %}  const significantFractionDigits = trimmedFraction.length;
 {% endif %}{% if "fraction_value" in operations %}  const fractionValue = BigInt(fraction || "0");
 {% endif %}{% if "significant_fraction_value" in operations %}  const significantFractionValue = BigInt(trimmedFraction || "0");
+{% endif %}{% if "has_fraction" in operations %}  const hasFraction = {% if "fraction_value_for_predicate" in operations %}fractionValue !== 0n{% elif "trimmed_fraction_for_predicate" in operations %}trimmedFraction !== ""{% elif "fraction_for_predicate" in operations %}/[1-9]/.test(fraction){% else %}decimalPosition < digitCount && /[1-9]/.test(digits.slice(Math.max(0, decimalPosition))){% endif %};
 {% endif %}{% if "compact_exponent" in operations %}  const compactExponent = typeof value === "string" ? exponent : 0;
 {% endif %}
 {%- endmacro %}

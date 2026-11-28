@@ -38,6 +38,14 @@ its localized night/morning/afternoon periods, retaining the documented optional
 No runtime CLDR resolver is added. Rust SDK exhaustive matches on `LocaleFallbackComponent`
 must handle the new `DayPeriods` variant.
 
+## Plural fraction presence
+
+Regenerated plural classifiers test the existing digit suffix directly when `n` only needs to
+know whether a fractional value is nonzero. They no longer allocate its expanded zero prefix
+or scan an empty fraction for integer input. Operands that require actual fraction digits
+retain them. Public categories, numeric/compact inputs, validation, and coercion behavior are
+unchanged; no application changes are required.
+
 ## Buddhist and ROC date requests
 
 `@date` and schema date annotations accept `calendar = "buddhist"` or `calendar = "roc"`
