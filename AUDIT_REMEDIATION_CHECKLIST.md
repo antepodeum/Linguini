@@ -1006,7 +1006,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
   checks and runtime parity tests. The standalone full-profile corpus now typechecks and executes
   documented JavaScript/TypeScript calls and separately verifies JSDoc wrappers, positional/named
   success, missing parameters/properties, excess properties, and invalid JSDoc argument types.
-- [-] #362 — Complete real Vite, native VSIX, npm CLI, and WASM LSP integration CI.
+- [x] #362 — Complete real Vite, native VSIX, npm CLI, and WASM LSP integration CI.
       Real Vite 5/6/7/8 tests pass with ANSI colors enabled; diagnostic assertions strip control
       codes while retaining exact message checks. Project and web/Svelte/Kit package tests pass
       on Node 20 with standalone pnpm 11 and a fresh metadata cache. Packed consumers fetch only
@@ -1096,6 +1096,14 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       already selected consumer directory. The actual fixture's check/build, generated calls in
       both locales, percent formatting, and source maps pass locally with the existing debug CLI;
       no native packaging loop was rerun. Fresh hosted packed-consumer results remain pending.
+      [Run 46168014015](https://github.com/antepodeum/Linguini/actions/runs/46168014015)
+      on `a5b93c2` confirms the installed npm compiler and installed native VSIX on all six
+      targets; each platform-specific installation step reports success. Universal WASM and
+      empty-PATH fallback, Vite 5–8, runtime adapters on Node 20/24, and production SvelteKit
+      also pass. This closes the real-package integration gap. The run has 29 successful jobs,
+      one macOS TypeScript-watch failure at an extended-config output-directory change, and
+      the intentionally skipped pull-request mutation job. That failure and final-source
+      verification remain under ESM-M11; release signing/publication remain DIST-A8.
 
 - [x] #363 — Land and verify packaging for every publishable crate.
 - [x] #364 — Land commit-SHA-pinned GitHub Actions.
@@ -2766,10 +2774,12 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
 - [x] P2-11 — Fully incremental/cancellable namespace-aware LSP. Cached versioned document state,
   bounded discovery, cancellation/debouncing, dependent diagnostics, workspace symbol resolution,
   and context/type-aware completion are active through the production server.
-- [-] P2-12 — Native npm/VSIX plus universal WASM distribution.
-  Hosted run 46161311418 passes installed native VSIX checks on all six targets and universal
-  WASM/automatic fallback. Native npm archives are built on each target; actual packed launcher
-  compilation/execution is now registered there and still awaits hosted verification.
+- [x] P2-12 — Native npm/VSIX plus universal WASM distribution.
+  [Run 46168014015](https://github.com/antepodeum/Linguini/actions/runs/46168014015) on
+  `a5b93c2` passes actual offline-installed launcher/native check/build, generated execution,
+  and installed native VSIX checks on all six Linux/macOS/Windows x64/ARM64 targets.
+  Universal WASM and empty-PATH automatic fallback also pass. Release signing/publication
+  remains separate under DIST-A8; final-source verification remains ESM-M11.
 - [x] P2-13 — Real TOML parsing and migration diagnostics.
 - [x] P2-14 — Atomic writes and conflict-aware fixes.
 
@@ -2792,10 +2802,10 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
   Later public contract changes still require companion documentation and executable verification.
 - [x] P3-4 — ICU/CLDR differential tests cover 152 representative cardinal cases across eight
   structurally distinct plural-rule families.
-- [-] P3-5 — Vite/native VSIX/npm CLI/WASM integration matrix.
-  Run 46161311418 confirms all enabled Vite/native VSIX/WASM/platform jobs. The new real
-  packed npm compiler consumer remains pending on hosted native targets; unit substitution
-  with the Node executable does not establish that contract.
+- [x] P3-5 — Vite/native VSIX/npm CLI/WASM integration matrix.
+  Run 46168014015 confirms Vite 5–8, installed native VSIX and real packed npm compilation
+  on every native target, plus universal WASM/automatic fallback. Its separate macOS
+  TypeScript-watch failure is recorded under #362 and remains part of ESM-M11.
 - [x] P3-6 — Dependency policy, pinned actions, reproducible JS packaging, synced versions.
   Cargo policy/advisory jobs, immutable action SHAs, enforced pnpm boundaries and reviewed build
   scripts, exact native optional versions, and repository-wide version checks are all active.
