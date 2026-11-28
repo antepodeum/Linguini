@@ -920,6 +920,12 @@ HttpOnly/secure policy, and browser cancellation remain covered. Routing-only we
 now shake the persistence implementation; normalized application policy still belongs to the web
 object. Generic framework controls and exact page delivery retain their separate audit criteria.
 
+## Shared property syntax rendering
+
+Property keys and member access now use one canonical ECMAScript template, including computed
+`__proto__` keys and escaped names. Public Rust helper signatures, generated JavaScript,
+declarations, and source maps remain unchanged; no application migration is required.
+
 ## Shared module-edge rendering
 
 Structured imports and re-exports now render through one canonical template instead of repeated

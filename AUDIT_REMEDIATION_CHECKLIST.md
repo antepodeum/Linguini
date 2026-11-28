@@ -1713,6 +1713,11 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       sibling positions retain their decoded source-map contracts. This compiler improvement
       preserves output bytes and does not close remaining syntax/helper specialization work.
 
+      Property keys and member access now share canonical syntax too (GEN-A120). Rust selects
+      identifier/computed-key facts; the existing literal filter handles escaped names.
+      All 247 emitter tests preserve generated runtime/declaration/source-map expectations,
+      including reserved properties and prototype-safe keys. The broader audit remains open.
+
 - [x] ESM-M13 — Emit one JavaScript runtime plus declarations from the shared semantic plan.
       Remove TypeScript implementation generation and per-template TypeScript runtime branches.
       Preserve strict TypeScript consumer typing without `allowJs`; integrate plain `tsc`

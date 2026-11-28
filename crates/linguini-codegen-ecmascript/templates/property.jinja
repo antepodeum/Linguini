@@ -1,0 +1,9 @@
+{%- if computed -%}
+[{{ name|js }}]
+{%- elif access -%}
+.{{ name }}
+{%- elif identifier -%}
+{{ name }}
+{%- else -%}
+{{ name|js }}
+{%- endif -%}

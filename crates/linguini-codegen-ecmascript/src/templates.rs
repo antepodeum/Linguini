@@ -104,6 +104,7 @@ fn environment() -> &'static EcmaTemplateEngine {
             ),
             ("functions", include_str!("../templates/functions.jinja")),
             ("expression", include_str!("../templates/expression.jinja")),
+            ("property", include_str!("../templates/property.jinja")),
             (
                 "formatters/date",
                 include_str!("../templates/formatters/date.jinja"),
