@@ -184,7 +184,10 @@ Locale matching uses the generated metadata's pinned CLDR canonicalization and p
 `createWebLocaleI18n` reads only declared locale metadata, without enumerating the runtime or
 forwarding message factories, preparation functions, catalogs, or unrelated symbol properties.
 Keep hook imports pointed at the generated locale metadata module; `createWebI18n` is the
-explicit message-enabled API.
+explicit message-enabled API. Its `resolveRequest(request, input)` helper respects a supplied
+`getCookie(name)` reader, including an absent result, without falling back to stale raw Cookie
+headers. Without that reader, an explicit `input.cookie` takes precedence; otherwise the selected
+headers and a distinct original request header bag are tried once each.
 Persistence is a separate operation: import `serializeLocaleCookie` from
 `@antepodeum/linguini-web` for `serializeLocaleCookie(web, locale, input)`, or
 `persistLocaleCookie` from `@antepodeum/linguini-web/server` for

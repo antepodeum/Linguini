@@ -1253,7 +1253,14 @@ TypeScript, and application/bundler imports select their capabilities.
       Four web/Kit/package/parity gates, 25 Node 20 web/hook/graph tests, and all nine site-profile
       gates pass this follow-up; the frozen comparison implementations are unchanged.
 - [-] WEB-A13 — Import resolver implementations as explicit capabilities and keep metadata-only
-      request hooks independent of message catalogs. Verify tree-shaken page graphs for unused
+      request hooks independent of message catalogs. Generic message-enabled request preparation
+      now skips raw Cookie reads when framework readers are present, and reads each distinct
+      header bag at most once otherwise (GEN-A142). Explicit overrides and absent framework
+      cookies retain authority. Request preparation and language negotiation share one private
+      header reader, retaining receiver/error behavior. Public API, installed strict TypeScript,
+      and complete Vite 7/8 consumers cover the change; compressed bytes grow slightly, with
+      fewer header operations. Broader capability/platform pruning remains open.
+      Verify tree-shaken page graphs for unused
       platform operations and libraries; exact delivery remains GEN-A9/MOD-A4.
       Metadata construction now copies only declared locale fields, without enumerating or reading
       unrelated string/symbol getters or forwarding message factories. Hook and packed strict-TS

@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Request cookie readers
+
+Update `@antepodeum/linguini-web` to avoid raw Cookie reads in `createWebI18n().resolveRequest`
+when `input.getCookie` supplies the framework cookie API. An absent framework cookie remains
+authoritative. Ordinary requests now read each distinct header bag at most once for Cookie;
+explicit cookie/header overrides retain precedence. No application changes are required.
+
 ## Regional and default-content locale normalization
 
 Regenerate output to normalize pinned regional and default-content tags that were previously

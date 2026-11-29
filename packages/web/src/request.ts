@@ -1,25 +1,22 @@
-export function inputFromRequest(request: Request, input: Record<string, unknown> = {}): Record<string, unknown> {
+import { readHeader } from './headers.js';
 
+export function inputFromRequest(request: Request, input: Record<string, unknown> = {}): Record<string, unknown> {
     const requestInput: Record<string, unknown> = { ...input };
     requestInput.url ??= request.url;
     requestInput.currentUrl ??= requestInput.url;
-    requestInput.headers ??= request.headers;
-    requestInput.cookie ??= readHeader(requestInput.headers, "cookie") ?? readHeader(request.headers, "cookie") ?? undefined;
+    let originalHeaders: Headers | undefined;
+    if (requestInput.headers == null) {
+        originalHeaders = request.headers;
+        requestInput.headers = originalHeaders;
+    }
+    if (requestInput.cookie == null && typeof requestInput.getCookie !== 'function') {
+        const cookie = readHeader(requestInput.headers, 'cookie');
+        if (cookie !== undefined) requestInput.cookie = cookie;
+        else {
+            originalHeaders ??= request.headers;
+            requestInput.cookie = requestInput.headers === originalHeaders
+                ? undefined : readHeader(originalHeaders, 'cookie');
+        }
+    }
     return requestInput;
-}
-
-function readHeader(headers: unknown, name: string): string | undefined {
-    if (!headers)
-        return undefined;
-    const getter = ( headers as {
-        get?: (header: string) => string | null | undefined;
-    }).get;
-    if (typeof getter !== "function")
-        return undefined;
-    try {
-        return getter.call(headers, name) ?? undefined;
-    }
-    catch {
-        return undefined;
-    }
 }

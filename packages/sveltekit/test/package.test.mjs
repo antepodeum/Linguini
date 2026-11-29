@@ -37,7 +37,7 @@ test('published runtime packages preserve strict TypeScript, declarations/maps, 
   pnpm(['install','--prefer-offline','--ignore-scripts','--store-dir',store],consumer);
   writeFileSync(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{strict:true,allowJs:false,skipLibCheck:false,module:'NodeNext',moduleResolution:'NodeNext',target:'ES2022',outDir:'output',types:['node','@sveltejs/kit']},include:['consumer.ts']}));
   writeFileSync(path.join(consumer,'consumer.ts'),`
-import {createWebLocaleI18n,pathLocale,cookieLocale,serializeLocaleCookie,alternateLinks,createLocaleRequestContext,shouldLocalizeHref,shouldLocalizeLink,localizeHrefAttribute,localizeLinkHref} from '@antepodeum/linguini-web';
+import {createWebI18n,createWebLocaleI18n,pathLocale,cookieLocale,requestLanguage,serializeLocaleCookie,alternateLinks,createLocaleRequestContext,shouldLocalizeHref,shouldLocalizeLink,localizeHrefAttribute,localizeLinkHref} from '@antepodeum/linguini-web';
 import {persistLocaleCookie,createLocaleSwitchHandler} from '@antepodeum/linguini-web/server';
 import {createLocaleControl} from '@antepodeum/linguini-web/client';
 import type {createControls} from '@antepodeum/linguini-sveltekit/client';
@@ -126,6 +126,14 @@ void (()=>web.localizeHref('/','ar'));
 void (()=>createWebLocaleI18n(metadata,{locale:{sources:['path']}}));
 // @ts-expect-error Cookie policy remains closed.
 void (()=>cookieLocale({sameSite:'anything'}));
+const requestWeb=createWebI18n({locales:['en','fr'] as const,baseLocale:'en' as const,createLinguini:(locale:'en'|'fr')=>({locale})},
+  {locale:{sources:[cookieLocale({name:'LANG'}),requestLanguage()]}},{origin:'https://example.test'});
+const request=new Request('https://example.test/',{headers:{cookie:'LANG=en','accept-language':'fr'}});
+const getHeader=request.headers.get.bind(request.headers);
+let rawCookieReads=0;
+request.headers.get=name=>{if(name==='cookie')rawCookieReads++;return getHeader(name);};
+const resolved=await requestWeb.resolveRequest(request,{getCookie:()=>undefined});
+if(resolved.messages.locale!=='fr'||rawCookieReads!==0) throw Error('framework cookie reads must remain authoritative in the installed package');
 console.log(JSON.stringify([web.localizeHref('/en/shop','fr'),typeof handle,typeof reroute,locale]));
 `);
   pnpm(['exec','tsc','--project','tsconfig.json'],consumer);

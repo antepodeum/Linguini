@@ -1,3 +1,4 @@
+import { readHeader } from '../headers.js';
 import type { LocaleResolutionContext, LocaleResolver } from "../types.js";
 type LanguagePreference = {
     range: string;
@@ -12,22 +13,6 @@ export function resolveAcceptLanguageLocale<Locale extends string>(input: Record
         ? resolveAcceptLanguage(locales, baseLocale, header)
         : resolveNavigatorLanguage(locales, baseLocale, input.navigator);
     return matchLocale(value);
-}
-
-function readHeader(headers: unknown, name: string): string | undefined {
-    if (!headers)
-        return undefined;
-    const getter = ( headers as {
-        get?: (header: string) => string | null | undefined;
-    }).get;
-    if (typeof getter !== "function")
-        return undefined;
-    try {
-        return getter.call(headers, name) ?? undefined;
-    }
-    catch {
-        return undefined;
-    }
 }
 
 function parseAcceptLanguage(header: string | null | undefined): LanguagePreference[] {

@@ -148,6 +148,53 @@ test('message-enabled request contexts preload before calls and isolate concurre
   assert.equal(en.localizeUrl('/next').origin,'https://en.test');
 });
 
+test('request resolution reads each header bag once and honors authoritative framework cookies', async () => {
+  const web=createWebI18n({...runtime,createLinguini:locale=>({locale})},
+    {locale:{sources:[cookieLocale({name:'LANG'}),requestLanguage()]}},environment);
+  async function resolve({override=false,same=false,raw,provided,explicit,framework,throws=false}) {
+    const reads=[];
+    let headersRead=0;
+    function headers(label,cookie) {
+      return {get(name) {
+        assert.equal(this,label==='request'?original:alternate,'header methods retain their receiver');
+        reads.push(label+':'+name);
+        if(name==='cookie') {
+          if(throws&&label==='override') throw Error('unavailable override');
+          return cookie??null;
+        }
+        return name==='accept-language'?'fr':null;
+      }};
+    }
+    const original=headers('request',raw);
+    const alternate=same?original:headers('override',provided);
+    const request={url:'https://example.test/app/page',get headers(){headersRead++;return original;}};
+    const input=Object.freeze({...(override?{headers:alternate}:{}),
+      ...(explicit!==undefined?{cookie:explicit}:{}),...(framework?{getCookie:framework}:{}),marker:42});
+    const context=await web.resolveRequest(request,input);
+    assert.equal(context.messages.locale,context.locale);
+    assert.equal(input.cookie,explicit,'resolution does not mutate the caller input');
+    return {locale:context.locale,reads,headersRead};
+  }
+  assert.deepEqual(await resolve({framework:()=> 'ar',raw:'LANG=en'}),
+    {locale:'ar',reads:[],headersRead:1},'framework cookies must bypass raw Cookie reads');
+  assert.deepEqual(await resolve({framework:()=>undefined,raw:'LANG=ar'}),
+    {locale:'fr',reads:['request:accept-language'],headersRead:1},'an absent framework cookie must not resurrect stale raw data');
+  assert.deepEqual(await resolve({}),
+    {locale:'fr',reads:['request:cookie','request:accept-language'],headersRead:1});
+  assert.deepEqual(await resolve({raw:'LANG=ar'}),
+    {locale:'ar',reads:['request:cookie'],headersRead:1});
+  assert.deepEqual(await resolve({override:true,same:true}),
+    {locale:'fr',reads:['request:cookie','request:accept-language'],headersRead:1});
+  assert.deepEqual(await resolve({override:true,provided:'LANG=ar',raw:'LANG=en'}),
+    {locale:'ar',reads:['override:cookie'],headersRead:0});
+  assert.deepEqual(await resolve({override:true,raw:'LANG=ar'}),
+    {locale:'ar',reads:['override:cookie','request:cookie'],headersRead:1});
+  assert.deepEqual(await resolve({override:true,throws:true,raw:'LANG=ar'}),
+    {locale:'ar',reads:['override:cookie','request:cookie'],headersRead:1});
+  assert.deepEqual(await resolve({override:true,explicit:''}),
+    {locale:'fr',reads:['override:accept-language'],headersRead:0},'an explicit empty cookie header remains authoritative');
+});
+
 test('combined link localization parses one environment snapshot and isolates exclusion mutations', context => {
   const web = createWebLocaleI18n(runtime, {}, environment);
   const NativeURL = globalThis.URL;

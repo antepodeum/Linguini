@@ -2595,3 +2595,49 @@ and the broader exact-delivery and formatter requirements remain separate open w
 
 Targeted all-target Clippy passes with warnings denied. Formatting, executable documentation
 registration, and the tracked build-artifact guard pass.
+
+
+## Request cookie authority and repeated header reads
+
+GEN-A142 fixes unnecessary raw Cookie reads before framework cookie resolution. The generic
+message-enabled `resolveRequest` helper now treats a supplied `getCookie` as authoritative,
+including `undefined`; it cannot resurrect a stale raw cookie. Explicit `input.cookie` values,
+including the empty string, retain precedence. Without either source, selected headers are
+queried first and original request headers are a fallback only when they are a distinct bag.
+The original headers getter is captured lazily and at most once. A default request without a
+cookie therefore performs one Cookie lookup instead of two and one headers property read
+instead of two. A framework reader performs zero raw Cookie lookups. No new per-request closure,
+cache, getter descriptor, or candidate container is allocated.
+
+Request preparation and Accept-Language negotiation now import one private header reader.
+Method receivers and invocation-error handling retain their previous behavior; overrides that
+fail can still fall back to a distinct original header bag. Native `Request.headers` identity
+is guaranteed by the Fetch standard's [Request interface](https://fetch.spec.whatwg.org/#request-class).
+
+All twenty-nine web tests pass, including a public request-resolution matrix for framework
+presence/absence, ordinary present/absent cookies, same/distinct override bags, throwing override
+methods, explicit empty input, frozen caller records, and exact lookup/getter counts. The existing
+web parity corpus passes 243 tests. Five emitted metadata consumers retain their optional-platform
+pruning. A freshly packed strict TypeScript consumer without `allowJs` executes authoritative
+framework resolution and the new private header module, while preserving existing metadata,
+request hook, type, and source-map contracts.
+
+A complete consumer exporting request-selected message locale executes real Request inputs with
+Cookie, Accept-Language, and neither header. A controlled build loads the previous two source
+modules through the same TypeScript transpiler for the baseline; all other dependencies and
+options are shared. Both Vite builds emit one chunk with no static/dynamic imports. The new build
+retains one shared header module:
+
+| Bundler | Before raw/gzip/Brotli | After raw/gzip/Brotli |
+| --- | ---: | ---: |
+| Vite 7.3.3 | 9,969 / 3,731 / 3,356 | 9,981 / 3,768 / 3,391 |
+| Vite 8.0.13 | 9,747 / 3,612 / 3,261 | 9,746 / 3,647 / 3,295 |
+
+The compressed increase buys correct authority and fewer observable header operations; no timing,
+heap, or overall byte reduction is claimed. This does not close broader WEB-A13 capability pruning
+or MOD-A4/OPT-A8 delivery requirements.
+
+The refreshed production site passes its three-page/nine-locale graph: twenty-seven initial
+payloads, French home 8,503 raw / 3,701 gzip and chunk-lab 111 / 117. Setter-only graphs retain
+one chunk, zero catalogs, and the post-GEN-A141 6,715 / 23,501 server/client bytes. Documentation
+registration and the tracked build-artifact guard pass.
