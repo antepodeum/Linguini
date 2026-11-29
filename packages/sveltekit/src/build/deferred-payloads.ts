@@ -30,3 +30,43 @@ export function deferredCallPayloads(plan:LinguiniPageBundles,target:string,expo
   }
   return result;
 }
+
+interface DeferredGroup {
+  route:string;
+  payloads:LocalePayloads;
+  messages:Set<string>;
+}
+
+function deferredGroups(plan:LinguiniPageBundles): DeferredGroup[] {
+  const groups:DeferredGroup[]=[];
+  const seen=new Set<string>();
+  for (const [route,payloads] of deferredPagePayloads(plan)) {
+    const payload=Object.values(payloads)[0];
+    if (!payload) continue;
+    const key=JSON.stringify([route,payload.file]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    groups.push({route,payloads,messages:new Set(payload.messages)});
+  }
+  return groups;
+}
+
+function covers(candidate:DeferredGroup,required:DeferredGroup): boolean {
+  if (candidate.route!==required.route || candidate.messages.size<=required.messages.size) return false;
+  for (const message of required.messages) if (!candidate.messages.has(message)) return false;
+  return true;
+}
+
+/** Keep the optional cache query in one owning page until shared-call ownership is exact. */
+export function hasDeferredCoverage(plan:LinguiniPageBundles): boolean {
+  const groups=deferredGroups(plan);
+  return new Set(groups.map(group=>group.route)).size===1
+    && groups.some(required=>groups.some(candidate=>covers(candidate,required)));
+}
+
+export function coveringDeferredPayloads(plan:LinguiniPageBundles,route:string,payloads:LocalePayloads): LocalePayloads[] {
+  const payload=Object.values(payloads)[0];
+  if (!payload) return [];
+  const required={route,payloads,messages:new Set(payload.messages)};
+  return deferredGroups(plan).filter(candidate=>covers(candidate,required)).map(candidate=>candidate.payloads);
+}

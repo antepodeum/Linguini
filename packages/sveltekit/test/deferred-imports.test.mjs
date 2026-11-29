@@ -8,6 +8,7 @@ import test from 'node:test';
 import {build} from 'vite';
 import {clientEntry} from '../dist/build/client-entry.js';
 import {deferredImports} from '../dist/build/deferred-imports.js';
+import {hasDeferredCoverage} from '../dist/build/deferred-payloads.js';
 
 test('late deferred preparation preserves shaking, evaluation order, cached imports, and live namespaces', async context => {
   const root = await mkdtemp(path.join(tmpdir(),'linguini-kit-deferred-'));
@@ -244,7 +245,10 @@ async function verifyExportVariants(context,preload,prepared) {
     plan=await compilePageBundles(compiler,pages,{messages,baseLocale:'en',effectiveLocales:['en','fr']},
       {root,deferredVariants:true,build:{target:'es2022',minify:true,assetsDir:'assets'}});
     return `export const __linguiniLocale=()=>globalThis.__linguiniVariantsTest.locale;
-      const pending=new Map();
+      const pending=new Map(),ready=new Set();
+      export function __linguiniCovered(routes,directories,locale){
+        return Object.hasOwn(routes,'/owner')&&directories.some(directory=>ready.has(directory+locale+'.js'));
+      }
       export async function __linguiniPrepare(routes,getLocale){
         const locale=getLocale(),href=routes['/owner']+locale+'.js';
         if(!pending.has(href)){
@@ -252,16 +256,18 @@ async function verifyExportVariants(context,preload,prepared) {
           state.requests.push(href);
           pending.set(href,import(/* @vite-ignore */href).then(({messages})=>{
             const current=state.messages.get(locale)??{};
-            Object.assign(current,messages);state.messages.set(locale,current);
+            Object.assign(current,messages);state.messages.set(locale,current);ready.add(href);
           }));
         }
         await pending.get(href);
       }`;
-  }),deferredImports(()=>plan,undefined,()=>pages)],
+  }),deferredImports(()=>plan,undefined,()=>pages,()=>true)],
     build:{write:true,minify:true,manifest:true,sourcemap:true,modulePreload:preload,
       rollupOptions:{input:{app:application,owner},preserveEntrySignatures:'strict'}},
   });
   assert.deepEqual(Object.keys(plan.pages),[],'no initial message demand means no initial locale payload');
+  assert.equal(hasDeferredCoverage(plan),prepared.length===1);
+  assert.equal(hasDeferredCoverage({...plan,deferred:{...plan.deferred,extra:{'/other':{en:{file:'assets/other/en.js',messages:['a']}}}}}),false,'shared-page builds retain their ownership guard');
   const needed={one:['a','c'].filter(name=>!prepared.includes(name)),two:['b','c'].filter(name=>!prepared.includes(name))};
   const payload=(name,locale)=>{
     const variants=plan.deferredVariants?.[child]?.['/owner'];
@@ -304,8 +310,13 @@ async function verifyExportVariants(context,preload,prepared) {
   assert.deepEqual(state.events,['parent:'+prepared.map(name=>name+':fr').join('/'),'child:c:fr'],'module initialization runs once');
   const expected=[];
   for(const locale of ['fr','en']) {
-    const selected=[...(prepared.length?[plan.deferred[parent]['/owner'][locale]]:[]),
-      ...(locale==='fr'?order:['one']).map(name=>payload(name,locale)).filter(Boolean)];
+    const selected=prepared.length?[plan.deferred[parent]['/owner'][locale]]:[];
+    const covered=new Set(prepared);
+    for(const name of locale==='fr'?order:['one']) {
+      if(needed[name].every(message=>covered.has(message)))continue;
+      selected.push(payload(name,locale));
+      for(const message of needed[name])covered.add(message);
+    }
     for(const value of selected) {
       const href=pathToFileURL(path.join(root,'dist',value.file)).href;
       if(!expected.includes(href))expected.push(href);

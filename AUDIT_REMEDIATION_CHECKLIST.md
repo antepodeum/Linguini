@@ -2600,8 +2600,16 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       local number integer calls roughly halve and mixed inputs improve about 23%. Currency
       timing shows no comparable gain. The broader representation/page-demand audit stays open.
 
-- [-] OPT-A8 — Minimize localization requests, transferred bytes, and runtime work. Ignored lazy
-      namespaces now emit no locale asset when module initialization needs no messages (GEN-A136).
+- [-] OPT-A8 — Minimize localization requests, transferred bytes, and runtime work. Completed
+      active supersets now cover later subset actions in the same request/locale for builds with
+      one deferred owning page node and route (GEN-A140). Build-only set inclusion supplies static
+      candidate directories; no runtime message-set comparison or export dispatcher is added.
+      Pending/failed/other-request/wrong-route/other-locale states do not establish coverage.
+      Static/live SSR and Chromium verify one larger payload, no subset request, native cached
+      module state, and only active-set preparation on locale changes. Extra optional control
+      code is acknowledged; shared ownership, pending overlap, partial overlaps, and total-byte
+      optimality remain open. Existing production payload/setter graph sizes are unchanged.
+      Ignored lazy namespaces now emit no locale asset when module initialization needs no messages (GEN-A136).
       Effectful imports retain only initializer dependencies and execute once across repeated
       actions; literal computed keys/static templates retain finite message demand. Seventeen
       Vite 7 tests, eleven focused Vite 8 tests, and six Kit linker/loader checks pass, including

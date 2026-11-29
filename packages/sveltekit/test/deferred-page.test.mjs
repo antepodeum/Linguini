@@ -63,9 +63,14 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   const one = module.prepareDeferredPageMessages(routes(first),getLocale);
   const two = module.prepareDeferredPageMessages(routes(first),getLocale);
   await evaluating;
+  const firstDirectory=pathToFileURL(first+path.sep).href;
+  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'fr'),false,'pending payloads cannot cover another action');
   assert.throws(() => module.getDeferredPageMessage(1,'fr'),/not prepared/);
   release();
   await Promise.all([one,two]);
+  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'fr'),true);
+  assert.equal(module.hasDeferredPageCoverage({'/other':firstDirectory},[firstDirectory],'fr'),false);
+  assert.equal(module.hasDeferredPageCoverage(routes(first),[],'fr'),false);
   assert.equal(control.events.filter(tag => tag === firstTag).length,1);
   assert.equal(module.getDeferredPageMessage(0,'fr'),'INITIAL');
   assert.equal(module.getDeferredPageMessage(1,'fr'),'FIRST_FR');
@@ -74,6 +79,8 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   assert.equal(module.getDeferredPageMessage(2,'fr'),captured);
   await module.prepareDeferredCurrentPageMessages('en');
   locale = 'en';
+  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'en'),true);
+  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'fr'),false,'readiness is locale-specific');
   assert.equal(module.getDeferredPageMessage(1,'en'),'FIRST_EN');
   assert.deepEqual(control.events,['first:fr','first:en']);
 
@@ -113,6 +120,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   assert.deepEqual(control.events,['first:fr','first:en','first:de']);
 
   newRequest();
+  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'fr'),false,'cached files from another request do not activate its messages');
   const old = path.join(root,'old');
   const oldTag = await payload(old,'fr','OLD_REQUEST');
   control.gates.set(oldTag,new Promise(resolve => {release=resolve;}));
@@ -127,6 +135,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
 
   const retry = path.join(root,'retry');
   await assert.rejects(module.prepareDeferredPageMessages(routes(retry),getLocale),/Cannot find module/);
+  assert.equal(module.hasDeferredPageCoverage(routes(retry),[pathToFileURL(retry+path.sep).href],'fr'),false,'failed loads cannot cover an action');
   await module.prepareDeferredCurrentPageMessages('en');
   await payload(retry,'fr','RETRIED');
   await module.prepareDeferredPageMessages(routes(retry),getLocale);

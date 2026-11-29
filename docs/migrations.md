@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Reusing active deferred message sets
+
+Rebuild SvelteKit output to reuse a completed active larger message set when a later action
+needs a subset in the same request and locale. This optimization currently applies to builds
+with one deferred owning node and one deferred page route. Other graphs retain their existing
+preparation behavior. No application or configuration changes are required.
+
 ## Call-site-selected deferred messages
 
 Rebuild with the updated SvelteKit adapter to support finite action imports from the same leaf

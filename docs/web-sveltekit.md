@@ -101,8 +101,8 @@ path to that child retains the messages it needs independently. The build inters
 paths, including cycles; transit-only modules emit no empty locale files. Owning-page discovery
 follows planned application imports without traversing the framework's global route loaders.
 Different exports of a lazy module may use different messages already supplied on every parent
-path. Their remaining message sets must agree: an empty set emits no additional payload, and a
-shared remaining set emits one payload per locale. A direct path cannot borrow preparation
+path. An empty remaining set emits no additional payload, and equal remaining sets share one
+payload per locale. A direct path cannot borrow preparation
 from another caller.
 The browser prepares only activated closures during subsequent locale changes. Nested values
 and named function calls also work in server loads without browser payload preparation.
@@ -112,6 +112,11 @@ A leaf lazy module can expose actions with different remaining message sets. Fin
 covered by their page and parent imports need no extra locale file. The native module cache and shared function state remain intact
 across these calls and locale changes. Splitting requires the same relevant parent guarantees;
 opaque emitted namespace consumption cannot select between distinct payloads.
+
+With one deferred owning page node and route, a completed active larger set also covers later
+subset actions in the same request and locale. Those actions skip another payload request and
+preparation. Pending loads and payloads cached by another request do not establish coverage.
+Shared owning pages and partially overlapping sets retain independent preparation.
 
 The adapter currently rejects message-bearing imports that the bundler inlines, callers shared
 with pages requiring different preparation, and distinct export demands requiring nested imports

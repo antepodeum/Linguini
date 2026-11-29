@@ -7,11 +7,11 @@ import type { LinguiniViteOptions,LinguiniPageBundles,LinguiniPage } from '@ante
 import type { Plugin, ResolvedConfig } from 'vite';
 import { clientPages } from './build/routes.js';
 import {clientEntry} from './build/client-entry.js';
-import {deferredImports,PREPARE_EXPORT,LOCALE_EXPORT} from './build/deferred-imports.js';
+import {deferredImports,PREPARE_EXPORT,LOCALE_EXPORT,COVERAGE_EXPORT} from './build/deferred-imports.js';
 import {clientNodes,isNodeCapability,SHARED_RUNTIME} from './build/client-nodes.js';
 import {clientLoad,CLIENT_LOAD,CLIENT_LOAD_MODEL} from './build/client-load.js';
 import {pageManifestSource} from './build/page-manifest.js';
-import {deferredPagePayloads,deferredTargets} from './build/deferred-payloads.js';
+import {deferredPagePayloads,deferredTargets,hasDeferredCoverage} from './build/deferred-payloads.js';
 
 const PAGE_MANIFEST = 'virtual:linguini/page-manifest';
 
@@ -98,7 +98,11 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
         'registerLocaleLoader(prepareDeferredCurrentPageMessages);',
         'registerPagePreparation(prepareDeferredNavigation);',
         `export {prepareDeferredPageMessages as ${PREPARE_EXPORT},getCurrentLocale as ${LOCALE_EXPORT}};`,
+        ...(coverageEnabled() ? [`export {hasDeferredPageCoverage as ${COVERAGE_EXPORT}} from "@antepodeum/linguini-sveltekit/internal/deferred";`] : []),
     ].join('\n');
+  }
+  function coverageEnabled() {
+    return owners.size===1 && Boolean(compilation && hasDeferredCoverage(compilation));
   }
   const nodes = clientNodes(async (_context,owner) => {
     await demand;
@@ -106,7 +110,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
     return owners.size > 1 ? `import ${JSON.stringify(SHARED_RUNTIME)};` : runtimeSource();
   },runtimeSource);
   const loader = clientLoad(async () => (await demand).size > 0);
-  return [core,loader,entry,nodes,deferredImports(() => compilation,target => hosts.get(target) ?? '',() => pageRoots), {
+  return [core,loader,entry,nodes,deferredImports(() => compilation,target => hosts.get(target) ?? '',() => pageRoots,coverageEnabled), {
     name: 'linguini-sveltekit-pages',
     configResolved(value) { config = value; },
     buildStart() {resetDemand();},

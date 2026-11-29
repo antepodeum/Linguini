@@ -3,7 +3,7 @@ import {getPageMessage,preparePageMessages} from './page.svelte.js';
 import type {PageMessages} from './message-payload.js';
 
 interface RequestContext {locale:string}
-interface DeferredDirectory {ready:boolean}
+interface DeferredDirectory {ready:string|false}
 interface DeferredRequest {
   active:Map<string,DeferredDirectory>;
   messages:Map<string,Record<string,unknown>>;
@@ -46,7 +46,7 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
       if (getLocale() === locale) return;
     }
   } catch (error) {
-    if (!entry.ready) state.active.delete(directory);
+    if (entry.ready === false) state.active.delete(directory);
     throw error;
   }
 }
@@ -71,7 +71,7 @@ function storeDirectory(state:DeferredRequest,directory:string,entry:DeferredDir
   for (const key of Object.keys(messages)) {
     if (!Object.hasOwn(values,key)) values[key] = source[key];
   }
-  entry.ready = true;
+  entry.ready = locale;
   state.active.set(directory,entry);
 }
 
@@ -85,7 +85,7 @@ export async function prepareDeferredNavigation<Context extends RequestContext>(
   deferred.set(next,state);
   await Promise.all([...previous.active.keys()].map(async directory => {
     const messages = await directoryMessages(directory,incoming.locale);
-    storeDirectory(state,directory,{ready:true},incoming.locale,messages);
+    storeDirectory(state,directory,{ready:false},incoming.locale,messages);
   }));
   return next;
 }
@@ -101,4 +101,17 @@ export function getDeferredPageMessage(canonical: number,locale: string): unknow
   const additional = request && deferred.get(request)?.messages.get(locale);
   if (additional && Object.hasOwn(additional,canonical)) return additional[canonical];
   return getPageMessage(canonical,locale);
+}
+
+/** A completed, active superset also prepares its subsets for the same request and locale. */
+export function hasDeferredPageCoverage(routes:Readonly<Record<string,string>>,directories:readonly string[],locale:string): boolean {
+  const route=page.route.id;
+  if (!route || !Object.hasOwn(routes,route)) return false;
+  const request=requestContext();
+  const state=request&&deferred.get(request);
+  if (!state) return false;
+  for (let index=0;index<directories.length;index++) {
+    if (state.active.get(directories[index])?.ready === locale) return true;
+  }
+  return false;
 }

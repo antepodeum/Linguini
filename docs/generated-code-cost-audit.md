@@ -2499,6 +2499,45 @@ pass. No timing, retained-heap, or overall application-byte reduction is claimed
 import ownership/path cases and the broader exact-delivery criteria remain open.
 
 Payload subtraction currently uses guaranteed page/parent messages and cached directory loads.
-Skipping a selected payload that another activated variant has already covered, and sharing
-partially overlapping additional code/data, remain OPT-A8 work. The supported leaf split is
+GEN-A140 below adds covered-subset reuse for one owning page; broader shared ownership and
+partially overlapping additional code/data remain OPT-A8 work. The supported leaf split is
 complete; this receipt does not claim global request/byte optimality.
+
+
+## Reusing completed deferred supersets
+
+GEN-A140 removes a redundant subset request after a larger additional payload has completed.
+The build compares message sets and supplies static candidate directories only where a strict
+superset exists. Eligibility currently requires one deferred owning node and one deferred page
+route. Other page graphs do not import the optional coverage helper. No message IDs, export-name
+dispatcher, or runtime set-inclusion computation is added to application code.
+
+The existing per-request active-directory entry records its last completed locale instead of a
+Boolean. A coverage query checks the active route, request identity, candidate directory, and
+locale. It skips preparation entirely on success and preserves the original native import.
+Pending or failed loads and another request's cached files do not activate coverage. Conservative
+last-locale tracking may repeat preparation for an older already cached locale; it cannot skip
+missing messages. The candidate array is allocated once per caller module, and an eligible
+call adds a locale read and a bounded active-directory query. This trades optional control code
+for fewer requests; it does not establish a total application-byte, timing, or heap reduction.
+
+Eight focused Kit ownership/linker/loader/runtime checks pass. Export variants execute both host
+preload modes, four parent sets, changing locales, and native cached module state. The native
+fixture now has three actions: one uses initial messages, one selects two additional messages,
+and one selects a subset of those two. Static and live SSR plus Chromium verify that loading
+the larger set and then the subset requests only the larger file. A locale switch prepares the
+initial and active larger set, omitting the subset in that locale too. Concurrent SSR and
+JavaScript-disabled rendering retain request-local text without browser locale requests.
+
+The fixture's two-message payload is 65 raw / 81 gzip / 69 Brotli bytes in each locale; its
+one-message subset is 50 / 70 / 54. The covered action avoids that entire subset request and
+its preparation. Both distinct selections remain available as independent build assets for
+actions that start with the smaller set. The unchanged formatter consumers retain English
+17,995 / 7,057 / 5,472 and French 18,366 / 7,117 / 5,540 bytes. The production site's three-page,
+nine-locale graph retains twenty-seven initial payloads, French home 8,503 raw / 3,701 gzip,
+and chunk-lab 111 / 117. Setter-only server/client graphs remain one chunk, zero catalogs,
+and 5,500 / 22,286 raw bytes. Package and site typechecks pass; the site reports zero errors
+and warnings, and the fixture passes the official Svelte autofixer.
+
+Shared-page ownership, concurrent pending subset reuse, partial overlaps, and global request/byte
+optimality remain open under OPT-A8 and MOD-A4. This bounded improvement does not close them.

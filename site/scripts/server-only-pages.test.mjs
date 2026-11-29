@@ -62,16 +62,27 @@ test('CSR-disabled pages render localization without client payloads, and childr
     .filter(file=>file.includes('/assets/linguini/')&&file.endsWith('.js')&&!initialFiles.has(file));
   const titleId=Object.keys(native.messages).sort().indexOf('main.title');
   assert.notEqual(titleId,-1);
+  const nestedId=Object.keys(native.messages).sort().indexOf('main.nested.label');
+  assert.notEqual(nestedId,-1);
   const variants={};
+  const combined={};
   for(const locale of ['en','fr']) {
     const files=additionalFiles.filter(file=>file.endsWith('/'+locale+'.js'));
-    assert.equal(files.length,1,'one nonempty variant needs one additional file per locale');
-    variants[locale]=files[0];
-    const {messages}=await import(pathToFileURL(join(outputRoot,files[0])).href);
-    assert.deepEqual(Object.keys(messages),[String(titleId)]);
-    assert.equal(messages[titleId],locale.toUpperCase()+'_SERVER_ONLY');
-    const code=await readFile(join(outputRoot,files[0]));
-    context.diagnostic(JSON.stringify({page:'variants',locale,raw:code.length,gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length,messages:1}));
+    assert.equal(files.length,2,'distinct nonempty selections emit one additional file each per locale');
+    for(const file of files) {
+      const {messages}=await import(pathToFileURL(join(outputRoot,file)).href);
+      const count=Object.keys(messages).length;
+      assert.ok(count===1||count===2);
+      const selected=count===1?variants:combined;
+      assert.equal(selected[locale],undefined,'each exact selection has one asset');
+      selected[locale]=file;
+      assert.deepEqual(Object.keys(messages),[titleId,...(count===2?[nestedId]:[])].sort((a,b)=>a-b).map(String));
+      assert.equal(messages[titleId],locale.toUpperCase()+'_SERVER_ONLY');
+      if(count===2) assert.equal(messages[nestedId],locale.toUpperCase()+'_NESTED');
+      const code=await readFile(join(outputRoot,file));
+      context.diagnostic(JSON.stringify({page:'variants',locale,raw:code.length,gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length,messages:count}));
+    }
+    assert.ok(variants[locale]&&combined[locale]);
   }
   const clientManifest=JSON.parse(await readFile(join(root,'.svelte-kit/output/client/.vite/manifest.json'),'utf8'));
   const variantModule=clientManifest['src/lib/variant-copy.ts'].file;
@@ -184,20 +195,20 @@ test('CSR-disabled pages render localization without client payloads, and childr
           await page.getByRole('button',{name:'One',exact:true}).click();
           await page.locator('[data-variant]').filter({hasText:'EN_CLIENT_PAGE:1'}).waitFor();
           assert.deepEqual(messageRequests(),[initial],'prepared variant must not request a locale asset');
-          assert.equal(await page.evaluate(async url=>Object.keys(await import(url)).length,origin+'/'+variantModule),2,'only consumed action exports survive host optimization');
+          assert.equal(await page.evaluate(async url=>Object.keys(await import(url)).length,origin+'/'+variantModule),3,'only consumed action exports survive host optimization');
           assert.deepEqual(scripts.slice(first).filter(url=>url.endsWith('.js')),[origin+'/'+variantModule]);
           const second=scripts.length;
+          await page.getByRole('button',{name:'Both',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY/EN_NESTED:2'}).waitFor();
+          assert.deepEqual(scripts.slice(second).filter(url=>url.endsWith('.js')),[origin+'/'+combined.en]);
           await page.getByRole('button',{name:'Two',exact:true}).click();
-          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY:2'}).waitFor();
-          assert.deepEqual(scripts.slice(second).filter(url=>url.endsWith('.js')),[origin+'/'+variants.en]);
-          await page.getByRole('button',{name:'One',exact:true}).click();
-          await page.locator('[data-variant]').filter({hasText:'EN_CLIENT_PAGE:3'}).waitFor();
-          assert.deepEqual(messageRequests(),[initial,origin+'/'+variants.en]);
+          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY:3'}).waitFor();
+          assert.deepEqual(messageRequests(),[initial,origin+'/'+combined.en],'an active completed superset covers its subset without another request');
           const switching=scripts.length;
           await page.getByRole('button',{name:'French',exact:true}).click();
           await page.locator('h1').filter({hasText:'FR_CLIENT_PAGE'}).waitFor();
           assert.deepEqual(scripts.slice(switching).filter(url=>url.endsWith('.js')).sort(),
-            [origin+'/'+payloads['/variants'].fr,origin+'/'+variants.fr].sort());
+            [origin+'/'+payloads['/variants'].fr,origin+'/'+combined.fr].sort());
           const prepared=scripts.length;
           await page.getByRole('button',{name:'Two',exact:true}).click();
           await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY:4'}).waitFor();
