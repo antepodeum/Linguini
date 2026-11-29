@@ -42,7 +42,7 @@ export async function verifyDeferredDemand({build,pageMessagePlan,compilePageBun
         build:{write:false,rollupOptions:{input:path.join(root,'entry.js'),preserveEntrySignatures:'strict'}},
       });
       if (escape === 'mixed') {
-        await assert.rejects(run,/require different message sets; call-site preparation is not supported yet/);
+        await assert.rejects(run,/require different message sets; adapter must enable call-site preparation/);
         continue;
       }
       await run();
@@ -58,8 +58,71 @@ export async function verifyDeferredDemand({build,pageMessagePlan,compilePageBun
     }
     await verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBundles});
     await verifyPreparedVariants(root,{build,pageMessagePlan,compilePageBundles});
+    await verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles});
   } finally {
     await rm(root,{recursive:true,force:true});
+  }
+}
+
+async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles}) {
+  const virtual=name=>'virtual:linguini/message/'+Buffer.from(name).toString('hex');
+  const entry=path.join(root,'leaf-entry.js'),target=path.join(root,'leaf-lazy.js');
+  const names=['a','b','init','initial','unused'];
+  const messages=new Map();
+  for(const name of names) {
+    const locales=new Map();
+    for(const locale of ['en','fr']) {
+      if(name==='b'&&locale==='fr')continue;
+      const file=path.join(root,`${name}-leaf-${locale}.js`);
+      await writeFile(file,`export const message=()=>${JSON.stringify(name+':'+locale)};`);
+      locales.set(locale,{module:file});
+    }
+    messages.set(name,{locales});
+  }
+  for(const initialA of [false,true]) for(const initializer of [false,true]) {
+    await writeFile(entry,`export {message as initial} from ${JSON.stringify(virtual('initial'))};
+      ${initialA?'export {message as prepared} from '+JSON.stringify(virtual('a'))+';':''}
+      export async function one(){const {one}=await import('./leaf-lazy.js');return one();}
+      export async function two(){const {two}=await import('./leaf-lazy.js');return two();}`);
+    await writeFile(target,`export {message as one} from ${JSON.stringify(virtual('a'))};
+      export {message as two} from ${JSON.stringify(virtual('b'))};
+      export {message as debug} from ${JSON.stringify(virtual('unused'))};
+      ${initializer?'import {message as init} from '+JSON.stringify(virtual('init'))+';globalThis.leafInitialization=init();':''}`);
+    let receipt,plan;
+    const run=(enabled=true)=>build({configFile:false,root,logLevel:'silent',plugins:[{
+      name:'leaf-variant-demand',
+      resolveId(id){if(id.startsWith('virtual:'))return '\0'+id;},
+      load(id){if(id.startsWith('\0virtual:'))return 'export function message(){return globalThis.message();}';},
+      async generateBundle(){
+        const config={root,deferredVariants:enabled,build:{target:'es2022',minify:true,assetsDir:'assets'}};
+        plan=await pageMessagePlan(this,[entry],config);
+        receipt=await compilePageBundles(this,[{id:'/',entries:[entry]}],
+          {messages,baseLocale:'en',effectiveLocales:['en','fr']},config);
+      },
+    }],build:{write:false,rollupOptions:{input:entry,preserveEntrySignatures:'strict'}}});
+    await assert.rejects(run(false),/require different message sets/,'adapters must opt in to the call-site protocol');
+    const result=await run();
+    assert.deepEqual(plan.messages,initialA?['a','initial']:['initial']);
+    assert.deepEqual(Object.keys(receipt.deferred),[],'no union payload may accompany variants');
+    const variants=receipt.deferredVariants[target]['/'];
+    assert.equal(variants.length,2);
+    const assets=new Map(result.output.filter(item=>item.type==='asset').map(asset=>[asset.fileName,asset.source]));
+    assert.equal(assets.size,2+(initialA&&!initializer?2:4));
+    for(const variant of variants) {
+      assert.equal(variant.exports.length,1);
+      const selected=variant.exports[0]==='one'?'a':'b';
+      const expected=[...(initialA&&selected==='a'?[]:[selected]),...(initializer?['init']:[])].sort();
+      if(!expected.length)assert.deepEqual(Object.keys(variant.payloads),[],'prepared calls require no locale asset');
+      else for(const locale of ['en','fr']) {
+        const payload=variant.payloads[locale];
+        assert.deepEqual(payload.messages,expected);
+        const code=assets.get(payload.file);
+        assert.doesNotMatch(code,/unused|\bimport\b/);
+        const module=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+        assert.deepEqual(Object.keys(module.messages).sort(),expected.map(name=>String(names.indexOf(name))).sort());
+        for(const name of expected)assert.equal(module.messages[names.indexOf(name)](),name+':'+(name==='b'?'en':locale));
+      }
+    }
   }
 }
 
@@ -220,7 +283,7 @@ async function verifyPreparedVariants(root,{build,pageMessagePlan,compilePageBun
     };
     for (const [name,source] of Object.entries(files)) await writeFile(path.join(root,name),source);
     let receipt,plan;
-    const run=()=>build({
+    const run=(deferredVariants=false)=>build({
       configFile:false,root,logLevel:'silent',
       plugins:[{
         name:'prepared-variant-fixture',
@@ -228,15 +291,16 @@ async function verifyPreparedVariants(root,{build,pageMessagePlan,compilePageBun
         load(id){if(id.startsWith('\0virtual:'))return 'export function message(){return globalThis.unknown();}';},
         async generateBundle(){
           const entries=[entry];
-          plan=await pageMessagePlan(this,entries,{root,build:{target:'es2022'}});
+          plan=await pageMessagePlan(this,entries,{root,deferredVariants,build:{target:'es2022'}});
           receipt=await compilePageBundles(this,[{id:'/',entries}],manifest,
-            {root,build:{target:'es2022',minify:true,assetsDir:'assets'}});
+            {root,deferredVariants,build:{target:'es2022',minify:true,assetsDir:'assets'}});
         },
       }],
       build:{write:false,rollupOptions:{input:entry,preserveEntrySignatures:'strict'}},
     });
     if (coverage!=='parent') {
-      await assert.rejects(run,/require different message sets; call-site preparation is not supported yet/);
+      await assert.rejects(run,/require different message sets; adapter must enable call-site preparation/);
+      if(coverage!=='partial') await assert.rejects(run(true),/nested or unequal parent paths cannot be split exactly/);
       continue;
     }
     const result=await run();

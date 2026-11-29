@@ -107,9 +107,15 @@ from another caller.
 The browser prepares only activated closures during subsequent locale changes. Nested values
 and named function calls also work in server loads without browser payload preparation.
 
+A leaf lazy module can expose actions with different remaining message sets. Finite destructured
+`await import()` calls select their own additional payload during the build. Calls already
+covered by their page and parent imports need no extra locale file. The native module cache and shared function state remain intact
+across these calls and locale changes. Splitting requires the same relevant parent guarantees;
+opaque emitted namespace consumption cannot select between distinct payloads.
+
 The adapter currently rejects message-bearing imports that the bundler inlines, callers shared
-with pages requiring different preparation, and distinct additional message sets consumed from
-the same lazy module on one page. It also rejects boundaries it cannot identify in the final
+with pages requiring different preparation, and distinct export demands requiring nested imports
+or different parent guarantees. It also rejects boundaries or call-site export sets it cannot identify in the final
 chunks. These errors prevent a fallback to extra messages; those import shapes and the complete
 framework/configuration matrix remain remediation work.
 

@@ -37,6 +37,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
   if (!manifest) throw new Error("Linguini page payloads require a native bundler manifest");
   const initial = Object.create(null);
   const deferred = Object.create(null);
+  const deferredVariants = Object.create(null);
   const deferredImports = Object.create(null);
   const cache = new Map();
   async function compile(names,label) {
@@ -54,13 +55,24 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     }
     if (usage.messages.length) initial[page.id] = await compile(usage.messages,page.id);
     for (const boundary of usage.deferred) {
+      if (boundary.messageVariants) {
+        const routes = deferredVariants[boundary.id] ??= Object.create(null);
+        routes[page.id] = [];
+        for (const variant of boundary.messageVariants) {
+          const names = variant.messages.filter(name => !boundary.available.includes(name));
+          routes[page.id].push({exports:variant.exports,payloads:names.length
+            ? await compile(names,`${page.id} deferred ${boundary.id}`) : Object.create(null)});
+        }
+        continue;
+      }
       const names = boundary.messages.filter(name => !boundary.available.includes(name));
       if (!names.length) continue;
       const entries = deferred[boundary.id] ??= Object.create(null);
       entries[page.id] = await compile(names,`${page.id} deferred ${boundary.id}`);
     }
   }
-  return {pages:initial,deferred,deferredImports,localeModule:manifest.localeHelper && toVitePath(manifest.localeHelper.file)};
+  return {pages:initial,deferred,...(Object.keys(deferredVariants).length ? {deferredVariants} : {}),
+    deferredImports,localeModule:manifest.localeHelper && toVitePath(manifest.localeHelper.file)};
 }
 
 async function compileClosure(context,names,manifest,config,label) {

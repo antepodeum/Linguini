@@ -88,8 +88,17 @@ messages guaranteed in the initial page or on every parent import path. Shared e
 their parent availability; cycles cannot justify preparation from future imports. Transit-only
 modules emit no locale files. Hosts must prepare boundaries in application import order, since
 child record sets can rely on prepared ancestors. `compilePages` continues
-to reject new deferred messages for hosts without this protocol. Distinct additional export
-demands from the same lazy module on one page are rejected until call-site preparation exists.
+to reject new deferred messages for hosts without this protocol.
+
+Adapters supporting call-site selection can pass `{deferredVariants:true}` to `compilePageBundles`.
+The optional `deferredVariants[target][page]` list then contains `{exports,payloads}` records for
+otherwise incompatible leaf closures. An empty `payloads` record requires no preparation or
+locale asset. These entries complement `deferred`; an opted-in adapter must handle both shapes.
+`analyzeDeferredImports(context,code)` returns literal import sources, JavaScript string offsets, and finite
+consumed export names for linking the exact selected record. An undefined `exports` value is
+opaque and must not select a union of variants. Preparation must precede the original native
+import, preserving module identity and initialization. The current split requires a leaf boundary
+with equal relevant parent guarantees; nested and unequal-parent variants remain rejected.
 
 The optional `pageMessages.resolve(canonical)` asynchronously selects the client getter module
 and export for a message. SSR retains direct compiled message bindings. Build-only integration

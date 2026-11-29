@@ -1854,6 +1854,12 @@ and the composed payload/SSR requirements below.
       namespace identity, live exports, and prepare-before-evaluation. Inlined imports, callers
       shared with unrelated pages, and distinct additional demands from one lazy module on a
       page fail explicitly; exact lowering for those cases remains open.
+      Leaf export variants now support distinct additional sets through build-time call-site
+      selection (GEN-A139). Equal relevant parent guarantees preserve exact demand; nested,
+      cyclic, unequal-parent, and opaque emitted cases retain explicit errors. A selected empty
+      variant adds no asset/wrapper, and no union payload or runtime export dispatcher is emitted.
+      Generic Vite 7/8 consumers and a native Kit fixture verify exact records, shared module state,
+      synchronous SSR, hydration/no-JS, selected browser requests, and active-locale preparation.
       Root loader selection also follows build demand. Without additional closures, a Vite 8
       emitted-program regression matches the direct base loader byte-for-byte and excludes
       deferred callbacks and branches. SSR always selects the base loader; enhanced navigation

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {execFile} from 'node:child_process';
-import {cp,mkdir,mkdtemp,readFile,rm,symlink} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,readdir,rm,symlink} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
@@ -57,6 +57,24 @@ test('CSR-disabled pages render localization without client payloads, and childr
   assert.equal(Object.getPrototypeOf(payloads),null);
   for(const locales of Object.values(payloads)) assert.equal(Object.getPrototypeOf(locales),null);
   const outputRoot=join(root,'build');
+  const initialFiles=new Set(Object.values(payloads).flatMap(locales=>Object.values(locales)));
+  const additionalFiles=(await readdir(outputRoot,{recursive:true})).map(file=>file.replaceAll('\\','/'))
+    .filter(file=>file.includes('/assets/linguini/')&&file.endsWith('.js')&&!initialFiles.has(file));
+  const titleId=Object.keys(native.messages).sort().indexOf('main.title');
+  assert.notEqual(titleId,-1);
+  const variants={};
+  for(const locale of ['en','fr']) {
+    const files=additionalFiles.filter(file=>file.endsWith('/'+locale+'.js'));
+    assert.equal(files.length,1,'one nonempty variant needs one additional file per locale');
+    variants[locale]=files[0];
+    const {messages}=await import(pathToFileURL(join(outputRoot,files[0])).href);
+    assert.deepEqual(Object.keys(messages),[String(titleId)]);
+    assert.equal(messages[titleId],locale.toUpperCase()+'_SERVER_ONLY');
+    const code=await readFile(join(outputRoot,files[0]));
+    context.diagnostic(JSON.stringify({page:'variants',locale,raw:code.length,gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length,messages:1}));
+  }
+  const clientManifest=JSON.parse(await readFile(join(root,'.svelte-kit/output/client/.vite/manifest.json'),'utf8'));
+  const variantModule=clientManifest['src/lib/variant-copy.ts'].file;
   const assertContent=(html,locale,route) => {
     assert.match(html,new RegExp(`<html lang="${locale}"`));
     const prefix=locale.toUpperCase();
@@ -102,6 +120,16 @@ test('CSR-disabled pages render localization without client payloads, and childr
     if(route==='hydrated'||route==='formatters') assert.ok(header.includes('/'+payloads['/'+route][locale]));
     else assert.doesNotMatch(header,/modulepreload|\/assets\/linguini\//);
   })));
+  for(const locale of ['en','fr']) {
+    const prerender=await readFile(join(outputRoot,locale,'variants/index.html'),'utf8');
+    assert.match(prerender,new RegExp(`data-variant-ssr[^>]*>${locale.toUpperCase()}_SERVER_ONLY:`));
+  }
+  await Promise.all(['en','fr'].map(async locale=>{
+    const response=await ssr.respond(new Request(`http://localhost/${locale}/variants/`),{getClientAddress:()=> '127.0.0.1'});
+    assert.equal(response.status,200);
+    assert.match(await response.text(),new RegExp(`data-variant-ssr[^>]*>${locale.toUpperCase()}_SERVER_ONLY:`));
+    assert.ok(response.headers.get('link').includes('/'+payloads['/variants'][locale]));
+  }));
   const browser=await chromium.launch();
   context.after(()=>browser.close());
   for(const live of [false,true]) {
@@ -144,6 +172,38 @@ test('CSR-disabled pages render localization without client payloads, and childr
           assert.deepEqual(scripts,[],'an explicit full-page transition needs no destination locale payload');
           assert.deepEqual(errors,[]);
         }
+        scripts.length=0;
+        await page.goto(`${origin}/en/variants/`);
+        assert.equal(await page.locator('h1').textContent(),'EN_CLIENT_PAGE');
+        assert.match(await page.locator('[data-variant-ssr]').textContent(),/^EN_SERVER_ONLY:/);
+        const messageRequests=()=>scripts.filter(url=>url.includes('/assets/linguini/'));
+        if(javaScriptEnabled) {
+          await page.locator('button:not([disabled])').first().waitFor();
+          const initial=origin+'/'+payloads['/variants'].en;
+          const first=scripts.length;
+          await page.getByRole('button',{name:'One',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'EN_CLIENT_PAGE:1'}).waitFor();
+          assert.deepEqual(messageRequests(),[initial],'prepared variant must not request a locale asset');
+          assert.equal(await page.evaluate(async url=>Object.keys(await import(url)).length,origin+'/'+variantModule),2,'only consumed action exports survive host optimization');
+          assert.deepEqual(scripts.slice(first).filter(url=>url.endsWith('.js')),[origin+'/'+variantModule]);
+          const second=scripts.length;
+          await page.getByRole('button',{name:'Two',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY:2'}).waitFor();
+          assert.deepEqual(scripts.slice(second).filter(url=>url.endsWith('.js')),[origin+'/'+variants.en]);
+          await page.getByRole('button',{name:'One',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'EN_CLIENT_PAGE:3'}).waitFor();
+          assert.deepEqual(messageRequests(),[initial,origin+'/'+variants.en]);
+          const switching=scripts.length;
+          await page.getByRole('button',{name:'French',exact:true}).click();
+          await page.locator('h1').filter({hasText:'FR_CLIENT_PAGE'}).waitFor();
+          assert.deepEqual(scripts.slice(switching).filter(url=>url.endsWith('.js')).sort(),
+            [origin+'/'+payloads['/variants'].fr,origin+'/'+variants.fr].sort());
+          const prepared=scripts.length;
+          await page.getByRole('button',{name:'Two',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY:4'}).waitFor();
+          assert.equal(scripts.length,prepared,'prepared locale changes retain the same cached module and payload');
+        } else assert.deepEqual(messageRequests(),[],'SSR variant data requires no browser localization payload');
+        assert.deepEqual(errors,[]);
       } finally {await session.close();}
     }
   }

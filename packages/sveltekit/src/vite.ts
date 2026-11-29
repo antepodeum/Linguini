@@ -11,6 +11,7 @@ import {deferredImports,PREPARE_EXPORT,LOCALE_EXPORT} from './build/deferred-imp
 import {clientNodes,isNodeCapability,SHARED_RUNTIME} from './build/client-nodes.js';
 import {clientLoad,CLIENT_LOAD,CLIENT_LOAD_MODEL} from './build/client-load.js';
 import {pageManifestSource} from './build/page-manifest.js';
+import {deferredPagePayloads,deferredTargets} from './build/deferred-payloads.js';
 
 const PAGE_MANIFEST = 'virtual:linguini/page-manifest';
 
@@ -63,7 +64,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
       }
       const pages = clientPages(context);
       pageRoots = pages;
-      compilation = await core.api.compilePageBundles(context,pages,{assetsDir:path.posix.dirname(pattern)});
+      compilation = await core.api.compilePageBundles(context,pages,{assetsDir:path.posix.dirname(pattern),deferredVariants:true});
       const messages = new Set<string>();
       const nodes = new Map(pages.map(page => {
         const leaf = page.entries.at(-1);
@@ -71,16 +72,15 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
         if (!id) throw new Error(`Missing SvelteKit page node for ${page.id}`);
         return [page.id,id];
       }));
-      for (const routes of Object.values(compilation.deferred)) {
-        for (const [route,locales] of Object.entries(routes)) {
-          const owner = nodes.get(route);
-          if (!owner) throw new Error(`Missing SvelteKit preparation owner for ${route}`);
-          owners.add(owner);
-          for (const message of Object.values(locales)[0]?.messages ?? []) messages.add(message);
-        }
+      for (const [route,locales] of deferredPagePayloads(compilation)) {
+        if (!Object.keys(locales).length) continue;
+        const owner = nodes.get(route);
+        if (!owner) throw new Error(`Missing SvelteKit preparation owner for ${route}`);
+        owners.add(owner);
+        for (const message of Object.values(locales)[0]?.messages ?? []) messages.add(message);
       }
       const host = owners.size > 1 ? SHARED_RUNTIME : [...owners][0];
-      if (host) for (const target of Object.keys(compilation.deferred)) hosts.set(target,host);
+      if (host) for (const target of deferredTargets(compilation)) hosts.set(target,host);
       if (owners.size > 1) context.emitFile({type:'chunk',id:SHARED_RUNTIME,name:'linguini-deferred',preserveSignature:'strict'});
       resolveDemand(messages);
       return 'export {};';

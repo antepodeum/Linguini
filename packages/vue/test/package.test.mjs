@@ -41,7 +41,8 @@ test("packed framework adapters preserve strict types and framework ownership", 
   writeFileSync(path.join(consumer, "consumer.ts"), `
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import core from '@antepodeum/linguini-vite';
+import core, {analyzeDeferredImports} from '@antepodeum/linguini-vite';
+import {parseAst} from 'vite';
 import svelte, {svelteAdapter} from '@antepodeum/linguini-svelte/vite';
 import vue, {vueAdapter} from '@antepodeum/linguini-vue/vite';
 assert.equal(core().name, 'vite-plugin-linguini');
@@ -50,11 +51,32 @@ assert.equal(vue().name, 'vite-plugin-linguini');
 assert.equal(typeof svelte().api.compilePageBundles, 'function');
 assert.equal(typeof vue().api.compilePages, 'function');
 assert.ok(Object.isFrozen(svelteAdapter) && Object.isFrozen(vueAdapter));
+const imports=analyzeDeferredImports({parse:parseAst},'const {one}=await import("./one.js");');
+assert.deepEqual(imports[0].exports,['one']);
+assert.equal(typeof imports[0].start,'number');
+function checkDeferredTypes(context:Parameters<ReturnType<typeof core>['api']['compilePageBundles']>[0]) {
+  void core().api.compilePageBundles(context,[],{deferredVariants:true}).then(bundle=>{
+    const variants=bundle.deferredVariants?.['lazy']?.['/'];
+    if(variants) {
+      const names:readonly string[]=variants[0].exports;
+      const file:string|undefined=variants[0].payloads.en?.file;
+      void names;void file;
+      // @ts-expect-error Selected export names are readonly build facts.
+      variants[0].exports.push('other');
+    }
+  });
+  // @ts-expect-error Call-site preparation is an explicit boolean capability.
+  void core().api.compilePageBundles(context,[],{deferredVariants:'true'});
+}
+void checkDeferredTypes;
 const rejectTypes = () => {
   // @ts-expect-error Framework adapters own their descriptor.
   vue({adapter:{}});
   // @ts-expect-error Static-link modules are paths.
   svelte({linkModule:false});
+  // @ts-expect-error Emitted import positions are numeric source offsets.
+  const position:string=imports[0].start;
+  void position;
 };
 void rejectTypes;
 const retired = '@antepodeum/linguini-vite/svelte';

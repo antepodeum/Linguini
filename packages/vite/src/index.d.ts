@@ -69,9 +69,24 @@ export interface LinguiniPagePayload {
   readonly file: string;
   readonly messages: readonly string[];
 }
+export interface LinguiniDeferredVariant {
+  readonly exports: readonly string[];
+  readonly payloads: Record<string,LinguiniPagePayload>;
+}
+export interface LinguiniDeferredImport {
+  readonly source: string;
+  /** JavaScript string offsets (UTF-16 code units), suitable for source edits. */
+  readonly start: number;
+  readonly end: number;
+  /** Undefined means the namespace escapes or its use is opaque. */
+  readonly exports?: readonly string[];
+}
+export declare function analyzeDeferredImports(context: Pick<Rollup.PluginContext,'parse'>,code:string): LinguiniDeferredImport[];
 export interface LinguiniPageBundles {
   readonly pages: Record<string,Record<string,LinguiniPagePayload>>;
   readonly deferred: Record<string,Record<string,Record<string,LinguiniPagePayload>>>;
+  /** Opt-in, call-site-selected leaf payloads; an empty payload map needs no preparation. */
+  readonly deferredVariants?: Record<string,Record<string,readonly LinguiniDeferredVariant[]>>;
   /** Build-only message-bearing lazy targets per page, including transit-only modules. */
   readonly deferredImports?: Record<string,readonly string[]>;
   readonly localeModule?: string;
@@ -81,7 +96,7 @@ export interface LinguiniVitePlugin extends Plugin {
     compilePages(context: Pick<Rollup.PluginContext, 'getModuleInfo'|'resolve'|'emitFile'|'parse'>,
       pages: readonly LinguiniPage[], output?: { assetsDir?: string }): Promise<Record<string, Record<string, LinguiniPagePayload>>>;
     compilePageBundles(context: Pick<Rollup.PluginContext,'getModuleInfo'|'resolve'|'emitFile'|'parse'>,
-      pages: readonly LinguiniPage[], output?: {assetsDir?:string}): Promise<LinguiniPageBundles>;
+      pages: readonly LinguiniPage[], output?: {assetsDir?:string;deferredVariants?:boolean}): Promise<LinguiniPageBundles>;
   };
 }
 export declare function linguini(options?: LinguiniViteOptions): LinguiniVitePlugin;

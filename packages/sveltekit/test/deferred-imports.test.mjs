@@ -167,9 +167,29 @@ test('unsupported deferred ownership fails instead of widening page delivery', a
     ])],
     build:{write:false,rollupOptions:{input:{app:application,owner,unrelated},preserveEntrySignatures:'strict'}},
   }),/caller shared with an unrelated page/);
+
+  await writeFile(target,'export const render=()=>"one";export const other=()=>"two";');
+  await writeFile(application,'export function action(){return import("./lazy.js");}');
+  const opaque={pages:{},deferred:{},deferredVariants:{[target]:{'/owner':[
+    {exports:['render'],payloads:{en:{file:'assets/one/en.js',messages:['one']}}},
+    {exports:['other'],payloads:{en:{file:'assets/two/en.js',messages:['two']}}},
+  ]}}};
+  await assert.rejects(build({configFile:false,root,logLevel:'silent',
+    plugins:[clientEntry(capability),deferredImports(()=>opaque)],
+    build:{write:false,modulePreload:false,rollupOptions:{input:{app:application},preserveEntrySignatures:'strict'}},
+  }),/cannot determine call-site exports/,'opaque emitted imports cannot select a union of distinct payloads');
 });
 
-test('export variants share only their new payload after parent preparation', async context=>{
+test('export variants prepare exact remaining payloads and preserve cached module state', async context=>{
+  const documentDescriptor=Object.getOwnPropertyDescriptor(globalThis,'document');
+  Object.defineProperty(globalThis,'document',{configurable:true,value:{getElementsByTagName:()=>[],querySelector:()=>null,createElement:()=>({}),head:{appendChild(){}}}});
+  context.after(()=>{if(documentDescriptor)Object.defineProperty(globalThis,'document',documentDescriptor);else delete globalThis.document;});
+  for(const preload of [false,true]) for(const prepared of [['a','b'],['a'],[],['a','c']]) {
+    await verifyExportVariants(context,preload,prepared);
+  }
+});
+
+async function verifyExportVariants(context,preload,prepared) {
   const root=await mkdtemp(path.join(tmpdir(),'linguini-kit-parent-variants-'));
   context.after(()=>rm(root,{recursive:true,force:true}));
   context.after(()=>{delete globalThis.__linguiniVariantsTest;});
@@ -183,9 +203,11 @@ test('export variants share only their new payload after parent preparation', as
   const virtual=name=>'virtual:linguini/message/'+Buffer.from(name).toString('hex');
   await writeFile(application,"export const route=()=>import('./owner.js');");
   await writeFile(owner,"export async function parent(){const {render,getOne,getTwo}=await import('./parent.js');return {render,getOne,getTwo};}");
-  await writeFile(parent,`import {message as a} from ${JSON.stringify(virtual('a'))}; import {message as b} from ${JSON.stringify(virtual('b'))};
-    globalThis.__linguiniVariantsTest.events.push('parent:'+a()+'/'+b());
-    export const render=()=>a()+'/'+b();
+  const parentImports=prepared.map(name=>`import {message as ${name}} from ${JSON.stringify(virtual(name))};`).join('\n');
+  const parentValue=prepared.length?prepared.map(name=>`${name}()`).join('+"/"+'):'""';
+  await writeFile(parent,`${parentImports}
+    globalThis.__linguiniVariantsTest.events.push('parent:'+(${parentValue}));
+    export const render=()=>${parentValue};
     export async function getOne(){const {one}=await import('./child.js');return one;}
     export async function getTwo(){const {two}=await import('./child.js');return two;}`);
   await writeFile(child,`import {message as a} from ${JSON.stringify(virtual('a'))}; import {message as b} from ${JSON.stringify(virtual('b'))}; import {message as c} from ${JSON.stringify(virtual('c'))};
@@ -220,7 +242,7 @@ test('export variants share only their new payload after parent preparation', as
     },
   },clientEntry(async compiler=>{
     plan=await compilePageBundles(compiler,pages,{messages,baseLocale:'en',effectiveLocales:['en','fr']},
-      {root,build:{target:'es2022',minify:true,assetsDir:'assets'}});
+      {root,deferredVariants:true,build:{target:'es2022',minify:true,assetsDir:'assets'}});
     return `export const __linguiniLocale=()=>globalThis.__linguiniVariantsTest.locale;
       const pending=new Map();
       export async function __linguiniPrepare(routes,getLocale){
@@ -236,15 +258,25 @@ test('export variants share only their new payload after parent preparation', as
         await pending.get(href);
       }`;
   }),deferredImports(()=>plan,undefined,()=>pages)],
-    build:{write:true,minify:true,manifest:true,sourcemap:true,modulePreload:false,
+    build:{write:true,minify:true,manifest:true,sourcemap:true,modulePreload:preload,
       rollupOptions:{input:{app:application,owner},preserveEntrySignatures:'strict'}},
   });
   assert.deepEqual(Object.keys(plan.pages),[],'no initial message demand means no initial locale payload');
-  for(const locale of ['fr','en']){
-    assert.deepEqual(plan.deferred[parent]['/owner'][locale].messages,['a','b']);
-    assert.deepEqual(plan.deferred[child]['/owner'][locale].messages,['c']);
+  const needed={one:['a','c'].filter(name=>!prepared.includes(name)),two:['b','c'].filter(name=>!prepared.includes(name))};
+  const payload=(name,locale)=>{
+    const variants=plan.deferredVariants?.[child]?.['/owner'];
+    return variants?variants.find(variant=>variant.exports[0]===name).payloads[locale]:plan.deferred[child]?.['/owner'][locale];
+  };
+  for(const locale of ['fr','en']) {
+    if(prepared.length) assert.deepEqual(plan.deferred[parent]['/owner'][locale].messages,prepared);
+    else assert.equal(plan.deferred[parent],undefined,'transit parent emits no empty payload');
+    for(const name of ['one','two']) {
+      if(needed[name].length) assert.deepEqual(payload(name,locale).messages,needed[name]);
+      else assert.equal(payload(name,locale),undefined,'an already prepared call emits no additional asset');
+    }
   }
-  assert.equal(result.output.filter(item=>item.type==='asset'&&/^assets\/linguini\/.*\.js$/.test(item.fileName)).length,4);
+  const groups=new Set([prepared,...Object.values(needed)].filter(names=>names.length).map(names=>JSON.stringify(names)));
+  assert.equal(result.output.filter(item=>item.type==='asset'&&/^assets\/linguini\/.*\.js$/.test(item.fileName)).length,groups.size*2);
   for(const chunk of result.output.filter(item=>item.type==='chunk'))assert.doesNotMatch(chunk.code,/FORBIDDEN_FACADE|FORBIDDEN_PAYLOAD/);
   const state={locale:'fr',events:[],requests:[],messages:new Map()};
   globalThis.__linguiniVariantsTest=state;
@@ -253,24 +285,31 @@ test('export variants share only their new payload after parent preparation', as
   assert.deepEqual(state.requests,[]);
   assert.deepEqual(state.events,[]);
   const first=await module.parent();
-  assert.equal(first.render(),'a:fr/b:fr');
-  assert.deepEqual(state.events,['parent:a:fr/b:fr']);
-  assert.equal(state.messages.get('fr')[ids.get('c')],undefined,'parent preparation must not include the child demand');
-  const one=await first.getOne(),two=await first.getTwo();
+  assert.equal(first.render(),prepared.map(name=>name+':fr').join('/'));
+  assert.deepEqual(state.events,['parent:'+prepared.map(name=>name+':fr').join('/')]);
+  assert.equal(Boolean(state.messages.get('fr')?.[ids.get('c')]),prepared.includes('c'),'parent preparation retains only its exact message set');
+  let one,two;
+  const order=prepared.length===1?['two','one']:['one','two'];
+  for(const name of order) {if(name==='one')one=await first.getOne();else two=await first.getTwo();}
   assert.equal(one(),'a:fr/c:fr:1');
   assert.equal(two(),'b:fr/c:fr:2');
   assert.equal(await first.getOne(),one,'repeated imports retain the native binding');
   state.locale='en';
   const next=await module.parent();
   assert.equal(next.render,first.render);
-  assert.equal(next.render(),'a:en/b:en');
-  assert.equal(state.messages.get('en')[ids.get('c')],undefined);
+  assert.equal(next.render(),prepared.map(name=>name+':en').join('/'));
+  assert.equal(Boolean(state.messages.get('en')?.[ids.get('c')]),prepared.includes('c'));
   assert.equal(await next.getOne(),one);
   assert.equal(one(),'a:en/c:en:3','export variants retain shared module state after locale changes');
-  assert.deepEqual(state.events,['parent:a:fr/b:fr','child:c:fr'],'module initialization runs once');
+  assert.deepEqual(state.events,['parent:'+prepared.map(name=>name+':fr').join('/'),'child:c:fr'],'module initialization runs once');
   const expected=[];
-  for(const locale of ['fr','en'])for(const target of [parent,child]){
-    expected.push(pathToFileURL(path.join(root,'dist',plan.deferred[target]['/owner'][locale].file)).href);
+  for(const locale of ['fr','en']) {
+    const selected=[...(prepared.length?[plan.deferred[parent]['/owner'][locale]]:[]),
+      ...(locale==='fr'?order:['one']).map(name=>payload(name,locale)).filter(Boolean)];
+    for(const value of selected) {
+      const href=pathToFileURL(path.join(root,'dist',value.file)).href;
+      if(!expected.includes(href))expected.push(href);
+    }
   }
-  assert.deepEqual(state.requests,expected,'one parent and one additional payload per selected locale, with cached repeated variants');
-});
+  assert.deepEqual(state.requests,expected,'only selected additional sets load, with cached repeated calls and native module identity');
+}

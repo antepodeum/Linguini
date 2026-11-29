@@ -4,6 +4,21 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Call-site-selected deferred messages
+
+Rebuild with the updated SvelteKit adapter to support finite action imports from the same leaf
+module with different remaining message sets. Each call prepares its selected closure; calls
+whose messages are guaranteed by their page/parent imports emit no additional locale asset. Native imports, module
+initialization, shared state, and source maps are preserved. No TOML or runtime-policy changes
+are required. Nested/unequal-parent variants and opaque emitted export use remain diagnosed.
+
+Custom framework adapters keep the existing rejection unless they opt in with
+`compilePageBundles(context,pages,{deferredVariants:true})` and consume the optional
+`deferredVariants` records alongside `deferred`. Each variant declares selected `exports` and
+locale `payloads`; empty payload records need no wrapper. `analyzeDeferredImports` exposes
+positioned finite export demand for linking, and opaque consumption must fail instead of
+combining closures. The new metadata stays in the build and adds no client variant dispatcher.
+
 ## Page asset manifest lookup
 
 Rebuild SvelteKit output with the updated adapter to preserve isolated route/locale dictionaries
@@ -1262,15 +1277,16 @@ the build handles cyclic parent relationships conservatively. Transit-only modul
 Export variants are compared after those parent facts are applied. Different already prepared
 reads can share the same additional closure, including an empty closure with no extra file.
 Partial parents, independent direct paths, and self-justifying cycles cannot supply missing
-preparation; genuinely different remaining message sets still fail explicitly.
+preparation. Genuinely different remaining sets require a call-site-capable adapter; the leaf
+support described above preserves the other nested/path guards.
 
 `compilePageBundles` also returns optional build-only `deferredImports`, mapping each page to
 its message-bearing lazy module targets, including transit modules. Framework adapters use it
 to identify nested callers without following global framework route registries. Hosts must
 prepare every message-bearing boundary along the application's import path before evaluating
 it; a child's record set can depend on already prepared ancestor records. This metadata is not
-shipped as a client catalog or route manifest. Existing inlined-import, distinct call-site, and
-unrelated shared-caller guards remain in place.
+shipped as a client catalog or route manifest. Inlined imports, unsupported nested/path call-site
+variants, and unrelated shared callers retain their guards.
 
 ## TypeScript compiler paths and source discovery
 

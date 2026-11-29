@@ -11,6 +11,7 @@ import { frameworkAdapter,validatePageRuntime } from "./framework.js";
 import { compilePagePayloads, compilePageBundles, pageMessageIndex } from "./page-payloads.js";
 import { toVitePath, scopedPhysicalModuleId, resolvePayloadDependency } from "./paths.js";
 import { validatePluralRuntimes } from "./plural-payloads.js";
+export {analyzeDeferredImports} from './import-demand.js';
 
 const DEFAULT_SCHEMA_DIR = DEFAULT_PATHS.schema;
 const DEFAULT_LOCALE_DIR = DEFAULT_PATHS.locale;
@@ -279,8 +280,12 @@ export function linguini(options = {}) {
         });
       },
       compilePageBundles(context,pages,output = {}) {
+        const {deferredVariants,...buildOutput} = output;
+        if (deferredVariants !== undefined && typeof deferredVariants !== 'boolean') {
+          throw new TypeError('Linguini deferredVariants must be a boolean');
+        }
         return compilePageBundles(context,pages,bundlerManifest,{
-          ...viteConfig,analysisModule:adapter.pageMessages?.analysisModule,build:{...viteConfig.build,...output}
+          ...viteConfig,deferredVariants,analysisModule:adapter.pageMessages?.analysisModule,build:{...viteConfig.build,...buildOutput}
         });
       }
     },

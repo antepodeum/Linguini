@@ -38,7 +38,7 @@ export async function pageMessagePlan(context,entries,config) {
     const variants = [];
     for (const variant of boundary.variants) {
       const usage = await analyzePage(context,[{id:boundary.id,exports:variant.map(name => [name])}],config,false);
-      variants.push(usage.messages);
+      variants.push({exports:variant,messages:usage.messages});
       for (const name of usage.messages) messages.add(name);
       for (const id of usage.deferred) children.add(id);
     }
@@ -56,15 +56,36 @@ export async function pageMessagePlan(context,entries,config) {
     // parent path. Only their remaining payload demand must agree.
     const available = new Set(boundary.available);
     let expected;
-    for (const messages of demands.get(boundary.id)) {
+    let differs = false;
+    for (const {messages} of demands.get(boundary.id)) {
       const additional = JSON.stringify(messages.filter(name => !available.has(name)));
       if (expected !== undefined && expected !== additional) {
-        throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; call-site preparation is not supported yet`);
+        differs = true;
       }
       expected = additional;
     }
+    if (differs) {
+      if (!config.deferredVariants) {
+        throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; adapter must enable call-site preparation`);
+      }
+      if (!canSplitLeaf(boundary,initial,prepared)) {
+        throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; nested or unequal parent paths cannot be split exactly yet`);
+      }
+      boundary.messageVariants = demands.get(boundary.id);
+    }
   }
   return {messages:initial.messages,deferred:prepared};
+}
+
+/** Splitting a leaf cannot propagate union facts to children or duplicate path-guaranteed messages. */
+function canSplitLeaf(boundary,initial,boundaries) {
+  if (boundary.deferred.length) return false;
+  const needed = new Set(boundary.messages);
+  const relevant = messages => JSON.stringify([...new Set(messages)].filter(name => needed.has(name)).sort());
+  const available = relevant(boundary.available);
+  if (initial.deferred.includes(boundary.id) && relevant(initial.messages) !== available) return false;
+  return boundaries.filter(parent => parent.deferred.includes(boundary.id))
+    .every(parent => relevant([...parent.available,...parent.messages]) === available);
 }
 
 async function analyzePage(context, entries, config, followDeferred) {

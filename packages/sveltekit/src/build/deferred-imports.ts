@@ -1,8 +1,10 @@
 import path from 'node:path';
 import MagicString from 'magic-string';
 import type {LinguiniPageBundles,LinguiniPage} from '@antepodeum/linguini-vite';
+import {analyzeDeferredImports} from '@antepodeum/linguini-vite';
 import type {Plugin,Rollup} from 'vite';
 import {CLIENT_ENTRY} from './client-entry.js';
+import {deferredCallPayloads,deferredTargets} from './deferred-payloads.js';
 
 export const PREPARE_EXPORT = '__linguiniPrepare';
 export const LOCALE_EXPORT = '__linguiniLocale';
@@ -16,8 +18,10 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
     buildStart() {observed.clear();},
     renderChunk(code,chunk,_options,meta) {
       const plan = bundles();
-      if (!plan || !Object.keys(plan.deferred).length) return;
-      for (const target of Object.keys(plan.deferred)) {
+      if (!plan) return;
+      const targets=deferredTargets(plan);
+      if (!targets.length) return;
+      for (const target of targets) {
         const importers = this.getModuleInfo(target)?.dynamicImporters ?? [];
         if (Object.hasOwn(chunk.modules,target) && importers.some(id => Object.hasOwn(chunk.modules,id))) {
           throw new Error(`Linguini cannot yet prepare deferred messages through an inlined import of ${target}`);
@@ -33,54 +37,45 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       const descriptors = new Map<string,string>();
       const roots = pages();
       const scopes = pageScopes(roots,chunk.fileName,meta.chunks,plan.deferredImports);
-      const pending: unknown[] = [this.parse(code)];
       let changed = false;
-      while (pending.length) {
-        const value = pending.pop();
-        if (!value || typeof value !== 'object') continue;
-        const expression = value as Record<string,unknown>;
-        if (expression.type === 'ImportExpression') {
-          const source = expression.source as Record<string,unknown>;
-          const file = typeof source?.value === 'string'
-            ? path.posix.normalize(path.posix.join(path.posix.dirname(chunk.fileName),source.value)) : undefined;
-          const dependency = file && meta.chunks[file];
-          const target = dependency && dependency.facadeModuleId;
-          if (target && plan.deferred[target] && typeof expression.start === 'number' && typeof expression.end === 'number') {
-            const entry = Object.values(meta.chunks).find(item => item.facadeModuleId === host(target));
-            if (!entry) throw new Error(`Missing SvelteKit preparation owner for ${target}`);
-            if (roots.length && !scopes.size) throw new Error(`Linguini cannot identify the pages using deferred caller ${chunk.fileName}`);
-            if ([...scopes].some(route => !Object.hasOwn(plan.deferred[target],route))) {
-              throw new Error(`Linguini cannot yet prepare deferred messages from a caller shared with an unrelated page: ${target}`);
-            }
-            const routes = Object.entries(plan.deferred[target]).filter(([route]) => !roots.length || scopes.has(route)).map(([route,locales]) => {
-              const file = Object.values(locales)[0]?.file;
-              if (!file) throw new Error(`Missing deferred message payload for ${route}`);
-              const directory = relative(chunk.fileName,path.posix.dirname(file)) + '/';
-              let binding = directories.get(directory);
-              if (!binding) {
-                binding = allocate('__linguiniDirectory' + directories.size);
-                directories.set(directory,binding);
-                declarations.push(`const ${binding}=new URL(${JSON.stringify(directory)},import.meta.url).href;`);
-              }
-              return `${JSON.stringify(route)}:${binding}`;
-            });
-            const source = routes.join(',');
-            let descriptor = descriptors.get(source);
-            if (!descriptor) {
-              descriptor = allocate('__linguiniBoundary' + descriptors.size);
-              descriptors.set(source,descriptor);
-              declarations.push(`const ${descriptor}={${source}};`);
-            }
-            const original = code.slice(expression.start,expression.end);
-            magic.overwrite(expression.start,expression.end,`${prepare}(${descriptor},${locale}).then(() => ${original})`);
-            imports.add(entry.fileName);
-            observed.add(target);
-            changed = true;
+      for (const expression of analyzeDeferredImports(this,code).reverse()) {
+        const file = path.posix.normalize(path.posix.join(path.posix.dirname(chunk.fileName),expression.source));
+        const dependency = file && meta.chunks[file];
+        const target = dependency && dependency.facadeModuleId;
+        if (target && targets.includes(target)) {
+          const selected=deferredCallPayloads(plan,target,expression.exports,roots.length?scopes:undefined);
+          const selectedRoutes=Object.entries(selected);
+          if (selectedRoutes.length && selectedRoutes.every(([,locales])=>!Object.keys(locales).length)) continue;
+          const entry = Object.values(meta.chunks).find(item => item.facadeModuleId === host(target));
+          if (!entry) throw new Error(`Missing SvelteKit preparation owner for ${target}`);
+          if (roots.length && !scopes.size) throw new Error(`Linguini cannot identify the pages using deferred caller ${chunk.fileName}`);
+          if ([...scopes].some(route => !Object.hasOwn(selected,route)||!Object.keys(selected[route]).length)) {
+            throw new Error(`Linguini cannot yet prepare deferred messages from a caller shared with an unrelated page: ${target}`);
           }
-        }
-        for (const child of Object.values(expression)) {
-          if (Array.isArray(child)) pending.push(...child);
-          else if (child && typeof child === 'object') pending.push(child);
+          const routes = selectedRoutes.map(([route,locales]) => {
+            const file = Object.values(locales)[0]?.file;
+            if (!file) throw new Error(`Missing deferred message payload for ${route}`);
+            const directory = relative(chunk.fileName,path.posix.dirname(file)) + '/';
+            let binding = directories.get(directory);
+            if (!binding) {
+              binding = allocate('__linguiniDirectory' + directories.size);
+              directories.set(directory,binding);
+              declarations.push(`const ${binding}=new URL(${JSON.stringify(directory)},import.meta.url).href;`);
+            }
+            return `${JSON.stringify(route)}:${binding}`;
+          });
+          const source = routes.join(',');
+          let descriptor = descriptors.get(source);
+          if (!descriptor) {
+            descriptor = allocate('__linguiniBoundary' + descriptors.size);
+            descriptors.set(source,descriptor);
+            declarations.push(`const ${descriptor}={${source}};`);
+          }
+          const original = code.slice(expression.start,expression.end);
+          magic.overwrite(expression.start,expression.end,`${prepare}(${descriptor},${locale}).then(() => ${original})`);
+          imports.add(entry.fileName);
+          observed.add(target);
+          changed = true;
         }
       }
       if (!changed) return;
@@ -99,7 +94,8 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       return {code:magic.toString(),map:magic.generateMap({hires:true})};
     },
     generateBundle() {
-      for (const target of Object.keys(bundles()?.deferred ?? {})) {
+      const plan=bundles();
+      for (const target of plan?deferredTargets(plan):[]) {
         if (!observed.has(target)) throw new Error(`Linguini cannot lower deferred message preparation for ${target}`);
       }
     },

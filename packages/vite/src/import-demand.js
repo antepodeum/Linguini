@@ -5,7 +5,7 @@ export function emittedImports(context,code) {
   while (pending.length) {
     const {node,ancestors} = pending.pop();
     if (!node || typeof node !== 'object' || typeof node.type !== 'string') continue;
-    if (node.type === 'ImportExpression') imports.push({source:node.source,dynamic:true,exports:consumedExports(node,ancestors)});
+    if (node.type === 'ImportExpression') imports.push({source:node.source,start:node.start,end:node.end,dynamic:true,exports:consumedExports(node,ancestors)});
     else if (['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type) && node.source) {
       imports.push({source:node.source,dynamic:false});
     }
@@ -15,6 +15,16 @@ export function emittedImports(context,code) {
     }
   }
   return imports;
+}
+
+/** Build-only import positions and finite export demand; undefined exports remain opaque. */
+export function analyzeDeferredImports(context,code) {
+  return emittedImports(context,code).filter(item=>item.dynamic&&typeof item.source.value==='string')
+    .map(({source,start,end,exports})=>{
+      if(typeof start!=='number'||typeof end!=='number') throw new TypeError('Linguini deferred import analysis requires positioned syntax nodes');
+      return {source:source.value,start,end,exports};
+    })
+    .sort((left,right)=>left.start-right.start);
 }
 
 function consumedExports(expression,ancestors) {

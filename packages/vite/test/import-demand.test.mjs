@@ -3,6 +3,7 @@ import test from 'node:test';
 import {parseAst} from 'vite';
 import {analysisImports} from '../src/preload-analysis.js';
 import {emittedImports} from '../src/import-demand.js';
+import {analyzeDeferredImports,linguini} from '../src/index.js';
 
 test('analysis recognizes owned preload aliases and preserves nested loader effects and export selections',()=>{
   const context={parse:parseAst};
@@ -55,4 +56,13 @@ test('deferred export demand recognizes ignored results and finite computed keys
     'function(){return arguments[0].render();}',
     'function(){return (()=>arguments[0].render())();}',
   ]) assert.throws(()=>selected(`import('./lazy.js').then(${callback})`),/callback arguments/,callback);
+});
+
+test('published deferred import analysis preserves positioned source and opaque demand',()=>{
+  const source='/* 🍏 */ async function action(){const {one}=await import("./one.js");return import("./opaque.js");}';
+  const imports=analyzeDeferredImports({parse:parseAst},source);
+  assert.deepEqual(imports.map(({source,exports})=>[source,exports]),[['./one.js',['one']],['./opaque.js',undefined]]);
+  assert.deepEqual(imports.map(({start,end})=>source.slice(start,end)),['import("./one.js")','import("./opaque.js")']);
+  assert.throws(()=>analyzeDeferredImports({parse:()=>({type:'Program',body:[{type:'ImportExpression',source:{type:'Literal',value:'./one.js'}}]})},source),/positioned syntax nodes/);
+  for(const deferredVariants of ['true',1,null]) assert.throws(()=>linguini().api.compilePageBundles({},[],{deferredVariants}),/must be a boolean/);
 });

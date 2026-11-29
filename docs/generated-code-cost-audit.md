@@ -2457,3 +2457,48 @@ The unchanged twenty-one-message / eighteen-function client payload retains 17,9
 raw/gzip/Brotli bytes in English and 18,366 / 7,117 / 5,540 in French. No request, client helper,
 or payload is added. No server-byte reduction, timing, or retained-heap improvement is claimed.
 The wider exact-delivery and platform criteria remain open.
+
+## Call-site-selected leaf payloads
+
+GEN-A139 supports finite imports of one lazy module whose remaining message sets differ. The
+core retains export-selected message requirements after subtracting guaranteed parent messages.
+Opted-in adapters receive `deferredVariants` alongside existing compatible `deferred` records;
+empty selections emit no asset. Other adapters keep an explicit capability error. Splitting is
+limited to leaves with equal relevant parent guarantees, so union requirements cannot propagate
+incorrect facts to children or duplicate path-guaranteed messages. Nested, cyclic, unequal-parent,
+and opaque emitted selections retain diagnostics.
+
+The shared Vite import analysis exposes positioned finite export demand, including UTF-16 source
+offsets. Kit selects the matching payload during builds and wraps only imports requiring new
+messages. Ownership and linking share one build-only payload projection. No export-key comparison or table, and no variant dispatcher, enters the browser. The original native import remains,
+preserving initialization, cached bindings, and shared state.
+
+The generic contract executes initial/parent preparation, independent action sets, common
+initializer messages, empty selections, and sparse French fallback. Both Vite 7.3.3 and 8.0.13
+pass the twelve affected import/page tests; all eighteen Vite 7 tests pass. Eight Kit linker/loader/
+ownership checks pass. The expanded linker case exercises four parent sets with host preload
+enabled and disabled, both action orders, locale changes, cached imports, and shared state.
+The installed packed framework consumer checks the new API and readonly variant facts under
+strict TypeScript 6.0.3 with `allowJs: false`, including negative flag/offset/mutation cases.
+
+A native Kit fixture imports two actions from the same module. The first action uses an initial
+message and requests only its lazy application module. The second reuses that module and requests
+one additional locale file containing exactly one value: 50 raw / 70 gzip / 54 Brotli bytes in
+each locale. Repeated calls request no additional files. Locale switching prepares only the
+initial and activated additional sets before publication; the next action reuses both caches.
+A shared counter proves the module is not cloned across export variants or locales. Only the
+two consumed action exports survive host optimization. Prerendered and concurrent live SSR
+execute the lazy message through request-local locale lookup. Chromium verifies these flows on
+static and live servers; rendering with JavaScript disabled needs no locale payload.
+
+The existing twenty-one-message / eighteen-function formatter payload remains 17,995 / 7,057 /
+5,472 raw/gzip/Brotli bytes in English and 18,366 / 7,117 / 5,540 in French. The production site
+passes its three-page/nine-locale graph checks, and `svelte-check` reports zero errors and warnings.
+The new fixture component passes the official Svelte autofixer. Documentation and artifact guards
+pass. No timing, retained-heap, or overall application-byte reduction is claimed; unsupported
+import ownership/path cases and the broader exact-delivery criteria remain open.
+
+Payload subtraction currently uses guaranteed page/parent messages and cached directory loads.
+Skipping a selected payload that another activated variant has already covered, and sharing
+partially overlapping additional code/data, remain OPT-A8 work. The supported leaf split is
+complete; this receipt does not claim global request/byte optimality.
