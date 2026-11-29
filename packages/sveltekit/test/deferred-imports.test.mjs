@@ -5,10 +5,11 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import test from 'node:test';
-import {build} from 'vite';
+import {build,parseAst} from 'vite';
 import {clientEntry} from '../dist/build/client-entry.js';
 import {deferredImports} from '../dist/build/deferred-imports.js';
-import {hasDeferredCoverage} from '../dist/build/deferred-payloads.js';
+import {hasDeferredCoverage,hasPreparedDeferredRoutes} from '../dist/build/deferred-payloads.js';
+import {sharedPreparedRoutes} from '../dist/build/prepared-routes.js';
 
 test('late deferred preparation preserves shaking, evaluation order, cached imports, and live namespaces', async context => {
   const root = await mkdtemp(path.join(tmpdir(),'linguini-kit-deferred-'));
@@ -169,6 +170,27 @@ test('unsupported deferred ownership fails instead of widening page delivery', a
     build:{write:false,rollupOptions:{input:{app:application,owner,unrelated},preserveEntrySignatures:'strict'}},
   }),/caller shared with an unrelated page/);
 
+  const preparedPlan={...plan,deferredImports:{'/owner':[target],'/unrelated':[target]}};
+  await assert.rejects(build({
+    configFile:false,root,logLevel:'silent',
+    plugins:[clientEntry(capability),deferredImports(()=>preparedPlan,undefined,()=>[
+      {id:'/owner',entries:[owner]},{id:'/unrelated',entries:[unrelated]},
+    ])],
+    build:{write:false,rollupOptions:{input:{app:application,owner,unrelated},preserveEntrySignatures:'strict'}},
+  }),/cannot determine shared deferred caller ownership before chunking/,'missing build-selected route capability must fail before emitting an unbound import');
+
+  const additional=path.join(directory,'additional.js');
+  await writeFile(additional,'export async function action(){const {render}=await import("./lazy.js");return render();}');
+  const incomplete={pages:{},deferred:{[target]:{'/additional':plan.deferred[target]['/owner']}},
+    deferredImports:{'/additional':[target],'/prepared':[target]}};
+  await assert.rejects(build({
+    configFile:false,root,logLevel:'silent',
+    plugins:[clientEntry(capability),deferredImports(()=>incomplete,undefined,()=>[
+      {id:'/prepared',entries:[owner]},{id:'/unknown',entries:[unrelated]},{id:'/additional',entries:[additional]},
+    ])],
+    build:{write:false,manifest:true,rollupOptions:{input:{app:application,owner,unrelated,additional},preserveEntrySignatures:'strict'}},
+  }),/caller shared with an unrelated page/,'a prepared record must not hide an unknown page in the same caller');
+
   await writeFile(target,'export const render=()=>"one";export const other=()=>"two";');
   await writeFile(application,'export function action(){return import("./lazy.js");}');
   const opaque={pages:{},deferred:{},deferredVariants:{[target]:{'/owner':[
@@ -323,4 +345,85 @@ async function verifyExportVariants(context,preload,prepared) {
     }
   }
   assert.deepEqual(state.requests,expected,'only selected additional sets load, with cached repeated calls and native module identity');
+}
+
+
+test('shared callers use initial messages on prepared pages and selected payloads on additional pages', async context => {
+  for(const shared of [false,true]) await verifyPreparedShared(context,shared);
+});
+
+async function verifyPreparedShared(context,shared) {
+  const root=await mkdtemp(path.join(tmpdir(),'linguini-kit-prepared-shared-'));
+  context.after(()=>rm(root,{recursive:true,force:true}));
+  context.after(()=>{delete globalThis.__linguiniPreparedShared;});
+  await writeFile(path.join(root,'package.json'),' {"type":"module"}');
+  const directory=path.join(root,'generated/client-optimized');
+  await mkdir(directory,{recursive:true});
+  const file=name=>path.join(directory,name+'.js');
+  const virtual='virtual:linguini/message/'+Buffer.from('title').toString('hex');
+  await writeFile(file('app'),'export const app=true;');
+  await writeFile(file('additional'),`export {action} from './${shared?'shared':'additional-action'}.js';`);
+  await writeFile(file('prepared'),`import {message} from ${JSON.stringify(virtual)};export const initial=()=>message();export {action} from './${shared?'shared':'prepared-action'}.js';`);
+  for(const name of shared?['shared']:['additional-action','prepared-action']) {
+    await writeFile(file(name),'export async function action(){const {render}=await import("./lazy.js");return render;}');
+  }
+  await writeFile(file('lazy'),`import {message} from ${JSON.stringify(virtual)};globalThis.__linguiniPreparedShared.evaluations++;let calls=0;export const render=()=>message()+':'+(++calls);`);
+  const messages=new Map([['title',{locales:new Map()}]]);
+  for(const locale of ['en','fr']) {
+    const source=path.join(root,locale+'.js');
+    await writeFile(source,`export const message=()=>${JSON.stringify(locale.toUpperCase())};`);
+    messages.get('title').locales.set(locale,{module:source});
+  }
+  const pages=[{id:'/additional',entries:[file('additional')]},{id:'/prepared',entries:[file('prepared')]}];
+  const viteEntry=pathToFileURL(createRequire(import.meta.url).resolve('@antepodeum/linguini-vite'));
+  const {compilePageBundles}=await import(new URL('./page-payloads.js',viteEntry));
+  let plan;
+  const result=await build({configFile:false,root,logLevel:'silent',plugins:[{
+    name:'prepared-shared-facades',resolveId(id){if(id===virtual)return '\0'+id;},load(id){if(id==='\0'+virtual)return 'export function message(){const state=globalThis.__linguiniPreparedShared;return state.values[0]();}';},
+  },clientEntry(async compiler=>{
+    plan=await compilePageBundles(compiler,pages,{messages,baseLocale:'en',effectiveLocales:['en','fr']},{root,build:{target:'es2022',minify:true,assetsDir:'assets'}});
+    assert.equal(sharedPreparedRoutes(compiler,pages,plan),shared,'only shared source callers need the optional route query');
+    return `export const __linguiniLocale=()=>globalThis.__linguiniPreparedShared.locale;
+      ${shared?"export function __linguiniPrepared(routes){const state=globalThis.__linguiniPreparedShared;return Object.hasOwn(routes,state.route)&&routes[state.route]===false;}":''}
+      export async function __linguiniPrepare(routes,getLocale){
+        const state=globalThis.__linguiniPreparedShared,directory=routes[state.route];
+        if(typeof directory!=='string')throw Error('unprepared route must not import');
+        const href=directory+getLocale()+'.js';state.requests.push(href);
+        state.values=(await import(/* @vite-ignore */href)).messages;
+      }`;
+  }),deferredImports(()=>plan,undefined,()=>pages)],build:{write:true,minify:true,manifest:true,modulePreload:false,
+    rollupOptions:{input:{app:file('app'),additional:file('additional'),prepared:file('prepared')},preserveEntrySignatures:'strict'}}});
+  const queries=result.output.filter(item=>item.type==='chunk').flatMap(chunk=>parseAst(chunk.code).body)
+    .filter(statement=>statement.type==='ImportDeclaration').flatMap(statement=>statement.specifiers)
+    .filter(specifier=>specifier.type==='ImportSpecifier'&&specifier.imported.name==='__linguiniPrepared');
+  assert.equal(queries.length,shared?1:0,'separate page callers keep native imports without optional route checks');
+  assert.equal(hasPreparedDeferredRoutes(plan),true);
+  const uniform=[{exports:['render'],payloads:plan.deferred[file('lazy')]['/additional']},{exports:['empty'],payloads:{}}];
+  const uniformPlan={...plan,deferred:{},deferredVariants:{[file('lazy')]:{'/additional':uniform,'/prepared':uniform}}};
+  assert.equal(hasPreparedDeferredRoutes(uniformPlan),false,'uniformly prepared or additional export selections need no route query');
+  assert.equal(sharedPreparedRoutes({getModuleInfo(){throw Error("uniform selections must not traverse source ownership");}},pages,uniformPlan),false);
+  assert.equal(hasPreparedDeferredRoutes({...plan,deferredImports:{'/additional':[file('lazy')]}}),false,'one owning page requires no optional route query');
+  assert.deepEqual(Object.keys(plan.deferred[file('lazy')]),['/additional']);
+  assert.deepEqual(plan.deferredImports['/prepared'],[file('lazy')],'the plan proves this boundary is present even when its messages are initial');
+  const manifest=JSON.parse(result.output.find(item=>item.fileName==='.vite/manifest.json').source);
+  const load=name=>import(pathToFileURL(path.join(root,'dist',manifest['generated/client-optimized/'+name+'.js'].file)).href);
+  const initial=locale=>import(pathToFileURL(path.join(root,'dist',plan.pages['/prepared'][locale].file)).href);
+  const state={route:'/prepared',locale:'en',values:(await initial('en')).messages,evaluations:0,requests:[]};
+  globalThis.__linguiniPreparedShared=state;
+  const prepared=await load('prepared');
+  assert.equal(prepared.initial(),'EN');
+  const first=await prepared.action();
+  assert.equal(first(),'EN:1');
+  assert.deepEqual(state.requests,[],'a prepared route uses its initial payload without preparation');
+  state.route='/additional';state.values={};
+  const additional=await load('additional');
+  const next=await additional.action();
+  assert.equal(next,first,'shared callers preserve the native function binding across pages');
+  assert.equal(next(),'EN:2');
+  assert.equal(state.requests.length,1);
+  state.route='/prepared';state.locale='fr';state.values=(await initial('fr')).messages;
+  assert.equal(await prepared.action(),first);
+  assert.equal(first(),'FR:3');
+  assert.equal(state.requests.length,1,'a different prepared page locale needs no additional payload');
+  assert.equal(state.evaluations,1);
 }

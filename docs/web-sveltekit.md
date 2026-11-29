@@ -81,7 +81,8 @@ file before evaluating the module, preserving native namespace identity and live
 No additional locale file is requested before the action. Repeated actions and other pages
 using the same closure reuse the browser cache. Locale changes prepare already activated
 closures before publication; navigating to another page starts with its own initial closure.
-Preparation code belongs to the owning page nodes, shared when several pages need it.
+Preparation code belongs to the owning page nodes or a shared runtime for callers used by
+several pages.
 The build also selects the root loader implementation: projects without additional lazy
 closures retain the base loader, without deferred callbacks or their conditional branches.
 SSR always uses that base loader. Applications keep the same public `/load` import.
@@ -113,15 +114,21 @@ covered by their page and parent imports need no extra locale file. The native m
 across these calls and locale changes. Splitting requires the same relevant parent guarantees;
 opaque emitted namespace consumption cannot select between distinct payloads.
 
-With one deferred owning page node and route, a completed active larger set also covers later
+A shared caller can use a page's initial messages and load additional messages on another page.
+Each page must have a proven import boundary. Calls covered by their current page and parents
+use the native import without extra preparation; shared preparation does not import another
+page's component. Separate page callers retain their own preparation behavior.
+
+With one page owning additional payloads, a completed active larger set also covers later
 subset actions in the same request and locale. Those actions skip another payload request and
 preparation. Pending loads and payloads cached by another request do not establish coverage.
-Shared owning pages and partially overlapping sets retain independent preparation.
+Several pages owning additional payloads and partially overlapping sets retain independent
+preparation.
 
-The adapter currently rejects message-bearing imports that the bundler inlines, callers shared
-with pages requiring different preparation, and distinct export demands requiring nested imports
-or different parent guarantees. It also rejects boundaries or call-site export sets it cannot identify in the final
-chunks. These errors prevent a fallback to extra messages; those import shapes and the complete
+The adapter currently rejects message-bearing imports that the bundler inlines, shared callers
+whose source or final-chunk ownership cannot be proven, ambiguous merged boundaries, and distinct
+export demands requiring nested imports or different parent guarantees. It also rejects boundaries
+or call-site export sets it cannot identify in the final chunks. These errors prevent a fallback to extra messages; those import shapes and the complete
 framework/configuration matrix remain remediation work.
 
 Finite dynamic message access requires an exact allow list. Unbounded access is diagnosed

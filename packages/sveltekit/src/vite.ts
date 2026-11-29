@@ -7,11 +7,12 @@ import type { LinguiniViteOptions,LinguiniPageBundles,LinguiniPage } from '@ante
 import type { Plugin, ResolvedConfig } from 'vite';
 import { clientPages } from './build/routes.js';
 import {clientEntry} from './build/client-entry.js';
-import {deferredImports,PREPARE_EXPORT,LOCALE_EXPORT,COVERAGE_EXPORT} from './build/deferred-imports.js';
+import {deferredImports,PREPARE_EXPORT,LOCALE_EXPORT,COVERAGE_EXPORT,PREPARED_EXPORT} from './build/deferred-imports.js';
 import {clientNodes,isNodeCapability,SHARED_RUNTIME} from './build/client-nodes.js';
 import {clientLoad,CLIENT_LOAD,CLIENT_LOAD_MODEL} from './build/client-load.js';
 import {pageManifestSource} from './build/page-manifest.js';
 import {deferredPagePayloads,deferredTargets,hasDeferredCoverage} from './build/deferred-payloads.js';
+import {sharedPreparedRoutes} from './build/prepared-routes.js';
 
 const PAGE_MANIFEST = 'virtual:linguini/page-manifest';
 
@@ -22,6 +23,8 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
   let pageRoots: readonly LinguiniPage[] = [];
   const owners = new Set<string>();
   const hosts = new Map<string,string>();
+  let sharedRuntime = false;
+  let preparedRoutes = false;
   let demand: Promise<Set<string>>;
   let resolveDemand: (messages:Set<string>) => void;
   let rejectDemand: (error:unknown) => void;
@@ -29,6 +32,8 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
     compilation = undefined;
     pageRoots = [];
     owners.clear();hosts.clear();
+    sharedRuntime = false;
+    preparedRoutes = false;
     demand = new Promise((resolve,reject) => {resolveDemand=resolve;rejectDemand=reject;});
     void demand.catch(() => {});
   }
@@ -79,9 +84,11 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
         owners.add(owner);
         for (const message of Object.values(locales)[0]?.messages ?? []) messages.add(message);
       }
-      const host = owners.size > 1 ? SHARED_RUNTIME : [...owners][0];
+      preparedRoutes = sharedPreparedRoutes(context,pages,compilation);
+      sharedRuntime = owners.size>1 || (owners.size>0 && preparedRoutes);
+      const host = sharedRuntime ? SHARED_RUNTIME : [...owners][0];
       if (host) for (const target of deferredTargets(compilation)) hosts.set(target,host);
-      if (owners.size > 1) context.emitFile({type:'chunk',id:SHARED_RUNTIME,name:'linguini-deferred',preserveSignature:'strict'});
+      if (sharedRuntime) context.emitFile({type:'chunk',id:SHARED_RUNTIME,name:'linguini-deferred',preserveSignature:'strict'});
       resolveDemand(messages);
       return 'export {};';
     } catch (error) {
@@ -99,6 +106,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
         'registerPagePreparation(prepareDeferredNavigation);',
         `export {prepareDeferredPageMessages as ${PREPARE_EXPORT},getCurrentLocale as ${LOCALE_EXPORT}};`,
         ...(coverageEnabled() ? [`export {hasDeferredPageCoverage as ${COVERAGE_EXPORT}} from "@antepodeum/linguini-sveltekit/internal/deferred";`] : []),
+        ...(preparedRoutes ? [`export {hasPreparedDeferredPage as ${PREPARED_EXPORT}} from "@antepodeum/linguini-sveltekit/internal/deferred";`] : []),
     ].join('\n');
   }
   function coverageEnabled() {
@@ -107,7 +115,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
   const nodes = clientNodes(async (_context,owner) => {
     await demand;
     if (!owners.has(owner)) return 'export {};';
-    return owners.size > 1 ? `import ${JSON.stringify(SHARED_RUNTIME)};` : runtimeSource();
+    return sharedRuntime ? `import ${JSON.stringify(SHARED_RUNTIME)};` : runtimeSource();
   },runtimeSource);
   const loader = clientLoad(async () => (await demand).size > 0);
   return [core,loader,entry,nodes,deferredImports(() => compilation,target => hosts.get(target) ?? '',() => pageRoots,coverageEnabled), {

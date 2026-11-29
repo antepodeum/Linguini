@@ -115,3 +115,9 @@ export function hasDeferredPageCoverage(routes:Readonly<Record<string,string>>,d
   }
   return false;
 }
+
+/** False marks a build-proven parent closure, rather than missing ownership. */
+export function hasPreparedDeferredPage(routes:Readonly<Record<string,string|false>>): boolean {
+  const route=page.route.id;
+  return Boolean(requestContext() && route && Object.hasOwn(routes,route) && routes[route]===false);
+}

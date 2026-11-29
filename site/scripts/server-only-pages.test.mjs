@@ -2,11 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {execFile} from 'node:child_process';
 import {cp,mkdir,mkdtemp,readFile,readdir,rm,symlink} from 'node:fs/promises';
-import {join,resolve} from 'node:path';
+import {join,resolve,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {gzipSync,brotliCompressSync} from 'node:zlib';
 import {chromium} from 'playwright';
+import {parseAst} from 'vite';
 import {serve,createSsrServer} from './browser-host.mjs';
 
 const run=promisify(execFile);
@@ -86,6 +87,25 @@ test('CSR-disabled pages render localization without client payloads, and childr
   }
   const clientManifest=JSON.parse(await readFile(join(root,'.svelte-kit/output/client/.vite/manifest.json'),'utf8'));
   const variantModule=clientManifest['src/lib/variant-copy.ts'].file;
+  const preparedChunks=[];
+  for(const file of new Set(Object.values(clientManifest).map(entry=>entry.file))) {
+    if(file.endsWith('.js')&&(await readFile(join(outputRoot,file),'utf8')).includes('data-prepared-text')) preparedChunks.push(file);
+  }
+  assert.equal(preparedChunks.length,1,'the prepared page has one component owner');
+  const pending=[...preparedChunks],visited=new Set();
+  while(pending.length) {
+    const file=pending.pop();
+    if(visited.has(file)) continue;
+    visited.add(file);
+    const code=await readFile(join(outputRoot,file),'utf8');
+    assert.doesNotMatch(code,/data-variant-ssr/,'a shared preparation helper must not import another page component');
+    for(const statement of parseAst(code).body) {
+      if(statement.type!=='ImportDeclaration') continue;
+      const dependency=relative(outputRoot,fileURLToPath(new URL(statement.source.value,pathToFileURL(join(outputRoot,file))))).replaceAll('\\','/');
+      assert.ok(!dependency.startsWith('../'),'browser dependencies stay inside the output tree');
+      pending.push(dependency);
+    }
+  }
   const assertContent=(html,locale,route) => {
     assert.match(html,new RegExp(`<html lang="${locale}"`));
     const prefix=locale.toUpperCase();
@@ -111,6 +131,10 @@ test('CSR-disabled pages render localization without client payloads, and childr
     assert.deepEqual(Object.values(payload.messages).sort(),[locale.toUpperCase()+'_CLIENT_PAGE',locale.toUpperCase()+'_LAYOUT'].sort());
     const code=await readFile(payloadFile,'utf8');
     assert.doesNotMatch(code,/SERVER_ONLY|parseGeneratedDecimal|coerceDate|DKK|Reiwa|Heisei|平成|令和|DO_NOT_SHIP/);
+    const preparedPayload=await import(pathToFileURL(join(outputRoot,payloads['/variants-prepared'][locale])).href);
+    assert.deepEqual(Object.values(preparedPayload.messages).sort(),['LAYOUT','CLIENT_PAGE','SERVER_ONLY','NESTED'].map(value=>locale.toUpperCase()+'_'+value).sort());
+    const preparedCode=await readFile(join(outputRoot,payloads['/variants-prepared'][locale]));
+    context.diagnostic(JSON.stringify({page:'variants-prepared',locale,raw:preparedCode.length,gzip:gzipSync(preparedCode).length,brotli:brotliCompressSync(preparedCode).length,messages:4}));
     const formatterFile=join(outputRoot,payloads['/formatters'][locale]);
     const formatterPayload=await import(pathToFileURL(formatterFile).href);
     assert.equal(Object.keys(formatterPayload.messages).length,21);
@@ -134,12 +158,21 @@ test('CSR-disabled pages render localization without client payloads, and childr
   for(const locale of ['en','fr']) {
     const prerender=await readFile(join(outputRoot,locale,'variants/index.html'),'utf8');
     assert.match(prerender,new RegExp(`data-variant-ssr[^>]*>${locale.toUpperCase()}_SERVER_ONLY:`));
+    const prepared=await readFile(join(outputRoot,locale,'variants-prepared/index.html'),'utf8');
+    assert.ok(prepared.includes(locale.toUpperCase()+'_SERVER_ONLY'));
+    assert.ok(prepared.includes(locale.toUpperCase()+'_CLIENT_PAGE/'+locale.toUpperCase()+'_NESTED'));
   }
   await Promise.all(['en','fr'].map(async locale=>{
     const response=await ssr.respond(new Request(`http://localhost/${locale}/variants/`),{getClientAddress:()=> '127.0.0.1'});
     assert.equal(response.status,200);
     assert.match(await response.text(),new RegExp(`data-variant-ssr[^>]*>${locale.toUpperCase()}_SERVER_ONLY:`));
     assert.ok(response.headers.get('link').includes('/'+payloads['/variants'][locale]));
+    const prepared=await ssr.respond(new Request(`http://localhost/${locale}/variants-prepared/`),{getClientAddress:()=> '127.0.0.1'});
+    assert.equal(prepared.status,200);
+    const html=await prepared.text();
+    assert.ok(html.includes(locale.toUpperCase()+'_SERVER_ONLY'));
+    assert.ok(html.includes(locale.toUpperCase()+'_CLIENT_PAGE/'+locale.toUpperCase()+'_NESTED'));
+    assert.ok(prepared.headers.get('link').includes('/'+payloads['/variants-prepared'][locale]));
   }));
   const browser=await chromium.launch();
   context.after(()=>browser.close());
@@ -213,7 +246,30 @@ test('CSR-disabled pages render localization without client payloads, and childr
           await page.getByRole('button',{name:'Two',exact:true}).click();
           await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY:4'}).waitFor();
           assert.equal(scripts.length,prepared,'prepared locale changes retain the same cached module and payload');
+          const navigating=scripts.length;
+          await page.getByRole('link',{name:'Prepared page'}).click();
+          await page.locator('h1').filter({hasText:'EN_SERVER_ONLY'}).waitFor();
+          await page.locator('button:not([disabled])').first().waitFor();
+          assert.deepEqual(scripts.slice(navigating).filter(url=>url.includes('/assets/linguini/')),[origin+'/'+payloads['/variants-prepared'].en]);
+          const ready=scripts.length;
+          await page.getByRole('button',{name:'Both',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY/EN_NESTED:5'}).waitFor();
+          assert.equal(scripts.length,ready,'a shared caller must use the prepared page payload and cached native module');
+          await page.getByRole('button',{name:'French',exact:true}).click();
+          await page.locator('h1').filter({hasText:'FR_SERVER_ONLY'}).waitFor();
+          assert.deepEqual(scripts.slice(ready).filter(url=>url.endsWith('.js')),[origin+'/'+payloads['/variants-prepared'].fr],'a new route must not inherit activated additional payloads');
+          const french=scripts.length;
+          await page.getByRole('button',{name:'Both',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY/FR_NESTED:6'}).waitFor();
+          assert.equal(scripts.length,french);
         } else assert.deepEqual(messageRequests(),[],'SSR variant data requires no browser localization payload');
+        if(!javaScriptEnabled) {
+          scripts.length=0;
+          await page.goto(`${origin}/fr/variants-prepared/`);
+          assert.equal(await page.locator('h1').textContent(),'FR_SERVER_ONLY');
+          assert.equal(await page.locator('[data-prepared-text]').textContent(),'FR_CLIENT_PAGE/FR_NESTED');
+          assert.deepEqual(messageRequests(),[],'prepared-page SSR needs no browser locale payload');
+        }
         assert.deepEqual(errors,[]);
       } finally {await session.close();}
     }

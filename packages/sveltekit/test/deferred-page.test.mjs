@@ -53,7 +53,13 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   }
   const routes = directory => ({'/lab':pathToFileURL(directory + path.sep).href});
 
+  module.page.data={};
+  assert.equal(module.hasPreparedDeferredPage({'/lab':false}),false,'missing request metadata is not an initial-payload guarantee');
   newRequest();
+  assert.equal(module.hasPreparedDeferredPage({'/lab':false}),true);
+  assert.equal(module.hasPreparedDeferredPage({'/other':false}),false);
+  assert.equal(module.hasPreparedDeferredPage({'/lab':'file:///additional/'}),false);
+  assert.equal(module.hasPreparedDeferredPage({}),false);
   const first = path.join(root,'first');
   const firstTag = await payload(first,'fr','FIRST_FR');
   await payload(first,'en','FIRST_EN');

@@ -9,6 +9,7 @@ import {deferredCallPayloads,deferredTargets,coveringDeferredPayloads} from './d
 export const PREPARE_EXPORT = '__linguiniPrepare';
 export const LOCALE_EXPORT = '__linguiniLocale';
 export const COVERAGE_EXPORT = '__linguiniCovered';
+export const PREPARED_EXPORT = '__linguiniPrepared';
 
 /** Lower after shaking, preserving the host's namespace consumption and native live bindings. */
 export function deferredImports(bundles: () => LinguiniPageBundles | undefined,host:(target:string)=>string = () => CLIENT_ENTRY,pages:()=>readonly LinguiniPage[] = () => [],coverage:()=>boolean = () => false): Plugin {
@@ -22,6 +23,7 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       if (!plan) return;
       const targets=deferredTargets(plan);
       if (!targets.length) return;
+      const targetIds=new Set(targets);
       for (const target of targets) {
         const importers = this.getModuleInfo(target)?.dynamicImporters ?? [];
         if (Object.hasOwn(chunk.modules,target) && importers.some(id => Object.hasOwn(chunk.modules,id))) {
@@ -32,6 +34,7 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       const prepare = allocate('__linguiniPrepareBoundary');
       const locale = allocate('__linguiniBoundaryLocale');
       const covered = allocate('__linguiniCoveredBoundary');
+      const prepared = allocate('__linguiniPreparedBoundary');
       const magic = new MagicString(code);
       const imports = new Set<string>();
       const declarations: string[] = [];
@@ -54,22 +57,24 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       const scopes = pageScopes(roots,chunk.fileName,meta.chunks,plan.deferredImports);
       let changed = false;
       let usesCoverage = false;
+      let usesPrepared = false;
       for (const expression of analyzeDeferredImports(this,code).reverse()) {
         const file = path.posix.normalize(path.posix.join(path.posix.dirname(chunk.fileName),expression.source));
         const dependency = file && meta.chunks[file];
-        const target = dependency && dependency.facadeModuleId;
+        const target = plannedChunkTarget(dependency||undefined,targetIds);
         if (target && targets.includes(target)) {
           const selected=deferredCallPayloads(plan,target,expression.exports,roots.length?scopes:undefined);
           const selectedRoutes=Object.entries(selected);
-          if (selectedRoutes.length && selectedRoutes.every(([,locales])=>!Object.keys(locales).length)) continue;
-          const entry = Object.values(meta.chunks).find(item => item.facadeModuleId === host(target));
-          if (!entry) throw new Error(`Missing SvelteKit preparation owner for ${target}`);
+          const payloadRoutes=selectedRoutes.filter(([,locales])=>Object.keys(locales).length);
           if (roots.length && !scopes.size) throw new Error(`Linguini cannot identify the pages using deferred caller ${chunk.fileName}`);
-          if ([...scopes].some(route => !Object.hasOwn(selected,route)||!Object.keys(selected[route]).length)) {
+          if ([...scopes].some(route => !Object.hasOwn(selected,route))) {
             throw new Error(`Linguini cannot yet prepare deferred messages from a caller shared with an unrelated page: ${target}`);
           }
+          if (selectedRoutes.length && !payloadRoutes.length) continue;
+          const entry = Object.values(meta.chunks).find(item => item.facadeModuleId === host(target));
+          if (!entry) throw new Error(`Missing SvelteKit preparation owner for ${target}`);
           const routes = selectedRoutes.map(([route,locales]) => {
-            return `${JSON.stringify(route)}:${directoryBinding(locales,route)}`;
+            return `${JSON.stringify(route)}:${Object.keys(locales).length?directoryBinding(locales,route):'false'}`;
           });
           const source = routes.join(',');
           let descriptor = descriptors.get(source);
@@ -80,8 +85,8 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
           }
           const original = code.slice(expression.start,expression.end);
           let replacement=`${prepare}(${descriptor},${locale}).then(() => ${original})`;
-          if (coverage() && selectedRoutes.length===1) {
-            const [route,locales]=selectedRoutes[0];
+          if (coverage() && payloadRoutes.length===1) {
+            const [route,locales]=payloadRoutes[0];
             const candidates=coveringDeferredPayloads(plan,route,locales).map(payloads=>directoryBinding(payloads,route));
             if (candidates.length) {
               const key=candidates.join(',');
@@ -95,6 +100,11 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
               usesCoverage=true;
             }
           }
+          if(payloadRoutes.length!==selectedRoutes.length) {
+            if(!entry.exports.includes(PREPARED_EXPORT)) throw new Error(`Linguini cannot determine shared deferred caller ownership before chunking: ${target}`);
+            replacement=`(${prepared}(${descriptor})?${original}:${replacement})`;
+            usesPrepared=true;
+          }
           magic.overwrite(expression.start,expression.end,replacement);
           imports.add(entry.fileName);
           observed.add(target);
@@ -104,14 +114,14 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       if (!changed) return;
       if (imports.size !== 1) throw new Error('Linguini deferred callers require one preparation owner');
       const [file] = imports;
-      magic.prepend(`import {${PREPARE_EXPORT} as ${prepare},${LOCALE_EXPORT} as ${locale}${usesCoverage?`,${COVERAGE_EXPORT} as ${covered}`:''}} from ${JSON.stringify(relative(chunk.fileName,file))};\n${declarations.join('\n')}\n`);
+      magic.prepend(`import {${PREPARE_EXPORT} as ${prepare},${LOCALE_EXPORT} as ${locale}${usesCoverage?`,${COVERAGE_EXPORT} as ${covered}`:''}${usesPrepared?`,${PREPARED_EXPORT} as ${prepared}`:''}} from ${JSON.stringify(relative(chunk.fileName,file))};\n${declarations.join('\n')}\n`);
       // Rollup supports mutable import metadata; Rolldown's render metadata is read-only.
       const metadata = chunk as typeof chunk & {importedBindings?:Record<string,string[]>};
       if (metadata.importedBindings && Object.getOwnPropertyDescriptor(chunk,'imports')?.writable
         && Object.getOwnPropertyDescriptor(chunk,'importedBindings')?.writable) {
         chunk.imports = [...new Set([...chunk.imports,file])];
         metadata.importedBindings = {...metadata.importedBindings,[file]:[...new Set([
-          ...(metadata.importedBindings[file] ?? []),PREPARE_EXPORT,LOCALE_EXPORT,...(usesCoverage?[COVERAGE_EXPORT]:[]),
+          ...(metadata.importedBindings[file] ?? []),PREPARE_EXPORT,LOCALE_EXPORT,...(usesCoverage?[COVERAGE_EXPORT]:[]),...(usesPrepared?[PREPARED_EXPORT]:[]),
         ])]};
       }
       return {code:magic.toString(),map:magic.generateMap({hires:true})};
@@ -159,10 +169,18 @@ function pageScopes(pages:readonly LinguiniPage[],file:string,chunks:Record<stri
       }
       for (const imported of chunks[current]?.dynamicImports ?? []) {
         const dependency = chunks[imported] ? imported : path.posix.normalize(path.posix.join(path.posix.dirname(current),imported));
-        const target = chunks[dependency]?.facadeModuleId;
-        if (target && allowed.has(target)) pending.push(dependency);
+        if (plannedChunkTarget(chunks[dependency],allowed)) pending.push(dependency);
       }
     }
   }
   return scopes;
+}
+
+/** Rollup can share a deferred chunk with its consumer and omit its facade identity. */
+function plannedChunkTarget(chunk:Rollup.RenderedChunk|undefined,planned:ReadonlySet<string>): string|undefined {
+  if(!chunk) return;
+  const targets=Object.keys(chunk.modules).filter(id=>planned.has(id));
+  if(targets.length>1) throw new Error(`Linguini cannot identify a single deferred boundary in merged chunk ${chunk.fileName}`);
+  if(chunk.facadeModuleId) return planned.has(chunk.facadeModuleId)?chunk.facadeModuleId:undefined;
+  return targets[0];
 }

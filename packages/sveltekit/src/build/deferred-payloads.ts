@@ -1,6 +1,7 @@
 import type {LinguiniPageBundles,LinguiniPagePayload} from '@antepodeum/linguini-vite';
 
 type LocalePayloads = Record<string,LinguiniPagePayload>;
+const selectionKey=(exports:readonly string[])=>JSON.stringify([...new Set(exports)].sort());
 
 export function deferredTargets(plan:LinguiniPageBundles): string[] {
   return [...new Set([...Object.keys(plan.deferred),...Object.keys(plan.deferredVariants??{})])];
@@ -23,12 +24,41 @@ export function deferredCallPayloads(plan:LinguiniPageBundles,target:string,expo
   }
   for(const [route,variants] of Object.entries(plan.deferredVariants?.[target]??{})) {
     if(scopes&&!scopes.has(route)) continue;
-    const key=exports&&JSON.stringify([...new Set(exports)].sort());
-    const selected=key&&variants.find(variant=>JSON.stringify([...new Set(variant.exports)].sort())===key);
+    const key=exports&&selectionKey(exports);
+    const selected=key&&variants.find(variant=>selectionKey(variant.exports)===key);
     if(!selected) throw new Error(`Linguini cannot determine call-site exports for deferred messages in ${target}`);
     result[route]=selected.payloads;
   }
+  for(const [route,targets] of Object.entries(plan.deferredImports??{})) {
+    if(scopes&&!scopes.has(route)) continue;
+    // A planned boundary without an additional payload is already covered by its parents.
+    if(targets.includes(target)&&!Object.hasOwn(result,route)) result[route]=Object.create(null);
+  }
   return result;
+}
+
+/** Mixed callers need a neutral preparation owner and an initial-payload fast path. */
+export function hasPreparedDeferredRoutes(plan:LinguiniPageBundles): boolean {
+  return mixedDeferredRoutes(plan).next().done===false;
+}
+
+/** Keep export selections separate: uniformly prepared/additional calls need no route query. */
+export function* mixedDeferredRoutes(plan:LinguiniPageBundles): Generator<{target:string;initial:Set<string>;additional:Set<string>}> {
+  for(const target of deferredTargets(plan)) {
+    const selections=new Set(Object.values(plan.deferredVariants?.[target]??{}).flatMap(variants=>variants.map(variant=>selectionKey(variant.exports))));
+    for(const key of selections.size?selections:[undefined]) {
+      const initial=new Set<string>(),additional=new Set<string>();
+      for(const [route,targets] of Object.entries(plan.deferredImports??{})) {
+        if(!targets.includes(target)) continue;
+        const variants=plan.deferredVariants?.[target]?.[route];
+        const selected=variants?.find(variant=>selectionKey(variant.exports)===key);
+        if(variants&&!selected) continue;
+        const payloads=selected?.payloads??plan.deferred[target]?.[route];
+        (payloads&&Object.keys(payloads).length?additional:initial).add(route);
+      }
+      if(initial.size&&additional.size) yield {target,initial,additional};
+    }
+  }
 }
 
 interface DeferredGroup {

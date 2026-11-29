@@ -1864,15 +1864,24 @@ and the composed payload/SSR requirements below.
       request plus one locale file on first action, zero on repetition and cross-page reuse, and
       no additional payload before the action. Preparation lives in owning page nodes or one
       shared runtime, outside unrelated initial page graphs. Late lowering preserves native
-      namespace identity, live exports, and prepare-before-evaluation. Inlined imports, callers
-      shared with unrelated pages, and distinct additional demands from one lazy module on a
-      page fail explicitly; exact lowering for those cases remains open.
+      namespace identity, live exports, and prepare-before-evaluation. Inlined imports, unknown
+      shared ownership, ambiguous merged boundaries, and nested/unequal-parent export variants
+      retain explicit errors; exact lowering for those cases remains open.
       Leaf export variants now support distinct additional sets through build-time call-site
       selection (GEN-A139). Equal relevant parent guarantees preserve exact demand; nested,
       cyclic, unequal-parent, and opaque emitted cases retain explicit errors. A selected empty
       variant adds no asset/wrapper, and no union payload or runtime export dispatcher is emitted.
       Generic Vite 7/8 consumers and a native Kit fixture verify exact records, shared module state,
       synchronous SSR, hydration/no-JS, selected browser requests, and active-locale preparation.
+      Shared callers now also support pages whose parents already cover their messages
+      (GEN-A143). Build-only source/export ownership selects a neutral helper and an optional
+      route query; prepared calls preserve the native import with no extra payload or Promise
+      preparation. Separate callers and uniform selections omit the query. The real two-page
+      fixture proves exact four-message initial delivery, static/live SSR, no-JS rendering,
+      activated locale changes, shared module state, and no other page component in its static
+      graph. Facade-less Vite 7 chunks now resolve one planned boundary by contained module IDs;
+      all nine focused Kit tests pass on Vite 7/8. Remaining ownership shapes, total application
+      chunk/byte optimality, and the broader page/locale matrix remain open.
       Root loader selection also follows build demand. Without additional closures, a Vite 8
       emitted-program regression matches the direct base loader byte-for-byte and excludes
       deferred callbacks and branches. SSR always selects the base loader; enhanced navigation
@@ -2615,13 +2624,18 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
 
 - [-] OPT-A8 — Minimize localization requests, transferred bytes, and runtime work. Completed
       active supersets now cover later subset actions in the same request/locale for builds with
-      one deferred owning page node and route (GEN-A140). Build-only set inclusion supplies static
+      one page owning additional payloads (GEN-A140/A143). Build-only set inclusion supplies static
       candidate directories; no runtime message-set comparison or export dispatcher is added.
       Pending/failed/other-request/wrong-route/other-locale states do not establish coverage.
       Static/live SSR and Chromium verify one larger payload, no subset request, native cached
       module state, and only active-set preparation on locale changes. Extra optional control
       code is acknowledged; shared ownership, pending overlap, partial overlaps, and total-byte
       optimality remain open. Existing production payload/setter graph sizes are unchanged.
+      Proven prepared pages sharing an additional-message caller now bypass preparation too
+      (GEN-A143), while preserving one native lazy module across pages/locales. A neutral helper
+      avoids importing another page's component. Separate source callers and uniform export
+      selections emit no optional route query. Total application chunk count and shared-runtime
+      collocation remain part of the open optimization scope.
       Ignored lazy namespaces now emit no locale asset when module initialization needs no messages (GEN-A136).
       Effectful imports retain only initializer dependencies and execute once across repeated
       actions; literal computed keys/static templates retain finite message demand. Seventeen

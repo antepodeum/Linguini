@@ -2641,3 +2641,65 @@ The refreshed production site passes its three-page/nine-locale graph: twenty-se
 payloads, French home 8,503 raw / 3,701 gzip and chunk-lab 111 / 117. Setter-only graphs retain
 one chunk, zero catalogs, and the post-GEN-A141 6,715 / 23,501 server/client bytes. Documentation
 registration and the tracked build-artifact guard pass.
+
+
+## Shared callers with parent-covered pages
+
+GEN-A143 supports one lazy caller shared between a page needing additional messages and another
+whose parents already supply them. The core already records planned boundaries even when they
+emit no additional payload. The Kit projection now distinguishes those empty prepared records
+from unknown page ownership. Selected descriptors carry a static `false` only for a proven
+parent-covered call; no runtime message-set comparison or export-name dispatcher is introduced.
+
+A build-only ownership module compares export selections across page records, then follows
+source dependencies through static imports and planned dynamic boundaries. Uniform selections
+and separate source callers need no optional route query. Forward dependency records are used
+because Rolldown's reverse importer lists can still be empty during loading. The selected fact
+is computed once per compilation. A genuinely shared mixed caller gets a neutral preparation
+entry, even when only one page owns additional payloads; selecting that page node as the owner
+would pull its component into the prepared page.
+
+The optional browser query checks the current request/route and the static prepared marker.
+A covered call executes its original native import directly, without an additional Promise
+wrapper, locale read, directory preparation, or locale asset request. Other routes retain their
+selected payload preparation and native cached function bindings. Ownership is checked before the all-prepared fast path, so a known prepared page cannot hide
+an unknown page in the same caller. Unknown source ownership or late chunk merging without a
+selected capability retains an explicit build error. This does not
+add branches to the ordinary preparation function or a query to separate page callers.
+
+The Vite 7 run also exposed a facade-less nested chunk: its child statically reused its message
+bindings, so Rollup omitted `facadeModuleId`. Both deferred-target lookup and page traversal now
+match a single planned module contained in the chunk. Multiple ambiguous planned targets remain
+an error rather than a union of message dependencies. This fixes the actual preload/non-preload
+linker regression instead of disabling its case.
+
+Nine focused Kit linker/runtime/loader/ownership tests pass on Vite 7.3.3 and 8.0.13. Shared and
+separate source callers execute against real page plans; the emitted program has a prepared-route
+import only in the shared case. Uniformly prepared/additional export selections skip source
+ownership traversal. Missing capabilities and unknown ownership remain failure cases. Runtime
+queries reject missing request data, wrong routes, non-prepared markers, and empty descriptors.
+The private runtime module and all three changed fixture components pass the official Svelte
+autofixer. A packed Kit archive contains the new build helper's source, JavaScript, and declaration.
+
+The native fixture shares one Svelte action component across two pages. Its prepared page emits
+exactly four requested values (layout, heading, client title, and nested label) in one selected
+locale file: 99 raw / 108 gzip / 88 Brotli bytes in both English and French. The additional-message
+page retains its exact two-message 65 / 81 / 69 and one-message 50 / 70 / 54 assets. A completed
+larger payload still covers its subset, including after locale changes. Browser navigation to
+the prepared page requests only that page's initial locale payload; subsequent actions request
+no additional script or locale file, and changing locale loads only its initial selected set.
+The same lazy module counter progresses from one through six across pages/locales. Walking the
+actual emitted static-import program proves the prepared page cannot import the other page's
+component. Prerender, concurrent live SSR, Chromium on static/live hosts, and JavaScript-disabled
+rendering preserve their respective message and request contracts.
+
+The normal site's three-page/nine-locale graph still emits twenty-seven initial payloads.
+French home remains 8,503 raw / 3,701 gzip bytes and chunk-lab 111 / 117; formatter fixture payloads
+remain English 17,995 / 7,057 / 5,472 and French 18,366 / 7,117 / 5,540 raw/gzip/Brotli. Setter-only
+graphs remain one chunk with zero catalogs and 6,715 / 23,501 server/client bytes.
+
+A neutral preparation entry remains in the application graph. This receipt establishes the
+selected locale requests, dependency boundary, and native module semantics; it does not claim
+minimum total application chunk count or a byte reduction against the previously rejected
+program. Runtime collocation, unsupported ownership shapes, partially overlapping payloads,
+and the complete MOD-A4/OPT-A8 matrix remain open.

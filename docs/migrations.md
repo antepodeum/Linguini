@@ -4,6 +4,18 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Shared deferred callers on prepared pages
+
+Rebuild SvelteKit output to use a shared lazy caller from pages that already include its messages
+and pages that need an additional payload. The build selects the current page's preparation and
+keeps the native module cache. Fully prepared calls need no additional locale request or Promise
+wrapper. Shared preparation stays independent of page components. No application or runtime
+policy changes are required. Unknown source/chunk ownership is diagnosed before taking a
+prepared fast path.
+
+Vite 7 chunks without a facade identity can now match one planned deferred module through their
+contained module IDs. Ambiguous merged boundaries still fail instead of combining message sets.
+
 ## Request cookie readers
 
 Update `@antepodeum/linguini-web` to avoid raw Cookie reads in `createWebI18n().resolveRequest`
@@ -28,8 +40,9 @@ function signatures and fallback policy are unchanged.
 
 Rebuild SvelteKit output to reuse a completed active larger message set when a later action
 needs a subset in the same request and locale. This optimization currently applies to builds
-with one deferred owning node and one deferred page route. Other graphs retain their existing
-preparation behavior. No application or configuration changes are required.
+with one page owning additional payloads; other pages may use the same caller with fully
+prepared messages. Other graphs retain their existing preparation behavior. No application or
+configuration changes are required.
 
 ## Call-site-selected deferred messages
 
@@ -1360,9 +1373,9 @@ The SvelteKit adapter now prepares new deferred messages before evaluating the a
 import. Use matching Vite/SvelteKit SDK versions and rebuild; no application configuration or
 manual preload call is required. Initial and additional closures remain separate, and identical
 additional closures share cached assets across pages. Activated closures follow locale changes
-on the same page; another page does not inherit them. Inlined imports, callers shared with
-unrelated pages, and distinct additional message sets from the same lazy module on one page
-fail explicitly until those shapes can be lowered exactly.
+on the same page; another page does not inherit them. Inlined imports, callers without proven
+page ownership, and nested/unequal-parent export variants retain explicit errors until those
+shapes can be lowered exactly.
 
 Framework authors can use `compilePageBundles`, `pageMessages.resolve`, and
 `pageMessages.analysisModule` to implement preparation. `compilePages` retains its strict
