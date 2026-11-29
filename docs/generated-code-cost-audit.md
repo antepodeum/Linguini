@@ -2703,3 +2703,33 @@ selected locale requests, dependency boundary, and native module semantics; it d
 minimum total application chunk count or a byte reduction against the previously rejected
 program. Runtime collocation, unsupported ownership shapes, partially overlapping payloads,
 and the complete MOD-A4/OPT-A8 matrix remain open.
+
+
+## Kit linker host matrix
+
+GEN-A144 adds Kit build/linker verification to the existing Vite 5–8 CI jobs. Each job installs
+a compatible Svelte compiler plugin major and asserts that the Kit host and the payload planner
+resolve the selected Vite major. Core/Svelte/Vue suites and the separate locked Node 20/24
+runtime/package jobs remain enabled. This changes verification, with no production emitter or
+runtime changes.
+
+The emitted-import assertion now uses the active plugin context's parser. The shared-caller
+fixture bootstraps both page graphs through its application entry before planning; unrelated
+entry loading does not guarantee transformed descendants are ready. Existing assertions,
+negative ownership checks, native binding/counter checks, and both shared/separate cases remain.
+
+Actual peer-matched local installs pass TypeScript builds and all nine scoped Kit checks:
+
+| Vite host and planner | Svelte compiler plugin | Focused checks |
+| --- | --- | ---: |
+| 5.4.21 | 4.0.4 | 9 passed |
+| 6.4.6 | 5.1.1 | 9 passed |
+| 7.3.8 | 6.2.4 | 9 passed |
+| 8.4.0 | 7.3.2 | 9 passed |
+
+The source manifests and lockfile retain their original bytes, and locked dependencies and the
+normal Kit build are restored after these checks. The workflow parses as YAML, and all four
+substituted run blocks pass Bash syntax checking. Hosted execution of the new step awaits the
+next push; this receipt does not claim a hosted run or close the broader ESM-M11 framework and
+final-architecture requirements. No application byte, request, or timing improvement is claimed
+for a CI-only change.

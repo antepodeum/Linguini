@@ -40,6 +40,12 @@ not restore or commit compiled archives. `pnpm build` generates current messages
 Bug fixes should include a focused regression test at the layer where the bug
 appears: parser, analyzer, codegen, CLI, or site.
 
+The Vite CI matrix runs core, Svelte, and Vue adapter suites on Vite 5–8. Those jobs also build
+the SvelteKit adapter and run its client-loader, ownership, and deferred-delivery checks with
+matching Svelte compiler plugin majors 4–7. Both the Kit host and its payload planner must resolve
+the selected Vite major. The separate Node 20/24 jobs retain the full locked runtime and package
+suites.
+
 ## Rust toolchain
 
 Development and normal CI jobs follow `stable`; run `rustup update stable` to update your local

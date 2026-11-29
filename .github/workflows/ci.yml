@@ -263,7 +263,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vite: [5, 6, 7, 8]
+        include:
+          - { vite: 5, svelte_plugin: 4 }
+          - { vite: 6, svelte_plugin: 5 }
+          - { vite: 7, svelte_plugin: 6 }
+          - { vite: 8, svelte_plugin: 7 }
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -278,6 +282,7 @@ jobs:
             packages/vite/pnpm-lock.yaml
             packages/svelte/pnpm-lock.yaml
             packages/vue/pnpm-lock.yaml
+            packages/sveltekit/pnpm-lock.yaml
       - uses: dtolnay/rust-toolchain@2c7215f132e9ebf062739d9130488b56d53c060c # master
         with:
           toolchain: stable
@@ -288,6 +293,25 @@ jobs:
             pnpm --dir "packages/$package" add --save-dev --lockfile=false "vite@^${{ matrix.vite }}.0.0"
             pnpm --dir "packages/$package" test
           done
+      - name: Test SvelteKit build linkers against real Vite
+        env:
+          LINGUINI_TEST_VITE_MAJOR: ${{ matrix.vite }}
+        run: |
+          node packages/scripts/install-project-dependencies.mjs packages/sveltekit
+          pnpm --dir packages/sveltekit add --save-dev --lockfile=false \
+            "vite@^${{ matrix.vite }}.0.0" "@sveltejs/vite-plugin-svelte@^${{ matrix.svelte_plugin }}.0.0"
+          node --input-type=module - <<'JS'
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          import {resolve} from 'node:path';
+          const host=createRequire(resolve('packages/sveltekit/package.json'));
+          const planner=createRequire(host.resolve('@antepodeum/linguini-vite'));
+          const versions=[host('vite/package.json').version,planner('vite/package.json').version];
+          console.log('Kit host and payload planner Vite versions:',...versions);
+          for(const version of versions) assert.equal(Number(version.split('.')[0]),Number(process.env.LINGUINI_TEST_VITE_MAJOR));
+          JS
+          pnpm --dir packages/sveltekit build
+          node --test packages/sveltekit/test/client-nodes.test.mjs packages/sveltekit/test/client-load.test.mjs packages/sveltekit/test/deferred-imports.test.mjs packages/sveltekit/test/deferred-page.test.mjs
 
   typescript:
     name: TypeScript (${{ matrix.os }}, ${{ matrix.typescript }})

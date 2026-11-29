@@ -5,7 +5,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import test from 'node:test';
-import {build,parseAst} from 'vite';
+import {build} from 'vite';
 import {clientEntry} from '../dist/build/client-entry.js';
 import {deferredImports} from '../dist/build/deferred-imports.js';
 import {hasDeferredCoverage,hasPreparedDeferredRoutes} from '../dist/build/deferred-payloads.js';
@@ -361,7 +361,7 @@ async function verifyPreparedShared(context,shared) {
   await mkdir(directory,{recursive:true});
   const file=name=>path.join(directory,name+'.js');
   const virtual='virtual:linguini/message/'+Buffer.from('title').toString('hex');
-  await writeFile(file('app'),'export const app=true;');
+  await writeFile(file('app'),'export const routes=[()=>import("./additional.js"),()=>import("./prepared.js")];');
   await writeFile(file('additional'),`export {action} from './${shared?'shared':'additional-action'}.js';`);
   await writeFile(file('prepared'),`import {message} from ${JSON.stringify(virtual)};export const initial=()=>message();export {action} from './${shared?'shared':'prepared-action'}.js';`);
   for(const name of shared?['shared']:['additional-action','prepared-action']) {
@@ -378,6 +378,7 @@ async function verifyPreparedShared(context,shared) {
   const viteEntry=pathToFileURL(createRequire(import.meta.url).resolve('@antepodeum/linguini-vite'));
   const {compilePageBundles}=await import(new URL('./page-payloads.js',viteEntry));
   let plan;
+  let queries=0;
   const result=await build({configFile:false,root,logLevel:'silent',plugins:[{
     name:'prepared-shared-facades',resolveId(id){if(id===virtual)return '\0'+id;},load(id){if(id==='\0'+virtual)return 'export function message(){const state=globalThis.__linguiniPreparedShared;return state.values[0]();}';},
   },clientEntry(async compiler=>{
@@ -391,12 +392,19 @@ async function verifyPreparedShared(context,shared) {
         const href=directory+getLocale()+'.js';state.requests.push(href);
         state.values=(await import(/* @vite-ignore */href)).messages;
       }`;
-  }),deferredImports(()=>plan,undefined,()=>pages)],build:{write:true,minify:true,manifest:true,modulePreload:false,
+  }),deferredImports(()=>plan,undefined,()=>pages),{
+    name:'prepared-import-evidence',
+    generateBundle(_options,bundle) {
+      for(const chunk of Object.values(bundle)) {
+        if(chunk.type!=='chunk') continue;
+        queries+=this.parse(chunk.code).body.filter(statement=>statement.type==='ImportDeclaration')
+          .flatMap(statement=>statement.specifiers)
+          .filter(specifier=>specifier.type==='ImportSpecifier'&&specifier.imported.name==='__linguiniPrepared').length;
+      }
+    },
+  }],build:{write:true,minify:true,manifest:true,modulePreload:false,
     rollupOptions:{input:{app:file('app'),additional:file('additional'),prepared:file('prepared')},preserveEntrySignatures:'strict'}}});
-  const queries=result.output.filter(item=>item.type==='chunk').flatMap(chunk=>parseAst(chunk.code).body)
-    .filter(statement=>statement.type==='ImportDeclaration').flatMap(statement=>statement.specifiers)
-    .filter(specifier=>specifier.type==='ImportSpecifier'&&specifier.imported.name==='__linguiniPrepared');
-  assert.equal(queries.length,shared?1:0,'separate page callers keep native imports without optional route checks');
+  assert.equal(queries,shared?1:0,'separate page callers keep native imports without optional route checks');
   assert.equal(hasPreparedDeferredRoutes(plan),true);
   const uniform=[{exports:['render'],payloads:plan.deferred[file('lazy')]['/additional']},{exports:['empty'],payloads:{}}];
   const uniformPlan={...plan,deferred:{},deferredVariants:{[file('lazy')]:{'/additional':uniform,'/prepared':uniform}}};
