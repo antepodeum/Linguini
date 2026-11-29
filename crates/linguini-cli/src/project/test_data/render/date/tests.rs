@@ -169,7 +169,7 @@ fn date_samples_render_every_source_selectable_pinned_skeleton() {
             }
         }
     }
-    assert_eq!(locales.len(), 508);
+    assert_eq!(locales.len(), 765);
     assert!(count > 10_000, "insufficient skeleton coverage: {count}");
 }
 

@@ -63,7 +63,7 @@ fn pinned_month_week_families_specialize_their_exact_reachable_domain() {
 #[test]
 fn every_pinned_week_family_resolves_only_live_patterns_and_exact_outcomes() {
     let mut locales = std::collections::BTreeSet::new();
-    let mut branching = 0;
+    let mut branching = Vec::new();
     for locale in linguini_cldr::locale_resolution_candidates() {
         let Some(calendar) = compiled_calendar_formatting(locale, "gregory") else {
             continue;
@@ -77,7 +77,9 @@ fn every_pinned_week_family_resolves_only_live_patterns_and_exact_outcomes() {
         }
         let plan = WeekDatePlan::new(locale, &calendar, &rules)
             .unwrap_or_else(|error| panic!("{locale}: {error}"));
-        branching += usize::from(!plan.selection.branches.is_empty());
+        if !plan.selection.branches.is_empty() {
+            branching.push(*locale);
+        }
         let mut used = std::collections::BTreeSet::new();
         let mut expected_patterns = BTreeMap::new();
         for value in 1..=53 {
@@ -122,7 +124,11 @@ fn every_pinned_week_family_resolves_only_live_patterns_and_exact_outcomes() {
         locales.len()
     );
     assert_eq!(
-        branching, 9,
+        branching,
+        [
+            "arm", "fil", "fil-PH", "hy", "hy-AM", "hye", "mlt", "mt", "mt-MT", "pcm", "pcm-NG",
+            "tgl", "tl"
+        ],
         "pinned locale tags with different live week wording"
     );
 }

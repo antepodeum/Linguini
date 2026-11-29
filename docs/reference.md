@@ -113,12 +113,15 @@ for schema declarations, schema JSDoc, locale JSDoc, and selector annotations.
 
 `linguini_cldr::ProjectLocalePlan` owns project fallback matching and the finite pinned
 locale-resolution table. It preserves declared spellings, exact-name precedence, CLDR parents,
-aliases, likely scripts, and the optional base fallback. Declared tags are canonicalized once
-per plan. The ECMAScript backend renders these results through its locale templates; this
+aliases, pinned source/default-content locales, likely scripts, and the optional base fallback.
+Declared tags are canonicalized once per plan. The ECMAScript backend renders these results through its locale templates; this
 shared model contains no JavaScript syntax or web routing/persistence policy.
 Generated `normalizeLocale(value)` returns the configured locale identity for supported aliases
 and case variants, or `undefined` for unknown/non-string values. `isLocale(value)` narrows only
-an exact configured identity. Normalize external values before using them as a typed `Locale`.
+an exact configured identity. For example, a project declaring `ar` normalizes `ar-EG` and
+`ar-001` to `ar`; neither regional tag passes `isLocale` unless explicitly declared. Normalize
+external values before using them as a typed `Locale`. This is a finite pinned lookup, not a
+matcher for every possible BCP 47 extension or undeclared private-use tag.
 The existing `linguini_codegen::ProjectLocalePlan` type remains a forwarding facade with the
 same methods. CLDR owns the implementation, allowing source tools to reuse it independently of
 code generation.

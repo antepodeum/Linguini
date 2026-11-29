@@ -151,6 +151,6 @@ mod tests {
                 }
             }
         }
-        assert_eq!(locales.len(), 508);
+        assert_eq!(locales.len(), 765);
     }
 }

@@ -144,8 +144,10 @@ if (normalizeLocale(candidate) !== 'en' || getTextDirection('en') !== 'ltr') thr
 for (const unknown of ['constructor', '__proto__', 'CONSTRUCTOR', null, 42]) {
   if (normalizeLocale(unknown) !== undefined || isLocale(unknown)) throw Error('inherited or invalid locale accepted');
 }
-for (const [alias,locale] of [['EN','en'],['en-AU','en'],['FR-latn','fr']]) {
-  if (normalizeLocale(alias) !== locale || isLocale(alias)) throw Error('locale alias narrowed without normalization');
+for (const [alias,locale] of [['EN','en'],['en-AU','en'],['en-US','en'],['en-GB','en'],['FR-latn','fr'],['fr-FR','fr'],['fr-CH','fr']]) {
+  const normalized=normalizeLocale(alias);
+  if (normalized === undefined || normalized !== locale || isLocale(alias)) throw Error('locale alias narrowed without normalization');
+  if (createLinguini(normalized).main.greeting('Ada') !== (locale==='en'?'Hello Ada':'Bonjour Ada')) throw Error('wrong normalized messages');
 }
 if (fr.main.receipt(date, 2, 'receipt') !== 'MANY|2E0|semaine 53 de 2020|items|INLINE_MANY') throw Error('wrong localized forms');
 if (false) {

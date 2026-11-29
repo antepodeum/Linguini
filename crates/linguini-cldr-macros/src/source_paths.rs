@@ -10,7 +10,7 @@ pub(crate) const SOURCE_REF: &str = "48.2.0";
 pub(crate) const SOURCE_COMMIT: &str = "bb334e8d6250c9363e957e131bf7e6d08ec72f91";
 pub(crate) const SOURCE_GIT_TREE: &str = "b297a9501ae136e59d006f0497204524a5478cc9";
 pub(crate) const SOURCE_TREE_SHA256: &str =
-    "1ec46e47a5bdebb45bf829d3349d765271c67680bf9816bd585438ed57750019";
+    "937d1aade339fab187c31e2910120bb9c0de3a723d0c7dd59e749c06b5ec0436";
 pub(crate) const CLDR_VERSION: &str = "48.2.0";
 pub(crate) const UNICODE_VERSION: &str = "16.0.0";
 pub(crate) const EXPECTED_LOCALE_COUNT: usize = 766;
@@ -18,6 +18,7 @@ pub(crate) const EXPECTED_LOCALE_COUNT: usize = 766;
 const ALIASES_RELATIVE_PATH: &str = "cldr-json/cldr-core/supplemental/aliases.json";
 const PARENT_LOCALES_RELATIVE_PATH: &str = "cldr-json/cldr-core/supplemental/parentLocales.json";
 const LIKELY_SUBTAGS_RELATIVE_PATH: &str = "cldr-json/cldr-core/supplemental/likelySubtags.json";
+const DEFAULT_CONTENT_RELATIVE_PATH: &str = "cldr-json/cldr-core/defaultContent.json";
 const BCP47_RELATIVE_PATH: &str = "cldr-json/cldr-bcp47/bcp47";
 const PLURALS_RELATIVE_PATH: &str = "cldr-json/cldr-core/supplemental/plurals.json";
 const CURRENCY_DATA_RELATIVE_PATH: &str = "cldr-json/cldr-core/supplemental/currencyData.json";
@@ -42,6 +43,7 @@ pub(crate) struct CldrSource {
     aliases: PathBuf,
     parent_locales: PathBuf,
     likely_subtags: PathBuf,
+    default_content: PathBuf,
     bcp47: PathBuf,
     plurals: PathBuf,
     currency_data: PathBuf,
@@ -74,6 +76,7 @@ impl CldrSource {
         let aliases = checked_file(&root, ALIASES_RELATIVE_PATH)?;
         let parent_locales = checked_file(&root, PARENT_LOCALES_RELATIVE_PATH)?;
         let likely_subtags = checked_file(&root, LIKELY_SUBTAGS_RELATIVE_PATH)?;
+        let default_content = checked_file(&root, DEFAULT_CONTENT_RELATIVE_PATH)?;
         let bcp47 = checked_dir(&root, BCP47_RELATIVE_PATH)?;
         let plurals = checked_file(&root, PLURALS_RELATIVE_PATH)?;
         let currency_data = checked_file(&root, CURRENCY_DATA_RELATIVE_PATH)?;
@@ -104,6 +107,7 @@ impl CldrSource {
         input_files.push(aliases.clone());
         input_files.push(parent_locales.clone());
         input_files.push(likely_subtags.clone());
+        input_files.push(default_content.clone());
         input_files.extend(json_files(&bcp47)?);
         input_files.push(plurals.clone());
         input_files.push(currency_data.clone());
@@ -165,6 +169,7 @@ impl CldrSource {
             aliases,
             parent_locales,
             likely_subtags,
+            default_content,
             bcp47,
             plurals,
             currency_data,
@@ -188,6 +193,10 @@ impl CldrSource {
 
     pub(crate) fn likely_subtags(&self) -> &Path {
         &self.likely_subtags
+    }
+
+    pub(crate) fn default_content(&self) -> &Path {
+        &self.default_content
     }
 
     pub(crate) fn bcp47(&self) -> &Path {

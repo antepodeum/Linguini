@@ -21,6 +21,7 @@ pub(crate) struct LocaleCoverage {
     pub(crate) extension_type_aliases: usize,
     pub(crate) subdivision_aliases: usize,
     pub(crate) locale_candidates: usize,
+    pub(crate) default_content_locales: usize,
 }
 
 pub(crate) fn generate_locale_tables(
@@ -28,6 +29,8 @@ pub(crate) fn generate_locale_tables(
     parent_locales_path: &Path,
     likely_subtags_path: &Path,
     bcp47_path: &Path,
+    default_content_path: &Path,
+    source_locales: &[String],
 ) -> Result<(TokenStream, LocaleCoverage), String> {
     let aliases = read_json(aliases_path)?;
     let parent_locales = read_json(parent_locales_path)?;
@@ -74,11 +77,36 @@ pub(crate) fn generate_locale_tables(
     let subdivision_aliases = alias_entries(aliases, "subdivisionAlias", true, aliases_path)?;
     extension_type_aliases.extend(subdivision_extension_aliases(&subdivision_aliases)?);
     extension_type_aliases.sort();
+    let default_content = read_json(default_content_path)?;
+    let default_content = default_content
+        .get("defaultContent")
+        .and_then(Value::as_array)
+        .ok_or_else(|| {
+            format!(
+                "{}: missing defaultContent array",
+                default_content_path.display()
+            )
+        })?
+        .iter()
+        .map(|value| {
+            value
+                .as_str()
+                .map(|locale| locale.replace('_', "-"))
+                .ok_or_else(|| {
+                    format!(
+                        "{}: defaultContent must contain strings",
+                        default_content_path.display()
+                    )
+                })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     let locale_candidates = language_aliases
         .iter()
         .map(|(key, _)| key.clone())
         .chain(parent_locales.iter().map(|(key, _)| key.clone()))
         .chain(likely_subtags.iter().map(|(key, _)| key.clone()))
+        .chain(source_locales.iter().cloned())
+        .chain(default_content.iter().cloned())
         .collect::<BTreeSet<_>>();
 
     let language_alias_table = string_lookup("generated_language_alias", &language_aliases);
@@ -113,6 +141,7 @@ pub(crate) fn generate_locale_tables(
         extension_type_aliases: extension_type_aliases.len(),
         subdivision_aliases: subdivision_aliases.len(),
         locale_candidates: locale_candidates.len(),
+        default_content_locales: default_content.len(),
     };
 
     Ok((

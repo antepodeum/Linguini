@@ -56,3 +56,40 @@ fn resolution_table_includes_pinned_parents_aliases_scripts_and_custom_tags() {
     assert_eq!(resolutions, plan.resolutions());
     assert!(ProjectLocalePlan::new([]).resolutions().is_empty());
 }
+
+#[test]
+fn resolution_covers_pinned_regional_and_default_content_locales() {
+    let plan = ProjectLocalePlan::new(["ar", "en", "de", "pt", "zh", "zh-Hant", "sr", "he"]);
+    let resolutions = plan.resolutions();
+    for (input, expected) in [
+        ("ar-eg", "ar"),
+        ("ar-ae", "ar"),
+        ("ar-001", "ar"),
+        ("en-us", "en"),
+        ("de-de", "de"),
+        ("pt-br", "pt"),
+        ("zh-hans-cn", "zh"),
+        ("zh-hant-tw", "zh-Hant"),
+        ("sr-cyrl-rs", "sr"),
+        ("iw", "he"),
+    ] {
+        assert_eq!(
+            plan.fallback_chain(input, None).first().map(String::as_str),
+            Some(expected),
+            "fallback for {input}"
+        );
+        assert_eq!(
+            resolutions.get(input).map(String::as_str),
+            Some(expected),
+            "normalization for {input}"
+        );
+    }
+    assert!(!resolutions.contains_key("fr-ca"));
+    assert_eq!(
+        ProjectLocalePlan::new(["ar", "ar-EG"])
+            .resolutions()
+            .get("ar-eg")
+            .map(String::as_str),
+        Some("ar-EG")
+    );
+}

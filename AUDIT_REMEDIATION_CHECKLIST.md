@@ -751,6 +751,12 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #208 — Use the shared CLDR fallback graph. Rust codegen, CLI fallback composition, and
       generated locale normalization consume the canonical pinned graph; generated runtime uses
       one project-specific lookup with no independent truncation or script heuristic.
+      GEN-A141 adds all pinned source/default-content locales to the supplemental candidates,
+      fixing regional inputs such as ar-EG and en-US. The sorted compiler inventory grows from
+      8,460 to 9,082 tags; explicit project names keep precedence, unknown inputs have no implicit
+      base fallback, and canonical guards do not accept aliases. Exhaustive Gregorian planner
+      coverage now reaches 765 distinct locale records, up from 508; other CLDR tables retain
+      exact bytes. Generated applications still contain only project-resolvable lookup entries.
 - [x] #209 — Reject an invalid base locale.
 - [x] #210 — Reject unknown text direction.
 - [x] #211 — Remove `targets.ts.module` and all CJS documentation/templates. The parser retains

@@ -11,7 +11,13 @@ export const localeDirections = /** @type {const} */ ({
 const localeResolution = /** @type {Readonly<Record<string, Locale>>} */ (/** @type {unknown} */ ({
   __proto__: null,
   "ru": "ru",
+  "ru-by": "ru",
   "ru-cyrl": "ru",
+  "ru-kg": "ru",
+  "ru-kz": "ru",
+  "ru-md": "ru",
+  "ru-ru": "ru",
+  "ru-ua": "ru",
   "rus": "ru",
 }));
 

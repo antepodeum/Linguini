@@ -30,6 +30,8 @@ pub(crate) fn generate_compiled_tables(source: &CldrSource) -> Result<GeneratedT
         source.parent_locales(),
         source.likely_subtags(),
         source.bcp47(),
+        source.default_content(),
+        source.locales(),
     )?;
     let plural_source = fs::read_to_string(source.plurals())
         .map_err(|error| format!("{}: {error}", source.plurals().display()))?;

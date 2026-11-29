@@ -131,7 +131,7 @@ fn all_source_selectable_pinned_gregorian_skeletons_resolve_their_symbol_plans()
             }
         }
     }
-    assert_eq!(locales.len(), 508);
+    assert_eq!(locales.len(), 765);
     assert!(
         checked > 10_000,
         "insufficient pinned skeleton coverage: {checked}"

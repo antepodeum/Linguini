@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn locale_resolution_rejects_inherited_names_without_reading_prototype_properties() {
-        for locale in ["en", "ar", "en-US"] {
+        for locale in ["en", "ar", "en-US", "de", "pt", "zh", "zh-Hant", "sr"] {
             let (files, _) =
                 crate::test_runtime::root_project_files(locale, "root\n", "root = READY\n");
             let script = r#"
@@ -123,6 +123,16 @@ try {
   assert.equal(isLocale(baseLocale.toUpperCase()),false);
   if (baseLocale==='en') assert.equal(normalizeLocale('en-AU'),baseLocale);
   if (baseLocale==='en') assert.equal(isLocale('en-AU'),false);
+  const regionalTags={en:['en-US','en-GB'],ar:['ar-EG','ar-AE','ar-001'],de:['de-DE'],pt:['pt-BR'],zh:['zh-Hans-CN'],'zh-Hant':['zh-Hant-TW'],sr:['sr-Cyrl-RS']};
+  for (const regional of regionalTags[baseLocale]??[]) {
+    assert.equal(normalizeLocale(regional),baseLocale);
+    assert.equal(normalizeLocale(regional.toUpperCase()),baseLocale);
+    assert.equal(isLocale(regional),false);
+    assert.equal(createLinguini(regional),base);
+    assert.equal(await prepareLinguini(regional),base);
+    assert.equal(configureLinguini({language:regional}),base);
+    assert.equal(createLinguiniProvider({getLocale:()=>regional}).root,'READY');
+  }
   assert.equal(isLocale(baseLocale),true);
 } finally {delete Object.prototype[key];}
 console.log('ok');

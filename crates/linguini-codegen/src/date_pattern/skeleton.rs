@@ -289,7 +289,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(locales.len(), 508);
+        assert_eq!(locales.len(), 765);
         assert!(
             checked > 15_000,
             "insufficient pinned width coverage: {checked}"

@@ -76,7 +76,8 @@ pub fn locale_fallback_chain(locale: &str) -> Result<Vec<String>, LocaleError> {
     locale_fallback_chain_for(locale, LocaleFallbackComponent::Main)
 }
 
-/// Locale tags represented by the pinned CLDR supplemental resolution graph.
+/// Locale tags represented by pinned CLDR source/default-content inventories and
+/// the supplemental resolution graph.
 pub fn locale_resolution_candidates() -> &'static [&'static str] {
     GENERATED_LOCALE_CANDIDATES
 }

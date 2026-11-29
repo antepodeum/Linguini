@@ -4,6 +4,19 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Regional and default-content locale normalization
+
+Regenerate output to normalize pinned regional and default-content tags that were previously
+missing from the lookup. For example, `normalizeLocale("ar-EG")` now returns declared `"ar"`,
+and `normalizeLocale("en-US")` returns declared `"en"`. Explicit declared spellings retain
+precedence; `isLocale` still accepts only exact configured identities. Unknown inputs still
+return `undefined`, with no implicit base fallback in normalization.
+
+The shared CLDR candidate inventory now includes all 766 source locales and 355 default-content
+locales, alongside the supplemental candidates. Its sorted union grows from 8,460 to 9,082 tags.
+Rust callers iterating `locale_resolution_candidates()` therefore see additional pinned tags;
+function signatures and fallback policy are unchanged.
+
 ## Reusing active deferred message sets
 
 Rebuild SvelteKit output to reuse a completed active larger message set when a later action

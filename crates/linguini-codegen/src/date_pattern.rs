@@ -391,7 +391,7 @@ mod tests {
                 Err(DatePatternError::MissingSkeleton { .. })
             ));
         }
-        assert_eq!(locales.len(), 508);
+        assert_eq!(locales.len(), 765);
         assert!(
             quarters > 900,
             "insufficient quarter skeleton coverage: {quarters}"
@@ -423,7 +423,7 @@ mod tests {
                 locales.insert(dates.locale, dates);
             }
         }
-        assert_eq!(locales.len(), 508);
+        assert_eq!(locales.len(), 765);
         for (locale, dates) in locales {
             let widths = |patterns: FormatWidths| {
                 [

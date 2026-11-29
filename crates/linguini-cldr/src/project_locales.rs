@@ -71,7 +71,8 @@ impl<'a> ProjectLocalePlan<'a> {
     }
 
     /// Deterministic lowercase input tags mapped to declared project locale names.
-    /// Includes pinned CLDR candidates and the declared languages' likely scripts.
+    /// Includes pinned source/default-content locales, supplemental candidates, and
+    /// the declared languages' likely scripts.
     /// Unresolvable candidates are omitted rather than assigned an implicit base.
     pub fn resolutions(&self) -> BTreeMap<String, String> {
         let mut candidates = locale_resolution_candidates()

@@ -2541,3 +2541,57 @@ and warnings, and the fixture passes the official Svelte autofixer.
 
 Shared-page ownership, concurrent pending subset reuse, partial overlaps, and global request/byte
 optimality remain open under OPT-A8 and MOD-A4. This bounded improvement does not close them.
+
+
+## Pinned regional and default-content locale lookup
+
+GEN-A141 fixes a discrepancy between the shared fallback planner and generated normalization.
+A project declaring Arabic resolved `ar-EG` through native fallback, but its generated lookup
+returned `undefined`. The candidate table contained supplemental alias/parent/likely-subtag keys,
+omitting 267 actual source locales and 355 separately listed default-content locales. The offline
+generator now includes both verified inventories. The sorted union grows from 8,460 to 9,082 tags.
+Project plans retain only entries resolvable to their declared locales, preserve exact declared
+spellings and canonical guard behavior, and do not add an implicit base for unknown inputs.
+
+The pinned CLDR source commit is unchanged. Adding `defaultContent.json` contributes exactly one
+5,125-byte input: the independently reconstructed old/new 6,162/6,163-file profiles match both
+source-tree hash pins. A direct comparison verifies the generated candidate array equals the
+sorted union of the source inventories and existing supplemental keys. Removing that one array
+from old/new compiler artifacts leaves byte-identical remaining tables. Number/date/plural
+semantics, symbols, and all other CLDR tables therefore retain their bytes. The compiler artifact
+is 18,884,039 bytes, SHA-256
+`9c5f2765e50b3fa81f1b1157dc50aa9bd601ad441ced5ffd0a53e03e1e529431`.
+Offline `--check` reproduces both the artifact and manifest byte for byte.
+
+The regression executes generated entry APIs for English, Arabic, regional English, German,
+Portuguese, Chinese, Traditional Chinese, and Serbian. Regional/default-content tags, case
+variants, prototypes, invalid inputs, canonical guards, direction, providers, preparation, and
+configuration retain their contracts. Common candidate-driven tests now reach 765 distinct
+Gregorian records instead of 508, without skipping newly reachable cases. All style, skeleton,
+year-width, quarter-symbol, and date-plan checks pass. Week-family coverage pins the exact
+thirteen branching locale tags instead of merely counting nine; four newly reached regional
+defaults share their existing language wording. Native date-preview coverage also expands to
+765 records.
+
+All 45 CLDR, 39 maintainer, 95 shared-planner, 263 emitter, and 130 CLI unit tests pass.
+Fresh native NodeNext/Bundler consumers pass both declaration-only `allowJs: false` and generated
+JSDoc checking. Standalone checked JavaScript also passes TypeScript 5.9.3 and 6.0.3. Only four
+active lookup goldens change; declarations, source maps, helper implementations, and message
+snapshots retain their bytes.
+
+This is a correctness expansion with a byte cost, not a size optimization:
+
+| Complete generated lookup module | Before raw/gzip/Brotli | After raw/gzip/Brotli |
+| --- | ---: | ---: |
+| Russian baseline | 997 / 398 / 334 | 1,099 / 417 / 352 |
+| English/French project, including both complete-project copies | 3,075 / 759 / 579 | 4,135 / 914 / 665 |
+
+The production site still passes its three-page/nine-locale graph with twenty-seven initial
+payloads. French home remains 8,503 raw / 3,701 gzip bytes and chunk-lab 111 / 117. The complete
+setter-only graphs remain one chunk with zero catalogs, but required normalization entries add
+1,215 raw bytes each: server 5,500 → 6,715 and client 22,286 → 23,501. The fix adds lookup entries
+without a runtime CLDR parser, extra normalization dispatch, or a new loading mechanism. Arbitrary tag/extension matching
+and the broader exact-delivery and formatter requirements remain separate open work.
+
+Targeted all-target Clippy passes with warnings denied. Formatting, executable documentation
+registration, and the tracked build-artifact guard pass.

@@ -125,7 +125,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "67ca3408635904e52070900a47f564491e7c8e56e28ec28fd7410b410a098caa"
+        "9c5f2765e50b3fa81f1b1157dc50aa9bd601ad441ced5ffd0a53e03e1e529431"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -134,7 +134,8 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     assert_eq!(manifest["coverage"]["extension_key_aliases"], 0);
     assert_eq!(manifest["coverage"]["extension_type_aliases"], 343);
     assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
-    assert_eq!(manifest["coverage"]["locale_candidates"], 8_460);
+    assert_eq!(manifest["coverage"]["locale_candidates"], 9_082);
+    assert_eq!(manifest["coverage"]["default_content_locales"], 355);
     assert_eq!(manifest["coverage"]["number_locales"], 766);
     assert_eq!(manifest["coverage"]["numbering_systems"], 78);
     assert_eq!(manifest["coverage"]["currency_fraction_rules"], 75);
