@@ -21,6 +21,13 @@ declaration = true
 sources = ["src"]
 ```
 
+Native lazy imports prepare their additional selected-locale messages before evaluation.
+When two actions overlap, a subset can wait for an already loading superset selected by the
+build for the same page, request, and locale. It then uses that payload without another locale
+request. A failed larger payload leaves the subset free to load its own file. This optimization
+currently applies when one page owns the additional payloads; other ownership shapes retain
+separate preparation.
+
 Use the SvelteKit build adapter:
 
 ```ts

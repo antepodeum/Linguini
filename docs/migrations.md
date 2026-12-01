@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Concurrent deferred SvelteKit actions
+
+Rebuild the application with the updated SvelteKit adapter. No application configuration or
+message-source changes are required. A subset action now waits for an already loading,
+build-proven superset in the same request, route, and locale instead of fetching its own locale
+file. A failed superset falls back to the subset's own payload; replaced requests and routes
+still abort before evaluating the action. Internal build-linked preparation accepts the
+optional candidate directories supplied by the linker; applications should keep native imports.
+
 ## Per-mille requests and numeric symbol slots
 
 Rebuild generated output to use `@number(style = "permille")`, including typed defaults,

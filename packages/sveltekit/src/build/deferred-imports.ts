@@ -96,7 +96,7 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
                 coverageLists.set(key,list);
                 declarations.push(`const ${list}=[${key}];`);
               }
-              replacement=`(${covered}(${descriptor},${list},${locale}())?${original}:${replacement})`;
+              replacement=`(${covered}(${descriptor},${list},${locale}())?${original}:${prepare}(${descriptor},${locale},${list}).then(() => ${original}))`;
               usesCoverage=true;
             }
           }

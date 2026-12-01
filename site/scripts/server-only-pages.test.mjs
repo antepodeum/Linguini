@@ -226,6 +226,13 @@ test('CSR-disabled pages render localization without client payloads, and childr
         if(javaScriptEnabled) {
           await page.locator('button:not([disabled])').first().waitFor();
           const initial=origin+'/'+payloads['/variants'].en;
+          const delivered=[...new Set(scripts.filter(url=>url.endsWith('.js')))];
+          const costs=await Promise.all(delivered.map(async url=>{
+            const code=await readFile(join(outputRoot,new URL(url).pathname));
+            return {raw:code.length,gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length};
+          }));
+          context.diagnostic(JSON.stringify({page:'variants-initial-client',live,files:delivered.length,
+            ...Object.fromEntries(['raw','gzip','brotli'].map(key=>[key,costs.reduce((sum,cost)=>sum+cost[key],0)]))}));
           const first=scripts.length;
           await page.getByRole('button',{name:'One',exact:true}).click();
           await page.locator('[data-variant]').filter({hasText:'EN_CLIENT_PAGE:1'}).waitFor();
@@ -233,11 +240,21 @@ test('CSR-disabled pages render localization without client payloads, and childr
           assert.equal(await page.evaluate(async url=>Object.keys(await import(url)).length,origin+'/'+variantModule),3,'only consumed action exports survive host optimization');
           assert.deepEqual(scripts.slice(first).filter(url=>url.endsWith('.js')),[origin+'/'+variantModule]);
           const second=scripts.length;
+          let releaseCombined,combinedStarted;
+          const heldCombined=new Promise(resolve=>{releaseCombined=resolve;});
+          const requestedCombined=new Promise(resolve=>{combinedStarted=resolve;});
+          const combinedUrl=origin+'/'+combined.en;
+          await page.route(combinedUrl,async route=>{combinedStarted();await heldCombined;await route.continue();});
           await page.getByRole('button',{name:'Both',exact:true}).click();
-          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY/EN_NESTED:2'}).waitFor();
-          assert.deepEqual(scripts.slice(second).filter(url=>url.endsWith('.js')),[origin+'/'+combined.en]);
+          await requestedCombined;
           await page.getByRole('button',{name:'Two',exact:true}).click();
-          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY:3'}).waitFor();
+          releaseCombined();
+          await page.locator('[data-variant]').filter({hasText:/^EN_SERVER_ONLY(?:\/EN_NESTED)?:3$/}).waitFor();
+          await page.unroute(combinedUrl);
+          assert.deepEqual(scripts.slice(second).filter(url=>url.endsWith('.js')),[combinedUrl],
+            'a subset action must share its in-flight superset instead of fetching another locale asset');
+          await page.getByRole('button',{name:'Two',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY:4'}).waitFor();
           assert.deepEqual(messageRequests(),[initial,origin+'/'+combined.en],'an active completed superset covers its subset without another request');
           const switching=scripts.length;
           await page.getByRole('button',{name:'French',exact:true}).click();
@@ -246,7 +263,7 @@ test('CSR-disabled pages render localization without client payloads, and childr
             [origin+'/'+payloads['/variants'].fr,origin+'/'+combined.fr].sort());
           const prepared=scripts.length;
           await page.getByRole('button',{name:'Two',exact:true}).click();
-          await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY:4'}).waitFor();
+          await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY:5'}).waitFor();
           assert.equal(scripts.length,prepared,'prepared locale changes retain the same cached module and payload');
           const navigating=scripts.length;
           await page.getByRole('link',{name:'Prepared page'}).click();
@@ -255,14 +272,14 @@ test('CSR-disabled pages render localization without client payloads, and childr
           assert.deepEqual(scripts.slice(navigating).filter(url=>url.includes('/assets/linguini/')),[origin+'/'+payloads['/variants-prepared'].en]);
           const ready=scripts.length;
           await page.getByRole('button',{name:'Both',exact:true}).click();
-          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY/EN_NESTED:5'}).waitFor();
+          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY/EN_NESTED:6'}).waitFor();
           assert.equal(scripts.length,ready,'a shared caller must use the prepared page payload and cached native module');
           await page.getByRole('button',{name:'French',exact:true}).click();
           await page.locator('h1').filter({hasText:'FR_SERVER_ONLY'}).waitFor();
           assert.deepEqual(scripts.slice(ready).filter(url=>url.endsWith('.js')),[origin+'/'+payloads['/variants-prepared'].fr],'a new route must not inherit activated additional payloads');
           const french=scripts.length;
           await page.getByRole('button',{name:'Both',exact:true}).click();
-          await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY/FR_NESTED:6'}).waitFor();
+          await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY/FR_NESTED:7'}).waitFor();
           assert.equal(scripts.length,french);
         } else assert.deepEqual(messageRequests(),[],'SSR variant data requires no browser localization payload');
         if(!javaScriptEnabled) {

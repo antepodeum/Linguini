@@ -3,7 +3,10 @@ import {getPageMessage,preparePageMessages} from './page.svelte.js';
 import type {PageMessages} from './message-payload.js';
 
 interface RequestContext {locale:string}
-interface DeferredDirectory {ready:string|false}
+interface DeferredDirectory {
+  ready:string|false;
+  pending?:{locale:string;promise:Promise<void>};
+}
 interface DeferredRequest {
   active:Map<string,DeferredDirectory>;
   messages:Map<string,Record<string,unknown>>;
@@ -26,7 +29,7 @@ export async function prepareDeferredCurrentPageMessages(locale: string): Promis
   await Promise.all([...state.active].map(([directory,entry]) => prepareDirectory(request,state,directory,entry,locale)));
 }
 
-export async function prepareDeferredPageMessages(routes: Readonly<Record<string,string>>,getLocale: () => string): Promise<void> {
+export async function prepareDeferredPageMessages(routes: Readonly<Record<string,string>>,getLocale: () => string,covering?:readonly string[]): Promise<void> {
   const request = requestContext();
   const route = page.route.id;
   const directory = route && Object.hasOwn(routes,route) ? routes[route] : undefined;
@@ -37,11 +40,13 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
     deferred.set(request,state);
   }
   const entry = state.active.get(directory) ?? {ready:false};
-  state.active.set(directory,entry);
   try {
     for (;;) {
       const locale = getLocale();
-      await prepareDirectory(request,state,directory,entry,locale);
+      const covered = covering && await preparePendingCoverage(request,state,route,covering,locale);
+      if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
+      if (covering && getLocale() !== locale) continue;
+      if (!covered) await prepareDirectory(request,state,directory,entry,locale);
       if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
       if (getLocale() === locale) return;
     }
@@ -51,10 +56,36 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
   }
 }
 
-async function prepareDirectory(request: RequestContext,state: DeferredRequest,directory: string,entry: DeferredDirectory,locale: string): Promise<void> {
-  const messages = await directoryMessages(directory,locale);
-  if (requestContext() !== request) return;
-  storeDirectory(state,directory,entry,locale,messages);
+function prepareDirectory(request: RequestContext,state: DeferredRequest,directory: string,entry: DeferredDirectory,locale: string): Promise<void> {
+  if (entry.pending?.locale === locale) return entry.pending.promise;
+  const promise = directoryMessages(directory,locale).then(messages => {
+    if (requestContext() === request) storeDirectory(state,directory,entry,locale,messages);
+  });
+  const pending = {locale,promise};
+  entry.pending = pending;
+  state.active.set(directory,entry);
+  return promise.finally(() => {
+    if (entry.pending === pending) entry.pending = undefined;
+  });
+}
+
+/** Join only a build-proven superset already loading in this request and locale. */
+async function preparePendingCoverage(request:RequestContext,state:DeferredRequest,route:string|null,covering:readonly string[],locale:string): Promise<boolean> {
+  for (const directory of covering) {
+    const entry = state.active.get(directory);
+    if (!entry) continue;
+    if (entry.ready === locale) return true;
+    if (entry.pending?.locale !== locale) continue;
+    try {
+      await entry.pending.promise;
+    } catch {
+      // An unrelated message in the larger payload must not prevent this subset's own load.
+      continue;
+    }
+    if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
+    return true;
+  }
+  return false;
 }
 
 function directoryMessages(directory:string,locale:string): Promise<PageMessages> {

@@ -2866,3 +2866,36 @@ The artifact grows by 63,455 to 18,947,494 bytes, SHA-256
 manifest SHA-256 is `96e101d9301c564f473ab5790170cd0c62c1ffb0c7c1449ab4122c571888ea4e`.
 The profile ends in `scaling-symbol-slots+layout-v16`. These are compiler inputs, not application
 payloads. Broader number-pattern, style, and exact page-delivery requirements remain open.
+
+
+## Joining pending deferred supersets
+
+GEN-A149 extends build-proven subset coverage to an active superset still loading for the same
+request, route, and locale. Preparation waits for message storage before native action-module
+evaluation. Failed supersets leave the subset's own load available, and request/route replacement
+aborts without fetching its asset or publishing into another request. A covered subset does not
+activate a redundant directory for later locale switches. Same-directory preparation also reuses
+its in-flight request-local task. Runtime CLDR parsing and message-set comparison are not added.
+
+The held-response Chromium regression reproduces the extra request with `bf8d884` and passes
+with the new runtime on both prerendered and live SSR pages. The original completed-coverage,
+cached native state, sparse fallback, selected-locale switching, prepared shared-page, no-JS,
+formatter, and concurrent SSR assertions remain. Nine focused Kit tests and the strict TypeScript
+package build pass. The official Svelte 5.55.8 autofixer reports no issues or suggestions.
+
+For the real English variant page, the bodies of all 18 initially requested JavaScript files
+have these costs (gzip/Brotli summed per file, including framework code):
+
+| Measurement | Before | After |
+| --- | ---: | ---: |
+| Raw | 101,134 | 101,585 |
+| Gzip | 39,413 | 39,590 |
+| Brotli | 35,514 | 35,672 |
+
+The concurrent action avoids one additional subset locale file (50 raw / 70 gzip / 54 Brotli
+bytes) and its request; the 65/81/69-byte superset was already requested by the larger action.
+The page's initial file count stays equal. The larger initial helper cost is explicit: this is
+a request-count correction, not a total-byte reduction. Asset bodies are measured independently
+of browser caching, transport headers, and timing; no latency or retained-heap gain is claimed.
+Shared deferred ownership, partial overlap, finer capability pruning, and global request/byte
+optimality retain their open criteria.

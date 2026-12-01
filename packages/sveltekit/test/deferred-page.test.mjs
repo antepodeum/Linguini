@@ -147,6 +147,80 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   await module.prepareDeferredPageMessages(routes(retry),getLocale);
   assert.equal(module.getDeferredPageMessage(1,'fr'),'RETRIED');
 
+  // A subset must wait for an in-flight covering action without activating its own asset.
+  newRequest();
+  const wide = path.join(root,'wide'), subset = path.join(root,'subset');
+  const wideTag = await payload(wide,'fr','WIDE_FR');
+  await payload(wide,'en','WIDE_EN');
+  const wideDirectory = pathToFileURL(wide+path.sep).href;
+  control.gates.set(wideTag,new Promise(resolve => {release=resolve;}));
+  const wideStarted = started(wideTag);
+  const wideLoad = module.prepareDeferredPageMessages(routes(wide),getLocale);
+  await wideStarted;
+  const subsetLoad = module.prepareDeferredPageMessages(routes(subset),getLocale,[wideDirectory]);
+  let subsetReady = false;
+  subsetLoad.then(() => {subsetReady=true;});
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(subsetReady,false,'a pending payload is not ready for module evaluation');
+  release();
+  await Promise.all([wideLoad,subsetLoad]);
+  assert.equal(module.getDeferredPageMessage(1,'fr'),'WIDE_FR');
+  assert.equal(control.events.includes('subset:fr'),false);
+  await module.prepareDeferredCurrentPageMessages('en');
+  assert.equal(control.events.includes('subset:en'),false,'a covered subset must not become an active directory for later locale changes');
+  assert.equal(module.getDeferredPageMessage(1,'en'),'WIDE_EN');
+
+  for (const change of ['request','route']) {
+    newRequest();
+    const interrupted = path.join(root,'interrupted-'+change), unused = path.join(root,'unused-'+change);
+    const interruptedTag = await payload(interrupted,'fr','MUST_NOT_PUBLISH');
+    control.gates.set(interruptedTag,new Promise(resolve => {release=resolve;}));
+    const interruptedStarted = started(interruptedTag);
+    const interruptedLoad = module.prepareDeferredPageMessages(routes(interrupted),getLocale);
+    const wideAborted = assert.rejects(interruptedLoad,{name:'AbortError'});
+    await interruptedStarted;
+    const waiting = module.prepareDeferredPageMessages(routes(unused),getLocale,[pathToFileURL(interrupted+path.sep).href]);
+    const subsetAborted = assert.rejects(waiting,{name:'AbortError'});
+    if(change==='request') newRequest(); else module.page.route={id:'/other'};
+    release();
+    await Promise.all([wideAborted,subsetAborted]);
+    assert.equal(control.events.includes('unused-'+change+':fr'),false);
+    if(change==='request') assert.throws(() => module.getDeferredPageMessage(1,'fr'),/not prepared/);
+  }
+
+  newRequest();
+  const frenchWide = path.join(root,'locale-wide'), englishSubset = path.join(root,'english-subset');
+  const frenchTag = await payload(frenchWide,'fr','FRENCH_WIDE');
+  await payload(frenchWide,'en','ENGLISH_WIDE');
+  await payload(englishSubset,'en','ENGLISH_SUBSET');
+  control.gates.set(frenchTag,new Promise(resolve => {release=resolve;}));
+  const frenchStarted = started(frenchTag);
+  const frenchLoading = module.prepareDeferredPageMessages(routes(frenchWide),getLocale);
+  await frenchStarted;
+  locale='en';
+  await module.prepareDeferredPageMessages(routes(englishSubset),getLocale,[pathToFileURL(frenchWide+path.sep).href]);
+  assert.equal(module.getDeferredPageMessage(1,'en'),'ENGLISH_SUBSET','a different locale cannot cover the required payload');
+  release();
+  await frenchLoading;
+
+  // Failure of the superset must not reject a valid, smaller payload.
+  newRequest();
+  const failing = path.join(root,'failing-wide'), surviving = path.join(root,'surviving-subset');
+  await mkdir(failing,{recursive:true});
+  await writeFile(path.join(failing,'fr.js'),
+    `const control=globalThis.__linguiniPayloadTest;control.notify?.('failing-wide:fr');await control.gates.get('failing-wide:fr');throw Error('unused wide message');`);
+  await payload(surviving,'fr','SUBSET_SURVIVES');
+  control.gates.set('failing-wide:fr',new Promise(resolve => {release=resolve;}));
+  const failureStarted = started('failing-wide:fr');
+  const failureLoad = module.prepareDeferredPageMessages(routes(failing),getLocale);
+  const expectedFailure = assert.rejects(failureLoad,/unused wide message/);
+  await failureStarted;
+  const survivingLoad = module.prepareDeferredPageMessages(routes(surviving),getLocale,[pathToFileURL(failing+path.sep).href]);
+  release();
+  await Promise.all([expectedFailure,survivingLoad]);
+  assert.equal(module.getDeferredPageMessage(1,'fr'),'SUBSET_SURVIVES');
+  assert.equal(control.events.filter(tag => tag === 'surviving-subset:fr').length,1);
+
   newRequest();
   const changing = path.join(root,'changing');
   const changingTag = await payload(changing,'fr','CHANGING_FR');
