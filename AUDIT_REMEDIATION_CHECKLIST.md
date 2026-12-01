@@ -624,7 +624,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       Internal scientific lowering also compiles localized exponent separators and signs,
       preserving bidirectional marks and literal digits within those symbols. Standard scientific
       and engineering notation are now source-selectable (GEN-A92/A127); other unimplemented
-      styles retain their OPT-A1/A2 scope.
+      styles retain their #9/#178/OPT-A2 scope and must preserve OPT-A1's compilation boundary.
       Per-mille is now source-selectable through the same numeric plan (GEN-A147). Compiler
       affixes retain distinct unquoted scaling slots; selected percent layout/precision resolves
       its pinned per-mille symbol and scale 1000 without replacing quoted text. All 766 numeric
@@ -2199,11 +2199,22 @@ The [fixture review](docs/generated-code-review.md) records concrete remaining g
 findings, their current owners, and semantic/output verification requirements. Its open items
 remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion receipt.
 
-- [-] OPT-A1 — Parse and resolve all used CLDR number, currency, date, calendar, context, zone,
+- [x] OPT-A1 — Parse and resolve all used CLDR number, currency, date, calendar, context, zone,
       skeleton, plural, and composition patterns during compilation/build. Generated code must be
       the compiled result of those patterns; it must not carry raw CLDR patterns/tables for a
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
+      GEN-A156 traces every current formatter/plural emission path through the shared static
+      plans and canonical templates. Affix slots, precision/scales, selected date fields/symbols,
+      skeleton composition, GMT labels, day periods, calendar boundaries, week wording, and
+      plural relations resolve before emission. Japanese era boundaries become a compiled
+      comparison tree; week/plural relations become direct predicates. No raw CLDR-pattern
+      interpreter or generic static-parameter formatter forwarding remains in production output.
+      The current 103 common tests, 271 emitter tests, and nine focused native date tests provide
+      execution/structure evidence, including disabled host formatting and all module shapes;
+      normal snapshot checks pass after the reviewed ISO updates. ESM-M12 supplies source
+      ownership evidence. Feature breadth (#9/#158/#178), finer specialization (OPT-A2/A4/A7),
+      and composed-page/SSR delivery retain their separate open criteria.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
       Unused year/era policies now normalize after resolving selected symbols and constant eras
       (GEN-A154). Equivalent five-calendar `F` requests share one body for each locale/offset,

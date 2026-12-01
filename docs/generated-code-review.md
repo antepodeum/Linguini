@@ -228,6 +228,7 @@ the composed-page graph and request checks specified in ESM-A3/MOD-A4.
 | GEN-A153 | Fixed: weekday occurrence within a month | Numeric `F` was rejected and had no standalone skeleton fallback. | Preserve exact pinned entries, otherwise resolve the intrinsic numeric layout during compilation. Emit direct arithmetic from the selected local day with localized digits; omit week rules, plural helpers, weekday reads, and UTC year/month reads. Independent ICU covers 75 plans and 2,175 outcomes across five locales, five calendar policies, and three offsets. Focused emitter/native/parser checks pass; native previews and six source paths add 13,050 comparisons. The shared weekday oracle regenerates its existing corpus byte-for-byte. No new browser matrix or performance claim; broader date criteria remain open. |
 | GEN-A154 | Fixed: unused calendar year policies prevented body sharing | Otherwise equal resolved field plans retained Buddhist/ROC/Japanese year policies even without a live calendar year or era field. | Normalize the unused policy only after selecting symbols and folding constant eras. Five calendar aliases share one `F` body per locale/offset in either request order and export mode. All 103 common tests and seven focused sharing/calendar tests pass, retaining 2,175 independent ICU outcomes, per-call validation/getter reads, caller errors, and distinct live year/era/week policies. No compressed-size or timing claim; broader specialization criteria remain open. |
 | GEN-A155 | Fixed: expanded ISO input years and opaque source grammar | Generated/native inputs rejected signed six-digit years; the canonical regex was maintained as one dense expression. | Name and document year/date/seconds/fraction/timezone fragments in the source template, assembling a single regex literal during generation. Match native year parsing and UTC TimeClip validation after input-offset rollover. Retain the single ISO parse, Date allocation counts, invalid calendar/width/negative-zero rejection, and supplied-Date identity/errors. All 271 emitter tests and nine focused native date tests pass. Existing epoch-field oracles now verify `toISOString()` input across the Date range; six source paths check both ISO and numeric kinds. Only the two input-validation lines change in 22 current runtime snapshots. No new browser/MSRV/version matrix or performance claim; native Date-object parity remains open. |
+| GEN-A156 | Complete: static CLDR compilation boundary | OPT-A1 remained open after the static formatter/plural plans and canonical runtime extraction were implemented. | Trace all current number/currency/date/calendar/context/zone/skeleton/composition/plural paths to build-time models and syntax owners. Selected patterns become operations, literals, and direct predicates; runtime parsers consume caller values. All 103 common tests, 271 emitter tests, and nine focused native date tests provide current execution evidence, with normal snapshot checks after reviewed updates. Close OPT-A1 only; additional formatter coverage, finer operation demand, exact delivery, and final architecture gates remain open. |
 
 Named generated imports with unresolved uses now fail explicitly rather than retaining
 their catalog barrel. Native token analysis resolves a static property/method tail to its
@@ -328,6 +329,35 @@ retired-web branch was unreachable and is removed. Ownership and backend-neutral
 checks pass. This closes syntax extraction and shared-type ownership, while exact composed-page
 closure, finer helper/representation optimization, additional formatter domains, and final
 architecture verification keep their separate open criteria.
+
+
+## Static CLDR compilation boundary
+
+GEN-A156 closes OPT-A1 after tracing the current generation paths. It builds on ESM-M12's
+syntax ownership audit and verifies what crosses from compiler data into application code:
+
+| Static input | Build-time resolution | Emitted result |
+| --- | --- | --- |
+| Number patterns, affix slots, grouping, scales, rounding, exponents, padding | `numbers.rs`, `numbers/currency.rs`, `numbers/scientific.rs`, rounding/precision plans | Selected arithmetic, final affix/separator literals, specialized helpers |
+| Date widths, skeletons, composition, quoting, contexts and names | `date_pattern`, `DatePatternPlan`, `date_symbols` | Explicit field operations and selected name vectors |
+| UTC/fixed-offset zone layouts | `date_pattern/zone.rs` | Final localized or ISO label literals and selected rollover arithmetic |
+| Calendar years, eras and day periods | `CalendarYearPlan`, `DayPeriodPlan`, the Japanese boundary-tree projection | Scalar year operations, compiled boundary comparisons, direct period choices |
+| Plural-dependent week wording | `WeekDatePlan`, `IntegerPluralPlan`, `DateLiteralChoice` | Reachable integer predicates and compiled text/field branches |
+| Cardinal rules and observed category distinctions | `PluralDecisionPlan`, `PluralRequirements`, target operand requirements | Direct comparisons, selected scalar operands and shared remainders |
+
+`ValidatedEcmaProject` validates typed input and formatter data before artifact enumeration.
+Ordinary, physical, and standalone output all use the same formatter and plural emitters.
+The canonical number/date/plural templates consume resolved plans during generation; they do
+not emit those plans as raw CLDR pattern objects or generic parameter vectors for a runtime
+interpreter. Selected name vectors and project-locale identity lookups contain resolved values.
+They do not parse CLDR syntax. Input decimal/ISO parsers operate on actual caller values.
+
+The current 103 common planner tests, 271 emitter tests, nine focused native date tests, and
+normal snapshot checks pass. The emitter run includes independent numeric/date/week/plural
+corpora, host-formatting-disabled execution, helper/field absence, and all module shapes.
+Twenty-two reviewed ISO snapshots change only their year match and date-only length check.
+This closes the compilation boundary, not unsupported formatter domains, finer helper/operation
+specialization, page/locale closure, SSR matrices, or final platform/release verification.
 
 ## Representation and allocation follow-up
 
