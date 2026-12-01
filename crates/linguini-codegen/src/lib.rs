@@ -57,7 +57,7 @@ pub use requirements::{
     StringResultFacts,
 };
 pub use types::{expression_value_type, resolve_type_name, TypeModel};
-pub use week_date::{week_date_request_plan, WeekDatePlan};
+pub use week_date::{week_date_request_plan, WeekDateKind, WeekDatePlan};
 pub use week_year::GregorianWeekYearPlan;
 
 pub use formatters::{

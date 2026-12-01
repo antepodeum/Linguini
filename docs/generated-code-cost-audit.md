@@ -3022,3 +3022,30 @@ a one-millisecond-out-of-range rejection. Exactly two validation lines change in
 current runtime snapshots. The same shared Cargo build configuration is reused; there is no
 new toolchain/profile matrix or compiler-executable copy. No byte, timing, browser-matrix,
 or retained-heap improvement is claimed. Native Date-object parity remains open.
+
+
+## Numeric week fields without wording
+
+GEN-A157 makes existing week arithmetic reachable through `w`/`ww` (week of year) and `W`
+(week of month) across Gregorian/ISO/Buddhist/ROC/Japanese policies. `WeekDateKind` owns the
+year/month distinction in the common plan; target and native evaluators no longer infer it
+from the `MMMMW` spelling. Exact pinned patterns retain precedence. Intrinsic numeric patterns
+need no plural rules or worded-family data. UTC `W` retains only day-of-month/weekday reads;
+fixed offsets retain necessary civil rollover. New numeric output contains no month names,
+era helpers, full week-year helper, or classifier. Compiler CLDR artifacts are unchanged.
+
+The independent ICU 78.3 corpus covers five locales, five calendar policies, three offsets,
+and 2,250 outcomes. Cases include week-year transitions, month weeks zero/six, leap day, BCE,
+and TimeClip endpoints; BMP/supplementary digits and a locale without cardinal rules execute.
+Generated functions run in three host time zones with epoch and supplied-Date inputs, exact
+getter counts, caller error identity, and invalid-Date validation. Native previews check every
+outcome, and six existing source paths add 13,500 native/generated comparisons. Seven focused
+common week-plan tests, the numeric emitter test, existing month-week corpus, and both existing
+sharing tests pass. No snapshot update mode is used; existing worded output remains unchanged.
+
+Non-Gregorian `yw` cannot borrow Gregorian wording: independent ICU emits the selected calendar
+year/era followed by its append-item week label, for example `2564 BE (week: 1)`. The pinned
+non-Gregorian data lacks count-specific week skeletons. Worded families and general append-item
+matching therefore remain open until the appropriate compiler metadata and composition exist.
+This numeric feature adds no new build configuration, isolated Cargo tree, or compiler copy.
+No complete-consumer byte, timing, browser-matrix, or retained-heap improvement is claimed.

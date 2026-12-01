@@ -2,6 +2,49 @@ use super::*;
 use linguini_cldr::{built_in_plural_rules, compiled_calendar_formatting, PluralOperands};
 
 #[test]
+fn numeric_fields_need_no_cardinal_rules_and_retain_exact_pattern_precedence() {
+    assert!(built_in_plural_rules("ccp").is_none());
+    for locale in ["en", "en-GB", "ccp", "en-GB-u-fw-sun"] {
+        for name in ["gregory", "buddhist", "roc", "japanese"] {
+            let calendar = compiled_calendar_formatting(locale, name).unwrap();
+            for (skeleton, kind, minimum, maximum) in [
+                ("w", WeekDateKind::Year, 1, 53),
+                ("ww", WeekDateKind::Year, 1, 53),
+                ("W", WeekDateKind::Month, 0, 6),
+            ] {
+                let plan =
+                    WeekDatePlan::compile(locale, &calendar, None, skeleton, Default::default())
+                        .unwrap();
+                assert_eq!(plan.kind, kind);
+                assert!(plan.selection.branches.is_empty());
+                assert_eq!(plan.patterns.len(), 1);
+                assert!(plan.selection.minimum >= minimum);
+                assert!(plan.selection.maximum <= maximum);
+                assert_eq!(
+                    plan.patterns[0].fields,
+                    std::collections::BTreeSet::from([skeleton.chars().next().unwrap()])
+                );
+            }
+        }
+    }
+    let mut calendar = compiled_calendar_formatting("en", "gregory").unwrap();
+    calendar.skeletons = &[("w", "'Week:' ww")];
+    let plan = WeekDatePlan::compile("en", &calendar, None, "w", Default::default()).unwrap();
+    assert_eq!(
+        plan.patterns[0].parts[0],
+        crate::DateFormatPart::Literal("Week: ".into())
+    );
+    assert!(
+        matches!(&plan.patterns[0].parts[1],crate::DateFormatPart::Field(field) if field.symbol=='w' && field.width==2)
+    );
+    for unsupported in ["www", "WW", "yW"] {
+        assert!(
+            WeekDatePlan::compile("en", &calendar, None, unsupported, Default::default()).is_err()
+        );
+    }
+}
+
+#[test]
 fn pinned_month_week_families_specialize_their_exact_reachable_domain() {
     let mut checked = 0;
     let mut branching = std::collections::BTreeSet::new();

@@ -220,7 +220,9 @@ These qualified names affect annotations only.
 
 
 
-`linguini_codegen::WeekDatePlan` resolves the canonical Gregorian `yw` and `MMMMW` families. Its
+`linguini_codegen::WeekDatePlan` resolves numeric `w`/`ww`/`W` fields for all supported calendars
+and canonical Gregorian `yw`/`MMMMW` wording families. `WeekDateKind` distinguishes week-of-year
+from week-of-month evaluation independently of request spelling. Its
 `IntegerPluralPlan` specializes ordered cardinal rules and projected results over the proven
 integer domain 1–53, preserving overlaps while merging equal outputs and removing unreachable
 patterns. `for_skeleton` also selects month-week wording over its reachable subset of 0–6,
@@ -749,6 +751,12 @@ surface. Current guarantees are:
   It uses the day of month at the selected fixed offset for every supported calendar, with
   localized digits. Only width one is supported. It differs from week-of-month `W` below
   and requires no territory week rules or cardinal data.
+  Numeric week skeletons `w` and `ww` format week-of-year 1–53; `ww` pads to two digits.
+  `W` formats week-of-month 0–6, with incomplete first weeks following the selected minimum-days
+  rule. These numeric requests work for all supported calendar policies, with localized digits
+  and fixed offsets, and need no cardinal rules or worded-pattern data. For `2021-01-01`,
+  `en-GB` produces `53` for `w` and `0` for `W`; `en` produces `1` for either, or `01` for `ww`.
+  Other widths are unsupported. Exact pinned patterns retain precedence over numeric fallback.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
   first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed Gregorian
   week years for all supported calendars; `y` follows the selected calendar's era rules. `YY` keeps the last two absolute digits and the sign;

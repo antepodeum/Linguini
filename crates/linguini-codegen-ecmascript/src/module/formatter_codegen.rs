@@ -343,10 +343,7 @@ fn formatter_alias(name: &str, binding: &str, exported: bool) -> String {
 #[derive(PartialEq, Eq)]
 enum DateFormatterPlan {
     Pattern(linguini_codegen::DatePatternPlan),
-    Week {
-        plan: linguini_codegen::WeekDatePlan,
-        month: bool,
-    },
+    Week(linguini_codegen::WeekDatePlan),
 }
 
 impl DateFormatterPlan {
@@ -358,10 +355,7 @@ impl DateFormatterPlan {
         if let Some(plan) = linguini_codegen::week_date_request_plan(locale, request)
             .expect("validated CLDR week request")
         {
-            Self::Week {
-                plan,
-                month: request.argument("skeleton") == Some("MMMMW"),
-            }
+            Self::Week(plan)
         } else {
             Self::Pattern(
                 linguini_codegen::DatePatternPlan::for_request(locale, dates, request)
@@ -380,8 +374,8 @@ fn generated_date_request(
     shared_tables: &mut DateTables,
 ) -> (String, DateHelperRequirements) {
     let plan = match plan {
-        DateFormatterPlan::Week { plan, month } => {
-            return week::generate(locale, dates, plan, *month, name, exported, shared_tables);
+        DateFormatterPlan::Week(plan) => {
+            return week::generate(locale, dates, plan, name, exported, shared_tables);
         }
         DateFormatterPlan::Pattern(plan) => plan,
     };

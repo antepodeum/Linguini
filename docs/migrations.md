@@ -4,6 +4,19 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Numeric week fields
+
+Rebuild output to use `@date(skeleton = "w")`, `"ww"`, or `"W"` for numeric week-of-year
+or week-of-month. All supported calendars use their effective territory/ISO conventions,
+localized digits, and selected fixed offset. These requests require no cardinal rules or
+wording data. `ww` pads to two digits; `W` remains one digit, including week zero where required.
+Worded non-Gregorian `yw`/`MMMMW` requests remain unsupported.
+
+Rust callers constructing `WeekDatePlan` must initialize `kind` with `WeekDateKind::Year` or
+`WeekDateKind::Month`, re-exported by `linguini-codegen`. Backends should select the week
+calculation from this compiled kind rather than a particular source skeleton string.
+`week_date_request_plan` now recognizes the three numeric requests as well as wording families.
+
 ## Expanded ISO input years
 
 Rebuild output to accept ISO date and date-time inputs with signed six-digit years, including

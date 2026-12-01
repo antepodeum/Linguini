@@ -138,3 +138,13 @@ fn weekday_in_month_shares_native_and_generated_source_semantics() {
     .unwrap();
     assert_date_formatter_corpus(&corpus, &["F"]);
 }
+
+#[test]
+fn numeric_week_fields_share_native_and_generated_source_semantics() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-week-numbers.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(&corpus, &["w", "ww", "W"]);
+}

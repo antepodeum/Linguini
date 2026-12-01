@@ -1,4 +1,4 @@
-//! Resolve plural-dependent Gregorian week patterns during compilation.
+//! Resolve numeric week fields and plural-dependent Gregorian wording during compilation.
 
 use crate::{
     DatePatternError, DatePatternPlan, DatePlanError, GregorianWeekYearPlan, IntegerPluralPlan,
@@ -6,10 +6,17 @@ use crate::{
 use linguini_cldr::{CalendarFormatData, PluralRules};
 use std::collections::BTreeMap;
 
-/// Exact `yw` and `MMMMW` families, specialized to reachable week numbers. Patterns and predicates
-/// contain only live outcomes; backends never need a CLDR category/pattern interpreter.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WeekDateKind {
+    Year,
+    Month,
+}
+
+/// Numeric `w`/`ww`/`W` or exact `yw`/`MMMMW` families, specialized to reachable week numbers.
+/// Patterns and predicates contain only live outcomes; backends need no CLDR pattern interpreter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WeekDatePlan {
+    pub kind: WeekDateKind,
     pub week: GregorianWeekYearPlan,
     pub patterns: Vec<DatePatternPlan>,
     pub selection: IntegerPluralPlan<usize>,
@@ -26,7 +33,7 @@ impl WeekDatePlan {
         Self::for_skeleton(locale, calendar, rules, "yw")
     }
 
-    /// Resolve an exact year/week (`yw`) or month/week (`MMMMW`) family. Month-week
+    /// Resolve a numeric field (`w`/`ww`/`W`) or exact `yw`/`MMMMW` wording family. Month-week
     /// bounds follow minimum days: week zero is impossible for one-day first weeks,
     /// and week six is impossible when the first week requires three or more days.
     pub fn for_skeleton(
@@ -58,9 +65,13 @@ impl WeekDatePlan {
                 skeleton: skeleton.to_owned(),
             })
         };
-        if !matches!(calendar.calendar, "gregory" | "iso8601")
-            || !matches!(skeleton, "yw" | "MMMMW")
-        {
+        let kind = match skeleton {
+            "w" | "ww" | "yw" => WeekDateKind::Year,
+            "W" | "MMMMW" => WeekDateKind::Month,
+            _ => return Err(missing()),
+        };
+        let numeric = matches!(skeleton, "w" | "ww" | "W");
+        if !numeric && !matches!(calendar.calendar, "gregory" | "iso8601") {
             return Err(missing());
         }
         let week =
@@ -76,10 +87,7 @@ impl WeekDatePlan {
                 .find(|(candidate, _)| *candidate == name)
                 .map(|(_, pattern)| *pattern)
         };
-        let fallback = lookup(&format!("{skeleton}-count-other"))
-            .or_else(|| lookup(skeleton))
-            .ok_or_else(missing)?;
-        let (minimum, maximum) = if skeleton == "yw" {
+        let (minimum, maximum) = if kind == WeekDateKind::Year {
             (1, 53)
         } else {
             (
@@ -87,6 +95,28 @@ impl WeekDatePlan {
                 u64::from((30 + week.anchor_offset) / 7 + 1),
             )
         };
+        if numeric {
+            let pattern = DatePatternPlan::for_week(
+                locale,
+                lookup(skeleton).unwrap_or(skeleton),
+                calendar,
+                utc_offset,
+            )?;
+            return Ok(Self {
+                kind,
+                week,
+                patterns: vec![pattern],
+                selection: IntegerPluralPlan {
+                    minimum,
+                    maximum,
+                    branches: Vec::new(),
+                    fallback: 0,
+                },
+            });
+        }
+        let fallback = lookup(&format!("{skeleton}-count-other"))
+            .or_else(|| lookup(skeleton))
+            .ok_or_else(missing)?;
         let Some(rules) = rules else {
             // Cardinal data cannot affect a family whose compiled variants are equal.
             // Prove that equality rather than selecting an assumed default category.
@@ -101,6 +131,7 @@ impl WeekDatePlan {
                 }
             }
             return Ok(Self {
+                kind,
                 week,
                 patterns: vec![pattern],
                 selection: IntegerPluralPlan {
@@ -159,6 +190,7 @@ impl WeekDatePlan {
             .binary_search(&selection.fallback)
             .expect("live fallback pattern");
         Ok(Self {
+            kind,
             week,
             patterns: retained,
             selection,
@@ -166,13 +198,16 @@ impl WeekDatePlan {
     }
 }
 
-/// Resolve canonical `yw`/`MMMMW` requests without changing ordinary static date requests.
+/// Resolve numeric week fields and canonical `yw`/`MMMMW` families.
 pub fn week_date_request_plan(
     locale: &str,
     request: &crate::FormatterRequest,
 ) -> Result<Option<WeekDatePlan>, DatePlanError> {
     if request.formatter.kind != linguini_ir::IrFormatterKind::Date
-        || !matches!(request.argument("skeleton"), Some("yw" | "MMMMW"))
+        || !matches!(
+            request.argument("skeleton"),
+            Some("w" | "ww" | "W" | "yw" | "MMMMW")
+        )
     {
         return Ok(None);
     }

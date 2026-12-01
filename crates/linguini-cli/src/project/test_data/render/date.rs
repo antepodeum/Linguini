@@ -63,7 +63,7 @@ fn format_date_input(
     }
     .with_offset(offset);
     let week_number = week.as_ref().map(|plan| {
-        if request.argument("skeleton") == Some("MMMMW") {
+        if plan.kind == linguini_codegen::WeekDateKind::Month {
             plan.week.month_week_number(date.day, date.weekday)
         } else {
             plan.week

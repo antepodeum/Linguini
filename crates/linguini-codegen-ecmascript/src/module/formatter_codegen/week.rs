@@ -7,7 +7,6 @@ pub(super) fn generate(
     locale: &str,
     dates: &linguini_cldr::DateFormatData,
     plan: &linguini_codegen::WeekDatePlan,
-    month_week: bool,
     name: &str,
     exported: bool,
     shared_tables: &mut DateTables,
@@ -83,7 +82,9 @@ pub(super) fn generate(
     let output = crate::templates::render(
         "formatters/week_date",
         context! {
-            name, exported, branches, factored, month_week,
+            name, exported, branches, factored,
+            month_week => plan.kind == linguini_codegen::WeekDateKind::Month,
+            month_field => plan.patterns.iter().any(|pattern| pattern.fields.iter().any(|field| "MLQq".contains(*field))),
             offset => super::offset_context(&plan.patterns[0], true),
             month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => patterns.iter().map(pattern_context).collect::<Vec<_>>(),
             fallback => pattern_context(&patterns[plan.selection.fallback]), digits => dates.digits,
