@@ -192,7 +192,7 @@ impl DatePatternPlan {
         let calendar_fields = plan
             .fields
             .iter()
-            .any(|field| "yYMLQqdGEecwW".contains(*field));
+            .any(|field| "yYMLQqdFGEecwW".contains(*field));
         if !calendar_fields
             && !plan.clock_uses_hour()
             && !(utc_offset.minutes() % 60 != 0 && plan.fields.contains(&'m'))

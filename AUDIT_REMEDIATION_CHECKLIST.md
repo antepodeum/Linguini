@@ -446,6 +446,11 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       consumers, 269 emitter and 133 CLI tests, Clippy, and actual SSR/browser/no-JS checks pass.
       Eight pre-existing complete UTC consumers retain their bytes. Costs for the eight additive
       consumers and the used SSR message are recorded separately; broader date criteria stay open.
+      Weekday occurrence within a month (`F`) now compiles to direct local-day arithmetic
+      (GEN-A153), with no week-rule or plural helper. Five locales, all five supported calendar
+      policies, and three offsets provide 2,175 independent ICU outcomes, including month,
+      leap, BCE, and TimeClip boundaries. Focused emitter/native/parser checks pass; six source
+      paths add 13,050 native/generated comparisons. This closes that field only.
       Year-width variants now resolve an otherwise identical pinned skeleton during
       compilation (GEN-A97): `yyMd`/`yyyyMd` retain `yMd`'s other field widths, literals,
       field kinds, and grammatical choices. Exact records retain precedence. All 508

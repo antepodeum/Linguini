@@ -503,7 +503,7 @@ fn project_date_parts(
         }
         let numeric = matches!(
             character,
-            'y' | 'Y' | 'w' | 'W' | 'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' | 'S'
+            'y' | 'Y' | 'w' | 'W' | 'd' | 'F' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' | 'S'
         ) || matches!(character, 'M' | 'L' | 'Q' | 'q' | 'e' | 'c') && width <= 2;
         helpers.padding |= character == 'S'
             || (numeric && width == 2)
@@ -575,7 +575,7 @@ fn offset_context(plan: &linguini_codegen::DatePatternPlan, week: bool) -> minij
     use minijinja::context;
     let minutes = plan.utc_offset.minutes();
     let any = |symbols: &str| plan.fields.iter().any(|field| symbols.contains(*field));
-    let civil = minutes != 0 && (week || any("yYMLQqdGwW"));
+    let civil = minutes != 0 && (week || any("yYMLQqdFGwW"));
     let weekday = minutes != 0 && (week || any("EecYwW"));
     let hours = minutes != 0 && plan.clock_uses_hour();
     let minute = minutes % 60 != 0 && any("m");

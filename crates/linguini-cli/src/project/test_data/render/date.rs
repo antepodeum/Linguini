@@ -167,6 +167,7 @@ fn format_date_input(
                     'M' | 'L' => pad(date.month, width),
                     'Q' | 'q' => pad((date.month - 1) / 3 + 1, width),
                     'd' => pad(date.day, width),
+                    'F' => pad((date.day - 1) / 7 + 1, width),
                     'H' => pad(date.hour, width),
                     'K' => pad(date.hour % 12, width),
                     'h' => pad(

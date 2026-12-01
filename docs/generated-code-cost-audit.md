@@ -2956,3 +2956,24 @@ remain in one selected-locale payload. English changes from 19,075/7,261/5,639 t
 JavaScript-disabled output pass; the Svelte 5.55.8 autofixer reports no issues or suggestions.
 These are additive feature costs, not a general size, timing, or retained-heap improvement.
 Broader calendars, closest matching, IANA/DST, and exact page-delivery criteria remain open.
+
+
+## Weekday occurrence within a month
+
+GEN-A153 adds numeric date field `F`, width one. The standalone skeleton resolves to its
+intrinsic numeric layout only when no exact pinned entry exists. The emitted operation is
+`String(Math.floor((day - 1) / 7) + 1)` using the selected local day and existing digit
+localization. UTC reads only the day of month; fixed offsets retain the existing civil rollover
+arithmetic. No week rules, plural classifier, weekday names, or runtime pattern parser are added.
+
+The independent ICU 78.3 corpus covers five locales, five supported calendar policies, three
+offsets, and 2,175 outcomes across month/seven-day/leap boundaries, BCE, and both TimeClip
+endpoints. Generated functions execute in three host time zones with epoch and supplied-Date
+inputs, one day read per call, caller error identity, and invalid-Date validation. Native previews
+check every outcome; six existing source paths add 13,050 native/generated comparisons. Both
+focused weekday emitter tests, the new native corpus test, and shared field-width rejection
+checks pass. The extended oracle script regenerates the pre-existing weekday corpus unchanged.
+
+This is an additive field feature. No new browser/version matrix, byte reduction, timing, or
+retained-heap improvement is claimed. Broader calendar, zone, matching, and delivery criteria
+remain open.

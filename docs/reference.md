@@ -737,6 +737,12 @@ surface. Current guarantees are:
   above three digits. A fractional field without seconds does not enable this matching rule.
   Cross-field substitution, numeric/text conversion, appending other missing fields, and
   host-formatting fallback are absent.
+  `skeleton = "F"` formats the ordinal occurrence of the weekday in its month, from 1 to 5:
+  days 1–7 produce 1, days 8–14 produce 2, and so on. This single numeric field has an
+  intrinsic layout when no exact pinned skeleton exists; exact entries retain precedence.
+  It uses the day of month at the selected fixed offset for every supported calendar, with
+  localized digits. Only width one is supported. It differs from week-of-month `W` below
+  and requires no territory week rules or cardinal data.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
   first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed Gregorian
   week years for all supported calendars; `y` follows the selected calendar's era rules. `YY` keeps the last two absolute digits and the sign;

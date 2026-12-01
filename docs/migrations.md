@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Weekday occurrence within a month
+
+Rebuild output to use `@date(skeleton = "F")`. It returns 1–5 from the local day of month
+at the selected fixed offset, with localized digits, across all supported calendar policies.
+This is the weekday's occurrence in the month, not territory-dependent week-of-month `W`.
+Native previews use the same semantics. Custom date emitters consuming `DatePatternPlan`
+must handle numeric field `F`, width one; no new plan fields or runtime data are required.
+
 ## Structured module export names
 
 Pass semantic, unquoted names to `EcmaNamedImport`. Named imports and re-exports now quote and

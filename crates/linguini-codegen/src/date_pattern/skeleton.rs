@@ -36,6 +36,10 @@ fn component_pattern(
     {
         return Ok((*pattern).to_owned());
     }
+    // A standalone numeric day-of-week-in-month has no locale-dependent layout.
+    if skeleton == "F" {
+        return Ok(skeleton.to_owned());
+    }
     match width_pattern(calendar, skeleton) {
         Err(MatchFailure::Missing) => fraction::pattern(calendar, skeleton),
         other => other,

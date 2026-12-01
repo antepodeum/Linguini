@@ -269,6 +269,7 @@ fn compile_pattern(
             'y' | 'Y' | 'S' => true,
             'M' | 'L' | 'Q' | 'q' | 'a' | 'b' | 'B' | 'G' => width <= 5,
             'E' | 'e' | 'c' => width <= 6,
+            'F' => width == 1,
             'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' => width <= 2,
             'w' => week_fields && width <= 2,
             'W' => week_fields && width == 1,
@@ -487,7 +488,7 @@ mod tests {
             Err(DatePatternError::UnclosedQuote { offset: 3 })
         );
         for pattern in [
-            "w", "W", "ccccccc", "eeeeeee", "MMMMMM", "zzzzz", "OO", "vv", "XXXXXX",
+            "w", "W", "FF", "ccccccc", "eeeeeee", "MMMMMM", "zzzzz", "OO", "vv", "XXXXXX",
         ] {
             assert!(
                 matches!(
