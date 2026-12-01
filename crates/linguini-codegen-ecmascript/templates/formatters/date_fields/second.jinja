@@ -1,0 +1,1 @@
+{% from "formatters/date_fields/numeric" import number -%}{% call number(part.width) %}{{ "seconds" if clock.seconds else "date.getUTCSeconds()" }}{% endcall %}

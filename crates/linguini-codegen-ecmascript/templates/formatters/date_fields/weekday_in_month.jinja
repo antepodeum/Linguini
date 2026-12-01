@@ -1,0 +1,1 @@
+String(Math.floor(({{ "day" if clock.japanese or clock.offset.civil else "date.getUTCDate()" }} - 1) / 7) + 1)

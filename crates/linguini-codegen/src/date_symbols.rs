@@ -1,5 +1,7 @@
 //! Resolve used date-field symbols before target-language emission.
 
+use crate::DateFieldKind as Field;
+
 use linguini_cldr::CalendarFormatData;
 
 /// Only the symbol values needed by one compiled date field.
@@ -19,7 +21,7 @@ pub struct DateFieldSymbols {
 /// `day_period_plan` separately resolves fixed/flexible rules and their symbol fallbacks.
 pub fn date_field_symbols(
     calendar: &CalendarFormatData,
-    field: char,
+    field: Field,
     width: usize,
 ) -> Option<DateFieldSymbols> {
     let symbol_width = match width {
@@ -30,13 +32,15 @@ pub fn date_field_symbols(
     };
     let mut symbols = DateFieldSymbols::default();
     match field {
-        'M' | 'L' | 'Q' | 'q' if width >= 3 => {
-            let (group, count) = if matches!(field, 'Q' | 'q') {
+        Field::Month | Field::StandaloneMonth | Field::Quarter | Field::StandaloneQuarter
+            if width >= 3 =>
+        {
+            let (group, count) = if matches!(field, Field::Quarter | Field::StandaloneQuarter) {
                 ("quarters", 4)
             } else {
                 ("months", 12)
             };
-            let context = if matches!(field, 'L' | 'q') {
+            let context = if matches!(field, Field::StandaloneMonth | Field::StandaloneQuarter) {
                 "stand-alone"
             } else {
                 "format"
@@ -49,8 +53,10 @@ pub fn date_field_symbols(
                     .collect::<Option<Vec<_>>>()?,
             );
         }
-        'E' | 'e' | 'c' if field == 'E' || width >= 3 => {
-            let context = if field == 'c' {
+        Field::Weekday | Field::LocalWeekday | Field::StandaloneWeekday
+            if field == Field::Weekday || width >= 3 =>
+        {
+            let context = if field == Field::StandaloneWeekday {
                 "stand-alone"
             } else {
                 "format"
@@ -73,11 +79,11 @@ pub fn date_field_symbols(
                     .collect::<Option<Vec<_>>>()?,
             );
         }
-        'a' | 'b' | 'B' => {
+        Field::DayPeriod | Field::FixedDayPeriod | Field::FlexibleDayPeriod => {
             symbols.am = Some(calendar.symbol(&format!("dayPeriods.format.{symbol_width}.am"))?);
             symbols.pm = Some(calendar.symbol(&format!("dayPeriods.format.{symbol_width}.pm"))?);
         }
-        'G' => {
+        Field::Era => {
             let era_width = match width {
                 4 => "eraNames",
                 5 => "eraNarrow",
@@ -118,7 +124,10 @@ mod tests {
             if !locales.insert(calendar.locale) {
                 continue;
             }
-            for (field, context) in [('Q', "format"), ('q', "stand-alone")] {
+            for (field, context) in [
+                (Field::Quarter, "format"),
+                (Field::StandaloneQuarter, "stand-alone"),
+            ] {
                 for width in 1..=5 {
                     let symbols =
                         date_field_symbols(&calendar, field, width).unwrap_or_else(|| {

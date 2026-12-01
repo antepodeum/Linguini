@@ -2231,10 +2231,21 @@ and the composed payload/SSR requirements below.
       normal snapshot checks, and targeted handwritten-crate Clippy pass. The two runtime
       snapshot edits only name the formerly implicit currency explicitly. Full final matrices
       remain a separate gate; compiled date-field coverage is FMT-A2 below.
-- [ ] FMT-A2 — Represent supported compiled date fields with shared semantic enum variants,
+- [x] FMT-A2 — Represent supported compiled date fields with shared semantic enum variants,
       and require exhaustive backend handling. Raw CLDR field letters belong at pattern parsing
       and diagnostic/serialization boundaries, so adding a supported field cannot silently fall
       through a backend wildcard. Preserve field-demand pruning and existing date semantics.
+      GEN-A161 replaces compiled character fields/demand sets with `DateFieldKind` and typed
+      name indexing with `DateSymbolGroup`. Supported widths and numeric/text classification
+      belong to the shared model. Both native execution and ECMAScript fragment selection
+      match every field variant explicitly. Rust selects and renders concrete field fragments;
+      composition templates receive their emitted expressions. Numeric wrapping and hour access
+      share common macros. Verification passes 108 common planning checks, all 274 emitter
+      checks with unchanged generated-code snapshots, and all 136 native/CLI checks including
+      independent date corpora and getter counts. The new fragment test renders all 24 fields
+      at 97 supported sampled widths and parses each emitted expression as JavaScript.
+      Targeted Clippy also passes.
+      Broader CLDR field/calendar coverage and final integration matrices remain separate gates.
 
 ### Specialized generated code
 

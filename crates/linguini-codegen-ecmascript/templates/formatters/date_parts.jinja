@@ -1,28 +1,10 @@
 {% from "plural_predicates" import predicate -%}
-{% from "formatters/date_access" import weekday_value -%}
-{% macro field(part, clock) -%}
-{% if part.field == "y" %}{% if part.first_year is not none %}(year === 1 ? {{ part.first_year|js }} : {% endif %}{% if clock.signed_calendar_year %}{% if part.width == 1 and clock.minus_sign == "-" %}String(year){% else %}(yearSign + {% if part.width == 2 %}padNumber(yearMagnitude % 100, 2){% elif part.width > 2 %}padNumber(yearMagnitude, {{ part.width }}){% else %}String(yearMagnitude){% endif %}){% endif %}{% elif part.width == 2 %}padNumber(year % 100, 2){% elif part.width > 2 %}padNumber(year, {{ part.width }}){% else %}String(year){% endif %}{% if part.first_year is not none %}){% endif %}
-{%- elif part.field == "Y" %}{% if part.width == 1 and clock.minus_sign == "-" %}String(weekYear){% else %}(weekYearSign + {% if part.width == 2 %}padNumber(weekYearMagnitude % 100, 2){% elif part.width > 2 %}padNumber(weekYearMagnitude, {{ part.width }}){% else %}String(weekYearMagnitude){% endif %}){% endif %}
-{%- elif part.field in ["M", "L"] %}{% if part.width >= 3 %}{{ part.table }}[{{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }}]{% elif part.width == 2 %}padNumber({{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }} + 1, 2){% else %}String({{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }} + 1){% endif %}
-{%- elif part.field in ["Q", "q"] %}{% if part.width >= 3 %}{{ part.table }}[Math.floor({{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }} / 3)]{% elif part.width == 2 %}padNumber(Math.floor({{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }} / 3) + 1, 2){% else %}String(Math.floor({{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }} / 3) + 1){% endif %}
-{%- elif part.field in ["E", "e", "c"] and part.table is not none %}{{ part.table }}[{{ weekday_value(clock) }}]
-{%- elif part.weekday_shift is not none %}{% if part.width == 2 %}padNumber({% else %}String({% endif %}{% if part.weekday_shift != 0 %}({{ weekday_value(clock) }} + {{ part.weekday_shift }}) % 7{% else %}{{ weekday_value(clock) }}{% endif %} + 1{% if part.width == 2 %}, 2{% endif %})
-{%- elif part.field in ["w", "W"] %}{% if part.width == 2 %}padNumber(weekNumber, 2){% else %}String(weekNumber){% endif %}
-{%- elif part.field == "F" %}String(Math.floor(({{ "day" if clock.japanese or clock.offset.civil else "date.getUTCDate()" }} - 1) / 7) + 1)
-{%- elif part.field == "d" %}{% if part.width == 2 %}padNumber({{ "day" if clock.japanese or clock.offset.civil else "date.getUTCDate()" }}, 2){% else %}String({{ "day" if clock.japanese or clock.offset.civil else "date.getUTCDate()" }}){% endif %}
-{%- elif part.field in ["H", "h", "K", "k", "m", "s"] %}{% if part.width == 2 %}padNumber({% else %}String({% endif %}{% if part.field == "H" %}{{ "hours" if clock.hours or clock.offset.hours else "date.getUTCHours()" }}{% elif part.field == "h" %}{{ "hours" if clock.hours or clock.offset.hours else "date.getUTCHours()" }} % 12 || 12{% elif part.field == "K" %}{{ "hours" if clock.hours or clock.offset.hours else "date.getUTCHours()" }} % 12{% elif part.field == "k" %}{{ "hours" if clock.hours or clock.offset.hours else "date.getUTCHours()" }} || 24{% elif part.field == "m" %}{{ "minutes" if clock.minutes or clock.offset.minute else "date.getUTCMinutes()" }}{% else %}{{ "seconds" if clock.seconds else "date.getUTCSeconds()" }}{% endif %}{% if part.width == 2 %}, 2{% endif %})
-{%- elif part.field == "S" %}{% if part.fraction_zeros is not none %}({% endif %}padNumber({{ "milliseconds" if clock.milliseconds else "date.getUTCMilliseconds()" }}, 3){% if part.fraction_zeros is not none %} + {{ part.fraction_zeros|js }}){% elif part.width > 3 %}.padEnd({{ part.width }}, "0"){% endif %}{% if part.width != 3 %}.slice(0, {{ part.width }}){% endif %}
-{%- elif part.period is not none %}{{ part.period.binding }}
-{%- elif part.field in ["a", "b", "B"] %}({{ "hours" if clock.hours or clock.offset.hours else "date.getUTCHours()" }} < 12 ? {{ part.am|js }} : {{ part.pm|js }})
-{%- elif part.field == "G" %}{% if clock.japanese %}{{ part.table }}[era]{% else %}({{ "calendarYear" if clock.year_offset != 0 else "extendedYear" if clock.year or clock.week_year or clock.offset.civil else "date.getUTCFullYear()" }} > 0 ? {{ part.ad|js }} : {{ part.bc|js }}){% endif %}
-{%- else %}{{ unsupported_date_field }}{% endif %}
-{%- endmacro %}
 {% macro literal_choice(part) -%}
 (
 {% for branch in part.branches %}    {{ "  : " if not loop.first }}{% for condition in branch.conditions %}{% for relation in condition %}{{ predicate(relation, false, branch.conditions|length > 1 or condition|length > 1) }}{{ " && " if not loop.last }}{% else %}true{% endfor %}{{ " || " if not loop.last }}{% endfor %} ? {{ branch.value|js }}
 {% endfor %}      : {{ part.fallback|js }}
   )
 {%- endmacro %}
-{% macro expression(parts, digits, clock) -%}
-{% for part in parts %}{% if part.kind == "literal" %}{{ part.value|js }}{% elif part.kind == "choice" %}{{ literal_choice(part) }}{% else %}{{ field(part, clock) }}{% if digits != "0123456789" and part.numeric %}.replace(/\d/g, localizeDigit){% endif %}{% endif %}{{ " + " if not loop.last }}{% else %}""{% endfor %}
+{% macro expression(parts, digits) -%}
+{% for part in parts %}{% if part.kind == "literal" %}{{ part.value|js }}{% elif part.kind == "choice" %}{{ literal_choice(part) }}{% else %}{{ part.source }}{% if digits != "0123456789" and part.numeric %}.replace(/\d/g, localizeDigit){% endif %}{% endif %}{{ " + " if not loop.last }}{% else %}""{% endfor %}
 {%- endmacro %}

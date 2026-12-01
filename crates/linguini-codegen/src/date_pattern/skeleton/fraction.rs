@@ -58,6 +58,7 @@ fn append(pattern: &str, width: usize, decimal: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::DateFieldKind as Field;
     use crate::{compile_date_pattern, DatePatternPart};
 
     #[test]
@@ -82,12 +83,12 @@ mod tests {
                 vec![
                     DatePatternPart::Literal("s S ".into()),
                     DatePatternPart::Field {
-                        symbol: 's',
+                        kind: Field::Second,
                         width: 2
                     },
                     DatePatternPart::Literal(decimal.into()),
                     DatePatternPart::Field {
-                        symbol: 'S',
+                        kind: Field::FractionalSecond,
                         width: 3
                     },
                     DatePatternPart::Literal(" end".into()),

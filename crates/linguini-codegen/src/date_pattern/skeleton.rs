@@ -201,6 +201,7 @@ fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::DateFieldKind as Field;
     use crate::{compile_date_pattern, date_request_pattern, DatePatternPart, FormatterRequest};
 
     #[test]
@@ -291,12 +292,19 @@ mod tests {
                         .iter()
                         .cloned()
                         .map(|part| match part {
-                            DatePatternPart::Field { symbol: 'y', .. } => {
-                                DatePatternPart::Field { symbol: 'y', width }
-                            }
-                            DatePatternPart::Field { symbol: 'Y', .. } => {
-                                DatePatternPart::Field { symbol: 'Y', width }
-                            }
+                            DatePatternPart::Field {
+                                kind: Field::Year, ..
+                            } => DatePatternPart::Field {
+                                kind: Field::Year,
+                                width,
+                            },
+                            DatePatternPart::Field {
+                                kind: Field::WeekYear,
+                                ..
+                            } => DatePatternPart::Field {
+                                kind: Field::WeekYear,
+                                width,
+                            },
                             part => part,
                         })
                         .collect::<Vec<_>>();

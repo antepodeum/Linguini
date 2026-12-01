@@ -1,5 +1,7 @@
 //! Resolve fixed-offset names and LDML offset layouts into final literals at build time.
 
+use crate::DateFieldKind as Field;
+
 use super::{DatePatternError, DatePatternPart};
 use linguini_core::UtcOffset;
 
@@ -54,22 +56,32 @@ pub(super) fn literal(
     let mut hour = String::new();
     for (index, part) in parts.iter().enumerate() {
         match part {
-            DatePatternPart::Field { symbol: 'H', .. } => hour.push_str(&if short {
+            DatePatternPart::Field {
+                kind: Field::Hour23,
+                ..
+            } => hour.push_str(&if short {
                 hours.to_string()
             } else {
                 format!("{hours:02}")
             }),
-            DatePatternPart::Field { symbol: 'm', .. } if !short || remainder != 0 => {
-                hour.push_str(&format!("{remainder:02}"))
-            }
-            DatePatternPart::Field { symbol: 'm', .. } => {}
+            DatePatternPart::Field {
+                kind: Field::Minute,
+                ..
+            } if !short || remainder != 0 => hour.push_str(&format!("{remainder:02}")),
+            DatePatternPart::Field {
+                kind: Field::Minute,
+                ..
+            } => {}
             DatePatternPart::Literal(text) => {
                 if !(short
                     && remainder == 0
                     && index > 0
                     && matches!(
                         parts.get(index + 1),
-                        Some(DatePatternPart::Field { symbol: 'm', .. })
+                        Some(DatePatternPart::Field {
+                            kind: Field::Minute,
+                            ..
+                        })
                     ))
                 {
                     hour.push_str(text);

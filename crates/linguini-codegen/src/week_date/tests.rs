@@ -1,6 +1,8 @@
 use super::*;
 use linguini_cldr::{built_in_plural_rules, compiled_calendar_formatting, PluralOperands};
 
+use crate::DateFieldKind as Field;
+
 #[test]
 fn numeric_fields_need_no_cardinal_rules_and_retain_exact_pattern_precedence() {
     assert!(built_in_plural_rules("ccp").is_none());
@@ -22,7 +24,10 @@ fn numeric_fields_need_no_cardinal_rules_and_retain_exact_pattern_precedence() {
                 assert!(plan.selection.maximum <= maximum);
                 assert_eq!(
                     plan.patterns[0].fields,
-                    std::collections::BTreeSet::from([skeleton.chars().next().unwrap()])
+                    std::collections::BTreeSet::from([Field::from_symbol(
+                        skeleton.chars().next().unwrap()
+                    )
+                    .unwrap()])
                 );
             }
         }
@@ -35,7 +40,7 @@ fn numeric_fields_need_no_cardinal_rules_and_retain_exact_pattern_precedence() {
         crate::DateFormatPart::Literal("Week: ".into())
     );
     assert!(
-        matches!(&plan.patterns[0].parts[1],crate::DateFormatPart::Field(field) if field.symbol=='w' && field.width==2)
+        matches!(&plan.patterns[0].parts[1],crate::DateFormatPart::Field(field) if field.kind==Field::WeekOfYear && field.width==2)
     );
     for unsupported in ["www", "WW", "yW"] {
         assert!(
@@ -93,10 +98,10 @@ fn pinned_month_week_families_specialize_their_exact_reachable_domain() {
             )
             .unwrap();
             assert_eq!(plan.patterns[index], expected, "{locale}/{value}");
-            assert!(expected
-                .fields
-                .iter()
-                .all(|field| matches!(field, 'M' | 'L' | 'W')));
+            assert!(expected.fields.iter().all(|field| matches!(
+                field,
+                Field::Month | Field::StandaloneMonth | Field::WeekOfMonth
+            )));
         }
         assert_eq!(
             used.len(),
@@ -169,7 +174,7 @@ fn every_pinned_week_family_resolves_only_live_patterns_and_exact_outcomes() {
             assert!(expected
                 .fields
                 .iter()
-                .all(|field| matches!(field, 'Y' | 'w')));
+                .all(|field| matches!(field, Field::WeekYear | Field::WeekOfYear)));
         }
         assert_eq!(used.len(), plan.patterns.len(), "{locale}: unused pattern");
     }
@@ -273,7 +278,10 @@ fn buddhist_week_requests_keep_the_selected_year_and_era() {
     assert_eq!(plan.patterns.len(), 1);
     assert!(plan.selection.branches.is_empty());
     let pattern = &plan.patterns[0];
-    assert_eq!(pattern.fields, std::collections::BTreeSet::from(['y', 'w']));
+    assert_eq!(
+        pattern.fields,
+        std::collections::BTreeSet::from([Field::Year, Field::WeekOfYear])
+    );
     assert_eq!(pattern.calendar_year.year(2021, 1, 1), 2564);
     let literal_text = pattern
         .parts

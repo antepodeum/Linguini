@@ -1,0 +1,1 @@
+{% from "formatters/date_access" import hour_value -%}{% from "formatters/date_fields/numeric" import number -%}{% call number(part.width) %}{{ hour_value(clock) }} % 12 || 12{% endcall %}

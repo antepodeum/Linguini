@@ -1,0 +1,1 @@
+{% if part.fraction_zeros is not none %}({% endif %}padNumber({{ "milliseconds" if clock.milliseconds else "date.getUTCMilliseconds()" }}, 3){% if part.fraction_zeros is not none %} + {{ part.fraction_zeros|js }}){% elif part.width > 3 %}.padEnd({{ part.width }}, "0"){% endif %}{% if part.width != 3 %}.slice(0, {{ part.width }}){% endif %}

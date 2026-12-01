@@ -1,0 +1,1 @@
+{% if part.width == 1 and clock.minus_sign == "-" %}String(weekYear){% else %}(weekYearSign + {% if part.width == 2 %}padNumber(weekYearMagnitude % 100, 2){% elif part.width > 2 %}padNumber(weekYearMagnitude, {{ part.width }}){% else %}String(weekYearMagnitude){% endif %}){% endif %}

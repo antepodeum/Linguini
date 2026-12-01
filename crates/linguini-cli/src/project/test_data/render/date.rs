@@ -1,5 +1,7 @@
 //! Native previews of ISO strings and numeric timestamps through the shared CLDR planner.
 
+use linguini_codegen::DateFieldKind as Field;
+
 use linguini_cldr::compiled_date_formatting;
 use linguini_codegen::{decimal_digit_symbols, DateFormatPart, DatePatternPlan, FormatterRequest};
 use linguini_ir::IrFormatter;
@@ -85,13 +87,13 @@ fn format_date_input(
     } else {
         ordinary.as_ref().expect("ordinary date plan")
     };
-    let displayed_minutes = if plan.fields.contains(&'m') {
+    let displayed_minutes = if plan.fields.contains(&Field::Minute) {
         date.minute
     } else {
         0
     };
-    let exact_period = (!plan.fields.contains(&'s') || date.second == 0)
-        && (!plan.fields.contains(&'S') || date.millisecond == 0);
+    let exact_period = (!plan.fields.contains(&Field::Second) || date.second == 0)
+        && (!plan.fields.contains(&Field::FractionalSecond) || date.millisecond == 0);
     let period_minute = u16::from(date.hour) * 60 + u16::from(displayed_minutes);
     let digits = decimal_digit_symbols(dates.digits)
         .ok_or_else(|| super::missing_cldr_data("numeric date symbols", locale))?;
@@ -100,21 +102,28 @@ fn format_date_input(
         match part {
             DateFormatPart::Literal(value) => output.push_str(value),
             DateFormatPart::Field(field) => {
-                let symbol = field.symbol;
+                let kind = field.kind;
                 let width = field.width;
                 let symbols = &field.symbols;
                 if let Some(names) = &symbols.names {
-                    let index = match symbol {
-                        'M' | 'L' => usize::from(date.month - 1),
-                        'Q' | 'q' => usize::from((date.month - 1) / 3),
-                        'G' => usize::from(plan.calendar_year.era(date.year, date.month, date.day)),
-                        _ => usize::from(date.weekday),
+                    let index = match kind
+                        .symbol_group()
+                        .expect("compiled names have an index group")
+                    {
+                        linguini_codegen::DateSymbolGroup::Month => usize::from(date.month - 1),
+                        linguini_codegen::DateSymbolGroup::Quarter => {
+                            usize::from((date.month - 1) / 3)
+                        }
+                        linguini_codegen::DateSymbolGroup::Weekday => usize::from(date.weekday),
+                        linguini_codegen::DateSymbolGroup::Era => {
+                            usize::from(plan.calendar_year.era(date.year, date.month, date.day))
+                        }
                     };
                     output.push_str(names[index]);
                     continue;
                 }
-                let numeric = match symbol {
-                    'y' => {
+                let numeric = match kind {
+                    Field::Year => {
                         let year = plan.calendar_year.year(date.year, date.month, date.day);
                         if year == 1 {
                             if let Some(first) = symbols.first_year {
@@ -140,7 +149,7 @@ fn format_date_input(
                         }
                         text
                     }
-                    'Y' => {
+                    Field::WeekYear => {
                         let plan = plan
                             .week
                             .ok_or_else(|| super::missing_cldr_data("week rules", locale))?;
@@ -164,19 +173,23 @@ fn format_date_input(
                         }
                         text
                     }
-                    'e' | 'c' => pad(
+                    Field::LocalWeekday | Field::StandaloneWeekday => pad(
                         (date.weekday + field.weekday_shift.expect("compiled local weekday")) % 7
                             + 1,
                         width,
                     ),
-                    'w' | 'W' => pad(week_number.expect("compiled week field"), width),
-                    'M' | 'L' => pad(date.month, width),
-                    'Q' | 'q' => pad((date.month - 1) / 3 + 1, width),
-                    'd' => pad(date.day, width),
-                    'F' => pad((date.day - 1) / 7 + 1, width),
-                    'H' => pad(date.hour, width),
-                    'K' => pad(date.hour % 12, width),
-                    'h' => pad(
+                    Field::WeekOfYear | Field::WeekOfMonth => {
+                        pad(week_number.expect("compiled week field"), width)
+                    }
+                    Field::Month | Field::StandaloneMonth => pad(date.month, width),
+                    Field::Quarter | Field::StandaloneQuarter => {
+                        pad((date.month - 1) / 3 + 1, width)
+                    }
+                    Field::Day => pad(date.day, width),
+                    Field::WeekdayInMonth => pad((date.day - 1) / 7 + 1, width),
+                    Field::Hour23 => pad(date.hour, width),
+                    Field::Hour11 => pad(date.hour % 12, width),
+                    Field::Hour12 => pad(
                         if date.hour % 12 == 0 {
                             12
                         } else {
@@ -184,10 +197,10 @@ fn format_date_input(
                         },
                         width,
                     ),
-                    'k' => pad(if date.hour == 0 { 24 } else { date.hour }, width),
-                    'm' => pad(date.minute, width),
-                    's' => pad(date.second, width),
-                    'S' => {
+                    Field::Hour24 => pad(if date.hour == 0 { 24 } else { date.hour }, width),
+                    Field::Minute => pad(date.minute, width),
+                    Field::Second => pad(date.second, width),
+                    Field::FractionalSecond => {
                         let mut fraction = pad(date.millisecond, 3);
                         fraction.truncate(width);
                         if width > 3 {
@@ -195,7 +208,7 @@ fn format_date_input(
                         }
                         fraction
                     }
-                    'G' => {
+                    Field::Era => {
                         output.push_str(
                             if plan.calendar_year.era(date.year, date.month, date.day) == 0 {
                                 symbols.bc
@@ -206,7 +219,7 @@ fn format_date_input(
                         );
                         continue;
                     }
-                    'a' | 'b' | 'B' => {
+                    Field::DayPeriod | Field::FixedDayPeriod | Field::FlexibleDayPeriod => {
                         let period = field
                             .period
                             .and_then(|index| plan.periods.get(index))
@@ -233,10 +246,8 @@ fn format_date_input(
                         output.push_str(period);
                         continue;
                     }
-                    _ => {
-                        return Err(RenderError::Unsupported {
-                            detail: format!("date field `{symbol}` cannot be previewed"),
-                        })
+                    Field::Weekday => {
+                        return Err(super::missing_cldr_data("weekday symbols", locale))
                     }
                 };
                 append_localized_digits(&mut output, &numeric, &digits);

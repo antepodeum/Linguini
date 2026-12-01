@@ -1,5 +1,7 @@
 //! Target projection of shared finite Gregorian week-format plans.
 
+use linguini_codegen::DateFieldKind as Field;
+
 use super::{CompiledDatePattern, DateHelperRequirements, DateTables};
 use minijinja::context;
 
@@ -86,12 +88,12 @@ pub(super) fn generate(
         context! {
             name, exported, branches, factored,
             month_week => plan.kind == linguini_codegen::WeekDateKind::Month,
-            month_field => plan.patterns.iter().any(|pattern| pattern.fields.iter().any(|field| "MLQq".contains(*field))),
+            month_field => plan.patterns.iter().any(|pattern| pattern.fields.iter().any(|field| matches!(field, Field::Month | Field::StandaloneMonth | Field::Quarter | Field::StandaloneQuarter))),
             prepared_day => helpers.japanese && plan.kind == linguini_codegen::WeekDateKind::Year,
             offset => super::offset_context(&plan.patterns[0], true),
             month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => patterns.iter().map(pattern_context).collect::<Vec<_>>(),
             fallback => pattern_context(&patterns[plan.selection.fallback]), digits => dates.digits,
-            week_year => plan.patterns.iter().any(|pattern| pattern.fields.contains(&'Y')),
+            week_year => plan.patterns.iter().any(|pattern| pattern.fields.contains(&Field::WeekYear)),
             previous => plan.week.previous_last_day.is_some(), next => plan.week.next_first_day.is_some(),
             anchor_offset => plan.week.anchor_offset, weekday_shift => plan.week.weekday_shift,
         },

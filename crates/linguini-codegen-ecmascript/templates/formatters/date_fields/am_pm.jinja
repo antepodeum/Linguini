@@ -1,0 +1,1 @@
+{% from "formatters/date_access" import hour_value -%}({{ hour_value(clock) }} < 12 ? {{ part.am|js }} : {{ part.pm|js }})

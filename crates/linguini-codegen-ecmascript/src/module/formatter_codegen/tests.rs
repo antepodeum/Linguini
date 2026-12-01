@@ -3,6 +3,7 @@ mod currency_display;
 mod currency_symbols;
 mod currency_usage;
 mod date_composition;
+mod date_fields;
 mod date_fractions;
 mod date_offsets;
 mod date_sharing;

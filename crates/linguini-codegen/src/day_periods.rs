@@ -1,5 +1,7 @@
 //! Resolve fixed and flexible day-period rules and symbol fallbacks during builds.
 
+use crate::DateFieldKind as Field;
+
 use linguini_cldr::{compiled_day_period_rules, CalendarFormatData};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,10 +29,10 @@ pub struct DayPeriodPlan {
 /// Consumers compare exact periods against the time actually displayed by their pattern.
 pub fn day_period_plan(
     calendar: &CalendarFormatData,
-    field: char,
+    field: Field,
     width: usize,
 ) -> Option<DayPeriodPlan> {
-    if !matches!(field, 'b' | 'B') {
+    if !matches!(field, Field::FixedDayPeriod | Field::FlexibleDayPeriod) {
         return None;
     }
     let width = match width {
@@ -44,7 +46,7 @@ pub fn day_period_plan(
     let rules = compiled_day_period_rules(calendar.locale).unwrap_or_default();
     let ranges: Vec<_> = rules
         .iter()
-        .filter(|_| field == 'B')
+        .filter(|_| field == Field::FlexibleDayPeriod)
         .filter_map(|rule| Some((rule.from?, rule.before?, symbol(rule.name)?)))
         .collect();
     let mut boundaries = vec![0, 720, 1440];
@@ -102,7 +104,7 @@ mod tests {
     #[test]
     fn traditional_script_symbols_use_the_language_supplemental_rules() {
         let calendar = linguini_cldr::compiled_calendar_formatting("zh-TW", "gregory").unwrap();
-        let plan = day_period_plan(&calendar, 'B', 1).unwrap();
+        let plan = day_period_plan(&calendar, Field::FlexibleDayPeriod, 1).unwrap();
         assert_eq!(
             plan.spans[0],
             DayPeriodSpan {
@@ -119,7 +121,7 @@ mod tests {
     #[test]
     fn fixed_and_flexible_periods_resolve_different_symbols_and_intervals() {
         let calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
-        let fixed = day_period_plan(&calendar, 'b', 4).unwrap();
+        let fixed = day_period_plan(&calendar, Field::FixedDayPeriod, 4).unwrap();
         assert_eq!(
             fixed.spans,
             vec![
@@ -146,7 +148,7 @@ mod tests {
                 },
             ]
         );
-        let flexible = day_period_plan(&calendar, 'B', 4).unwrap();
+        let flexible = day_period_plan(&calendar, Field::FlexibleDayPeriod, 4).unwrap();
         assert_eq!(
             flexible.spans,
             vec![
@@ -169,9 +171,12 @@ mod tests {
             ]
         );
         assert_eq!(flexible.exact, fixed.exact);
-        assert!(day_period_plan(&calendar, 'a', 1).is_none());
+        assert!(day_period_plan(&calendar, Field::DayPeriod, 1).is_none());
         assert_eq!(
-            day_period_plan(&calendar, 'b', 5).unwrap().exact[1].value,
+            day_period_plan(&calendar, Field::FixedDayPeriod, 5)
+                .unwrap()
+                .exact[1]
+                .value,
             "n"
         );
     }
@@ -183,8 +188,8 @@ mod tests {
             ("dayPeriods.format.wide.am", "am"),
             ("dayPeriods.format.wide.pm", "pm"),
         ]];
-        let fixed = day_period_plan(&calendar, 'b', 4).unwrap();
-        let flexible = day_period_plan(&calendar, 'B', 4).unwrap();
+        let fixed = day_period_plan(&calendar, Field::FixedDayPeriod, 4).unwrap();
+        let flexible = day_period_plan(&calendar, Field::FlexibleDayPeriod, 4).unwrap();
         assert_eq!(fixed, flexible);
         assert!(fixed.exact.is_empty());
         assert_eq!(
@@ -205,7 +210,7 @@ mod tests {
             ("dayPeriods.format.wide.pm", "day"),
             ("dayPeriods.format.wide.noon", "day"),
         ]];
-        let constant = day_period_plan(&calendar, 'B', 4).unwrap();
+        let constant = day_period_plan(&calendar, Field::FlexibleDayPeriod, 4).unwrap();
         assert!(constant.exact.is_empty());
         assert_eq!(
             constant.spans,

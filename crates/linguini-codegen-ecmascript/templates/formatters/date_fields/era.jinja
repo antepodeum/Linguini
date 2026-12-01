@@ -1,0 +1,1 @@
+({{ "calendarYear" if clock.year_offset != 0 else "extendedYear" if clock.year or clock.week_year or clock.offset.civil else "date.getUTCFullYear()" }} > 0 ? {{ part.ad|js }} : {{ part.bc|js }})

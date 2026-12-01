@@ -36,6 +36,7 @@ pub fn can_localize_date_result<'a>(
 #[cfg(test)]
 mod tests {
     use super::{can_localize_date_result, contiguous_decimal_digit_zero, decimal_digit_symbols};
+    use crate::DateFieldKind as Field;
 
     #[test]
     fn decimal_symbols_count_unicode_scalars_instead_of_bytes_or_utf16_units() {
@@ -66,7 +67,7 @@ mod tests {
     #[test]
     fn whole_date_substitution_preserves_digits_in_literals_and_textual_symbols() {
         let field = crate::DatePatternPart::Field {
-            symbol: 'y',
+            kind: Field::Year,
             width: 4,
         };
         assert!(can_localize_date_result(

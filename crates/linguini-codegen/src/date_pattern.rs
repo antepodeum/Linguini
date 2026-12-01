@@ -1,6 +1,6 @@
 //! Build-time CLDR date-pattern compilation for the supported solar-calendar fields and static time zones.
 
-use crate::FormatterRequest;
+use crate::{DateFieldKind as Field, FormatterRequest};
 use linguini_cldr::{DateFormatData, FormatWidths};
 use linguini_core::formatting::{
     DateCalendar, DateFormat, DateOptions, DateStyle, FormatError, Formatter,
@@ -15,7 +15,7 @@ mod zone;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternPart {
     Literal(String),
-    Field { symbol: char, width: usize },
+    Field { kind: Field, width: usize },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -270,19 +270,9 @@ fn compile_pattern(
             literal.push_str(&zone);
             continue;
         }
-        let supported = match symbol {
-            'y' | 'Y' | 'S' => true,
-            'M' | 'L' | 'Q' | 'q' | 'a' | 'b' | 'B' | 'G' => width <= 5,
-            'E' | 'e' | 'c' => width <= 6,
-            'F' => width == 1,
-            'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' => width <= 2,
-            'w' => week_fields && width <= 2,
-            'W' => week_fields && width == 1,
-            _ => false,
-        };
-        if !supported {
-            return Err(unsupported());
-        }
+        let kind = Field::from_symbol(symbol)
+            .filter(|kind| kind.supports_width(width, week_fields))
+            .ok_or_else(unsupported)?;
         if matches!(symbol, 'Y' | 'w' | 'W')
             && crate::GregorianWeekYearPlan::for_locale(locale).is_none()
         {
@@ -293,7 +283,7 @@ fn compile_pattern(
         if !literal.is_empty() {
             parts.push(DatePatternPart::Literal(std::mem::take(&mut literal)));
         }
-        parts.push(DatePatternPart::Field { symbol, width });
+        parts.push(DatePatternPart::Field { kind, width });
     }
     if let Some(offset) = quoted {
         return Err(DatePatternError::UnclosedQuote { offset });
@@ -503,7 +493,7 @@ mod tests {
             Ok(vec![
                 DatePatternPart::Literal("at Coordinated Universal Time on ".to_owned()),
                 DatePatternPart::Field {
-                    symbol: 'y',
+                    kind: Field::Year,
                     width: 1
                 },
                 DatePatternPart::Literal(" ' z".to_owned()),

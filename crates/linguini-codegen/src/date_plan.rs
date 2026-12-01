@@ -1,5 +1,7 @@
 //! Resolve selected date fields, symbols, and shared day periods before target emission.
 
+use crate::DateFieldKind as Field;
+
 use std::collections::BTreeSet;
 
 use linguini_cldr::CalendarFormatData;
@@ -14,7 +16,7 @@ pub enum DatePlanError {
     Pattern(DatePatternError),
     MissingFieldSymbols {
         locale: String,
-        symbol: char,
+        kind: Field,
         width: usize,
     },
 }
@@ -25,12 +27,12 @@ impl std::fmt::Display for DatePlanError {
             Self::Pattern(error) => write!(f, "{error}"),
             Self::MissingFieldSymbols {
                 locale,
-                symbol,
+                kind,
                 width,
             } => {
                 write!(
                     f,
-                    "missing pinned date symbols for `{symbol}` with width {width} in `{locale}`"
+                    "missing pinned date symbols for `{kind}` with width {width} in `{locale}`"
                 )
             }
         }
@@ -54,7 +56,7 @@ impl From<DatePatternError> for DatePlanError {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DateFieldPlan {
-    pub symbol: char,
+    pub kind: Field,
     pub width: usize,
     pub symbols: DateFieldSymbols,
     /// Build-selected weekday rotation for numeric local weekdays; Sunday is zero.
@@ -82,7 +84,7 @@ pub struct DatePatternPlan {
     pub week: Option<crate::GregorianWeekYearPlan>,
     pub parts: Vec<DateFormatPart>,
     pub periods: Vec<DayPeriodPlan>,
-    pub fields: BTreeSet<char>,
+    pub fields: BTreeSet<Field>,
     pub can_localize_whole_result: bool,
 }
 
@@ -191,13 +193,28 @@ impl DatePatternPlan {
             calendar,
             utc_offset,
         )?;
-        let calendar_fields = plan
-            .fields
-            .iter()
-            .any(|field| "yYMLQqdFGEecwW".contains(*field));
+        let calendar_fields = plan.fields.iter().any(|field| {
+            matches!(
+                field,
+                Field::Year
+                    | Field::WeekYear
+                    | Field::Month
+                    | Field::StandaloneMonth
+                    | Field::Quarter
+                    | Field::StandaloneQuarter
+                    | Field::Day
+                    | Field::WeekdayInMonth
+                    | Field::Era
+                    | Field::Weekday
+                    | Field::LocalWeekday
+                    | Field::StandaloneWeekday
+                    | Field::WeekOfYear
+                    | Field::WeekOfMonth
+            )
+        });
         if !calendar_fields
             && !plan.clock_uses_hour()
-            && !(utc_offset.minutes() % 60 != 0 && plan.fields.contains(&'m'))
+            && !(utc_offset.minutes() % 60 != 0 && plan.fields.contains(&Field::Minute))
         {
             plan.utc_offset = linguini_core::UtcOffset::default();
         }
@@ -207,8 +224,8 @@ impl DatePatternPlan {
     /// Whether retained clock/day-period fields need the hour before offset carry.
     /// Calendar rollover can separately require the hour even for a date-only pattern.
     pub fn clock_uses_hour(&self) -> bool {
-        self.fields.iter().any(|field| "HhKk".contains(*field)) || self.parts.iter().any(|part| matches!(part,
-            DateFormatPart::Field(field) if matches!(field.symbol, 'a' | 'b' | 'B') && field.period.is_none_or(|index| !self.periods[index].exact.is_empty() || self.periods[index].spans.len() > 1)))
+        self.fields.iter().any(|field| matches!(field, Field::Hour23 | Field::Hour12 | Field::Hour11 | Field::Hour24)) || self.parts.iter().any(|part| matches!(part,
+            DateFormatPart::Field(field) if matches!(field.kind, Field::DayPeriod | Field::FixedDayPeriod | Field::FlexibleDayPeriod) && field.period.is_none_or(|index| !self.periods[index].exact.is_empty() || self.periods[index].spans.len() > 1)))
     }
 
     pub(crate) fn for_week(
@@ -248,37 +265,38 @@ impl DatePatternPlan {
         let mut fields = BTreeSet::new();
         let mut textual_symbols = Vec::new();
         for part in &parsed {
-            let (mut symbol, mut width) = match part {
+            let (mut kind, mut width) = match part {
                 DatePatternPart::Literal(value) => {
                     append_literal(&mut parts, value);
                     continue;
                 }
-                DatePatternPart::Field { symbol, width } => (*symbol, *width),
+                DatePatternPart::Field { kind, width } => (*kind, *width),
             };
-            let weekday_shift = if matches!(symbol, 'e' | 'c') && width <= 2 {
-                // Stand-alone c/cc never pads. Canonicalize equivalent numeric field bodies.
-                if symbol == 'c' {
-                    width = 1;
-                    symbol = 'e';
-                }
-                Some(
-                    crate::GregorianWeekYearPlan::for_calendar(locale, calendar_kind)
-                        .ok_or_else(|| DatePatternError::MissingWeekData {
-                            locale: locale.to_owned(),
-                        })?
-                        .weekday_shift,
-                )
-            } else {
-                None
-            };
-            let mut symbols = date_field_symbols(calendar, symbol, width).ok_or_else(|| {
+            let weekday_shift =
+                if matches!(kind, Field::LocalWeekday | Field::StandaloneWeekday) && width <= 2 {
+                    // Stand-alone c/cc never pads. Canonicalize equivalent numeric field bodies.
+                    if kind == Field::StandaloneWeekday {
+                        width = 1;
+                        kind = Field::LocalWeekday;
+                    }
+                    Some(
+                        crate::GregorianWeekYearPlan::for_calendar(locale, calendar_kind)
+                            .ok_or_else(|| DatePatternError::MissingWeekData {
+                                locale: locale.to_owned(),
+                            })?
+                            .weekday_shift,
+                    )
+                } else {
+                    None
+                };
+            let mut symbols = date_field_symbols(calendar, kind, width).ok_or_else(|| {
                 DatePlanError::MissingFieldSymbols {
                     locale: locale.to_owned(),
-                    symbol,
+                    kind,
                     width,
                 }
             })?;
-            if symbol == 'y' && japanese_year {
+            if kind == Field::Year && japanese_year {
                 symbols.first_year = Some("元");
                 // Algorithmic jpanyear ignores numeric padding/truncation widths.
                 width = 1;
@@ -294,15 +312,15 @@ impl DatePatternPlan {
                 .into_iter()
                 .flatten(),
             );
-            if symbol == 'G' && calendar_year.single_era() {
+            if kind == Field::Era && calendar_year.single_era() {
                 append_literal(&mut parts, symbols.ad.expect("validated constant era"));
                 continue;
             }
-            fields.insert(symbol);
+            fields.insert(kind);
             if let Some(names) = &symbols.names {
                 textual_symbols.extend(names.iter().copied());
             }
-            let period = day_period_plan(calendar, symbol, width).map(|plan| {
+            let period = day_period_plan(calendar, kind, width).map(|plan| {
                 if let Some(index) = periods.iter().position(|existing| existing == &plan) {
                     return index;
                 }
@@ -312,7 +330,7 @@ impl DatePatternPlan {
                 periods.len() - 1
             });
             parts.push(DateFormatPart::Field(DateFieldPlan {
-                symbol,
+                kind,
                 width,
                 symbols,
                 weekday_shift,
@@ -321,7 +339,7 @@ impl DatePatternPlan {
         }
         // Symbols and constant eras retain their selected calendar above. Only y/G
         // evaluate its year policy; Y always uses the Gregorian extended week year.
-        let calendar_year = if fields.contains(&'y') || fields.contains(&'G') {
+        let calendar_year = if fields.contains(&Field::Year) || fields.contains(&Field::Era) {
             calendar_year
         } else {
             crate::CalendarYearPlan::Linear {
@@ -329,7 +347,12 @@ impl DatePatternPlan {
                 single_era: false,
             }
         };
-        let week = if fields.iter().any(|field| matches!(field, 'Y' | 'w' | 'W')) {
+        let week = if fields.iter().any(|field| {
+            matches!(
+                field,
+                Field::WeekYear | Field::WeekOfYear | Field::WeekOfMonth
+            )
+        }) {
             Some(
                 crate::GregorianWeekYearPlan::for_calendar(locale, calendar_kind).ok_or_else(
                     || DatePatternError::MissingWeekData {
@@ -340,8 +363,8 @@ impl DatePatternPlan {
         } else {
             None
         };
-        let signed_year =
-            fields.contains(&'Y') || (calendar_year.signed_year() && fields.contains(&'y'));
+        let signed_year = fields.contains(&Field::WeekYear)
+            || (calendar_year.signed_year() && fields.contains(&Field::Year));
         let numbers = signed_year
             .then(|| linguini_cldr::compiled_number_formatting(locale))
             .flatten();

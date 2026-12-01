@@ -92,7 +92,17 @@ fn selected_contexts_periods_and_field_demand_are_resolved_together() {
     let calendar = linguini_cldr::compiled_calendar_formatting("ru", "gregory").unwrap();
     let plan =
         DatePatternPlan::new("ru", "MMMM LLLL b B BBB 'm s S' zzzz yyyy G", &calendar).unwrap();
-    assert_eq!(plan.fields, BTreeSet::from(['M', 'L', 'b', 'B', 'y', 'G']));
+    assert_eq!(
+        plan.fields,
+        BTreeSet::from([
+            Field::Month,
+            Field::StandaloneMonth,
+            Field::FixedDayPeriod,
+            Field::FlexibleDayPeriod,
+            Field::Year,
+            Field::Era
+        ])
+    );
     assert!(plan.can_localize_whole_result);
     let fields = plan
         .parts
@@ -108,8 +118,14 @@ fn selected_contexts_periods_and_field_demand_are_resolved_together() {
     assert_eq!(fields[2].period, Some(0));
     assert_eq!(fields[3].period, Some(1));
     assert_eq!(fields[4].period, Some(1));
-    assert_eq!(plan.periods[0], day_period_plan(&calendar, 'b', 1).unwrap());
-    assert_eq!(plan.periods[1], day_period_plan(&calendar, 'B', 1).unwrap());
+    assert_eq!(
+        plan.periods[0],
+        day_period_plan(&calendar, Field::FixedDayPeriod, 1).unwrap()
+    );
+    assert_eq!(
+        plan.periods[1],
+        day_period_plan(&calendar, Field::FlexibleDayPeriod, 1).unwrap()
+    );
     assert!(plan.parts.iter().any(|part| matches!(part, DateFormatPart::Literal(value) if value.contains("m s S") && value.contains("Всемирное координированное время"))));
 }
 
@@ -137,7 +153,7 @@ fn literal_and_symbol_digits_keep_localization_proofs_and_missing_data_is_struct
         DatePatternPlan::new("probe", "MMMM", &calendar),
         Err(DatePlanError::MissingFieldSymbols {
             locale: "probe".into(),
-            symbol: 'M',
+            kind: Field::Month,
             width: 4,
         })
     );

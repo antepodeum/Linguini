@@ -1,5 +1,8 @@
 //! Solar-calendar years and era boundaries, resolved before target emission.
 
+#[cfg(test)]
+use crate::DateFieldKind as Field;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CalendarYearPlan {
     Linear {
@@ -111,7 +114,7 @@ mod tests {
         let buddhist = linguini_cldr::compiled_calendar_formatting("en", "buddhist").unwrap();
         let roc = linguini_cldr::compiled_calendar_formatting("en", "roc").unwrap();
         let plan = DatePatternPlan::new("en", "'Year: 'yyyy' / 'G'!'", &buddhist).unwrap();
-        assert_eq!(plan.fields, std::collections::BTreeSet::from(['y']));
+        assert_eq!(plan.fields, std::collections::BTreeSet::from([Field::Year]));
         assert_eq!(
             plan.parts.last(),
             Some(&DateFormatPart::Literal(" / BE!".into()))

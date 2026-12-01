@@ -4,6 +4,22 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Typed compiled date fields
+
+Rust backends consume `DateFieldKind` instead of CLDR character codes. `DatePatternPart::Field`
+and `DateFieldPlan` now expose `kind`; `DatePatternPlan::fields` is a `BTreeSet<DateFieldKind>`.
+`DatePlanError::MissingFieldSymbols` likewise carries `kind`. Pass `DateFieldKind` to
+`date_field_symbols` and `day_period_plan`. Use `from_symbol` when parsing CLDR input and
+`as_symbol` when serializing patterns or producing diagnostics.
+
+`DateSymbolGroup` describes month, quarter, weekday, or era name indexing. Numeric/textual
+classification and supported widths belong to the shared field model. ECMAScript fragment
+selection and native field execution exhaustively match the field variants, so a new field
+requires explicit backend handling. Rust renders a concrete field fragment before composing
+the complete formatter; the composition template receives emitted expressions. Shared numeric
+wrapping and hour access stay in reusable macros. Existing date results, getter demand, and
+generated JavaScript stay unchanged; regenerate custom backend source against the typed Rust API.
+
 ## Typed formatter options
 
 Formatter values can be bare identifiers: `@number(style = percent)`,

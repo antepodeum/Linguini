@@ -32,6 +32,15 @@ operand. When a whole-value test compares only against zero, the decision planne
 it through significant fraction length (`w`) before projecting that operand's decimal moduli.
 Native bundler manifests include `plural_runtimes` only when a selected message closure
 uses plural classification. Projects without that demand omit this optional field.
+
+Compiled date fields use `DateFieldKind`, shared by pattern parsing, semantic planning, native
+previews, and target backends. `DatePatternPart::Field` and `DateFieldPlan` carry `kind`, and
+`DatePatternPlan::fields` records typed field demand. `DateSymbolGroup` supplies the indexing
+semantics for selected name tables. Backends match the field variants exhaustively; CLDR field
+letters appear at parsing, serialization, and diagnostic boundaries. Rust selects and renders
+concrete ECMAScript field fragments; composition joins their expressions without dispatching
+on field-operation strings.
+
 `date_field_symbols` resolves selected-calendar month/weekday contexts and widths, AM/PM values, and era
 labels through the pinned calendar data before emission. `CalendarFormatData::symbol` provides
 the shared data lookup; generated JavaScript receives only the selected literals/name tables.

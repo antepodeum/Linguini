@@ -1,0 +1,1 @@
+{% from "formatters/date_access" import weekday_value -%}{% if part.width == 2 %}padNumber({% else %}String({% endif %}{% if part.weekday_shift != 0 %}({{ weekday_value(clock) }} + {{ part.weekday_shift }}) % 7{% else %}{{ weekday_value(clock) }}{% endif %} + 1{% if part.width == 2 %}, 2{% endif %})

@@ -1,5 +1,7 @@
 use super::*;
 
+use linguini_codegen::DateFieldKind as Field;
+
 #[test]
 fn static_solar_calendars_match_pinned_icu_patterns_and_outcomes() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
@@ -44,9 +46,9 @@ fn static_solar_calendars_match_pinned_icu_patterns_and_outcomes() {
             );
             let plan =
                 linguini_codegen::DatePatternPlan::for_request(locale, &dates, &selected).unwrap();
-            plan.fields.contains(&'y')
-                || plan.fields.contains(&'Y')
-                || (plan.fields.contains(&'G') && !plan.calendar_year.single_era())
+            plan.fields.contains(&Field::Year)
+                || plan.fields.contains(&Field::WeekYear)
+                || (plan.fields.contains(&Field::Era) && !plan.calendar_year.single_era())
         };
         let name = formatter_binding(&selected);
         let source = formatter_data_declaration(locale, std::slice::from_ref(&selected), false);
