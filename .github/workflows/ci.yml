@@ -283,6 +283,7 @@ jobs:
             packages/svelte/pnpm-lock.yaml
             packages/vue/pnpm-lock.yaml
             packages/sveltekit/pnpm-lock.yaml
+            packages/web/pnpm-lock.yaml
       - uses: dtolnay/rust-toolchain@2c7215f132e9ebf062739d9130488b56d53c060c # master
         with:
           toolchain: stable
@@ -297,6 +298,8 @@ jobs:
         env:
           LINGUINI_TEST_VITE_MAJOR: ${{ matrix.vite }}
         run: |
+          node packages/scripts/install-project-dependencies.mjs packages/web
+          pnpm --dir packages/web build
           node packages/scripts/install-project-dependencies.mjs packages/sveltekit
           pnpm --dir packages/sveltekit add --save-dev --lockfile=false \
             "vite@^${{ matrix.vite }}.0.0" "@sveltejs/vite-plugin-svelte@^${{ matrix.svelte_plugin }}.0.0"

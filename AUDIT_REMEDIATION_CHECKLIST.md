@@ -1753,8 +1753,12 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       and all nine scoped tests pass locally on Vite 5.4.21/6.4.6/7.3.8/8.4.0. The fixture now
       bootstraps both page graphs before planning and uses the host plugin parser for emitted
       import checks. Existing core/Svelte/Vue and Node 20/24 runtime jobs remain enabled. Workflow
-      YAML and all four substituted shell blocks validate; hosted execution awaits the next
-      push. This does not close the final architecture or broader framework/configuration matrix.
+      YAML and all four substituted shell blocks validate. Hosted run 46624509319 on `fb44999`
+      exposed a cold-checkout setup gap: all four new Kit steps failed because the local web
+      package had not been built before pnpm copied it. The matrix now installs/builds web first
+      and includes its lockfile in the cache key. The other 25 jobs passed; one conditional job
+      was skipped. The corrected four shell blocks validate; fresh hosted execution remains
+      pending. This does not close the final architecture or broader framework/configuration matrix.
 
 - [-] ESM-M12 — Move executable output syntax out of ad hoc Rust strings into canonical
       JavaScript templates or ergonomic, compile-checked typed AST quotation macros in Rust.

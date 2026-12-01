@@ -2729,9 +2729,14 @@ Actual peer-matched local installs pass TypeScript builds and all nine scoped Ki
 
 The source manifests and lockfile retain their original bytes, and locked dependencies and the
 normal Kit build are restored after these checks. The workflow parses as YAML, and all four
-substituted run blocks pass Bash syntax checking. Hosted execution of the new step awaits the
-next push; this receipt does not claim a hosted run or close the broader ESM-M11 framework and
-final-architecture requirements. No application byte, request, or timing improvement is claimed
+substituted run blocks pass Bash syntax checking. Later
+[hosted run 46624509319](https://github.com/antepodeum/Linguini/actions/runs/46624509319) on
+`fb44999` passed 25 jobs but failed all four new Kit steps: the clean checkout had no built web
+package for pnpm to copy into Kit's local dependency. Local version checks had existing web
+output and did not reveal that setup gap. The matrix now installs/builds web before installing
+Kit and includes its lockfile in the dependency cache key. YAML and all four corrected shell
+blocks validate; corrected hosted execution remains pending. The broader ESM-M11 framework and
+final-architecture requirements remain open. No application byte, request, or timing improvement is claimed
 for a CI-only change.
 
 
