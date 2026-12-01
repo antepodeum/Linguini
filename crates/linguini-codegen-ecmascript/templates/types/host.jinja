@@ -1,2 +1,3 @@
+{% macro numeric_input() -%}number | bigint | string{%- endmacro %}
 {% macro date_value() -%}globalThis.Date{%- endmacro %}
 {% macro date_input() -%}{{ date_value() }} | number | string{%- endmacro %}

@@ -1,10 +1,10 @@
-{%- from "types/host" import date_input -%}
+{%- from "types/host" import date_input, numeric_input -%}
 {%- if kind == "string" -%}
 string
 {%- elif kind == "boolean" -%}
 boolean
 {%- elif kind == "number_input" -%}
-number | bigint | string
+{{ numeric_input() }}
 {%- elif kind == "date_input" -%}
 {{ date_input() }}
 {%- elif kind == "named" -%}

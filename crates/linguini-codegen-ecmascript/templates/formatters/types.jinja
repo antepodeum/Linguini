@@ -1,3 +1,4 @@
-{% if needs_number %}/** @typedef {number | bigint | string} __lgl_Numeric */
+{% from "types/host" import numeric_input -%}
+{% if needs_number %}/** @typedef { {{- numeric_input() -}} } __lgl_Numeric */
 
 {% endif %}

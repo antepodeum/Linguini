@@ -1798,7 +1798,11 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       compiler accepted that type. All 267 emitter tests, shared-model integration, scoped Clippy,
       and dependent CLI compilation pass without changing generated fixtures or maps. Project
       compilers retain validated artifact/helper ownership. Broader helper specialization and
-      architecture gates remain open.
+      architecture gates remain open. Numeric input unions now also have one host-type macro
+      shared by message types, formatter typedefs, and standalone plural helpers (GEN-A148).
+      All 267 emitter tests and the ownership/shared-model/public-SDK integrations preserve
+      existing runtime/declaration/map snapshots. This completes that input-type duplication
+      fix without claiming broader helper specialization is complete.
 
 - [x] ESM-M13 — Emit one JavaScript runtime plus declarations from the shared semantic plan.
       Remove TypeScript implementation generation and per-template TypeScript runtime branches.

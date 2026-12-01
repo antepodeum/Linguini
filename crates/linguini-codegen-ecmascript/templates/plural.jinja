@@ -1,3 +1,4 @@
+{% from "types/host" import numeric_input -%}
 {% from "plural_predicates" import predicate, moduli -%}
 {% from "plural_operands" import emit_operands -%}
 {% macro passthrough() %}  if (value === "zero" || value === "one" || value === "two" || value === "few" || value === "many" || value === "other") return value;
@@ -8,7 +9,7 @@
 {% endfor %}{{ emit_operands(integer_operations, integer_tail_digits, numbers, true) }}
 {%- endmacro -%}
 /**
- * @param {number | bigint | string} value
+ * @param { {{- numeric_input() -}} } value
  * @returns {string}
  */
 {% if exported %}export {% endif %}function {{ name }}(value) {
