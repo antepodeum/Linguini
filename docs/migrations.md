@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Expanded ISO input years
+
+Rebuild output to accept ISO date and date-time inputs with signed six-digit years, including
+`Date.prototype.toISOString()` output before year zero and after 9999. The generated runtime
+and native previews reject negative-zero year `-000000`, malformed widths, invalid calendar
+dates, and UTC instants outside JavaScript Date's range. Date-only and zone-less input still
+uses UTC; input offsets are applied before range validation. No source or configuration change
+is required. Date objects and epoch numbers retain their existing handling.
+
 ## Unused calendar year policies
 
 Rebuild generated output to share equivalent formatter bodies across calendar selections.

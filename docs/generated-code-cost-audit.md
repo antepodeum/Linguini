@@ -2996,3 +2996,29 @@ for five calendar aliases in both request orders and both export modes, and chec
 input validation, day/time reads, invalid Dates, and caller error identity. No new Cargo profile
 or isolated build directory is used. This is a demonstrated body-ownership reduction, without
 a new complete-consumer byte, timing, browser-matrix, or retained-heap claim.
+
+
+## Expanded ISO input years and readable grammar
+
+GEN-A155 accepts four-digit years and signed six-digit expanded years in date/date-time input,
+rejecting negative-zero year `-000000`. The source template names and documents the year, date,
+seconds, fraction, and timezone grammar parts and their capture indices. Assembly happens during
+generation: runtime output retains one literal regex, one string-input match, and no dynamic
+RegExp construction. This parses caller values, not CLDR patterns. The format follows the
+[ECMAScript expanded-year rules](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-expanded-years).
+
+Native ISO parsing retains the year width and checks the final UTC instant after input-offset
+rollover against TimeClip bounds. Both endpoints and nominal local fields outside an endpoint
+that identify a valid UTC instant are covered. Malformed widths, invalid calendar dates,
+negative zero, and instants one millisecond beyond the endpoints fail. The existing independent
+epoch-field oracle also compares native parsing of each valid Date's `toISOString()` output.
+Six source paths across four locales compare both ISO and numeric inputs, including BCE, year
+10000, endpoints, and input offsets. Three host time zones execute the source comparisons.
+
+All 271 emitter tests pass with current snapshot updates, including single-parse and Date
+allocation/identity/error checks. All nine focused native date tests pass after replacing the
+previous rejection of a newly supported endpoint string with its expected output and retaining
+a one-millisecond-out-of-range rejection. Exactly two validation lines change in each of 22
+current runtime snapshots. The same shared Cargo build configuration is reused; there is no
+new toolchain/profile matrix or compiler-executable copy. No byte, timing, browser-matrix,
+or retained-heap improvement is claimed. Native Date-object parity remains open.

@@ -115,6 +115,20 @@ fn date_samples_use_selected_requests_and_preserve_input_validation() {
         "2024-01-2",
         "2024-01-020",
         "2024-01-02T24:00:00.0009Z",
+        "-000000-01-01",
+        "-000000-01-01T00:00Z",
+        "+10000-01-01",
+        "10000-01-01",
+        "+0010000-01-01",
+        "+00x000-01-01",
+        "-000100-02-29",
+        "+000000-02-30",
+        "-271821-04-19",
+        "+275760-09-14",
+        "-271821-04-19T23:59:59.999Z",
+        "+275760-09-13T00:00:00.001Z",
+        "-999999-01-01",
+        "+999999-01-01",
     ] {
         assert!(
             matches!(
@@ -286,7 +300,7 @@ fn native_date_samples_match_real_generated_modules_across_requests_and_locales(
 }
 
 #[test]
-fn numeric_date_samples_keep_their_input_kind_through_forwarded_calls() {
+fn date_samples_keep_numeric_and_iso_inputs_through_forwarded_calls() {
     use super::super::{Renderer, SampleValue};
     use linguini_ir::{lower_locale, lower_schema};
     use linguini_syntax::{parse_locale, parse_schema};
@@ -329,6 +343,13 @@ fn numeric_date_samples_keep_their_input_kind_through_forwarded_calls() {
             (-1.0, "1969-12-31T23:59:59.999Z"),
             (1_715_852_096_789.0, "2024-05-16T09:34:56.789Z"),
             (-62_167_219_200_000.0, "0000-01-01T00:00:00Z"),
+            (-62_198_755_200_000.0, "-000001-01-01T00:00:00Z"),
+            (-62_167_219_200_000.0, "+000000-01-01"),
+            (253_402_300_800_000.0, "+010000-01-01"),
+            (-8_640_000_000_000_000.0, "-271821-04-20"),
+            (8_640_000_000_000_000.0, "+275760-09-13"),
+            (-8_640_000_000_000_000.0, "-271821-04-19T23:00-01:00"),
+            (8_640_000_000_000_000.0, "+275760-09-13T01:00+01:00"),
         ] {
             for index in 0..6 {
                 let name = format!("sample{index}");
@@ -354,6 +375,7 @@ fn numeric_date_samples_keep_their_input_kind_through_forwarded_calls() {
                     )
                     .unwrap();
                 assert_eq!(actual, expected, "{locale}/{name}/{milliseconds}");
+                cases.push(serde_json::json!({"locale":locale,"index":index,"args":if index == 4 { serde_json::json!([iso,"receipt"]) } else { serde_json::json!([iso]) },"expected":expected}));
                 cases.push(serde_json::json!({"locale":locale,"index":index,"args":if index == 4 { serde_json::json!([milliseconds,"receipt"]) } else { serde_json::json!([milliseconds]) },"expected":expected}));
             }
         }
@@ -397,7 +419,7 @@ for(let index=0;index<1024;index++) {
 }
 console.log(JSON.stringify(values.map(value=>{
   const date = new Date(value);
-  return {value:String(value),fields:Number.isFinite(date.getTime())?
+  return {value:String(value),iso:Number.isFinite(date.getTime())?date.toISOString():null,fields:Number.isFinite(date.getTime())?
     [date.getUTCFullYear(),date.getUTCMonth()+1,date.getUTCDate(),date.getUTCDay(),
      date.getUTCHours(),date.getUTCMinutes(),date.getUTCSeconds(),date.getUTCMilliseconds()]:null};
 })));
@@ -421,6 +443,11 @@ console.log(JSON.stringify(values.map(value=>{
             );
         } else {
             let date = result.unwrap_or_else(|error| panic!("{case}: {error}"));
+            assert_eq!(
+                parse_date(case["iso"].as_str().unwrap()).unwrap(),
+                date,
+                "{case}"
+            );
             assert_eq!(
                 serde_json::json!([
                     date.year,
@@ -557,13 +584,14 @@ fn selected_output_offset_applies_after_iso_input_offset_without_changing_input_
         ("2024-01-01T00:15", "01/01/2024, 05:45:00.000"),
         ("0000-01-01T00:00:00Z", "01/01/0001, 05:30:00.000"),
         ("2024-01-01T24:00Z", "01/02/2024, 05:30:00.000"),
+        ("+275760-09-13T00:00:00.000Z", "09/13/275760, 05:30:00.000"),
     ] {
         assert_eq!(format_date("en", input, &args).unwrap(), expected);
         cases.push(serde_json::json!({"locale":"en","index":0,"value":input,"expected":expected}));
     }
     for input in [
         "2024-02-30",
-        "+275760-09-13T00:00:00.000Z",
+        "+275760-09-13T00:00:00.001Z",
         "2024-01-01T00:00+24:00",
     ] {
         assert!(matches!(

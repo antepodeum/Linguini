@@ -70,13 +70,13 @@ function coerceDate(value) {
   if (value instanceof Date) {
     date = value;
   } else if (typeof value === "string") {
-    const fields = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/.exec(value);
+    const fields = /^(?!-000000)(\d{4}|[+-]\d{6})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/.exec(value);
     if (!fields) throwInvalidDate();
     const year = Number(fields[1]);
     const month = Number(fields[2]);
     const day = Number(fields[3]);
     validateDateFields(year, month, day);
-    if (value.length === 10) {
+    if (value.length === fields[1].length + 6) {
       date = new Date(0);
       date.setUTCFullYear(year, month - 1, day);
     } else {

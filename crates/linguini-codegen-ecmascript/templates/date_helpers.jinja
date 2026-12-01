@@ -1,3 +1,16 @@
+{# ISO input grammar, assembled during generation into one literal RegExp.
+   Captures: 1 = year, 2 = month, 3 = day, 4 = timezone.
+   Other groups are non-capturing so their optional fields do not shift these indices.
+   Calendar validity and TimeClip are checked separately below. -#}
+{# Four digits or signed six digits. ECMAScript forbids the expanded year -000000. -#}
+{% set year = '(?!-000000)(\\d{4}|[+-]\\d{6})' -%}
+{% set calendar_date = year ~ '-(\\d{2})-(\\d{2})' -%}
+{# Seconds are optional; fractions require seconds. -#}
+{% set fraction = '(?:\\.\\d+)?' -%}
+{% set seconds = '(?::\\d{2}' ~ fraction ~ ')?' -%}
+{# Missing timezone is accepted and interpreted as UTC by coerceDate. -#}
+{% set timezone = '(Z|[+-]\\d{2}:\\d{2})?' -%}
+{% set clock = 'T\\d{2}:\\d{2}' ~ seconds ~ timezone -%}
 {% from "types/host" import date_input, date_value %}{% if padding %}/**
  * @param {number} value
  * @param {number} length
@@ -17,13 +30,13 @@ function coerceDate(value) {
   if (value instanceof Date) {
     date = value;
   } else if (typeof value === "string") {
-    const fields = /^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/.exec(value);
+    const fields = /^{{ calendar_date }}(?:{{ clock }})?$/.exec(value);
     if (!fields) throwInvalidDate();
     const year = Number(fields[1]);
     const month = Number(fields[2]);
     const day = Number(fields[3]);
     validateDateFields(year, month, day);
-    if (value.length === 10) {
+    if (value.length === fields[1].length + 6) {
       date = new Date(0);
       date.setUTCFullYear(year, month - 1, day);
     } else {

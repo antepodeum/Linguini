@@ -106,13 +106,25 @@ fn days_before_year(year: i32) -> i64 {
 }
 
 fn parse_iso(value: &str) -> Option<DateParts> {
-    let bytes = value.as_bytes();
-    if !value.is_ascii() || bytes.get(4) != Some(&b'-') || bytes.get(7) != Some(&b'-') {
+    if !value.is_ascii() {
         return None;
     }
-    let mut year = i32::from(digits(bytes.get(..4)?)?);
-    let mut month = u8::try_from(digits(bytes.get(5..7)?)?).ok()?;
-    let mut day = i32::from(digits(bytes.get(8..10)?)?);
+    let expanded = matches!(value.as_bytes().first(), Some(b'+' | b'-'));
+    let (year, rest) = value.split_at_checked(if expanded { 7 } else { 4 })?;
+    if year == "-000000"
+        || !year.as_bytes()[usize::from(expanded)..]
+            .iter()
+            .all(u8::is_ascii_digit)
+    {
+        return None;
+    }
+    let mut year = year.parse::<i32>().ok()?;
+    let bytes = rest.as_bytes();
+    if bytes.first() != Some(&b'-') || bytes.get(3) != Some(&b'-') {
+        return None;
+    }
+    let mut month = u8::try_from(digits(bytes.get(1..3)?)?).ok()?;
+    let mut day = i32::from(digits(bytes.get(4..6)?)?);
     if !(1..=12).contains(&month) || !(1..=days_in_month(year, month)).contains(&day) {
         return None;
     }
@@ -121,13 +133,13 @@ fn parse_iso(value: &str) -> Option<DateParts> {
     let mut second = 0;
     let mut millisecond = 0;
     let mut offset = 0;
-    if bytes.len() > 10 {
-        if bytes[10] != b'T' || bytes.get(13) != Some(&b':') {
+    if bytes.len() > 6 {
+        if bytes[6] != b'T' || bytes.get(9) != Some(&b':') {
             return None;
         }
-        hour = i32::from(digits(bytes.get(11..13)?)?);
-        minute = i32::from(digits(bytes.get(14..16)?)?);
-        let mut cursor = 16;
+        hour = i32::from(digits(bytes.get(7..9)?)?);
+        minute = i32::from(digits(bytes.get(10..12)?)?);
+        let mut cursor = 12;
         let mut nonzero_fraction = false;
         if bytes.get(cursor) == Some(&b':') {
             second = u8::try_from(digits(bytes.get(cursor + 1..cursor + 3)?)?).ok()?;
@@ -195,7 +207,7 @@ fn parse_iso(value: &str) -> Option<DateParts> {
         + day)
         .rem_euclid(7) as u8;
     let minutes = minutes.rem_euclid(1440);
-    Some(DateParts {
+    let result = DateParts {
         year,
         month,
         day: day as u8,
@@ -204,7 +216,22 @@ fn parse_iso(value: &str) -> Option<DateParts> {
         minute: (minutes % 60) as u8,
         second,
         millisecond,
-    })
+    };
+    if expanded {
+        let days = days_before_year(year) - days_before_year(1970)
+            + (1..month)
+                .map(|month| i64::from(days_in_month(year, month)))
+                .sum::<i64>()
+            + i64::from(day - 1);
+        let timestamp = days * 86_400_000
+            + i64::from(minutes) * 60_000
+            + i64::from(second) * 1000
+            + i64::from(millisecond);
+        if timestamp.abs() > 8_640_000_000_000_000 {
+            return None;
+        }
+    }
+    Some(result)
 }
 
 fn digits(bytes: &[u8]) -> Option<u16> {

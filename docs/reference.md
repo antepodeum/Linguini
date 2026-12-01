@@ -656,7 +656,10 @@ surface. Current guarantees are:
   previews, and SSR paths; other usage values fail validation. Currency display-name/plural
   forms are not exposed.
 - `@date` accepts a valid `Date`, epoch-millisecond number, ISO `YYYY-MM-DD`, or
-  ISO date-time string. Date-only and zone-less date-time input is interpreted
+  ISO date-time string. Years may also use a sign followed by exactly six digits, such as
+  `-000001` or `+010000`; `-000000` is invalid. The identified UTC instant must stay within
+  JavaScript Date's ±8,640,000,000,000,000 millisecond range, including both endpoints.
+  Input offsets are applied before that range check. Date-only and zone-less date-time input is interpreted
   in UTC, and output is host-time-zone independent. `style` selects a CLDR date
   width and `time_style` selects a CLDR time width; each accepts `"full"`,
   `"long"`, `"medium"`, or `"short"`. Supplying only `time_style` emits only

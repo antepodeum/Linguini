@@ -901,6 +901,11 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #303 — Reject unrelated nearest-config associations.
 - [x] #304 — Enforce document, project, file, recursion, and nesting limits.
 - [-] #305 — Share preview semantics with the production evaluator. Native numeric previews
+      Expanded ISO year inputs now share generated/native behavior (GEN-A155). Signed six-digit
+      years cover `toISOString()` output across the Date range; negative zero and invalid widths
+      fail. UTC range validation follows input-offset rollover, including both endpoints.
+      The ISO grammar has named, documented source-template parts, assembled during generation
+      into one literal regex. Existing single-parse and Date-allocation observations remain.
       now also consume shared scientific width/step and effective precision plans (GEN-A83).
       Significant precision, decimal scaling, and Unicode padding render through a dedicated
       numeric module. The same 800 exact ICU scientific/engineering results pass natively;
