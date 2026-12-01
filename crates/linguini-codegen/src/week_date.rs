@@ -71,9 +71,6 @@ impl WeekDatePlan {
             _ => return Err(missing()),
         };
         let numeric = matches!(skeleton, "w" | "ww" | "W");
-        if !numeric && !matches!(calendar.calendar, "gregory" | "iso8601") {
-            return Err(missing());
-        }
         let week =
             GregorianWeekYearPlan::for_calendar(locale, calendar.calendar).ok_or_else(|| {
                 DatePlanError::Pattern(DatePatternError::MissingWeekData {
@@ -116,11 +113,13 @@ impl WeekDatePlan {
         }
         let fallback = lookup(&format!("{skeleton}-count-other"))
             .or_else(|| lookup(skeleton))
+            .map(str::to_owned)
+            .or_else(|| crate::date_pattern::append_week_pattern(calendar, skeleton))
             .ok_or_else(missing)?;
         let Some(rules) = rules else {
             // Cardinal data cannot affect a family whose compiled variants are equal.
             // Prove that equality rather than selecting an assumed default category.
-            let pattern = DatePatternPlan::for_week(locale, fallback, calendar, utc_offset)?;
+            let pattern = DatePatternPlan::for_week(locale, &fallback, calendar, utc_offset)?;
             let prefix = format!("{skeleton}-count-");
             for &(name, source) in calendar.skeletons {
                 if name.starts_with(&prefix)
@@ -153,7 +152,7 @@ impl WeekDatePlan {
             if outcomes.contains_key(category) {
                 continue;
             }
-            let source = lookup(&format!("{skeleton}-count-{category}")).unwrap_or(fallback);
+            let source = lookup(&format!("{skeleton}-count-{category}")).unwrap_or(&fallback);
             let pattern = DatePatternPlan::for_week(locale, source, calendar, utc_offset)?;
             let index = patterns
                 .iter()

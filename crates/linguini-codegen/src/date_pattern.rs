@@ -4,7 +4,9 @@ use crate::FormatterRequest;
 use linguini_cldr::{DateFormatData, FormatWidths};
 use std::fmt;
 
+mod append;
 mod skeleton;
+pub(crate) use append::week_pattern as append_week_pattern;
 mod zone;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -186,16 +188,19 @@ pub(crate) fn pattern_for_calendar(
 /// Resolve only the composition's markers; inserted CLDR patterns remain opaque.
 /// Preserve quoting for the subsequent date-pattern compiler.
 fn compose_date_time_pattern(composition: &str, date: &str, time: &str) -> String {
-    let mut output = String::with_capacity(composition.len() + date.len() + time.len());
+    compose_pattern(composition, &[time, date])
+}
+
+fn compose_pattern(composition: &str, values: &[&str]) -> String {
+    let mut output = String::with_capacity(
+        composition.len() + values.iter().map(|value| value.len()).sum::<usize>(),
+    );
     let mut copied = 0;
     for (offset, _) in composition.match_indices('{') {
         let remaining = &composition[offset..];
-        let replacement = if remaining.starts_with("{0}") {
-            Some(time)
-        } else if remaining.starts_with("{1}") {
-            Some(date)
-        } else {
-            None
+        let replacement = match remaining.as_bytes() {
+            [b'{', index @ b'0'..=b'9', b'}', ..] => values.get(usize::from(index - b'0')).copied(),
+            _ => None,
         };
         if let Some(replacement) = replacement {
             output.push_str(&composition[copied..offset]);

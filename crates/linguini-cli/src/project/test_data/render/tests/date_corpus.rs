@@ -148,3 +148,13 @@ fn numeric_week_fields_share_native_and_generated_source_semantics() {
     .unwrap();
     assert_date_formatter_corpus(&corpus, &["w", "ww", "W"]);
 }
+
+#[test]
+fn appended_week_families_share_native_and_generated_source_semantics() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-week-appends.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(&corpus, &["yw", "MMMMW"]);
+}

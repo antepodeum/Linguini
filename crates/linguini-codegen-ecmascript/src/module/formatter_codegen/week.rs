@@ -21,6 +21,8 @@ pub(super) fn generate(
         helpers.month_days |= compiled.helpers.month_days;
         helpers.padding |= compiled.helpers.padding;
         helpers.digits |= compiled.helpers.digits;
+        helpers.japanese |= compiled.helpers.japanese;
+        helpers.japanese_year |= compiled.helpers.japanese_year;
         patterns.push(compiled);
     }
     let pattern_context = |pattern: &CompiledDatePattern| {
@@ -85,6 +87,7 @@ pub(super) fn generate(
             name, exported, branches, factored,
             month_week => plan.kind == linguini_codegen::WeekDateKind::Month,
             month_field => plan.patterns.iter().any(|pattern| pattern.fields.iter().any(|field| "MLQq".contains(*field))),
+            prepared_day => helpers.japanese && plan.kind == linguini_codegen::WeekDateKind::Year,
             offset => super::offset_context(&plan.patterns[0], true),
             month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => patterns.iter().map(pattern_context).collect::<Vec<_>>(),
             fallback => pattern_context(&patterns[plan.selection.fallback]), digits => dates.digits,

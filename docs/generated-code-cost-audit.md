@@ -3074,3 +3074,35 @@ expected artifact hash. All 40 maintainer tests and byte-for-byte regeneration p
 application snapshot checks pass without update mode. The shared build configuration and
 directory are reused. This is compiler metadata, with no application byte/performance claim
 and no claim that non-Gregorian wording or general append matching is implemented yet.
+
+
+## Compiled week append families
+
+GEN-A159 uses the new compiler metadata for `yw`/`MMMMW` when an exact/count-specific family
+is absent. The shared one-pass composer substitutes selected calendar year/era or wide
+standalone month patterns and a literal field label into the pinned append item. Inserted
+patterns/labels remain opaque to substitution; LDML quoting preserves empty text, apostrophes,
+Unicode, and braces. The resulting date plan compiles into the established arithmetic/text
+templates. Generated JavaScript contains no append metadata or interpreter, and the compiler
+CLDR artifact remains unchanged from GEN-A158. General missing-field synthesis is still absent.
+
+Week calculation already reads the Gregorian calendar fields. Prepared-field facts now let
+Buddhist/ROC year display and Japanese era/year selection reuse those values. Japanese week
+requests also share the day read between week arithmetic and era selection. Month-week output
+retains its selected month context without year reads in UTC. Existing pinned Gregorian/ISO
+wording and all ordinary date paths keep their emitted snapshots.
+
+The independent ICU 78.3 corpus covers eight locales, three non-Gregorian calendar policies,
+three offsets, and 3,024 outcomes. Cases include week/month boundaries, BCE and signed Buddhist
+years, ROC's 1912 boundary, Japanese era changes and first-year text, and TimeClip endpoints.
+Epoch and supplied-Date execution runs in three host time zones with exact getter counts,
+caller error identity, invalid-Date rejection, and disabled host formatting. Native previews
+check every outcome; six source paths add 18,144 native/generated comparisons. The original
+numeric week oracle regenerates its existing corpus byte-for-byte.
+
+Common planning and both label-quoting tests pass, along with all 273 emitter tests in normal
+mode. The week contract tests explicitly verify Buddhist year 2564 and its BE/append text, and
+separately require the structured unsupported-calendar error through the public request API. Existing runtime/declaration/map snapshots need no updates. No new Cargo configuration,
+isolated build directory, compiler copy, browser/version matrix, complete-consumer byte,
+timing, or retained-heap improvement is claimed. Further calendars, general matching, zones,
+and final delivery/SSR criteria remain open.

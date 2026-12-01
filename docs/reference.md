@@ -221,7 +221,9 @@ These qualified names affect annotations only.
 
 
 `linguini_codegen::WeekDatePlan` resolves numeric `w`/`ww`/`W` fields for all supported calendars
-and canonical Gregorian `yw`/`MMMMW` wording families. `WeekDateKind` distinguishes week-of-year
+and canonical `yw`/`MMMMW` wording families. Pinned count-specific patterns retain precedence;
+missing families compose selected year/month patterns with CLDR append items and field labels.
+`WeekDateKind` distinguishes week-of-year
 from week-of-month evaluation independently of request spelling. Its
 `IntegerPluralPlan` specializes ordered cardinal rules and projected results over the proven
 integer domain 1–53, preserving overlaps while merging equal outputs and removing unreachable
@@ -748,8 +750,8 @@ surface. Current guarantees are:
   Compilation adds the locale's decimal separator and requested fraction width immediately
   after seconds. Fraction output truncates milliseconds below three digits and pads with zeros
   above three digits. A fractional field without seconds does not enable this matching rule.
-  Cross-field substitution, numeric/text conversion, appending other missing fields, and
-  host-formatting fallback are absent.
+  Outside the two week families below, cross-field substitution, numeric/text conversion,
+  and other missing-field synthesis remain unsupported. There is no host-formatting fallback.
   `skeleton = "F"` formats the ordinal occurrence of the weekday in its month, from 1 to 5:
   days 1–7 produce 1, days 8–14 produce 2, and so on. This single numeric field has an
   intrinsic layout when no exact pinned skeleton exists; exact entries retain precedence.
@@ -779,8 +781,14 @@ surface. Current guarantees are:
   year or leap-year arithmetic for this request. Both week families require pinned calendar
   and territory week data. Cardinal rules are needed only when count-dependent patterns differ.
   When a locale has no cardinal record, equal compiled variants produce one unconditional
-  pattern; differing wording or missing fallback data still fails generation. The `yw` and
-  `MMMMW` families currently require Gregorian; selecting another calendar fails generation.
+  pattern; differing wording or missing fallback data still fails generation. These families
+  also support Buddhist, ROC, and Japanese calendars. When no pinned family exists, Rust
+  composes the selected year/era or wide month pattern with the locale's append-item label.
+  For example, Buddhist `yw` formats `2021-01-01` as `2564 BE (week: 1)` in English.
+  Its `y` is the calendar year, whereas pinned Gregorian patterns may use week-year `Y`.
+  Month-week fallback uses the selected standalone month context, and Japanese year one
+  retains `元` where its pattern requires it. This bounded composition emits direct text and
+  field operations; generated code contains no append patterns or field-name lookup.
   Explicit plural
   operations retain their existing cardinal-data requirement.
   Week preferences follow the pinned CLDR 48

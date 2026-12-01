@@ -4,6 +4,16 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Worded weeks for selected calendars
+
+Rebuild output to use `yw` or `MMMMW` with Buddhist, ROC, or Japanese calendars. Missing
+wording families now compose the selected year/era or wide month pattern with pinned CLDR
+append items and localized field labels. Existing pinned families keep their output and
+count-specific wording. Non-Gregorian year/week fallback displays the selected calendar year,
+not an assumed Gregorian week-year string. Fixed offsets, localized digits, native previews,
+and Japanese first-year rules remain shared with other date requests. No runtime configuration
+or pattern data is added. General missing-field synthesis remains unsupported.
+
 ## Date append metadata for compiler backends
 
 Rust callers constructing `CalendarFormatData` must initialize `append_items` with pinned
@@ -19,7 +29,7 @@ Rebuild output to use `@date(skeleton = "w")`, `"ww"`, or `"W"` for numeric week
 or week-of-month. All supported calendars use their effective territory/ISO conventions,
 localized digits, and selected fixed offset. These requests require no cardinal rules or
 wording data. `ww` pads to two digits; `W` remains one digit, including week zero where required.
-Worded non-Gregorian `yw`/`MMMMW` requests remain unsupported.
+Worded non-Gregorian requests are covered in [the week-wording migration](#worded-weeks-for-selected-calendars).
 
 Rust callers constructing `WeekDatePlan` must initialize `kind` with `WeekDateKind::Year` or
 `WeekDateKind::Month`, re-exported by `linguini-codegen`. Backends should select the week
@@ -430,9 +440,10 @@ with styles or skeletons. Omitted calendars retain Gregorian output; explicit `g
 `gregorian` share that default implementation. Regenerate output to enable the new requests.
 Calendar patterns, symbols, offsets, and era choices resolve during compilation; no runtime
 calendar table, option object, or pattern parser is added. Buddhist years preserve their sign
-and zero; ROC eras change at Gregorian 1912-01-01. Week-year `Y` remains Gregorian. The `yw`
-and `MMMMW` families still require Gregorian; selectable zones remain
-unsupported. Japanese requests are covered above. Application date inputs and UTC semantics are unchanged.
+and zero; ROC eras change at Gregorian 1912-01-01. Week-year `Y` remains Gregorian.
+Worded week families are covered in [the week-wording migration](#worded-weeks-for-selected-calendars).
+Named IANA zones remain unsupported. Japanese requests are covered above.
+Application date inputs and UTC interpretation retain their behavior.
 
 Rust backend authors can use `CalendarYearPlan`, `date_request_calendar`, and
 `DatePatternPlan::for_request`. `DatePatternPlan` gains `calendar_year`; literal-choice merging

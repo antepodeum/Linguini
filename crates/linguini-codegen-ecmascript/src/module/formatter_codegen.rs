@@ -544,6 +544,8 @@ fn project_date_parts(
             offset,
             exact_time => exact_count > 1 && (fields.contains(&'m') || fields.contains(&'s') || fields.contains(&'S')),
             year => fields.contains(&'y'),
+            prepared_year => fields.contains(&'w'),
+            prepared_day => fields.contains(&'w') && japanese,
             year_offset => match plan.calendar_year { linguini_codegen::CalendarYearPlan::Linear {offset,..} => offset, linguini_codegen::CalendarYearPlan::Japanese => 0 },
             japanese,
             single_era => plan.calendar_year.single_era(),

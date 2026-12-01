@@ -206,7 +206,7 @@ fn equal_patterns_omit_classification_and_missing_families_fail() {
 }
 
 #[test]
-fn canonical_week_requests_reject_conflicts_and_other_calendar_kinds() {
+fn canonical_week_requests_validate_kind_style_and_calendar_options() {
     use linguini_ir::{IrFormatter, IrFormatterArgument, IrFormatterKind};
     let mut formatter = IrFormatter {
         kind: IrFormatterKind::Date,
@@ -243,9 +243,42 @@ fn canonical_week_requests_reject_conflicts_and_other_calendar_kinds() {
             .unwrap()
             .is_none()
     );
-    let mut calendar = compiled_calendar_formatting("en", "gregory").unwrap();
-    calendar.calendar = "buddhist";
-    assert!(WeekDatePlan::new("en", &calendar, &built_in_plural_rules("en").unwrap()).is_err());
+    formatter.arguments = vec![
+        IrFormatterArgument {
+            name: "skeleton".into(),
+            value: "yw".into(),
+        },
+        IrFormatterArgument {
+            name: "calendar".into(),
+            value: "unknown-calendar".into(),
+        },
+    ];
+    assert!(matches!(
+        week_date_request_plan("en", &crate::FormatterRequest::new(&formatter)),
+        Err(DatePlanError::Pattern(DatePatternError::UnsupportedCalendar { calendar, .. }))
+            if calendar == "unknown-calendar"
+    ));
+}
+
+#[test]
+fn buddhist_week_requests_keep_the_selected_year_and_era() {
+    let calendar = compiled_calendar_formatting("en", "buddhist").unwrap();
+    let plan = WeekDatePlan::new("en", &calendar, &built_in_plural_rules("en").unwrap()).unwrap();
+    assert_eq!(plan.kind, WeekDateKind::Year);
+    assert_eq!(plan.patterns.len(), 1);
+    assert!(plan.selection.branches.is_empty());
+    let pattern = &plan.patterns[0];
+    assert_eq!(pattern.fields, std::collections::BTreeSet::from(['y', 'w']));
+    assert_eq!(pattern.calendar_year.year(2021, 1, 1), 2564);
+    let literal_text = pattern
+        .parts
+        .iter()
+        .filter_map(|part| match part {
+            crate::DateFormatPart::Literal(text) => Some(text.as_str()),
+            _ => None,
+        })
+        .collect::<String>();
+    assert_eq!(literal_text, " BE (week: )");
 }
 
 #[test]

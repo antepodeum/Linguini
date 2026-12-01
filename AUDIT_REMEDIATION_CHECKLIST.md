@@ -197,8 +197,8 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #8 — Use one CLDR-aware locale canonicalization and fallback algorithm everywhere.
 - [-] #9 — Expand CLDR formatting to the documented production contract. Pinned Gregorian,
       ISO, Buddhist, ROC, and Japanese styles and supported skeleton matches now compile to selected
-      operations/literals. General closest matching, further calendars, count-dependent
-      non-Gregorian weeks, and IANA/DST zones remain open. Fixed UTC offsets now compile
+      operations/literals. General closest matching, further calendars, and IANA/DST zones
+      remain open. Fixed UTC offsets now compile
       through the shared request plan (GEN-A145), including localized zone literals.
 - [x] #10 — Keep builds hermetic. Rust compilation consumes checked-in, hash-verified CLDR
       artifacts. The site regenerates localization output through the workspace compiler during
@@ -456,11 +456,18 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       cardinal data. The common plan owns year/month kind. UTC `W` omits year/month reads.
       Five locales and three offsets provide 2,250 ICU outcomes; native previews and six source
       paths add 13,500 comparisons. Focused planner/emitter checks retain existing wording and
-      snapshots. Non-Gregorian worded families still need CLDR append-item fallback composition;
+      snapshots. Non-Gregorian wording uses its selected year/era and append items (GEN-A159);
       copying Gregorian patterns would produce incorrect calendar-year/era wording. GEN-A158
       now provides the typed compiler append patterns/field labels, verified against all 3,060
       calendar/locale pairs with shared storage and hashed inputs. Five application snapshot
       checks retain their output; metadata alone does not enable these requests.
+      GEN-A159 compiles missing `yw`/`MMMMW` families from selected calendar year/era and
+      wide standalone month patterns plus the pinned append items/labels. Original count-specific
+      families retain precedence. Eight locales, three calendar policies and three offsets supply
+      3,024 ICU outcomes; native previews and six paths add 18,144 comparisons. Shared calendar
+      fields are read once, including Japanese era selection. Planner/literal tests and all 273
+      emitter tests pass without snapshot updates. General append matching and other date
+      domains remain open; the two worded week families are supported for all five policies.
       Year-width variants now resolve an otherwise identical pinned skeleton during
       compilation (GEN-A97): `yyMd`/`yyyyMd` retain `yMd`'s other field widths, literals,
       field kinds, and grammatical choices. Exact records retain precedence. All 508
@@ -513,7 +520,8 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       helper binding safety, checked JS/TS, and the real prerender/live SSR/hydration fixture pass.
       All 87 common, 59 IR, 244 emitter, and 127 CLI tests plus scoped Clippy pass. The formatter
       page retains one selected 16-message payload; the unrelated page has no calendar code.
-      Further calendars, non-Gregorian count-dependent weeks, and zones remain open.
+      Further calendars, general missing-field matching, and IANA/DST zones remain open;
+      the supported worded week families are covered by GEN-A159.
       Source `calendar = "iso8601"` now compiles selected week rules while reusing Gregorian
       display data (GEN-A132). Valid `fw`/`rg` overrides retain first-weekday precedence;
       mixed Gregorian/ISO requests share equal helpers and retain distinct policies.
