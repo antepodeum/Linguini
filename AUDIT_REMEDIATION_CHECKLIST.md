@@ -1784,7 +1784,13 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       Schema argument helper typings now also use one signature description for JSDoc and
       declarations (GEN-A122). All 248 emitter tests pass without snapshot updates; strict
       consumers check record uncertainty, helper arity/types, and mutable/readonly overloads.
-      Remaining callable/eager helper projection and broader architecture gates stay open.
+      Callable overloads and eager/provider helper types have now been reviewed against their
+      shared signature/type templates and checked consumers. The obsolete public `EcmaOptions`
+      export and its unreachable external-plural branch are removed (GEN-A146); no current public
+      compiler accepted that type. All 267 emitter tests, shared-model integration, scoped Clippy,
+      and dependent CLI compilation pass without changing generated fixtures or maps. Project
+      compilers retain validated artifact/helper ownership. Broader helper specialization and
+      architecture gates remain open.
 
 - [x] ESM-M13 — Emit one JavaScript runtime plus declarations from the shared semantic plan.
       Remove TypeScript implementation generation and per-template TypeScript runtime branches.

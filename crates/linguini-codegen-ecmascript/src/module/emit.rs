@@ -13,7 +13,7 @@ use super::expr::{
     form_object, function_dispatch_body, text_expression, text_expression_with_context,
 };
 use super::formatter_codegen::formatter_data_declaration;
-use super::formatters::{formatter_requirements, module_uses_inline_functions};
+use super::formatters::formatter_requirements;
 use super::names::{
     emit_docs, emit_docs_with_tags, private_value_name, property_key, safe_type_identifier,
     ts_type, JsDocTag,
@@ -29,10 +29,9 @@ pub(super) struct ModuleExports {
     pub groups: Vec<ValueExport>,
 }
 
-pub fn module_imports(
+pub(super) fn shared_imports(
     schema: &IrModule,
     locale: &IrModule,
-    options: &EcmaOptions,
     shared_import_path: &str,
 ) -> Vec<EcmaImport> {
     let mut imports = Vec::new();
@@ -49,8 +48,6 @@ pub fn module_imports(
         });
     }
 
-    let uses_forms = !locale.forms().is_empty();
-    let uses_dispatch = !locale.functions().is_empty() || module_uses_inline_functions(locale);
     let uses_named_message_args = schema.messages().iter().any(|signature| {
         !signature.parameters.is_empty()
             && message_implementation(locale, &signature.name).is_some()
@@ -75,17 +72,6 @@ pub fn module_imports(
                 .map(|name| EcmaNamedImport::new(name, name))
                 .collect(),
         ));
-    }
-    if (uses_forms || uses_dispatch) && options.plural_rules.is_none() {
-        if let Some(path) = &options.plural_import {
-            imports.push(EcmaImport::named(
-                path,
-                vec![EcmaNamedImport::new(
-                    &options.plural_function,
-                    &options.plural_function,
-                )],
-            ));
-        }
     }
     imports
 }

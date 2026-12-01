@@ -5,7 +5,7 @@ use linguini_ir::IrModule;
 
 use super::emit::{
     emit_forms, emit_local_functions, emit_locale_enum_jsdoc_types, emit_messages,
-    emit_schema_jsdoc_types, emit_variables, module_imports, ModuleExports,
+    emit_schema_jsdoc_types, emit_variables, shared_imports, ModuleExports,
 };
 use super::exports::{default_context, ValueExport};
 use super::message::ordered_sources;
@@ -153,10 +153,9 @@ pub(super) fn locale_module(request: LocaleModuleRequest<'_>) -> EcmaModule {
             ))),
         );
     }
-    imports.extend(module_imports(
+    imports.extend(shared_imports(
         request.schema,
         request.locale,
-        request.options,
         &shared_import_path,
     ));
     if let Some(runtime_import) = locale_runtime_import(

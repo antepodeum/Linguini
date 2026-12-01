@@ -2797,3 +2797,21 @@ Kit fixture adds one used offset message: its selected formatter page has 22 rec
 18,902/7,271/5,666. This is an additive-feature cost, not a byte-reduction claim. Prerender,
 concurrent live SSR, hydration, selected-locale requests, and JavaScript-disabled output pass.
 The wider delivery and formatter criteria remain open; no timing or retained-heap gain is claimed.
+
+
+## Validated project option boundary
+
+GEN-A146 removes the stale public `EcmaOptions` export and its unused external-plural option.
+No current public compiler accepted that record: project artifacts derive locale options from
+`ValidatedEcmaProject` and `EcmaProjectOptions`. Locale/global shared imports now cover only
+schema types and argument helpers; runtime helper imports keep their existing demand analysis.
+Independent `generate_plural_function` callers still supply canonical rules directly.
+
+The callable/eager type audit found those surfaces already use `MessageCallSignature`,
+`TypeModel`, and the shared project/shared-helper signature templates. Their runtime and
+declaration representations remain unified. All 267 emitter tests and the shared-model
+integration pass without generated fixture/map changes. An external Rust SDK test executes
+project-owned Russian rules and an independent English classifier in the same process, proving
+the documented boundaries remain separate. Scoped Clippy and dependent CLI compilation pass.
+This is compiler/API cleanup, with no claimed application-byte, timing,
+request, or retained-heap improvement. Broader specialization and page-delivery work remains open.

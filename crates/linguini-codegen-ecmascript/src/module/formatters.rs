@@ -1,8 +1,7 @@
 //! ECMAScript bindings for statically used formatter requests.
 
 pub use linguini_codegen::{
-    formatter_requests, formatter_requirements, module_uses_inline_functions, plural_required,
-    FormatterRequest,
+    formatter_requests, formatter_requirements, plural_required, FormatterRequest,
 };
 use linguini_ir::IrModule;
 

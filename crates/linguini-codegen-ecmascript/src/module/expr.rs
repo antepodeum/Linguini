@@ -539,7 +539,6 @@ mod tests {
             &locale.forms()[0].variants[0].entries,
             &EcmaOptions {
                 plural_function: "value".into(),
-                plural_import: None,
                 ..EcmaOptions::default()
             },
             &Default::default(),
@@ -626,7 +625,6 @@ console.log('ok');
             &locale.forms()[0].variants[0].entries,
             &EcmaOptions {
                 plural_function: "value".into(),
-                plural_import: None,
                 ..Default::default()
             },
             &Default::default(),

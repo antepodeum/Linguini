@@ -365,10 +365,11 @@ owned declarations, and preserves unowned files. This lets a compiler integratio
 for referenced projects before compilation, then deliver runtime code after successful checking.
 Declarations must be enabled for this option; the usual containment and ownership rules apply.
 
-Custom Rust codegen callers configure an embedded plural implementation through
-`EcmaOptions::plural_rules`. The backend renders those canonical rules directly for the
-JavaScript export scope; callers use `plural_import` only when the plural
-function is supplied by another module.
+Rust integrations construct `ValidatedEcmaProject` from typed schema/locale inputs and
+`EcmaProjectOptions`, then compile its artifact descriptors. The project selects pinned plural
+rules from the operations used by each message closure. For a separate classifier from canonical
+`linguini_cldr::PluralRules`, use `generate_plural_function`; this does not configure project
+compilation.
 
 Runtime artifact descriptors carry canonical `.js` module paths. Use descriptors returned by the
 validated project; manually constructed records must follow the same path contract. Runtime

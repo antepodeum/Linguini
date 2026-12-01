@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Validated ECMAScript project options
+
+Remove imports and construction of `EcmaOptions`. That legacy type was still exported but no
+current public compiler function accepted it. Its `plural_import` setting had no effect on a
+validated project. Use `EcmaProjectOptions` with `ValidatedEcmaProject`; project artifact
+compilers select pinned plural rules and helper ownership from actual message demand.
+`generate_plural_function` remains available for an independent classifier from canonical rules.
+Generated runtime code, declarations, maps, and application configuration retain their behavior.
+
 ## Static date offsets
 
 Rebuild generated output to use the additive `@date(time_zone = "+05:30")` option. Omitted
@@ -1722,7 +1731,7 @@ Keep application TypeScript source files and ordinary TypeScript compiler settin
 For Rust integrations, replace paired `compile_typescript_*` / `compile_javascript_*` functions
 with `compile_*`. Replace `generate_typescript_project_files` with `generate_project_files`, and
 `generate_javascript_schema_files` with `generate_schema_files`. Backend model names now use the
-`Ecma` prefix: `EcmaOptions`, `EcmaProjectOptions`, `ValidatedEcmaProject`, `EcmaLocaleModule`, and
+`Ecma` prefix: `EcmaProjectOptions`, `ValidatedEcmaProject`, `EcmaLocaleModule`, and
 `CompiledEcma*Module`. Use `EcmaGeneratedFile` directly; the TypeScript alias is removed.
 `compile_ecmascript_project_files(project, sources)` no longer accepts a runtime target.
 `EcmaModuleKind::{JavaScript, Declaration}` distinguishes JS grammar from `.d.ts` grammar and
@@ -1878,10 +1887,9 @@ The reference now documents all four modes, brace handling, and invalid escapes.
 - Codegen integrations can use `generate_javascript_schema_files` for the schema-owned checked
   JavaScript/JSDoc runtime and its declaration companions. The returned `EcmaGeneratedFile` is the
   common record also exposed as the existing `TypeScriptGeneratedFile` alias.
-- Rust codegen integrations constructing `TypeScriptOptions` must replace `plural_source` with
-  `plural_rules`. Pass canonical `linguini_cldr::PluralRules` for an embedded implementation, or
-  leave it unset and provide `plural_import`; codegen now renders target-safe local and exported
-  functions itself instead of rewriting caller-provided TypeScript text.
+- Rust integrations now use the validated project options described above. The former
+  `TypeScriptOptions`/`EcmaOptions` plural-source/import configuration is retired.
+
 - Bundler integrations can compile each validated locale runtime artifact directly through the
   TypeScript or checked-JavaScript artifact compiler. These APIs preserve exact helper demand,
   ordered source identity, and target-owned source-map paths.

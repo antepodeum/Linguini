@@ -58,10 +58,9 @@ use self::shared::generate_shared_module;
 use crate::ecmascript::{EcmaImport, EcmaModuleOutput, EcmaNamedImport};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct EcmaOptions {
+pub(super) struct EcmaOptions {
     pub locale: String,
     pub plural_function: String,
-    pub plural_import: Option<String>,
     pub plural_rules: Option<linguini_cldr::PluralRules>,
     pub included_messages: Vec<String>,
 }
@@ -71,7 +70,6 @@ impl Default for EcmaOptions {
         Self {
             locale: "ru".to_owned(),
             plural_function: "plural".to_owned(),
-            plural_import: Some("./plurals".to_owned()),
             plural_rules: None,
             included_messages: Vec::new(),
         }
@@ -916,7 +914,6 @@ fn project_locale_options(locale: &str, project_options: &EcmaProjectOptions) ->
     EcmaOptions {
         locale: locale.to_owned(),
         plural_function: plural_function_name(locale),
-        plural_import: None,
         plural_rules: built_in_plural_rules(locale),
         included_messages: if project_options.tree_shaking {
             project_options.included_messages.clone()
