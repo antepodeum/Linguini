@@ -1,7 +1,8 @@
 use super::{
-    CalendarFormatData, CurrencyFormatData, CurrencyFractionData, DateFormatData, DateSymbolWidths,
-    DayPeriodRule, FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData, NumberPattern,
-    NumberPatternPart, PluralCategoryRule, PluralRules, TimeZoneFormatData, WeekData,
+    CalendarFormatData, CurrencyFormatData, CurrencyFractionData, DateAppendItem, DateFormatData,
+    DateSymbolWidths, DayPeriodRule, FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData,
+    NumberPattern, NumberPatternPart, PluralCategoryRule, PluralRules, TimeZoneFormatData,
+    WeekData,
 };
 use crate::plural::{
     Condition, Operand, OperandExpression, PluralOperands, PluralRule, Range, RangeList, Relation,

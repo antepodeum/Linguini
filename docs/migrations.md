@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Date append metadata for compiler backends
+
+Rust callers constructing `CalendarFormatData` must initialize `append_items` with pinned
+`DateAppendItem` records (`field`, `pattern`, `name`). Prefer `compiled_calendar_formatting`
+and `append_item` for normal compiler use. The records combine selected-calendar append patterns
+with the locale's date-field labels. They belong in compilation; application emitters should
+produce the selected text and operations rather than serialize these patterns for interpretation.
+This metadata addition alone does not change application formatting or enable new requests.
+
 ## Numeric week fields
 
 Rebuild output to use `@date(skeleton = "w")`, `"ww"`, or `"W"` for numeric week-of-year

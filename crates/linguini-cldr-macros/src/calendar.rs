@@ -13,11 +13,17 @@ pub(crate) const CALENDARS: [&str; 4] = ["gregorian", "buddhist", "roc", "japane
 pub(crate) fn generate_calendar_tables(source: &CldrSource) -> Result<TokenStream, String> {
     let mut arms = Vec::new();
     let mut symbol_tables = BTreeMap::new();
+    let mut append_tables = BTreeMap::new();
     let mut definitions = Vec::new();
     let mut pair_count = 0;
     let mut groups = BTreeMap::new();
     for locale in source.locales() {
         let mut calendar_arms = Vec::new();
+        let fields_path = source.dates_main().join(locale).join("dateFields.json");
+        let fields = read_json(&fields_path)?;
+        let fields = fields
+            .pointer(&format!("/main/{locale}/dates/fields"))
+            .ok_or_else(|| format!("{}: missing date fields", fields_path.display()))?;
         for calendar in CALENDARS {
             let path = source.calendar_path(locale, calendar);
             let json = read_json(&path)?;
@@ -41,6 +47,18 @@ pub(crate) fn generate_calendar_tables(source: &CldrSource) -> Result<TokenStrea
                 })
                 .collect::<Vec<_>>();
             let combined = widths(&data["dateTimeFormats"], false)?.unwrap();
+            let append_items = date_append_items(&data["dateTimeFormats"]["appendItems"], fields)?;
+            let next_append = append_tables.len();
+            let append_items = append_tables
+                .entry(append_items)
+                .or_insert_with_key(|items| {
+                    let id = format_ident!("CALENDAR_APPEND_ITEMS_{next_append}");
+                    let entries = items.iter().map(|(field, pattern, name)| {
+                        quote! { DateAppendItem { field: #field, pattern: #pattern, name: #name } }
+                    });
+                    definitions.push(quote! { static #id: &[DateAppendItem] = &[#(#entries),*]; });
+                    id
+                });
             let mut symbols = Vec::new();
             for name in ["months", "days", "quarters", "dayPeriods", "eras"] {
                 let mut entries = Vec::new();
@@ -86,6 +104,7 @@ pub(crate) fn generate_calendar_tables(source: &CldrSource) -> Result<TokenStrea
                         locale: #locale, calendar: #target_calendar,
                         date_formats: #dates, time_formats: #times, date_time_formats: #combined,
                         symbols: #group, skeletons: &[#(#skeletons),*],
+                        append_items: #append_items,
                         japanese_year_patterns: &[#(#japanese_year_patterns),*],
                     };
                     Some(&DATA)
@@ -105,6 +124,31 @@ pub(crate) fn generate_calendar_tables(source: &CldrSource) -> Result<TokenStrea
             match locale { #(#arms)* _ => None }
         }
     })
+}
+
+fn date_append_items(
+    items: &Value,
+    fields: &Value,
+) -> Result<Vec<(String, String, String)>, String> {
+    items
+        .as_object()
+        .ok_or("missing date append items")?
+        .iter()
+        .map(|(field, pattern)| {
+            let name_key = match field.as_str() {
+                "Day-Of-Week" => "weekday".to_owned(),
+                "Timezone" => "zone".to_owned(),
+                _ => field.to_ascii_lowercase(),
+            };
+            let name = fields[&name_key]["displayName"]
+                .as_str()
+                .ok_or_else(|| format!("missing date append field name: {field}"))?;
+            let pattern = pattern
+                .as_str()
+                .ok_or_else(|| format!("invalid date append item: {field}"))?;
+            Ok((field.clone(), pattern.to_owned(), name.to_owned()))
+        })
+        .collect()
 }
 
 fn read_json(path: &Path) -> Result<Value, String> {
@@ -247,6 +291,74 @@ pub(crate) fn generate_supplemental_tables(source: &CldrSource) -> Result<TokenS
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn compiled_append_items_match_pinned_calendar_patterns_and_field_labels() {
+        let source =
+            CldrSource::open(&Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/cldr-json"))
+                .unwrap();
+        let mut pairs = 0;
+        for locale in source.locales() {
+            let fields =
+                read_json(&source.dates_main().join(locale).join("dateFields.json")).unwrap();
+            let fields = &fields["main"][locale]["dates"]["fields"];
+            for name in CALENDARS {
+                let Some(calendar) = linguini_cldr::compiled_calendar_formatting(
+                    locale,
+                    if name == "gregorian" { "gregory" } else { name },
+                ) else {
+                    assert_eq!(locale, "haw");
+                    continue;
+                };
+                let data = read_json(&source.calendar_path(locale, name)).unwrap();
+                let expected = &data["main"][locale]["dates"]["calendars"][name]["dateTimeFormats"]
+                    ["appendItems"];
+                assert_eq!(calendar.append_items.len(), 11);
+                assert_eq!(
+                    calendar.append_items.len(),
+                    expected.as_object().unwrap().len()
+                );
+                for (field, name_key) in [
+                    ("Day", "day"),
+                    ("Day-Of-Week", "weekday"),
+                    ("Era", "era"),
+                    ("Hour", "hour"),
+                    ("Minute", "minute"),
+                    ("Month", "month"),
+                    ("Quarter", "quarter"),
+                    ("Second", "second"),
+                    ("Timezone", "zone"),
+                    ("Week", "week"),
+                    ("Year", "year"),
+                ] {
+                    let item = calendar.append_item(field).unwrap();
+                    assert_eq!(
+                        (Some(item.pattern), Some(item.name)),
+                        (
+                            expected[field].as_str(),
+                            fields[name_key]["displayName"].as_str()
+                        ),
+                        "{locale}/{name}/{field}"
+                    );
+                }
+                assert!(calendar.append_item("unknown").is_none());
+                pairs += 1;
+            }
+        }
+        assert_eq!(pairs, 3060);
+        let first = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
+        let second = linguini_cldr::compiled_calendar_formatting("en", "buddhist").unwrap();
+        assert!(
+            std::ptr::eq(first.append_items, second.append_items),
+            "equal compiler tables share storage"
+        );
+        for (items, fields) in [
+            (json!({"Week":"{0} {1}"}), json!({})),
+            (json!({"Week":12}), json!({"week":{"displayName":"week"}})),
+        ] {
+            assert!(date_append_items(&items, &fields).is_err());
+        }
+    }
 
     #[test]
     fn calendar_payloads_preserve_numbering_overrides_and_reject_malformed_symbols() {

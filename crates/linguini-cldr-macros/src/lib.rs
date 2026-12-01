@@ -52,7 +52,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "license": "Unicode-3.0"
         },
         "inputs": {
-            "profile": "locale-aliases+parent-locales+likely-subtags+bcp47-extension-aliases+plurals+currency-fractions+default-numbering-systems+default-numbers+default-currency+decimal-separator-visibility+currency-affix-parts+currency-alpha-patterns+borrowed-formatting-lookups+scientific-integer-widths+standard-scientific-patterns+four-calendars+day-periods+week-data+week-preference-validity+subdivision-aliases+subdivision-validity+zone-formats+narrow-currency-symbols+source-locales+default-content+scaling-symbol-slots+layout-v16",
+            "profile": "locale-aliases+parent-locales+likely-subtags+bcp47-extension-aliases+plurals+currency-fractions+default-numbering-systems+default-numbers+default-currency+decimal-separator-visibility+currency-affix-parts+currency-alpha-patterns+borrowed-formatting-lookups+scientific-integer-widths+standard-scientific-patterns+four-calendars+day-periods+week-data+week-preference-validity+subdivision-aliases+subdivision-validity+zone-formats+narrow-currency-symbols+source-locales+default-content+scaling-symbol-slots+date-append-items+layout-v17",
             "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
             "tree_sha256": source.source_tree_sha256(),
             "file_count": source.input_file_count(),
@@ -151,9 +151,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "915e3169cf8ac21ec162fb7628de8c59df09ecc3e5ae346c148cb721e4536e33";
+        "d64941457be7d66e62f20a2f1899d694bf9b266b6b6f49b807faedb250c6e80c";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "96e101d9301c564f473ab5790170cd0c62c1ffb0c7c1449ab4122c571888ea4e";
+        "63e93fda897472c67f61eab576d07d62e94b3af82865cb8a8c216833aa5341a9";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {
@@ -179,9 +179,9 @@ mod tests {
         );
         assert_eq!(
             manifest["inputs"]["tree_sha256"],
-            "937d1aade339fab187c31e2910120bb9c0de3a723d0c7dd59e749c06b5ec0436"
+            "e1b9e0f299954ef582e36791dc4b917706f545cf49832d471b2629804ebf35fa"
         );
-        assert_eq!(manifest["inputs"]["file_count"], 6_163);
+        assert_eq!(manifest["inputs"]["file_count"], 6_929);
         assert_eq!(manifest["coverage"]["source_locales"], 766);
         assert_eq!(manifest["coverage"]["regular_week_regions"], 257);
         assert_eq!(manifest["coverage"]["regular_week_subdivisions"], 5_027);

@@ -110,6 +110,14 @@ pub struct DateFormatData {
     pub weekdays: DateSymbolWidths<7>,
 }
 
+/// A date-field append pattern and its locale's display label, consumed during compilation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DateAppendItem {
+    pub field: &'static str,
+    pub pattern: &'static str,
+    pub name: &'static str,
+}
+
 /// Pinned CLDR calendar patterns and flattened symbol paths (for example,
 /// `months.stand-alone.wide.1`). Symbol paths retain CLDR context and width.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -121,11 +129,17 @@ pub struct CalendarFormatData {
     pub date_time_formats: FormatWidths,
     pub symbols: &'static [&'static [(&'static str, &'static str)]],
     pub skeletons: &'static [(&'static str, &'static str)],
+    pub append_items: &'static [DateAppendItem],
     /// Patterns whose year uses CLDR's algorithmic Japanese first-year form.
     pub japanese_year_patterns: &'static [&'static str],
 }
 
 impl CalendarFormatData {
+    /// Resolve a CLDR append field such as `Week` or `Month` before target emission.
+    pub fn append_item(&self, field: &str) -> Option<&'static DateAppendItem> {
+        self.append_items.iter().find(|item| item.field == field)
+    }
+
     /// Resolve one context/width-qualified symbol from the pinned calendar data.
     pub fn symbol(&self, path: &str) -> Option<&'static str> {
         self.symbols

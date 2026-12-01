@@ -456,8 +456,11 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       cardinal data. The common plan owns year/month kind. UTC `W` omits year/month reads.
       Five locales and three offsets provide 2,250 ICU outcomes; native previews and six source
       paths add 13,500 comparisons. Focused planner/emitter checks retain existing wording and
-      snapshots. Non-Gregorian worded families still need CLDR append-item fallback data;
-      copying Gregorian patterns would produce incorrect calendar-year/era wording.
+      snapshots. Non-Gregorian worded families still need CLDR append-item fallback composition;
+      copying Gregorian patterns would produce incorrect calendar-year/era wording. GEN-A158
+      now provides the typed compiler append patterns/field labels, verified against all 3,060
+      calendar/locale pairs with shared storage and hashed inputs. Five application snapshot
+      checks retain their output; metadata alone does not enable these requests.
       Year-width variants now resolve an otherwise identical pinned skeleton during
       compilation (GEN-A97): `yyMd`/`yyyyMd` retain `yMd`'s other field widths, literals,
       field kinds, and grammatical choices. Exact records retain precedence. All 508

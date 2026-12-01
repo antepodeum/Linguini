@@ -230,6 +230,11 @@ using the compiled minimum-days rule. `DateLiteralChoice` factors literal-only d
 changing field order or losing digit-localization proofs. Native previews and target templates share these models;
 request selection is available through `week_date_request_plan`.
 
+`linguini_cldr::CalendarFormatData::append_item` exposes pinned `DateAppendItem` records for
+compiler-side date composition. Each record contains the CLDR field key, append pattern, and
+the locale's field display name. These are compiler inputs; emitters resolve the selected
+pattern and quote its label before producing application code.
+
 `linguini_codegen::NumberFormatPlan` resolves the selected number pattern's affixes, grouping
 thresholds, decimal scale, precision/rounding, decimal-separator visibility, scientific
 symbols/carry result, and padding. `decimal_separator_always` preserves the separator when the

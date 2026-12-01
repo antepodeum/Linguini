@@ -3049,3 +3049,28 @@ non-Gregorian data lacks count-specific week skeletons. Worded families and gene
 matching therefore remain open until the appropriate compiler metadata and composition exist.
 This numeric feature adds no new build configuration, isolated Cargo tree, or compiler copy.
 No complete-consumer byte, timing, browser-matrix, or retained-heap improvement is claimed.
+
+
+## Compiler date-append metadata
+
+GEN-A158 exports typed `DateAppendItem` records containing selected-calendar append patterns
+and the locale's date-field display names. Equal complete record vectors share static compiler
+storage. All 3,060 calendar/locale pairs are checked against the pinned source; missing labels,
+malformed item values, unknown lookups, and equal-table storage have focused coverage. No
+application formatter consumes this metadata until a build-time composition path selects it.
+
+The input profile adds `date-append-items` and advances to layout v17. Its 6,929 files contain
+173,751,596 bytes, including 766 newly consumed `dateFields.json` files. An independent inventory
+script first reproduced the previous profile hash, then verified the expanded hash
+`e1b9e0f299954ef582e36791dc4b917706f545cf49832d471b2629804ebf35fa`. The CLDR source commit
+and version stay fixed. The compiler artifact grows by 392,597 bytes to 19,340,091 bytes, with
+SHA-256 `d64941457be7d66e62f20a2f1899d694bf9b266b6b6f49b807faedb250c6e80c`; its manifest SHA-256
+is `63e93fda897472c67f61eab576d07d62e94b3af82865cb8a8c216833aa5341a9`. The review compares balanced
+generated function bodies without dumping the single-line artifact: only calendar records
+change, while the other 24 functions remain byte-identical; new append constants are separate.
+
+The 44 unchanged CLDR tests pass, and the manifest assertion passes after refreshing its
+expected artifact hash. All 40 maintainer tests and byte-for-byte regeneration pass. Five
+application snapshot checks pass without update mode. The shared build configuration and
+directory are reused. This is compiler metadata, with no application byte/performance claim
+and no claim that non-Gregorian wording or general append matching is implemented yet.

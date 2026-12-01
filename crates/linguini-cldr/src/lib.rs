@@ -10,9 +10,10 @@ pub use data::{
     compiled_number_formatting, compiled_plural_rules, compiled_time_zone_formatting,
     compiled_week_data, compiled_week_data_for_calendar, japanese_era_starts, CalendarFormatData,
     CompiledPluralCategory, CompiledPluralRules, CurrencyFormatData, CurrencyFractionData,
-    DateFormatData, DateSymbolWidths, DayPeriodRule, FormatWidths, NumberAffix, NumberAffixPart,
-    NumberFormatData, NumberPadding, NumberPaddingPosition, NumberPattern, NumberPatternPart,
-    PluralCategoryRule, PluralRules, TimeZoneFormatData, WeekData, CLDR_DATA_MANIFEST_JSON,
+    DateAppendItem, DateFormatData, DateSymbolWidths, DayPeriodRule, FormatWidths, NumberAffix,
+    NumberAffixPart, NumberFormatData, NumberPadding, NumberPaddingPosition, NumberPattern,
+    NumberPatternPart, PluralCategoryRule, PluralRules, TimeZoneFormatData, WeekData,
+    CLDR_DATA_MANIFEST_JSON,
 };
 pub use locale::{
     canonicalize_locale, locale_fallback_chain, locale_fallback_chain_for,
