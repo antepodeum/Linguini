@@ -4,6 +4,15 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Unused calendar year policies
+
+Rebuild generated output to share equivalent formatter bodies across calendar selections.
+Each call retains its input validation and Date getter observations. `DatePatternPlan.calendar_year`
+now describes the effective policy: Gregorian when no retained `y` or `G` field uses it.
+Selected symbols, folded era literals, and week rules retain their resolved values. Rust
+consumers should use the compiled parts and fields rather than infer the requested calendar
+from an unused year policy.
+
 ## Weekday occurrence within a month
 
 Rebuild output to use `@date(skeleton = "F")`. It returns 1–5 from the local day of month

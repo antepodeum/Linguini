@@ -1,6 +1,44 @@
 use super::*;
 
 #[test]
+fn unused_year_policies_do_not_distinguish_resolved_field_plans() {
+    let gregory = linguini_cldr::compiled_calendar_formatting("en-GB", "gregory").unwrap();
+    for name in ["iso8601", "buddhist", "roc", "japanese"] {
+        let mut calendar = linguini_cldr::compiled_calendar_formatting(
+            "en-GB",
+            if name == "iso8601" { "gregory" } else { name },
+        )
+        .unwrap();
+        calendar.calendar = name;
+        for pattern in ["HH:mm:ss", "F", "MM-dd", "ee", "Y"] {
+            for zone in ["UTC", "+05:30", "-08:00"] {
+                let offset = linguini_core::UtcOffset::parse(zone).unwrap();
+                assert_eq!(
+                    DatePatternPlan::with_utc_offset("en-GB", pattern, &calendar, offset).unwrap(),
+                    DatePatternPlan::with_utc_offset("en-GB", pattern, &gregory, offset).unwrap(),
+                    "{name}/{pattern}/{zone}"
+                );
+            }
+        }
+        for pattern in ["y", "G"] {
+            if name != "iso8601" {
+                assert_ne!(
+                    DatePatternPlan::new("en-GB", pattern, &calendar).unwrap(),
+                    DatePatternPlan::new("en-GB", pattern, &gregory).unwrap(),
+                    "{name}/{pattern}"
+                );
+            }
+        }
+    }
+    let buddhist = linguini_cldr::compiled_calendar_formatting("en-GB", "buddhist").unwrap();
+    assert_eq!(
+        DatePatternPlan::new("en-GB", "G", &buddhist).unwrap(),
+        DatePatternPlan::new("en-GB", "'BE'", &gregory).unwrap(),
+        "folded eras retain their selected text without an unused year policy"
+    );
+}
+
+#[test]
 fn iso_calendar_plans_select_week_rules_only_for_week_fields() {
     for (locale, first_day, min_days) in [
         ("en-US", 1, 4),

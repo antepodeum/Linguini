@@ -695,6 +695,9 @@ surface. Current guarantees are:
   for a numeric-only request.
   Equal complete date plans share formatter implementations within each locale, including
   year-week and month-week requests. Each call retains independent input evaluation and Date getter reads.
+  Calendar selections also share bodies when their resolved fields and text are equal and no
+  retained calendar year or era field needs a distinct policy. Selected symbols and week rules
+  remain part of the comparison.
   Mixed Gregorian/ISO requests share symbols and equal week helpers; different selected rules
   compile into separate scalar arithmetic, with no runtime calendar switch.
   Japanese dates follow the pinned era start days, including changes within a year. For example,

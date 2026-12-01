@@ -72,6 +72,8 @@ pub enum DateFormatPart {
 /// Selected symbol values and semantic field demand, without target bindings or syntax.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatePatternPlan {
+    /// Effective year/era policy; Gregorian when neither retained field uses it.
+    /// Selected calendar symbols and constant era literals are already resolved.
     pub calendar_year: crate::CalendarYearPlan,
     /// Offset needed by retained fields; zero when those fields are offset-independent.
     /// Zone labels have already become literal parts.
@@ -318,6 +320,16 @@ impl DatePatternPlan {
                 period,
             }));
         }
+        // Symbols and constant eras retain their selected calendar above. Only y/G
+        // evaluate its year policy; Y always uses the Gregorian extended week year.
+        let calendar_year = if fields.contains(&'y') || fields.contains(&'G') {
+            calendar_year
+        } else {
+            crate::CalendarYearPlan::Linear {
+                offset: 0,
+                single_era: false,
+            }
+        };
         let week = if fields.iter().any(|field| matches!(field, 'Y' | 'w' | 'W')) {
             Some(
                 crate::GregorianWeekYearPlan::for_calendar(locale, calendar.calendar).ok_or_else(

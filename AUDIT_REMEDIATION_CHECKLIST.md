@@ -2200,6 +2200,11 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Unused year/era policies now normalize after resolving selected symbols and constant eras
+      (GEN-A154). Equivalent five-calendar `F` requests share one body for each locale/offset,
+      retaining separate validation/getter reads, selected text, and distinct live year/era/week
+      policies. All 103 common tests and seven focused sharing/calendar execution tests pass.
+      Broader formatter, helper, and page-delivery requirements remain open.
       Fixed-offset plans compile their labels and required scalar operations too (GEN-A145).
       Seconds-only/constant fields and whole-hour-insensitive minute fields discard unused
       offsets; equal complete bodies retain independent call observations. Eight existing UTC

@@ -2977,3 +2977,22 @@ checks pass. The extended oracle script regenerates the pre-existing weekday cor
 This is an additive field feature. No new browser/version matrix, byte reduction, timing, or
 retained-heap improvement is claimed. Broader calendar, zone, matching, and delivery criteria
 remain open.
+
+
+## Discarding unused calendar year policies
+
+GEN-A154 normalizes the effective year policy after resolving selected calendar symbols and
+folding constant eras. Without a retained `y` or `G`, Buddhist/ROC/Japanese policies cannot
+affect evaluation; `Y` continues to use the extended Gregorian week year. The complete plan
+still carries selected text, digit-localization proofs, week rules, and effective offsets.
+The established plan-sharing path can therefore reuse equal bodies without changing calls.
+
+The regression fails before normalization. All 103 common planner tests pass after it, including
+clock, numeric date, local weekday, and week-year equality at three offsets. Live year/era
+policies stay distinct; a folded Buddhist era retains its literal. Five focused calendar tests
+retain their independent ICU expectations and observable Date behavior. Both sharing tests pass:
+the new case groups the existing 2,175 `F` outcomes by locale/offset, verifies one implementation
+for five calendar aliases in both request orders and both export modes, and checks independent
+input validation, day/time reads, invalid Dates, and caller error identity. No new Cargo profile
+or isolated build directory is used. This is a demonstrated body-ownership reduction, without
+a new complete-consumer byte, timing, browser-matrix, or retained-heap claim.
