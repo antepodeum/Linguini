@@ -158,6 +158,11 @@ fn format_date_input(
                         }
                         text
                     }
+                    'e' | 'c' => pad(
+                        (date.weekday + field.weekday_shift.expect("compiled local weekday")) % 7
+                            + 1,
+                        width,
+                    ),
                     'w' | 'W' => pad(week_number.expect("compiled week field"), width),
                     'M' | 'L' => pad(date.month, width),
                     'Q' | 'q' => pad((date.month - 1) / 3 + 1, width),

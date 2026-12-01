@@ -57,6 +57,8 @@ pub struct DateFieldPlan {
     pub symbol: char,
     pub width: usize,
     pub symbols: DateFieldSymbols,
+    /// Build-selected weekday rotation for numeric local weekdays; Sunday is zero.
+    pub weekday_shift: Option<u8>,
     /// Index into the containing pattern's deduplicated day-period plans.
     pub period: Option<usize>,
 }
@@ -245,12 +247,28 @@ impl DatePatternPlan {
         let mut fields = BTreeSet::new();
         let mut textual_symbols = Vec::new();
         for part in &parsed {
-            let (symbol, mut width) = match part {
+            let (mut symbol, mut width) = match part {
                 DatePatternPart::Literal(value) => {
                     append_literal(&mut parts, value);
                     continue;
                 }
                 DatePatternPart::Field { symbol, width } => (*symbol, *width),
+            };
+            let weekday_shift = if matches!(symbol, 'e' | 'c') && width <= 2 {
+                // Stand-alone c/cc never pads. Canonicalize equivalent numeric field bodies.
+                if symbol == 'c' {
+                    width = 1;
+                    symbol = 'e';
+                }
+                Some(
+                    crate::GregorianWeekYearPlan::for_calendar(locale, calendar.calendar)
+                        .ok_or_else(|| DatePatternError::MissingWeekData {
+                            locale: locale.to_owned(),
+                        })?
+                        .weekday_shift,
+                )
+            } else {
+                None
             };
             let mut symbols = date_field_symbols(calendar, symbol, width).ok_or_else(|| {
                 DatePlanError::MissingFieldSymbols {
@@ -296,6 +314,7 @@ impl DatePatternPlan {
                 symbol,
                 width,
                 symbols,
+                weekday_shift,
                 period,
             }));
         }

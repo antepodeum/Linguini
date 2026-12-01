@@ -4,6 +4,17 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Numeric local weekday fields
+
+Rebuild output to use date skeletons `e`, `ee`, `c`, or `cc`. The compiler matches the locale's
+pinned weekday pattern and resolves its first-weekday policy, including `fw`/`rg` overrides and
+ISO-calendar rules. Existing textual weekday requests retain their context and output.
+
+Rust callers constructing `DateFieldPlan` must initialize `weekday_shift` (`None` for other
+fields). Numeric local weekdays carry only the selected rotation, not a complete week-year
+plan. Equivalent compiled numeric `c`/`cc` fields normalize to unpadded `e`; raw parsed pattern
+parts keep their original field identity. Use the compiled field width for formatting.
+
 ## Concurrent deferred SvelteKit actions
 
 Rebuild the application with the updated SvelteKit adapter. No application configuration or

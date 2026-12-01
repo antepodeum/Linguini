@@ -6,6 +6,7 @@ mod date_composition;
 mod date_fractions;
 mod date_offsets;
 mod date_sharing;
+mod date_weekdays;
 mod day_period_inheritance;
 mod decimal_separator;
 mod digit_callbacks;

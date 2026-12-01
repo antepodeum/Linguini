@@ -118,3 +118,13 @@ pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons
         }
     }
 }
+
+#[test]
+fn numeric_weekdays_share_native_and_generated_source_semantics() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-weekdays.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(&corpus, &["e", "ee", "c", "cc"]);
+}

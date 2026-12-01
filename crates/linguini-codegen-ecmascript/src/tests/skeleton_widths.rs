@@ -119,6 +119,22 @@ fn mixed_fixed_offsets_execute_in_all_module_shapes_with_typed_defaults_and_form
     );
 }
 
+#[test]
+fn numeric_weekdays_execute_every_module_shape_with_defaults_and_callable_forms() {
+    assert_project_requests(
+        include_str!("../../../../tests/fixtures/codegen/date-weekdays.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-weekdays/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-weekdays/en.lgl"),
+        [
+            serde_json::json!({"calendar":"gregory","time_zone":"UTC","skeleton":"ee"}),
+            serde_json::json!({"calendar":"gregory","time_zone":"UTC","skeleton":"c"}),
+            serde_json::json!({"calendar":"iso8601","time_zone":"+05:30","skeleton":"cc"}),
+        ],
+        0,
+        None,
+    );
+}
+
 fn assert_project_requests(
     source: &str,
     schema: &str,
@@ -203,13 +219,18 @@ for(const root of [ordinary,physical,standalone]){{
   date.getUTCMilliseconds=()=>{{fractionReads++;return fraction()}};
   assert.equal(root(date,date,'receipt'),sample.expected);assert.equal(reads,{year_reads});assert.equal(fractionReads,{fraction_reads});
  }}
- const failure=new Error('date getter');const date=new Date(0);date.getUTCFullYear=()=>{{throw failure}};
+ const failure=new Error('date getter');const date=new Date(0);date[{failure_getter:?}]=()=>{{throw failure}};
  assert.throws(()=>root(date,date,'receipt'),error=>error===failure);
  assert.throws(()=>root(NaN,0,'receipt'),RangeError);
 }}
 console.log('ok');
 "#,
             samples = serde_json::to_string(&samples).unwrap(),
+            failure_getter = if year_reads == 0 {
+                "getUTCDay"
+            } else {
+                "getUTCFullYear"
+            },
             fraction_reads = selectors
                 .iter()
                 .filter(|selector| selector["skeleton"]

@@ -32,3 +32,4 @@ cash_currency = {value}
 iso_stamp = {value @date(calendar = "iso8601", skeleton = "yw")}
 offset_stamp = {value}
 permille = {value}
+local_weekday = {value}

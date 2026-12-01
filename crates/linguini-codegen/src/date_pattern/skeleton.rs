@@ -102,7 +102,7 @@ enum WidthClass {
 fn width_class(symbol: char, width: usize) -> WidthClass {
     match symbol {
         'y' | 'Y' | 'S' => WidthClass::Numeric,
-        'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' if width <= 2 => WidthClass::Numeric,
+        'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' | 'e' | 'c' if width <= 2 => WidthClass::Numeric,
         'M' | 'L' | 'Q' | 'q' if width <= 2 => WidthClass::Numeric,
         'M' | 'L' | 'Q' | 'q' | 'G' | 'a' | 'b' | 'B' if width <= 5 => WidthClass::Text,
         'E' if width <= 6 => WidthClass::Text,
@@ -118,8 +118,14 @@ fn distance(requested: &Fields, candidate: &Fields) -> Option<usize> {
     requested
         .iter()
         .try_fold(0usize, |distance, (&symbol, &width)| {
-            let &other = candidate.get(&symbol)?;
-            (width_class(symbol, width) == width_class(symbol, other))
+            let key = if matches!(symbol, 'e' | 'c') && width <= 2 {
+                source_field(symbol, candidate)?
+            } else {
+                symbol
+            };
+            let &other = candidate.get(&key)?;
+            let numeric_weekday = matches!(symbol, 'e' | 'c') && width <= 2;
+            (numeric_weekday || width_class(symbol, width) == width_class(key, other))
                 .then_some(distance.saturating_add(width.abs_diff(other)))
         })
 }
@@ -149,7 +155,7 @@ fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<Strin
     let mut output = String::with_capacity(pattern.len());
     let mut chars = pattern.chars().peekable();
     let mut quoted = false;
-    while let Some(symbol) = chars.next() {
+    while let Some(mut symbol) = chars.next() {
         if symbol == '\'' {
             output.push(symbol);
             if chars.peek() == Some(&'\'') {
@@ -166,8 +172,14 @@ fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<Strin
             if !matches!(symbol, 'H' | 'h' | 'K' | 'k' | 'm' | 's') {
                 if let Some(key) = source_field(symbol, candidate) {
                     let original = candidate[&key];
-                    let desired = requested[&key];
-                    if desired != original
+                    let requested_key = source_field(key, requested)?;
+                    let desired = requested[&requested_key];
+                    if matches!(requested_key, 'e' | 'c') && desired <= 2 {
+                        width = desired;
+                        if symbol == 'E' {
+                            symbol = 'e';
+                        }
+                    } else if desired != original
                         && width_class(symbol, width) == width_class(key, original)
                     {
                         width = desired;
@@ -198,6 +210,11 @@ mod tests {
             ("yMMM", "yyyyMMMM", "LLL Y", "LLLL YYYY"),
             ("yQQQ", "yQQQQQ", "qqq y", "qqqqq y"),
             ("yMMMEd", "yMMMMEEEEd", "EEE, d MMM y", "EEEE, d MMMM y"),
+            ("E", "e", "ccc", "c"),
+            ("E", "ee", "ccc", "cc"),
+            ("E", "ee", "EEE", "ee"),
+            ("E", "cc", "EEE", "ee"),
+            ("yMEd", "yMMddee", "EEE, d/M/y", "ee, dd/MM/y"),
             (
                 "yMd",
                 "yyyyMMdd",

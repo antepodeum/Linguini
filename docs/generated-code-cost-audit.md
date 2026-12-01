@@ -2899,3 +2899,55 @@ a request-count correction, not a total-byte reduction. Asset bodies are measure
 of browser caching, transport headers, and timing; no latency or retained-heap gain is claimed.
 Shared deferred ownership, partial overlap, finer capability pruning, and global request/byte
 optimality retain their open criteria.
+
+
+## Numeric local weekdays
+
+GEN-A150 compiles local weekday `e`/`ee` and `c`/`cc` fields. The common date plan resolves the
+requested locale's first-weekday convention, including `fw`/`rg` overrides and ISO calendar
+rules. It carries a scalar rotation rather than a complete week-year plan or name table.
+Format `ee` pads; stand-alone `c`/`cc` do not. Equivalent numeric fields normalize during
+compilation and retain independent calls/getter observations. Bounded numeric skeleton aliases
+match the locale's pinned weekday layout; textual matching retains its original field identity
+and grammatical context. The rules follow
+[UTS #35 48.2 weekday fields](https://www.unicode.org/reports/tr35/48/tr35-dates.html#Date_Field_Symbol_Table).
+No runtime locale-rule, skeleton, or CLDR-pattern parser is added.
+
+The ICU 78.3 oracle seeds the pinned `E` pattern, independently selects the requested numeric
+weekday pattern, and formats exact instants. Fourteen locales, Gregorian/ISO policies, three
+fixed offsets, and four skeletons provide 336 plans and 6,384 outcomes. Every weekday, local
+midnight crossings, BCE, both TimeClip endpoints, default Arabic/Adlam digits, and `fw`/`rg`
+preferences execute in three host time zones. Supplied Date instances retain one weekday read
+per field and caller error identity. Seven first-weekday overrides are checked across five
+calendar policies without requesting names or week-year arithmetic. Native previews check every
+outcome; six aliases/functions/forms/inline source paths add 38,304 native/generated comparisons.
+
+All 102 common planner, 269 emitter, and 133 CLI unit tests pass, along with runtime ownership,
+shared-model/public-SDK integration, and scoped all-target Clippy. Ordinary/physical/standalone
+modules preserve named/positional calls and callable forms. The same fresh consumer passes strict
+TS 5.9/6 against declarations and with declarations hidden using only JSDoc. Existing generated
+runtime/declaration/map snapshots remain unchanged. Eight complete existing UTC Vite consumers
+retain exact bytes against `fb44999`'s compiler; pinned compiler data is unchanged.
+
+`date-calendar-costs.mjs COMPILER weekdays` executes three actual requests, with a typed default,
+forwarded formatting and a callable form. Each selected-locale consumer has one import-free
+chunk. Equal unpadded requests share their formatter body; French's padded request stays distinct.
+
+| Locale | Vite | Raw | Gzip | Brotli |
+| --- | --- | ---: | ---: | ---: |
+| en | 7.3.3 | 1,449 | 829 | 719 |
+| en | 8.0.13 | 1,413 | 802 | 694 |
+| fr | 7.3.3 | 1,562 | 865 | 754 |
+| fr | 8.0.13 | 1,512 | 834 | 723 |
+| ar-EG | 7.3.3 | 1,552 | 898 | 778 |
+| ar-EG | 8.0.13 | 1,516 | 871 | 758 |
+| ff-Adlm | 7.3.3 | 1,555 | 876 | 759 |
+| ff-Adlm | 8.0.13 | 1,519 | 851 | 737 |
+
+The actual Kit fixture adds one used numeric weekday message: 24 records, including 21 functions,
+remain in one selected-locale payload. English changes from 19,075/7,261/5,639 to
+19,245/7,295/5,699 raw/gzip/Brotli; French changes from 19,451/7,320/5,747 to
+19,616/7,349/5,725. Prerender, concurrent live SSR, hydration, selected-locale requests, and
+JavaScript-disabled output pass; the Svelte 5.55.8 autofixer reports no issues or suggestions.
+These are additive feature costs, not a general size, timing, or retained-heap improvement.
+Broader calendars, closest matching, IANA/DST, and exact page-delivery criteria remain open.

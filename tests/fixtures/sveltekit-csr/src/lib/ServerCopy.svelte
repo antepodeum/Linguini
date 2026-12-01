@@ -26,3 +26,4 @@
 <p data-iso-stamp>{l.main.iso_stamp('2021-01-01')}</p>
 <p data-offset-stamp>{l.main.offset_stamp('2023-12-31T23:45:56.123Z')}</p>
 <p data-style-permille>{l.main.permille('0.125')}</p>
+<p data-local-weekday>{l.main.local_weekday('2024-01-01')}</p>

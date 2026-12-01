@@ -179,3 +179,45 @@ fn literal_choices_factor_only_text_and_preserve_digit_and_field_semantics() {
     periods[1].periods.clear();
     assert!(DateLiteralChoice::for_patterns(&periods).is_none());
 }
+
+#[test]
+fn numeric_weekdays_resolve_rotation_without_week_or_name_tables() {
+    for (first, name) in ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+        .iter()
+        .enumerate()
+    {
+        let locale = format!("en-u-fw-{name}");
+        for calendar in ["gregory", "iso8601", "buddhist", "roc", "japanese"] {
+            let name = calendar;
+            let mut calendar = linguini_cldr::compiled_calendar_formatting(
+                &locale,
+                if name == "iso8601" { "gregory" } else { name },
+            )
+            .unwrap();
+            calendar.calendar = name;
+            let numeric = DatePatternPlan::new(&locale, "e", &calendar).unwrap();
+            assert_eq!(numeric.week, None);
+            let DateFormatPart::Field(field) = &numeric.parts[0] else {
+                panic!("weekday field")
+            };
+            assert_eq!(field.weekday_shift, Some(((7 - first) % 7) as u8));
+            assert_eq!(field.symbols, crate::DateFieldSymbols::default());
+            assert_eq!(
+                numeric,
+                DatePatternPlan::new(&locale, "c", &calendar).unwrap()
+            );
+            assert_eq!(
+                numeric,
+                DatePatternPlan::new(&locale, "cc", &calendar).unwrap()
+            );
+            let padded = DatePatternPlan::new(&locale, "ee", &calendar).unwrap();
+            assert_ne!(numeric, padded);
+            let named = DatePatternPlan::new(&locale, "ccc", &calendar).unwrap();
+            let DateFormatPart::Field(field) = &named.parts[0] else {
+                panic!("named weekday")
+            };
+            assert_eq!(field.weekday_shift, None);
+            assert!(field.symbols.names.is_some());
+        }
+    }
+}

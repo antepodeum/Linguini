@@ -679,6 +679,13 @@ surface. Current guarantees are:
   `MMMMW`, including patterns such as Scottish Gaelic `yMMM` that contain `Y`. For example,
   English `@date(calendar = "iso8601", skeleton = "yw")` formats 2021-01-01 as
   `week 53 of 2020`. Calendar selection does not request an ISO machine-readable date string.
+  Numeric local weekday skeletons `e`, `ee`, `c`, and `cc` resolve the locale's pinned weekday
+  pattern at build time. Its first weekday is numbered 1; valid `fw`/`rg` preferences and ISO
+  rules apply. Selected format fields `e`/`ee` use one/two digits; stand-alone `c`/`cc` both use
+  one digit. The locale's context remains authoritative: `skeleton = "ee"` formats Monday as
+  `2` in English (selected `cc`) and `01` in French (selected `ee`). Default locale digits and
+  the selected fixed output offset apply. No weekday-name table or week-year helper is needed
+  for a numeric-only request.
   Equal complete date plans share formatter implementations within each locale, including
   year-week and month-week requests. Each call retains independent input evaluation and Date getter reads.
   Mixed Gregorian/ISO requests share symbols and equal week helpers; different selected rules

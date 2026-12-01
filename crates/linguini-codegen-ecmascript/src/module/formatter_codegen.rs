@@ -504,7 +504,7 @@ fn project_date_parts(
         let numeric = matches!(
             character,
             'y' | 'Y' | 'w' | 'W' | 'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' | 'S'
-        ) || matches!(character, 'M' | 'L' | 'Q' | 'q') && width <= 2;
+        ) || matches!(character, 'M' | 'L' | 'Q' | 'q' | 'e' | 'c') && width <= 2;
         helpers.padding |= character == 'S'
             || (numeric && width == 2)
             || (matches!(character, 'y' | 'Y') && width > 2);
@@ -512,7 +512,7 @@ fn project_date_parts(
         // Short static suffixes replace a padEnd call without expanding large widths.
         let fraction_zeros =
             (character == 'S' && (4..=12).contains(&width)).then(|| "0".repeat(width - 3));
-        parts.push(context! { kind => "field", field => character.to_string(), width, table, numeric, period, fraction_zeros, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc,first_year => symbols.first_year });
+        parts.push(context! { kind => "field", field => character.to_string(), width, table, numeric, weekday_shift => field.weekday_shift, period, fraction_zeros, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc,first_year => symbols.first_year });
     }
     helpers.week_year = fields
         .contains(&'Y')

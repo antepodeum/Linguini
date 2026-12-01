@@ -28,3 +28,5 @@ type LocalStamp = Date @date(time_zone = "+05:30", skeleton = "yyyyMMddHHmmssSSS
 offset_stamp(value: LocalStamp)
 type PerMilleRatio = Decimal @number(style = "permille")
 permille(value: PerMilleRatio)
+type LocalWeekday = Date @date(skeleton = "ee")
+local_weekday(value: LocalWeekday)

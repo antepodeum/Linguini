@@ -436,6 +436,16 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       six source paths, all module shapes, strict declaration/JSDoc consumers, failure atomicity,
       prerender/live SSR/hydration/no-JS checks, and complete Vite 7/8 consumers pass. Existing UTC
       chunks retain exact bytes. IANA/DST zones and the broader calendar/matching criteria remain open.
+      Numeric local weekdays now compile too (GEN-A150). Bounded numeric weekday aliases match
+      pinned weekday patterns without changing textual contexts; `e`/`ee` padding and single-digit
+      `c`/`cc` remain distinct. Shared plans retain only the selected weekday rotation, including
+      `fw`/`rg` and ISO policies, and normalize equivalent field bodies. No name table or week-year
+      helper is emitted. Fourteen locales, two calendar policies, three fixed offsets, and 6,384
+      independent ICU outcomes cover every weekday and both TimeClip endpoints. Native previews
+      and six source paths add 38,304 comparisons. All module shapes, strict declaration/JSDoc
+      consumers, 269 emitter and 133 CLI tests, Clippy, and actual SSR/browser/no-JS checks pass.
+      Eight pre-existing complete UTC consumers retain their bytes. Costs for the eight additive
+      consumers and the used SSR message are recorded separately; broader date criteria stay open.
       Year-width variants now resolve an otherwise identical pinned skeleton during
       compilation (GEN-A97): `yyMd`/`yyyyMd` retain `yMd`'s other field widths, literals,
       field kinds, and grammatical choices. Exact records retain precedence. All 508

@@ -268,8 +268,7 @@ fn compile_pattern(
         let supported = match symbol {
             'y' | 'Y' | 'S' => true,
             'M' | 'L' | 'Q' | 'q' | 'a' | 'b' | 'B' | 'G' => width <= 5,
-            'E' => width <= 6,
-            'e' | 'c' => (3..=6).contains(&width),
+            'E' | 'e' | 'c' => width <= 6,
             'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' => width <= 2,
             'w' => week_fields && width <= 2,
             'W' => week_fields && width == 1,
@@ -488,7 +487,7 @@ mod tests {
             Err(DatePatternError::UnclosedQuote { offset: 3 })
         );
         for pattern in [
-            "w", "W", "cc", "eeeeeee", "MMMMMM", "zzzzz", "OO", "vv", "XXXXXX",
+            "w", "W", "ccccccc", "eeeeeee", "MMMMMM", "zzzzz", "OO", "vv", "XXXXXX",
         ] {
             assert!(
                 matches!(
