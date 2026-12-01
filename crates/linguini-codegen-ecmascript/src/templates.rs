@@ -110,6 +110,14 @@ fn environment() -> &'static EcmaTemplateEngine {
                 include_str!("../templates/formatters/date.jinja"),
             ),
             (
+                "formatters/date_offset",
+                include_str!("../templates/formatters/date_offset.jinja"),
+            ),
+            (
+                "formatters/date_access",
+                include_str!("../templates/formatters/date_access.jinja"),
+            ),
+            (
                 "formatters/date_parts",
                 include_str!("../templates/formatters/date_parts.jinja"),
             ),

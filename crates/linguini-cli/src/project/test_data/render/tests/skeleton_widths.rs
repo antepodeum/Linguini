@@ -74,3 +74,13 @@ fn iso_calendars_preserve_icu_results_and_source_formatter_paths() {
         &["yMMM", "yyyyMMdd", "yyyyMMddHmsSSS", "yw", "MMMMW"],
     );
 }
+
+#[test]
+fn fixed_offsets_preserve_icu_results_and_six_source_formatter_paths() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-offsets.json"
+    )))
+    .unwrap();
+    date_corpus::assert_date_formatter_corpus(&corpus, &["Hm", "GyyyyMMdd", "yMMM", "yw", "MMMMW"]);
+}

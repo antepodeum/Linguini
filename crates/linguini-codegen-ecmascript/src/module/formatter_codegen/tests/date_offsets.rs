@@ -1,0 +1,158 @@
+use super::*;
+
+#[test]
+fn fixed_offsets_execute_pinned_icu_calendar_clock_zone_and_week_outcomes() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-offsets.json"
+    )))
+    .unwrap();
+    let mut script = String::from("import assert from 'node:assert/strict';\nIntl.DateTimeFormat=class{constructor(){throw Error('no host formatter')}};\n");
+    for (index, case) in corpus["cases"].as_array().unwrap().iter().enumerate() {
+        let locale = case["locale"].as_str().unwrap();
+        let arguments = case["arguments"]
+            .as_object()
+            .unwrap()
+            .iter()
+            .map(|(key, value)| (key.as_str(), value.as_str().unwrap()))
+            .collect::<Vec<_>>();
+        let selected = request(IrFormatterKind::Date, &arguments);
+        let name = formatter_binding(&selected);
+        let source = formatter_data_declaration(locale, &[selected], false);
+        for absent in [
+            "Intl.",
+            "hourFormat",
+            "gmtFormat",
+            "availableFormats",
+            "\"time_zone\"",
+            "UtcOffset",
+            "getTimezoneOffset",
+        ] {
+            assert!(!source.contains(absent), "{index}/{absent}");
+        }
+        script.push_str(&format!(r#"{{
+{source}
+for(const zone of ['UTC','America/Los_Angeles','Asia/Kolkata']) {{
+ process.env.TZ=zone;
+ for(const sample of {samples}) assert.equal({name}(sample.input),sample.expected,'case {index}/'+sample.iso+'/'+zone);
+}}
+}}
+"#, samples=case["samples"]));
+    }
+    script.push_str("console.log('ok');\n");
+    assert_eq!(execute(&script), "ok");
+}
+
+fn raw_runtime(pattern: &str, offset: &str) -> String {
+    let locale = "en-GB";
+    let dates = compiled_date_formatting(locale).unwrap();
+    let calendar = linguini_cldr::compiled_calendar_formatting(locale, "gregory").unwrap();
+    let plan = linguini_codegen::DatePatternPlan::with_utc_offset(
+        locale,
+        pattern,
+        &calendar,
+        linguini_codegen::UtcOffset::parse(offset).unwrap(),
+    )
+    .unwrap();
+    let compiled = project_date_parts(
+        &plan,
+        &dates,
+        "formatOffset",
+        locale,
+        &mut DateTables::new(),
+    );
+    let mut source = crate::templates::render(
+        "formatters/date",
+        minijinja::context! {name => "formatOffset", exported => false, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result},
+    );
+    assert!(!source.contains("new Date"));
+    source.push_str(&crate::templates::render("date_helpers",minijinja::context! {padding => compiled.helpers.padding, month_days => compiled.helpers.month_days}));
+    if let Some(week) = compiled.helpers.week_year {
+        source.push_str(
+            &super::super::super::formatter_helpers::week_year_parts_formatter_helper(
+                "getWeekYearFromParts",
+                week,
+            ),
+        );
+    }
+    source
+}
+
+#[test]
+fn offset_demand_keeps_getters_single_and_omits_unused_clock_calendar_and_allocations() {
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for offset in ["+05:30", "-08:00", "+00:45", "-00:30", "+23:59", "-23:59"] {
+        let fractional = linguini_codegen::UtcOffset::parse(offset)
+            .unwrap()
+            .minutes()
+            % 60
+            != 0;
+        for (pattern, reads) in [
+            ("ss.SSS", [1, 0, 0, 0, 0, 0, 0, 1, 1]),
+            ("mm", [1, 0, 0, 0, 0, 0, 1, 0, 0]),
+            ("HH", [1, 0, 0, 0, 0, 1, usize::from(fractional), 0, 0]),
+            ("EEEE", [1, 0, 0, 0, 1, 1, usize::from(fractional), 0, 0]),
+            ("yyyy-MM-dd HH:mm:ss.SSS", [1, 1, 1, 1, 0, 1, 1, 1, 1]),
+            (
+                "yyyy Y G",
+                [1, 1, 1, 1, 1, 1, usize::from(fractional), 0, 0],
+            ),
+        ] {
+            let source = raw_runtime(pattern, offset);
+            script.push_str(&format!(r#"{{
+{source}
+const NativeDate=Date;const date=new NativeDate('2024-12-31T23:45:56.123Z');
+const names=['getTime','getUTCFullYear','getUTCMonth','getUTCDate','getUTCDay','getUTCHours','getUTCMinutes','getUTCSeconds','getUTCMilliseconds'];
+const reads=names.map(()=>0);
+for(const [index,name] of names.entries()) {{const original=date[name];date[name]=function(){{reads[index]++;return original.call(this)}};}}
+let allocations=0;globalThis.Date=new Proxy(NativeDate,{{construct(target,args){{allocations++;return Reflect.construct(target,args)}}}});
+try {{formatOffset(date);}} finally {{globalThis.Date=NativeDate;}}
+assert.deepEqual(reads,{reads},'{pattern}/{offset}');assert.equal(allocations,0);
+const failure=new Error('caller getter');date.getTime=()=>{{throw failure}};
+assert.throws(()=>formatOffset(date),error=>error===failure);assert.throws(()=>formatOffset(new Date(NaN)),RangeError);
+}}
+"#, reads=serde_json::to_string(&reads).unwrap()));
+        }
+    }
+    script.push_str("console.log('ok');\n");
+    assert_eq!(execute(&script), "ok");
+}
+
+#[test]
+fn offsets_that_cannot_affect_retained_fields_share_one_complete_body() {
+    for (skeleton, offsets) in [
+        ("mmssSSS", ["+05:00", "-08:00"]),
+        ("mmss", ["+05:00", "-08:00"]),
+    ] {
+        let requests = offsets.map(|offset| {
+            request(
+                IrFormatterKind::Date,
+                &[("skeleton", skeleton), ("time_zone", offset)],
+            )
+        });
+        let names = requests.each_ref().map(formatter_binding);
+        let source = formatter_data_declaration("en", &requests, true);
+        assert_eq!(source.matches("function formatDate").count(), 1);
+        assert!(!source.contains("shiftedHours"));
+        let script = format!(
+            r#"
+import assert from 'node:assert/strict';
+const module=await import('data:text/javascript,'+encodeURIComponent({source}));
+assert.equal(module[{first:?}],module[{second:?}]);
+let reads=0;const date=new Date('2024-01-01T23:45:56Z'),original=date.getTime.bind(date);
+date.getTime=()=>{{reads++;return original()}};
+assert.equal(module[{first:?}](date),{expected:?});assert.equal(module[{second:?}](date),{expected:?});assert.equal(reads,2);
+console.log('ok');
+"#,
+            source = crate::ecmascript::string_literal(&source),
+            first = names[0],
+            second = names[1],
+            expected = if skeleton == "mmssSSS" {
+                "45:56.000"
+            } else {
+                "45:56"
+            }
+        );
+        assert_eq!(execute(&script), "ok");
+    }
+}

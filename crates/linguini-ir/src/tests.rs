@@ -1620,3 +1620,38 @@ fn currency_usage_is_static_and_validated_in_aliases_and_expressions() {
         .message
         .contains("duplicate annotation argument `usage`")));
 }
+
+#[test]
+fn static_date_offsets_validate_defaults_and_reject_unavailable_zones() {
+    for value in ["UTC", "+00:00", "-00:00", "+05:30", "-23:59"] {
+        let schema = lower_schema(
+            &parse_schema(&format!(
+                "type LocalDate = Date @date(time_zone = {value:?})\nmessage(value: LocalDate)\n"
+            ))
+            .unwrap(),
+        );
+        let locale = lower_locale(
+            &parse_locale(&format!(
+                "message = {{value @date(time_zone = {value:?})}}\n"
+            ))
+            .unwrap(),
+        );
+        assert!(validate_ir(&schema, &locale).is_ok(), "{value}");
+    }
+    for value in ["America/New_York", "+24:00", "+5:30", "-00:60", "UTC "] {
+        let schema = lower_schema(&parse_schema("message(value: Date)\n").unwrap());
+        let locale = lower_locale(
+            &parse_locale(&format!(
+                "message = {{value @date(time_zone = {value:?})}}\n"
+            ))
+            .unwrap(),
+        );
+        let errors = validate_ir(&schema, &locale).unwrap_err();
+        assert!(
+            errors
+                .iter()
+                .any(|error| error.code == "IR031" && error.message.contains("time_zone")),
+            "{value}"
+        );
+    }
+}

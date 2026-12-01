@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use linguini_cldr::CalendarFormatData;
 
 use crate::{
-    can_localize_date_result, compile_date_pattern, date_field_symbols, day_period_plan,
-    DateFieldSymbols, DatePatternError, DatePatternPart, DayPeriodPlan,
+    can_localize_date_result, date_field_symbols, day_period_plan, DateFieldSymbols,
+    DatePatternError, DatePatternPart, DayPeriodPlan,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,6 +71,9 @@ pub enum DateFormatPart {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatePatternPlan {
     pub calendar_year: crate::CalendarYearPlan,
+    /// Offset needed by retained fields; zero when those fields are offset-independent.
+    /// Zone labels have already become literal parts.
+    pub utc_offset: linguini_core::UtcOffset,
     /// Selected week rules, present only for `Y`, `w`, or `W` fields.
     pub week: Option<crate::GregorianWeekYearPlan>,
     pub parts: Vec<DateFormatPart>,
@@ -98,6 +101,7 @@ impl DateLiteralChoice {
                 pattern.periods != first.periods
                     || pattern.calendar_year != first.calendar_year
                     || pattern.week != first.week
+                    || pattern.utc_offset != first.utc_offset
             })
         {
             return None;
@@ -149,7 +153,12 @@ impl DatePatternPlan {
     ) -> Result<Self, DatePlanError> {
         let calendar = crate::date_request_calendar(dates.locale, request)?;
         let pattern = crate::date_pattern::pattern_for_calendar(dates, request, &calendar)?;
-        Self::new(locale, &pattern, &calendar)
+        Self::with_utc_offset(
+            locale,
+            &pattern,
+            &calendar,
+            crate::date_pattern::request_offset(request)?,
+        )
     }
 
     pub fn new(
@@ -157,18 +166,58 @@ impl DatePatternPlan {
         pattern: &str,
         calendar: &CalendarFormatData,
     ) -> Result<Self, DatePlanError> {
-        Self::from_parts(locale, compile_date_pattern(locale, pattern)?, calendar)
+        Self::with_utc_offset(
+            locale,
+            pattern,
+            calendar,
+            linguini_core::UtcOffset::default(),
+        )
+    }
+
+    /// Compile a pattern for a validated fixed offset, including localized zone literals.
+    pub fn with_utc_offset(
+        locale: &str,
+        pattern: &str,
+        calendar: &CalendarFormatData,
+        utc_offset: linguini_core::UtcOffset,
+    ) -> Result<Self, DatePlanError> {
+        let mut plan = Self::from_parts(
+            locale,
+            crate::date_pattern::compile_offset_pattern(locale, pattern, utc_offset)?,
+            calendar,
+            utc_offset,
+        )?;
+        let calendar_fields = plan
+            .fields
+            .iter()
+            .any(|field| "yYMLQqdGEecwW".contains(*field));
+        if !calendar_fields
+            && !plan.clock_uses_hour()
+            && !(utc_offset.minutes() % 60 != 0 && plan.fields.contains(&'m'))
+        {
+            plan.utc_offset = linguini_core::UtcOffset::default();
+        }
+        Ok(plan)
+    }
+
+    /// Whether retained clock/day-period fields need the hour before offset carry.
+    /// Calendar rollover can separately require the hour even for a date-only pattern.
+    pub fn clock_uses_hour(&self) -> bool {
+        self.fields.iter().any(|field| "HhKk".contains(*field)) || self.parts.iter().any(|part| matches!(part,
+            DateFormatPart::Field(field) if matches!(field.symbol, 'a' | 'b' | 'B') && field.period.is_none_or(|index| !self.periods[index].exact.is_empty() || self.periods[index].spans.len() > 1)))
     }
 
     pub(crate) fn for_week(
         locale: &str,
         pattern: &str,
         calendar: &CalendarFormatData,
+        utc_offset: linguini_core::UtcOffset,
     ) -> Result<Self, DatePlanError> {
         Self::from_parts(
             locale,
-            crate::date_pattern::compile_week_pattern(locale, pattern)?,
+            crate::date_pattern::compile_week_pattern(locale, pattern, utc_offset)?,
             calendar,
+            utc_offset,
         )
     }
 
@@ -176,6 +225,7 @@ impl DatePatternPlan {
         locale: &str,
         parsed: Vec<DatePatternPart>,
         calendar: &CalendarFormatData,
+        utc_offset: linguini_core::UtcOffset,
     ) -> Result<Self, DatePlanError> {
         let calendar_year =
             crate::CalendarYearPlan::for_calendar(calendar.calendar).ok_or_else(|| {
@@ -270,6 +320,7 @@ impl DatePatternPlan {
         }
         Ok(Self {
             calendar_year,
+            utc_offset,
             week,
             can_localize_whole_result: (!signed_year || numbers.is_some())
                 && can_localize_date_result(&parsed, textual_symbols),

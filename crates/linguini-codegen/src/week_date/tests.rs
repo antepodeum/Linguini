@@ -42,7 +42,13 @@ fn pinned_month_week_families_specialize_their_exact_reachable_domain() {
                 .1;
             let index = *plan.selection.result_for_integer(value).unwrap();
             used.insert(index);
-            let expected = DatePatternPlan::for_week(locale, source, &calendar).unwrap();
+            let expected = DatePatternPlan::for_week(
+                locale,
+                source,
+                &calendar,
+                linguini_core::UtcOffset::default(),
+            )
+            .unwrap();
             assert_eq!(plan.patterns[index], expected, "{locale}/{value}");
             assert!(expected
                 .fields
@@ -99,9 +105,15 @@ fn every_pinned_week_family_resolves_only_live_patterns_and_exact_outcomes() {
                 .or_else(|| calendar.skeletons.iter().find(|(name, _)| *name == "yw"))
                 .unwrap()
                 .1;
-            let expected = expected_patterns
-                .entry(source)
-                .or_insert_with(|| DatePatternPlan::for_week(locale, source, &calendar).unwrap());
+            let expected = expected_patterns.entry(source).or_insert_with(|| {
+                DatePatternPlan::for_week(
+                    locale,
+                    source,
+                    &calendar,
+                    linguini_core::UtcOffset::default(),
+                )
+                .unwrap()
+            });
             let index = plan
                 .selection
                 .branches
@@ -227,7 +239,13 @@ fn constant_families_do_not_require_unavailable_cardinal_rules() {
                 if name.starts_with(&prefix) {
                     assert_eq!(
                         plan.patterns[0],
-                        DatePatternPlan::for_week(locale, pattern, &calendar).unwrap(),
+                        DatePatternPlan::for_week(
+                            locale,
+                            pattern,
+                            &calendar,
+                            linguini_core::UtcOffset::default()
+                        )
+                        .unwrap(),
                         "{locale}/{name}"
                     );
                 }
@@ -247,7 +265,14 @@ fn constant_families_do_not_require_unavailable_cardinal_rules() {
 fn missing_rules_require_equal_compiled_variants_and_a_fallback() {
     let mut calendar = compiled_calendar_formatting("en", "gregory").unwrap();
     calendar.skeletons = &[("yw-count-one", "w 'of' Y"), ("yw-count-other", "w' of 'Y")];
-    let plan = WeekDatePlan::compile("en", &calendar, None, "yw").unwrap();
+    let plan = WeekDatePlan::compile(
+        "en",
+        &calendar,
+        None,
+        "yw",
+        linguini_core::UtcOffset::default(),
+    )
+    .unwrap();
     assert_eq!(plan.patterns.len(), 1);
     assert!(plan.selection.branches.is_empty());
     calendar.skeletons = &[
@@ -255,14 +280,26 @@ fn missing_rules_require_equal_compiled_variants_and_a_fallback() {
         ("yw-count-other", "w 'many' Y"),
     ];
     assert!(matches!(
-        WeekDatePlan::compile("en", &calendar, None, "yw"),
+        WeekDatePlan::compile(
+            "en",
+            &calendar,
+            None,
+            "yw",
+            linguini_core::UtcOffset::default()
+        ),
         Err(DatePlanError::Pattern(
             DatePatternError::MissingSkeleton { .. }
         ))
     ));
     calendar.skeletons = &[("yw-count-one", "w 'only' Y")];
     assert!(matches!(
-        WeekDatePlan::compile("en", &calendar, None, "yw"),
+        WeekDatePlan::compile(
+            "en",
+            &calendar,
+            None,
+            "yw",
+            linguini_core::UtcOffset::default()
+        ),
         Err(DatePlanError::Pattern(
             DatePatternError::MissingSkeleton { .. }
         ))

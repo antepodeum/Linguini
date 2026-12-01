@@ -4,12 +4,13 @@ mod calendar;
 mod week;
 
 #[cfg(test)]
+use super::formatter_helpers::date_formatter_helpers;
+#[cfg(test)]
 use linguini_cldr::NumberPattern;
 use linguini_cldr::{compiled_date_formatting, compiled_number_formatting, NumberPaddingPosition};
 
 use super::formatter_helpers::{
-    date_formatter_helpers, digit_formatter_helper, digit_lookup, week_year_formatter_helper,
-    DigitBindings,
+    digit_formatter_helper, digit_lookup, week_year_formatter_helper, DigitBindings,
 };
 
 pub(super) fn formatter_data_declaration(
@@ -90,11 +91,12 @@ pub(super) fn formatter_data_declaration(
                     &mut date_tables,
                 );
                 output.push_str(&source);
+                date_helpers.month_days |= helpers.month_days;
                 date_helpers.padding |= helpers.padding;
                 date_helpers.digits |= helpers.digits;
                 if let Some(week) = helpers.week_year {
-                    if !week_plans.contains(&week) {
-                        week_plans.push(week);
+                    if !week_plans.contains(&(week, helpers.week_parts)) {
+                        week_plans.push((week, helpers.week_parts));
                     }
                 }
                 date_helpers.japanese |= helpers.japanese;
@@ -108,7 +110,10 @@ pub(super) fn formatter_data_declaration(
         output.push_str(&number_helpers(&plans));
     }
     if needs_date {
-        output.push_str(&date_formatter_helpers(date_helpers.padding));
+        output.push_str(&crate::templates::render(
+            "date_helpers",
+            context! { padding => date_helpers.padding, month_days => date_helpers.month_days },
+        ));
     }
     if date_helpers.japanese {
         let eras = linguini_cldr::japanese_era_starts();
@@ -118,9 +123,16 @@ pub(super) fn formatter_data_declaration(
             .collect::<Vec<_>>();
         output.push_str(&crate::templates::render("formatters/japanese_helpers", context! {tree => calendar::japanese_tree(eras), year => date_helpers.japanese_year, offsets}));
     }
-    for week in week_plans {
-        let name = super::formatter_helpers::week_year_binding(locale, week);
-        output.push_str(&week_year_formatter_helper(&name, week));
+    for (week, parts) in week_plans {
+        let mut name = super::formatter_helpers::week_year_binding(locale, week);
+        if parts {
+            name.push_str("FromParts");
+            output.push_str(&super::formatter_helpers::week_year_parts_formatter_helper(
+                &name, week,
+            ));
+        } else {
+            output.push_str(&week_year_formatter_helper(&name, week));
+        }
     }
     if date_helpers.digits {
         let dates = compiled_date_formatting(locale).expect("validated date locale");
@@ -305,6 +317,8 @@ fn number_padding_context(plan: &linguini_codegen::NumberFormatPlan) -> Option<m
 
 #[derive(Default)]
 struct DateHelperRequirements {
+    month_days: bool,
+    week_parts: bool,
     japanese: bool,
     japanese_year: bool,
     week_year: Option<linguini_codegen::GregorianWeekYearPlan>,
@@ -417,6 +431,9 @@ fn project_date_parts(
     let mut parts = Vec::new();
     let mut tables = std::collections::BTreeMap::<String, Vec<&str>>::new();
     let fields = &plan.fields;
+    let offset = offset_context(plan, false);
+    let shifted = plan.utc_offset.minutes() != 0;
+    helpers.month_days = offset.get_attr("civil").unwrap().is_true();
     let mut has_periods = false;
     let mut exact_periods = false;
     let mut total_minutes = false;
@@ -500,9 +517,14 @@ fn project_date_parts(
     helpers.week_year = fields
         .contains(&'Y')
         .then(|| plan.week.expect("validated week-year field rules"));
-    let week_year_binding = helpers
-        .week_year
-        .map(|week| super::formatter_helpers::week_year_binding(requested_locale, week));
+    helpers.week_parts = shifted && helpers.week_year.is_some();
+    let week_year_binding = helpers.week_year.map(|week| {
+        let mut binding = super::formatter_helpers::week_year_binding(requested_locale, week);
+        if helpers.week_parts {
+            binding.push_str("FromParts");
+        }
+        binding
+    });
     helpers.japanese = plan.calendar_year == linguini_codegen::CalendarYearPlan::Japanese
         && (fields.contains(&'y') || fields.contains(&'G'));
     helpers.japanese_year = helpers.japanese && fields.contains(&'y');
@@ -525,6 +547,7 @@ fn project_date_parts(
         periods,
         helpers,
         clock: context! {
+            offset,
             exact_time => exact_count > 1 && (fields.contains(&'m') || fields.contains(&'s') || fields.contains(&'S')),
             year => fields.contains(&'y'),
             year_offset => match plan.calendar_year { linguini_codegen::CalendarYearPlan::Linear {offset,..} => offset, linguini_codegen::CalendarYearPlan::Japanese => 0 },
@@ -544,6 +567,24 @@ fn project_date_parts(
             milliseconds => exact_periods && fields.contains(&'S'),
             total_minutes,
         },
+    }
+}
+
+/// A static getter/rollover demand plan; no time-zone option is interpreted by the runtime.
+fn offset_context(plan: &linguini_codegen::DatePatternPlan, week: bool) -> minijinja::Value {
+    use minijinja::context;
+    let minutes = plan.utc_offset.minutes();
+    let any = |symbols: &str| plan.fields.iter().any(|field| symbols.contains(*field));
+    let civil = minutes != 0 && (week || any("yYMLQqdGwW"));
+    let weekday = minutes != 0 && (week || any("EecYwW"));
+    let hours = minutes != 0 && plan.clock_uses_hour();
+    let minute = minutes % 60 != 0 && any("m");
+    let day = civil || weekday;
+    let hour = day || hours;
+    context! { civil, weekday, hours, minute, day, hour,
+        carry => hour && minutes % 60 != 0,
+        hour_offset => minutes / 60, minute_offset => minutes % 60,
+        positive => minutes > 0,
     }
 }
 

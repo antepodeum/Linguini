@@ -4,6 +4,7 @@ mod currency_symbols;
 mod currency_usage;
 mod date_composition;
 mod date_fractions;
+mod date_offsets;
 mod date_sharing;
 mod day_period_inheritance;
 mod decimal_separator;

@@ -11,10 +11,13 @@ import {build as vite8,version as version8} from '../../site/node_modules/vite/d
 const compiler=process.argv[2];
 if (!compiler) throw Error('Usage: node tests/support/date-calendar-costs.mjs COMPILER_BINARY');
 const repository=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
-const root=resolve(repository,'target/date-calendar-costs');
-const fixture=resolve(repository,'tests/fixtures/codegen/date-iso');
-const {cases}=JSON.parse(readFileSync(resolve(repository,'tests/fixtures/codegen/date-iso.json'),'utf8'));
-const locales=['en','gd','gd-u-rg-uszzzz','en-US-u-fw-sun'];
+const sharing=process.argv[3]==='offset-sharing';
+const offsets=process.argv[3]==='offsets'||sharing;
+const fixtureName=sharing?'date-offset-sharing':offsets?'date-offsets':'date-iso';
+const root=resolve(repository,'target',sharing?'date-offset-sharing-costs':offsets?'date-offset-costs':'date-calendar-costs');
+const fixture=resolve(repository,'tests/fixtures/codegen',fixtureName);
+const {cases}=JSON.parse(readFileSync(resolve(repository,'tests/fixtures/codegen',(offsets?'date-offsets':'date-iso')+'.json'),'utf8'));
+const locales=offsets?['en','fr','gd','ar-EG']:['en','gd','gd-u-rg-uszzzz','en-US-u-fw-sun'];
 rmSync(root,{recursive:true,force:true});
 mkdirSync(resolve(root,'schema'),{recursive:true});
 mkdirSync(resolve(root,'locales/lab'),{recursive:true});
@@ -24,12 +27,16 @@ writeFileSync(resolve(root,'schema/lab.lgs'),readFileSync(resolve(fixture,'schem
 for (const locale of locales) writeFileSync(resolve(root,`locales/lab/${locale}.lgl`),readFileSync(resolve(fixture,'en.lgl')));
 execFileSync(resolve(compiler),['build'],{cwd:root,stdio:'pipe'});
 const manifest=JSON.parse(readFileSync(resolve(root,'generated/bundler/manifest.json'),'utf8'));
-const selectors=[{calendar:'iso8601',skeleton:'yMMM'},{calendar:'gregory',skeleton:'yMMM'},{calendar:'iso8601',style:'full'}];
+const selectors=sharing?Array(3).fill({calendar:'gregory',time_zone:'-08:00',skeleton:'mmss'}):offsets?[
+  {calendar:'gregory',time_zone:'+05:30',skeleton:'Hm'},
+  {calendar:'buddhist',time_zone:'-00:30',skeleton:'GyyyyMMdd'},
+  {calendar:'iso8601',time_zone:'+23:59',skeleton:'yw'},
+]:[{calendar:'iso8601',skeleton:'yMMM'},{calendar:'gregory',skeleton:'yMMM'},{calendar:'iso8601',style:'full'}];
 for (const locale of locales) {
   const runtime=readFileSync(resolve(root,`generated/locales/${locale}/_runtime.js`),'utf8');
   const dateHelpers=(runtime.match(/function formatDate/g)??[]).length;
   const weekHelpers=(runtime.match(/function getWeekYear\w*\(/g)??[]).length;
-  assert.equal(weekHelpers,locale==='gd-u-rg-uszzzz'?2:locale==='gd'?1:0);
+  assert.equal(weekHelpers,offsets?0:locale==='gd-u-rg-uszzzz'?2:locale==='gd'?1:0);
   const artifact=manifest.messages['lab.root'].locales[locale].module;
   writeFileSync(resolve(root,`${locale}.js`),`export {message} from './generated/${artifact}';`);
   const selected=selectors.map(selector=>cases.find(item=>item.locale===locale&&Object.entries(selector).every(([key,value])=>item.arguments[key]===value)));
@@ -52,8 +59,8 @@ for (const locale of locales) {
     let reads=0;
     const date=new Date('2021-01-01'),original=date.getUTCFullYear.bind(date);
     date.getUTCFullYear=()=>{reads++;return original();};
-    message(date,date,'receipt');assert.equal(reads,3);
-    const failure=new Error('date getter');date.getUTCFullYear=()=>{throw failure;};
+    message(date,date,'receipt');assert.equal(reads,sharing?0:offsets?2:3);
+    const failure=new Error('date getter');date[sharing?'getTime':'getUTCFullYear']=()=>{throw failure;};
     assert.throws(()=>message(date,date,'receipt'),error=>error===failure);
     assert.throws(()=>message(NaN,0,'receipt'),RangeError);
     console.log(JSON.stringify({version,locale,raw:Buffer.byteLength(code),gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length,dateHelpers,weekHelpers,chunks:1}));

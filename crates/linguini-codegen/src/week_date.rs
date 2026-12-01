@@ -35,7 +35,13 @@ impl WeekDatePlan {
         rules: &PluralRules,
         skeleton: &str,
     ) -> Result<Self, DatePlanError> {
-        Self::compile(locale, calendar, Some(rules), skeleton)
+        Self::compile(
+            locale,
+            calendar,
+            Some(rules),
+            skeleton,
+            linguini_core::UtcOffset::default(),
+        )
     }
 
     fn compile(
@@ -43,6 +49,7 @@ impl WeekDatePlan {
         calendar: &CalendarFormatData,
         rules: Option<&PluralRules>,
         skeleton: &str,
+        utc_offset: linguini_core::UtcOffset,
     ) -> Result<Self, DatePlanError> {
         let missing = || {
             DatePlanError::Pattern(DatePatternError::MissingSkeleton {
@@ -83,12 +90,12 @@ impl WeekDatePlan {
         let Some(rules) = rules else {
             // Cardinal data cannot affect a family whose compiled variants are equal.
             // Prove that equality rather than selecting an assumed default category.
-            let pattern = DatePatternPlan::for_week(locale, fallback, calendar)?;
+            let pattern = DatePatternPlan::for_week(locale, fallback, calendar, utc_offset)?;
             let prefix = format!("{skeleton}-count-");
             for &(name, source) in calendar.skeletons {
                 if name.starts_with(&prefix)
                     && source != fallback
-                    && DatePatternPlan::for_week(locale, source, calendar)? != pattern
+                    && DatePatternPlan::for_week(locale, source, calendar, utc_offset)? != pattern
                 {
                     return Err(missing());
                 }
@@ -116,7 +123,7 @@ impl WeekDatePlan {
                 continue;
             }
             let source = lookup(&format!("{skeleton}-count-{category}")).unwrap_or(fallback);
-            let pattern = DatePatternPlan::for_week(locale, source, calendar)?;
+            let pattern = DatePatternPlan::for_week(locale, source, calendar, utc_offset)?;
             let index = patterns
                 .iter()
                 .position(|existing| existing == &pattern)
@@ -175,7 +182,14 @@ pub fn week_date_request_plan(
     let skeleton = request.argument("skeleton").expect("week skeleton");
     let calendar = crate::date_request_calendar(locale, request)?;
     let rules = linguini_cldr::built_in_plural_rules(locale);
-    WeekDatePlan::compile(locale, &calendar, rules.as_ref(), skeleton).map(Some)
+    WeekDatePlan::compile(
+        locale,
+        &calendar,
+        rules.as_ref(),
+        skeleton,
+        crate::date_pattern::request_offset(request)?,
+    )
+    .map(Some)
 }
 
 #[cfg(test)]

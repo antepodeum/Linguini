@@ -12,10 +12,14 @@ pub(super) fn generate(
     exported: bool,
     shared_tables: &mut DateTables,
 ) -> (String, DateHelperRequirements) {
-    let mut helpers = DateHelperRequirements::default();
+    let mut helpers = DateHelperRequirements {
+        month_days: plan.patterns[0].utc_offset.minutes() != 0,
+        ..DateHelperRequirements::default()
+    };
     let mut patterns = Vec::new();
     for pattern in &plan.patterns {
         let compiled = super::project_date_parts(pattern, dates, name, locale, shared_tables);
+        helpers.month_days |= compiled.helpers.month_days;
         helpers.padding |= compiled.helpers.padding;
         helpers.digits |= compiled.helpers.digits;
         patterns.push(compiled);
@@ -80,6 +84,7 @@ pub(super) fn generate(
         "formatters/week_date",
         context! {
             name, exported, branches, factored, month_week,
+            offset => super::offset_context(&plan.patterns[0], true),
             month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => patterns.iter().map(pattern_context).collect::<Vec<_>>(),
             fallback => pattern_context(&patterns[plan.selection.fallback]), digits => dates.digits,
             week_year => plan.patterns.iter().any(|pattern| pattern.fields.contains(&'Y')),

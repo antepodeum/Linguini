@@ -54,6 +54,7 @@ pub(super) fn digit_formatter_helper(digits: &str) -> String {
     templates::render("digit_helpers", context! { lookup => digit_lookup(digits) })
 }
 
+#[cfg(test)]
 pub(super) fn date_formatter_helpers(padding: bool) -> String {
     templates::render("date_helpers", context! { padding })
 }
@@ -85,6 +86,19 @@ pub(super) fn week_year_formatter_helper(
         "week_year_helpers",
         context! {
             name,
+            weekday_shift => plan.weekday_shift, anchor_offset => plan.anchor_offset,
+            previous_last_day => plan.previous_last_day, next_first_day => plan.next_first_day,
+        },
+    )
+}
+
+pub(super) fn week_year_parts_formatter_helper(
+    name: &str,
+    plan: linguini_codegen::GregorianWeekYearPlan,
+) -> String {
+    templates::render(
+        "week_year_helpers",
+        context! { name, parts => true,
             weekday_shift => plan.weekday_shift, anchor_offset => plan.anchor_offset,
             previous_last_day => plan.previous_last_day, next_first_day => plan.next_first_day,
         },

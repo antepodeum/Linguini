@@ -18,6 +18,20 @@ impl FormatterRequest {
     pub fn new(formatter: &IrFormatter) -> Self {
         let mut formatter = formatter.clone();
         if formatter.kind == IrFormatterKind::Date {
+            if formatter
+                .arguments
+                .iter()
+                .filter(|argument| argument.name == "time_zone")
+                .count()
+                == 1
+            {
+                formatter.arguments.retain(|argument| {
+                    argument.name != "time_zone"
+                        || linguini_core::UtcOffset::parse(&argument.value)
+                            .is_none_or(|offset| offset.minutes() != 0)
+                });
+            }
+
             for argument in &mut formatter.arguments {
                 if argument.name == "calendar" && argument.value == "gregorian" {
                     argument.value = "gregory".into();
@@ -57,19 +71,19 @@ impl FormatterRequest {
         let default = match formatter.kind {
             IrFormatterKind::Number => Some(("style", "decimal")),
             IrFormatterKind::Currency => Some(("display", "symbol")),
-            // A static calendar does not add a time or conflict with date-only medium.
-            // All other multi-argument shapes retain conflict/duplicate validation.
+            // Calendar/zone policy does not add time fields or conflict with date-only medium.
+            // Preserve all duplicate/unknown options for validation.
             IrFormatterKind::Date
-                if formatter.arguments.len() == 1
-                    || (formatter.arguments.len() == 2
-                        && formatter
-                            .arguments
-                            .iter()
-                            .any(|argument| argument.name == "calendar")
-                        && formatter
-                            .arguments
-                            .iter()
-                            .any(|argument| argument.name == "style")) =>
+                if formatter
+                    .arguments
+                    .iter()
+                    .enumerate()
+                    .all(|(index, argument)| {
+                        matches!(argument.name.as_str(), "style" | "calendar" | "time_zone")
+                            && !formatter.arguments[..index]
+                                .iter()
+                                .any(|previous| previous.name == argument.name)
+                    }) =>
             {
                 Some(("style", "medium"))
             }
@@ -558,5 +572,68 @@ mod tests {
         assert!(requests
             .iter()
             .all(|request| matches!(request.argument("code"), Some("USD" | "CHF"))));
+    }
+}
+
+#[cfg(test)]
+mod offset_tests {
+    use super::*;
+
+    #[test]
+    fn zero_offsets_share_the_default_but_invalid_and_duplicate_options_survive() {
+        let formatter = |values: &[&str]| IrFormatter {
+            kind: IrFormatterKind::Date,
+            arguments: values
+                .iter()
+                .map(|value| linguini_ir::IrFormatterArgument {
+                    name: "time_zone".into(),
+                    value: (*value).into(),
+                })
+                .collect(),
+        };
+        let default = FormatterRequest::new(&formatter(&[]));
+        for zero in ["UTC", "+00:00", "-00:00"] {
+            assert_eq!(FormatterRequest::new(&formatter(&[zero])), default);
+        }
+        for other in ["+05:30", "America/New_York", "+24:00"] {
+            assert_ne!(FormatterRequest::new(&formatter(&[other])), default);
+        }
+        assert_eq!(
+            FormatterRequest::new(&formatter(&["UTC", "+00:00"]))
+                .formatter
+                .arguments
+                .len(),
+            2
+        );
+    }
+    #[test]
+    fn date_only_medium_retains_one_canonical_request_with_offset_and_calendar() {
+        let mut formatter = IrFormatter {
+            kind: IrFormatterKind::Date,
+            arguments: vec![
+                linguini_ir::IrFormatterArgument {
+                    name: "calendar".into(),
+                    value: "buddhist".into(),
+                },
+                linguini_ir::IrFormatterArgument {
+                    name: "time_zone".into(),
+                    value: "+05:30".into(),
+                },
+            ],
+        };
+        let implicit = FormatterRequest::new(&formatter);
+        formatter.arguments.push(linguini_ir::IrFormatterArgument {
+            name: "style".into(),
+            value: "medium".into(),
+        });
+        assert_eq!(FormatterRequest::new(&formatter), implicit);
+        formatter.arguments.push(linguini_ir::IrFormatterArgument {
+            name: "time_zone".into(),
+            value: "+05:30".into(),
+        });
+        assert_eq!(
+            FormatterRequest::new(&formatter).formatter.arguments.len(),
+            4
+        );
     }
 }

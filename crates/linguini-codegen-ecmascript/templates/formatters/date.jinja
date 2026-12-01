@@ -5,5 +5,5 @@
  */
 {% if exported %}export {% endif %}function {{ name }}(value) {
   const date = coerceDate(value);
-{% include "formatters/date_body" %}}
+{% include "formatters/date_offset" %}{% include "formatters/date_body" %}}
 {{ "\n" -}}

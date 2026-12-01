@@ -13,6 +13,7 @@ import {serve,createSsrServer} from './browser-host.mjs';
 const run=promisify(execFile);
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const formattedText=locale=>({
+  'offset-stamp':locale==='fr'?'01/01/2024 05:15:56,12300':'01/01/2024, 05:15:56.12300',
   'cash-currency':locale==='fr'?'1,50\u00a0DKK':'DKK\u00a01.50',
   'iso-stamp':locale==='fr'?'semaine 53 de 2020':'week 53 of 2020',
   'japanese-before':'31 Heisei',
@@ -137,8 +138,8 @@ test('CSR-disabled pages render localization without client payloads, and childr
     context.diagnostic(JSON.stringify({page:'variants-prepared',locale,raw:preparedCode.length,gzip:gzipSync(preparedCode).length,brotli:brotliCompressSync(preparedCode).length,messages:4}));
     const formatterFile=join(outputRoot,payloads['/formatters'][locale]);
     const formatterPayload=await import(pathToFileURL(formatterFile).href);
-    assert.equal(Object.keys(formatterPayload.messages).length,21);
-    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,18);
+    assert.equal(Object.keys(formatterPayload.messages).length,22);
+    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,19);
     const formatterCode=await readFile(formatterFile,'utf8');
     context.diagnostic(JSON.stringify({page:'formatters',locale,raw:Buffer.byteLength(formatterCode),gzip:gzipSync(formatterCode).length,brotli:brotliCompressSync(formatterCode).length}));
     assert.doesNotMatch(formatterCode,/CLIENT_PAGE|DO_NOT_SHIP|Intl\.|availableFormats|import\(/);

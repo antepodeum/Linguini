@@ -45,10 +45,11 @@ function coerceDate(value) {
  * @returns {void}
  */
 function validateDateFields(year, month, day) {
-  const days = month === 2
+  const days = {% if month_days|default(false) %}daysInGregorianMonth(year, month - 1);
+{% else %}month === 2
     ? (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28)
     : (month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31);
-  if (
+{% endif %}  if (
     month < 1 || month > 12 || day < 1 || day > days
   ) {
     throwInvalidDate();
@@ -59,3 +60,15 @@ function validateDateFields(year, month, day) {
 function throwInvalidDate() {
   throw new RangeError("Linguini: invalid date value");
 }
+{% if month_days|default(false) %}
+/**
+ * @param {number} year
+ * @param {number} month Zero-based Gregorian month.
+ * @returns {number}
+ */
+function daysInGregorianMonth(year, month) {
+  return month === 1
+    ? (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28)
+    : (month === 3 || month === 5 || month === 8 || month === 10 ? 30 : 31);
+}
+{% endif -%}

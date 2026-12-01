@@ -52,10 +52,16 @@ fn format_date_input(
     } else {
         None
     };
+    let offset = week
+        .as_ref()
+        .map(|plan| plan.patterns[0].utc_offset)
+        .or_else(|| ordinary.as_ref().map(|plan| plan.utc_offset))
+        .expect("selected date plan");
     let date = match value {
         DateInput::Iso(value) => parse_date(value)?,
         DateInput::Timestamp(value) => input::parse_timestamp(value)?,
-    };
+    }
+    .with_offset(offset);
     let week_number = week.as_ref().map(|plan| {
         if request.argument("skeleton") == Some("MMMMW") {
             plan.week.month_week_number(date.day, date.weekday)

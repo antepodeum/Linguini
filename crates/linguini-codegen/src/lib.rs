@@ -50,6 +50,7 @@ pub use direct_dependencies::{
 };
 pub use dispatch::{form_dispatch_plan, function_dispatch_plan};
 pub use form_demand::independent_form_attribute_names;
+pub use linguini_core::UtcOffset;
 pub use requirements::{
     expression_has_string_result, formatter_requirements, module_uses_inline_functions,
     plural_category_demand, plural_required, FormatterRequirements, PluralCategoryDemand,

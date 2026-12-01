@@ -1,0 +1,4 @@
+type Stamp = Date @date(time_zone = "+05:00", skeleton = "mmss")
+type Alias = Stamp
+enum Mode { receipt }
+root(primary: Alias, value: Date, mode: Mode)

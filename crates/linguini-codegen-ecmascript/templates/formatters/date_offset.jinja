@@ -1,0 +1,20 @@
+{% if clock.offset.carry %}  const shiftedMinutes = date.getUTCMinutes(){% if clock.offset.minute_offset > 0 %} + {{ clock.offset.minute_offset }}{% else %} - {{ 0 - clock.offset.minute_offset }}{% endif %};
+{% endif %}{% if clock.offset.minute %}  const minutes = ({% if clock.offset.carry %}shiftedMinutes{% else %}date.getUTCMinutes(){% if clock.offset.minute_offset > 0 %} + {{ clock.offset.minute_offset }}{% else %} - {{ 0 - clock.offset.minute_offset }}{% endif %}{% endif %} + 60) % 60;
+{% endif %}{% if clock.offset.hour %}  const shiftedHours = date.getUTCHours(){% if clock.offset.hour_offset > 0 %} + {{ clock.offset.hour_offset }}{% elif clock.offset.hour_offset < 0 %} - {{ 0 - clock.offset.hour_offset }}{% endif %}{% if clock.offset.carry %} + Math.floor(shiftedMinutes / 60){% endif %};
+{% endif %}{% if clock.offset.hours %}  const hours = (shiftedHours + 24) % 24;
+{% endif %}{% if clock.offset.day %}  const localDayOffset = Math.floor(shiftedHours / 24);
+{% endif %}{% if clock.offset.weekday %}  const weekday = (date.getUTCDay() + localDayOffset + 7) % 7;
+{% endif %}{% if clock.offset.civil %}  let extendedYear = date.getUTCFullYear();
+  let month = date.getUTCMonth();
+  let day = date.getUTCDate() + localDayOffset;
+{% if clock.offset.positive %}  if (day > 28 && day > daysInGregorianMonth(extendedYear, month)) {
+    day = 1;
+    if (month === 11) { month = 0; extendedYear++; }
+    else month++;
+  }
+{% else %}  if (day < 1) {
+    if (month === 0) { month = 11; extendedYear--; }
+    else month--;
+    day = daysInGregorianMonth(extendedYear, month);
+  }
+{% endif %}{% endif -%}

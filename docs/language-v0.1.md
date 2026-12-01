@@ -49,6 +49,11 @@ time fields can resolve separately and combine using the pinned locale's date-ti
 Seconds plus fractional seconds can match a seconds pattern: `HmsSSS` adds the locale decimal
 separator and requested fraction width during compilation. Fractions use millisecond precision,
 truncating or zero-padding to the requested width.
+Static `time_zone = "UTC"` (default) or `time_zone = "+05:30"` selects output fields at a
+fixed offset. Signed offsets require `HH:MM` within −23:59…+23:59; both signed zero offsets
+mean UTC. Input strings retain their existing UTC/explicit-offset interpretation. Calendar
+dates, eras, and week/day-period rules use the selected output offset. Zone labels resolve
+into literals during compilation. IANA names and daylight-saving transitions are unavailable.
 Exact and complete same-field matches retain precedence. Conflicting equally close patterns,
 other missing fields, and unsupported fields fail generation.
 Currency formatting accepts static `display = "symbol|code|narrowSymbol"` and `accounting = "true|false"`

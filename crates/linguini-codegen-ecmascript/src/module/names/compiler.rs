@@ -33,6 +33,7 @@ pub(super) fn inline_name(name: &str) -> bool {
                 | "padNumber"
                 | "coerceDate"
                 | "validateDateFields"
+                | "daysInGregorianMonth"
                 | "throwInvalidDate"
                 | "getWeekYear"
                 | "japaneseEra"

@@ -545,3 +545,38 @@ fn assert_native_week_previews(skeleton: &str) {
         &["UTC", "America/Los_Angeles", "Asia/Kolkata"],
     );
 }
+
+#[test]
+fn selected_output_offset_applies_after_iso_input_offset_without_changing_input_domain() {
+    let args = arguments(&[("time_zone", "+05:30"), ("skeleton", "yyyyMMddHHmmssSSS")]);
+    let mut cases = Vec::new();
+    for (input, expected) in [
+        ("2023-12-31T23:45:56.123Z", "01/01/2024, 05:15:56.123"),
+        ("2024-01-01T00:15:56.123+02:00", "01/01/2024, 03:45:56.123"),
+        ("2024-01-01", "01/01/2024, 05:30:00.000"),
+        ("2024-01-01T00:15", "01/01/2024, 05:45:00.000"),
+        ("0000-01-01T00:00:00Z", "01/01/0001, 05:30:00.000"),
+        ("2024-01-01T24:00Z", "01/02/2024, 05:30:00.000"),
+    ] {
+        assert_eq!(format_date("en", input, &args).unwrap(), expected);
+        cases.push(serde_json::json!({"locale":"en","index":0,"value":input,"expected":expected}));
+    }
+    for input in [
+        "2024-02-30",
+        "+275760-09-13T00:00:00.000Z",
+        "2024-01-01T00:00+24:00",
+    ] {
+        assert!(matches!(
+            format_date("en", input, &args),
+            Err(RenderError::InvalidDate { .. })
+        ));
+        cases.push(serde_json::json!({"locale":"en","index":0,"value":input,"invalid":true}));
+    }
+    super::super::parity::assert_generated_samples_in_time_zones(
+        "sample0(value: Date)\n",
+        "sample0 = {value @date(time_zone = \"+05:30\", skeleton = \"yyyyMMddHHmmssSSS\")}\n",
+        &["en"],
+        &cases,
+        &["UTC", "America/Los_Angeles", "Asia/Kolkata"],
+    );
+}

@@ -651,6 +651,15 @@ surface. Current guarantees are:
   `"long"`, `"medium"`, or `"short"`. Supplying only `time_style` emits only
   the time, while supplying both combines them with the matching CLDR
   date-time pattern. Quoted literal text and literal braces in either component are preserved.
+  `time_zone` selects `"UTC"` (default) or a signed whole-minute offset from `"-23:59"`
+  through `"+23:59"`, using exactly `HH:MM`. For example,
+  `@date(time_zone = "+05:30", skeleton = "Hm")` formats `2024-01-01T23:45Z` as `05:15`.
+  The offset selects output fields; it does not change how input strings identify an instant.
+  Date-only and zone-less inputs still identify UTC instants. `"+00:00"` and `"-00:00"` share
+  default UTC output. Calendar dates, eras, week numbering, and day periods use the selected
+  offset, independently of the host time zone. Fixed-offset names and ISO zone fields become
+  compiled literals; localized GMT labels use the pinned locale's digits and layout.
+  IANA zone names and daylight-saving transitions are not supported.
   Date-only `style = "medium"` shares the default formatter implementation; explicit date-plus-time
   requests remain distinct from time-only requests.
   `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"iso8601"`, `"buddhist"`, `"roc"`, or `"japanese"`.
@@ -678,8 +687,8 @@ surface. Current guarantees are:
   is compiled into comparisons; generated code does not parse calendar data or use host `Intl`.
   Rendering uses pinned selected-calendar patterns plus
   context/width-specific month, weekday, and quarter names, eras, and localized fixed/flexible
-  day periods. Time fields are evaluated in UTC; zone-bearing widths use pinned localized
-  UTC names, falling back to the localized GMT-zero label when the selected name is absent.
+  day periods. Time fields use the selected fixed offset; default UTC zone-bearing widths use
+  pinned localized UTC names, falling back to the localized GMT-zero label when the selected name is absent.
   These labels are compiled literals. Code generation and native previews share a build-time
   `DatePatternPlan` for selected fields/symbols, equal day-period plans, and safe digit substitution.
   Missing required symbols produce structured validation errors. Target emitters retain their

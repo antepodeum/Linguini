@@ -9,7 +9,7 @@ fn width_matched_defaults_functions_and_forms_execute_in_every_module_shape() {
         include_str!("../../../../tests/fixtures/codegen/date-skeleton-widths/en.lgl"),
         ["yMMMMd", "yyyyMMdd", "HHmm"],
         2,
-        "js-skeleton-widths",
+        Some("js-skeleton-widths"),
     );
 }
 
@@ -21,7 +21,7 @@ fn composed_defaults_functions_and_forms_execute_in_every_module_shape() {
         include_str!("../../../../tests/fixtures/codegen/date-skeleton-composition/en.lgl"),
         ["yMMMMdhm", "yyyyMMddHHmm", "yMMMMEEEEdhm"],
         3,
-        "js-skeleton-composition",
+        Some("js-skeleton-composition"),
     );
 }
 
@@ -33,7 +33,7 @@ fn fractional_defaults_functions_and_forms_execute_in_every_module_shape() {
         include_str!("../../../../tests/fixtures/codegen/date-skeleton-fractions/en.lgl"),
         ["HmsSSS", "mmssSSSSS", "yyyyMMddHHmmssSSSSS"],
         1,
-        "js-skeleton-fractions",
+        Some("js-skeleton-fractions"),
     );
 }
 
@@ -43,7 +43,7 @@ fn assert_project_skeletons(
     locale_source: &str,
     skeletons: [&str; 3],
     year_reads: usize,
-    golden_directory: &str,
+    golden_directory: Option<&str>,
 ) {
     assert_project_requests(
         source,
@@ -67,7 +67,7 @@ fn calendar_defaults_functions_and_forms_execute_in_every_module_shape() {
             serde_json::json!({"calendar":"buddhist","skeleton":"GyyyyMMddHmsSSS"}),
         ],
         3,
-        "js-calendars",
+        Some("js-calendars"),
     );
 }
 
@@ -83,7 +83,7 @@ fn japanese_defaults_functions_and_forms_execute_in_every_module_shape() {
             serde_json::json!({"calendar":"japanese","style":"full"}),
         ],
         3,
-        "js-japanese",
+        Some("js-japanese"),
     );
 }
 
@@ -99,7 +99,23 @@ fn mixed_iso_defaults_functions_and_forms_execute_in_every_module_shape() {
             serde_json::json!({"calendar":"iso8601","style":"full"}),
         ],
         3,
-        "js-iso",
+        Some("js-iso"),
+    );
+}
+
+#[test]
+fn mixed_fixed_offsets_execute_in_all_module_shapes_with_typed_defaults_and_forms() {
+    assert_project_requests(
+        include_str!("../../../../tests/fixtures/codegen/date-offsets.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-offsets/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-offsets/en.lgl"),
+        [
+            serde_json::json!({"calendar":"gregory","time_zone":"+05:30","skeleton":"Hm"}),
+            serde_json::json!({"calendar":"buddhist","time_zone":"-00:30","skeleton":"GyyyyMMdd"}),
+            serde_json::json!({"calendar":"iso8601","time_zone":"+23:59","skeleton":"yw"}),
+        ],
+        2,
+        None,
     );
 }
 
@@ -109,7 +125,7 @@ fn assert_project_requests(
     locale_source: &str,
     selectors: [serde_json::Value; 3],
     year_reads: usize,
-    golden_directory: &str,
+    golden_directory: Option<&str>,
 ) {
     let corpus: serde_json::Value = serde_json::from_str(source).unwrap();
     for locale in ["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm", "ja"]
@@ -202,7 +218,7 @@ console.log('ok');
                 .count()
         );
         assert_eq!(execute_project(&files, &script), "ok");
-        if locale == "en" {
+        if let Some(golden_directory) = golden_directory.filter(|_| locale == "en") {
             let directory = Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("../../tests/fixtures/golden/snapshots")
                 .join(golden_directory);

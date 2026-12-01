@@ -35,6 +35,20 @@ fn native_iso_requests_build_preview_and_retain_output_on_invalid_calendar() {
     );
 }
 
+#[test]
+fn native_fixed_offsets_build_preview_and_retain_output_on_invalid_zone() {
+    assert_date_requests_in_locales(
+        include_str!("../../../tests/fixtures/codegen/date-offsets/schema.lgs"),
+        include_str!("../../../tests/fixtures/codegen/date-offsets/en.lgl"),
+        include_str!("../../../tests/fixtures/codegen/date-offsets.json"),
+        r#"[{"calendar":"gregory","time_zone":"+05:30","skeleton":"Hm"},{"calendar":"buddhist","time_zone":"-00:30","skeleton":"GyyyyMMdd"},{"calendar":"iso8601","time_zone":"+23:59","skeleton":"yw"}]"#,
+        ("+05:30", "America/New_York", "time_zone"),
+        &[
+            "en", "ru", "gd", "ar-EG", "ff-Adlm", "fr", "ja", "zh", "en-GB",
+        ],
+    );
+}
+
 fn assert_date_requests(
     schema: &str,
     source: &str,
@@ -42,15 +56,33 @@ fn assert_date_requests(
     selectors: &str,
     invalid: (&str, &str, &str),
 ) {
+    assert_date_requests_in_locales(
+        schema,
+        source,
+        corpus,
+        selectors,
+        invalid,
+        &["en", "ru", "gd", "ar-EG", "ff-Adlm", "ccp"],
+    );
+}
+
+fn assert_date_requests_in_locales(
+    schema: &str,
+    source: &str,
+    corpus: &str,
+    selectors: &str,
+    invalid: (&str, &str, &str),
+    locales: &[&str],
+) {
     let project = TempDir::new().unwrap();
     let root = project.path();
     fs::create_dir_all(root.join("schema")).unwrap();
     fs::create_dir_all(root.join("locales/main")).unwrap();
     fs::write(root.join("package.json"), "{\"type\":\"module\"}").unwrap();
-    fs::write(root.join("linguini.toml"),
-        "[project]\nname=\"year-widths\"\ndefault_locale=\"en\"\nlocales=[\"en\",\"ru\",\"gd\",\"ar-EG\",\"ff-Adlm\",\"ccp\"]\n[paths]\nschema=\"schema\"\nlocale=\"locales\"\n[targets.ts]\nout=\"generated\"\n").unwrap();
+    fs::write(root.join("linguini.toml"), format!(
+        "[project]\nname=\"year-widths\"\ndefault_locale=\"en\"\nlocales={}\n[paths]\nschema=\"schema\"\nlocale=\"locales\"\n[targets.ts]\nout=\"generated\"\n", serde_json::to_string(locales).unwrap())).unwrap();
     fs::write(root.join("schema/main.lgs"), schema).unwrap();
-    for locale in ["en", "ru", "gd", "ar-EG", "ff-Adlm", "ccp"] {
+    for locale in locales {
         fs::write(root.join(format!("locales/main/{locale}.lgl")), source).unwrap();
     }
     for action in ["check", "build", "generate"] {
@@ -68,7 +100,7 @@ import {readFileSync} from 'node:fs';
 const {cases}=JSON.parse(readFileSync('./expected.json','utf8'));
 const selectors=JSON.parse(readFileSync('./selectors.json','utf8'));
 const manifest=JSON.parse(readFileSync('./generated/bundler/manifest.json','utf8'));
-for(const locale of ['en','ru','gd','ar-EG','ff-Adlm','ccp']) {
+for(const locale of JSON.parse(process.argv[1])) {
  const {main}=await import('./generated/locales/'+locale+'.js');
  const {message}=await import('./generated/'+manifest.messages['main.root'].locales[locale].module);
  const selected=selectors.map(selector=>cases.find(sample=>sample.locale===locale&&Object.entries(selector).every(([key,value])=>(sample.arguments??sample)[key]===value)));
@@ -81,7 +113,7 @@ for(const locale of ['en','ru','gd','ar-EG','ff-Adlm','ccp']) {
   }
  }
 }
-"#]).current_dir(root).output().unwrap();
+"#]).arg(serde_json::to_string(locales).unwrap()).current_dir(root).output().unwrap();
     assert!(
         result.status.success(),
         "{}",

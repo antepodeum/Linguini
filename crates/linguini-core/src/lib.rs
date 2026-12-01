@@ -3,7 +3,10 @@
 //! Language-wide primitive and formatter identities.
 //!
 //! This crate owns only closed names that must agree across syntax, analysis,
-//! IR, code generation, and tooling. It contains no parser or target behavior.
+//! IR, code generation, and tooling. It contains no source parser or target behavior.
+
+mod utc_offset;
+pub use utc_offset::UtcOffset;
 
 /// Canonical source-language name of the built-in CLDR plural selector type and
 /// its numeric conversion intrinsic.

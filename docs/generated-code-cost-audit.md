@@ -2733,3 +2733,67 @@ substituted run blocks pass Bash syntax checking. Hosted execution of the new st
 next push; this receipt does not claim a hosted run or close the broader ESM-M11 framework and
 final-architecture requirements. No application byte, request, or timing improvement is claimed
 for a CI-only change.
+
+
+## Static date offsets and field demand
+
+GEN-A145 adds source `time_zone = "UTC"` or signed `HH:MM` offsets within ±23:59.
+`linguini-core::UtcOffset` defines the closed option domain; common date plans resolve the
+selected CLDR GMT layout, signs/digits, and ISO zone forms into final literals. The rules follow
+[UTS #35 48.2 localized GMT and ISO formats](https://www.unicode.org/reports/tr35/48/tr35-dates.html#Using_Time_Zone_Names).
+The pinned compiler data and existing UTC output do not change. IANA names and daylight-saving
+transitions remain unsupported and fail validation before output mutation.
+
+Canonical templates emit only the used clock/civil/weekday operations. Fractional-minute carry
+reads minutes once; whole-hour offsets omit that read unless output itself needs minutes.
+Time-only output omits civil rollover; weekday-only output omits year/month/day reads. Civil
+rollover uses the already selected offset sign and one shared Gregorian month-length helper,
+also reused by ISO input validation. Supplied Date values are not copied or mutated, and each
+call retains its own validation/getter/error observations. No extra Date construction limits
+local fields at either TimeClip endpoint. Offset-independent ordinary patterns drop unused
+offsets, allowing existing complete-plan equality to share their functions. Week families
+retain their offset for count-dependent selection even when an individual branch is constant.
+
+The maintainer oracle (`date-offsets.py`, `date-skeleton-oracle.cpp --time-zone`) uses pinned
+patterns and ICU 78.3 arithmetic. Its 540 plans provide 9,180 outcomes across nine locales,
+six offsets, and Gregorian/ISO/Buddhist/ROC/Japanese policies. Generated execution checks each
+outcome in three host zones with host formatting disabled. Native previews check every outcome;
+six aliases/functions/forms/inline source paths add 44,064 native/generated comparisons. ISO
+strings retain their UTC or explicit-input-offset interpretation before selecting output fields.
+Extended signed ISO strings remain outside the string-input domain; numeric endpoints remain valid.
+Public `check`, `build`, and `generate` exercise ordinary/physical output and native
+previews; invalid IANA input preserves existing output. Standalone output, SDK helper collisions,
+strict JS/TS 5.9/6, and the same fresh consumer checked through declarations and JSDoc pass.
+
+Complete mixed-offset consumers (`date-calendar-costs.mjs COMPILER offsets`) compile three
+actually used requests, including a typed default and callable form, to one import-free chunk:
+
+| Locale | Vite | Raw | Gzip | Brotli |
+| --- | --- | ---: | ---: | ---: |
+| en | 7.3.3 | 2,262 | 1,171 | 1,035 |
+| en | 8.0.13 | 2,194 | 1,121 | 999 |
+| fr | 7.3.3 | 2,265 | 1,172 | 1,046 |
+| fr | 8.0.13 | 2,197 | 1,121 | 999 |
+| gd | 7.3.3 | 2,268 | 1,174 | 1,047 |
+| gd | 8.0.13 | 2,200 | 1,124 | 1,002 |
+| ar-EG | 7.3.3 | 2,440 | 1,303 | 1,131 |
+| ar-EG | 8.0.13 | 2,372 | 1,251 | 1,093 |
+
+A separate complete consumer (`offset-sharing`) uses three nominal offsets whose whole-hour
+parts cannot affect its retained minute/second fields. Before common-plan normalization it
+contains three formatter bodies; afterward it contains one. Calls and validation remain distinct.
+
+| Locale | Vite | Raw before → after | Gzip before → after | Brotli before → after |
+| --- | --- | ---: | ---: | ---: |
+| en/fr/gd | 7.3.3 | 1,537 → 1,369 | 806 → 795 | 711 → 694 |
+| en/fr/gd | 8.0.13 | 1,499 → 1,335 | 779 → 768 | 680 → 674 |
+| ar-EG | 7.3.3 | 1,654 → 1,450 | 872 → 863 | 758 → 754 |
+| ar-EG | 8.0.13 | 1,616 → 1,416 | 846 → 834 | 733 → 729 |
+
+All eight pre-existing complete UTC consumer chunks retain their SHA-256 hashes. The actual
+Kit fixture adds one used offset message: its selected formatter page has 22 records, including
+19 functions, in one locale payload. English grows from 17,995/7,057/5,472 to
+18,532/7,212/5,615 raw/gzip/Brotli; French grows from 18,366/7,117/5,540 to
+18,902/7,271/5,666. This is an additive-feature cost, not a byte-reduction claim. Prerender,
+concurrent live SSR, hydration, selected-locale requests, and JavaScript-disabled output pass.
+The wider delivery and formatter criteria remain open; no timing or retained-heap gain is claimed.

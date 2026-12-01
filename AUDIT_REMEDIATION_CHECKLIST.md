@@ -198,7 +198,8 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [-] #9 — Expand CLDR formatting to the documented production contract. Pinned Gregorian,
       ISO, Buddhist, ROC, and Japanese styles and supported skeleton matches now compile to selected
       operations/literals. General closest matching, further calendars, count-dependent
-      non-Gregorian weeks, and selectable zones remain open.
+      non-Gregorian weeks, and IANA/DST zones remain open. Fixed UTC offsets now compile
+      through the shared request plan (GEN-A145), including localized zone literals.
 - [x] #10 — Keep builds hermetic. Rust compilation consumes checked-in, hash-verified CLDR
       artifacts. The site regenerates localization output through the workspace compiler during
       builds; CI uses the same source build. Application-generated JavaScript, declarations,
@@ -426,6 +427,15 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       generated English/Russian/French/Chinese requests execute with host formatting disabled.
       The nine-locale site also verifies the exact owning-page payload, absence of time-field
       operations, concurrent SSR, hydration, locale navigation, and no-JS requests.
+      Static `time_zone` requests now select UTC or signed minute offsets during compilation
+      (GEN-A145). Localized GMT and ISO labels become final literals; direct field arithmetic
+      handles day/month/year/era/week changes without an extra Date allocation or runtime zone
+      lookup. Unneeded clock/calendar fields are omitted, and offset-independent plans share
+      bodies. Nine locales, six offsets, five calendar policies, and 9,180 independent ICU
+      outcomes cover BCE, leap/era/week boundaries, and both TimeClip endpoints. Native previews,
+      six source paths, all module shapes, strict declaration/JSDoc consumers, failure atomicity,
+      prerender/live SSR/hydration/no-JS checks, and complete Vite 7/8 consumers pass. Existing UTC
+      chunks retain exact bytes. IANA/DST zones and the broader calendar/matching criteria remain open.
       Year-width variants now resolve an otherwise identical pinned skeleton during
       compilation (GEN-A97): `yyMd`/`yyyyMd` retain `yMd`'s other field widths, literals,
       field kinds, and grammatical choices. Exact records retain precedence. All 508
@@ -2141,6 +2151,12 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       runtime interpreter or parse CLDR syntax after generation. Parsing actual input values such
       as numeric strings or dates is a separate, demand-selected runtime operation.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Fixed-offset plans compile their labels and required scalar operations too (GEN-A145).
+      Seconds-only/constant fields and whole-hour-insensitive minute fields discard unused
+      offsets; equal complete bodies retain independent call observations. Eight existing UTC
+      consumers stay byte-identical. Eight mixed-offset consumers use one import-free chunk;
+      the covered three-to-one body-sharing case saves 164–204 raw and 4–17 Brotli bytes.
+      The additional used SSR message increases payload size, recorded in the cost audit.
       Equal complete date and finite week plans now share bodies too (GEN-A133), using the same
       canonical alias renderer as numeric formatters. Distinct week rules stay separate; calls
       retain their own Date observations. All 260 emitter and 130 CLI unit tests plus integrations,
@@ -2347,7 +2363,7 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       Shared date-symbol planning now resolves Gregorian format/standalone contexts, name widths,
       locale AM/PM, and era labels before emission; identical per-formatter tables share a binding.
       Executed context/width/locale cases correct Arabic/Hindi output rather than preserving the
-      previous English labels. Extended calendars, selectable non-UTC zones, non-exact skeleton matching, and additional fields stay open.
+      previous English labels. Fixed offsets are covered by GEN-A145; further calendars, IANA/DST zones, non-exact skeleton matching, and additional fields stay open.
       Date digit substitution now resolves its ten Unicode symbols during generation. Numeric
       fields share a compiled callback; BMP symbols use literal indexing and consecutive
       supplementary symbols use code-point arithmetic. Other mappings compile direct branches.

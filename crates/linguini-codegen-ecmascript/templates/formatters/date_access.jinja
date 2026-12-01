@@ -1,0 +1,3 @@
+{% macro year_value(clock) -%}{{ "extendedYear" if clock.offset.civil else "date.getUTCFullYear()" }}{%- endmacro %}
+{% macro day_value(clock) -%}{{ "day" if clock.offset.civil else "date.getUTCDate()" }}{%- endmacro %}
+{% macro weekday_value(clock) -%}{{ "weekday" if clock.offset.weekday else "date.getUTCDay()" }}{%- endmacro %}

@@ -29,11 +29,14 @@ int main(int argc, char** argv) {
     bool allowMidnight = false;
     std::string calendarName = "gregorian";
     bool japaneseYear = false;
+    std::string timeZone = "Etc/UTC";
     while (argc >= 3) {
         const std::string option(argv[1]);
         if (option == "--decimal") {
             pinnedDecimal = true;
             decimal = icu::UnicodeString::fromUTF8(argv[2]);
+        } else if (option == "--time-zone") {
+            timeZone = argv[2];
         } else if (option == "--calendar") {
             calendarName = argv[2];
             if (calendarName == "gregory") calendarName = "gregorian";
@@ -86,7 +89,7 @@ int main(int argc, char** argv) {
         if (calendarName == "iso8601") symbolsLocale.setKeywordValue("calendar", "gregorian", status);
         icu::SimpleDateFormat formatter(pattern, symbolsLocale, status);
         auto* calendar = icu::Calendar::createInstance(
-            icu::TimeZone::createTimeZone(icu::UnicodeString("Etc/UTC")), locale, status);
+            icu::TimeZone::createTimeZone(icu::UnicodeString::fromUTF8(timeZone)), locale, status);
         auto* gregorian = dynamic_cast<icu::GregorianCalendar*>(calendar);
         if (!gregorian || std::string(calendar->getType()) != calendarName) {
             delete calendar;

@@ -36,3 +36,15 @@ def choose_candidate(patterns, requested):
     candidates = [row for row in candidates if row[0] == distance]
     # Conflicting equal-distance choices are deliberately outside the bounded matcher.
     return candidates[0][1:] if len(candidates) == 1 else None
+
+
+def read_samples(timestamps, output):
+    samples = []
+    pattern = None
+    for sample, line in zip(timestamps, output, strict=True):
+        pattern, expected, *raw = line.split("\t")
+        result = {**sample, "expected": expected}
+        if raw and raw[0] != expected:
+            result["icu_expected"] = raw[0]
+        samples.append(result)
+    return pattern, samples

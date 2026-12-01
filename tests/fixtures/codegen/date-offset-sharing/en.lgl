@@ -1,0 +1,7 @@
+fn Echo(value: String) { _ => {value} }
+impl Mode {
+  receipt {
+    form label(value: Date) { _ => {value @date(time_zone = "UTC", skeleton = "mmss")} }
+  }
+}
+root = {primary}|{Echo(value @date(time_zone = "-08:00", skeleton = "mmss"))}|{mode.label(value)}

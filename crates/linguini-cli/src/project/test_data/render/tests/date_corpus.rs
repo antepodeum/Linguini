@@ -35,12 +35,27 @@ pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons
         .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
         .collect::<Vec<_>>();
-    let calendars = records
+    let policies = records
         .iter()
-        .map(|case| case["arguments"]["calendar"].as_str())
+        .map(|case| {
+            (
+                case["arguments"]["calendar"].as_str(),
+                case["arguments"]["time_zone"].as_str(),
+            )
+        })
         .collect::<std::collections::BTreeSet<_>>();
-    for calendar in calendars {
+    for (calendar, time_zone) in policies {
         for &skeleton in skeletons {
+            if !records.iter().any(|case| {
+                case["arguments"]["calendar"].as_str() == calendar
+                    && case["arguments"]["time_zone"].as_str() == time_zone
+                    && case["skeleton"]
+                        .as_str()
+                        .or_else(|| case["arguments"]["skeleton"].as_str())
+                        == Some(skeleton)
+            }) {
+                continue;
+            }
             let schema_source = concat!(
                 "type Stamp = Date @date(skeleton = \"$SKELETON\")\ntype Alias = Stamp\n",
                 "enum Mode { receipt }\n",
@@ -56,15 +71,13 @@ pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons
             "sample3 = {fn(copy: value @date(skeleton = \"$SKELETON\")) { _ => {copy} }}\n",
             "sample4 = {mode.label(value)}\nsample5 = {fn(copy: value) { _ => {copy} }}\n"
         ).replace("$SKELETON",skeleton);
-            let (schema_source, locale_source) = if let Some(calendar) = calendar {
-                let prefix = format!("@date(calendar = {calendar:?}, ");
-                (
-                    schema_source.replace("@date(", &prefix),
-                    locale_source.replace("@date(", &prefix),
-                )
-            } else {
-                (schema_source, locale_source)
-            };
+            let options = [("calendar", calendar), ("time_zone", time_zone)]
+                .into_iter()
+                .filter_map(|(name, value)| value.map(|value| format!("{name} = {value:?}, ")))
+                .collect::<String>();
+            let prefix = format!("@date({options}");
+            let schema_source = schema_source.replace("@date(", &prefix);
+            let locale_source = locale_source.replace("@date(", &prefix);
             let schema = lower_schema(&parse_schema(&schema_source).unwrap());
             let module = lower_locale(&parse_locale(&locale_source).unwrap());
             let mut cases = Vec::new();
@@ -74,6 +87,7 @@ pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons
                     .or_else(|| case["arguments"]["skeleton"].as_str())
                     == Some(skeleton))
                     && case["arguments"]["calendar"].as_str() == calendar
+                    && case["arguments"]["time_zone"].as_str() == time_zone
             }) {
                 let locale = case["locale"].as_str().unwrap();
                 let renderer = Renderer::new(&schema, &module, locale);

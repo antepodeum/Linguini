@@ -1,0 +1,135 @@
+//! Resolve fixed-offset names and LDML offset layouts into final literals at build time.
+
+use super::{DatePatternError, DatePatternPart};
+use linguini_core::UtcOffset;
+
+pub(super) fn literal(
+    locale: &str,
+    symbol: char,
+    width: usize,
+    offset: UtcOffset,
+) -> Result<Option<String>, DatePatternError> {
+    let minutes = offset.minutes();
+    let iso = match (symbol, width) {
+        ('X' | 'x', 1..=5) | ('Z', 1..=3 | 5) => true,
+        ('z', 1..=4) | ('v' | 'O', 1 | 4) | ('Z', 4) => false,
+        _ => return Ok(None),
+    };
+    let hours = minutes.unsigned_abs() / 60;
+    let remainder = minutes.unsigned_abs() % 60;
+    if iso {
+        if minutes == 0 && (symbol == 'X' || symbol == 'Z' && width == 5) {
+            return Ok(Some("Z".into()));
+        }
+        let sign = if minutes < 0 { '-' } else { '+' };
+        let colon =
+            (matches!(symbol, 'X' | 'x') && matches!(width, 3 | 5)) || symbol == 'Z' && width == 5;
+        let text = if matches!(symbol, 'X' | 'x') && width == 1 && remainder == 0 {
+            format!("{sign}{hours:02}")
+        } else {
+            format!(
+                "{sign}{hours:02}{}{remainder:02}",
+                if colon { ":" } else { "" }
+            )
+        };
+        return Ok(Some(text));
+    }
+    let missing = || DatePatternError::MissingTimeZoneData {
+        locale: locale.to_owned(),
+    };
+    let data = linguini_cldr::compiled_time_zone_formatting(locale).ok_or_else(missing)?;
+    if minutes == 0 {
+        return Ok(Some(
+            match symbol {
+                'z' | 'v' if width == 4 => data.utc_standard_long.unwrap_or(data.gmt_zero_format),
+                'z' | 'v' => data.utc_standard_short.unwrap_or(data.gmt_zero_format),
+                _ => data.gmt_zero_format,
+            }
+            .into(),
+        ));
+    }
+    let (positive, negative) = data.hour_format.split_once(';').ok_or_else(missing)?;
+    let parts = super::compile_date_pattern(locale, if minutes < 0 { negative } else { positive })?;
+    let short = width == 1 || symbol == 'z' && width < 4;
+    let mut hour = String::new();
+    for (index, part) in parts.iter().enumerate() {
+        match part {
+            DatePatternPart::Field { symbol: 'H', .. } => hour.push_str(&if short {
+                hours.to_string()
+            } else {
+                format!("{hours:02}")
+            }),
+            DatePatternPart::Field { symbol: 'm', .. } if !short || remainder != 0 => {
+                hour.push_str(&format!("{remainder:02}"))
+            }
+            DatePatternPart::Field { symbol: 'm', .. } => {}
+            DatePatternPart::Literal(text) => {
+                if !(short
+                    && remainder == 0
+                    && index > 0
+                    && matches!(
+                        parts.get(index + 1),
+                        Some(DatePatternPart::Field { symbol: 'm', .. })
+                    ))
+                {
+                    hour.push_str(text);
+                }
+            }
+            _ => return Err(missing()),
+        }
+    }
+    let digits = linguini_cldr::compiled_date_formatting(locale)
+        .ok_or_else(missing)?
+        .digits;
+    let digits = crate::decimal_digit_symbols(digits).ok_or_else(missing)?;
+    let hour = hour
+        .chars()
+        .map(|symbol| {
+            symbol
+                .to_digit(10)
+                .map_or(symbol, |digit| digits[digit as usize])
+        })
+        .collect::<String>();
+    Ok(Some(data.gmt_format.replace("{0}", &hour)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn zone_fields_become_final_iso_and_localized_literals() {
+        for (locale, offset, pattern, expected) in [
+            ("en", "+05:30", "X XX XXX XXXX XXXXX x xx xxx Z ZZZZ O OOOO z zzzz v vvvv", "+0530 +0530 +05:30 +0530 +05:30 +0530 +0530 +05:30 +0530 GMT+05:30 GMT+5:30 GMT+05:30 GMT+5:30 GMT+05:30 GMT+5:30 GMT+05:30"),
+            ("fr", "-08:00", "O OOOO z zzzz X XXX", "UTC−8 UTC−08:00 UTC−8 UTC−08:00 -08 -08:00"),
+            ("ar-EG", "+05:30", "O OOOO X XXX", "غرينتش+٥:٣٠ غرينتش+٠٥:٣٠ +0530 +05:30"),
+            ("en", "-00:30", "O OOOO X", "GMT-0:30 GMT-00:30 -0030"),
+            ("en", "-00:00", "zzzz X x", "Coordinated Universal Time Z +00"),
+        ] {
+            assert_eq!(super::super::compile_offset_pattern(locale, pattern, UtcOffset::parse(offset).unwrap()).unwrap(), vec![DatePatternPart::Literal(expected.into())], "{locale}/{offset}");
+        }
+    }
+
+    #[test]
+    fn all_pinned_zone_layouts_resolve_without_runtime_patterns() {
+        let mut locales = std::collections::BTreeSet::new();
+        for locale in linguini_cldr::locale_resolution_candidates() {
+            let Some(dates) = linguini_cldr::compiled_date_formatting(locale) else {
+                continue;
+            };
+            if !locales.insert(dates.locale) {
+                continue;
+            }
+            for offset in ["+05:30", "-08:00", "+00:45", "-00:30", "+23:59", "-23:59"] {
+                let parts = super::super::compile_offset_pattern(
+                    locale,
+                    "z zzzz v vvvv O OOOO Z ZZZZ ZZZZZ X XX XXX XXXX XXXXX x xx xxx xxxx xxxxx",
+                    UtcOffset::parse(offset).unwrap(),
+                )
+                .unwrap_or_else(|error| panic!("{locale}/{offset}: {error}"));
+                assert!(matches!(parts.as_slice(), [DatePatternPart::Literal(_)]));
+            }
+        }
+        assert_eq!(locales.len(), 765);
+    }
+}

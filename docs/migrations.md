@@ -4,6 +4,20 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Static date offsets
+
+Rebuild generated output to use the additive `@date(time_zone = "+05:30")` option. Omitted
+zones, `"UTC"`, and signed zero offsets retain default UTC output. Offsets change the displayed
+calendar and clock fields; date-only and zone-less input strings still identify UTC instants.
+Aliases, explicit calls, functions/forms, native previews, and SSR use the same static option.
+IANA zone names remain unsupported and fail validation before output mutation.
+
+Rust callers constructing `DatePatternPlan` literals must provide `utc_offset` (use
+`UtcOffset::default()` for UTC). Compiled ordinary plans discard offsets that cannot affect
+their retained fields; zone labels are already literals. Prefer `DatePatternPlan::new`, `for_request`, or
+`with_utc_offset`; `UtcOffset` is re-exported by `linguini-codegen`. Exhaustive matches on
+`DatePatternError` must handle the new `UnsupportedTimeZone` variant.
+
 ## Shared deferred callers on prepared pages
 
 Rebuild SvelteKit output to use a shared lazy caller from pages that already include its messages

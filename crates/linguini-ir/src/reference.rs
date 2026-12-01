@@ -1783,7 +1783,7 @@ fn validate_formatters(
                 (&["code", "accounting", "display", "usage"], Some("numeric"))
             }
             FormatterKind::Date => (
-                &["style", "time_style", "skeleton", "calendar"],
+                &["style", "time_style", "skeleton", "calendar", "time_zone"],
                 Some("Date"),
             ),
             FormatterKind::Unknown(name) => {
@@ -1877,6 +1877,11 @@ fn validate_formatters(
                         "currency formatter option `usage` must be standard or cash",
                         span,
                     ));
+                }
+                ("date", "time_zone")
+                    if linguini_core::UtcOffset::parse(&argument.value).is_none() =>
+                {
+                    errors.push(IrReferenceError::new("IR031", "date formatter option `time_zone` must be UTC or a signed HH:MM offset within -23:59..+23:59", span));
                 }
                 ("date", "calendar")
                     if !matches!(

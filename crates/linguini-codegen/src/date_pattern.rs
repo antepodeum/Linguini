@@ -1,10 +1,11 @@
-//! Build-time CLDR date-pattern compilation for the supported solar-calendar/UTC fields.
+//! Build-time CLDR date-pattern compilation for the supported solar-calendar fields and static time zones.
 
 use crate::FormatterRequest;
-use linguini_cldr::{compiled_time_zone_formatting, DateFormatData, FormatWidths};
+use linguini_cldr::{DateFormatData, FormatWidths};
 use std::fmt;
 
 mod skeleton;
+mod zone;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternPart {
@@ -19,6 +20,9 @@ pub enum DatePatternError {
         calendar: String,
     },
     ConflictingSkeletonStyles,
+    UnsupportedTimeZone {
+        zone: String,
+    },
     MissingSkeleton {
         locale: String,
         calendar: String,
@@ -47,6 +51,7 @@ impl fmt::Display for DatePatternError {
                 f,
                 "unsupported or unavailable date calendar {calendar:?} in {locale:?}"
             ),
+            Self::UnsupportedTimeZone { zone } => write!(f, "unsupported date time zone {zone:?}; expected UTC or a signed HH:MM offset within -23:59..+23:59"),
             Self::ConflictingSkeletonStyles => write!(
                 f,
                 "date skeleton cannot be combined with style or time_style"
@@ -208,20 +213,22 @@ pub fn compile_date_pattern(
     locale: &str,
     pattern: &str,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
-    compile_pattern(locale, pattern, false)
+    compile_pattern(locale, pattern, false, linguini_core::UtcOffset::default())
 }
 
 pub(crate) fn compile_week_pattern(
     locale: &str,
     pattern: &str,
+    offset: linguini_core::UtcOffset,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
-    compile_pattern(locale, pattern, true)
+    compile_pattern(locale, pattern, true, offset)
 }
 
 fn compile_pattern(
     locale: &str,
     pattern: &str,
     week_fields: bool,
+    utc_offset: linguini_core::UtcOffset,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
     let mut parts = Vec::new();
     let mut literal = String::new();
@@ -253,30 +260,9 @@ fn compile_pattern(
             width,
             offset,
         };
-        let zone = match (symbol, width) {
-            ('X', 1..=5) | ('Z', 5) => Some("Z"),
-            ('x', 1) => Some("+00"),
-            ('x', 2 | 4) | ('Z', 1..=3) => Some("+0000"),
-            ('x', 3 | 5) => Some("+00:00"),
-            ('z', 1..=4) | ('v' | 'O', 1 | 4) | ('Z', 4) => {
-                let data = compiled_time_zone_formatting(locale).ok_or_else(|| {
-                    DatePatternError::MissingTimeZoneData {
-                        locale: locale.to_owned(),
-                    }
-                })?;
-                Some(match symbol {
-                    'z' | 'v' if width == 4 => {
-                        data.utc_standard_long.unwrap_or(data.gmt_zero_format)
-                    }
-                    'z' | 'v' => data.utc_standard_short.unwrap_or(data.gmt_zero_format),
-                    _ => data.gmt_zero_format,
-                })
-            }
-            ('z' | 'v' | 'O' | 'Z' | 'X' | 'x', _) => return Err(unsupported()),
-            _ => None,
-        };
-        if let Some(zone) = zone {
-            literal.push_str(zone);
+        if matches!(symbol, 'z' | 'v' | 'O' | 'Z' | 'X' | 'x') {
+            let zone = zone::literal(locale, symbol, width, utc_offset)?.ok_or_else(unsupported)?;
+            literal.push_str(&zone);
             continue;
         }
         let supported = match symbol {
@@ -311,6 +297,23 @@ fn compile_pattern(
         parts.push(DatePatternPart::Literal(literal));
     }
     Ok(parts)
+}
+
+pub(crate) fn request_offset(
+    request: &FormatterRequest,
+) -> Result<linguini_core::UtcOffset, DatePatternError> {
+    let zone = request.argument("time_zone").unwrap_or("UTC");
+    linguini_core::UtcOffset::parse(zone).ok_or_else(|| DatePatternError::UnsupportedTimeZone {
+        zone: zone.to_owned(),
+    })
+}
+
+pub(crate) fn compile_offset_pattern(
+    locale: &str,
+    pattern: &str,
+    offset: linguini_core::UtcOffset,
+) -> Result<Vec<DatePatternPart>, DatePatternError> {
+    compile_pattern(locale, pattern, false, offset)
 }
 
 #[cfg(test)]

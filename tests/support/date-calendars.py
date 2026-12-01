@@ -6,7 +6,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from date_skeleton_common import LOCALES, choose_candidate
+from date_skeleton_common import LOCALES, choose_candidate, read_samples
 
 
 def oracle_output(args, locale, calendar, timestamps, options, skeleton="y"):
@@ -15,17 +15,6 @@ def oracle_output(args, locale, calendar, timestamps, options, skeleton="y"):
         [args.oracle, "--calendar", calendar, *options], input=text, text=True
     ).splitlines()
 
-
-def read_samples(timestamps, output):
-    samples = []
-    pattern = None
-    for sample, line in zip(timestamps, output, strict=True):
-        pattern, expected, *raw = line.split("\t")
-        result = {**sample, "expected": expected}
-        if raw and raw[0] != expected:
-            result["icu_expected"] = raw[0]
-        samples.append(result)
-    return pattern, samples
 
 
 def main():

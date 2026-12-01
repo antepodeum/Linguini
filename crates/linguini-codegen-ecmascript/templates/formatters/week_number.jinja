@@ -1,5 +1,5 @@
   const leapYear = extendedYear % 4 === 0 && (extendedYear % 100 !== 0 || extendedYear % 400 === 0);
-  let weekAnchor = Math.floor((275 * month + 5) / 9) + date.getUTCDate(){% if anchor_offset %} + {{ anchor_offset }}{% endif %} - {% if weekday_shift %}((date.getUTCDay() + {{ weekday_shift }}) % 7){% else %}date.getUTCDay(){% endif %};
+  let weekAnchor = Math.floor((275 * month + 5) / 9) + {{ day_value(clock) }}{% if anchor_offset %} + {{ anchor_offset }}{% endif %} - {% if weekday_shift %}(({{ weekday_value(clock) }} + {{ weekday_shift }}) % 7){% else %}{{ weekday_value(clock) }}{% endif %};
   if (month > 1) weekAnchor -= leapYear ? 1 : 2;
 {% if week_year %}  let weekYear = extendedYear;
 {% endif %}{% if previous %}  if (weekAnchor < 1) {

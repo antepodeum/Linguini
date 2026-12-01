@@ -1,17 +1,19 @@
 {% from "types/host" import date_value %}/**
- * @param { {{- date_value() -}} } date
- * @param {number} year
+{% if not parts|default(false) %} * @param { {{- date_value() -}} } date
+{% endif %} * @param {number} year
  * @param {number} month
- * @returns {number}
+{% if parts|default(false) %} * @param {number} day
+ * @param {number} weekday
+{% endif %} * @returns {number}
  */
-function {{ name }}(date, year, month) {
+function {{ name }}({% if not parts|default(false) %}date, {% endif %}year, month{% if parts|default(false) %}, day, weekday{% endif %}) {
 {% if previous_last_day is not none %}  if (month === 0) {
-    const day = date.getUTCDate();
-    if (day <= {{ previous_last_day }} && day + {{ anchor_offset }} - {% if weekday_shift %}((date.getUTCDay() + {{ weekday_shift }}) % 7){% else %}date.getUTCDay(){% endif %} < 1) return year - 1;
+{% if not parts|default(false) %}    const day = date.getUTCDate();
+{% endif %}    if (day <= {{ previous_last_day }} && day + {{ anchor_offset }} - {% if weekday_shift %}(({{ "weekday" if parts|default(false) else "date.getUTCDay()" }} + {{ weekday_shift }}) % 7){% else %}{{ "weekday" if parts|default(false) else "date.getUTCDay()" }}{% endif %} < 1) return year - 1;
   }
 {% endif %}{% if next_first_day is not none %}  if (month === 11) {
-    const day = date.getUTCDate();
-    if (day >= {{ next_first_day }} && day + {{ anchor_offset }} - {% if weekday_shift %}((date.getUTCDay() + {{ weekday_shift }}) % 7){% else %}date.getUTCDay(){% endif %} > 31) return year + 1;
+{% if not parts|default(false) %}    const day = date.getUTCDate();
+{% endif %}    if (day >= {{ next_first_day }} && day + {{ anchor_offset }} - {% if weekday_shift %}(({{ "weekday" if parts|default(false) else "date.getUTCDay()" }} + {{ weekday_shift }}) % 7){% else %}{{ "weekday" if parts|default(false) else "date.getUTCDay()" }}{% endif %} > 31) return year + 1;
   }
 {% endif %}  return year;
 }

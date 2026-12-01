@@ -14,6 +14,37 @@ pub(super) struct DateParts {
     pub millisecond: u16,
 }
 
+impl DateParts {
+    pub(super) fn with_offset(mut self, offset: linguini_codegen::UtcOffset) -> Self {
+        let minutes =
+            i32::from(self.hour) * 60 + i32::from(self.minute) + i32::from(offset.minutes());
+        let carry = minutes.div_euclid(1440);
+        self.hour = (minutes.rem_euclid(1440) / 60) as u8;
+        self.minute = minutes.rem_euclid(60) as u8;
+        self.weekday = (i32::from(self.weekday) + carry).rem_euclid(7) as u8;
+        let mut day = i32::from(self.day) + carry;
+        if day < 1 {
+            if self.month == 1 {
+                self.month = 12;
+                self.year -= 1;
+            } else {
+                self.month -= 1;
+            }
+            day += days_in_month(self.year, self.month);
+        } else if day > days_in_month(self.year, self.month) {
+            day = 1;
+            if self.month == 12 {
+                self.month = 1;
+                self.year += 1;
+            } else {
+                self.month += 1;
+            }
+        }
+        self.day = day as u8;
+        self
+    }
+}
+
 pub(super) fn parse_date(value: &str) -> Result<DateParts, RenderError> {
     parse_iso(value).ok_or_else(|| RenderError::InvalidDate {
         value: value.to_owned(),

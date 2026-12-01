@@ -30,3 +30,4 @@ roc_stamp = {value @date(calendar = "roc", skeleton = "Gy")}
 japanese_stamp = {value @date(calendar = "japanese", skeleton = "Gy")}
 cash_currency = {value}
 iso_stamp = {value @date(calendar = "iso8601", skeleton = "yw")}
+offset_stamp = {value}
