@@ -1099,7 +1099,7 @@ fn infer_expression(
     if expression
         .formatters
         .iter()
-        .any(|formatter| !matches!(formatter.kind, FormatterKind::Unknown(_)))
+        .any(|formatter| !matches!(formatter.kind(), FormatterKind::Unknown(_)))
     {
         Some("String".to_owned())
     } else {
@@ -1777,157 +1777,17 @@ fn validate_formatters(
     errors: &mut Vec<IrReferenceError>,
 ) {
     for formatter in formatters {
-        let (allowed, expected_type): (&[&str], Option<&str>) = match &formatter.kind {
-            FormatterKind::Number => (&["style"], Some("numeric")),
-            FormatterKind::Currency => {
-                (&["code", "accounting", "display", "usage"], Some("numeric"))
-            }
-            FormatterKind::Date => (
-                &["style", "time_style", "skeleton", "calendar", "time_zone"],
-                Some("Date"),
-            ),
-            FormatterKind::Unknown(name) => {
-                errors.push(IrReferenceError::new(
-                    "IR028",
-                    format!("unknown formatter `{name}`"),
-                    span,
-                ));
-                continue;
-            }
+        let expected_type = match formatter.kind() {
+            FormatterKind::Number | FormatterKind::Currency => Some("numeric"),
+            FormatterKind::Date => Some("Date"),
+            FormatterKind::Unknown(_) => None,
         };
-
-        let mut names = BTreeSet::new();
-        for argument in &formatter.arguments {
-            if !names.insert(argument.name.as_str()) {
-                errors.push(IrReferenceError::new(
-                    "IR029",
-                    format!("duplicate formatter option `{}`", argument.name),
-                    span,
-                ));
-            }
-            if !allowed.contains(&argument.name.as_str()) {
-                errors.push(IrReferenceError::new(
-                    "IR030",
-                    format!(
-                        "formatter `{}` does not support option `{}`",
-                        formatter.kind.as_str(),
-                        argument.name
-                    ),
-                    span,
-                ));
-            }
-            match (formatter.kind.as_str(), argument.name.as_str()) {
-                ("number", "style")
-                    if !matches!(
-                        argument.value.as_str(),
-                        "decimal" | "percent" | "permille" | "scientific" | "engineering"
-                    ) =>
-                {
-                    errors.push(IrReferenceError::new(
-                        "IR031",
-                        "number formatter option `style` must be decimal, percent, permille, scientific, or engineering",
-                        span,
-                    ));
-                }
-                ("date", "skeleton")
-                    if argument.value.is_empty()
-                        || !argument
-                            .value
-                            .bytes()
-                            .all(|byte| byte.is_ascii_alphabetic()) =>
-                {
-                    errors.push(IrReferenceError::new("IR031", "date formatter option `skeleton` must be a nonempty sequence of ASCII field letters", span));
-                }
-                ("currency", "code")
-                    if argument.value.len() != 3
-                        || !argument
-                            .value
-                            .chars()
-                            .all(|value| value.is_ascii_alphabetic()) =>
-                {
-                    errors.push(IrReferenceError::new(
-                        "IR031",
-                        "currency formatter option `code` must be a three-letter currency code",
-                        span,
-                    ));
-                }
-                ("currency", "accounting")
-                    if !matches!(argument.value.as_str(), "true" | "false") =>
-                {
-                    errors.push(IrReferenceError::new(
-                        "IR031",
-                        "currency formatter option `accounting` must be `true` or `false`",
-                        span,
-                    ));
-                }
-                ("currency", "display")
-                    if !matches!(argument.value.as_str(), "symbol" | "code" | "narrowSymbol") =>
-                {
-                    errors.push(IrReferenceError::new(
-                        "IR031",
-                        "currency formatter option `display` must be symbol, code, or narrowSymbol",
-                        span,
-                    ));
-                }
-                ("currency", "usage")
-                    if !matches!(argument.value.as_str(), "standard" | "cash") =>
-                {
-                    errors.push(IrReferenceError::new(
-                        "IR031",
-                        "currency formatter option `usage` must be standard or cash",
-                        span,
-                    ));
-                }
-                ("date", "time_zone")
-                    if linguini_core::UtcOffset::parse(&argument.value).is_none() =>
-                {
-                    errors.push(IrReferenceError::new("IR031", "date formatter option `time_zone` must be UTC or a signed HH:MM offset within -23:59..+23:59", span));
-                }
-                ("date", "calendar")
-                    if !matches!(
-                        argument.value.as_str(),
-                        "gregory" | "gregorian" | "iso8601" | "buddhist" | "roc" | "japanese"
-                    ) =>
-                {
-                    errors.push(IrReferenceError::new("IR031", "date formatter option `calendar` must be gregory, gregorian, iso8601, buddhist, roc, or japanese", span));
-                }
-                ("date", "style")
-                    if !matches!(
-                        argument.value.as_str(),
-                        "full" | "long" | "medium" | "short"
-                    ) =>
-                {
-                    errors.push(IrReferenceError::new(
-                        "IR031",
-                        "date formatter option `style` must be full, long, medium, or short",
-                        span,
-                    ));
-                }
-                ("date", "time_style")
-                    if !matches!(
-                        argument.value.as_str(),
-                        "full" | "long" | "medium" | "short"
-                    ) =>
-                {
-                    errors.push(IrReferenceError::new(
-                        "IR031",
-                        "date formatter option `time_style` must be full, long, medium, or short",
-                        span,
-                    ));
-                }
-                _ => {}
-            }
-        }
-
-        if formatter.kind == FormatterKind::Date
-            && names.contains("skeleton")
-            && (names.contains("style") || names.contains("time_style"))
-        {
-            errors.push(IrReferenceError::new(
-                "IR031",
-                "date formatter option `skeleton` cannot be combined with `style` or `time_style`",
-                span,
-            ));
+        if let Err(diagnostics) = formatter.options() {
+            errors.extend(
+                diagnostics
+                    .iter()
+                    .map(|error| IrReferenceError::new(error.code, error.message.clone(), span)),
+            );
         }
         if let (Some(expected), Some(actual)) = (expected_type, value_type) {
             let valid = if expected == "numeric" {
@@ -1940,7 +1800,7 @@ fn validate_formatters(
                     "IR032",
                     format!(
                         "formatter `{}` cannot format value of type `{actual}`",
-                        formatter.kind.as_str()
+                        formatter.kind().as_str()
                     ),
                     span,
                 ));

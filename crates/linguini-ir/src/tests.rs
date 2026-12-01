@@ -1655,3 +1655,22 @@ fn static_date_offsets_validate_defaults_and_reject_unavailable_zones() {
         );
     }
 }
+
+#[test]
+fn bare_formatter_values_lower_to_the_same_typed_options_as_quoted_values() {
+    use linguini_core::formatting::{CurrencyDisplay, CurrencyUsage, Formatter};
+    let bare = lower_schema(&parse_schema("type Money = Decimal @currency(code = EUR, accounting = true, display = code, usage = cash)\n").unwrap());
+    let quoted = lower_schema(&parse_schema("type Money = Decimal @currency(code = \"EUR\", accounting = \"true\", display = \"code\", usage = \"cash\")\n").unwrap());
+    assert_eq!(
+        bare.type_aliases()[0].formatters,
+        quoted.type_aliases()[0].formatters
+    );
+    let Formatter::Currency(options) = bare.type_aliases()[0].formatters[0].options().unwrap()
+    else {
+        panic!("currency options")
+    };
+    assert_eq!(options.code.as_str(), "EUR");
+    assert!(options.accounting);
+    assert_eq!(options.display, CurrencyDisplay::Code);
+    assert_eq!(options.usage, CurrencyUsage::Cash);
+}

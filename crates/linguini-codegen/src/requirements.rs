@@ -82,7 +82,7 @@ impl FormatterRequirements {
     }
 
     fn record(&mut self, formatter: &IrFormatter) {
-        match formatter.kind {
+        match formatter.kind() {
             IrFormatterKind::Number => self.number = true,
             IrFormatterKind::Currency => self.currency = true,
             IrFormatterKind::Date => self.date = true,
@@ -117,7 +117,7 @@ pub fn module_uses_inline_functions(module: &IrModule) -> bool {
 pub fn formatter_requirements(schema: &IrModule, locale: &IrModule) -> FormatterRequirements {
     let mut requirements = FormatterRequirements::default();
     for request in crate::formatter_requests(schema, locale) {
-        requirements.record(&request.formatter);
+        requirements.record(request.formatter());
     }
     requirements
 }

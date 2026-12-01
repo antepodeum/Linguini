@@ -2,6 +2,9 @@
 
 use crate::FormatterRequest;
 use linguini_cldr::{DateFormatData, FormatWidths};
+use linguini_core::formatting::{
+    DateCalendar, DateFormat, DateOptions, DateStyle, FormatError, Formatter,
+};
 use std::fmt;
 
 mod append;
@@ -17,13 +20,12 @@ pub enum DatePatternPart {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternError {
+    InvalidOptions {
+        errors: Vec<FormatError>,
+    },
     UnsupportedCalendar {
         locale: String,
         calendar: String,
-    },
-    ConflictingSkeletonStyles,
-    UnsupportedTimeZone {
-        zone: String,
     },
     MissingSkeleton {
         locale: String,
@@ -49,14 +51,18 @@ pub enum DatePatternError {
 impl fmt::Display for DatePatternError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::InvalidOptions { errors } => {
+                for (index, error) in errors.iter().enumerate() {
+                    if index != 0 {
+                        f.write_str("; ")?;
+                    }
+                    f.write_str(&error.message)?;
+                }
+                Ok(())
+            }
             Self::UnsupportedCalendar { locale, calendar } => write!(
                 f,
                 "unsupported or unavailable date calendar {calendar:?} in {locale:?}"
-            ),
-            Self::UnsupportedTimeZone { zone } => write!(f, "unsupported date time zone {zone:?}; expected UTC or a signed HH:MM offset within -23:59..+23:59"),
-            Self::ConflictingSkeletonStyles => write!(
-                f,
-                "date skeleton cannot be combined with style or time_style"
             ),
             Self::MissingSkeleton {
                 locale,
@@ -99,28 +105,26 @@ pub fn date_request_calendar(
     locale: &str,
     request: &FormatterRequest,
 ) -> Result<linguini_cldr::CalendarFormatData, DatePatternError> {
-    let calendar = request.argument("calendar").unwrap_or("gregory");
-    crate::CalendarYearPlan::for_calendar(calendar)
-        .and_then(|_| {
-            linguini_cldr::compiled_calendar_formatting(
-                locale,
-                if calendar == "iso8601" {
-                    "gregory"
-                } else {
-                    calendar
-                },
-            )
-        })
-        .map(|mut data| {
-            if calendar == "iso8601" {
-                data.calendar = "iso8601";
-            }
-            data
-        })
-        .ok_or_else(|| DatePatternError::UnsupportedCalendar {
-            locale: locale.to_owned(),
-            calendar: calendar.to_owned(),
-        })
+    let calendar = request_date_options(request)?.calendar;
+    linguini_cldr::compiled_calendar_formatting(
+        locale,
+        match calendar {
+            DateCalendar::Gregorian | DateCalendar::Iso8601 => "gregory",
+            DateCalendar::Buddhist => "buddhist",
+            DateCalendar::Roc => "roc",
+            DateCalendar::Japanese => "japanese",
+        },
+    )
+    .map(|mut data| {
+        if calendar == DateCalendar::Iso8601 {
+            data.calendar = "iso8601";
+        }
+        data
+    })
+    .ok_or_else(|| DatePatternError::UnsupportedCalendar {
+        locale: locale.to_owned(),
+        calendar: calendar.as_str().to_owned(),
+    })
 }
 
 /// Select CLDR styles/skeleton widths, composing separately matched date/time fields if needed.
@@ -137,51 +141,47 @@ pub(crate) fn pattern_for_calendar(
     request: &FormatterRequest,
     calendar: &linguini_cldr::CalendarFormatData,
 ) -> Result<String, DatePatternError> {
-    if let Some(skeleton) = request.argument("skeleton") {
-        if request.argument("style").is_some() || request.argument("time_style").is_some() {
-            return Err(DatePatternError::ConflictingSkeletonStyles);
-        }
-        return self::skeleton::pattern(calendar, skeleton).ok_or_else(|| {
+    let options = request_date_options(request)?;
+    if let DateFormat::Skeleton(skeleton) = &options.format {
+        return self::skeleton::pattern(calendar, skeleton.as_str()).ok_or_else(|| {
             DatePatternError::MissingSkeleton {
                 locale: dates.locale.to_owned(),
                 calendar: calendar.calendar.to_owned(),
-                skeleton: skeleton.to_owned(),
+                skeleton: skeleton.as_str().to_owned(),
             }
         });
     }
-    let select = |widths: FormatWidths, style: &str| match style {
-        "full" => widths.full,
-        "long" => widths.long,
-        "short" => widths.short,
-        _ => widths.medium,
+    let select = |widths: FormatWidths, style: DateStyle| match style {
+        DateStyle::Full => widths.full,
+        DateStyle::Long => widths.long,
+        DateStyle::Medium => widths.medium,
+        DateStyle::Short => widths.short,
     };
-    let style = request.argument("style");
-    let time_style = request.argument("time_style");
-    let (date_formats, time_formats, date_time_formats) =
-        if matches!(calendar.calendar, "gregory" | "iso8601") {
-            (
-                dates.date_formats,
-                dates.time_formats,
-                dates.date_time_formats,
-            )
-        } else {
-            (
-                calendar.date_formats,
-                calendar.time_formats,
-                calendar.date_time_formats,
-            )
-        };
-    let date = (style.is_some() || time_style.is_none())
-        .then(|| select(date_formats, style.unwrap_or("medium")));
-    let time = time_style.map(|style| select(time_formats, style));
-    Ok(match (date, time) {
-        (Some(date), Some(time)) => compose_date_time_pattern(
-            select(date_time_formats, style.unwrap_or("medium")),
-            date,
-            time,
+    let (date_formats, time_formats, date_time_formats) = if matches!(
+        options.calendar,
+        DateCalendar::Gregorian | DateCalendar::Iso8601
+    ) {
+        (
+            dates.date_formats,
+            dates.time_formats,
+            dates.date_time_formats,
+        )
+    } else {
+        (
+            calendar.date_formats,
+            calendar.time_formats,
+            calendar.date_time_formats,
+        )
+    };
+    Ok(match &options.format {
+        DateFormat::Date(style) => select(date_formats, *style).to_owned(),
+        DateFormat::Time(style) => select(time_formats, *style).to_owned(),
+        DateFormat::DateTime { date, time } => compose_date_time_pattern(
+            select(date_time_formats, *date),
+            select(date_formats, *date),
+            select(time_formats, *time),
         ),
-        (Some(part), None) | (None, Some(part)) => part.to_owned(),
-        (None, None) => unreachable!("at least a date or time pattern is selected"),
+        DateFormat::Skeleton(_) => unreachable!("skeleton resolved above"),
     })
 }
 
@@ -304,13 +304,30 @@ fn compile_pattern(
     Ok(parts)
 }
 
+pub(crate) fn request_date_options(
+    request: &FormatterRequest,
+) -> Result<&DateOptions, DatePatternError> {
+    match request.formatter().options() {
+        Ok(Formatter::Date(options)) => Ok(options),
+        Ok(Formatter::Number(_) | Formatter::Currency(_)) => {
+            Err(DatePatternError::InvalidOptions {
+                errors: vec![FormatError {
+                    code: "IR031",
+                    argument: None,
+                    message: "expected a date formatter".into(),
+                }],
+            })
+        }
+        Err(errors) => Err(DatePatternError::InvalidOptions {
+            errors: errors.to_owned(),
+        }),
+    }
+}
+
 pub(crate) fn request_offset(
     request: &FormatterRequest,
 ) -> Result<linguini_core::UtcOffset, DatePatternError> {
-    let zone = request.argument("time_zone").unwrap_or("UTC");
-    linguini_core::UtcOffset::parse(zone).ok_or_else(|| DatePatternError::UnsupportedTimeZone {
-        zone: zone.to_owned(),
-    })
+    Ok(request_date_options(request)?.time_zone)
 }
 
 pub(crate) fn compile_offset_pattern(
@@ -330,16 +347,16 @@ mod tests {
         let mut dates = linguini_cldr::compiled_date_formatting("en").unwrap();
         dates.date_formats.long = "'date {0}' y";
         dates.time_formats.short = "HH:mm 'time {1}'";
-        let request = FormatterRequest::new(&linguini_ir::IrFormatter {
-            kind: linguini_ir::IrFormatterKind::Date,
-            arguments: [("style", "long"), ("time_style", "short")]
+        let request = FormatterRequest::new(&linguini_ir::IrFormatter::new(
+            linguini_ir::IrFormatterKind::Date,
+            [("style", "long"), ("time_style", "short")]
                 .into_iter()
                 .map(|(name, value)| linguini_ir::IrFormatterArgument {
                     name: name.into(),
                     value: value.into(),
                 })
                 .collect(),
-        });
+        ));
         for (composition, expected) in [
             (
                 "{1} / {0} / {1}",
@@ -360,13 +377,13 @@ mod tests {
     #[test]
     fn exact_skeleton_selection_keeps_locale_patterns_and_rejects_missing_ids() {
         let request = |skeleton: &str| {
-            FormatterRequest::new(&linguini_ir::IrFormatter {
-                kind: linguini_ir::IrFormatterKind::Date,
-                arguments: vec![linguini_ir::IrFormatterArgument {
+            FormatterRequest::new(&linguini_ir::IrFormatter::new(
+                linguini_ir::IrFormatterKind::Date,
+                vec![linguini_ir::IrFormatterArgument {
                     name: "skeleton".to_owned(),
                     value: skeleton.to_owned(),
                 }],
-            })
+            ))
         };
         let mut checked = 0;
         let mut quarters = 0;
@@ -382,11 +399,28 @@ mod tests {
                 linguini_cldr::compiled_calendar_formatting(dates.locale, "gregory").unwrap();
             for &(skeleton, expected) in calendar.skeletons {
                 assert_eq!(
-                    date_request_pattern(&dates, &request(skeleton)).unwrap(),
-                    expected,
+                    self::skeleton::pattern(&calendar, skeleton).as_deref(),
+                    Some(expected),
                     "{}: {skeleton}",
                     dates.locale
                 );
+                if skeleton.bytes().all(|byte| byte.is_ascii_alphabetic()) {
+                    assert_eq!(
+                        date_request_pattern(&dates, &request(skeleton)).unwrap(),
+                        expected,
+                        "{}: {skeleton}",
+                        dates.locale
+                    );
+                } else {
+                    assert!(
+                        matches!(
+                            date_request_pattern(&dates, &request(skeleton)),
+                            Err(DatePatternError::InvalidOptions { .. })
+                        ),
+                        "{}: {skeleton}",
+                        dates.locale
+                    );
+                }
                 checked += 1;
                 if skeleton.bytes().all(|byte| byte.is_ascii_alphabetic()) {
                     compile_date_pattern(dates.locale, expected)
@@ -409,17 +443,17 @@ mod tests {
             "insufficient pinned skeleton coverage: {checked}"
         );
         let dates = linguini_cldr::compiled_date_formatting("en").unwrap();
-        let mut conflicting = request("yMMMd");
-        conflicting
-            .formatter
-            .arguments
-            .push(linguini_ir::IrFormatterArgument {
-                name: "style".to_owned(),
-                value: "long".to_owned(),
-            });
-        assert_eq!(
-            date_request_pattern(&dates, &conflicting),
-            Err(DatePatternError::ConflictingSkeletonStyles)
+        let mut arguments = request("yMMMd").formatter().arguments();
+        arguments.push(linguini_ir::IrFormatterArgument {
+            name: "style".to_owned(),
+            value: "long".to_owned(),
+        });
+        let conflicting = FormatterRequest::new(&linguini_ir::IrFormatter::new(
+            linguini_ir::IrFormatterKind::Date,
+            arguments,
+        ));
+        assert!(
+            matches!(date_request_pattern(&dates, &conflicting), Err(DatePatternError::InvalidOptions { errors }) if errors.iter().any(|error| error.message.contains("cannot be combined")))
         );
     }
 

@@ -9,9 +9,9 @@ use validate::{validate_locale, validate_schema};
 
 use crate::{
     lex_in, lex_schema_in, lex_schema_with_recovery_in, lex_with_recovery_in, Annotation,
-    AnnotationArgument, DocComment, EnumDeclaration, LocaleFile, MessageGroup, MessageSignature,
-    Name, Parameter, SchemaDeclaration, SchemaFile, SourceId, Span, StringLiteral, Token,
-    TokenKind, TypeAliasDeclaration,
+    AnnotationArgument, AnnotationValue, DocComment, EnumDeclaration, LocaleFile, MessageGroup,
+    MessageSignature, Name, Parameter, SchemaDeclaration, SchemaFile, SourceId, Span,
+    StringLiteral, Token, TokenKind, TypeAliasDeclaration,
 };
 
 type Extra<'tokens> = extra::Err<Rich<'tokens, TokenKind, Span>>;
@@ -507,7 +507,10 @@ where
 {
     name()
         .then_ignore(just(TokenKind::Equals))
-        .then(string_literal())
+        .then(choice((
+            name().map(AnnotationValue::Identifier),
+            string_literal().map(AnnotationValue::String),
+        )))
         .map_with(|(name, value), extra| AnnotationArgument {
             name,
             value,

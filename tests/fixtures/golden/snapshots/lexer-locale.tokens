@@ -596,46 +596,46 @@ Ident("code") @ 1926..1930
 Whitespace @ 1930..1931
 Equals @ 1931..1932
 Whitespace @ 1932..1933
-String("RUB") @ 1933..1938
-RParen @ 1938..1939
-RBrace @ 1939..1940
-RawText(" на ") @ 1940..1946
-LBrace @ 1946..1947
-Ident("date") @ 1947..1951
-Whitespace @ 1951..1952
-At @ 1952..1953
-Ident("date") @ 1953..1957
-LParen @ 1957..1958
-Ident("style") @ 1958..1963
+Ident("RUB") @ 1933..1936
+RParen @ 1936..1937
+RBrace @ 1937..1938
+RawText(" на ") @ 1938..1944
+LBrace @ 1944..1945
+Ident("date") @ 1945..1949
+Whitespace @ 1949..1950
+At @ 1950..1951
+Ident("date") @ 1951..1955
+LParen @ 1955..1956
+Ident("style") @ 1956..1961
+Whitespace @ 1961..1962
+Equals @ 1962..1963
 Whitespace @ 1963..1964
-Equals @ 1964..1965
-Whitespace @ 1965..1966
-String("short") @ 1966..1973
-RParen @ 1973..1974
-RBrace @ 1974..1975
-Newline @ 1975..1976
-Newline @ 1976..1977
-Ident("email_input") @ 1977..1988
-Whitespace @ 1988..1989
-LBrace @ 1989..1990
-Newline @ 1990..1991
-Whitespace @ 1991..1993
-Ident("label") @ 1993..1998
-Whitespace @ 1998..1999
-Equals @ 1999..2000
-RawText(" Email") @ 2000..2006
-Newline @ 2006..2007
-Whitespace @ 2007..2009
-Ident("placeholder") @ 2009..2020
-Whitespace @ 2020..2021
-Equals @ 2021..2022
-RawText(" name@example.com") @ 2022..2039
-Newline @ 2039..2040
-Whitespace @ 2040..2042
-Ident("aria") @ 2042..2046
-Whitespace @ 2046..2047
-Equals @ 2047..2048
-RawText(" Адрес электронной почты") @ 2048..2093
-Newline @ 2093..2094
-RBrace @ 2094..2095
-Newline @ 2095..2096
+Ident("short") @ 1964..1969
+RParen @ 1969..1970
+RBrace @ 1970..1971
+Newline @ 1971..1972
+Newline @ 1972..1973
+Ident("email_input") @ 1973..1984
+Whitespace @ 1984..1985
+LBrace @ 1985..1986
+Newline @ 1986..1987
+Whitespace @ 1987..1989
+Ident("label") @ 1989..1994
+Whitespace @ 1994..1995
+Equals @ 1995..1996
+RawText(" Email") @ 1996..2002
+Newline @ 2002..2003
+Whitespace @ 2003..2005
+Ident("placeholder") @ 2005..2016
+Whitespace @ 2016..2017
+Equals @ 2017..2018
+RawText(" name@example.com") @ 2018..2035
+Newline @ 2035..2036
+Whitespace @ 2036..2038
+Ident("aria") @ 2038..2042
+Whitespace @ 2042..2043
+Equals @ 2043..2044
+RawText(" Адрес электронной почты") @ 2044..2089
+Newline @ 2089..2090
+RBrace @ 2090..2091
+Newline @ 2091..2092

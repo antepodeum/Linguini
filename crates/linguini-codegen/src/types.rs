@@ -28,7 +28,7 @@ pub fn expression_value_type(
     if expression
         .formatters
         .iter()
-        .any(|formatter| !matches!(formatter.kind, IrFormatterKind::Unknown(_)))
+        .any(|formatter| !matches!(formatter.kind(), IrFormatterKind::Unknown(_)))
     {
         return Some("String".to_owned());
     }

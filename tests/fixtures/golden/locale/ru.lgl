@@ -102,7 +102,7 @@ delivery = {Delivered(count, fruit.Gender)} {SizeAdj(size, count, fruit.Gender)}
 
 counted = {cart_label} {count} {fruit.nom(count)}
 
-price = Цена {amount @currency(code = "RUB")} на {date @date(style = "short")}
+price = Цена {amount @currency(code = RUB)} на {date @date(style = short)}
 
 email_input {
   label = Email

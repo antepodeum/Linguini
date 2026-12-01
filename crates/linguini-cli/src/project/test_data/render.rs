@@ -19,9 +19,12 @@ use linguini_cldr::{
 use linguini_codegen::NumberFormatPlan;
 use linguini_ir::{
     is_plural_intrinsic, IrBranch, IrExpression, IrExpressionKind, IrForm, IrFormEntry,
-    IrFormatter, IrFormatterArgument, IrFormatterKind, IrFunctionBranch, IrFunctionBranchValue,
-    IrFunctionParameter, IrModule, IrText, IrTextPart, IrValue,
+    IrFormatter, IrFunctionBranch, IrFunctionBranchValue, IrFunctionParameter, IrModule, IrText,
+    IrTextPart, IrValue,
 };
+
+#[cfg(test)]
+use linguini_ir::{IrFormatterArgument, IrFormatterKind};
 
 use super::SampleValue;
 
@@ -602,61 +605,65 @@ impl<'a> Renderer<'a> {
         value: SampleValue,
         formatter: &IrFormatter,
     ) -> Result<String, RenderError> {
-        match &formatter.kind {
-            IrFormatterKind::Number => self.format_number(&value.into_text(), &formatter.arguments),
-            IrFormatterKind::Currency => {
-                self.format_currency(&value.into_text(), &formatter.arguments)
+        use linguini_core::formatting::Formatter;
+        let options = formatter
+            .options()
+            .map_err(|errors| RenderError::Unsupported {
+                detail: errors
+                    .iter()
+                    .map(|error| error.message.as_str())
+                    .collect::<Vec<_>>()
+                    .join("; "),
+            })?;
+        match options {
+            Formatter::Number(options) => {
+                let plan = NumberFormatPlan::number(self.locale, options.style)
+                    .ok_or_else(|| missing_cldr_data("number formatting", self.locale))?;
+                format_number_plan(&value.into_text(), &plan, self.locale)
             }
-            IrFormatterKind::Date => self.format_date(&value, &formatter.arguments),
-            IrFormatterKind::Unknown(name) => Err(RenderError::Unsupported {
-                detail: format!("formatter `{name}` cannot be previewed"),
-            }),
+            Formatter::Currency(options) => {
+                let plan = NumberFormatPlan::currency(self.locale, options)
+                    .ok_or_else(|| missing_cldr_data("currency formatting", self.locale))?;
+                format_number_plan(&value.into_text(), &plan, self.locale)
+            }
+            Formatter::Date(options) => date::format_sample_date(self.locale, &value, options),
         }
     }
 
-    fn format_number(
-        &self,
-        value: &str,
-        arguments: &[IrFormatterArgument],
-    ) -> Result<String, RenderError> {
-        let style = formatter_argument(arguments, "style").unwrap_or("decimal");
-        let plan = NumberFormatPlan::number(self.locale, style).ok_or_else(|| {
-            RenderError::Unsupported {
-                detail: format!(
-                    "missing required CLDR number formatting for preview locale `{}` and style `{style}`",
-                    self.locale
-                ),
-            }
-        })?;
-        format_number_plan(value, &plan, self.locale)
-    }
-
-    fn format_currency(
-        &self,
-        value: &str,
-        arguments: &[IrFormatterArgument],
-    ) -> Result<String, RenderError> {
-        let code = formatter_argument(arguments, "code").unwrap_or("USD");
-        let accounting = formatter_argument(arguments, "accounting") == Some("true");
-        let display = formatter_argument(arguments, "display").unwrap_or("symbol");
-        let usage = formatter_argument(arguments, "usage").unwrap_or("standard");
-        let plan = NumberFormatPlan::currency_with_usage(self.locale, code, accounting, display, usage).ok_or_else(|| {
-            RenderError::Unsupported {
-                detail: format!(
-                    "missing required CLDR currency formatting or fraction data for preview locale `{}` and currency `{code}` with display `{display}` and usage `{usage}`",
-                    self.locale
-                ),
-            }
-        })?;
-        format_number_plan(value, &plan, self.locale)
-    }
-
+    #[cfg(test)]
     fn format_date(
         &self,
         value: &SampleValue,
         arguments: &[IrFormatterArgument],
     ) -> Result<String, RenderError> {
-        date::format_sample_date(self.locale, value, arguments)
+        self.apply_formatter(
+            value.clone(),
+            &IrFormatter::new(IrFormatterKind::Date, arguments.to_owned()),
+        )
+    }
+
+    #[cfg(test)]
+    fn format_number(
+        &self,
+        value: &str,
+        arguments: &[IrFormatterArgument],
+    ) -> Result<String, RenderError> {
+        self.apply_formatter(
+            SampleValue::String(value.to_owned()),
+            &IrFormatter::new(IrFormatterKind::Number, arguments.to_owned()),
+        )
+    }
+
+    #[cfg(test)]
+    fn format_currency(
+        &self,
+        value: &str,
+        arguments: &[IrFormatterArgument],
+    ) -> Result<String, RenderError> {
+        self.apply_formatter(
+            SampleValue::String(value.to_owned()),
+            &IrFormatter::new(IrFormatterKind::Currency, arguments.to_owned()),
+        )
     }
 }
 
@@ -664,13 +671,6 @@ fn missing_cldr_data(kind: &str, locale: &str) -> RenderError {
     RenderError::Unsupported {
         detail: format!("missing required CLDR {kind} data for preview locale `{locale}`"),
     }
-}
-
-fn formatter_argument<'a>(arguments: &'a [IrFormatterArgument], name: &str) -> Option<&'a str> {
-    arguments
-        .iter()
-        .find(|argument| argument.name == name)
-        .map(|argument| argument.value.as_str())
 }
 
 fn find_entry_value<'a>(

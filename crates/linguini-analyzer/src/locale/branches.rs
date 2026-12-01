@@ -525,11 +525,11 @@ fn expressions_equivalent(
                     && left
                         .arguments
                         .iter()
-                        .map(|argument| (&argument.name.value, &argument.value.value))
+                        .map(|argument| (&argument.name.value, argument.value.as_str()))
                         .eq(right
                             .arguments
                             .iter()
-                            .map(|argument| (&argument.name.value, &argument.value.value)))
+                            .map(|argument| (&argument.name.value, argument.value.as_str())))
             })
 }
 

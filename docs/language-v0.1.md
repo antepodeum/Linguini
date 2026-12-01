@@ -32,8 +32,14 @@ A schema file is a sequence of these declarations:
 
 Primitive types are exactly `String`, `Number`, `Decimal`, `Date`, and `Boolean`. `Plural` is a
 selector type produced from numeric values, not a host-language primitive. Formatter annotations
-are `@number`, `@currency(code = "AAA")`, and `@date(...)`. Number formatting accepts the
-static option `style = "decimal|percent|permille|scientific|engineering"`; omitting it selects decimal. Percent input
+are `@number`, `@currency(code = EUR)`, and `@date(...)`. Option values use bare
+identifiers: `style = percent`, `display = code`, `accounting = true`, `calendar = buddhist`,
+and `skeleton = yMMMd`. Values containing punctuation use quoted strings, such as
+`time_zone = "+05:30"`; quoted identifier values remain accepted. Currency codes are required
+and have no implicit default. Editor suggestions for codes come from the pinned CLDR catalogue;
+other closed options share the compiler's typed value domains. Number formatting accepts the
+static `style` option: `decimal`, `percent`, `permille`, `scientific`, or `engineering`.
+Omitting it selects decimal. Percent input
 is a ratio scaled by 100 using the locale's pinned percent pattern before rounding. Per-mille
 style reuses that layout and precision with the pinned per-mille symbol and scaling by 1000:
 English `0.125` becomes `125‰`. Scientific
@@ -41,8 +47,8 @@ style uses the locale's pinned standard scientific pattern and exponent symbols.
 style groups exponents in multiples of three, retaining locale affixes and digit requirements;
 it supplies a minimal exponent when the pinned scientific pattern omits one. Date formatting
 accepts
-`style = "full|long|medium|short"` and/or `time_style = "full|long|medium|short"`, or an exclusive
-`skeleton = "yMMMd"` selecting an exact pinned Gregorian `availableFormats` ID. Repeating its
+`style` and/or `time_style` values of `full`, `long`, `medium`, or `short`, or an exclusive
+`skeleton = yMMMd` selecting an exact pinned Gregorian `availableFormats` ID. Repeating its
 year field also selects a width variant, such as `yyMMMd` or `yyyyMMMd`. Other unambiguous
 same-field numeric/text width matches include `yyyyMMdd` and `yMMMMd`; matching fields retain
 locale pattern overrides, and hour/minute/second widths retain their locale defaults. Numeric
@@ -51,15 +57,15 @@ time fields can resolve separately and combine using the pinned locale's date-ti
 Seconds plus fractional seconds can match a seconds pattern: `HmsSSS` adds the locale decimal
 separator and requested fraction width during compilation. Fractions use millisecond precision,
 truncating or zero-padding to the requested width.
-Static `time_zone = "UTC"` (default) or `time_zone = "+05:30"` selects output fields at a
+Static `time_zone = UTC` (default) or `time_zone = "+05:30"` selects output fields at a
 fixed offset. Signed offsets require `HH:MM` within −23:59…+23:59; both signed zero offsets
 mean UTC. Input strings retain their existing UTC/explicit-offset interpretation. Calendar
 dates, eras, and week/day-period rules use the selected output offset. Zone labels resolve
 into literals during compilation. IANA names and daylight-saving transitions are unavailable.
 Exact and complete same-field matches retain precedence. Conflicting equally close patterns,
 other missing fields, and unsupported fields fail generation.
-Currency formatting accepts static `display = "symbol|code|narrowSymbol"` and `accounting = "true|false"`
-options alongside its three-letter `code`. Omitted display selects the localized symbol;
+Currency formatting accepts `display` values of `symbol`, `code`, or `narrowSymbol`, and
+`accounting` values of `true` or `false`, alongside its three-letter `code`. Omitted display selects the localized symbol;
 code display uses uppercase ISO text with the selected locale's currency pattern and precision.
 Narrow display selects the pinned narrow symbol, falling back to the standard symbol when no
 narrow alternative exists. For example, English CAD uses `$` instead of `CA$`.

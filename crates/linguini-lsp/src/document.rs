@@ -1,4 +1,5 @@
 mod context;
+mod formatting;
 mod plural_hover;
 mod semantic;
 mod symbols;
@@ -391,6 +392,9 @@ pub fn completion_candidates_with_workspace(
 ) -> Vec<CompletionCandidate> {
     if !document.is_within_safety_limits() {
         return Vec::new();
+    }
+    if let Some(items) = formatting::completions(document, offset) {
+        return items;
     }
     let workspace = workspace.into_iter().collect::<Vec<_>>();
     let schemas = matching_schema_documents(document, workspace.clone());

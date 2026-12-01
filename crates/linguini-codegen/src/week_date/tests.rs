@@ -208,56 +208,61 @@ fn equal_patterns_omit_classification_and_missing_families_fail() {
 #[test]
 fn canonical_week_requests_validate_kind_style_and_calendar_options() {
     use linguini_ir::{IrFormatter, IrFormatterArgument, IrFormatterKind};
-    let mut formatter = IrFormatter {
-        kind: IrFormatterKind::Date,
-        arguments: vec![IrFormatterArgument {
+    let mut formatter = IrFormatter::new(
+        IrFormatterKind::Date,
+        vec![IrFormatterArgument {
             name: "skeleton".into(),
             value: "yw".into(),
         }],
-    };
+    );
     assert!(
         week_date_request_plan("en", &crate::FormatterRequest::new(&formatter))
             .unwrap()
             .is_some()
     );
-    formatter.kind = IrFormatterKind::Currency;
+    let currency = IrFormatter::new(IrFormatterKind::Currency, formatter.arguments());
     assert!(
-        week_date_request_plan("en", &crate::FormatterRequest::new(&formatter))
+        week_date_request_plan("en", &crate::FormatterRequest::new(&currency))
             .unwrap()
             .is_none()
     );
-    formatter.kind = IrFormatterKind::Date;
-    formatter.arguments.push(IrFormatterArgument {
+    let mut arguments = formatter.arguments();
+    arguments.push(IrFormatterArgument {
         name: "style".into(),
         value: "short".into(),
     });
-    assert!(matches!(
-        week_date_request_plan("en", &crate::FormatterRequest::new(&formatter)),
-        Err(DatePlanError::Pattern(
-            DatePatternError::ConflictingSkeletonStyles
-        ))
-    ));
-    formatter.arguments[0].value = "yMMMd".into();
+    formatter = IrFormatter::new(IrFormatterKind::Date, arguments.clone());
     assert!(
-        week_date_request_plan("en", &crate::FormatterRequest::new(&formatter))
+        matches!(week_date_request_plan("en", &crate::FormatterRequest::new(&formatter)), Err(DatePlanError::Pattern(DatePatternError::InvalidOptions { errors })) if errors.iter().any(|error| error.message.contains("cannot be combined")))
+    );
+    let ordinary = IrFormatter::new(
+        IrFormatterKind::Date,
+        vec![IrFormatterArgument {
+            name: "skeleton".into(),
+            value: "yMMMd".into(),
+        }],
+    );
+    assert!(
+        week_date_request_plan("en", &crate::FormatterRequest::new(&ordinary))
             .unwrap()
             .is_none()
     );
-    formatter.arguments = vec![
-        IrFormatterArgument {
-            name: "skeleton".into(),
-            value: "yw".into(),
-        },
-        IrFormatterArgument {
-            name: "calendar".into(),
-            value: "unknown-calendar".into(),
-        },
-    ];
-    assert!(matches!(
-        week_date_request_plan("en", &crate::FormatterRequest::new(&formatter)),
-        Err(DatePlanError::Pattern(DatePatternError::UnsupportedCalendar { calendar, .. }))
-            if calendar == "unknown-calendar"
-    ));
+    let unsupported = IrFormatter::new(
+        IrFormatterKind::Date,
+        vec![
+            IrFormatterArgument {
+                name: "skeleton".into(),
+                value: "yw".into(),
+            },
+            IrFormatterArgument {
+                name: "calendar".into(),
+                value: "unknown-calendar".into(),
+            },
+        ],
+    );
+    assert!(
+        matches!(week_date_request_plan("en", &crate::FormatterRequest::new(&unsupported)), Err(DatePlanError::Pattern(DatePatternError::InvalidOptions { errors })) if errors.iter().any(|error| error.message.contains("option `calendar`")))
+    );
 }
 
 #[test]
@@ -298,13 +303,13 @@ fn constant_families_do_not_require_unavailable_cardinal_rules() {
             continue;
         };
         for skeleton in ["yw", "MMMMW"] {
-            let request = crate::FormatterRequest::new(&IrFormatter {
-                kind: IrFormatterKind::Date,
-                arguments: vec![IrFormatterArgument {
+            let request = crate::FormatterRequest::new(&IrFormatter::new(
+                IrFormatterKind::Date,
+                vec![IrFormatterArgument {
                     name: "skeleton".into(),
                     value: skeleton.into(),
                 }],
-            });
+            ));
             let plan = week_date_request_plan(locale, &request)
                 .unwrap_or_else(|error| panic!("{locale}/{skeleton}: {error}"))
                 .unwrap();

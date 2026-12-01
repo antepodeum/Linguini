@@ -17,10 +17,14 @@ impl GregorianWeekYearPlan {
         Self::for_week_data(compiled_week_data(locale)?)
     }
 
-    pub(crate) fn for_calendar(locale: &str, calendar: &str) -> Option<Self> {
-        if calendar == "iso8601" {
+    pub(crate) fn for_calendar(
+        locale: &str,
+        calendar: linguini_core::formatting::DateCalendar,
+    ) -> Option<Self> {
+        if calendar == linguini_core::formatting::DateCalendar::Iso8601 {
             Self::for_week_data(linguini_cldr::compiled_week_data_for_calendar(
-                locale, calendar,
+                locale,
+                calendar.as_str(),
             )?)
         } else {
             Self::for_locale(locale)

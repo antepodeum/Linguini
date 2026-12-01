@@ -45,13 +45,13 @@ fn iso_calendar_plans_select_week_rules_only_for_week_fields() {
         ("en-US-u-fw-sun", 0, 4),
         ("en-AU-u-rg-afzzzz", 6, 4),
     ] {
-        let request = crate::FormatterRequest::new(&linguini_ir::IrFormatter {
-            kind: linguini_ir::IrFormatterKind::Date,
-            arguments: vec![linguini_ir::IrFormatterArgument {
+        let request = crate::FormatterRequest::new(&linguini_ir::IrFormatter::new(
+            linguini_ir::IrFormatterKind::Date,
+            vec![linguini_ir::IrFormatterArgument {
                 name: "calendar".into(),
                 value: "iso8601".into(),
             }],
-        });
+        ));
         let calendar = crate::date_request_calendar(locale, &request).unwrap();
         assert_eq!(calendar.calendar, "iso8601");
         let plan = DatePatternPlan::new(locale, "Y 'week'", &calendar).unwrap();
@@ -70,7 +70,9 @@ fn iso_calendar_plans_select_week_rules_only_for_week_fields() {
         );
         assert_eq!(
             plan.calendar_year,
-            crate::CalendarYearPlan::for_calendar("gregory").unwrap()
+            crate::CalendarYearPlan::for_calendar(
+                linguini_core::formatting::DateCalendar::Gregorian
+            )
         );
     }
     let mut calendar = linguini_cldr::compiled_calendar_formatting("en-US", "gregory").unwrap();

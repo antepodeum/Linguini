@@ -11,102 +11,57 @@ use std::collections::{BTreeMap, BTreeSet};
 /// Equivalent static options and currency code spellings share requests.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormatterRequest {
-    pub formatter: IrFormatter,
+    formatter: IrFormatter,
+    arguments: Vec<linguini_ir::IrFormatterArgument>,
 }
 
 impl FormatterRequest {
     pub fn new(formatter: &IrFormatter) -> Self {
-        let mut formatter = formatter.clone();
-        if formatter.kind == IrFormatterKind::Date {
-            if formatter
-                .arguments
-                .iter()
-                .filter(|argument| argument.name == "time_zone")
-                .count()
-                == 1
+        use linguini_core::formatting::{CurrencyUsage, Formatter};
+        let formatter = match formatter.options() {
+            Ok(Formatter::Currency(options))
+                if options.usage == CurrencyUsage::Cash
+                    && linguini_cldr::compiled_currency_fraction(options.code.as_str())
+                        .is_some_and(|fraction| {
+                            fraction.cash_digits == fraction.digits
+                                && fraction.cash_rounding == fraction.rounding
+                        }) =>
             {
-                formatter.arguments.retain(|argument| {
-                    argument.name != "time_zone"
-                        || linguini_core::UtcOffset::parse(&argument.value)
-                            .is_none_or(|offset| offset.minutes() != 0)
-                });
+                let mut options = *options;
+                options.usage = CurrencyUsage::Standard;
+                IrFormatter::from_options(Formatter::Currency(options))
             }
-
-            for argument in &mut formatter.arguments {
-                if argument.name == "calendar" && argument.value == "gregorian" {
-                    argument.value = "gregory".into();
-                }
-            }
-            if formatter
-                .arguments
-                .iter()
-                .filter(|argument| argument.name == "calendar")
-                .count()
-                == 1
-            {
-                formatter
-                    .arguments
-                    .retain(|argument| argument.name != "calendar" || argument.value != "gregory");
-            }
-        }
-        if formatter.kind == IrFormatterKind::Currency {
-            for argument in &mut formatter.arguments {
-                if argument.name == "code" {
-                    argument.value.make_ascii_uppercase();
-                }
-            }
-            normalize_currency_usage(&mut formatter);
-            if formatter
-                .arguments
-                .iter()
-                .filter(|argument| argument.name == "accounting")
-                .count()
-                == 1
-            {
-                formatter
-                    .arguments
-                    .retain(|argument| argument.name != "accounting" || argument.value != "false");
-            }
-        }
-        let default = match formatter.kind {
-            IrFormatterKind::Number => Some(("style", "decimal")),
-            IrFormatterKind::Currency => Some(("display", "symbol")),
-            // Calendar/zone policy does not add time fields or conflict with date-only medium.
-            // Preserve all duplicate/unknown options for validation.
-            IrFormatterKind::Date
-                if formatter
-                    .arguments
-                    .iter()
-                    .enumerate()
-                    .all(|(index, argument)| {
-                        matches!(argument.name.as_str(), "style" | "calendar" | "time_zone")
-                            && !formatter.arguments[..index]
-                                .iter()
-                                .any(|previous| previous.name == argument.name)
-                    }) =>
-            {
-                Some(("style", "medium"))
-            }
-            _ => None,
+            _ => formatter.clone(),
         };
-        if let Some((name, value)) = default {
-            formatter
-                .arguments
-                .retain(|argument| argument.name != name || argument.value != value);
+        let mut arguments = formatter.arguments();
+        arguments.sort_by(|left, right| left.name.cmp(&right.name));
+        Self {
+            formatter,
+            arguments,
         }
-        formatter.arguments.sort_by(|a, b| a.name.cmp(&b.name));
-        Self { formatter }
+    }
+
+    /// Immutable canonical formatter; its identity and serialized naming stay consistent.
+    pub fn formatter(&self) -> &IrFormatter {
+        &self.formatter
+    }
+
+    /// Typed semantic selection; callers must validate recovery IR before emission.
+    pub fn options(&self) -> &linguini_core::formatting::Formatter {
+        self.formatter()
+            .options()
+            .expect("validated formatter request")
     }
 
     /// Stable, collision-free key for backend bindings and deduplication.
     pub fn key(&self) -> String {
-        let mut key = match &self.formatter.kind {
+        let mut key = match &self.formatter().kind() {
             IrFormatterKind::Number => "number".to_owned(),
             IrFormatterKind::Currency => "currency".to_owned(),
             IrFormatterKind::Date => "date".to_owned(),
             IrFormatterKind::Unknown(name) => name.clone(),
         };
-        for argument in &self.formatter.arguments {
+        for argument in &self.arguments {
             for part in [&argument.name, &argument.value] {
                 key.push('_');
                 for byte in part.bytes() {
@@ -119,41 +74,10 @@ impl FormatterRequest {
     }
 
     pub fn argument(&self, name: &str) -> Option<&str> {
-        self.formatter
-            .arguments
+        self.arguments
             .iter()
             .find(|item| item.name == name)
             .map(|item| item.value.as_str())
-    }
-}
-
-fn normalize_currency_usage(formatter: &mut IrFormatter) {
-    let mut usages = formatter
-        .arguments
-        .iter()
-        .filter(|argument| argument.name == "usage");
-    let Some(usage) = usages.next() else { return };
-    if usages.next().is_some() {
-        return;
-    }
-    let equivalent = usage.value == "standard"
-        || (usage.value == "cash" && {
-            let mut codes = formatter
-                .arguments
-                .iter()
-                .filter(|argument| argument.name == "code");
-            let code = codes.next();
-            code.filter(|_| codes.next().is_none())
-                .and_then(|code| linguini_cldr::compiled_currency_fraction(&code.value))
-                .is_some_and(|fraction| {
-                    fraction.cash_digits == fraction.digits
-                        && fraction.cash_rounding == fraction.rounding
-                })
-        });
-    if equivalent {
-        formatter
-            .arguments
-            .retain(|argument| argument.name != "usage");
     }
 }
 
@@ -175,10 +99,10 @@ pub fn default_type_formatters(schema: &IrModule, ty: &str) -> Option<Vec<IrForm
             }
             current = &alias.target;
         } else {
-            return Some(vec![IrFormatter {
-                kind: TypeKind::from_name(current)?.default_formatter()?,
-                arguments: vec![],
-            }]);
+            return Some(vec![IrFormatter::new(
+                TypeKind::from_name(current)?.default_formatter()?,
+                vec![],
+            )]);
         }
     }
 }
@@ -252,7 +176,7 @@ impl Collector {
     }
     fn record(&mut self, formatters: &[IrFormatter]) {
         for formatter in formatters {
-            if !matches!(formatter.kind, IrFormatterKind::Unknown(_)) {
+            if !matches!(formatter.kind(), IrFormatterKind::Unknown(_)) {
                 let request = FormatterRequest::new(formatter);
                 self.requests.insert(request.key(), request);
             }
@@ -335,14 +259,13 @@ mod tests {
         assert_eq!(requests.len(), 2);
         assert!(requests
             .iter()
-            .any(|request| request.formatter.kind == IrFormatterKind::Number));
-        assert!(requests.iter().any(
-            |request| request.formatter.kind == IrFormatterKind::Currency
-                && request.argument("code") == Some("EUR")
-        ));
+            .any(|request| request.formatter().kind() == IrFormatterKind::Number));
+        assert!(requests.iter().any(|request| request.formatter().kind()
+            == IrFormatterKind::Currency
+            && request.argument("code") == Some("EUR")));
         assert!(!requests
             .iter()
-            .any(|request| request.formatter.kind == IrFormatterKind::Date));
+            .any(|request| request.formatter().kind() == IrFormatterKind::Date));
     }
 
     #[test]
@@ -356,7 +279,7 @@ mod tests {
         let locale = lower_locale(&parse_locale("message = {value} {value @number} {value @number(style = \"decimal\")} {value @number(style = \"percent\")}\n").unwrap());
         let requests = formatter_requests(&schema, &locale);
         assert_eq!(requests.len(), 2);
-        assert_eq!(requests[0].formatter.kind, IrFormatterKind::Number);
+        assert_eq!(requests[0].formatter().kind(), IrFormatterKind::Number);
         assert_eq!(requests[0].key(), "number");
         assert_eq!(requests[0].argument("style"), None);
         assert_eq!(requests[1].argument("style"), Some("percent"));
@@ -371,7 +294,7 @@ mod tests {
         assert_eq!(requests.len(), 2);
         assert!(requests
             .iter()
-            .all(|request| request.formatter.kind == IrFormatterKind::Currency));
+            .all(|request| request.formatter().kind() == IrFormatterKind::Currency));
         assert_eq!(
             requests
                 .iter()
@@ -391,16 +314,16 @@ mod tests {
     #[test]
     fn date_only_medium_shares_default_without_erasing_time_or_invalid_arguments() {
         let request = |arguments: &[(&str, &str)]| {
-            FormatterRequest::new(&IrFormatter {
-                kind: IrFormatterKind::Date,
-                arguments: arguments
+            FormatterRequest::new(&IrFormatter::new(
+                IrFormatterKind::Date,
+                arguments
                     .iter()
                     .map(|(name, value)| linguini_ir::IrFormatterArgument {
                         name: (*name).into(),
                         value: (*value).into(),
                     })
                     .collect(),
-            })
+            ))
         };
         let default = request(&[]);
         let medium = request(&[("style", "medium")]);
@@ -420,7 +343,7 @@ mod tests {
             assert_ne!(default, request(&[("calendar", calendar)]));
         }
         let duplicate = request(&[("calendar", "gregory"), ("calendar", "gregorian")]);
-        assert_eq!(duplicate.formatter.arguments.len(), 2);
+        assert_eq!(duplicate.formatter().arguments().len(), 2);
         for arguments in [
             vec![("style", "medium"), ("time_style", "short")],
             vec![("style", "medium"), ("skeleton", "yMd")],
@@ -428,7 +351,7 @@ mod tests {
             vec![("style", "medium"), ("unknown", "ignored")],
         ] {
             let retained = request(&arguments);
-            assert_eq!(retained.formatter.arguments.len(), arguments.len());
+            assert_eq!(retained.formatter().arguments().len(), arguments.len());
             assert_ne!(retained.key(), default.key());
         }
         let mut locales = BTreeSet::new();
@@ -449,7 +372,7 @@ mod tests {
                     &dates,
                     &request(&[("style", "medium"), ("skeleton", "yMd")])
                 ),
-                Err(crate::DatePatternError::ConflictingSkeletonStyles)
+                Err(crate::DatePatternError::InvalidOptions { .. })
             ));
             let date_time = request(&[("style", "medium"), ("time_style", "short")]);
             let time = request(&[("time_style", "short")]);
@@ -466,16 +389,16 @@ mod tests {
     #[test]
     fn canonical_keys_preserve_distinct_argument_boundaries() {
         let request = |arguments: &[(&str, &str)]| {
-            FormatterRequest::new(&IrFormatter {
-                kind: IrFormatterKind::Date,
-                arguments: arguments
+            FormatterRequest::new(&IrFormatter::new(
+                IrFormatterKind::Date,
+                arguments
                     .iter()
                     .map(|(name, value)| linguini_ir::IrFormatterArgument {
                         name: (*name).into(),
                         value: (*value).into(),
                     })
                     .collect(),
-            })
+            ))
         };
         assert_eq!(
             request(&[("style", "short"), ("time_style", "long")]).key(),
@@ -497,10 +420,7 @@ mod tests {
                     value: usage.into(),
                 });
             }
-            FormatterRequest::new(&IrFormatter {
-                kind: IrFormatterKind::Currency,
-                arguments,
-            })
+            FormatterRequest::new(&IrFormatter::new(IrFormatterKind::Currency, arguments))
         };
         for code in ["USD", "JPY", "BHD", "ZZZ"] {
             assert_eq!(request(code, None), request(code, Some("standard")));
@@ -514,19 +434,19 @@ mod tests {
             request("CHF", Some("invalid")).argument("usage"),
             Some("invalid")
         );
-        assert!(crate::NumberFormatPlan::currency_with_usage(
+        assert!(crate::NumberFormatPlan::parse_currency_with_usage(
             "en", "CHF", false, "symbol", "invalid"
         )
         .is_none());
-        let mut duplicate = request("CHF", Some("cash")).formatter;
-        duplicate.arguments.push(linguini_ir::IrFormatterArgument {
+        let mut arguments = request("CHF", Some("cash")).formatter().arguments();
+        arguments.push(linguini_ir::IrFormatterArgument {
             name: "usage".into(),
             value: "standard".into(),
         });
         assert_eq!(
-            FormatterRequest::new(&duplicate)
-                .formatter
-                .arguments
+            FormatterRequest::new(&IrFormatter::new(IrFormatterKind::Currency, arguments))
+                .formatter()
+                .arguments()
                 .iter()
                 .filter(|argument| argument.name == "usage")
                 .count(),
@@ -581,15 +501,17 @@ mod offset_tests {
 
     #[test]
     fn zero_offsets_share_the_default_but_invalid_and_duplicate_options_survive() {
-        let formatter = |values: &[&str]| IrFormatter {
-            kind: IrFormatterKind::Date,
-            arguments: values
-                .iter()
-                .map(|value| linguini_ir::IrFormatterArgument {
-                    name: "time_zone".into(),
-                    value: (*value).into(),
-                })
-                .collect(),
+        let formatter = |values: &[&str]| {
+            IrFormatter::new(
+                IrFormatterKind::Date,
+                values
+                    .iter()
+                    .map(|value| linguini_ir::IrFormatterArgument {
+                        name: "time_zone".into(),
+                        value: (*value).into(),
+                    })
+                    .collect(),
+            )
         };
         let default = FormatterRequest::new(&formatter(&[]));
         for zero in ["UTC", "+00:00", "-00:00"] {
@@ -600,17 +522,17 @@ mod offset_tests {
         }
         assert_eq!(
             FormatterRequest::new(&formatter(&["UTC", "+00:00"]))
-                .formatter
-                .arguments
+                .formatter()
+                .arguments()
                 .len(),
             2
         );
     }
     #[test]
     fn date_only_medium_retains_one_canonical_request_with_offset_and_calendar() {
-        let mut formatter = IrFormatter {
-            kind: IrFormatterKind::Date,
-            arguments: vec![
+        let mut formatter = IrFormatter::new(
+            IrFormatterKind::Date,
+            vec![
                 linguini_ir::IrFormatterArgument {
                     name: "calendar".into(),
                     value: "buddhist".into(),
@@ -620,19 +542,24 @@ mod offset_tests {
                     value: "+05:30".into(),
                 },
             ],
-        };
+        );
         let implicit = FormatterRequest::new(&formatter);
-        formatter.arguments.push(linguini_ir::IrFormatterArgument {
+        let mut arguments = formatter.arguments();
+        arguments.push(linguini_ir::IrFormatterArgument {
             name: "style".into(),
             value: "medium".into(),
         });
+        formatter = IrFormatter::new(IrFormatterKind::Date, arguments.clone());
         assert_eq!(FormatterRequest::new(&formatter), implicit);
-        formatter.arguments.push(linguini_ir::IrFormatterArgument {
+        arguments.push(linguini_ir::IrFormatterArgument {
             name: "time_zone".into(),
             value: "+05:30".into(),
         });
         assert_eq!(
-            FormatterRequest::new(&formatter).formatter.arguments.len(),
+            FormatterRequest::new(&IrFormatter::new(IrFormatterKind::Date, arguments))
+                .formatter()
+                .arguments()
+                .len(),
             4
         );
     }

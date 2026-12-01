@@ -278,13 +278,13 @@ mod tests {
                 let parts = compile_date_pattern(dates.locale, original).unwrap();
                 for width in [2, 4, 6] {
                     let skeleton = skeleton.replace('y', &"y".repeat(width));
-                    let request = FormatterRequest::new(&linguini_ir::IrFormatter {
-                        kind: linguini_ir::IrFormatterKind::Date,
-                        arguments: vec![linguini_ir::IrFormatterArgument {
+                    let request = FormatterRequest::new(&linguini_ir::IrFormatter::new(
+                        linguini_ir::IrFormatterKind::Date,
+                        vec![linguini_ir::IrFormatterArgument {
                             name: "skeleton".into(),
                             value: skeleton.clone(),
                         }],
-                    });
+                    ));
                     let adjusted = date_request_pattern(&dates, &request)
                         .unwrap_or_else(|error| panic!("{}/{skeleton}: {error}", dates.locale));
                     let expected = parts

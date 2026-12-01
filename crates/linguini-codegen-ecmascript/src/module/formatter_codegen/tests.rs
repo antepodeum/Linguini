@@ -64,16 +64,16 @@ fn generated_date_request(
 }
 
 fn request(kind: IrFormatterKind, arguments: &[(&str, &str)]) -> FormatterRequest {
-    FormatterRequest::new(&IrFormatter {
+    FormatterRequest::new(&IrFormatter::new(
         kind,
-        arguments: arguments
+        arguments
             .iter()
             .map(|(name, value)| IrFormatterArgument {
                 name: (*name).to_owned(),
                 value: (*value).to_owned(),
             })
             .collect(),
-    })
+    ))
 }
 
 #[test]
@@ -169,7 +169,7 @@ fn supplementary_number_digits_preserve_unicode_scalars() {
         "ff-Adlm",
         &[
             request(IrFormatterKind::Number, &[]),
-            request(IrFormatterKind::Currency, &[]),
+            request(IrFormatterKind::Currency, &[("code", "USD")]),
         ],
         true,
     );
@@ -182,7 +182,7 @@ for (let digit = 0; digit < 10; digit++) {{
   const expected = String.fromCodePoint(0x1E950 + digit);
   for (const value of [digit, BigInt(digit), String(digit)]) {{
     assert.equal(formatNumber(value), expected);
-    const actual = [...formatCurrency(value)].filter(symbol => {{
+    const actual = [...formatCurrency_code_USD(value)].filter(symbol => {{
       const code = symbol.codePointAt(0);return code >= 0x1E950 && code <= 0x1E959;
     }});
     assert.deepEqual(actual, [expected, String.fromCodePoint(0x1E950), String.fromCodePoint(0x1E950)]);
@@ -835,7 +835,7 @@ fn pinned_minimum_grouping_digits_apply_after_rounding_for_numbers_and_currency(
             locale,
             &[
                 request(IrFormatterKind::Number, &[]),
-                request(IrFormatterKind::Currency, &[]),
+                request(IrFormatterKind::Currency, &[("code", "USD")]),
             ],
             false,
         );
@@ -843,7 +843,7 @@ fn pinned_minimum_grouping_digits_apply_after_rounding_for_numbers_and_currency(
         let actual = execute(&format!(
             r#"{runtime}
 Intl.NumberFormat=class{{constructor(){{throw Error('no host formatting');}}}};
-console.log([formatNumber(1000),formatNumber(10000n),formatNumber('100000'),formatNumber('999.9995'),formatNumber('9999.9995'),formatCurrency('999.995')].join('|'));
+console.log([formatNumber(1000),formatNumber(10000n),formatNumber('100000'),formatNumber('999.9995'),formatNumber('9999.9995'),formatCurrency_code_USD('999.995')].join('|'));
 "#
         ));
         assert_eq!(
@@ -993,7 +993,7 @@ fn generated_javascript_formatter_runtime_snapshot_is_stable() {
         "ru",
         &[
             request(IrFormatterKind::Number, &[]),
-            request(IrFormatterKind::Currency, &[]),
+            request(IrFormatterKind::Currency, &[("code", "USD")]),
             request(IrFormatterKind::Date, &[]),
         ],
         true,

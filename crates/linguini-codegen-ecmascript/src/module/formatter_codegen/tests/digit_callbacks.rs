@@ -15,7 +15,10 @@ fn numeric_and_date_formatters_share_one_digit_callback_per_alphabet() {
                 IrFormatterKind::Number,
             ],
         ] {
-            let requests = order.map(|kind| request(kind, &[]));
+            let requests = order.map(|kind| match kind {
+                IrFormatterKind::Currency => request(kind, &[("code", "USD")]),
+                _ => request(kind, &[]),
+            });
             let source = formatter_data_declaration(locale, &requests, false);
             let expected_callbacks = usize::from(locale != "en");
             assert_eq!(
@@ -27,7 +30,7 @@ fn numeric_and_date_formatters_share_one_digit_callback_per_alphabet() {
                 r#"
 import assert from 'node:assert/strict';
 {source}
-const expected = [formatNumber('1234.5'), formatCurrency('-0'), formatDate('2024-01-02')];
+const expected = [formatNumber('1234.5'), formatCurrency_code_USD('-0'), formatDate('2024-01-02')];
 const original = String.prototype.replace;
 const callbacks = new Set();
 String.prototype.replace = function(pattern, replacement) {{
@@ -36,7 +39,7 @@ String.prototype.replace = function(pattern, replacement) {{
 }};
 try {{
   for (let index = 0; index < 5; index++) {{
-    assert.deepEqual([formatNumber('1234.5'), formatCurrency('-0'), formatDate('2024-01-02')], expected);
+    assert.deepEqual([formatNumber('1234.5'), formatCurrency_code_USD('-0'), formatDate('2024-01-02')], expected);
   }}
   assert.equal(callbacks.size, {expected_callbacks}, 'digit callbacks must be shared across requests and calls');
 }} finally {{String.prototype.replace = original;}}

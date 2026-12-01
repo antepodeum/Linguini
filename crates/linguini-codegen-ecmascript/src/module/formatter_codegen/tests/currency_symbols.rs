@@ -92,8 +92,11 @@ fn currency_separators_are_selected_without_changing_decimal_output() {
             locale,
             &[
                 request(IrFormatterKind::Number, &[]),
-                request(IrFormatterKind::Currency, &[]),
-                request(IrFormatterKind::Currency, &[("accounting", "true")]),
+                request(IrFormatterKind::Currency, &[("code", "USD")]),
+                request(
+                    IrFormatterKind::Currency,
+                    &[("code", "USD"), ("accounting", "true")],
+                ),
             ],
             false,
         );
@@ -103,8 +106,8 @@ import assert from 'node:assert/strict';
 Intl.NumberFormat=class {{constructor(){{throw Error('no host formatter');}}}};
 for(const value of [1234.5,'1234.5']) {{
   assert.equal(formatNumber(value),{number:?});
-  assert.equal(formatCurrency(value),{standard:?});
-  assert.equal(formatCurrency_accounting_true('-1234.5'),{accounting:?});
+  assert.equal(formatCurrency_code_USD(value),{standard:?});
+  assert.equal(formatCurrency_accounting_true_code_USD('-1234.5'),{accounting:?});
 }}
 console.log('ok');
 "#

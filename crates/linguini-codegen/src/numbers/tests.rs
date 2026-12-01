@@ -22,7 +22,7 @@ fn number_styles_select_complete_pinned_patterns_and_reject_unsupported_requests
             ("percent", numbers.percent_pattern, 100),
             ("scientific", numbers.scientific_pattern, 1),
         ] {
-            let plan = NumberFormatPlan::number(locale, style).unwrap();
+            let plan = NumberFormatPlan::parse_number(locale, style).unwrap();
             assert_eq!(
                 plan,
                 NumberFormatPlan::new(&pattern, None, &numbers, None).unwrap(),
@@ -32,9 +32,12 @@ fn number_styles_select_complete_pinned_patterns_and_reject_unsupported_requests
         }
     }
     for style in ["", "Percent", "Engineering", "compact", "percent "] {
-        assert!(NumberFormatPlan::number("en", style).is_none(), "{style}");
+        assert!(
+            NumberFormatPlan::parse_number("en", style).is_none(),
+            "{style}"
+        );
     }
-    assert!(NumberFormatPlan::number("zz", "percent").is_none());
+    assert!(NumberFormatPlan::parse_number("zz", "percent").is_none());
 }
 
 #[test]
@@ -43,8 +46,8 @@ fn engineering_requests_compile_three_digit_exponents_from_locale_scientific_dat
         "en", "fr", "ru", "ar-EG", "fa", "hi", "ff-Adlm", "ccp", "lo", "si",
     ] {
         let numbers = compiled_number_formatting(locale).unwrap();
-        let scientific = NumberFormatPlan::number(locale, "scientific").unwrap();
-        let plan = NumberFormatPlan::number(locale, "engineering").unwrap();
+        let scientific = NumberFormatPlan::parse_number(locale, "scientific").unwrap();
+        let plan = NumberFormatPlan::parse_number(locale, "engineering").unwrap();
         let notation = plan.scientific.as_ref().unwrap();
         assert_eq!(notation.exponent_step, 3, "{locale}");
         assert_eq!(notation.integer_digits, 1, "{locale}");
@@ -58,16 +61,16 @@ fn engineering_requests_compile_three_digit_exponents_from_locale_scientific_dat
 #[test]
 fn currency_displays_preserve_default_symbols_and_select_code_letter_boundaries() {
     let narrow =
-        NumberFormatPlan::currency_with_display("en", "CAD", false, "narrowSymbol").unwrap();
+        NumberFormatPlan::parse_currency_with_display("en", "CAD", false, "narrowSymbol").unwrap();
     assert_eq!(narrow.affixes.prefix, "$");
     assert_eq!(
-        NumberFormatPlan::currency_with_display("en", "cad", false, "narrowSymbol"),
+        NumberFormatPlan::parse_currency_with_display("en", "cad", false, "narrowSymbol"),
         Some(narrow)
     );
     for code in ["USD", "CHF", "ZZZ"] {
         assert_eq!(
-            NumberFormatPlan::currency_with_display("en", code, false, "narrowSymbol"),
-            NumberFormatPlan::currency("en", code, false)
+            NumberFormatPlan::parse_currency_with_display("en", code, false, "narrowSymbol"),
+            NumberFormatPlan::parse_currency("en", code, false)
         );
     }
     for locale in [
@@ -76,11 +79,13 @@ fn currency_displays_preserve_default_symbols_and_select_code_letter_boundaries(
         for code in ["USD", "JPY", "KWD", "ZZZ"] {
             for accounting in [false, true] {
                 assert_eq!(
-                    NumberFormatPlan::currency(locale, code, accounting),
-                    NumberFormatPlan::currency_with_display(locale, code, accounting, "symbol")
+                    NumberFormatPlan::parse_currency(locale, code, accounting),
+                    NumberFormatPlan::parse_currency_with_display(
+                        locale, code, accounting, "symbol"
+                    )
                 );
                 let plan =
-                    NumberFormatPlan::currency_with_display(locale, code, accounting, "code")
+                    NumberFormatPlan::parse_currency_with_display(locale, code, accounting, "code")
                         .unwrap();
                 assert!(
                     plan.affixes.prefix.contains(code) || plan.affixes.suffix.contains(code),
@@ -88,7 +93,7 @@ fn currency_displays_preserve_default_symbols_and_select_code_letter_boundaries(
                 );
                 assert_eq!(
                     plan,
-                    NumberFormatPlan::currency_with_display(
+                    NumberFormatPlan::parse_currency_with_display(
                         locale,
                         &code.to_ascii_lowercase(),
                         accounting,
@@ -99,20 +104,24 @@ fn currency_displays_preserve_default_symbols_and_select_code_letter_boundaries(
             }
         }
     }
-    let standard = NumberFormatPlan::currency_with_display("en", "usd", false, "code").unwrap();
+    let standard =
+        NumberFormatPlan::parse_currency_with_display("en", "usd", false, "code").unwrap();
     assert_eq!(standard.affixes.prefix, "USD\u{a0}");
     assert_eq!(standard.min_fraction_digits, 2);
     assert_eq!(standard.max_fraction_digits, 2);
-    let accounting = NumberFormatPlan::currency_with_display("en", "USD", true, "code").unwrap();
+    let accounting =
+        NumberFormatPlan::parse_currency_with_display("en", "USD", true, "code").unwrap();
     assert_eq!(accounting.affixes.negative_prefix, "(USD\u{a0}");
     assert_eq!(accounting.affixes.negative_suffix, ")");
     for display in ["", "Code", "name", "NarrowSymbol"] {
-        assert!(NumberFormatPlan::currency_with_display("en", "USD", false, display).is_none());
+        assert!(
+            NumberFormatPlan::parse_currency_with_display("en", "USD", false, display).is_none()
+        );
     }
     for code in ["US", "USDD", "US1", "ÜSD", " USD"] {
-        assert!(NumberFormatPlan::currency_with_display("en", code, false, "code").is_none());
+        assert!(NumberFormatPlan::parse_currency_with_display("en", code, false, "code").is_none());
     }
-    assert!(NumberFormatPlan::currency_with_display("zz", "USD", false, "code").is_none());
+    assert!(NumberFormatPlan::parse_currency_with_display("zz", "USD", false, "code").is_none());
 }
 
 #[test]
@@ -335,7 +344,7 @@ fn all_reachable_pinned_number_percent_and_currency_patterns_have_shared_plans()
         for code in ["USD", "CHF", "JPY"] {
             for accounting in [false, true] {
                 assert!(
-                    NumberFormatPlan::currency(locale, code, accounting).is_some(),
+                    NumberFormatPlan::parse_currency(locale, code, accounting).is_some(),
                     "{locale}/{code}/{accounting}"
                 );
             }
@@ -379,8 +388,8 @@ fn per_mille_reuses_percent_layout_without_replacing_quoted_literal_symbols() {
     ]);
     numbers.percent_sign = "PERCENT";
     numbers.per_mille_sign = "PERMILLE";
-    let percent = NumberFormatPlan::number_for_data(numbers, "percent").unwrap();
-    let per_mille = NumberFormatPlan::number_for_data(numbers, "permille").unwrap();
+    let percent = NumberFormatPlan::number_for_data(numbers, NumberStyle::Percent).unwrap();
+    let per_mille = NumberFormatPlan::number_for_data(numbers, NumberStyle::PerMille).unwrap();
     assert_eq!(percent.affixes.prefix, "literal % ‰ ");
     assert_eq!(percent.affixes.suffix, " quoted% PERCENT");
     assert_eq!(per_mille.affixes.prefix, "literal % ‰ ");
@@ -403,9 +412,9 @@ fn every_pinned_numeric_record_resolves_both_scaling_symbols() {
         if !locales.insert(numbers.locale) {
             continue;
         }
-        let percent = NumberFormatPlan::number(locale, "percent").unwrap();
-        let per_mille =
-            NumberFormatPlan::number(locale, "permille").unwrap_or_else(|| panic!("{locale}"));
+        let percent = NumberFormatPlan::parse_number(locale, "percent").unwrap();
+        let per_mille = NumberFormatPlan::parse_number(locale, "permille")
+            .unwrap_or_else(|| panic!("{locale}"));
         assert_eq!((percent.scale, per_mille.scale), (100, 1000), "{locale}");
         assert!(
             !numbers.percent_sign.is_empty() && !numbers.per_mille_sign.is_empty(),

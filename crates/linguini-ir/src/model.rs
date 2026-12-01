@@ -1,3 +1,4 @@
+pub use crate::formatter::IrFormatter;
 pub use linguini_core::FormatterKind as IrFormatterKind;
 use linguini_syntax::Span;
 
@@ -595,12 +596,6 @@ pub enum IrInlineFunctionInput {
         value: IrExpression,
         span: Span,
     },
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct IrFormatter {
-    pub kind: IrFormatterKind,
-    pub arguments: Vec<IrFormatterArgument>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

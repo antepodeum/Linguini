@@ -27,7 +27,7 @@ export function formatNumber(value) {
  * @param {__lgl_Numeric} value
  * @returns {string}
  */
-export function formatCurrency(value) {
+export function formatCurrency_code_USD(value) {
   const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
   const rounded = roundTo2FractionDigits(decimal);

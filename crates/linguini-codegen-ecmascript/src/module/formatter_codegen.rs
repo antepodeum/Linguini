@@ -18,16 +18,17 @@ pub(super) fn formatter_data_declaration(
     requests: &[super::formatters::FormatterRequest],
     export_helpers: bool,
 ) -> String {
+    use linguini_core::formatting::Formatter;
     use minijinja::context;
     let needs_number = requests.iter().any(|request| {
         matches!(
-            request.formatter.kind,
-            linguini_ir::IrFormatterKind::Number | linguini_ir::IrFormatterKind::Currency
+            request.options(),
+            Formatter::Number(_) | Formatter::Currency(_)
         )
     });
     let needs_date = requests
         .iter()
-        .any(|request| request.formatter.kind == linguini_ir::IrFormatterKind::Date);
+        .any(|request| matches!(request.options(), Formatter::Date(_)));
     let mut digit_bindings = DigitBindings::new(needs_date.then(|| {
         compiled_date_formatting(locale)
             .expect("validated date locale")
@@ -42,24 +43,18 @@ pub(super) fn formatter_data_declaration(
     let mut date_tables = DateTables::new();
     for request in requests {
         let name = super::formatters::formatter_binding(request);
-        match request.formatter.kind {
-            linguini_ir::IrFormatterKind::Number | linguini_ir::IrFormatterKind::Currency => {
-                let selected = if request.formatter.kind == linguini_ir::IrFormatterKind::Currency {
-                    linguini_codegen::NumberFormatPlan::currency_with_usage(
-                        locale,
-                        request.argument("code").unwrap_or("USD"),
-                        request.argument("accounting") == Some("true"),
-                        request.argument("display").unwrap_or("symbol"),
-                        request.argument("usage").unwrap_or("standard"),
-                    )
-                    .expect("validated CLDR currency formatting plan")
-                } else {
-                    linguini_codegen::NumberFormatPlan::number(
-                        locale,
-                        request.argument("style").unwrap_or("decimal"),
-                    )
-                    .expect("validated CLDR number formatting plan")
-                };
+        match request.options() {
+            Formatter::Number(_) | Formatter::Currency(_) => {
+                let selected = match request.options() {
+                    Formatter::Number(options) => {
+                        linguini_codegen::NumberFormatPlan::number(locale, options.style)
+                    }
+                    Formatter::Currency(options) => {
+                        linguini_codegen::NumberFormatPlan::currency(locale, options)
+                    }
+                    Formatter::Date(_) => unreachable!("numeric request"),
+                }
+                .expect("validated CLDR number formatting plan");
                 if let Some((_, binding)) =
                     numeric_bindings.iter().find(|(plan, _)| *plan == selected)
                 {
@@ -74,7 +69,7 @@ pub(super) fn formatter_data_declaration(
                 ));
                 numeric_bindings.push((selected, name));
             }
-            linguini_ir::IrFormatterKind::Date => {
+            Formatter::Date(_) => {
                 let dates = compiled_date_formatting(locale).expect("validated date locale");
                 let selected = DateFormatterPlan::for_request(locale, &dates, request);
                 if let Some((_, binding)) = date_bindings.iter().find(|(plan, _)| *plan == selected)
@@ -103,7 +98,6 @@ pub(super) fn formatter_data_declaration(
                 date_helpers.japanese_year |= helpers.japanese_year;
                 date_bindings.push((selected, name));
             }
-            linguini_ir::IrFormatterKind::Unknown(_) => unreachable!("validated formatter request"),
         }
     }
     if needs_number {

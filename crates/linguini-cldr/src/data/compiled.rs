@@ -106,6 +106,15 @@ pub fn compiled_currency_formatting(locale: &str) -> Option<CurrencyFormatData> 
     .copied()
 }
 
+/// Currency codes in the pinned CLDR English symbol catalogue, including historical codes.
+/// This is an editor-discovery list; well-formed codes outside it can still use DEFAULT rules.
+pub fn compiled_currency_codes() -> impl Iterator<Item = &'static str> {
+    generated_currency_symbols("en")
+        .into_iter()
+        .flatten()
+        .map(|(code, _)| *code)
+}
+
 /// Resolve the pinned locale symbol for one currency. Unknown codes have no symbol.
 pub fn compiled_currency_symbol(locale: &str, currency: &str) -> Option<&'static str> {
     resolve_locale_tag(

@@ -4,6 +4,45 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Typed formatter options
+
+Formatter values can be bare identifiers: `@number(style = percent)`,
+`@currency(code = EUR, accounting = true)`, or `@date(calendar = buddhist, skeleton = yMMMd)`.
+Quoted values remain accepted, including fixed offsets such as `time_zone = "+05:30"`.
+The formatter preserves bare and quoted source forms. Currency completion uses the pinned CLDR
+catalogue; closed values use their shared semantic enum definitions.
+`AnnotationArgument::value` is now `AnnotationValue::{Identifier,String}`; use `as_str()` and
+`span()` when consuming source values.
+
+`@currency` now rejects a missing `code` instead of silently choosing USD. Supply the intended
+currency explicitly, including on schema aliases: `type Money = Decimal @currency(code = EUR)`.
+A currency identifier has no default. Codes remain case-insensitive three-letter ASCII values.
+
+Rust callers construct `IrFormatter` through `new(kind, source_arguments)` at a source boundary,
+or `from_options(Formatter::...)` for semantic input. `options()` exposes the shared typed
+formatter or recovery diagnostics; `kind()` and `arguments()` replace the former public fields.
+`arguments()` serializes options for naming and diagnostics, and is not a behavior-selection API.
+`FormatterSymbol::options()` likewise replaces its unvalidated argument map.
+Use `FormatterRequest::formatter()` to inspect its immutable canonical IR.
+
+The shared types live in `linguini_core::formatting`. Number style, currency display/usage,
+date width, and calendar choices are enums. Currency codes and skeletons have validated
+constructors, and time zones use `UtcOffset`. `DateFormat` separates date-only, time-only,
+combined styles, and skeleton requests. Duplicate, unknown, malformed, missing required, and
+conflicting source options remain errors rather than becoming semantic defaults.
+
+`NumberFormatPlan::number` accepts `NumberStyle`; `currency` accepts `&CurrencyOptions`.
+The `parse_number` and `parse_currency*` helpers explicitly parse external spellings before
+calling those typed planners. `CalendarYearPlan::for_calendar` accepts `DateCalendar` and
+returns its exhaustive policy directly. Invalid source date options report
+`DatePatternError::InvalidOptions`; unsupported compiled calendar data still reports
+`UnsupportedCalendar`.
+
+Editor completion now offers formatter names, valid option names, and closed option values in
+schema aliases and locale annotations. Its value domains are the same definitions used by
+validation. Currency-code suggestions come from the pinned CLDR catalogue; skeletons remain
+validated open values.
+
 ## Worded weeks for selected calendars
 
 Rebuild output to use `yw` or `MMMMW` with Buddhist, ROC, or Japanese calendars. Missing
@@ -25,7 +64,7 @@ This metadata addition alone does not change application formatting or enable ne
 
 ## Numeric week fields
 
-Rebuild output to use `@date(skeleton = "w")`, `"ww"`, or `"W"` for numeric week-of-year
+Rebuild output to use `@date(skeleton = w)`, `"ww"`, or `"W"` for numeric week-of-year
 or week-of-month. All supported calendars use their effective territory/ISO conventions,
 localized digits, and selected fixed offset. These requests require no cardinal rules or
 wording data. `ww` pads to two digits; `W` remains one digit, including week zero where required.
@@ -56,7 +95,7 @@ from an unused year policy.
 
 ## Weekday occurrence within a month
 
-Rebuild output to use `@date(skeleton = "F")`. It returns 1–5 from the local day of month
+Rebuild output to use `@date(skeleton = F)`. It returns 1–5 from the local day of month
 at the selected fixed offset, with localized digits, across all supported calendar policies.
 This is the weekday's occurrence in the month, not territory-dependent week-of-month `W`.
 Native previews use the same semantics. Custom date emitters consuming `DatePatternPlan`
@@ -92,7 +131,7 @@ optional candidate directories supplied by the linker; applications should keep 
 
 ## Per-mille requests and numeric symbol slots
 
-Rebuild generated output to use `@number(style = "permille")`, including typed defaults,
+Rebuild generated output to use `@number(style = permille)`, including typed defaults,
 functions/forms, native previews, and SSR. Input is a ratio: English `0.125` produces `125‰`.
 Existing styles keep their output. The new style uses the locale's percent layout and precision,
 with exact scaling by 1000 and its pinned per-mille symbol.
@@ -216,7 +255,7 @@ unnecessary. No runtime JavaScript or application configuration changes are requ
 
 ## Source-selectable ISO week dates
 
-`@date(calendar = "iso8601")` now selects ISO week rules while retaining Gregorian display
+`@date(calendar = iso8601)` now selects ISO week rules while retaining Gregorian display
 patterns, symbols, and calendar-year arithmetic. Four-day first weeks default to Monday;
 valid locale `fw` and `rg` overrides still take precedence for the first weekday. Existing
 Gregorian/default locale-extension behavior is preserved. Use an updated compiler before
@@ -230,7 +269,7 @@ it from validated calendar data. This is a prerelease Rust source compatibility 
 
 ## Source-selectable engineering notation
 
-`@number(style = "engineering")` now compiles exponent groups of three from the locale's
+`@number(style = engineering)` now compiles exponent groups of three from the locale's
 scientific data. English `12345.678` renders `12.345678E3`. The locale's affixes, symbols, and
 digit requirements remain; engineering supplies an exponent for Lao/Sinhala patterns that
 omit it. Existing scientific/decimal/percent behavior is unchanged. Use an updated native
@@ -238,7 +277,7 @@ compiler before selecting the new style; no adapter or application-policy change
 
 ## Narrow currency symbols
 
-`@currency(code = "CAD", display = "narrowSymbol")` now selects the locale's pinned narrow
+`@currency(code = CAD, display = narrowSymbol)` now selects the locale's pinned narrow
 symbol; English `1234.5` renders `$1,234.50`. Missing narrow symbols retain the standard
 symbol. Existing symbol/code output, accounting, and cash precision remain unchanged. Use
 an updated compiler before selecting this value. The native CLDR API adds
@@ -333,15 +372,15 @@ unchanged. No application configuration changes are required.
 ## Equivalent currency request identities
 
 Regeneration now shares currency formatters across case variants of an accepted code and
-explicit `accounting = "false"`. Public output text and input evaluation remain unchanged;
+explicit `accounting = false`. Public output text and input evaluation remain unchanged;
 no source changes are required. Accounting, display, and cash requests with genuinely different
 plans remain separate. Rust backend consumers should treat `FormatterRequest` keys as canonical
 identities rather than preserving source option spelling.
 
 ## Cash currency requests
 
-`@currency(code = "CHF", usage = "cash")` selects pinned cash precision and rounding during
-compilation. `usage = "standard"` and omitted usage preserve existing output. Regenerate to use
+`@currency(code = CHF, usage = cash)` selects pinned cash precision and rounding during
+compilation. `usage = standard` and omitted usage preserve existing output. Regenerate to use
 cash formatting; no adapter configuration changes are required. Rust backend authors can use
 `NumberFormatPlan::currency_with_usage`; existing currency constructors retain standard behavior.
 Cash DKK retains the pinned two fraction digits, including `1.50` rather than ICU's default
@@ -420,7 +459,7 @@ unchanged; no application changes are required.
 
 ## Japanese date requests
 
-`@date(calendar = "japanese")` now supports pinned styles and matched skeletons, including
+`@date(calendar = japanese)` now supports pinned styles and matched skeletons, including
 Japanese era names and exact within-year boundaries. Regenerate application output to use it.
 Native previews share the same year/era and first-year rules. Existing calendar output remains
 unchanged. Time-only Japanese requests omit era/year machinery; multiple date requests share
@@ -435,7 +474,7 @@ The shared date plan resolves algorithmic first-year widths before backend rende
 
 ## Buddhist and ROC date requests
 
-`@date` and schema date annotations accept `calendar = "buddhist"` or `calendar = "roc"`
+`@date` and schema date annotations accept `calendar = buddhist` or `calendar = roc`
 with styles or skeletons. Omitted calendars retain Gregorian output; explicit `gregory` and
 `gregorian` share that default implementation. Regenerate output to enable the new requests.
 Calendar patterns, symbols, offsets, and era choices resolve during compilation; no runtime
@@ -453,7 +492,7 @@ constructor to normalize Gregorian aliases and date-only medium requests.
 
 ## Date skeleton widths
 
-Regenerate output to use year-width variants such as `@date(skeleton = "yyMd")` or
+Regenerate output to use year-width variants such as `@date(skeleton = yyMd)` or
 `yyyyMMMd`. The compiler selects an otherwise identical pinned skeleton and adjusts its
 year field while preserving locale-specific month/day widths, literals, and grammatical
 contexts. Exact skeletons and existing styles retain their output and precedence. No source
@@ -479,7 +518,7 @@ or pattern lookup is added. Requests with fractions but no seconds still require
 
 ## Default date request reuse
 
-Regenerate output to share the date-only `@date(style = "medium")` implementation with
+Regenerate output to share the date-only `@date(style = medium)` implementation with
 the omitted date style. Results and call signatures are unchanged; date-plus-time, time-only,
 and skeleton requests retain their semantics. No application changes are required.
 For Rust backend authors, `FormatterRequest::new` canonicalizes this single-argument default;
@@ -630,16 +669,16 @@ Regenerated scaled formatters reuse the input parser's normalized fraction inste
 it again. Results, input limits, signatures, and coercion behavior are unchanged; no application
 changes are required.
 
-Use `@number(style = "percent")` for ratios: English `0.125` renders as `13%` under the
+Use `@number(style = percent)` for ratios: English `0.125` renders as `13%` under the
 existing half-up rounding rule and pinned percent precision. Formatting retains locale-specific
 percent placement, spacing, grouping, and digits; expansion limits also apply after scaling.
 
-Use `@number(style = "scientific")` for the pinned standard scientific form: English `1234.5`
+Use `@number(style = scientific)` for the pinned standard scientific form: English `1234.5`
 renders as `1.2345E3`. The usual `#E0` pattern retains mantissa precision. Localized exponent
 symbols/signs/digits and pinned exceptions, including brackets or exponent omission, are preserved.
 
 Aliases, native previews, and SSR support these annotations. Existing `@number` output is
-unchanged, and explicit `@number(style = "decimal")` shares that default implementation.
+unchanged, and explicit `@number(style = decimal)` shares that default implementation.
 Unknown styles/options fail validation.
 
 Rust SDK: `NumberFormatData` now requires a `scientific_pattern` field. Update external struct
@@ -649,10 +688,10 @@ standard plan. Existing decimal and percent fields retain their values.
 
 ## Currency code display
 
-Use `@currency(code = "USD", display = "code")` to render an ISO code with the locale's
+Use `@currency(code = USD, display = code)` to render an ISO code with the locale's
 currency pattern and currency-specific precision. English `1.005` becomes `USD 1.01`;
-`accounting = "true"` retains accounting negatives. Aliases, nested calls, inline bindings,
-previews, and SSR support the same annotation. Explicit `display = "symbol"` shares the
+`accounting = true` retains accounting negatives. Aliases, nested calls, inline bindings,
+previews, and SSR support the same annotation. Explicit `display = symbol` shares the
 existing default implementation. Other display values fail validation.
 
 Rust SDK callers can use `NumberFormatPlan::currency_with_display`; the existing `currency`
@@ -969,7 +1008,7 @@ artifacts; no application configuration or imports need changing.
 
 ## Gregorian month/week formatting
 
-Use `@date(skeleton = "MMMMW")` for the pinned Gregorian month/week family. The shared
+Use `@date(skeleton = MMMMW)` for the pinned Gregorian month/week family. The shared
 `WeekDatePlan::for_skeleton` compiles reachable count-specific wording and month symbols, and
 native previews use `GregorianWeekYearPlan::month_week_number`. An incomplete first week may
 be zero; a final week stays in its calendar month. This corrects the earlier missing-skeleton
@@ -982,7 +1021,7 @@ rules are required when count-dependent wording differs.
 
 ## Gregorian year/week formatting
 
-Use `@date(skeleton = "yw")` for the pinned Gregorian year/week format. Generation now resolves
+Use `@date(skeleton = yw)` for the pinned Gregorian year/week format. Generation now resolves
 its count-specific CLDR patterns, week number, week-based year, and locale wording during builds.
 No application category selection or runtime CLDR parser is needed. The request works in schema
 defaults, named functions, native previews, ordinary output, and physical message modules. Existing
@@ -1373,7 +1412,7 @@ watching, and exact linking and has no framework exports or production dependenc
 
 ## Gregorian quarter fields
 
-Regenerate to use exact quarter skeletons such as `@date(skeleton = "yQQQ")` or `yQQQQ`.
+Regenerate to use exact quarter skeletons such as `@date(skeleton = yQQQ)` or `yQQQQ`.
 Selected `Q`/`q` fields compile in Rust: widths one/two emit UTC quarter arithmetic with
 localized digits and optional padding; widths three/four/five select abbreviated/wide/narrow
 quarter symbols in the matching format or standalone context. Equal name vectors share data.
@@ -1391,7 +1430,7 @@ Executed supplied-Date getter counts and real Vite consumer graphs verify this s
 
 ## Exact Gregorian date skeletons
 
-`@date(skeleton = "yMMMd")` and `@date(skeleton = "Hm")` select exact IDs from the locale's
+`@date(skeleton = yMMMd)` and `@date(skeleton = Hm)` select exact IDs from the locale's
 pinned Gregorian `availableFormats`, including annotations on schema aliases. They cannot be
 combined with `style` or `time_style`; those existing options retain their output. Skeleton
 lookup and pattern compilation run in Rust. Generated functions receive only the date input,

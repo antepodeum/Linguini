@@ -6,14 +6,14 @@ pub use linguini_codegen::{
 use linguini_ir::IrModule;
 
 pub(super) fn formatter_binding(request: &FormatterRequest) -> String {
-    let mut name = match request.formatter.kind {
+    let mut name = match request.formatter().kind() {
         linguini_ir::IrFormatterKind::Number => "formatNumber",
         linguini_ir::IrFormatterKind::Currency => "formatCurrency",
         linguini_ir::IrFormatterKind::Date => "formatDate",
         linguini_ir::IrFormatterKind::Unknown(_) => unreachable!("validated formatter"),
     }
     .to_owned();
-    for argument in &request.formatter.arguments {
+    for argument in &request.formatter().arguments() {
         name.push('_');
         name.push_str(&argument.name);
         name.push('_');

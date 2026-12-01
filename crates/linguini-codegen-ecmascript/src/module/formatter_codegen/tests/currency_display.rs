@@ -186,7 +186,7 @@ fn currency_display_fixture_shares_precision_and_digit_helpers() {
             .any(|case| case["locale"] == locale
                 && case["code"] == code
                 && case["accounting"] == accounting));
-        let compiled = linguini_codegen::NumberFormatPlan::currency_with_display(
+        let compiled = linguini_codegen::NumberFormatPlan::parse_currency_with_display(
             locale, code, accounting, "code",
         )
         .unwrap();

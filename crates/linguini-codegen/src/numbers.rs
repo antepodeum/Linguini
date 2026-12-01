@@ -3,6 +3,7 @@
 use linguini_cldr::{NumberAffix, NumberAffixPart, NumberFormatData, NumberPadding, NumberPattern};
 
 use crate::NumberRoundingPlan;
+use linguini_core::formatting::NumberStyle;
 
 mod currency;
 mod scientific;
@@ -59,18 +60,22 @@ pub struct NumberFormatPlan {
 impl NumberFormatPlan {
     /// Resolve decimal, percent, per-mille, scientific, or engineering style from pinned locale data.
     /// Unsupported locales/styles or invalid compiled patterns return `None`.
-    pub fn number(locale: &str, style: &str) -> Option<Self> {
+    pub fn number(locale: &str, style: NumberStyle) -> Option<Self> {
         Self::number_for_data(linguini_cldr::compiled_number_formatting(locale)?, style)
     }
 
-    fn number_for_data(mut numbers: NumberFormatData, style: &str) -> Option<Self> {
+    /// Parse an external style spelling before constructing a typed plan.
+    pub fn parse_number(locale: &str, style: &str) -> Option<Self> {
+        Self::number(locale, NumberStyle::parse(style)?)
+    }
+
+    fn number_for_data(mut numbers: NumberFormatData, style: NumberStyle) -> Option<Self> {
         let mut pattern = match style {
-            "decimal" => numbers.decimal_pattern,
-            "percent" | "permille" => numbers.percent_pattern,
-            "scientific" | "engineering" => numbers.scientific_pattern,
-            _ => return None,
+            NumberStyle::Decimal => numbers.decimal_pattern,
+            NumberStyle::Percent | NumberStyle::PerMille => numbers.percent_pattern,
+            NumberStyle::Scientific | NumberStyle::Engineering => numbers.scientific_pattern,
         };
-        if style == "permille" {
+        if style == NumberStyle::PerMille {
             // Override a semantic scaling slot, leaving quoted/literal percent text intact.
             if pattern.positive.scale != 100 {
                 return None;
@@ -81,7 +86,7 @@ impl NumberFormatPlan {
             }
             numbers.percent_sign = numbers.per_mille_sign;
         }
-        if style == "engineering" {
+        if style == NumberStyle::Engineering {
             // Fix exponent layout, retaining pinned fraction/significant digits, affixes, and symbols.
             // Some locale scientific patterns omit E entirely, so supply its minimum width.
             pattern.positive.min_integer_digits = pattern.positive.min_integer_digits.min(1);
@@ -89,7 +94,7 @@ impl NumberFormatPlan {
             pattern.positive.exponent_digits.get_or_insert(1);
         }
         let mut plan = Self::new(&pattern, None, &numbers, None)?;
-        if style == "engineering" {
+        if style == NumberStyle::Engineering {
             // Explicit significant precision must also retain the requested exponent group.
             plan.scientific.as_mut()?.exponent_step = 3;
         }
@@ -172,16 +177,8 @@ impl NumberFormatPlan {
         numbers: &NumberFormatData,
         rounding: Option<&str>,
     ) -> Option<Self> {
-        if code.len() != 3 || !code.bytes().all(|byte| byte.is_ascii_alphabetic()) {
-            return None;
-        }
-        Self::compile(
-            pattern,
-            symbol,
-            Some(&code.to_ascii_uppercase()),
-            numbers,
-            rounding,
-        )
+        let code = linguini_core::formatting::CurrencyCode::parse(code)?;
+        Self::compile(pattern, symbol, Some(code.as_str()), numbers, rounding)
     }
 
     fn compile(

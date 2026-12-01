@@ -71,12 +71,20 @@ impl WeekDatePlan {
             _ => return Err(missing()),
         };
         let numeric = matches!(skeleton, "w" | "ww" | "W");
-        let week =
-            GregorianWeekYearPlan::for_calendar(locale, calendar.calendar).ok_or_else(|| {
-                DatePlanError::Pattern(DatePatternError::MissingWeekData {
+        let week = GregorianWeekYearPlan::for_calendar(
+            locale,
+            linguini_core::formatting::DateCalendar::parse(calendar.calendar).ok_or_else(|| {
+                DatePlanError::Pattern(DatePatternError::UnsupportedCalendar {
                     locale: locale.to_owned(),
+                    calendar: calendar.calendar.to_owned(),
                 })
-            })?;
+            })?,
+        )
+        .ok_or_else(|| {
+            DatePlanError::Pattern(DatePatternError::MissingWeekData {
+                locale: locale.to_owned(),
+            })
+        })?;
         let lookup = |name: &str| {
             calendar
                 .skeletons
@@ -202,18 +210,17 @@ pub fn week_date_request_plan(
     locale: &str,
     request: &crate::FormatterRequest,
 ) -> Result<Option<WeekDatePlan>, DatePlanError> {
-    if request.formatter.kind != linguini_ir::IrFormatterKind::Date
-        || !matches!(
-            request.argument("skeleton"),
-            Some("w" | "ww" | "W" | "yw" | "MMMMW")
-        )
-    {
+    if request.formatter().kind() != linguini_ir::IrFormatterKind::Date {
         return Ok(None);
     }
-    if request.argument("style").is_some() || request.argument("time_style").is_some() {
-        return Err(DatePatternError::ConflictingSkeletonStyles.into());
+    let options = crate::date_pattern::request_date_options(request)?;
+    let linguini_core::formatting::DateFormat::Skeleton(skeleton) = &options.format else {
+        return Ok(None);
+    };
+    let skeleton = skeleton.as_str();
+    if !matches!(skeleton, "w" | "ww" | "W" | "yw" | "MMMMW") {
+        return Ok(None);
     }
-    let skeleton = request.argument("skeleton").expect("week skeleton");
     let calendar = crate::date_request_calendar(locale, request)?;
     let rules = linguini_cldr::built_in_plural_rules(locale);
     WeekDatePlan::compile(

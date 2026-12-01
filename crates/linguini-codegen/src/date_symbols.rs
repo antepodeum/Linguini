@@ -92,14 +92,10 @@ pub fn date_field_symbols(
                 );
                 return Some(symbols);
             }
-            symbols.ad = Some(calendar.symbol(&format!(
-                "eras.{era_width}.{}",
-                if crate::CalendarYearPlan::for_calendar(calendar.calendar)?.single_era() {
-                    0
-                } else {
-                    1
-                }
-            ))?);
+            let calendar_kind = linguini_core::formatting::DateCalendar::parse(calendar.calendar)?;
+            let positive_era =
+                u8::from(!crate::CalendarYearPlan::for_calendar(calendar_kind).single_era());
+            symbols.ad = Some(calendar.symbol(&format!("eras.{era_width}.{positive_era}"))?);
             symbols.bc = Some(calendar.symbol(&format!("eras.{era_width}.0"))?);
         }
         _ => {}

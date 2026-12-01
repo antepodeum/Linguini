@@ -7,6 +7,7 @@ use super::{
 use linguini_syntax::SourceId;
 
 mod fallback_navigation;
+mod formatting;
 
 #[test]
 fn diagnostics_report_schema_parse_errors() {

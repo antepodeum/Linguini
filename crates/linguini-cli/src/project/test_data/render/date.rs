@@ -2,27 +2,37 @@
 
 use linguini_cldr::compiled_date_formatting;
 use linguini_codegen::{decimal_digit_symbols, DateFormatPart, DatePatternPlan, FormatterRequest};
-use linguini_ir::{IrFormatter, IrFormatterArgument, IrFormatterKind};
+use linguini_ir::IrFormatter;
+#[cfg(test)]
+use linguini_ir::{IrFormatterArgument, IrFormatterKind};
 
 use super::{append_localized_digits, RenderError, SampleValue};
 
+#[cfg(test)]
 pub(super) fn format_date(
     locale: &str,
     value: &str,
     arguments: &[IrFormatterArgument],
 ) -> Result<String, RenderError> {
-    format_date_input(locale, DateInput::Iso(value), arguments)
+    let request = FormatterRequest::new(&IrFormatter::new(
+        IrFormatterKind::Date,
+        arguments.to_owned(),
+    ));
+    format_date_input(locale, DateInput::Iso(value), &request)
 }
 
 pub(super) fn format_sample_date(
     locale: &str,
     value: &SampleValue,
-    arguments: &[IrFormatterArgument],
+    options: &linguini_core::formatting::DateOptions,
 ) -> Result<String, RenderError> {
+    let request = FormatterRequest::new(&IrFormatter::from_options(
+        linguini_core::formatting::Formatter::Date(options.clone()),
+    ));
     match value {
-        SampleValue::String(value) => format_date(locale, value, arguments),
+        SampleValue::String(value) => format_date_input(locale, DateInput::Iso(value), &request),
         SampleValue::Number(value) => {
-            format_date_input(locale, DateInput::Timestamp(value), arguments)
+            format_date_input(locale, DateInput::Timestamp(value), &request)
         }
         SampleValue::Boolean(_) => Err(RenderError::InvalidDate {
             value: value.as_text(),
@@ -38,17 +48,13 @@ enum DateInput<'a> {
 fn format_date_input(
     locale: &str,
     value: DateInput<'_>,
-    arguments: &[IrFormatterArgument],
+    request: &FormatterRequest,
 ) -> Result<String, RenderError> {
     let dates = compiled_date_formatting(locale)
         .ok_or_else(|| super::missing_cldr_data("date formatting", locale))?;
-    let request = FormatterRequest::new(&IrFormatter {
-        kind: IrFormatterKind::Date,
-        arguments: arguments.to_owned(),
-    });
-    let week = linguini_codegen::week_date_request_plan(locale, &request).map_err(pattern_error)?;
+    let week = linguini_codegen::week_date_request_plan(locale, request).map_err(pattern_error)?;
     let ordinary = if week.is_none() {
-        Some(DatePatternPlan::for_request(locale, &dates, &request).map_err(pattern_error)?)
+        Some(DatePatternPlan::for_request(locale, &dates, request).map_err(pattern_error)?)
     } else {
         None
     };

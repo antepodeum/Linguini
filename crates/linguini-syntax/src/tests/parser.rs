@@ -2,15 +2,45 @@ use crate::{
     lexer::{lexer_invocation_count, reset_lexer_invocation_count},
     parse_locale, parse_locale_in, parse_locale_with_recovery, parse_locale_with_tokens,
     parse_schema, parse_schema_with_recovery, parse_schema_with_tokens, validate_locale_ast,
-    validate_schema_ast, FormEntry, FormatterKind, FunctionBranchValue, FunctionKind,
-    LocaleDeclaration, LocaleValue, SchemaDeclaration, SourceId, TextBlockMode, TextPart,
-    TokenKind,
+    validate_schema_ast, AnnotationValue, FormEntry, FormatterKind, FunctionBranchValue,
+    FunctionKind, LocaleDeclaration, LocaleValue, SchemaDeclaration, SourceId, TextBlockMode,
+    TextPart, TokenKind,
 };
 use std::fs;
 use std::path::Path;
 
 use proptest::prelude::*;
 use proptest::test_runner::RngSeed;
+
+#[test]
+fn formatter_values_preserve_bare_identifiers_and_quoted_literals() {
+    let source = "type Price = Decimal @currency(code = EUR, accounting = true, display = narrowSymbol, usage = cash)\ntype Day = Date @date(calendar = buddhist, skeleton = yMMMd, time_zone = \"+05:30\")\n";
+    let schema = parse_schema(source).unwrap();
+    let SchemaDeclaration::TypeAlias(price) = &schema.declarations[0] else {
+        panic!("price alias")
+    };
+    for (argument, expected) in
+        price.annotations[0]
+            .arguments
+            .iter()
+            .zip(["EUR", "true", "narrowSymbol", "cash"])
+    {
+        assert!(matches!(argument.value, AnnotationValue::Identifier(_)));
+        assert_eq!(argument.value.as_str(), expected);
+        let span = argument.value.span();
+        assert_eq!(&source[span.start..span.end], expected);
+    }
+    let SchemaDeclaration::TypeAlias(day) = &schema.declarations[1] else {
+        panic!("date alias")
+    };
+    assert!(matches!(
+        day.annotations[0].arguments[2].value,
+        AnnotationValue::String(_)
+    ));
+    assert_eq!(day.annotations[0].arguments[2].value.as_str(), "+05:30");
+    assert!(parse_locale("root = {value @number(style = percent)}\n").is_ok());
+    assert!(parse_schema("type Price = Decimal @currency(code = choose())\n").is_err());
+}
 
 #[test]
 fn parses_schema_fixture() {
@@ -173,7 +203,10 @@ email_input {
     match &schema.declarations[1] {
         SchemaDeclaration::TypeAlias(declaration) => {
             assert_eq!(declaration.annotations[0].arguments[0].name.value, "style");
-            assert_eq!(declaration.annotations[0].arguments[0].value.value, "short");
+            assert_eq!(
+                declaration.annotations[0].arguments[0].value.as_str(),
+                "short"
+            );
         }
         other => panic!("expected type alias, got {other:?}"),
     }

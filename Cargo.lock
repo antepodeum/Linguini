@@ -747,6 +747,7 @@ dependencies = [
  "linguini-codegen-svelte",
  "linguini-codegen-vite",
  "linguini-config",
+ "linguini-core",
  "linguini-format",
  "linguini-ir",
  "linguini-lsp",

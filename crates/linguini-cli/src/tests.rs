@@ -2003,8 +2003,8 @@ fn nested_formatters_check_build_and_reject_invalid_annotations_before_output_mu
     .unwrap();
     let source = concat!(
         "fn Echo(text: String) { _ => {text} }\n",
-        "inline = {fn(copy: value @number) { _ => {Echo(copy)} }}\n",
-        "named = {Echo(value @number)}\n",
+        "inline = {fn(copy: value @number(style = percent)) { _ => {Echo(copy)} }}\n",
+        "named = {Echo(value @currency(code = EUR, accounting = true, display = code, usage = cash))}\n",
     );
     let locale = root.join("locales/main/en.lgl");
     fs::write(&locale, source).unwrap();
@@ -2022,9 +2022,9 @@ fn nested_formatters_check_build_and_reject_invalid_annotations_before_output_mu
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 const {lgl}=await import(pathToFileURL(process.argv[1]).href);
-for (const name of ['inline','named']) {
-  assert.equal(lgl.main[name](1234.5),'1,234.5');
-  assert.equal(lgl.main[name]({value:1234.5}),'1,234.5');
+for (const [name, expected] of [['inline', '125%'], ['named', 'EUR\u00a01.25']]) {
+  assert.equal(lgl.main[name](1.25),expected);
+  assert.equal(lgl.main[name]({value:1.25}),expected);
 }
 console.log('ok');
 "#,
@@ -2042,7 +2042,11 @@ console.log('ok');
         ("@number(extra = \"x\")", "does not support option"),
         ("@date", "requires Date"),
     ] {
-        fs::write(&locale, source.replace("@number", annotation)).unwrap();
+        fs::write(
+            &locale,
+            source.replace("@number(style = percent)", annotation),
+        )
+        .unwrap();
         let error = build_project(root).unwrap_err();
         assert!(
             error.to_string().contains(diagnostic),

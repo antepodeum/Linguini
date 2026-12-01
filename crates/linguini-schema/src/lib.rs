@@ -77,7 +77,8 @@ pub struct TypeAliasSymbol {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FormatterSymbol {
     kind: FormatterKind,
-    arguments: BTreeMap<String, String>,
+    options:
+        Result<linguini_core::formatting::Formatter, Vec<linguini_core::formatting::FormatError>>,
     span: Span,
 }
 
@@ -257,8 +258,11 @@ impl FormatterSymbol {
         &self.kind
     }
 
-    pub fn arguments(&self) -> &BTreeMap<String, String> {
-        &self.arguments
+    pub fn options(
+        &self,
+    ) -> Result<&linguini_core::formatting::Formatter, &[linguini_core::formatting::FormatError]>
+    {
+        self.options.as_ref().map_err(Vec::as_slice)
     }
 
     pub fn span(&self) -> Span {
@@ -521,28 +525,31 @@ impl SchemaSymbolBuilder {
     fn formatters(&mut self, annotations: &[Annotation]) -> Vec<FormatterSymbol> {
         let mut output = Vec::new();
         for annotation in annotations {
-            if let FormatterKind::Unknown(name) = &annotation.kind {
-                self.diagnostics.push(Diagnostic::error(
-                    format!("unknown formatter `{name}`"),
-                    annotation.span,
-                ));
-            }
-
-            let mut arguments = BTreeMap::new();
-            for argument in &annotation.arguments {
-                match arguments.entry(argument.name.value.clone()) {
-                    Entry::Vacant(entry) => {
-                        entry.insert(argument.value.value.clone());
-                    }
-                    Entry::Occupied(_) => self.diagnostics.push(Diagnostic::error(
-                        format!("duplicate formatter option `{}`", argument.name.value),
-                        argument.name.span,
-                    )),
-                }
+            let options = linguini_core::formatting::Formatter::parse(
+                &annotation.kind,
+                annotation
+                    .arguments
+                    .iter()
+                    .map(|argument| (argument.name.value.as_str(), argument.value.as_str())),
+            );
+            if let Err(errors) = &options {
+                self.diagnostics.extend(errors.iter().map(|error| {
+                    let span = error
+                        .argument
+                        .and_then(|index| annotation.arguments.get(index))
+                        .map_or(annotation.span, |argument| {
+                            if error.code == "IR031" {
+                                argument.value.span()
+                            } else {
+                                argument.name.span
+                            }
+                        });
+                    Diagnostic::error(error.message.clone(), span)
+                }));
             }
             output.push(FormatterSymbol {
                 kind: annotation.kind.clone(),
-                arguments,
+                options,
                 span: annotation.span,
             });
         }

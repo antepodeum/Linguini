@@ -320,13 +320,18 @@ IrModule {
                                 arguments: [],
                                 formatters: [
                                     IrFormatter {
-                                        kind: Currency,
-                                        arguments: [
-                                            IrFormatterArgument {
-                                                name: "code",
-                                                value: "RUB",
-                                            },
-                                        ],
+                                        value: Ok(
+                                            Currency(
+                                                CurrencyOptions {
+                                                    code: CurrencyCode(
+                                                        "RUB",
+                                                    ),
+                                                    accounting: false,
+                                                    display: Symbol,
+                                                    usage: Standard,
+                                                },
+                                            ),
+                                        ),
                                     },
                                 ],
                                 span: Span {
@@ -334,7 +339,7 @@ IrModule {
                                         0,
                                     ),
                                     start: 1909,
-                                    end: 1939,
+                                    end: 1937,
                                 },
                             },
                         ),
@@ -350,21 +355,27 @@ IrModule {
                                 arguments: [],
                                 formatters: [
                                     IrFormatter {
-                                        kind: Date,
-                                        arguments: [
-                                            IrFormatterArgument {
-                                                name: "style",
-                                                value: "short",
-                                            },
-                                        ],
+                                        value: Ok(
+                                            Date(
+                                                DateOptions {
+                                                    calendar: Gregorian,
+                                                    time_zone: UtcOffset(
+                                                        0,
+                                                    ),
+                                                    format: Date(
+                                                        Short,
+                                                    ),
+                                                },
+                                            ),
+                                        ),
                                     },
                                 ],
                                 span: Span {
                                     source: SourceId(
                                         0,
                                     ),
-                                    start: 1947,
-                                    end: 1974,
+                                    start: 1945,
+                                    end: 1970,
                                 },
                             },
                         ),
@@ -375,7 +386,7 @@ IrModule {
                             0,
                         ),
                         start: 1898,
-                        end: 1975,
+                        end: 1971,
                     },
                 },
             ),
@@ -396,8 +407,8 @@ IrModule {
                         source: SourceId(
                             0,
                         ),
-                        start: 2000,
-                        end: 2006,
+                        start: 1996,
+                        end: 2002,
                     },
                 },
             ),
@@ -418,8 +429,8 @@ IrModule {
                         source: SourceId(
                             0,
                         ),
-                        start: 2022,
-                        end: 2039,
+                        start: 2018,
+                        end: 2035,
                     },
                 },
             ),
@@ -440,8 +451,8 @@ IrModule {
                         source: SourceId(
                             0,
                         ),
-                        start: 2048,
-                        end: 2093,
+                        start: 2044,
+                        end: 2089,
                     },
                 },
             ),
@@ -455,8 +466,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 1977,
-                end: 2095,
+                start: 1973,
+                end: 2091,
             },
         },
     ],
@@ -1958,7 +1969,7 @@ IrModule {
                     0,
                 ),
                 start: 1891,
-                end: 1975,
+                end: 1971,
             },
             is_override: false,
         },
@@ -1969,8 +1980,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 1977,
-                end: 2095,
+                start: 1973,
+                end: 2091,
             },
             is_override: false,
         },
@@ -1981,8 +1992,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 1993,
-                end: 2006,
+                start: 1989,
+                end: 2002,
             },
             is_override: false,
         },
@@ -1993,8 +2004,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 2009,
-                end: 2039,
+                start: 2005,
+                end: 2035,
             },
             is_override: false,
         },
@@ -2005,8 +2016,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 2042,
-                end: 2093,
+                start: 2038,
+                end: 2089,
             },
             is_override: false,
         },

@@ -2211,6 +2211,31 @@ and the composed payload/SSR requirements below.
       They describe message-level fallback and preparation before reactive publication;
       all nine site gates pass, including production graphs and browser/no-JS checks.
 
+### Typed formatting contracts
+
+- [x] FMT-A1 — Resolve closed formatting options into shared target-neutral Rust enums during
+      lowering. Require validated open currency/skeleton/zone values, preserve invalid source
+      options for diagnostics, and make native previews, common planners, and ECMAScript consume
+      typed choices. Derive language option/value completion from the same definitions. Verify
+      required currency codes, defaults, alias normalization, conflicting date selections,
+      recovery diagnostics, generated behavior, and editor contexts.
+      GEN-A160 introduces typed formatter variants/options and validated open values in core,
+      lowering them once into semantic IR while retaining malformed annotations for recovery.
+      Native and ECMAScript planners consume typed choices; currency codes are required.
+      Bare values (`code = EUR`, `style = percent`) round-trip through the normal parser and
+      formatter. Completion uses the shared closed domains and pinned CLDR currency catalogue;
+      option/value diagnostics retain precise source spans. Verification covers 8 core, 66
+      syntax, 40 formatting, 62 IR, 107 planning, 273 emitter, 75 LSP, 13 schema, and 62 analyzer
+      checks; the CLDR catalogue test, real bare-value project build/execution, native formatting
+      corpora, corrected native invalid-skeleton check, 38 standalone documentation fences,
+      normal snapshot checks, and targeted handwritten-crate Clippy pass. The two runtime
+      snapshot edits only name the formerly implicit currency explicitly. Full final matrices
+      remain a separate gate; compiled date-field coverage is FMT-A2 below.
+- [ ] FMT-A2 — Represent supported compiled date fields with shared semantic enum variants,
+      and require exhaustive backend handling. Raw CLDR field letters belong at pattern parsing
+      and diagnostic/serialization boundaries, so adding a supported field cannot silently fall
+      through a backend wildcard. Preserve field-demand pruning and existing date semantics.
+
 ### Specialized generated code
 
 The [fixture review](docs/generated-code-review.md) records concrete remaining generator

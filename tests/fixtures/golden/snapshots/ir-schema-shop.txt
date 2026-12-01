@@ -25,8 +25,18 @@ IrModule {
             docs: [],
             formatters: [
                 IrFormatter {
-                    kind: Currency,
-                    arguments: [],
+                    value: Ok(
+                        Currency(
+                            CurrencyOptions {
+                                code: CurrencyCode(
+                                    "USD",
+                                ),
+                                accounting: false,
+                                display: Symbol,
+                                usage: Standard,
+                            },
+                        ),
+                    ),
                 },
             ],
         },
@@ -36,13 +46,19 @@ IrModule {
             docs: [],
             formatters: [
                 IrFormatter {
-                    kind: Date,
-                    arguments: [
-                        IrFormatterArgument {
-                            name: "style",
-                            value: "short",
-                        },
-                    ],
+                    value: Ok(
+                        Date(
+                            DateOptions {
+                                calendar: Gregorian,
+                                time_zone: UtcOffset(
+                                    0,
+                                ),
+                                format: Date(
+                                    Short,
+                                ),
+                            },
+                        ),
+                    ),
                 },
             ],
         },
@@ -129,8 +145,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 356,
-                end: 400,
+                start: 366,
+                end: 410,
             },
         },
     ],
@@ -169,7 +185,7 @@ IrModule {
                     0,
                 ),
                 start: 62,
-                end: 92,
+                end: 104,
             },
             is_override: false,
         },
@@ -180,8 +196,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 93,
-                end: 137,
+                start: 105,
+                end: 147,
             },
             is_override: false,
         },
@@ -192,8 +208,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 196,
-                end: 245,
+                start: 206,
+                end: 255,
             },
             is_override: false,
         },
@@ -204,8 +220,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 279,
-                end: 315,
+                start: 289,
+                end: 325,
             },
             is_override: false,
         },
@@ -216,8 +232,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 317,
-                end: 354,
+                start: 327,
+                end: 364,
             },
             is_override: false,
         },
@@ -228,8 +244,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 356,
-                end: 400,
+                start: 366,
+                end: 410,
             },
             is_override: false,
         },
@@ -240,8 +256,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 372,
-                end: 377,
+                start: 382,
+                end: 387,
             },
             is_override: false,
         },
@@ -252,8 +268,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 380,
-                end: 391,
+                start: 390,
+                end: 401,
             },
             is_override: false,
         },
@@ -264,8 +280,8 @@ IrModule {
                 source: SourceId(
                     0,
                 ),
-                start: 394,
-                end: 398,
+                start: 404,
+                end: 408,
             },
             is_override: false,
         },

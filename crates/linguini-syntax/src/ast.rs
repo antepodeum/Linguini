@@ -152,8 +152,31 @@ pub struct Annotation {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AnnotationArgument {
     pub name: Name,
-    pub value: StringLiteral,
+    pub value: AnnotationValue,
     pub span: Span,
+}
+
+/// A bare formatter value, or a quoted value containing non-identifier characters.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AnnotationValue {
+    Identifier(Name),
+    String(StringLiteral),
+}
+
+impl AnnotationValue {
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Identifier(value) => &value.value,
+            Self::String(value) => &value.value,
+        }
+    }
+
+    pub fn span(&self) -> Span {
+        match self {
+            Self::Identifier(value) => value.span,
+            Self::String(value) => value.span,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

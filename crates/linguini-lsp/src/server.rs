@@ -387,6 +387,9 @@ impl LanguageServer for Backend {
                 )),
                 completion_provider: Some(CompletionOptions {
                     trigger_characters: Some(vec![
+                        "@".to_owned(),
+                        "=".to_owned(),
+                        "\"".to_owned(),
                         ".".to_owned(),
                         "{".to_owned(),
                         "(".to_owned(),

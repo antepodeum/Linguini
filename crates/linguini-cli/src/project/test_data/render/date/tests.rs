@@ -149,7 +149,7 @@ fn date_samples_use_selected_requests_and_preserve_input_validation() {
         ),
         (
             vec![("skeleton", "yw-count-one")],
-            "unsupported date field `w`",
+            "option `skeleton` must be a nonempty sequence of ASCII field letters",
         ),
     ] {
         assert!(format_date("en", "2024-01-02", &arguments(&options))

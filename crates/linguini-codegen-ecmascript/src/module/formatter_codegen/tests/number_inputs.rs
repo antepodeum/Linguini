@@ -6,7 +6,7 @@ fn native_integer_inputs_skip_decimal_regexes_and_keep_bounds_and_negative_zero(
         "en",
         &[
             request(IrFormatterKind::Number, &[]),
-            request(IrFormatterKind::Currency, &[]),
+            request(IrFormatterKind::Currency, &[("code", "USD")]),
         ],
         false,
     );
@@ -27,9 +27,9 @@ try {{
   for(const [value,negative,integer] of cases) {{
     assert.deepEqual(parseGeneratedDecimal(value),{{negative,integer,fraction:''}});
   }}
-  assert.equal(formatCurrency(1234),'$1,234.00');
-  assert.equal(formatCurrency(-0),'-$0.00');
-  assert.equal(formatCurrency(1234n),'$1,234.00');
+  assert.equal(formatCurrency_code_USD(1234),'$1,234.00');
+  assert.equal(formatCurrency_code_USD(-0),'-$0.00');
+  assert.equal(formatCurrency_code_USD(1234n),'$1,234.00');
   assert.equal(formatNumber(1234),'1,234');
   assert.equal(formatNumber(-0),'-0');
   assert.equal(formatNumber(1234n),'1,234');
@@ -47,7 +47,7 @@ for(const [value,expected] of [
 for(const value of [NaN,Infinity,-Infinity]) {{
   assert.equal(parseGeneratedDecimal(value),undefined);
   assert.equal(formatNumber(value),String(value));
-  assert.equal(formatCurrency(value),String(value));
+  assert.equal(formatCurrency_code_USD(value),String(value));
 }}
 for(const value of [huge+'9','-'+huge+'9','1e8192','--1','++1','-+1','+-1']) assert.throws(()=>formatNumber(value),RangeError);
 const hints=[];
@@ -55,7 +55,7 @@ const object={{[Symbol.toPrimitive](hint){{hints.push(hint);return '1234.5';}}}}
 assert.equal(formatNumber(object),'1,234.5');
 assert.deepEqual(hints,['string']);
 const failure=Error('caller coercion failed');
-assert.throws(()=>formatCurrency({{[Symbol.toPrimitive](){{throw failure;}}}}),error=>error===failure);
+assert.throws(()=>formatCurrency_code_USD({{[Symbol.toPrimitive](){{throw failure;}}}}),error=>error===failure);
 console.log('ok');
 "#
     );

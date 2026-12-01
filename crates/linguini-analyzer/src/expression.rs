@@ -1275,6 +1275,33 @@ fn analyze_formatters(
     diagnostics: &mut Vec<Diagnostic>,
 ) {
     for formatter in &expression.annotations {
+        if let Err(errors) = linguini_core::formatting::Formatter::parse(
+            &formatter.kind,
+            formatter
+                .arguments
+                .iter()
+                .map(|argument| (argument.name.value.as_str(), argument.value.as_str())),
+        ) {
+            diagnostics.extend(
+                errors
+                    .into_iter()
+                    .filter(|error| error.code != "IR028")
+                    .map(|error| {
+                        let span = error
+                            .argument
+                            .and_then(|index| formatter.arguments.get(index))
+                            .map_or(formatter.span, |argument| {
+                                if error.code == "IR031" {
+                                    argument.value.span()
+                                } else {
+                                    argument.name.span
+                                }
+                            });
+                        Diagnostic::error(error.message, span)
+                            .with_code("linguini.formatter_option")
+                    }),
+            );
+        }
         match &formatter.kind {
             FormatterKind::Unknown(name) => diagnostics.push(
                 Diagnostic::error(format!("unknown formatter `{name}`"), formatter.span)

@@ -9,47 +9,65 @@ use unicode_general_category::{get_general_category, GeneralCategory};
 
 use super::NumberFormatPlan;
 
+use linguini_core::formatting::{CurrencyCode, CurrencyDisplay, CurrencyOptions, CurrencyUsage};
+
 impl NumberFormatPlan {
-    /// Resolve currency style, symbol-boundary pattern, precision, rounding, and separators.
-    /// Unsupported locales, malformed currency codes, or invalid numeric plans return `None`.
-    pub fn currency(locale: &str, code: &str, accounting: bool) -> Option<Self> {
-        Self::currency_with_display(locale, code, accounting, "symbol")
+    /// Parse a caller-supplied currency code at an external input boundary.
+    pub fn parse_currency(locale: &str, code: &str, accounting: bool) -> Option<Self> {
+        Self::parse_currency_with_display(locale, code, accounting, "symbol")
     }
 
-    /// Resolve a standard/narrow symbol or ISO code before selecting the complete pattern.
-    /// Unsupported displays, locales, malformed codes, or invalid plans return `None`.
-    pub fn currency_with_display(
+    /// Parse caller-supplied currency display options at an external input boundary.
+    pub fn parse_currency_with_display(
         locale: &str,
         code: &str,
         accounting: bool,
         display: &str,
     ) -> Option<Self> {
-        Self::currency_with_usage(locale, code, accounting, display, "standard")
+        Self::parse_currency_with_usage(locale, code, accounting, display, "standard")
     }
 
-    /// Compile currency precision and rounding for standard or cash usage.
-    /// Unsupported static options, locales, codes, or numeric plans return `None`.
-    pub fn currency_with_usage(
+    /// Parse external spellings once, then construct the semantic currency plan.
+    pub fn parse_currency_with_usage(
         locale: &str,
         code: &str,
         accounting: bool,
         display: &str,
         usage: &str,
     ) -> Option<Self> {
+        Self::currency(
+            locale,
+            &CurrencyOptions {
+                code: CurrencyCode::parse(code)?,
+                accounting,
+                display: CurrencyDisplay::parse(display)?,
+                usage: CurrencyUsage::parse(usage)?,
+            },
+        )
+    }
+
+    /// Compile validated currency options, independently of source or target syntax.
+    pub fn currency(locale: &str, options: &CurrencyOptions) -> Option<Self> {
+        let CurrencyOptions {
+            code,
+            accounting,
+            display,
+            usage,
+        } = *options;
         let cash = match usage {
-            "standard" => false,
-            "cash" => true,
-            _ => return None,
+            CurrencyUsage::Standard => false,
+            CurrencyUsage::Cash => true,
         };
-        let code = code.to_ascii_uppercase();
+        let code = code.as_str();
         let numbers = compiled_number_formatting(locale)?;
         let currency = compiled_currency_formatting(locale)?;
-        let fraction = compiled_currency_fraction(&code)?;
+        let fraction = compiled_currency_fraction(code)?;
         let symbol = match display {
-            "symbol" => compiled_currency_symbol(locale, &code).unwrap_or(&code),
-            "narrowSymbol" => compiled_currency_narrow_symbol(locale, &code).unwrap_or(&code),
-            "code" => &code,
-            _ => return None,
+            CurrencyDisplay::Symbol => compiled_currency_symbol(locale, code).unwrap_or(code),
+            CurrencyDisplay::NarrowSymbol => {
+                compiled_currency_narrow_symbol(locale, code).unwrap_or(code)
+            }
+            CurrencyDisplay::Code => code,
         };
         let mut pattern = select_pattern(&currency, symbol, accounting);
         let (digits, rounding) = if cash {
@@ -67,7 +85,7 @@ impl NumberFormatPlan {
         Self::compile(
             &pattern,
             Some(symbol),
-            Some(&code),
+            Some(code),
             &numbers,
             Some(&rounding.to_string()),
         )
@@ -255,11 +273,11 @@ mod tests {
             *currency.standard_alpha_next_to_number.unwrap()
         );
         assert_eq!(
-            NumberFormatPlan::currency("en", "chf", true),
-            NumberFormatPlan::currency("en", "CHF", true)
+            NumberFormatPlan::parse_currency("en", "chf", true),
+            NumberFormatPlan::parse_currency("en", "CHF", true)
         );
-        let unknown = NumberFormatPlan::currency("en", "zzz", false).unwrap();
+        let unknown = NumberFormatPlan::parse_currency("en", "zzz", false).unwrap();
         assert_eq!(unknown.affixes.prefix, "ZZZ\u{a0}");
-        assert!(NumberFormatPlan::currency("en", "bad-code", false).is_none());
+        assert!(NumberFormatPlan::parse_currency("en", "bad-code", false).is_none());
     }
 }

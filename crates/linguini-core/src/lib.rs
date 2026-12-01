@@ -1,12 +1,14 @@
 #![deny(missing_docs)]
 
-//! Language-wide primitive and formatter identities.
+//! Primitive types, formatter semantics, and shared source-option vocabulary.
 //!
-//! This crate owns only closed names that must agree across syntax, analysis,
-//! IR, code generation, and tooling. It contains no source parser or target behavior.
+//! Source validation, semantic IR, code generation, and tooling consume these definitions.
 
 mod utc_offset;
 pub use utc_offset::UtcOffset;
+
+/// Shared formatter choices and validated open option values.
+pub mod formatting;
 
 /// Canonical source-language name of the built-in CLDR plural selector type and
 /// its numeric conversion intrinsic.
@@ -34,6 +36,11 @@ pub enum FormatterKind {
 }
 
 impl FormatterKind {
+    /// Every formatter accepted by the language, in stable source order.
+    pub const fn all() -> &'static [Self] {
+        &[Self::Number, Self::Currency, Self::Date]
+    }
+
     /// Classifies a source formatter name without discarding unknown names.
     pub fn from_name(value: &str) -> Self {
         match value {

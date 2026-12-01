@@ -271,12 +271,23 @@ unlimited precision with a visible separator; `.00E0` and `.##E0` retain their r
 digits and adjust the exponent after rounding carry.
 
 Its nested affix/grouping/scientific models contain semantic values; target backends own helper
-names, identifier escaping, and template projection. `NumberFormatPlan::currency(locale, code,
-accounting)` also resolves currency style, display symbol, separators, fraction precision, and
+names, identifier escaping, and template projection. `NumberFormatPlan::currency(locale, &CurrencyOptions { code, accounting, display, usage })`
+also resolves currency style, display symbol, separators, fraction precision, and
 rounding. It selects the complete pinned `alphaNextToNumber` alternative when the symbol's
 boundary facing the number is a Unicode letter. Selection happens before target rendering;
 no symbol classification or pattern selection runs in the generated formatter. No ECMAScript
 syntax or template engine belongs to this plan.
+
+Formatter options are shared semantic types in `linguini_core::formatting`: `Formatter`,
+`NumberStyle`, `CurrencyOptions`, `CurrencyDisplay`, `CurrencyUsage`, `DateOptions`, `DateFormat`,
+`DateStyle`, and `DateCalendar`. `CurrencyCode` and `DateSkeleton` validate open source values;
+`UtcOffset` validates fixed zones. Lowering resolves known source spellings once, preserving
+invalid annotations separately for diagnostics. Planners and backends consume the typed
+variants. Formatter/option/value completion uses this same vocabulary. Write identifier values directly,
+for example `@currency(code = EUR)` or `@number(style = percent)`. Quote values containing
+punctuation, such as `@date(time_zone = "+05:30")`. Currency suggestions come from
+`compiled_currency_codes()`, the pinned CLDR catalogue; well-formed unknown codes retain
+the documented CLDR DEFAULT behavior.
 
 Numeric pattern affixes use `NumberAffix::Literal`, `CurrencySymbol`, `CurrencyCode`, or `Parts`.
 Composite `NumberAffixPart` entries preserve the same distinctions. A quoted `¤` or `¤¤` stays
@@ -476,8 +487,8 @@ contract. Locale files can then interpolate the value directly; generated code
 applies the schema formatter automatically.
 
 ```lgs
-type Money     = Decimal @currency(code = "EUR")
-type ShortDate = Date    @date(style = "short")
+type Money     = Decimal @currency(code = EUR)
+type ShortDate = Date    @date(style = short)
 
 checkout_total(amount: Money, created: ShortDate)
 ```
@@ -489,7 +500,7 @@ checkout_total = Total {amount} on {created}
 Locale authors can still override formatting at the interpolation site:
 
 ```lgl
-checkout_total = Total {amount @number} on {created @date(style = "long")}
+checkout_total = Total {amount @number} on {created @date(style = long)}
 ```
 
 Primitive `Number`, `Decimal`, and `Date` parameters also get schema-owned
@@ -609,29 +620,30 @@ surface. Current guarantees are:
   applies the same digit symbols to number and currency bodies, preserving literal affixes.
   When unit rounding leaves the canonical digits unchanged, it reuses that record and skips
   optional trimming. The formatter still supplies its required minimum fraction digits.
-  `@number(style = "percent")` instead selects the locale's pinned percent pattern. It scales
+  `@number(style = percent)` instead selects the locale's pinned percent pattern. It scales
   the exact input by 100 before rounding, retaining localized percent placement, spacing, signs,
   grouping, and digits. For example, English `0.125` becomes `13%`; the input is a ratio.
-  `@number(style = "permille")` uses the same locale layout and precision with the pinned
+  `@number(style = permille)` uses the same locale layout and precision with the pinned
   per-mille symbol and scaling by 1000. English `0.125` becomes `125‰`; French uses `125 ‰`.
   Both styles round after exact decimal scaling, so `0.0005` becomes English `1‰`.
-  The numeric expansion limit also applies after scaling. `style = "decimal"` is equivalent
-  to plain `@number` and shares its generated formatter. `@number(style = "scientific")`
+  The numeric expansion limit also applies after scaling. `style = decimal` is equivalent
+  to plain `@number` and shares its generated formatter. `@number(style = scientific)`
   selects the locale's pinned standard scientific pattern; English `1234.5` becomes `1.2345E3`.
   The usual `#E0` pattern preserves the input's mantissa precision, with localized exponent
   symbols, signs, and digits. Pinned locale differences are retained: some patterns surround
   the result with brackets, while Lao and Sinhala omit the exponent.
-  `@number(style = "engineering")` uses exponent groups of three: English `12345.678` becomes
+  `@number(style = engineering)` uses exponent groups of three: English `12345.678` becomes
   `12.345678E3`. It retains locale affixes and fraction/significant-digit requirements, adding
   a minimal exponent where the pinned scientific pattern has none. Exponent symbols, signs,
   and digits remain localized. Styles must be static `decimal`, `percent`, `permille`, `scientific`, or
   `engineering` values; other styles and unknown options fail validation. All five work in
   aliases, annotations, nested call arguments, inline bindings, previews, and SSR. Compact,
   caller-selected significant precision, and caller-selected numbering-system styles are not exposed.
-- `@currency` requires a three-letter ASCII code, matched without case sensitivity. Equivalent
-  code spellings and explicit `accounting = "false"` share the default formatter. The optional static `display = "code"` uses the
-  uppercase ISO code; `display = "symbol"` shares the default localized-symbol formatter.
-  `display = "narrowSymbol"` selects the pinned narrow symbol with standard-symbol fallback:
+- `@currency` requires an explicit three-letter ASCII `code`, matched without case sensitivity.
+  Omitting it is an error; no currency is selected implicitly. Equivalent
+  code spellings and explicit `accounting = false` share the default formatter. The optional static `display = code` uses the
+  uppercase ISO code; `display = symbol` shares the default localized-symbol formatter.
+  `display = narrowSymbol` selects the pinned narrow symbol with standard-symbol fallback:
   English CAD uses `$` instead of `CA$`. Different currencies may share that symbol. Selection,
   letter-boundary patterns, accounting, cash precision, and rounding resolve during compilation;
   no display dispatcher or symbol table is emitted. `compiled_currency_narrow_symbol` exposes
@@ -639,7 +651,7 @@ surface. Current guarantees are:
   Equal complete numeric plans within an emitted locale share an internal implementation.
   Exported helper names and checked call types remain available; each formatter application
   retains its own input conversion and exceptions.
-  For example, English `@currency(code = "USD", display = "code")` formats `1.005` as
+  For example, English `@currency(code = USD, display = code)` formats `1.005` as
   `USD 1.01`. Code display retains the currency's fraction precision and the complete
   letter-boundary pattern, including spacing and accounting negatives. It works in aliases,
   annotations, calls, inline bindings, previews, and SSR. It applies CLDR standard or
@@ -656,10 +668,10 @@ surface. Current guarantees are:
   the shared `NumberFormatPlan` for affixes, grouping thresholds, fraction precision, and
   rounding increments, including the effective supplemental currency override. Invalid or
   unsupported internal plan shapes fail explicitly.
-  Static `usage = "cash"` selects the currency's pinned cash fraction digits and rounding
-  increment. For example, English `@currency(code = "CHF", usage = "cash")` rounds `1.025`
+  Static `usage = cash` selects the currency's pinned cash fraction digits and rounding
+  increment. For example, English `@currency(code = CHF, usage = cash)` rounds `1.025`
   to `CHF 1.05`; code-display DKK rounds `1.25` to `DKK 1.50`, retaining its two fraction
-  digits. CZK cash uses zero fraction digits. Omitted usage and `usage = "standard"` keep
+  digits. CZK cash uses zero fraction digits. Omitted usage and `usage = standard` keep
   standard currency precision. Cash and standard requests share an implementation when their
   pinned precision and rounding are identical. Usage works through the same aliases, calls,
   previews, and SSR paths; other usage values fail validation. Currency display-name/plural
@@ -676,19 +688,19 @@ surface. Current guarantees are:
   date-time pattern. Quoted literal text and literal braces in either component are preserved.
   `time_zone` selects `"UTC"` (default) or a signed whole-minute offset from `"-23:59"`
   through `"+23:59"`, using exactly `HH:MM`. For example,
-  `@date(time_zone = "+05:30", skeleton = "Hm")` formats `2024-01-01T23:45Z` as `05:15`.
+  `@date(time_zone = "+05:30", skeleton = Hm)` formats `2024-01-01T23:45Z` as `05:15`.
   The offset selects output fields; it does not change how input strings identify an instant.
   Date-only and zone-less inputs still identify UTC instants. `"+00:00"` and `"-00:00"` share
   default UTC output. Calendar dates, eras, week numbering, and day periods use the selected
   offset, independently of the host time zone. Fixed-offset names and ISO zone fields become
   compiled literals; localized GMT labels use the pinned locale's digits and layout.
   IANA zone names and daylight-saving transitions are not supported.
-  Date-only `style = "medium"` shares the default formatter implementation; explicit date-plus-time
+  Date-only `style = medium` shares the default formatter implementation; explicit date-plus-time
   requests remain distinct from time-only requests.
   `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"iso8601"`, `"buddhist"`, `"roc"`, or `"japanese"`.
   It selects the pinned calendar's patterns, symbols, and era arithmetic at generation time.
-  For example, `@date(calendar = "buddhist", skeleton = "GyyyyMMdd")` formats 2024 as
-  Buddhist year 2567; `@date(calendar = "roc", skeleton = "Gy")` changes era at 1912-01-01.
+  For example, `@date(calendar = buddhist, skeleton = GyyyyMMdd)` formats 2024 as
+  Buddhist year 2567; `@date(calendar = roc, skeleton = Gy)` changes era at 1912-01-01.
   Buddhist years retain zero and negative values with the localized minus sign; ROC years
   count positively within each era. Buddhist era labels become literals, with no year read
   when the pattern needs only the era. Explicit Gregorian/default requests share one formatter.
@@ -696,12 +708,12 @@ surface. Current guarantees are:
   four-day first weeks, with Monday as the default first weekday; valid locale `fw` or `rg`
   overrides retain precedence for the first weekday. This affects week-based `Y`, `yw`, and
   `MMMMW`, including patterns such as Scottish Gaelic `yMMM` that contain `Y`. For example,
-  English `@date(calendar = "iso8601", skeleton = "yw")` formats 2021-01-01 as
+  English `@date(calendar = iso8601, skeleton = yw)` formats 2021-01-01 as
   `week 53 of 2020`. Calendar selection does not request an ISO machine-readable date string.
   Numeric local weekday skeletons `e`, `ee`, `c`, and `cc` resolve the locale's pinned weekday
   pattern at build time. Its first weekday is numbered 1; valid `fw`/`rg` preferences and ISO
   rules apply. Selected format fields `e`/`ee` use one/two digits; stand-alone `c`/`cc` both use
-  one digit. The locale's context remains authoritative: `skeleton = "ee"` formats Monday as
+  one digit. The locale's context remains authoritative: `skeleton = ee` formats Monday as
   `2` in English (selected `cc`) and `01` in French (selected `ee`). Default locale digits and
   the selected fixed output offset apply. No weekday-name table or week-year helper is needed
   for a numeric-only request.
@@ -713,7 +725,7 @@ surface. Current guarantees are:
   Mixed Gregorian/ISO requests share symbols and equal week helpers; different selected rules
   compile into separate scalar arithmetic, with no runtime calendar switch.
   Japanese dates follow the pinned era start days, including changes within a year. For example,
-  `@date(calendar = "japanese", skeleton = "Gy")` formats 2019-04-30 as `31 Heisei` and
+  `@date(calendar = japanese, skeleton = Gy)` formats 2019-04-30 as `31 Heisei` and
   2019-05-01 as `1 Reiwa` in English. Japanese non-numeric year patterns use `元` for year one;
   their algorithmic numbering ignores numeric padding widths. Numeric patterns keep ordinary
   year padding. Before the first pinned era, its signed year continues backward. Era selection
@@ -725,7 +737,7 @@ surface. Current guarantees are:
   These labels are compiled literals. Code generation and native previews share a build-time
   `DatePatternPlan` for selected fields/symbols, equal day-period plans, and safe digit substitution.
   Missing required symbols produce structured validation errors. Target emitters retain their
-  bindings and syntax; neither consumes raw CLDR pattern data at runtime. Alternatively, `skeleton = "yMMMd"` or `skeleton = "Hm"`
+  bindings and syntax; neither consumes raw CLDR pattern data at runtime. Alternatively, `skeleton = yMMMd` or `skeleton = Hm`
   selects an exact ID from that locale's pinned selected-calendar `availableFormats`. Skeleton IDs
   cannot be combined with `style` or `time_style`. A repeated year field can also select an
   otherwise identical pinned skeleton: `yyMd` and `yyyyMd` use `yMd`'s locale pattern with
@@ -752,7 +764,7 @@ surface. Current guarantees are:
   above three digits. A fractional field without seconds does not enable this matching rule.
   Outside the two week families below, cross-field substitution, numeric/text conversion,
   and other missing-field synthesis remain unsupported. There is no host-formatting fallback.
-  `skeleton = "F"` formats the ordinal occurrence of the weekday in its month, from 1 to 5:
+  `skeleton = F` formats the ordinal occurrence of the weekday in its month, from 1 to 5:
   days 1–7 produce 1, days 8–14 produce 2, and so on. This single numeric field has an
   intrinsic layout when no exact pinned skeleton exists; exact entries retain precedence.
   It uses the day of month at the selected fixed offset for every supported calendar, with
@@ -767,13 +779,13 @@ surface. Current guarantees are:
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
   first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed Gregorian
   week years for all supported calendars; `y` follows the selected calendar's era rules. `YY` keeps the last two absolute digits and the sign;
-  other widths set the minimum digit count. `skeleton = "yw"` also compiles week-of-year
+  other widths set the minimum digit count. `skeleton = yw` also compiles week-of-year
   field `w` and its CLDR plural-dependent wording. For example, `2021-01-01` is week 53 of
   2020 in `en-GB`, and week 1 of 2021 in `en`. The selected
   [territory week conventions](https://www.unicode.org/reports/tr35/tr35-78/tr35-dates.html#Week_Elements)
   and the reachable wording for weeks 1–53 are compiled into arithmetic and direct text choices;
   generated code contains no CLDR pattern/category table or interpreter.
-  `skeleton = "MMMMW"` compiles week-of-month `W` and its locale-specific month names and
+  `skeleton = MMMMW` compiles week-of-month `W` and its locale-specific month names and
   count-dependent wording through the same plan. Incomplete first weeks are week zero when
   the minimum-days rule requires it; final weeks retain the current month. Thus `2021-01-01`
   renders `week 0 of January` in `en-GB`, while `2021-05-30` renders `week 6 of May` in `en`.
@@ -821,7 +833,7 @@ surface. Current guarantees are:
   numeric `0` and `-1` after the ISO cases. Native Date-object parity remains under remediation.
 
 ```lgl
-created_at = {created @date(style = "long", time_style = "short")}
+created_at = {created @date(style = long, time_style = short)}
 ```
 
 Locale lookup first canonicalizes the BCP 47 tag, then walks the pinned CLDR

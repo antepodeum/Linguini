@@ -359,7 +359,7 @@ fn selector_expression(value: &str, plural: bool, coerce: bool, options: &EcmaOp
 fn apply_formatters(value: String, formatters: &[IrFormatter]) -> (String, bool) {
     let mut produces_string = false;
     let formatted = formatters.iter().fold(value, |current, formatter| {
-        if matches!(formatter.kind, IrFormatterKind::Unknown(_)) {
+        if matches!(formatter.kind(), IrFormatterKind::Unknown(_)) {
             return current;
         }
         produces_string = true;
@@ -397,19 +397,21 @@ mod tests {
     fn only_applied_string_formatters_remove_expression_coercion() {
         let context = ExpressionScope::default();
         let options = EcmaOptions::default();
-        let unknown = IrFormatter {
-            kind: IrFormatterKind::Unknown("custom".to_owned()),
-            arguments: Vec::new(),
-        };
+        let unknown = IrFormatter::new(IrFormatterKind::Unknown("custom".to_owned()), Vec::new());
         for (kind, expected) in [
             (IrFormatterKind::Number, "formatNumber(value)"),
-            (IrFormatterKind::Currency, "formatCurrency(value)"),
+            (IrFormatterKind::Currency, "formatCurrency_code_USD(value)"),
             (IrFormatterKind::Date, "formatDate(value)"),
         ] {
-            let formatter = IrFormatter {
-                kind,
-                arguments: Vec::new(),
+            let arguments = if kind == IrFormatterKind::Currency {
+                vec![linguini_ir::IrFormatterArgument {
+                    name: "code".into(),
+                    value: "USD".into(),
+                }]
+            } else {
+                Vec::new()
             };
+            let formatter = IrFormatter::new(kind, arguments);
             let mut value = expression(IrExpressionKind::Reference, &["value"]);
             let defaults = BTreeMap::from([("value".to_owned(), vec![formatter.clone()])]);
             assert_eq!(

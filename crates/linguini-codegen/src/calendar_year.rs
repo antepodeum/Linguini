@@ -12,23 +12,23 @@ pub enum CalendarYearPlan {
 }
 
 impl CalendarYearPlan {
-    pub fn for_calendar(calendar: &str) -> Option<Self> {
-        Some(match calendar {
-            "gregory" | "gregorian" | "iso8601" => Self::Linear {
+    pub fn for_calendar(calendar: linguini_core::formatting::DateCalendar) -> Self {
+        use linguini_core::formatting::DateCalendar;
+        match calendar {
+            DateCalendar::Gregorian | DateCalendar::Iso8601 => Self::Linear {
                 offset: 0,
                 single_era: false,
             },
-            "buddhist" => Self::Linear {
+            DateCalendar::Buddhist => Self::Linear {
                 offset: 543,
                 single_era: true,
             },
-            "roc" => Self::Linear {
+            DateCalendar::Roc => Self::Linear {
                 offset: -1911,
                 single_era: false,
             },
-            "japanese" => Self::Japanese,
-            _ => return None,
-        })
+            DateCalendar::Japanese => Self::Japanese,
+        }
     }
 
     pub fn single_era(self) -> bool {
@@ -137,7 +137,9 @@ mod tests {
                 [(0, 1912, 0), (1911, 1, 0), (1912, 1, 1), (2024, 113, 1)],
             ),
         ] {
-            let plan = CalendarYearPlan::for_calendar(calendar).unwrap();
+            let plan = CalendarYearPlan::for_calendar(
+                linguini_core::formatting::DateCalendar::parse(calendar).unwrap(),
+            );
             for (input, year, era) in cases {
                 assert_eq!(
                     (plan.year(input, 1, 1), plan.era(input, 1, 1)),
@@ -149,6 +151,6 @@ mod tests {
                 let _ = plan.year(year, 1, 1);
             }
         }
-        assert!(CalendarYearPlan::for_calendar("unknown").is_none());
+        assert!(linguini_core::formatting::DateCalendar::parse("unknown").is_none());
     }
 }

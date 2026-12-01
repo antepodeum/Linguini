@@ -663,6 +663,35 @@ fn structural_wrapping_does_not_split_commas_inside_strings() {
 }
 
 #[test]
+fn bare_formatter_values_round_trip_without_becoming_quoted() {
+    for (kind, source, expected) in [
+        (
+            SourceKind::Schema,
+            "type Price=Decimal@currency(code=EUR,accounting=true)\n",
+            "code = EUR, accounting = true",
+        ),
+        (
+            SourceKind::Locale,
+            "root={value@number(style=percent)}\n",
+            "style = percent",
+        ),
+        (
+            SourceKind::Schema,
+            "type Day=Date@date(calendar=buddhist,skeleton=yMMMd,time_zone=\"+05:30\")\n",
+            "time_zone = \"+05:30\"",
+        ),
+    ] {
+        let output = format_source(kind, source, &FormatOptions::default()).unwrap();
+        assert!(output.contains(expected), "{output}");
+        assert!(!output.contains("\"EUR\"") && !output.contains("\"percent\""));
+        assert_eq!(
+            format_source(kind, &output, &FormatOptions::default()).unwrap(),
+            output
+        );
+    }
+}
+
+#[test]
 fn rejects_empty_annotation_parentheses() {
     for (kind, source) in [
         (SourceKind::Schema, "type Amount = Number @number()\n"),
@@ -756,7 +785,7 @@ fn expression_semantics(expression: &Expression) -> String {
             let arguments = annotation
                 .arguments
                 .iter()
-                .map(|argument| format!("{}={:?}", argument.name.value, argument.value.value))
+                .map(|argument| format!("{}={:?}", argument.name.value, argument.value.as_str()))
                 .collect::<Vec<_>>()
                 .join(",");
             format!("{:?}({arguments})", annotation.kind)

@@ -231,13 +231,12 @@ impl DatePatternPlan {
         calendar: &CalendarFormatData,
         utc_offset: linguini_core::UtcOffset,
     ) -> Result<Self, DatePlanError> {
-        let calendar_year =
-            crate::CalendarYearPlan::for_calendar(calendar.calendar).ok_or_else(|| {
-                DatePatternError::UnsupportedCalendar {
-                    locale: locale.to_owned(),
-                    calendar: calendar.calendar.to_owned(),
-                }
+        let calendar_kind = linguini_core::formatting::DateCalendar::parse(calendar.calendar)
+            .ok_or_else(|| DatePatternError::UnsupportedCalendar {
+                locale: locale.to_owned(),
+                calendar: calendar.calendar.to_owned(),
             })?;
+        let calendar_year = crate::CalendarYearPlan::for_calendar(calendar_kind);
         // CLDR's Japanese year override also applies to matched non-numeric
         // patterns containing the Han year marker, as in ICU SimpleDateFormat.
         let japanese_year = !calendar.japanese_year_patterns.is_empty()
@@ -263,7 +262,7 @@ impl DatePatternPlan {
                     symbol = 'e';
                 }
                 Some(
-                    crate::GregorianWeekYearPlan::for_calendar(locale, calendar.calendar)
+                    crate::GregorianWeekYearPlan::for_calendar(locale, calendar_kind)
                         .ok_or_else(|| DatePatternError::MissingWeekData {
                             locale: locale.to_owned(),
                         })?
@@ -332,7 +331,7 @@ impl DatePatternPlan {
         };
         let week = if fields.iter().any(|field| matches!(field, 'Y' | 'w' | 'W')) {
             Some(
-                crate::GregorianWeekYearPlan::for_calendar(locale, calendar.calendar).ok_or_else(
+                crate::GregorianWeekYearPlan::for_calendar(locale, calendar_kind).ok_or_else(
                     || DatePatternError::MissingWeekData {
                         locale: locale.to_owned(),
                     },

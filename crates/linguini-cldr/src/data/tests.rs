@@ -387,3 +387,16 @@ fn formatting_record_lookups_fit_a_small_stack() {
         .join()
         .expect("small-stack formatting lookups");
 }
+
+#[test]
+fn currency_completion_catalogue_reuses_pinned_symbols() {
+    let codes = super::compiled_currency_codes().collect::<Vec<_>>();
+    assert!(codes.windows(2).all(|pair| pair[0] < pair[1]));
+    assert!(codes
+        .iter()
+        .all(|code| code.len() == 3 && code.bytes().all(|byte| byte.is_ascii_uppercase())));
+    for code in ["EUR", "USD", "RUB", "GBP", "CHF", "JPY"] {
+        assert!(codes.contains(&code));
+        assert!(super::compiled_currency_symbol("en", code).is_some());
+    }
+}

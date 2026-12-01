@@ -1127,7 +1127,7 @@ fn project_expression_analysis_resolves_aliases_and_numeric_plural_arguments() {
            one => Delivered\n\
            _ => Delivered\n\
          }\n\
-         delivery = {Delivered(count)} {fruit.label(count)} {amount @currency} {date @date}\n",
+         delivery = {Delivered(count)} {fruit.label(count)} {amount @currency(code = \"USD\")} {date @date}\n",
     )
     .expect("locale parses");
 

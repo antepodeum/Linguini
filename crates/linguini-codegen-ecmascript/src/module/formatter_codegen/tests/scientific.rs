@@ -253,7 +253,7 @@ for (const value of ["0", "-0", "12.34", "-0.00001234", "1e8191", "1e-8191"]) {
             locale,
             &[
                 request(IrFormatterKind::Number, &[]),
-                request(IrFormatterKind::Currency, &[]),
+                request(IrFormatterKind::Currency, &[("code", "USD")]),
             ],
             false,
         );

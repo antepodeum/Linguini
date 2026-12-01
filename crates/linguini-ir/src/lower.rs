@@ -437,17 +437,17 @@ fn lower_inline_function_input(input: &InlineFunctionInput) -> IrInlineFunctionI
 }
 
 fn lower_formatter(annotation: &Annotation) -> IrFormatter {
-    IrFormatter {
-        kind: annotation.kind.clone(),
-        arguments: annotation
+    IrFormatter::new(
+        annotation.kind.clone(),
+        annotation
             .arguments
             .iter()
             .map(|argument| IrFormatterArgument {
                 name: argument.name.value.clone(),
-                value: argument.value.value.clone(),
+                value: argument.value.as_str().to_owned(),
             })
             .collect(),
-    }
+    )
 }
 
 fn docs(docs: &[DocComment]) -> Vec<String> {
