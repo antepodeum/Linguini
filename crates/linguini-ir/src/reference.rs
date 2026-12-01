@@ -1820,12 +1820,12 @@ fn validate_formatters(
                 ("number", "style")
                     if !matches!(
                         argument.value.as_str(),
-                        "decimal" | "percent" | "scientific" | "engineering"
+                        "decimal" | "percent" | "permille" | "scientific" | "engineering"
                     ) =>
                 {
                     errors.push(IrReferenceError::new(
                         "IR031",
-                        "number formatter option `style` must be decimal, percent, scientific, or engineering",
+                        "number formatter option `style` must be decimal, percent, permille, scientific, or engineering",
                         span,
                     ));
                 }

@@ -57,16 +57,30 @@ pub struct NumberFormatPlan {
 }
 
 impl NumberFormatPlan {
-    /// Resolve decimal, percent, scientific, or engineering style from pinned locale data.
+    /// Resolve decimal, percent, per-mille, scientific, or engineering style from pinned locale data.
     /// Unsupported locales/styles or invalid compiled patterns return `None`.
     pub fn number(locale: &str, style: &str) -> Option<Self> {
-        let numbers = linguini_cldr::compiled_number_formatting(locale)?;
+        Self::number_for_data(linguini_cldr::compiled_number_formatting(locale)?, style)
+    }
+
+    fn number_for_data(mut numbers: NumberFormatData, style: &str) -> Option<Self> {
         let mut pattern = match style {
             "decimal" => numbers.decimal_pattern,
-            "percent" => numbers.percent_pattern,
+            "percent" | "permille" => numbers.percent_pattern,
             "scientific" | "engineering" => numbers.scientific_pattern,
             _ => return None,
         };
+        if style == "permille" {
+            // Override a semantic scaling slot, leaving quoted/literal percent text intact.
+            if pattern.positive.scale != 100 {
+                return None;
+            }
+            pattern.positive.scale = 1000;
+            if let Some(negative) = &mut pattern.negative {
+                negative.scale = 1000;
+            }
+            numbers.percent_sign = numbers.per_mille_sign;
+        }
         if style == "engineering" {
             // Fix exponent layout, retaining pinned fraction/significant digits, affixes, and symbols.
             // Some locale scientific patterns omit E entirely, so supply its minimum width.
@@ -178,7 +192,7 @@ impl NumberFormatPlan {
         rounding: Option<&str>,
     ) -> Option<Self> {
         let positive = &pattern.positive;
-        let affix = |value| resolve_affix(value, symbol, code);
+        let affix = |value| resolve_affix(value, symbol, code, numbers);
         let prefix = affix(positive.prefix)?;
         let suffix = affix(positive.suffix)?;
         let negative_prefix = pattern.negative.as_ref().map_or_else(
@@ -242,7 +256,12 @@ impl NumberFormatPlan {
     }
 }
 
-fn resolve_affix(affix: NumberAffix, symbol: Option<&str>, code: Option<&str>) -> Option<String> {
+fn resolve_affix(
+    affix: NumberAffix,
+    symbol: Option<&str>,
+    code: Option<&str>,
+    numbers: &NumberFormatData,
+) -> Option<String> {
     match affix {
         NumberAffix::Literal(text) => Some(text.to_owned()),
         NumberAffix::CurrencySymbol => Some(symbol.unwrap_or("¤").to_owned()),
@@ -251,6 +270,8 @@ fn resolve_affix(affix: NumberAffix, symbol: Option<&str>, code: Option<&str>) -
             .iter()
             .map(|part| match part {
                 NumberAffixPart::Literal(text) => Some(*text),
+                NumberAffixPart::PercentSymbol => Some(numbers.percent_sign),
+                NumberAffixPart::PerMilleSymbol => Some(numbers.per_mille_sign),
                 NumberAffixPart::CurrencySymbol => Some(symbol.unwrap_or("¤")),
                 NumberAffixPart::CurrencyCode => code,
             })

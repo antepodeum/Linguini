@@ -610,6 +610,14 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       preserving bidirectional marks and literal digits within those symbols. Standard scientific
       and engineering notation are now source-selectable (GEN-A92/A127); other unimplemented
       styles retain their OPT-A1/A2 scope.
+      Per-mille is now source-selectable through the same numeric plan (GEN-A147). Compiler
+      affixes retain distinct unquoted scaling slots; selected percent layout/precision resolves
+      its pinned per-mille symbol and scale 1000 without replacing quoted text. All 766 numeric
+      records resolve both styles. Thirteen locale plans provide 325 independent ICU outcomes;
+      native source paths, every module shape, strict declaration/JSDoc consumers, and actual
+      prerender/live SSR/hydration/no-JS checks pass. Twenty-four pre-existing complete style
+      consumers retain their hashes; eight new per-mille consumers use one import-free chunk.
+      Other styles and the broader pattern semantics remain open.
       Offline numeric-pattern parsing now honors padding escape characters, restricts padding
       to the four component boundaries, and treats rounding digits 1–9 as mandatory digits
       (GEN-A65). It reuses the shared padding model. All 24 maintainer, 60 common planner, and

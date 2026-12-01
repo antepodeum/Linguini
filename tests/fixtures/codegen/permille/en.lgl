@@ -1,0 +1,7 @@
+fn Echo(value: String) { _ => {value} }
+impl Mode {
+  receipt {
+    form label(value: Decimal) { _ => {value @number(style = "permille")} }
+  }
+}
+root = {value}|{Echo(value @number(style = "permille"))}|{mode.label(value)}

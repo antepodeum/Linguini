@@ -52,7 +52,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "license": "Unicode-3.0"
         },
         "inputs": {
-            "profile": "locale-aliases+parent-locales+likely-subtags+bcp47-extension-aliases+plurals+currency-fractions+default-numbering-systems+default-numbers+default-currency+decimal-separator-visibility+currency-affix-parts+currency-alpha-patterns+borrowed-formatting-lookups+scientific-integer-widths+standard-scientific-patterns+four-calendars+day-periods+week-data+week-preference-validity+subdivision-aliases+subdivision-validity+zone-formats+narrow-currency-symbols+source-locales+default-content+layout-v15",
+            "profile": "locale-aliases+parent-locales+likely-subtags+bcp47-extension-aliases+plurals+currency-fractions+default-numbering-systems+default-numbers+default-currency+decimal-separator-visibility+currency-affix-parts+currency-alpha-patterns+borrowed-formatting-lookups+scientific-integer-widths+standard-scientific-patterns+four-calendars+day-periods+week-data+week-preference-validity+subdivision-aliases+subdivision-validity+zone-formats+narrow-currency-symbols+source-locales+default-content+scaling-symbol-slots+layout-v16",
             "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
             "tree_sha256": source.source_tree_sha256(),
             "file_count": source.input_file_count(),
@@ -151,9 +151,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "9c5f2765e50b3fa81f1b1157dc50aa9bd601ad441ced5ffd0a53e03e1e529431";
+        "915e3169cf8ac21ec162fb7628de8c59df09ecc3e5ae346c148cb721e4536e33";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "b95d8f58f57570b08af51c96626eb0a3f549f9f6887fae25ab2bd6d1cb4684a0";
+        "96e101d9301c564f473ab5790170cd0c62c1ffb0c7c1449ab4122c571888ea4e";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {

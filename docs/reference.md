@@ -596,6 +596,9 @@ surface. Current guarantees are:
   `@number(style = "percent")` instead selects the locale's pinned percent pattern. It scales
   the exact input by 100 before rounding, retaining localized percent placement, spacing, signs,
   grouping, and digits. For example, English `0.125` becomes `13%`; the input is a ratio.
+  `@number(style = "permille")` uses the same locale layout and precision with the pinned
+  per-mille symbol and scaling by 1000. English `0.125` becomes `125‰`; French uses `125 ‰`.
+  Both styles round after exact decimal scaling, so `0.0005` becomes English `1‰`.
   The numeric expansion limit also applies after scaling. `style = "decimal"` is equivalent
   to plain `@number` and shares its generated formatter. `@number(style = "scientific")`
   selects the locale's pinned standard scientific pattern; English `1234.5` becomes `1.2345E3`.
@@ -605,8 +608,8 @@ surface. Current guarantees are:
   `@number(style = "engineering")` uses exponent groups of three: English `12345.678` becomes
   `12.345678E3`. It retains locale affixes and fraction/significant-digit requirements, adding
   a minimal exponent where the pinned scientific pattern has none. Exponent symbols, signs,
-  and digits remain localized. Styles must be static `decimal`, `percent`, `scientific`, or
-  `engineering` values; other styles and unknown options fail validation. All four work in
+  and digits remain localized. Styles must be static `decimal`, `percent`, `permille`, `scientific`, or
+  `engineering` values; other styles and unknown options fail validation. All five work in
   aliases, annotations, nested call arguments, inline bindings, previews, and SSR. Compact,
   caller-selected significant precision, and caller-selected numbering-system styles are not exposed.
 - `@currency` requires a three-letter ASCII code, matched without case sensitivity. Equivalent

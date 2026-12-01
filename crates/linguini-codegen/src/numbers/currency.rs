@@ -99,7 +99,9 @@ fn currency_boundary_is_letter(affix: NumberAffix, symbol: &str, prefix: bool) -
     }
     .is_some_and(is_letter);
     let slot = |part: &NumberAffixPart| match part {
-        NumberAffixPart::Literal(_) => None,
+        NumberAffixPart::Literal(_)
+        | NumberAffixPart::PercentSymbol
+        | NumberAffixPart::PerMilleSymbol => None,
         NumberAffixPart::CurrencySymbol => Some(symbol_is_letter),
         // Resolved ISO currency codes consist of three ASCII letters.
         NumberAffixPart::CurrencyCode => Some(true),

@@ -2815,3 +2815,54 @@ project-owned Russian rules and an independent English classifier in the same pr
 the documented boundaries remain separate. Scoped Clippy and dependent CLI compilation pass.
 This is compiler/API cleanup, with no claimed application-byte, timing,
 request, or retained-heap improvement. Broader specialization and page-delivery work remains open.
+
+
+## Per-mille requests and scaling-slot provenance
+
+GEN-A147 adds `@number(style = "permille")` through the existing common numeric plan and
+arithmetic templates. It retains the pinned percent layout/precision while selecting scale
+1000 and the locale's per-mille sign. Unquoted percent/per-mille marks remain typed compiler
+slots; quoted marks remain literals. This follows the scaling-symbol semantics in
+[UTS #35 48.2 number patterns](https://www.unicode.org/reports/tr35/48/tr35-numbers.html#Number_Format_Patterns).
+Generated code contains the resolved affixes and selected scale helper, with no CLDR pattern,
+symbol-slot model, style dispatcher, or additional runtime dependency.
+
+All 766 distinct numeric records resolve both styles. The independent ICU 78.3 corpus has
+13 locale plans and 325 outcomes, including localized/supplementary digits, bidirectional marks,
+grouping thresholds, negative zero, and rounding after scaling. Eight native source paths add
+2,600 comparisons. Ordinary/physical/standalone modules preserve positional/named calls,
+coercion counts, thrown error identity, expansion limits, and nonfinite inputs. All 267 emitter,
+101 common planner, 45 CLDR, 39 maintainer, and 61 IR unit tests pass; the external SDK boundary,
+strict TS 5.9/6 declarations and the same consumer using only JSDoc, and scoped all-target
+Clippy pass. Existing generated snapshots remain unchanged.
+
+`tests/support/number-style-costs.mjs` executes three actual calls sharing one formatter in
+complete selected-locale consumers. All 24 existing percent/scientific/engineering chunks retain
+their SHA-256 hashes against `03d9e8f`. New per-mille consumers each have one import-free chunk:
+
+| Locale | Vite | Raw | Gzip | Brotli |
+| --- | --- | ---: | ---: | ---: |
+| en | 7.3.3 | 2,081 | 1,073 | 983 |
+| en | 8.0.13 | 2,036 | 1,037 | 947 |
+| fr | 7.3.3 | 2,085 | 1,084 | 992 |
+| fr | 8.0.13 | 2,042 | 1,044 | 954 |
+| ar-EG | 7.3.3 | 2,173 | 1,141 | 1,039 |
+| ar-EG | 8.0.13 | 2,126 | 1,104 | 1,005 |
+| ff-Adlm | 7.3.3 | 2,176 | 1,124 | 1,031 |
+| ff-Adlm | 8.0.13 | 2,129 | 1,089 | 998 |
+
+The actual Kit fixture adds one used per-mille message to the existing formatter page:
+23 records, including 20 functions, remain in one selected-locale payload. English grows from
+18,532/7,212/5,615 to 19,075/7,261/5,639 raw/gzip/Brotli; French grows from
+18,902/7,271/5,666 to 19,451/7,320/5,747. Prerender, concurrent live SSR, hydration,
+selected-locale requests, and JavaScript-disabled output pass. This is additive feature cost;
+no byte-reduction, timing, or retained-heap gain is claimed.
+
+Offline regeneration reproduces the pinned compiler artifact and manifest. Input tree
+`937d1aade339fab187c31e2910120bb9c0de3a723d0c7dd59e749c06b5ec0436` is unchanged.
+Only `generated_number_formatting` changes; the other 24 generated sections retain their bytes.
+The artifact grows by 63,455 to 18,947,494 bytes, SHA-256
+`915e3169cf8ac21ec162fb7628de8c59df09ecc3e5ae346c148cb721e4536e33`;
+manifest SHA-256 is `96e101d9301c564f473ab5790170cd0c62c1ffb0c7c1449ab4122c571888ea4e`.
+The profile ends in `scaling-symbol-slots+layout-v16`. These are compiler inputs, not application
+payloads. Broader number-pattern, style, and exact page-delivery requirements remain open.

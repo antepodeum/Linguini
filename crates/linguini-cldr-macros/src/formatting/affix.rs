@@ -46,10 +46,13 @@ pub(super) fn compile_affix(
                         ));
                     }
                     scale = if character == '%' { 100 } else { 1000 };
-                    literal.push_str(if character == '%' {
-                        &symbols.percent
+                    if !literal.is_empty() {
+                        parts.push(NumberAffixPart::Literal(std::mem::take(&mut literal)));
+                    }
+                    parts.push(if character == '%' {
+                        NumberAffixPart::PercentSymbol
                     } else {
-                        &symbols.per_mille
+                        NumberAffixPart::PerMilleSymbol
                     });
                 }
                 '¤' if !quoted => {
@@ -106,6 +109,8 @@ pub(super) fn affix_tokens(parts: &[NumberAffixPart<String>]) -> TokenStream {
         parts => {
             let parts = parts.iter().map(|part| match part {
                 NumberAffixPart::Literal(text) => quote! { NumberAffixPart::Literal(#text) },
+                NumberAffixPart::PercentSymbol => quote! { NumberAffixPart::PercentSymbol },
+                NumberAffixPart::PerMilleSymbol => quote! { NumberAffixPart::PerMilleSymbol },
                 NumberAffixPart::CurrencySymbol => quote! { NumberAffixPart::CurrencySymbol },
                 NumberAffixPart::CurrencyCode => quote! { NumberAffixPart::CurrencyCode },
             });

@@ -1,0 +1,1409 @@
+{
+  "oracle": "ICU 78.3; exact decimal inputs; pinned percent layout with unquoted scaling slots changed to per-mille; half-up rounding; full Unicode digits in numeric fields",
+  "cases": [
+    {
+      "locale": "en",
+      "percent_pattern": "#,##0%",
+      "pattern": "#,##0‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0‰"
+        },
+        {
+          "input": "-0",
+          "expected": "-0‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "5‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "5‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "10‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "15‰"
+        },
+        {
+          "input": "1",
+          "expected": "1,000‰"
+        },
+        {
+          "input": "-1",
+          "expected": "-1,000‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "10,000‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "100,000‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "1,000,000‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234,567‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1,234,567‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345,678,901,234,567,890,123‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "0‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "1,000,000,000‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1,000,000,000‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "0‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "1‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-1‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "1‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "2‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "1,000‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-1,000‰"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "percent_pattern": "#,##0 %",
+      "pattern": "#,##0 ‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "-0",
+          "expected": "-0 ‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "5 ‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "5 ‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5 ‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "10 ‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "15 ‰"
+        },
+        {
+          "input": "1",
+          "expected": "1 000 ‰"
+        },
+        {
+          "input": "-1",
+          "expected": "-1 000 ‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "10 000 ‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "100 000 ‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "1 000 000 ‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1 234 567 ‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1 234 567 ‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12 345 678 901 234 567 890 123 ‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "1 000 000 000 ‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1 000 000 000 ‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "1 ‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-1 ‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "1 ‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "2 ‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "1 000 ‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-1 000 ‰"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "percent_pattern": "#,##0 %",
+      "pattern": "#,##0 ‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "-0",
+          "expected": "-0 ‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "5 ‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "5 ‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5 ‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "10 ‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "15 ‰"
+        },
+        {
+          "input": "1",
+          "expected": "1 000 ‰"
+        },
+        {
+          "input": "-1",
+          "expected": "-1 000 ‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "10 000 ‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "100 000 ‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "1 000 000 ‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1 234 567 ‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1 234 567 ‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12 345 678 901 234 567 890 123 ‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "1 000 000 000 ‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1 000 000 000 ‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "1 ‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-1 ‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "1 ‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "2 ‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "1 000 ‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-1 000 ‰"
+        }
+      ]
+    },
+    {
+      "locale": "ar",
+      "percent_pattern": "#,##0%",
+      "pattern": "#,##0‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0‰"
+        },
+        {
+          "input": "-0",
+          "expected": "‎-0‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "5‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "5‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "‎-5‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "10‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "15‰"
+        },
+        {
+          "input": "1",
+          "expected": "1,000‰"
+        },
+        {
+          "input": "-1",
+          "expected": "‎-1,000‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "10,000‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "100,000‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "1,000,000‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234,567‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "‎-1,234,567‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345,678,901,234,567,890,123‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "0‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "1,000,000,000‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "‎-1,000,000,000‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "0‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "1‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "‎-1‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "1‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "2‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "1,000‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "‎-1,000‰"
+        }
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "percent_pattern": "#,##0%",
+      "pattern": "#,##0‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "٠؉"
+        },
+        {
+          "input": "-0",
+          "expected": "؜-٠؉"
+        },
+        {
+          "input": "0.0049",
+          "expected": "٥؉"
+        },
+        {
+          "input": "0.005",
+          "expected": "٥؉"
+        },
+        {
+          "input": "-0.005",
+          "expected": "؜-٥؉"
+        },
+        {
+          "input": "0.0099",
+          "expected": "١٠؉"
+        },
+        {
+          "input": "0.015",
+          "expected": "١٥؉"
+        },
+        {
+          "input": "1",
+          "expected": "١٬٠٠٠؉"
+        },
+        {
+          "input": "-1",
+          "expected": "؜-١٬٠٠٠؉"
+        },
+        {
+          "input": "9.99995",
+          "expected": "١٠٬٠٠٠؉"
+        },
+        {
+          "input": "99.99995",
+          "expected": "١٠٠٬٠٠٠؉"
+        },
+        {
+          "input": "999.99995",
+          "expected": "١٬٠٠٠٬٠٠٠؉"
+        },
+        {
+          "input": "1234.567",
+          "expected": "١٬٢٣٤٬٥٦٧؉"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "؜-١٬٢٣٤٬٥٦٧؉"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "١٢٬٣٤٥٬٦٧٨٬٩٠١٬٢٣٤٬٥٦٧٬٨٩٠٬١٢٣؉"
+        },
+        {
+          "input": "1e-7",
+          "expected": "٠؉"
+        },
+        {
+          "input": "1e6",
+          "expected": "١٬٠٠٠٬٠٠٠٬٠٠٠؉"
+        },
+        {
+          "input": "-1e6",
+          "expected": "؜-١٬٠٠٠٬٠٠٠٬٠٠٠؉"
+        },
+        {
+          "input": "0.00049",
+          "expected": "٠؉"
+        },
+        {
+          "input": "0.0005",
+          "expected": "١؉"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "؜-١؉"
+        },
+        {
+          "input": "0.00099",
+          "expected": "١؉"
+        },
+        {
+          "input": "0.0015",
+          "expected": "٢؉"
+        },
+        {
+          "input": "0.9995",
+          "expected": "١٬٠٠٠؉"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "؜-١٬٠٠٠؉"
+        }
+      ]
+    },
+    {
+      "locale": "fa",
+      "percent_pattern": "#,##0%",
+      "pattern": "#,##0‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "۰؉"
+        },
+        {
+          "input": "-0",
+          "expected": "‎−۰؉"
+        },
+        {
+          "input": "0.0049",
+          "expected": "۵؉"
+        },
+        {
+          "input": "0.005",
+          "expected": "۵؉"
+        },
+        {
+          "input": "-0.005",
+          "expected": "‎−۵؉"
+        },
+        {
+          "input": "0.0099",
+          "expected": "۱۰؉"
+        },
+        {
+          "input": "0.015",
+          "expected": "۱۵؉"
+        },
+        {
+          "input": "1",
+          "expected": "۱٬۰۰۰؉"
+        },
+        {
+          "input": "-1",
+          "expected": "‎−۱٬۰۰۰؉"
+        },
+        {
+          "input": "9.99995",
+          "expected": "۱۰٬۰۰۰؉"
+        },
+        {
+          "input": "99.99995",
+          "expected": "۱۰۰٬۰۰۰؉"
+        },
+        {
+          "input": "999.99995",
+          "expected": "۱٬۰۰۰٬۰۰۰؉"
+        },
+        {
+          "input": "1234.567",
+          "expected": "۱٬۲۳۴٬۵۶۷؉"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "‎−۱٬۲۳۴٬۵۶۷؉"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "۱۲٬۳۴۵٬۶۷۸٬۹۰۱٬۲۳۴٬۵۶۷٬۸۹۰٬۱۲۳؉"
+        },
+        {
+          "input": "1e-7",
+          "expected": "۰؉"
+        },
+        {
+          "input": "1e6",
+          "expected": "۱٬۰۰۰٬۰۰۰٬۰۰۰؉"
+        },
+        {
+          "input": "-1e6",
+          "expected": "‎−۱٬۰۰۰٬۰۰۰٬۰۰۰؉"
+        },
+        {
+          "input": "0.00049",
+          "expected": "۰؉"
+        },
+        {
+          "input": "0.0005",
+          "expected": "۱؉"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "‎−۱؉"
+        },
+        {
+          "input": "0.00099",
+          "expected": "۱؉"
+        },
+        {
+          "input": "0.0015",
+          "expected": "۲؉"
+        },
+        {
+          "input": "0.9995",
+          "expected": "۱٬۰۰۰؉"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "‎−۱٬۰۰۰؉"
+        }
+      ]
+    },
+    {
+      "locale": "sv",
+      "percent_pattern": "#,##0 %",
+      "pattern": "#,##0 ‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "-0",
+          "expected": "−0 ‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "5 ‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "5 ‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "−5 ‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "10 ‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "15 ‰"
+        },
+        {
+          "input": "1",
+          "expected": "1 000 ‰"
+        },
+        {
+          "input": "-1",
+          "expected": "−1 000 ‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "10 000 ‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "100 000 ‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "1 000 000 ‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1 234 567 ‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "−1 234 567 ‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12 345 678 901 234 567 890 123 ‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "1 000 000 000 ‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "−1 000 000 000 ‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "1 ‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "−1 ‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "1 ‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "2 ‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "1 000 ‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "−1 000 ‰"
+        }
+      ]
+    },
+    {
+      "locale": "ee",
+      "percent_pattern": "#,##0%",
+      "pattern": "#,##0‰",
+      "minimum_grouping_digits": 3,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0‰"
+        },
+        {
+          "input": "-0",
+          "expected": "-0‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "5‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "5‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "10‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "15‰"
+        },
+        {
+          "input": "1",
+          "expected": "1000‰"
+        },
+        {
+          "input": "-1",
+          "expected": "-1000‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "10000‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "100,000‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "1,000,000‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1,234,567‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1,234,567‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,345,678,901,234,567,890,123‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "0‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "1,000,000,000‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1,000,000,000‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "0‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "1‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-1‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "1‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "2‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "1000‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-1000‰"
+        }
+      ]
+    },
+    {
+      "locale": "es",
+      "percent_pattern": "#,##0 %",
+      "pattern": "#,##0 ‰",
+      "minimum_grouping_digits": 2,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "-0",
+          "expected": "-0 ‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "5 ‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "5 ‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5 ‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "10 ‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "15 ‰"
+        },
+        {
+          "input": "1",
+          "expected": "1000 ‰"
+        },
+        {
+          "input": "-1",
+          "expected": "-1000 ‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "10.000 ‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "100.000 ‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "1.000.000 ‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "1.234.567 ‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-1.234.567 ‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12.345.678.901.234.567.890.123 ‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "1.000.000.000 ‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1.000.000.000 ‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "0 ‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "1 ‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-1 ‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "1 ‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "2 ‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "1000 ‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-1000 ‰"
+        }
+      ]
+    },
+    {
+      "locale": "tr",
+      "percent_pattern": "%#,##0",
+      "pattern": "‰#,##0",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "‰0"
+        },
+        {
+          "input": "-0",
+          "expected": "-‰0"
+        },
+        {
+          "input": "0.0049",
+          "expected": "‰5"
+        },
+        {
+          "input": "0.005",
+          "expected": "‰5"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-‰5"
+        },
+        {
+          "input": "0.0099",
+          "expected": "‰10"
+        },
+        {
+          "input": "0.015",
+          "expected": "‰15"
+        },
+        {
+          "input": "1",
+          "expected": "‰1.000"
+        },
+        {
+          "input": "-1",
+          "expected": "-‰1.000"
+        },
+        {
+          "input": "9.99995",
+          "expected": "‰10.000"
+        },
+        {
+          "input": "99.99995",
+          "expected": "‰100.000"
+        },
+        {
+          "input": "999.99995",
+          "expected": "‰1.000.000"
+        },
+        {
+          "input": "1234.567",
+          "expected": "‰1.234.567"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-‰1.234.567"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "‰12.345.678.901.234.567.890.123"
+        },
+        {
+          "input": "1e-7",
+          "expected": "‰0"
+        },
+        {
+          "input": "1e6",
+          "expected": "‰1.000.000.000"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-‰1.000.000.000"
+        },
+        {
+          "input": "0.00049",
+          "expected": "‰0"
+        },
+        {
+          "input": "0.0005",
+          "expected": "‰1"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-‰1"
+        },
+        {
+          "input": "0.00099",
+          "expected": "‰1"
+        },
+        {
+          "input": "0.0015",
+          "expected": "‰2"
+        },
+        {
+          "input": "0.9995",
+          "expected": "‰1.000"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-‰1.000"
+        }
+      ]
+    },
+    {
+      "locale": "hi",
+      "percent_pattern": "#,##,##0%",
+      "pattern": "#,##,##0‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "0‰"
+        },
+        {
+          "input": "-0",
+          "expected": "-0‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "5‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "5‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-5‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "10‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "15‰"
+        },
+        {
+          "input": "1",
+          "expected": "1,000‰"
+        },
+        {
+          "input": "-1",
+          "expected": "-1,000‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "10,000‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "1,00,000‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "10,00,000‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "12,34,567‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-12,34,567‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "12,34,56,78,90,12,34,56,78,90,123‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "0‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "1,00,00,00,000‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-1,00,00,00,000‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "0‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "1‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-1‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "1‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "2‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "1,000‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-1,000‰"
+        }
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "percent_pattern": "#,##0%",
+      "pattern": "#,##0‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "𞥐‰"
+        },
+        {
+          "input": "-0",
+          "expected": "-𞥐‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "𞥕‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "𞥕‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-𞥕‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "𞥑𞥐‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "𞥑𞥕‰"
+        },
+        {
+          "input": "1",
+          "expected": "𞥑⹁𞥐𞥐𞥐‰"
+        },
+        {
+          "input": "-1",
+          "expected": "-𞥑⹁𞥐𞥐𞥐‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "𞥑𞥐⹁𞥐𞥐𞥐‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "𞥑𞥐𞥐⹁𞥐𞥐𞥐‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "𞥑⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "𞥑⹁𞥒𞥓𞥔⹁𞥕𞥖𞥗‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-𞥑⹁𞥒𞥓𞥔⹁𞥕𞥖𞥗‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "𞥑𞥒⹁𞥓𞥔𞥕⹁𞥖𞥗𞥘⹁𞥙𞥐𞥑⹁𞥒𞥓𞥔⹁𞥕𞥖𞥗⹁𞥘𞥙𞥐⹁𞥑𞥒𞥓‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "𞥐‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "𞥑⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-𞥑⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐⹁𞥐𞥐𞥐‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "𞥐‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "𞥑‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-𞥑‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "𞥑‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "𞥒‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "𞥑⹁𞥐𞥐𞥐‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-𞥑⹁𞥐𞥐𞥐‰"
+        }
+      ]
+    },
+    {
+      "locale": "ccp",
+      "percent_pattern": "#,##0%",
+      "pattern": "#,##0‰",
+      "minimum_grouping_digits": 1,
+      "samples": [
+        {
+          "input": "0",
+          "expected": "𑄶‰"
+        },
+        {
+          "input": "-0",
+          "expected": "-𑄶‰"
+        },
+        {
+          "input": "0.0049",
+          "expected": "𑄻‰"
+        },
+        {
+          "input": "0.005",
+          "expected": "𑄻‰"
+        },
+        {
+          "input": "-0.005",
+          "expected": "-𑄻‰"
+        },
+        {
+          "input": "0.0099",
+          "expected": "𑄷𑄶‰"
+        },
+        {
+          "input": "0.015",
+          "expected": "𑄷𑄻‰"
+        },
+        {
+          "input": "1",
+          "expected": "𑄷,𑄶𑄶𑄶‰"
+        },
+        {
+          "input": "-1",
+          "expected": "-𑄷,𑄶𑄶𑄶‰"
+        },
+        {
+          "input": "9.99995",
+          "expected": "𑄷𑄶,𑄶𑄶𑄶‰"
+        },
+        {
+          "input": "99.99995",
+          "expected": "𑄷𑄶𑄶,𑄶𑄶𑄶‰"
+        },
+        {
+          "input": "999.99995",
+          "expected": "𑄷,𑄶𑄶𑄶,𑄶𑄶𑄶‰"
+        },
+        {
+          "input": "1234.567",
+          "expected": "𑄷,𑄸𑄹𑄺,𑄻𑄼𑄽‰"
+        },
+        {
+          "input": "-1234.567",
+          "expected": "-𑄷,𑄸𑄹𑄺,𑄻𑄼𑄽‰"
+        },
+        {
+          "input": "12345678901234567890.123456",
+          "expected": "𑄷𑄸,𑄹𑄺𑄻,𑄼𑄽𑄾,𑄿𑄶𑄷,𑄸𑄹𑄺,𑄻𑄼𑄽,𑄾𑄿𑄶,𑄷𑄸𑄹‰"
+        },
+        {
+          "input": "1e-7",
+          "expected": "𑄶‰"
+        },
+        {
+          "input": "1e6",
+          "expected": "𑄷,𑄶𑄶𑄶,𑄶𑄶𑄶,𑄶𑄶𑄶‰"
+        },
+        {
+          "input": "-1e6",
+          "expected": "-𑄷,𑄶𑄶𑄶,𑄶𑄶𑄶,𑄶𑄶𑄶‰"
+        },
+        {
+          "input": "0.00049",
+          "expected": "𑄶‰"
+        },
+        {
+          "input": "0.0005",
+          "expected": "𑄷‰"
+        },
+        {
+          "input": "-0.0005",
+          "expected": "-𑄷‰"
+        },
+        {
+          "input": "0.00099",
+          "expected": "𑄷‰"
+        },
+        {
+          "input": "0.0015",
+          "expected": "𑄸‰"
+        },
+        {
+          "input": "0.9995",
+          "expected": "𑄷,𑄶𑄶𑄶‰"
+        },
+        {
+          "input": "-0.9995",
+          "expected": "-𑄷,𑄶𑄶𑄶‰"
+        }
+      ]
+    }
+  ]
+}

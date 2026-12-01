@@ -4,6 +4,19 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Per-mille requests and numeric symbol slots
+
+Rebuild generated output to use `@number(style = "permille")`, including typed defaults,
+functions/forms, native previews, and SSR. Input is a ratio: English `0.125` produces `125‰`.
+Existing styles keep their output. The new style uses the locale's percent layout and precision,
+with exact scaling by 1000 and its pinned per-mille symbol.
+
+Rust callers constructing `NumberFormatData` must initialize `percent_sign` and
+`per_mille_sign`. Exhaustive matches on `NumberAffixPart` must handle `PercentSymbol` and
+`PerMilleSymbol`, resolving them from that selected symbol context. Unquoted scaling marks
+remain semantic slots in compiler data; quoted `%` and `‰` remain literal text. Prefer compiled
+locale data and `NumberFormatPlan` when producing final affixes.
+
 ## Validated ECMAScript project options
 
 Remove imports and construction of `EcmaOptions`. That legacy type was still exported but no

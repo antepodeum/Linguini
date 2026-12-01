@@ -6,6 +6,10 @@ fn corpus(style: &str) -> serde_json::Value {
             env!("CARGO_MANIFEST_DIR"),
             "/../../tests/fixtures/codegen/percent-styles.json"
         )),
+        "permille" => include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/codegen/permille-styles.json"
+        )),
         "scientific" => include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../tests/fixtures/codegen/scientific-styles.json"
@@ -21,7 +25,7 @@ fn corpus(style: &str) -> serde_json::Value {
 
 #[test]
 fn selected_numeric_styles_execute_the_independent_icu_corpora() {
-    for style in ["percent", "scientific", "engineering"] {
+    for style in ["percent", "permille", "scientific", "engineering"] {
         let selected = request(IrFormatterKind::Number, &[("style", style)]);
         let name = formatter_binding(&selected);
         for case in corpus(style)["cases"].as_array().unwrap() {
@@ -35,10 +39,14 @@ fn selected_numeric_styles_execute_the_independent_icu_corpora() {
                 "formatCurrency",
                 "coerceDate",
                 "roundTo3FractionDigits",
+                "PercentSymbol",
+                "PerMilleSymbol",
+                "per_mille_sign",
+                "percentFormats",
             ] {
                 assert!(!runtime.contains(absent), "{}: {absent}", case["locale"]);
             }
-            if style == "percent" {
+            if matches!(style, "percent" | "permille") {
                 assert!(!runtime.contains("scientific"));
             } else {
                 assert!(!runtime.contains("scaleBy"));
@@ -59,14 +67,19 @@ for(const {{input,expected}} of {samples}) {{
 }}
 for(const input of [NaN,Infinity,-Infinity]) assert.equal({name}(input),String(input));
 for(const input of ['--1','1e8192','9'.repeat(8193),BigInt('9'.repeat(8193))]) assert.throws(()=>{name}(input),RangeError);
-if({style:?}==='percent') for(const input of ['9'.repeat(8191),BigInt('9'.repeat(8191))]) assert.throws(()=>{name}(input),RangeError);
+if({scaled}) for(const input of ['9'.repeat({limit}+1),BigInt('9'.repeat({limit}+1))]) assert.throws(()=>{name}(input),RangeError);
 assert.doesNotThrow(()=>{name}('9'.repeat({limit})));
 const marker=Error('coercion failed');
 assert.throws(()=>{name}({{toString(){{throw marker;}}}}),error=>error===marker);
 console.log('ok');
 "#,
                 samples = case["samples"],
-                limit = if style == "percent" { 8190 } else { 8192 }
+                scaled = matches!(style, "percent" | "permille"),
+                limit = match style {
+                    "percent" => 8190,
+                    "permille" => 8189,
+                    _ => 8192,
+                }
             );
             assert_eq!(execute(&script), "ok", "{}", case["locale"]);
         }
@@ -75,7 +88,7 @@ console.log('ok');
 
 #[test]
 fn numeric_style_fixtures_share_only_selected_helpers() {
-    for style in ["percent", "scientific", "engineering"] {
+    for style in ["percent", "permille", "scientific", "engineering"] {
         let mut bindings = DigitBindings::default();
         let mut plans = Vec::new();
         let mut source = crate::templates::render(
@@ -100,6 +113,10 @@ fn numeric_style_fixtures_share_only_selected_helpers() {
             usize::from(style == "percent")
         );
         assert_eq!(
+            source.matches("function scaleBy1000(").count(),
+            usize::from(style == "permille")
+        );
+        assert_eq!(
             source
                 .matches("function scientificGeneratedDecimal(")
                 .count(),
@@ -116,18 +133,21 @@ fn numeric_style_fixtures_share_only_selected_helpers() {
             usize::from(style == "engineering")
         );
         let filename = match style {
-            "percent" => "percent.js",
-            "scientific" => "scientific-style.js",
-            "engineering" => "engineering-style.js",
+            "permille" => None,
+            "percent" => Some("percent.js"),
+            "scientific" => Some("scientific-style.js"),
+            "engineering" => Some("engineering-style.js"),
             _ => unreachable!(),
         };
-        let snapshot = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!(
-            "../../tests/fixtures/golden/snapshots/js-runtime/{filename}"
-        ));
-        if std::env::var_os("LINGUINI_UPDATE_SNAPSHOTS").is_some() {
-            std::fs::write(&snapshot, &source).unwrap();
+        if let Some(filename) = filename {
+            let snapshot = Path::new(env!("CARGO_MANIFEST_DIR")).join(format!(
+                "../../tests/fixtures/golden/snapshots/js-runtime/{filename}"
+            ));
+            if std::env::var_os("LINGUINI_UPDATE_SNAPSHOTS").is_some() {
+                std::fs::write(&snapshot, &source).unwrap();
+            }
+            assert_eq!(source, std::fs::read_to_string(snapshot).unwrap());
         }
-        assert_eq!(source, std::fs::read_to_string(snapshot).unwrap());
     }
 }
 

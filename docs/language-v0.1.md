@@ -33,8 +33,10 @@ A schema file is a sequence of these declarations:
 Primitive types are exactly `String`, `Number`, `Decimal`, `Date`, and `Boolean`. `Plural` is a
 selector type produced from numeric values, not a host-language primitive. Formatter annotations
 are `@number`, `@currency(code = "AAA")`, and `@date(...)`. Number formatting accepts the
-static option `style = "decimal|percent|scientific|engineering"`; omitting it selects decimal. Percent input
-is a ratio scaled by 100 using the locale's pinned percent pattern before rounding. Scientific
+static option `style = "decimal|percent|permille|scientific|engineering"`; omitting it selects decimal. Percent input
+is a ratio scaled by 100 using the locale's pinned percent pattern before rounding. Per-mille
+style reuses that layout and precision with the pinned per-mille symbol and scaling by 1000:
+English `0.125` becomes `125‰`. Scientific
 style uses the locale's pinned standard scientific pattern and exponent symbols. Engineering
 style groups exponents in multiples of three, retaining locale affixes and digit requirements;
 it supplies a minimal exponent when the pinned scientific pattern omits one. Date formatting

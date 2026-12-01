@@ -265,6 +265,8 @@ fn number_arm(locale: &str, numbers: NumberData) -> TokenStream {
     let minus_sign = numbers.minus_sign;
     let plus_sign = numbers.plus_sign;
     let exponential_symbol = numbers.exponential_symbol;
+    let percent_sign = numbers.percent_sign;
+    let per_mille_sign = numbers.per_mille_sign;
     let minimum_grouping_digits = numbers.minimum_grouping_digits;
     let decimal_pattern = number_pattern_tokens(&numbers.decimal_pattern);
     let percent_pattern = number_pattern_tokens(&numbers.percent_pattern);
@@ -280,6 +282,8 @@ fn number_arm(locale: &str, numbers: NumberData) -> TokenStream {
                 minus_sign: #minus_sign,
                 plus_sign: #plus_sign,
                 exponential_symbol: #exponential_symbol,
+                percent_sign: #percent_sign,
+                per_mille_sign: #per_mille_sign,
                 minimum_grouping_digits: #minimum_grouping_digits,
                 decimal_pattern: #decimal_pattern,
                 percent_pattern: #percent_pattern,
@@ -364,6 +368,8 @@ struct NumberData {
     minus_sign: String,
     plus_sign: String,
     exponential_symbol: String,
+    percent_sign: String,
+    per_mille_sign: String,
     minimum_grouping_digits: u8,
     decimal_pattern: NumberPattern,
     percent_pattern: NumberPattern,
@@ -489,6 +495,8 @@ fn extract_numbers(
         group_symbol: string_field(symbols, "group", "number symbols")?,
         minus_sign: affix_symbols.minus.clone(),
         plus_sign: affix_symbols.plus.clone(),
+        percent_sign: affix_symbols.percent.clone(),
+        per_mille_sign: affix_symbols.per_mille.clone(),
         exponential_symbol: string_field(symbols, "exponential", "number symbols")?,
         minimum_grouping_digits,
         decimal_pattern: parse_number_pattern(&decimal_pattern, &affix_symbols)?,
@@ -1411,11 +1419,40 @@ mod tests {
                 .iter()
                 .map(|part| match part {
                     NumberAffixPart::Literal(text) => NumberAffixPart::Literal((*text).to_owned()),
+                    NumberAffixPart::PercentSymbol => NumberAffixPart::PercentSymbol,
+                    NumberAffixPart::PerMilleSymbol => NumberAffixPart::PerMilleSymbol,
                     NumberAffixPart::CurrencySymbol => NumberAffixPart::CurrencySymbol,
                     NumberAffixPart::CurrencyCode => NumberAffixPart::CurrencyCode,
                 })
                 .collect(),
         }
+    }
+
+    // The shared execution corpus records final literal affixes. Resolve only scaling slots
+    // for that comparison; separate provenance tests require markers to remain distinct.
+    fn resolved_scaling(
+        parts: &[linguini_cldr::NumberAffixPart<String>],
+        symbols: &super::NumberAffixSymbols,
+    ) -> super::CompiledAffix {
+        use linguini_cldr::NumberAffixPart;
+        let mut output: super::CompiledAffix = Vec::new();
+        for part in parts {
+            let part = match part {
+                NumberAffixPart::PercentSymbol => NumberAffixPart::Literal(symbols.percent.clone()),
+                NumberAffixPart::PerMilleSymbol => {
+                    NumberAffixPart::Literal(symbols.per_mille.clone())
+                }
+                other => other.clone(),
+            };
+            if let (Some(NumberAffixPart::Literal(previous)), NumberAffixPart::Literal(text)) =
+                (output.last_mut(), &part)
+            {
+                previous.push_str(text);
+            } else {
+                output.push(part);
+            }
+        }
+        output
     }
 
     #[test]
@@ -1460,13 +1497,13 @@ mod tests {
             assert_eq!(actual.scale, expected.positive.scale, "{}", case.name);
             assert_eq!(actual.padding, expected.positive.padding, "{}", case.name);
             assert_eq!(
-                actual.prefix,
+                resolved_scaling(&actual.prefix, &symbols),
                 owned_affix(expected.positive.prefix),
                 "{}",
                 case.name
             );
             assert_eq!(
-                actual.suffix,
+                resolved_scaling(&actual.suffix, &symbols),
                 owned_affix(expected.positive.suffix),
                 "{}",
                 case.name
@@ -1714,12 +1751,18 @@ mod tests {
         };
         let parse = |pattern| super::parse_number_pattern(pattern, &symbols).unwrap();
         let implicit = parse("0%");
-        assert_eq!(implicit.positive.suffix, literal_affix("٪"));
+        assert_eq!(
+            implicit.positive.suffix,
+            vec![linguini_cldr::NumberAffixPart::PercentSymbol]
+        );
         assert_eq!(implicit.positive.scale, 100);
         assert!(implicit.negative.is_none());
         let explicit = parse("+0‰;-0‰");
         assert_eq!(explicit.positive.prefix, literal_affix("\u{200e}+"));
-        assert_eq!(explicit.positive.suffix, literal_affix("؉"));
+        assert_eq!(
+            explicit.positive.suffix,
+            vec![linguini_cldr::NumberAffixPart::PerMilleSymbol]
+        );
         assert_eq!(explicit.positive.scale, 1000);
         assert_eq!(
             explicit.negative.unwrap().prefix,
@@ -1813,7 +1856,11 @@ mod tests {
             ("0'+'", "+", None, false, 1),
         ] {
             let pattern = super::parse_number_pattern(source, &symbols).unwrap();
-            assert_eq!(pattern.positive.suffix, literal_affix(suffix), "{source}");
+            assert_eq!(
+                resolved_scaling(&pattern.positive.suffix, &symbols),
+                literal_affix(suffix),
+                "{source}"
+            );
             assert_eq!(pattern.positive.exponent_digits, exponent, "{source}");
             assert_eq!(
                 pattern.positive.exponent_sign_always, sign_always,

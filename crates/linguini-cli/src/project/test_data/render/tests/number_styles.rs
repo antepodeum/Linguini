@@ -2,11 +2,15 @@ use super::*;
 
 #[test]
 fn numeric_styles_preserve_pinned_results_through_every_source_call_path() {
-    for style in ["percent", "scientific", "engineering"] {
+    for style in ["percent", "permille", "scientific", "engineering"] {
         let source = match style {
             "percent" => include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
                 "/../../tests/fixtures/codegen/percent-styles.json"
+            )),
+            "permille" => include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/fixtures/codegen/permille-styles.json"
             )),
             "scientific" => include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),

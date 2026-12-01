@@ -368,3 +368,51 @@ fn all_reachable_pinned_number_percent_and_currency_patterns_have_shared_plans()
         seen.len()
     );
 }
+
+#[test]
+fn per_mille_reuses_percent_layout_without_replacing_quoted_literal_symbols() {
+    let mut numbers = compiled_number_formatting("en").unwrap();
+    numbers.percent_pattern.positive.prefix = NumberAffix::Literal("literal % ‰ ");
+    numbers.percent_pattern.positive.suffix = NumberAffix::Parts(&[
+        NumberAffixPart::Literal(" quoted% "),
+        NumberAffixPart::PercentSymbol,
+    ]);
+    numbers.percent_sign = "PERCENT";
+    numbers.per_mille_sign = "PERMILLE";
+    let percent = NumberFormatPlan::number_for_data(numbers, "percent").unwrap();
+    let per_mille = NumberFormatPlan::number_for_data(numbers, "permille").unwrap();
+    assert_eq!(percent.affixes.prefix, "literal % ‰ ");
+    assert_eq!(percent.affixes.suffix, " quoted% PERCENT");
+    assert_eq!(per_mille.affixes.prefix, "literal % ‰ ");
+    assert_eq!(per_mille.affixes.suffix, " quoted% PERMILLE");
+    assert_eq!(per_mille.affixes.negative_prefix, "-literal % ‰ ");
+    assert_eq!(per_mille.affixes.negative_suffix, " quoted% PERMILLE");
+    assert_eq!((percent.scale, percent.scale_shift), (100, 2));
+    assert_eq!((per_mille.scale, per_mille.scale_shift), (1000, 3));
+    assert_eq!(percent.grouping, per_mille.grouping);
+    assert_eq!(percent.rounding, per_mille.rounding);
+}
+
+#[test]
+fn every_pinned_numeric_record_resolves_both_scaling_symbols() {
+    let mut locales = std::collections::BTreeSet::new();
+    for locale in linguini_cldr::locale_resolution_candidates() {
+        let Some(numbers) = compiled_number_formatting(locale) else {
+            continue;
+        };
+        if !locales.insert(numbers.locale) {
+            continue;
+        }
+        let percent = NumberFormatPlan::number(locale, "percent").unwrap();
+        let per_mille =
+            NumberFormatPlan::number(locale, "permille").unwrap_or_else(|| panic!("{locale}"));
+        assert_eq!((percent.scale, per_mille.scale), (100, 1000), "{locale}");
+        assert!(
+            !numbers.percent_sign.is_empty() && !numbers.per_mille_sign.is_empty(),
+            "{locale}"
+        );
+        assert_eq!(percent.grouping, per_mille.grouping, "{locale}");
+        assert_eq!(percent.rounding, per_mille.rounding, "{locale}");
+    }
+    assert_eq!(locales.len(), 766);
+}

@@ -377,6 +377,8 @@ fn generated_number_runtime_receives_complete_pattern_semantics() {
         minus_sign: "-",
         plus_sign: "+",
         exponential_symbol: "E",
+        percent_sign: "%",
+        per_mille_sign: "‰",
         minimum_grouping_digits: 1,
         decimal_pattern: pattern,
         percent_pattern: pattern,

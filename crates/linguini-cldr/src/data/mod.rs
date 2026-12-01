@@ -59,6 +59,10 @@ pub struct NumberFormatData {
     pub plus_sign: &'static str,
     /// Literal symbol separating a scientific mantissa from its exponent.
     pub exponential_symbol: &'static str,
+    /// Localized percent symbol, including any pinned direction marks.
+    pub percent_sign: &'static str,
+    /// Localized per-mille symbol used by scaling slots.
+    pub per_mille_sign: &'static str,
     /// Digits required beyond the primary group before separators are shown.
     pub minimum_grouping_digits: u8,
     pub decimal_pattern: NumberPattern,
@@ -190,6 +194,8 @@ pub enum NumberAffix {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NumberAffixPart<Text = &'static str> {
     Literal(Text),
+    PercentSymbol,
+    PerMilleSymbol,
     CurrencySymbol,
     CurrencyCode,
 }
