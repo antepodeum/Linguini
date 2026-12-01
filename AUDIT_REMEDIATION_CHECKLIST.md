@@ -1760,7 +1760,7 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       was skipped. The corrected four shell blocks validate; fresh hosted execution remains
       pending. This does not close the final architecture or broader framework/configuration matrix.
 
-- [-] ESM-M12 — Move executable output syntax out of ad hoc Rust strings into canonical
+- [x] ESM-M12 — Move executable output syntax out of ad hoc Rust strings into canonical
       JavaScript templates or ergonomic, compile-checked typed AST quotation macros in Rust.
       Declarations must use the same shared semantic/type models; no duplicate JS/TS runtime
       implementations. Macro-authored source is allowed; checked-in generated runtime is not.
@@ -1771,11 +1771,9 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       Physical message exports, namespace aliases, value re-exports, and imported JSDoc typedefs
       also use shared module templates, with byte/map snapshots preserved. Declaration exports,
       overloads, callable signatures, and JSDoc now use shared templates; locale and schema message
-      types share one provenance-aware namespace renderer. Web aliases, interfaces, generic
-      parameters, inheritance, methods, and member types now live in one shared template model
-      used by both JSDoc and declarations, preserving generated source/map bytes. Complete the
-      remaining type-renderer audit and demand-selected CLDR helper generation. Primitive and
-      named types plus enum literal unions now share one type-expression template; schema and
+      types share one provenance-aware namespace renderer. Web/framework runtime policy and
+      types now live in maintained TypeScript npm adapters; no native web type emitter remains.
+      Primitive and named types plus enum literal unions share one type-expression template; schema and
       locale JSDoc, declarations, and selector annotations reuse its escaping and type semantics.
       Current runtime/declaration/map snapshots remain byte-identical.
       Structured imports/re-exports now use one module-edge template and one named-binding
@@ -1822,6 +1820,15 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       share the same escaping; import-local names remain binding identifiers. The public SDK
       executes live bindings across seven cases, and the existing edge corpus preserves ordinary
       syntax, initialization, and type erasure. Broader helper specialization remains open.
+      The final source-ownership audit covers 50 production Rust files and 68 canonical templates
+      across ECMAScript, Svelte bindings, and Vite artifacts. No production runtime bodies or paired
+      JS/TS implementations remain in Rust source. Shared numeric/date/plural plans resolve static
+      CLDR choices before rendering; helper selection follows each artifact's operation demand.
+      Message, callable, argument, provider, and host input types share their declaration/JSDoc
+      models. The ownership guard now scans past test-only imports/helpers and removes an
+      unreachable retired-web branch; it and the neutral dependency-graph guard pass. This closes
+      extraction/shared-type ownership. Finer page demand, representation optimizations, supported
+      formatter domains, and final architecture gates remain tracked in ESM-A3/MOD-A4–A5/OPT/M11.
 
 - [x] ESM-M13 — Emit one JavaScript runtime plus declarations from the shared semantic plan.
       Remove TypeScript implementation generation and per-template TypeScript runtime branches.
@@ -2981,9 +2988,10 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
 ### P2
 
 - [-] P2-1 — Complete the canonical JavaScript template backend and shared semantic models.
-  `linguini-codegen` owns common types, requirements, and message dependency slicing. Remaining
-  runtime extraction, TS implementation removal, and module boundaries require ESM-M12/M13 and
-  MOD-A1–A8 verification; earlier paired-target matrix receipts remain historical baselines.
+  `linguini-codegen` owns common types, requirements, and message dependency slicing.
+  Canonical runtime extraction and shared type ownership are complete under ESM-M12/M13;
+  earlier paired-target matrix receipts remain historical baselines. Exact composed-page demand,
+  SSR coverage, and final module integration retain MOD-A4/A5/A8 verification.
 - [x] P2-2 — End-to-end documentation propagation. Parser attachment survives schema/locale
   semantic lowering for every declaration kind and reaches exact runtime exports, recursive
   namespace properties, overloads, and `.d.ts` declarations through one safe JSDoc renderer.

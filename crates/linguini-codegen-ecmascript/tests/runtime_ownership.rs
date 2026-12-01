@@ -13,6 +13,12 @@ fn source_files(directory: &Path, files: &mut Vec<PathBuf>) {
     }
 }
 
+// Test-only imports/helpers may precede production items. Only the trailing unit-test
+// module marks the end of the production section in these source files.
+fn production_source(source: &str) -> &str {
+    source.split("#[cfg(test)]\nmod tests").next().unwrap()
+}
+
 #[test]
 fn production_runtime_ownership_excludes_paired_sources_and_retired_emitters() {
     let crates = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -57,7 +63,7 @@ fn production_runtime_ownership_excludes_paired_sources_and_retired_emitters() {
             .iter()
             .any(|file| path == crates.join("linguini-codegen-ecmascript").join(file))
         {
-            let production = source.split("#[cfg(test)]\nmod tests").next().unwrap();
+            let production = production_source(&source);
             for inline in [
                 "output.push_str(\"import ",
                 "output.push_str(\"export ",
@@ -70,7 +76,7 @@ fn production_runtime_ownership_excludes_paired_sources_and_retired_emitters() {
             }
         }
         if path.starts_with(crates.join("linguini-codegen-ecmascript/src")) {
-            let production = source.split("#[cfg(test)]").next().unwrap();
+            let production = production_source(&source);
             for web_api in ["EcmaWebOptions", "compile_web_", "web_options", "web/"] {
                 assert!(
                     !production.contains(web_api),
@@ -125,7 +131,7 @@ fn production_runtime_ownership_excludes_paired_sources_and_retired_emitters() {
                 )
             )
         {
-            let production = source.split("#[cfg(test)]").next().unwrap();
+            let production = production_source(&source);
             for inline in [
                 "export function message(",
                 "export const message =",
@@ -158,7 +164,7 @@ fn production_runtime_ownership_excludes_paired_sources_and_retired_emitters() {
             }
         }
         if path.starts_with(crates.join("linguini-codegen-svelte")) {
-            let production = source.split("#[cfg(test)]").next().unwrap();
+            let production = production_source(&source);
             for framework_api in ["$app/", "App.PageState", "SvelteKit", "sveltekit: bool"] {
                 assert!(
                     !production.contains(framework_api),
@@ -189,31 +195,6 @@ fn production_runtime_ownership_excludes_paired_sources_and_retired_emitters() {
                 "retired assembly `{retired}` reintroduced in {}",
                 path.display()
             );
-        }
-        if path.starts_with(crates.join("linguini-codegen-ecmascript-web/src")) {
-            assert!(
-                !source.contains("RuntimeCode"),
-                "web runtime bodies must be templates: {}",
-                path.display()
-            );
-            assert!(
-                !source.contains("_BODY"),
-                "inline web runtime fragments reintroduced: {}",
-                path.display()
-            );
-            let production = source.split("#[cfg(test)]").next().unwrap();
-            for inline_type in [
-                "export interface ",
-                "export type ",
-                "jsdoc_templates:",
-                "value_type:",
-            ] {
-                assert!(
-                    !production.contains(inline_type),
-                    "web type syntax belongs in shared templates: {} ({inline_type})",
-                    path.display()
-                );
-            }
         }
     }
     let mut templates = Vec::new();

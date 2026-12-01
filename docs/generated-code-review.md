@@ -224,6 +224,7 @@ the composed-page graph and request checks specified in ESM-A3/MOD-A4.
 | GEN-A149 | Fixed for one deferred owning page: pending superset reuse | A subset action fetched its own selected-locale file while a larger active payload was still loading. | Pass build-proven candidate directories into preparation and join request-local, locale-matched in-flight work. Store messages before native module evaluation; failed supersets fall back, replaced requests/routes abort, and covered subsets do not become redundant active directories. Nine focused Kit tests and actual prerender/live SSR/Chromium/no-JS checks pass. The previous runtime reproduces the extra request under a held response. Initial runtime bytes grow; the audit records that cost alongside the saved subset file/request. Shared ownership, partial overlaps, and global cost optimality remain open. |
 | GEN-A150 | Fixed: numeric local weekday fields and matching | `e`/`ee`/`c`/`cc` failed pattern validation and could not match the pinned weekday skeleton. | Compile only the selected first-weekday rotation and field width, including `fw`/`rg`/ISO policy and fixed offsets. Preserve format padding, stand-alone single digits, and existing textual contexts; equivalent numeric fields share bodies. Fourteen locales provide 336 ICU plans and 6,384 outcomes; native previews, six source paths, every module shape, strict declaration/JSDoc consumers, actual SSR/browser/no-JS checks, 269 emitter/133 CLI tests, and scoped Clippy pass. Existing complete UTC consumers retain exact bytes. New numeric-only output omits weekday names and week-year helpers. Additive costs are recorded separately; broader calendar/matching requirements remain open. |
 | GEN-A151 | Fixed: structured module export-name quoting | Named edges inserted semantic export names as raw tokens, producing invalid JavaScript for names such as `display-name` or the empty string. | Shared edge syntax quotes and escapes module export names and re-export aliases, while import-local bindings retain identifier semantics. Reuse the existing lexical predicate rather than another name implementation. The public SDK renders both targets and executes seven name cases with live imports/re-exports; the established edge corpus retains initialization, ordinary syntax, and type erasure. API docs and migrations identify removal of manual quoting workarounds. No performance or size improvement is claimed; broader helper specialization remains open. |
+| GEN-A152 | Complete: runtime syntax and shared-type ownership audit | The remaining ownership review covered all production ECMAScript/Svelte/Vite source; the guard stopped too early at test-only imports/helpers and retained an unreachable retired-web branch. | Review 50 production Rust files and 68 canonical templates. Runtime bodies come from canonical JS templates; shared semantic/signature/type models serve declarations and JSDoc. Numeric/date/plural requests resolve static CLDR choices in Rust, with operation-selected helpers. Correct the guard's source boundary and remove dead retired-backend checks. Ownership and neutral dependency-graph tests pass; the preceding SDK/ordinary edge checks cover the final syntax correction. Close ESM-M12 extraction/type ownership while retaining finer page demand, representation/formatter features, and final architecture gates under their own criteria. |
 
 Named generated imports with unresolved uses now fail explicitly rather than retaining
 their catalog barrel. Native token analysis resolves a static property/method tail to its
@@ -300,6 +301,30 @@ builds execute Scottish Gaelic `yMMM` and preserve both locales' output after an
 Year/same-field widths and separate date/time composition are covered by GEN-A97/A101/A104.
 Other missing fields, cross-field matching, calendars, and selectable non-UTC zones remain open
 under GEN-A13/#158.
+
+## Canonical emitter ownership
+
+The completed ESM-M12 review covers 50 production Rust files and 68 canonical templates across
+the ECMAScript backend, Svelte bindings, and Vite artifact adapter. It identifies these owners:
+
+| Output family | Shared build-time model | Canonical syntax owner |
+| --- | --- | --- |
+| Messages, functions, forms, and selectors | Validated IR, decisions, string-result facts, and call signatures | Module, expression, dispatch, and signature templates |
+| Numbers and currencies | `NumberFormatPlan`, precision and helper requirements | Numeric formatter, rounding, digit, and helper templates |
+| Dates and finite week families | `DatePatternPlan`, `WeekDatePlan`, selected symbols/field demand | Date/calendar/week/digit templates |
+| Plural classification and outcomes | `PluralDecisionPlan` and operand/category requirements | Plural input, operand, predicate, and decision templates |
+| Imports, exports, namespaces, and declarations | Structured edges, common types/signatures, and provenance | Shared edge, type, declaration, and namespace templates |
+| Locale/provider and Svelte bindings | `ProjectLocalePlan`, shared signatures, and host descriptors | Locale/provider and thin Svelte templates |
+
+Static CLDR patterns, symbols, and decisions resolve during compilation. Runtime numeric/date
+input parsing serves actual caller values. Project locale lookup tables represent finite resolved
+identities, rather than a CLDR-pattern interpreter. Web/framework policy stays in maintained
+TypeScript npm adapters. There are no JS/TS runtime files beneath the Rust source trees or paired
+runtime implementations. The ownership guard now scans past test-only imports/helpers; its
+retired-web branch was unreachable and is removed. Ownership and backend-neutral dependency
+checks pass. This closes syntax extraction and shared-type ownership, while exact composed-page
+closure, finer helper/representation optimization, additional formatter domains, and final
+architecture verification keep their separate open criteria.
 
 ## Representation and allocation follow-up
 
