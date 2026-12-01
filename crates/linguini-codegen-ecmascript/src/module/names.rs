@@ -1,3 +1,4 @@
+use crate::ecmascript::is_identifier_text;
 use std::collections::BTreeSet;
 
 use linguini_ir::{
@@ -380,17 +381,6 @@ pub fn ts_type(name: &str) -> String {
 
 fn is_safe_identifier(name: &str) -> bool {
     is_identifier_text(name) && !is_reserved_word(name)
-}
-
-fn is_identifier_text(name: &str) -> bool {
-    let mut characters = name.chars();
-    let Some(first) = characters.next() else {
-        return false;
-    };
-
-    matches!(first, '_' | '$' | 'a'..='z' | 'A'..='Z')
-        && characters
-            .all(|character| matches!(character, '_' | '$' | 'a'..='z' | 'A'..='Z' | '0'..='9'))
 }
 
 fn is_windows_reserved_stem(name: &str) -> bool {

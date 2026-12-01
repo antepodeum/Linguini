@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Structured module export names
+
+Pass semantic, unquoted names to `EcmaNamedImport`. Named imports and re-exports now quote and
+escape export names that need string-literal syntax, including empty names, punctuation, and
+embedded quotes or line breaks. Remove any manual JavaScript quoting workaround. Import-local
+names must remain valid JavaScript binding identifiers; re-export aliases may be arbitrary
+export names. ASCII identifier edges retain their syntax, and type-only erasure is unchanged.
+
 ## Numeric local weekday fields
 
 Rebuild output to use date skeletons `e`, `ee`, `c`, or `cc`. The compiler matches the locale's

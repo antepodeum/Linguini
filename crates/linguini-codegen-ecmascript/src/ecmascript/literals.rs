@@ -1,4 +1,4 @@
-//! Shared ECMAScript/JSON string escaping for modules, templates, and source maps.
+//! Shared ECMAScript lexical forms for modules, templates, and source maps.
 
 pub(crate) fn string_literal(value: &str) -> String {
     format!("\"{}\"", escape_string(value))
@@ -27,4 +27,15 @@ pub(crate) fn escape_string(value: &str) -> String {
         }
     }
     output
+}
+
+pub(crate) fn is_identifier_text(name: &str) -> bool {
+    let mut characters = name.chars();
+    let Some(first) = characters.next() else {
+        return false;
+    };
+
+    matches!(first, '_' | '$' | 'a'..='z' | 'A'..='Z')
+        && characters
+            .all(|character| matches!(character, '_' | '$' | 'a'..='z' | 'A'..='Z' | '0'..='9'))
 }

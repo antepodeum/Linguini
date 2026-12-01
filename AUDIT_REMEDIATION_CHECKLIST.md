@@ -1817,6 +1817,11 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       All 267 emitter tests and the ownership/shared-model/public-SDK integrations preserve
       existing runtime/declaration/map snapshots. This completes that input-type duplication
       fix without claiming broader helper specialization is complete.
+      Structured module edges now also quote semantic export names and re-export aliases
+      (GEN-A151), including empty, punctuation, Unicode, quote, and line-break names. Both targets
+      share the same escaping; import-local names remain binding identifiers. The public SDK
+      executes live bindings across seven cases, and the existing edge corpus preserves ordinary
+      syntax, initialization, and type erasure. Broader helper specialization remains open.
 
 - [x] ESM-M13 — Emit one JavaScript runtime plus declarations from the shared semantic plan.
       Remove TypeScript implementation generation and per-template TypeScript runtime branches.

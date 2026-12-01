@@ -4,7 +4,7 @@ mod source_map;
 use edges::{render_import, render_re_export};
 #[cfg(test)]
 pub(crate) use literals::escape_string;
-pub(crate) use literals::string_literal;
+pub(crate) use literals::{is_identifier_text, string_literal};
 
 use linguini_syntax::{SourceId, Span};
 
@@ -50,9 +50,12 @@ pub enum EcmaImportBindings {
     },
 }
 
+/// Semantic names for one named import or re-export, without source quoting.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EcmaNamedImport {
+    /// Name exported by the dependency; arbitrary strings are escaped by the renderer.
     pub imported: String,
+    /// A valid binding identifier for imports, or the public export name for re-exports.
     pub local: String,
 }
 

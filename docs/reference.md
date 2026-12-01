@@ -371,6 +371,13 @@ rules from the operations used by each message closure. For a separate classifie
 `linguini_cldr::PluralRules`, use `generate_plural_function`; this does not configure project
 compilation.
 
+Low-level `EcmaModule` imports and re-exports accept semantic names, without source quoting.
+For example, `EcmaNamedImport::new("display-name", "label")` imports the string-named export into
+`label`. The shared renderer escapes arbitrary export names and re-export aliases, including
+empty names and embedded quotes or line breaks. Import-local names must be valid JavaScript
+binding identifiers. JavaScript and declaration edges use the same name model; type-only edges
+remain absent from JavaScript output.
+
 Runtime artifact descriptors carry canonical `.js` module paths. Use descriptors returned by the
 validated project; manually constructed records must follow the same path contract. Runtime
 artifact compilers enforce this suffix. Declaration companions are generated separately from

@@ -12,7 +12,10 @@ fn named_bindings(values: &[EcmaNamedImport], types: &[EcmaNamedImport]) -> Vec<
         .map(|binding| (binding, false))
         .chain(types.iter().map(|binding| (binding, true)))
         .map(|(binding, type_only)| {
-            context! { imported => &binding.imported, local => &binding.local, type_only }
+            context! { imported => &binding.imported, local => &binding.local, type_only,
+                imported_identifier => super::is_identifier_text(&binding.imported),
+                local_identifier => super::is_identifier_text(&binding.local),
+            }
         })
         .collect()
 }
