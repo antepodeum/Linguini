@@ -4,6 +4,11 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Web application base paths
+
+A web environment base of `//app///` now resolves to `/app` for locale resolution, links,
+redirects, and the automatic cookie path. A base containing only slashes resolves to the site root.
+
 ## Schema hover examples
 
 Schema hovers use the CLI’s first primitive example, including numeric zero and the quoted

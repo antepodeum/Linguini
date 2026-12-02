@@ -3,21 +3,18 @@ const FALLBACK_URL = "http://localhost";
 const INVALID_URL_MESSAGE = "Linguini: invalid URL";
 
 export function matchLocaleValue<Locale extends string>(locales: readonly Locale[], value: unknown): Locale | undefined {
-    const candidates = Array.isArray(value) ? value : [value];
-    for (const candidate of candidates) {
-        if (typeof candidate !== "string")
-            continue;
-        const exact = locales.find((locale) => locale.toLowerCase() === candidate.toLowerCase());
-        if (exact)
-            return exact;
+    if (!Array.isArray(value)) return matchExactLocale(locales, value);
+    for (const candidate of value) {
+        const locale = matchExactLocale(locales, candidate);
+        if (locale) return locale;
     }
     return undefined;
 }
 
 export function matchExactLocale<Locale extends string>(locales: readonly Locale[], value: unknown): Locale | undefined {
-    if (typeof value !== "string")
-        return undefined;
-    return locales.find((locale) => locale.toLowerCase() === value.toLowerCase());
+    if (typeof value !== "string") return undefined;
+    const folded = value.toLowerCase();
+    return locales.find((locale) => locale.toLowerCase() === folded);
 }
 
 export function stripLeadingLocale<Locale extends string>(pathname: string, locales: readonly Locale[]): string {
@@ -27,12 +24,9 @@ export function stripLeadingLocale<Locale extends string>(pathname: string, loca
 
 export function stripBasePath(pathname: string, basePath: string): string {
     const normalizedPath = ensureSlash(pathname);
-    const normalizedBase = basePath && basePath !== "/" ? ensureSlash(basePath).replace(/\/$/, "") : "";
-    if (!normalizedBase)
-        return normalizedPath;
-    if (normalizedPath === normalizedBase)
-        return "/";
-    return normalizedPath.startsWith(`${normalizedBase}/`) ? normalizedPath.slice(normalizedBase.length) || "/" : normalizedPath;
+    if (!basePath) return normalizedPath;
+    if (normalizedPath === basePath) return "/";
+    return normalizedPath.startsWith(`${basePath}/`) ? normalizedPath.slice(basePath.length) : normalizedPath;
 }
 
 export function joinPath(...parts: (string | undefined)[]): string {
@@ -68,9 +62,8 @@ export function resolveBaseUrl(options: LinguiniWebLocale<string>["options"], in
 }
 
 export function normalizeBasePath(value: string): string {
-    if (!value || value === "/")
-        return "";
-    return ensureSlash(value).replace(/\/+$/, "");
+    const base = value.replace(/^\/+|\/+$/g, "");
+    return base ? `/${base}` : "";
 }
 
 export function resolveEnvironmentProtocol(origin: string | URL | undefined): string {

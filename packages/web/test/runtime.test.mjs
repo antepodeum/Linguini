@@ -48,6 +48,27 @@ test('runtime sources are explicit, ordered capabilities independent of message 
   assert.equal(createWebLocaleI18n(runtime,{locale:{sources:[localStorageLocale()]}}).resolveLocaleSync({localStorage:{getItem(){throw Error('denied');}}}), 'en');
 });
 
+test('path resolution and link generation share a normalized mount point', () => {
+  for (const base of ['app', '/app', '/app/', '//app///']) {
+    const web = createWebLocaleI18n(runtime, {locale:{sources:[pathLocale()]}}, {...environment,base});
+    assert.equal(web.options.environment.base, '/app');
+    assert.equal(web.options.cookie.path, '/app');
+    assert.equal(web.resolveLocaleSync({url:'/app//FR/cart/fr?x=ar'}), 'fr');
+    assert.equal(web.resolveLocaleSync({url:'/application/fr'}), 'en');
+    assert.equal(web.resolveLocaleSync({url:'/app/%66r/cart'}), 'en');
+    assert.equal(web.localizeHref('/app/fr/cart?q=1#item', 'fr'), '/app/fr/cart?q=1#item');
+    assert.equal(web.delocalizePathname('/app/fr/cart'), '/app/cart');
+    assert.equal(web.getCanonicalRedirect('/app/fr/cart','fr'), undefined);
+  }
+  for (const base of ['', '/', '///']) {
+    const web = createWebLocaleI18n(runtime, {locale:{sources:[pathLocale()]}}, {...environment,base});
+    assert.equal(web.options.environment.base, '');
+    assert.equal(web.options.cookie.path, '/');
+    assert.equal(web.resolveLocaleSync({url:'/Fr/cart'}), 'fr');
+    assert.equal(web.localizeHref('/fr/cart', 'fr'), '/fr/cart');
+  }
+});
+
 test('locale metadata never enumerates or forwards message-runtime capabilities', () => {
   const full = {...runtime};
   for (const key of ['messages', 'l', 'createLinguini', 'prepareLinguini']) {
