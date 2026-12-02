@@ -2,7 +2,7 @@ use super::LinguiniDocument;
 use linguini_format::SourceKind;
 use linguini_syntax::{lex_schema_with_recovery_in, lex_with_recovery_in, Token};
 
-pub(super) fn tokens(document: &LinguiniDocument) -> Vec<Token> {
+pub(super) fn tokens(document: &LinguiniDocument) -> &[Token] {
     document
         .token_cache
         .get_or_init(|| match document.kind {
@@ -11,7 +11,7 @@ pub(super) fn tokens(document: &LinguiniDocument) -> Vec<Token> {
             }
             SourceKind::Locale => lex_with_recovery_in(&document.text, document.source_id).tokens,
         })
-        .clone()
+        .as_slice()
 }
 
 pub(super) fn base_keywords(kind: SourceKind) -> Vec<String> {

@@ -166,15 +166,17 @@ pub fn compiled_date_formatting(locale: &str) -> Option<DateFormatData> {
 
 /// Resolve one supported solar calendar using the shared CLDR locale fallback policy.
 pub fn compiled_calendar_formatting(locale: &str, calendar: &str) -> Option<CalendarFormatData> {
-    let calendar = if calendar == "gregorian" {
-        "gregory"
-    } else {
-        calendar
+    let table = match calendar {
+        "gregorian" | "iso8601" => "gregory",
+        name => name,
     };
-    resolve_locale_tag(locale, LocaleFallbackComponent::Main, |tag| {
-        generated_calendar_formatting(tag, calendar)
-    })
-    .copied()
+    let mut data = *resolve_locale_tag(locale, LocaleFallbackComponent::Main, |tag| {
+        generated_calendar_formatting(tag, table)
+    })?;
+    if calendar == "iso8601" {
+        data.calendar = "iso8601";
+    }
+    Some(data)
 }
 
 pub fn compiled_day_period_rules(locale: &str) -> Option<&'static [DayPeriodRule]> {

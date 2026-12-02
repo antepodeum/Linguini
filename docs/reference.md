@@ -297,7 +297,9 @@ variants. Formatter/option/value completion uses this same vocabulary. Write ide
 for example `@currency(code = EUR)` or `@number(style = percent)`. Quote values containing
 punctuation, such as `@date(time_zone = "+05:30")`. Currency suggestions come from
 `compiled_currency_codes()`, the pinned CLDR catalogue; well-formed unknown codes retain
-the documented CLDR DEFAULT behavior.
+the documented CLDR DEFAULT behavior. Date skeleton suggestions come from the selected calendar
+and document locale. Schemas use the CLDR root locale. You can also type a skeleton composed
+from supported fields.
 
 Numeric pattern affixes use `NumberAffix::Literal`, `CurrencySymbol`, `CurrencyCode`, or `Parts`.
 Composite `NumberAffixPart` entries preserve the same distinctions. A quoted `¤` or `¤¤` stays

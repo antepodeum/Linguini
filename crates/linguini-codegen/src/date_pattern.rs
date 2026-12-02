@@ -106,24 +106,11 @@ pub fn date_request_calendar(
     request: &FormatterRequest,
 ) -> Result<linguini_cldr::CalendarFormatData, DatePatternError> {
     let calendar = request_date_options(request)?.calendar;
-    linguini_cldr::compiled_calendar_formatting(
-        locale,
-        match calendar {
-            DateCalendar::Gregorian | DateCalendar::Iso8601 => "gregory",
-            DateCalendar::Buddhist => "buddhist",
-            DateCalendar::Roc => "roc",
-            DateCalendar::Japanese => "japanese",
-        },
-    )
-    .map(|mut data| {
-        if calendar == DateCalendar::Iso8601 {
-            data.calendar = "iso8601";
+    linguini_cldr::compiled_calendar_formatting(locale, calendar.as_str()).ok_or_else(|| {
+        DatePatternError::UnsupportedCalendar {
+            locale: locale.to_owned(),
+            calendar: calendar.as_str().to_owned(),
         }
-        data
-    })
-    .ok_or_else(|| DatePatternError::UnsupportedCalendar {
-        locale: locale.to_owned(),
-        calendar: calendar.as_str().to_owned(),
     })
 }
 

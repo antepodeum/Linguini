@@ -1,5 +1,4 @@
 use super::{contains, parsed_locale, LinguiniDocument};
-use linguini_format::SourceKind;
 use linguini_syntax::{
     Expression, ExpressionKind, FormEntry, FunctionBranch, FunctionBranchValue,
     FunctionDeclaration, FunctionParameter, InlineFunctionInput, LocaleDeclaration, LocaleValue,
@@ -7,18 +6,12 @@ use linguini_syntax::{
 };
 
 pub(super) fn plural_branch_hover(document: &LinguiniDocument, offset: usize) -> Option<String> {
-    let SourceKind::Locale = document.kind else {
-        return None;
-    };
-    let locale = document
-        .locale
-        .clone()
-        .or_else(|| locale_from_uri(&document.uri))?;
-    let rules = linguini_cldr::compiled_plural_rules(&locale)?;
+    let locale = document.source_locale()?;
+    let rules = linguini_cldr::compiled_plural_rules(locale)?;
     let file = parsed_locale(document)?.ast.as_ref()?;
 
     for declaration in file.declarations() {
-        if let Some(hover) = declaration_plural_branch_hover(declaration, offset, &locale, &rules) {
+        if let Some(hover) = declaration_plural_branch_hover(declaration, offset, locale, &rules) {
             return Some(hover);
         }
     }
@@ -270,15 +263,4 @@ fn plural_samples_for_category(
         })
         .take(12)
         .collect()
-}
-
-fn locale_from_uri(uri: &str) -> Option<String> {
-    let file_name = uri
-        .rsplit('/')
-        .next()
-        .filter(|segment| !segment.is_empty())?;
-    file_name
-        .strip_suffix(".lgl")
-        .or_else(|| file_name.strip_suffix(".linguini"))
-        .map(|locale| locale.to_owned())
 }

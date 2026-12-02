@@ -150,6 +150,65 @@ fn formatter_completion_respects_selected_fields_and_opaque_text() {
 }
 
 #[test]
+fn skeleton_completion_uses_the_annotations_calendar_and_source_locale() {
+    fn labels(uri: &str, language: &str, source: &str, locale: Option<&str>) -> Vec<String> {
+        let offset = source.find('|').unwrap();
+        let document = LinguiniDocument::new(uri, language, source.replace('|', ""))
+            .with_source_identity("shop", locale.map(str::to_owned));
+        completion_candidates_with_workspace(&document, offset, [])
+            .into_iter()
+            .map(|item| item.label)
+            .collect()
+    }
+    let finnish = |source| labels("file:///ja.lgl", "lgl", source, Some("fi"));
+    let gregory = finnish("day = {d @date(skeleton = |)}");
+    assert!(gregory.iter().any(|name| name == "yMMMMccccd"));
+    assert!(gregory.iter().any(|name| name == "yw"));
+    assert!(gregory.windows(2).all(|pair| pair[0] < pair[1]));
+    assert!(gregory
+        .iter()
+        .all(|name| name.bytes().all(|byte| byte.is_ascii_alphabetic())));
+    assert_eq!(
+        finnish("day = {d @date(skeleton = y|, calendar = iso8601)}"),
+        gregory
+    );
+    assert_eq!(
+        finnish("day = {d @date(skeleton = |)} {d @date(calendar = japanese)}"),
+        gregory
+    );
+    let japanese = finnish("day = {d @date(calendar = japanese, skeleton = |)}");
+    assert!(japanese.iter().any(|name| name == "yyyyMMMMccccd"));
+    assert!(!japanese.contains(&"yMMMMccccd".to_owned()));
+    assert_eq!(
+        finnish(r#"day = {d @date(skeleton = "y|", calendar = "japanese")}"#),
+        japanese
+    );
+    assert!(finnish("day = {d @date(skeleton = |, calendar = unknown)}").is_empty());
+    let by_filename = labels(
+        "file:///ja.lgl",
+        "lgl",
+        "day = {d @date(skeleton = |)}",
+        None,
+    );
+    assert!(by_filename.iter().any(|name| name == "yMEEEEd"));
+    let schema = labels(
+        "file:///shop.lgs",
+        "lgs",
+        "type Day = Date @date(skeleton = |)",
+        None,
+    );
+    assert!(schema.iter().any(|name| name == "yMd"));
+    assert!(!schema.iter().any(|name| name == "yMEEEEd"));
+    assert!(labels(
+        "file:///zz.lgl",
+        "lgl",
+        "day = {d @date(skeleton = |)}",
+        None
+    )
+    .is_empty());
+}
+
+#[test]
 fn option_diagnostics_agree_in_schema_and_locale_documents() {
     for (source, language) in [
         ("type Money = Decimal @currency\n", "linguini-schema"),

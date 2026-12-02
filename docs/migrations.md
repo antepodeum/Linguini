@@ -71,7 +71,8 @@ Formatter values can be bare identifiers: `@number(style = percent)`,
 `@currency(code = EUR, accounting = true)`, or `@date(calendar = buddhist, skeleton = yMMMd)`.
 Quoted values remain accepted, including fixed offsets such as `time_zone = "+05:30"`.
 The formatter preserves bare and quoted source forms. Currency completion uses the pinned CLDR
-catalogue; closed values use their shared semantic enum definitions.
+catalogue. Skeleton completion uses the pinned patterns for the selected calendar and locale.
+Closed values use their shared semantic enum definitions.
 `AnnotationArgument::value` is now `AnnotationValue::{Identifier,String}`; use `as_str()` and
 `span()` when consuming source values.
 

@@ -164,6 +164,18 @@ impl LinguiniDocument {
         Some(Self::new(uri, language_id, text))
     }
 
+    fn source_locale(&self) -> Option<&str> {
+        if self.kind != SourceKind::Locale {
+            return None;
+        }
+        self.locale.as_deref().or_else(|| {
+            let filename = self.uri.rsplit('/').next()?;
+            filename
+                .strip_suffix(".lgl")
+                .or_else(|| filename.strip_suffix(".linguini"))
+        })
+    }
+
     pub fn with_source_identity(
         mut self,
         namespace: impl Into<String>,
@@ -761,7 +773,7 @@ pub fn semantic_tokens(document: &LinguiniDocument) -> Vec<LinguiniSemanticToken
         return Vec::new();
     }
     let mut raw = Vec::new();
-    for token in highlight_tokens(&tokens(document), &occurrences(document)) {
+    for token in highlight_tokens(tokens(document), &occurrences(document)) {
         raw.extend(semantic_tokens_for_span(
             document,
             token.span,
