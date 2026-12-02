@@ -36,6 +36,8 @@ multiline messages keep CRLF, tabs, and trailing spaces. Rust callers supplying 
 Rebuild generated modules to pick up the smaller plural input parser. The existing limit
 of 8,192 digits applies both to the exponent spelling and to the expanded decimal.
 If you snapshot generated JavaScript, refresh those snapshots for the simpler plural comparisons.
+Custom backends can use `PluralDecisionPlan::starts_with_integral_guard()` to return
+`other` before constructing a large integer. Validate the numeric input before taking that exit.
 
 ## Lazy imports with promise handlers
 

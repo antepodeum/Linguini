@@ -4,7 +4,10 @@
  */
 export function classify(value) {
   if (value === "zero" || value === "one" || value === "two" || value === "few" || value === "many" || value === "other") return value;
-  if (typeof value === "number" && !Number.isFinite(value)) throwInvalidPluralNumber();
+  if (typeof value === "number" && !Number.isInteger(value)) {
+    if (!Number.isFinite(value)) throwInvalidPluralNumber();
+    return "other";
+  }
   const source = String(value).trim();
   const match = typeof value === "number"
     ? /^[+-]?(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(source)
@@ -25,18 +28,18 @@ export function classify(value) {
     : Math.max(decimalPosition, digitCount);
   if (expandedLength > MAX_PLURAL_DECIMAL_DIGITS) throwInvalidPluralNumber();
 
+  if (exponent < sourceFraction.length && /[1-9]/.test(sourceFraction.slice(exponent))) return "other";
   const digits = `${whole}${sourceFraction}`;
   const integer = decimalPosition <= 0 ? "0"
     : decimalPosition >= digitCount ? `${digits}${"0".repeat(decimalPosition - digitCount)}`
     : digits.slice(0, decimalPosition);
   const integerValue = BigInt(integer);
-  const hasFraction = decimalPosition < digitCount && /[1-9]/.test(digits.slice(Math.max(0, decimalPosition)));
-  if (!hasFraction && integerValue === 0n) return "zero";
-  if (!hasFraction && integerValue === 1n) return "one";
-  if (!hasFraction && integerValue === 2n) return "two";
+  if (integerValue === 0n) return "zero";
+  if (integerValue === 1n) return "one";
+  if (integerValue === 2n) return "two";
   const integerValueModulo100 = integerValue % 100n;
-  if (!hasFraction && integerValueModulo100 >= 3n && integerValueModulo100 <= 10n) return "few";
-  if (!hasFraction && integerValueModulo100 >= 11n && integerValueModulo100 <= 99n) return "many";
+  if (integerValueModulo100 >= 3n && integerValueModulo100 <= 10n) return "few";
+  if (integerValueModulo100 >= 11n && integerValueModulo100 <= 99n) return "many";
   return "other";
 }
 

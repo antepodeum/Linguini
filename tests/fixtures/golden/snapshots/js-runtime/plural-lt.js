@@ -31,8 +31,8 @@ export function classify(value) {
       + (decimalPosition > digitCount ? "0".repeat(decimalPosition - digitCount) : ""));
   const hasFraction = decimalPosition < digitCount && /[1-9]/.test(digits.slice(Math.max(0, decimalPosition)));
   const integerTailModulo10 = integerTail % 10;
-  if (!hasFraction && integerTailModulo10 === 1 && (hasFraction || integerTail < 11 || integerTail > 19)) return "one";
-  if (!hasFraction && integerTailModulo10 >= 2 && integerTailModulo10 <= 9 && (hasFraction || integerTail < 11 || integerTail > 19)) return "few";
+  if (!hasFraction && integerTailModulo10 === 1 && (integerTail < 11 || integerTail > 19)) return "one";
+  if (!hasFraction && integerTailModulo10 >= 2 && integerTailModulo10 <= 9 && (integerTail < 11 || integerTail > 19)) return "few";
   const fraction = decimalPosition <= 0 ? `${"0".repeat(-decimalPosition)}${digits}`
     : decimalPosition >= digitCount ? "" : digits.slice(decimalPosition);
   const fractionValue = Number(fraction);

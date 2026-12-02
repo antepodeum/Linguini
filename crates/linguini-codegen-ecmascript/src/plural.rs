@@ -106,8 +106,10 @@ fn generate_plural_plan(
     };
     // Every finite ECMAScript number fits the validated decimal expansion limit.
     let constant_numeric_result = plan.guards.is_empty() && plan.categories.is_empty();
+    let integral_guard = plan.starts_with_integral_guard();
+    let remaining_guards = &plan.guards[usize::from(integral_guard)..];
     let requirements = linguini_codegen::PluralRequirements::for_relations(
-        plan.guards.iter().chain(
+        remaining_guards.iter().chain(
             plan.categories
                 .iter()
                 .flat_map(|category| &category.rule.conditions)
@@ -120,8 +122,8 @@ fn generate_plural_plan(
     let native_integer_modulus = plan
         .integer_input_suffix_modulus()
         .filter(|_| integer_tail_digits.is_some_and(|digits| digits <= 15));
-    let native_fractional_other =
-        native_integer_modulus.is_some() && plan.requires_zero_visible_fraction();
+    let native_fractional_other = integral_guard
+        || (native_integer_modulus.is_some() && plan.requires_zero_visible_fraction());
     let mut defined_moduli = Vec::new();
     let mut bindings = operands::Bindings::new(integer_tail_digits, numbers);
     let mut take_moduli = |requirements: &linguini_codegen::PluralRequirements| {
@@ -146,8 +148,7 @@ fn generate_plural_plan(
             })
             .collect::<Vec<_>>()
     };
-    let guards = plan
-        .guards
+    let guards = remaining_guards
         .iter()
         .map(|relation| {
             let requirements = linguini_codegen::PluralRequirements::for_relations([relation]);
@@ -191,7 +192,7 @@ fn generate_plural_plan(
     crate::templates::render(
         "plural",
         context! {
-            name => function_name, exported, categories, guards, fallback, constant_numeric_result, native_integer_modulus, native_fractional_other, integer_input,
+            name => function_name, exported, categories, guards, fallback, constant_numeric_result, integral_guard, native_integer_modulus, native_fractional_other, integer_input,
         },
     )
 }

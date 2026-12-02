@@ -111,6 +111,22 @@ fn nonzero_fraction_checks_avoid_decimal_expansion_and_preserve_operand_semantic
         script.push_str("for(const value of ['zero','one','two','few','many','other']) assert.equal(classify(value),value);\nfor(const value of ['bad','1e3','1c8192',NaN,Infinity,'1'.repeat(8193)]) assert.throws(()=>classify(value),RangeError);\nconst failure=new Error('input');assert.throws(()=>classify({toString(){throw failure}}),error=>error===failure);\nlet calls=0;assert.equal(classify({toString(){calls++;return '1.20'}}),classify('1.20'));assert.equal(calls,1);\n");
         if rules.locale == "ar" {
             script.push_str("assert.equal(classify('9'.repeat(8192)),'many');assert.equal(classify(1000000000000000000001n),'other');\n");
+            script.push_str(
+                r#"
+const originalBigInt = globalThis.BigInt;
+globalThis.BigInt = () => { throw Error('unnecessary fractional integer conversion'); };
+try {
+  for (const value of [2.5, '2.5', '12.345c2', '1.' + '0'.repeat(8189) + '1'])
+    assert.equal(classify(value), 'other');
+  for (const invalid of ['1.' + '0'.repeat(8191) + '1', '1.2c8192'])
+    assert.throws(() => classify(invalid), RangeError);
+} finally {
+  globalThis.BigInt = originalBigInt;
+}
+assert.equal(classify('2.00'), 'two');
+assert.equal(classify('1.20c1'), 'many');
+"#,
+            );
             script.push_str("const repeat=String.prototype.repeat;String.prototype.repeat=function(){throw Error('unused fraction expansion')};try{for(const value of [1e-7,Number.MIN_VALUE,-Number.MIN_VALUE]) assert.equal(classify(value),'other')}finally{String.prototype.repeat=repeat}\n");
         }
         script.push_str("}\n");

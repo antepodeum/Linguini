@@ -30,6 +30,9 @@ Whole-fraction nonzero checks and visible/significant digit counts retain their 
 Mixed nonzero full-value or non-decimal-modulo relations prevent suffix projection for that
 operand. When a whole-value test compares only against zero, the decision planner can express
 it through significant fraction length (`w`) before projecting that operand's decimal moduli.
+Backends consuming `PluralDecisionPlan` evaluate the guards before the categories.
+`starts_with_integral_guard()` identifies a leading test for a zero fractional value.
+It admits `"2.00"`. A test for zero *visible digits* distinguishes that spelling from `"2"`.
 Native bundler manifests include `plural_runtimes` only when a selected message closure
 uses plural classification. Projects without that demand omit this optional field.
 

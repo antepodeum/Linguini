@@ -1,5 +1,7 @@
 //! Backend-independent demand analysis for compiled CLDR plural predicates.
 
+mod integral;
+
 use linguini_cldr::{Operand, OperandExpression, PluralCategoryRule, PluralRules, Relation};
 
 /// Ordered category decisions with a shared conjunction prefix evaluated once.
@@ -47,24 +49,18 @@ impl PluralDecisionPlan {
         plan
     }
 
+    /// The first guard rejects nonintegral values but admits spellings like `1.00`.
+    pub fn starts_with_integral_guard(&self) -> bool {
+        self.guards
+            .first()
+            .is_some_and(integral::significant_fraction_zero)
+    }
+
     /// Every non-default category requires a value with no visible fractional digits.
     /// Modulo and negated guards do not prove this restriction.
     pub fn requires_zero_visible_fraction(&self) -> bool {
         self.guards.iter().any(|relation| {
-            relation.expression.operand == Operand::V
-                && relation.expression.modulo.is_none()
-                && matches!(
-                    relation.operator,
-                    linguini_cldr::RelationOperator::Equal
-                        | linguini_cldr::RelationOperator::In
-                        | linguini_cldr::RelationOperator::Within
-                )
-                && !relation.ranges.ranges.is_empty()
-                && relation
-                    .ranges
-                    .ranges
-                    .iter()
-                    .all(|range| range.start == 0 && range.end == 0)
+            relation.expression.operand == Operand::V && integral::requires_zero(relation)
         })
     }
 
@@ -127,6 +123,7 @@ impl PluralDecisionPlan {
             .cloned()
             .collect::<Vec<_>>();
         project_fraction_zero_tests(&mut categories);
+        let integral_guard = integral::project(&mut categories);
         let mut terms = categories
             .iter()
             .flat_map(|category| &category.rule.conditions);
@@ -152,6 +149,9 @@ impl PluralDecisionPlan {
             .flat_map(|category| &mut category.rule.conditions)
         {
             term.relations.drain(..guards.len());
+        }
+        if let Some(integral_guard) = integral_guard {
+            guards.insert(0, integral_guard);
         }
         Self { guards, categories }
     }
@@ -382,6 +382,10 @@ mod tests {
             ("n = 0", "n = 1"),
             ("n != 2", "n within 1..3"),
             ("n = 0 or n = 3", "n within 1..3"),
+            ("n = 0 or n % 3 within 1,2", "n in 3..6 and n % 3 != 1"),
+            ("n % 3 within 1..2 and n != 1", "n not within 2..3"),
+            ("f = 0 and n = 1", "v % 2 = 0 and n within 1..3"),
+            ("n != 2 and n = 1", "n within 1,3..5 or n not in 1..3"),
         ] {
             families.push(PluralRules {
                 locale: early.into(),
@@ -601,7 +605,22 @@ mod tests {
             .flat_map(|category| &category.rule.conditions)
             .flat_map(|condition| &condition.relations)
             .all(|relation| relation.expression.operand == Operand::I));
-        for locale in ["en", "ar", "ja"] {
+        let arabic =
+            PluralDecisionPlan::for_rules(&linguini_cldr::built_in_plural_rules("ar").unwrap());
+        assert_eq!(
+            arabic.guards,
+            linguini_cldr::parse_plural_rule("w = 0")
+                .unwrap()
+                .conditions[0]
+                .relations
+        );
+        assert!(arabic
+            .categories
+            .iter()
+            .flat_map(|category| &category.rule.conditions)
+            .flat_map(|term| &term.relations)
+            .all(|relation| relation.expression.operand == Operand::I));
+        for locale in ["en", "ja"] {
             assert!(PluralDecisionPlan::for_rules(
                 &linguini_cldr::built_in_plural_rules(locale).unwrap()
             )
