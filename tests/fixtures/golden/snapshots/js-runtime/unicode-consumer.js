@@ -1,4 +1,4 @@
-import {formatNumber, formatCurrency} from './unicode.js';
+import {formatNumber, formatCurrency_code_USD as formatCurrency} from './unicode.js';
 
 /** @type {string[]} */
 const results = [formatNumber(123), formatNumber(123n), formatCurrency('123.45')];
