@@ -23,7 +23,7 @@ pub(super) fn symbols(document: &LinguiniDocument) -> Vec<Symbol> {
             .map(|file| {
                 file.declarations()
                     .iter()
-                    .flat_map(locale_declaration_symbols)
+                    .flat_map(|declaration| locale_declaration_symbols(declaration, &document.text))
                     .collect()
             })
             .unwrap_or_default(),
@@ -63,7 +63,7 @@ fn schema_group_symbols(
     output
 }
 
-fn locale_declaration_symbols(declaration: &LocaleDeclaration) -> Vec<Symbol> {
+fn locale_declaration_symbols(declaration: &LocaleDeclaration, source: &str) -> Vec<Symbol> {
     match declaration {
         LocaleDeclaration::Enum(item) => vec![symbol(&item.name, "enum", &item.docs)],
         LocaleDeclaration::Variable(item) => vec![symbol(&item.name, "variable", &item.docs)],
@@ -74,23 +74,31 @@ fn locale_declaration_symbols(declaration: &LocaleDeclaration) -> Vec<Symbol> {
             None,
             &item.docs,
             &item.value,
+            source,
         )],
-        LocaleDeclaration::Group(item) => locale_group_symbols(item, None),
-        LocaleDeclaration::Override(inner) => locale_declaration_symbols(inner),
+        LocaleDeclaration::Group(item) => locale_group_symbols(item, None, source),
+        LocaleDeclaration::Override(inner) => locale_declaration_symbols(inner, source),
     }
 }
 
 fn locale_group_symbols(
     group: &linguini_syntax::MessageImplementationGroup,
     parent: Option<&str>,
+    source: &str,
 ) -> Vec<Symbol> {
     let path = qualified_name(parent, &group.name.value);
     let mut output = vec![symbol(&group.name, "message group", &group.docs)];
     output.extend(group.messages.iter().map(|message| {
-        locale_message_symbol(&message.name, Some(&path), &message.docs, &message.value)
+        locale_message_symbol(
+            &message.name,
+            Some(&path),
+            &message.docs,
+            &message.value,
+            source,
+        )
     }));
     for child in &group.groups {
-        output.extend(locale_group_symbols(child, Some(&path)));
+        output.extend(locale_group_symbols(child, Some(&path), source));
     }
     output
 }
@@ -125,10 +133,11 @@ fn locale_message_symbol(
     group: Option<&str>,
     docs: &[DocComment],
     value: &TextPattern,
+    source: &str,
 ) -> Symbol {
     let mut symbol = symbol(name, "message", docs);
     let display_name = qualified_name(group, &name.value);
-    symbol.preview = Some(format!("{display_name} -> {}", text_preview(value)));
+    symbol.preview = Some(format!("{display_name} -> {}", text_preview(value, source)));
     symbol
 }
 
@@ -181,56 +190,17 @@ fn schema_sample_values(file: &SchemaFile) -> BTreeMap<String, String> {
         .collect()
 }
 
-fn text_preview(value: &TextPattern) -> String {
+fn text_preview(value: &TextPattern, source: &str) -> String {
     value
         .parts
         .iter()
         .map(|part| match part {
-            TextPart::Text(text) => text.value.clone(),
+            TextPart::Text(text) => text.value.as_str(),
             TextPart::Placeholder(placeholder) => {
-                format!("{{{}}}", expression_preview(&placeholder.expression))
+                &source[placeholder.span.start..placeholder.span.end]
             }
         })
-        .collect::<String>()
-}
-
-fn expression_preview(expression: &linguini_syntax::Expression) -> String {
-    if let linguini_syntax::ExpressionKind::InlineFunction { inputs, .. } = &expression.kind {
-        return format!(
-            "fn({}) {{ … }}",
-            inputs
-                .iter()
-                .map(|input| match input {
-                    linguini_syntax::InlineFunctionInput::Selector { value, .. } => {
-                        expression_preview(value)
-                    }
-                    linguini_syntax::InlineFunctionInput::Binding { name, value, .. } => {
-                        format!("{}: {}", name.value, expression_preview(value))
-                    }
-                })
-                .collect::<Vec<_>>()
-                .join(", ")
-        );
-    }
-    let mut output = expression
-        .path
-        .iter()
-        .map(|name| name.value.as_str())
-        .collect::<Vec<_>>()
-        .join(".");
-    if !expression.arguments.is_empty() {
-        output.push('(');
-        output.push_str(
-            &expression
-                .arguments
-                .iter()
-                .map(expression_preview)
-                .collect::<Vec<_>>()
-                .join(", "),
-        );
-        output.push(')');
-    }
-    output
+        .collect()
 }
 
 fn qualified_name(group: Option<&str>, name: &str) -> String {

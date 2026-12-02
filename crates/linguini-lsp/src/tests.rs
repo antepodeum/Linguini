@@ -156,6 +156,18 @@ fn hover_previews_locale_message_output_shape() {
 }
 
 #[test]
+fn locale_hover_preserves_authored_formatter_and_call_syntax() {
+    let value = r#"Prix € {Echo(amount @currency(code = EUR))} / {Now()} / {fn(n: amount @number) { _ => {n} }}"#;
+    let document = LinguiniDocument::new(
+        "file:///fr.lgl",
+        "linguini-locale",
+        &format!("price = {value}\n"),
+    );
+    let hover = hover_at(&document, 0).expect("message hover");
+    assert!(hover.contains(&format!("price -> {value}")), "{hover}");
+}
+
+#[test]
 fn hover_on_plural_branch_lists_locale_samples() {
     let document = LinguiniDocument::new(
         "file:///ru.lgl",
