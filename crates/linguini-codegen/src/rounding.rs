@@ -31,13 +31,9 @@ impl NumberRoundingPlan {
             Some(digits) => digits.saturating_sub(integer_digits),
             None if self.increment == "1" => self.fraction_digits,
             None => {
-                let increment = self.increment.parse::<u128>().ok().filter(|&n| n > 0)?;
-                let mut remainder = 1_u128;
-                // The carried mantissa is 10^(integer_digits - 1), in scaled units.
-                for _ in 0..u16::from(self.fraction_digits) + u16::from(integer_digits) - 1 {
-                    remainder = remainder.checked_mul(10)? % increment;
-                }
-                if remainder != 0 {
+                // In scaled units the new mantissa is a power of ten.
+                let exponent = u16::from(self.fraction_digits) + u16::from(integer_digits) - 1;
+                if !divides_power_of_ten(&self.increment, exponent) {
                     return None;
                 }
                 self.fraction_digits
@@ -76,6 +72,49 @@ impl NumberRoundingPlan {
             half_fraction: carry != 0,
         })
     }
+}
+
+/// A divisor of 10^n has at most n factors each of two and five. Once decimal
+/// trailing zeros are removed, the remaining divisor must be a power of just one of them.
+fn divides_power_of_ten(increment: &str, exponent: u16) -> bool {
+    let increment = increment.trim_start_matches('0');
+    if increment.is_empty() || increment.len() > usize::from(exponent) + 1 {
+        return false;
+    }
+    let significant = increment.trim_end_matches('0');
+    let trailing = increment.len() - significant.len();
+    let remaining = usize::from(exponent) - trailing;
+    if significant == "1" {
+        return true;
+    }
+    let divisor = match significant.as_bytes().last() {
+        Some(b'2' | b'4' | b'6' | b'8') => 2,
+        Some(b'5') => 5,
+        _ => return false,
+    };
+    if !significant.bytes().all(|byte| byte.is_ascii_digit()) {
+        return false;
+    }
+    let mut digits: Vec<_> = significant.bytes().map(|byte| byte - b'0').collect();
+    let mut quotient = digits.as_mut_slice();
+    for _ in 0..remaining {
+        let mut remainder = 0;
+        for digit in &mut *quotient {
+            let value = remainder * 10 + *digit;
+            *digit = value / divisor;
+            remainder = value % divisor;
+        }
+        if remainder != 0 {
+            return false;
+        }
+        if quotient[0] == 0 {
+            quotient = &mut quotient[1..];
+        }
+        if quotient == [1] {
+            return true;
+        }
+    }
+    false
 }
 
 #[cfg(test)]
@@ -158,6 +197,35 @@ mod tests {
                     );
                 }
             }
+        }
+        // A 128-bit conversion cannot represent these exact CLDR increments.
+        for (increment, power) in [
+            ("340282366920938463463374607431768211456", 128), // 2^128
+            ("867361737988403547205962240695953369140625", 60), // 5^60
+        ] {
+            for zeros in [0, 3] {
+                let increment = increment.to_owned() + &"0".repeat(zeros);
+                for (precision, divides) in [
+                    (power + zeros as u8 - 1, false),
+                    (power + zeros as u8, true),
+                ] {
+                    let plan = NumberRoundingPlan::new(precision, &increment).unwrap();
+                    assert_eq!(
+                        plan.scientific_carry_fraction(None).is_some(),
+                        divides,
+                        "{precision}/{increment}"
+                    );
+                }
+            }
+        }
+        for increment in [
+            "340282366920938463463374607431768211458",
+            "867361737988403547205962240695953369140635",
+        ] {
+            assert!(NumberRoundingPlan::new(255, increment)
+                .unwrap()
+                .scientific_carry_fraction(None)
+                .is_none());
         }
         let wide = NumberRoundingPlan::new(255, "5").unwrap();
         assert_eq!(wide.scientific_carry_fraction(None), Some("0".repeat(255)));

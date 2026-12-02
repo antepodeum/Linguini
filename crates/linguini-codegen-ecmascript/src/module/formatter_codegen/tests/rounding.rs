@@ -43,6 +43,49 @@ fn wide_numeric_quanta_match_independent_exact_half_up_results() {
 }
 
 #[test]
+fn wide_scientific_increments_keep_only_the_needed_carry_path() {
+    let numbers = compiled_number_formatting("en").unwrap();
+    let mut pattern = numbers.scientific_pattern;
+    pattern.positive.min_integer_digits = 1;
+    pattern.positive.max_integer_digits = Some(1);
+    pattern.positive.exponent_digits = Some(1);
+    for (quantum, precision, input, fraction_prefix, reround) in [
+        (
+            "340282366920938463463374607431768211456".to_owned(),
+            128,
+            format!("9.{}", "9".repeat(128)),
+            "",
+            false,
+        ),
+        (
+            format!("6{}", "0".repeat(41)),
+            42,
+            "9.99".to_owned(),
+            "2",
+            true,
+        ),
+    ] {
+        pattern.positive.min_fraction_digits = precision;
+        pattern.positive.max_fraction_digits = precision;
+        let number = number_plan(
+            &pattern,
+            None,
+            &numbers,
+            Some(&quantum),
+            &mut DigitBindings::default(),
+        );
+        let source = number.render("formatCarry", false) + &number_helpers(&[number]);
+        assert_eq!(source.contains("shiftScientificMantissa"), reround);
+        let zeros = usize::from(precision) - fraction_prefix.len();
+        let expected = format!("1.{fraction_prefix}{}E1", "0".repeat(zeros));
+        assert_eq!(
+            execute(&format!("{source}console.log(formatCarry({input:?}));")),
+            expected
+        );
+    }
+}
+
+#[test]
 fn significant_helpers_require_normalized_inputs_from_every_caller() {
     let numbers = compiled_number_formatting("en").unwrap();
     for (width, minimum, ordinary_precision, reverse) in [
