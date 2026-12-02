@@ -68,6 +68,12 @@ template_macros!(fraction, "formatters/number_fraction", {
     trim_after(minimum: u8, input: &str, reuse_input: bool),
 });
 
+template_macros!(rounding, "number_rounding", {
+    unit(name: &str, width: u16, normalized: bool),
+    multiple(name: &str, width: u8, increment: &str, half: &str, half_fraction: bool),
+    significant(name: &str, digits: u16, integer_width: Option<u8>),
+});
+
 template_macros!(doc_tag, "types/doc_tag", {
     overload(), param(name: &str, ty: &str), returns(ty: &str), typedef(name: &str, ty: &str),
 });

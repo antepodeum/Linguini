@@ -47,7 +47,7 @@ impl NumberScientificPlan {
                 minimum: u16::from(positive.min_significant_digits.unwrap_or(1)),
                 maximum: u16::from(maximum),
             }
-        } else if rounding.increment != "1" || fraction_only {
+        } else if !rounding.is_unit_increment() || fraction_only {
             // Normalization puts the first significant digit immediately after
             // the decimal separator for fraction-only mantissas, so literal
             // fraction rounding handles both unit and quantum precision.

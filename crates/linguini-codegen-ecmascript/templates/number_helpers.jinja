@@ -124,33 +124,9 @@ function shiftScientificMantissa(decimal, shift) {
   };
 }
 
-{% endif %}{% for entry in significant_plans %}{% if entry.fixed_fraction is not none %}{% with fraction_digits=entry.fixed_fraction, increment="1", name=entry.name, normalized_significant=true %}{% include "number_rounding" %}{% endwith %}
-{% else %}/**
- * @param {__lgl_Decimal} decimal
- * @returns {{ "{{" }} integer: string, fraction: string }}
- */
-function roundTo{{ entry.digits }}SignificantDigits(decimal) {
-{% if entry.integer_width is not none %}  if (decimal.integer === "0") return { integer: "0", fraction: "" };
-{% if entry.integer_width <= entry.digits %}  return roundGeneratedFraction(decimal, {% if entry.integer_width == 1 %}{{ entry.digits - 1 }}{% else %}{{ entry.digits }} - decimal.integer.length{% endif %});
-{% else %}  const cut = {{ entry.digits }};
-{% endif %}{% else %}  const combined = `${decimal.integer}${decimal.fraction}`;
-  const first = combined.search(/[1-9]/);
-  if (first < 0) return { integer: "0", fraction: "" };
-  const cut = first + {{ entry.digits }};
-{% endif %}{% if entry.integer_width is none or entry.integer_width > entry.digits %}  if (cut >= decimal.integer.length) {
-    return roundGeneratedFraction(decimal, cut - decimal.integer.length);
-  }
+{% endif %}{% for body in significant_plans %}{{ body }}
 
-  const kept = decimal.integer.slice(0, cut);
-  const rounded = BigInt(kept) + (decimal.integer[cut] >= "5" ? 1n : 0n);
-  return {
-    integer: `${rounded}${"0".repeat(decimal.integer.length - cut)}`,
-    fraction: "",
-  };
-{% endif -%}
-}
-
-{% endif %}{% endfor %}{% for entry in padding_plans %}/**
+{% endfor %}{% for entry in padding_plans %}/**
  * @param {string} integer
  * @param {string} fraction
  * @returns {string}
@@ -163,7 +139,8 @@ function padTo{{ entry.digits }}SignificantDigits(integer, fraction) {
 {% endif %}  return fraction.padEnd(fraction.length + Math.max(0, {{ entry.digits }} - current), "0");
 }
 
-{% endfor %}{% for plan in rounding_plans %}{% with fraction_digits=plan.max_fraction, increment=plan.rounding, half=plan.rounding_half, half_fraction=plan.rounding_half_fraction, name=plan.rounding_helper %}{% include "number_rounding" %}{% endwith %}
+{% endfor %}{% for body in rounding_plans %}{{ body }}
+
 {% endfor %}{% if significant_fraction_rounding %}/**
  * @param {__lgl_Decimal} decimal
  * @param {number} fractionDigits

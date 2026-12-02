@@ -10,6 +10,11 @@ pub struct NumberRoundingPlan {
 }
 
 impl NumberRoundingPlan {
+    /// Whether rounding at the selected fraction width uses a single scaled unit.
+    pub fn is_unit_increment(&self) -> bool {
+        self.increment == "1"
+    }
+
     /// Compile the fraction after a one-digit scientific mantissa carries.
     /// The carried result must itself be a multiple of the rounding quantum.
     pub fn scientific_carry_fraction(&self, significant_digits: Option<u8>) -> Option<String> {
@@ -29,7 +34,7 @@ impl NumberRoundingPlan {
         let digits = match significant_digits {
             Some(0) => return None,
             Some(digits) => digits.saturating_sub(integer_digits),
-            None if self.increment == "1" => self.fraction_digits,
+            None if self.is_unit_increment() => self.fraction_digits,
             None => {
                 // In scaled units the new mantissa is a power of ten.
                 let exponent = u16::from(self.fraction_digits) + u16::from(integer_digits) - 1;

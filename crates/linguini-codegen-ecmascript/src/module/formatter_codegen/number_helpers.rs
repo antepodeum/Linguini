@@ -16,7 +16,7 @@ pub(super) fn number_helpers<'a>(plans: impl IntoIterator<Item = &'a CompiledNum
         let plan = &number.model;
         let selected = plan.precision();
         if selected == NumberPrecisionPlan::Fraction {
-            rounding.insert(&number.rounding_helper, &number.values);
+            rounding.insert(number.rounding_helper.as_str(), &plan.rounding);
         }
         if plan.scale != 1 {
             scale.insert(plan.scale, &number.values);
@@ -34,10 +34,26 @@ pub(super) fn number_helpers<'a>(plans: impl IntoIterator<Item = &'a CompiledNum
                 .is_some_and(|s| s.carry_fraction.is_none());
         precision.include(number);
     }
+    let rounding: Vec<_> = rounding
+        .into_iter()
+        .map(|(name, plan)| {
+            if plan.is_unit_increment() {
+                crate::templates::rounding::unit(name, plan.fraction_digits.into(), false)
+            } else {
+                crate::templates::rounding::multiple(
+                    name,
+                    plan.fraction_digits,
+                    &plan.increment,
+                    &plan.half_integer,
+                    plan.half_fraction,
+                )
+            }
+        })
+        .collect();
     let mut output = crate::templates::render(
         "number_helpers",
         context! {
-            rounding_plans => rounding.into_values().collect::<Vec<_>>(),
+            rounding_plans => rounding,
             scale_plans => scale.into_values().collect::<Vec<_>>(),
             scientific_plans => scientific.into_values().collect::<Vec<_>>(),
             scientific_shift, max_decimal_digits => MAX_NUMBER_DECIMAL_DIGITS,

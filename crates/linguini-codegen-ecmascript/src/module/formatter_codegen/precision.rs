@@ -58,10 +58,18 @@ impl PrecisionHelpers {
             .values()
             .copied()
             .all(|(digits, width)| width.is_some() && usize::from(digits) <= limit);
-        let rounding: Vec<_> = self.rounding.into_values().map(|(digits, width)| context! {
-            digits, integer_width => width, fixed_fraction => fixed.then_some(digits.saturating_sub(1)),
-            name => format!("roundTo{digits}SignificantDigits"),
-        }).collect();
+        let rounding: Vec<_> = self
+            .rounding
+            .into_values()
+            .map(|(digits, width)| {
+                let name = format!("roundTo{digits}SignificantDigits");
+                if fixed {
+                    crate::templates::rounding::unit(&name, digits - 1, true)
+                } else {
+                    crate::templates::rounding::significant(&name, digits, width)
+                }
+            })
+            .collect();
         let padding: Vec<_> = self
             .padding
             .into_values()

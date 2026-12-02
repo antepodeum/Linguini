@@ -1,17 +1,59 @@
-{% set normalized_significant = normalized_significant|default(false) -%}
+{% macro header(name) -%}
 /**
  * @param {__lgl_Decimal} decimal
  * @returns {{ "{{" }} integer: string, fraction: string }}
  */
 function {{ name }}(decimal) {
-{% if normalized_significant %}  if (decimal.integer === "0") return { integer: "0", fraction: "" };
-{% elif increment == "1" %}  if (decimal.fraction.length <= {{ fraction_digits }}) return decimal;
-{% endif %}{% if fraction_digits > 0 %}  const fraction = decimal.fraction.slice(0, {{ fraction_digits }}){% if increment != "1" or normalized_significant %}.padEnd({{ fraction_digits }}, "0"){% endif %};
-{% endif %}{% if increment == "1" %}  if ({% if normalized_significant %}decimal.fraction.length <= {{ fraction_digits }} || {% endif %}decimal.fraction[{{ fraction_digits }}] < "5") return { integer: decimal.integer, {% if fraction_digits > 0 %}fraction{% else %}fraction: ""{% endif %} };
-  const digits = (BigInt({% if fraction_digits > 0 %}`${decimal.integer}${fraction}`{% else %}decimal.integer{% endif %}) + 1n).toString(){% if fraction_digits > 0 %}.padStart({{ fraction_digits + 1 }}, "0"){% endif %};
-{% else %}  const scaled = BigInt({% if fraction_digits > 0 %}`${decimal.integer}${fraction}`{% else %}decimal.integer{% endif %});
-  const remainder = scaled % {{ increment }}n;
-  const roundUp = remainder {{ ">" if half_fraction else ">=" }} {{ half }}n{% if half_fraction %} || (remainder === {{ half }}n && decimal.fraction[{{ fraction_digits }}] >= "5"){% endif %};
-  const digits = (scaled - remainder + (roundUp ? {{ increment }}n : 0n)).toString(){% if fraction_digits > 0 %}.padStart({{ fraction_digits + 1 }}, "0"){% endif %};
-{% endif %}  return {% if fraction_digits == 0 %}{ integer: digits, fraction: "" }{% else %}{ integer: digits.slice(0, -{{ fraction_digits }}), fraction: digits.slice(-{{ fraction_digits }}) }{% endif %};
+{%- endmacro %}
+
+{% macro fraction_binding(width, pad) -%}
+{% if width > 0 %}  const fraction = decimal.fraction.slice(0, {{ width }}){% if pad %}.padEnd({{ width }}, "0"){% endif %};
+{% endif -%}
+{%- endmacro %}
+
+{% macro scaled_integer(width) %}{% if width > 0 %}`${decimal.integer}${fraction}`{% else %}decimal.integer{% endif %}{% endmacro %}
+{% macro pad_digits(width) %}{% if width > 0 %}.padStart({{ width + 1 }}, "0"){% endif %}{% endmacro %}
+{% macro result(width) %}{% if width == 0 %}{ integer: digits, fraction: "" }{% else %}{ integer: digits.slice(0, -{{ width }}), fraction: digits.slice(-{{ width }}) }{% endif %}{% endmacro %}
+
+{% macro unit(name, width, normalized) -%}
+{{ header(name) }}
+{% if normalized %}  if (decimal.integer === "0") return { integer: "0", fraction: "" };
+{% else %}  if (decimal.fraction.length <= {{ width }}) return decimal;
+{% endif %}{{ fraction_binding(width, normalized) }}  if ({% if normalized %}decimal.fraction.length <= {{ width }} || {% endif %}decimal.fraction[{{ width }}] < "5") return { integer: decimal.integer, {% if width > 0 %}fraction{% else %}fraction: ""{% endif %} };
+  const digits = (BigInt({{ scaled_integer(width) }}) + 1n).toString(){{ pad_digits(width) }};
+  return {{ result(width) }};
 }
+{%- endmacro %}
+
+{% macro multiple(name, width, increment, half, half_fraction) -%}
+{{ header(name) }}
+{{ fraction_binding(width, true) }}  const scaled = BigInt({{ scaled_integer(width) }});
+  const remainder = scaled % {{ increment }}n;
+  const roundUp = remainder {{ ">" if half_fraction else ">=" }} {{ half }}n{% if half_fraction %} || (remainder === {{ half }}n && decimal.fraction[{{ width }}] >= "5"){% endif %};
+  const digits = (scaled - remainder + (roundUp ? {{ increment }}n : 0n)).toString(){{ pad_digits(width) }};
+  return {{ result(width) }};
+}
+{%- endmacro %}
+
+{% macro significant(name, digits, integer_width) -%}
+{{ header(name) }}
+{% if integer_width is not none %}  if (decimal.integer === "0") return { integer: "0", fraction: "" };
+{% if integer_width <= digits %}  return roundGeneratedFraction(decimal, {% if integer_width == 1 %}{{ digits - 1 }}{% else %}{{ digits }} - decimal.integer.length{% endif %});
+{% else %}  const cut = {{ digits }};
+{% endif %}{% else %}  const combined = `${decimal.integer}${decimal.fraction}`;
+  const first = combined.search(/[1-9]/);
+  if (first < 0) return { integer: "0", fraction: "" };
+  const cut = first + {{ digits }};
+{% endif %}{% if integer_width is none or integer_width > digits %}  if (cut >= decimal.integer.length) {
+    return roundGeneratedFraction(decimal, cut - decimal.integer.length);
+  }
+
+  const kept = decimal.integer.slice(0, cut);
+  const rounded = BigInt(kept) + (decimal.integer[cut] >= "5" ? 1n : 0n);
+  return {
+    integer: `${rounded}${"0".repeat(decimal.integer.length - cut)}`,
+    fraction: "",
+  };
+{% endif -%}
+}
+{%- endmacro %}

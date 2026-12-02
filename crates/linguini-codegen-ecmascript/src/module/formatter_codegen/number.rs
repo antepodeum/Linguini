@@ -61,7 +61,7 @@ pub(super) fn compile_number(
         fixed_significant_zero.as_deref(),
     );
     let padding = padding.map(|(_, values)| values);
-    let rounding_helper = if rounding.increment == "1" {
+    let rounding_helper = if rounding.is_unit_increment() {
         format!("roundTo{}FractionDigits", rounding.fraction_digits)
     } else {
         format!(
@@ -75,7 +75,7 @@ pub(super) fn compile_number(
         negative_prefix => &plan.affixes.negative_prefix, negative_suffix => &plan.affixes.negative_suffix,
         min_integer => plan.min_integer_digits, min_fraction => plan.minimum_fraction_digits(),
         omit_integer_zero => plan.can_omit_integer_zero(),
-        max_fraction => plan.max_fraction_digits, primary_group => grouping.map(|group| group.primary_size),
+        primary_group => grouping.map(|group| group.primary_size),
         grouping_threshold => grouping.map(|group| group.threshold), secondary_group => grouping.map(|group| group.secondary_size),
         decimal_symbol => plan.decimal_symbol, group_symbol => plan.group_symbol,
         decimal_separator_always => plan.decimal_separator_always,
@@ -84,8 +84,7 @@ pub(super) fn compile_number(
         min_significant => plan.minimum_significant_digits(),
         max_significant => significant.map(|(_, maximum)| maximum),
         fixed_significant_zero,
-        rounding_helper, rounding => &rounding.increment, rounding_half => &rounding.half_integer,
-        rounding_half_fraction => rounding.half_fraction,
+        rounding_helper,
         exponent_digits => scientific.map(|scientific| scientific.exponent_digits),
         exponential_symbol => scientific.map(|scientific| scientific.separator),
         minus_sign => scientific.map(|scientific| scientific.negative_sign),
