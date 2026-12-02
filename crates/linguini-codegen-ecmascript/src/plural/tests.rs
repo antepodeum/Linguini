@@ -179,6 +179,7 @@ for (const category of ["zero", "one", "two", "few", "many", "other"]) {{
   if (plural(category) !== category) throw new Error("lost category passthrough");
 }}
 for (const [value, expected] of [
+  ["-21c" + "0".repeat(8192), "one"], ["+1c8191", "many"],
   ["1.0", "other"], ["1.00", "other"], ["1c3", "many"], [1.5, "other"],
   [1e-7, "other"], [1e21, "many"], [9007199254740992, "few"],
   ["0".repeat(8191) + "1", "one"], [BigInt("1" + "0".repeat(8189) + "21"), "one"],
@@ -193,7 +194,7 @@ try {{
   plural({{ [Symbol.toPrimitive]() {{ throw sentinel; }} }});
   throw new Error("coercion error swallowed");
 }} catch (error) {{ if (error !== sentinel) throw error; }}
-for (const value of ["1".repeat(8193), BigInt("1".repeat(8193)), "1c8193", "invalid", NaN, Infinity, -Infinity]) {{
+for (const value of ["1".repeat(8193), BigInt("1".repeat(8193)), "1c8193", "1c" + "9".repeat(400), "1c" + "0".repeat(8193), "invalid", NaN, Infinity, -Infinity]) {{
   let rejected = false;
   try {{ plural(value); }} catch (error) {{ rejected = error instanceof RangeError; }}
   if (!rejected) throw new Error("input validation bypassed");

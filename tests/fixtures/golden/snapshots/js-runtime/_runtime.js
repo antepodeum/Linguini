@@ -115,31 +115,22 @@ export function pluralEnUs(value) {
   if (value === "zero" || value === "one" || value === "two" || value === "few" || value === "many" || value === "other") return value;
   if (typeof value === "number" && !Number.isFinite(value)) throwInvalidPluralNumber();
   const source = String(value).trim();
-  // Canonical CLDR input uses lowercase c for a non-negative compact-decimal
-  // exponent. Native numbers may stringify with JavaScript's signed e/E
-  // scientific notation; that notation describes only their numeric value and
-  // must not set the CLDR c/e operands.
   const match = typeof value === "number"
-    ? /^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(source)
-    : /^([+-]?)(\d+)(?:\.(\d*))?(?:c(\d+))?$/.exec(source);
+    ? /^[+-]?(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(source)
+    : /^[+-]?(\d+)(?:\.(\d*))?(?:c(\d+))?$/.exec(source);
   if (!match) throwInvalidPluralNumber();
 
-  const whole = match[2];
-  const sourceFraction = match[3] ?? "";
-  const exponent = Number(match[4] ?? "0");
-  if (
-    !Number.isSafeInteger(exponent) ||
-    Math.abs(exponent) > MAX_PLURAL_DECIMAL_DIGITS ||
-    (match[4]?.length ?? 0) > MAX_PLURAL_DECIMAL_DIGITS ||
-    whole.length + sourceFraction.length > MAX_PLURAL_DECIMAL_DIGITS
-  ) {
-    throwInvalidPluralNumber();
-  }
+  const whole = match[1];
+  const sourceFraction = match[2] ?? "";
+  const exponentText = match[3] ?? "";
+  if (exponentText.length > MAX_PLURAL_DECIMAL_DIGITS) throwInvalidPluralNumber();
 
+  const exponent = Number(exponentText);
   const digitCount = whole.length + sourceFraction.length;
   const decimalPosition = whole.length + exponent;
+
   const expandedLength = decimalPosition <= 0
-    ? -decimalPosition + digitCount
+    ? digitCount - decimalPosition
     : Math.max(decimalPosition, digitCount);
   if (expandedLength > MAX_PLURAL_DECIMAL_DIGITS) throwInvalidPluralNumber();
 

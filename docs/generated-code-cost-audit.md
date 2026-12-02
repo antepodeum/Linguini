@@ -3106,3 +3106,15 @@ separately require the structured unsupported-calendar error through the public 
 isolated build directory, compiler copy, browser/version matrix, complete-consumer byte,
 timing, or retained-heap improvement is claimed. Further calendars, general matching, zones,
 and final delivery/SSR criteria remain open.
+
+## Plural input parsing
+
+The Russian public classifier fixture shrank from 2,667 to 2,221 source bytes. Using
+Vite 7.3.3's esbuild transform with minification and an ES2022 target, the same fixture
+fell from 931 to 856 bytes, from 527 to 505 bytes with gzip, and from 480 to 455 bytes
+with Brotli. These measurements cover the standalone classifier.
+
+The input grammar now captures only the integer, fractional digits, and exponent. The
+parser bounds the exponent text before numeric conversion and checks the length of the
+expanded decimal before allocating digits. The expanded length also bounds the original
+mantissa. Native integer and fractional fast paths keep their existing category selection.

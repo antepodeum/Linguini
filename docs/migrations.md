@@ -4,6 +4,11 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Generated plural classifiers
+
+Rebuild generated modules to pick up the smaller plural input parser. The existing limit
+of 8,192 digits applies both to the exponent spelling and to the expanded decimal.
+
 ## Lazy imports with promise handlers
 
 Rebuild the Vite application if a lazy import uses `.catch()` or `.finally()`. Page payload

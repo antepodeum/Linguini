@@ -2637,6 +2637,9 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      The plural input parser drops its unused sign capture and redundant size checks.
+      The minified Russian public classifier falls from 931 to 856 bytes (455 bytes Brotli).
+      Long signed inputs, oversized exponents, category passthrough and coercion remain covered.
       Mixed zero-only whole-fraction tests now lower to significant fraction length before suffix
       projection (GEN-A129). Icelandic preserves its full zero distinction without `BigInt`.
       Native differential tests cover all six relation operators, category-demand masks, maximum
