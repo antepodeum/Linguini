@@ -58,6 +58,14 @@ function usesReceiver(fn) {
     const node = pending.pop();
     if (!node?.type) continue;
     if (node.type === 'FunctionDeclaration' || node.type === 'FunctionExpression') continue;
+    if (node.type === 'StaticBlock') continue;
+    if (node.type === 'PropertyDefinition' || node.type === 'AccessorProperty') {
+      // Field initializers receive the instance or constructor. Computed keys
+      // and decorators are evaluated in the enclosing lexical scope.
+      if (node.computed) pending.push(node.key);
+      if (node.decorators) pending.push(...node.decorators);
+      continue;
+    }
     if (node.type === 'ThisExpression'
       || (node.type === 'CallExpression' && node.callee.name === 'eval')) return true;
     pushChildren(node, pending);

@@ -170,8 +170,18 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
   }
   const all=['one','two','unused'];
   const conditional = "namespace=>namespace[globalThis.__linguiniDemandSelected ? 'render' : 'default']()";
+  const classCall = 'namespace=>namespace.renderClass()';
+  const localClass = `import {one} from "./shared.js";
+    export function renderClass(){
+      class Local {
+        static { this.read = one; }
+        read = () => this.constructor.read();
+      }
+      return new Local().read();
+    }`;
   const cases=[
     ['mod => mod.render()',['one'],'ONE',false,false,undefined,true],
+    [classCall,['one'],'ONE'],
     ['namespace=>namespace.render()',['one'],'ONE',false,false,'.catch(error=>{throw error}).finally(()=>{})'],
     ['namespace=>namespace.render()',['one'],'ONE'],
     ['namespace=>{const {render:read}=namespace;return read()}',['one'],'ONE'],
@@ -199,7 +209,7 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     ['()=>"READY"',all,'READY',true],
   ];
   for (const [index,[callback,expected,expectedValue,thenable,effect,chain='',localNamespace=false]] of cases.entries()) {
-    await writeFile(target,exports+(thenable ? 'import {one} from "./shared.js";export function then(resolve){resolve({render:one});}' : '')
+    await writeFile(target,exports+(callback===classCall ? localClass : '')+(thenable ? 'import {one} from "./shared.js";export function then(resolve){resolve({render:one});}' : '')
       +(effect ? 'import {one as initialize} from "./shared.js";globalThis.__linguiniDemandEffects.push(initialize());' : ''));
     await writeFile(entry,localNamespace
       ? "export async function action(){const mod=await import('./promise-lazy.js'); const render=mod.render; return render();}"
@@ -294,6 +304,15 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
   ]) {
     await writeFile(entry,source);
     await assert.rejects(checkPlan(), /deferred export "renderViaReceiver".*module namespace receiver/, source);
+  }
+  await writeFile(entry,"export function action(){return import('./promise-lazy.js').then(ns=>ns.renderViaReceiver());}");
+  for (const local of [
+    'class Local extends this.Base {}',
+    'class Local { [this.key] = 1; }',
+    'class Local { [this.key]() {} }',
+  ]) {
+    await writeFile(target,exports+`export function renderViaReceiver(){ ${local} return new Local(); }`);
+    await assert.rejects(checkPlan(), /deferred export "renderViaReceiver".*module namespace receiver/, local);
   }
 }
 
