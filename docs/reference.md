@@ -707,6 +707,10 @@ surface. Current guarantees are:
   use compact offsets, and widths 3 and 5 include a colon. Uppercase uses `Z` at UTC.
   The ISO forms `Z`, `ZZ`, `ZZZ`, and `ZZZZZ` also work as standalone skeletons.
   A zone-only formatter validates the date input and returns the offset selected at build time.
+  In a clock such as `HmXXX`, the offset occupies the zone field of the matched CLDR pattern.
+  At `+05:30`, 00:00 UTC becomes `05:30 [+05:30]` in `zh-TW`. The compiler compares
+  matching clock fields in available formats and standard time styles. A tie between distinct
+  layouts remains an unsupported skeleton.
   The offset selects output fields; it does not change how input strings identify an instant.
   Date-only and zone-less inputs still identify UTC instants. `"+00:00"` and `"-00:00"` share
   default UTC output. Calendar dates, eras, week numbering, and day periods use the selected

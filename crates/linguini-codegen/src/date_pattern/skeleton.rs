@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 
 mod composition;
 mod fraction;
+mod iso_offset;
 
 type Fields = BTreeMap<char, usize>;
 
@@ -23,6 +24,46 @@ pub(super) fn pattern(calendar: &CalendarFormatData, skeleton: &str) -> Option<S
 enum MatchFailure {
     Missing,
     Ambiguous,
+}
+
+#[derive(Default)]
+struct Candidates {
+    best: Option<(usize, String)>,
+    ambiguous: bool,
+}
+
+impl Candidates {
+    fn consider(&mut self, cost: usize, adjust: impl FnOnce() -> Option<String>) {
+        if self
+            .best
+            .as_ref()
+            .is_some_and(|(previous, _)| cost > *previous)
+        {
+            return;
+        }
+        let Some(pattern) = adjust() else {
+            return;
+        };
+        match &self.best {
+            Some((previous, existing)) if *previous == cost => {
+                self.ambiguous |= *existing != pattern
+            }
+            _ => {
+                self.best = Some((cost, pattern));
+                self.ambiguous = false;
+            }
+        }
+    }
+
+    fn finish(self) -> Result<String, MatchFailure> {
+        if self.ambiguous {
+            Err(MatchFailure::Ambiguous)
+        } else {
+            self.best
+                .map(|(_, pattern)| pattern)
+                .ok_or(MatchFailure::Missing)
+        }
+    }
 }
 
 fn component_pattern(
@@ -41,15 +82,17 @@ fn component_pattern(
         return Ok(skeleton.to_owned());
     }
     match width_pattern(calendar, skeleton) {
-        Err(MatchFailure::Missing) => fraction::pattern(calendar, skeleton),
+        Err(MatchFailure::Missing) => match fraction::pattern(calendar, skeleton) {
+            Err(MatchFailure::Missing) => iso_offset::pattern(calendar, skeleton),
+            result => result,
+        },
         other => other,
     }
 }
 
 fn width_pattern(calendar: &CalendarFormatData, skeleton: &str) -> Result<String, MatchFailure> {
     let requested = fields(skeleton).ok_or(MatchFailure::Missing)?;
-    let mut best: Option<(usize, String)> = None;
-    let mut ambiguous = false;
+    let mut candidates = Candidates::default();
     for &(candidate, pattern) in calendar.skeletons {
         let Some(candidate) = fields(candidate) else {
             continue;
@@ -57,26 +100,9 @@ fn width_pattern(calendar: &CalendarFormatData, skeleton: &str) -> Result<String
         let Some(distance) = distance(&requested, &candidate) else {
             continue;
         };
-        if best.as_ref().is_some_and(|(cost, _)| distance > *cost) {
-            continue;
-        }
-        let Some(adjusted) = adjust(pattern, &requested, &candidate) else {
-            continue;
-        };
-        match &best {
-            Some((cost, previous)) if *cost == distance => ambiguous |= previous != &adjusted,
-            _ => {
-                best = Some((distance, adjusted));
-                ambiguous = false;
-            }
-        }
+        candidates.consider(distance, || adjust(pattern, &requested, &candidate));
     }
-    if ambiguous {
-        Err(MatchFailure::Ambiguous)
-    } else {
-        best.map(|(_, pattern)| pattern)
-            .ok_or(MatchFailure::Missing)
-    }
+    candidates.finish()
 }
 
 fn fields(skeleton: &str) -> Option<Fields> {
@@ -157,46 +183,66 @@ fn source_field(symbol: char, fields: &Fields) -> Option<char> {
 /// Preserve the pinned pattern's quoting, literal bytes, field order, and field kinds.
 /// Matching skeleton widths and locale clock widths retain their pattern overrides.
 fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<String> {
-    let mut output = String::with_capacity(pattern.len());
-    let mut chars = pattern.chars().peekable();
-    let mut quoted = false;
-    while let Some(mut symbol) = chars.next() {
-        if symbol == '\'' {
-            output.push(symbol);
-            if chars.peek() == Some(&'\'') {
-                output.push(chars.next().expect("peeked apostrophe"));
-            } else {
-                quoted = !quoted;
+    rewrite_fields(pattern, |output, mut symbol, mut width| {
+        if !matches!(symbol, 'H' | 'h' | 'K' | 'k' | 'm' | 's') {
+            if let Some(key) = source_field(symbol, candidate) {
+                let original = candidate[&key];
+                let requested_key = source_field(key, requested)?;
+                let desired = requested[&requested_key];
+                if matches!(requested_key, 'e' | 'c') && desired <= 2 {
+                    width = desired;
+                    if symbol == 'E' {
+                        symbol = 'e';
+                    }
+                } else if desired != original
+                    && width_class(symbol, width) == width_class(key, original)
+                {
+                    width = desired;
+                }
             }
+        }
+        output.extend(std::iter::repeat_n(symbol, width));
+        Some(())
+    })
+}
+
+/// Rewrite field runs, preserving quoted literals and doubled apostrophes byte for byte.
+fn rewrite_fields(
+    pattern: &str,
+    mut field: impl FnMut(&mut String, char, usize) -> Option<()>,
+) -> Option<String> {
+    let mut output = String::with_capacity(pattern.len());
+    let mut copied = 0;
+    visit_fields(pattern, |offset, symbol, width| {
+        output.push_str(&pattern[copied..offset]);
+        field(&mut output, symbol, width)?;
+        copied = offset + width;
+        Some(())
+    })?;
+    output.push_str(&pattern[copied..]);
+    Some(output)
+}
+
+fn visit_fields(
+    pattern: &str,
+    mut visit: impl FnMut(usize, char, usize) -> Option<()>,
+) -> Option<()> {
+    let mut quoted = false;
+    let mut chars = pattern.char_indices().peekable();
+    while let Some((offset, symbol)) = chars.next() {
+        if symbol == '\'' {
+            // Adjacent apostrophes toggle twice, so escaped quotes preserve the field context.
+            quoted = !quoted;
         } else if !quoted && symbol.is_ascii_alphabetic() {
             let mut width = 1;
-            while chars.peek() == Some(&symbol) {
+            while chars.peek().is_some_and(|(_, next)| *next == symbol) {
                 chars.next();
                 width += 1;
             }
-            if !matches!(symbol, 'H' | 'h' | 'K' | 'k' | 'm' | 's') {
-                if let Some(key) = source_field(symbol, candidate) {
-                    let original = candidate[&key];
-                    let requested_key = source_field(key, requested)?;
-                    let desired = requested[&requested_key];
-                    if matches!(requested_key, 'e' | 'c') && desired <= 2 {
-                        width = desired;
-                        if symbol == 'E' {
-                            symbol = 'e';
-                        }
-                    } else if desired != original
-                        && width_class(symbol, width) == width_class(key, original)
-                    {
-                        width = desired;
-                    }
-                }
-            }
-            output.extend(std::iter::repeat_n(symbol, width));
-        } else {
-            output.push(symbol);
+            visit(offset, symbol, width)?;
         }
     }
-    (!quoted).then_some(output)
+    (!quoted).then_some(())
 }
 
 #[cfg(test)]

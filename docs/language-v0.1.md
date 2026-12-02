@@ -69,6 +69,9 @@ into literals during compilation. IANA names and daylight-saving transitions are
 A standalone ISO offset skeleton accepts one to five `X` or `x` characters. For example,
 `@date(skeleton = XXX, time_zone = "+05:30")` returns `+05:30`. Uppercase `X` uses `Z`
 at UTC. Lowercase `x` prints a numeric zero offset. These ISO fields always use ASCII digits.
+Clock skeletons can include an ISO offset, for example `HmXXX`. The locale’s clock pattern
+controls where the offset appears. Matching uses the selected calendar’s available formats
+and clock styles, including their hour cycle and field widths.
 Exact and complete same-field matches retain precedence. Conflicting equally close patterns,
 other missing fields, and unsupported fields fail generation.
 Currency formatting accepts `display` values of `symbol`, `code`, or `narrowSymbol`, and

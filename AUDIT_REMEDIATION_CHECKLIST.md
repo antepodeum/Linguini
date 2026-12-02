@@ -439,6 +439,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       Standalone ISO offset skeletons compile to validated literals. Source tests cover all
       fourteen ISO widths/spellings at UTC, a whole-hour offset and a fractional-hour offset.
       Composed Arabic dates preserve ASCII offset digits alongside localized date fields.
+      Clock-plus-offset requests compare available formats and standard clock styles before
+      emitting the zone literal. Executed ICU examples include Japanese full-clock wording
+      and Chinese zone placement changes when clock or zone widths change.
       Numeric local weekdays now compile too (GEN-A150). Bounded numeric weekday aliases match
       pinned weekday patterns without changing textual contexts; `e`/`ee` padding and single-digit
       `c`/`cc` remain distinct. Shared plans retain only the selected weekday rotation, including

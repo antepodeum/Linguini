@@ -28,31 +28,21 @@ fn append(pattern: &str, width: usize, decimal: &str) -> Option<String> {
     } else {
         decimal
     };
-    let mut output = String::with_capacity(pattern.len() + decimal.len() + width);
-    let mut chars = pattern.chars().peekable();
-    let mut quoted = false;
     let mut inserted = false;
-    while let Some(symbol) = chars.next() {
-        output.push(symbol);
-        if symbol == '\'' {
-            if chars.peek() == Some(&'\'') {
-                output.push(chars.next().expect("peeked apostrophe"));
-            } else {
-                quoted = !quoted;
-            }
-        } else if !quoted && symbol == 'S' {
-            // A pinned override already containing fractions needs a complete match.
+    let output = super::rewrite_fields(pattern, |output, symbol, field_width| {
+        // A pinned override already containing fractions needs a complete match.
+        if symbol == 'S' {
             return None;
-        } else if !quoted && symbol == 's' {
-            while chars.peek() == Some(&'s') {
-                output.push(chars.next().expect("peeked seconds field"));
-            }
+        }
+        output.extend(std::iter::repeat_n(symbol, field_width));
+        if symbol == 's' {
             output.push_str(&decimal);
             output.extend(std::iter::repeat_n('S', width));
             inserted = true;
         }
-    }
-    (inserted && !quoted).then_some(output)
+        Some(())
+    })?;
+    inserted.then_some(output)
 }
 
 #[cfg(test)]

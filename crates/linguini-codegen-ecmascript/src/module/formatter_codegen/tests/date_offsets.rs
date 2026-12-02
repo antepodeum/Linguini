@@ -220,3 +220,39 @@ assert.throws(() => f.{name}(new Date(NaN)), RangeError);
     script.push_str("console.log('ok');\n");
     assert_eq!(execute(&script), "ok");
 }
+
+#[test]
+fn clocks_with_iso_offsets_preserve_pinned_zone_placement_and_digits() {
+    // ICU 78.3, epoch 123 ms, +05:30. This includes a prefixed zone, square brackets,
+    // a localized fractional separator, a localized day period, and date/time composition.
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for (locale, skeleton, expected) in [
+        ("en", "HmXXX", "05:30 +05:30"),
+        ("zh", "HmsXXX", "+05:3005:30:00"),
+        ("zh", "HHmmssXXX", "+05:30 05:30:00"),
+        ("ja", "HmsX", "5時30分00秒 +0530"),
+        ("zh-TW", "HmXXX", "05:30 [+05:30]"),
+        ("ru", "hX", "5\u{202f}AM, +0530"),
+        ("fi", "HHmmXX", "5.30 +0530"),
+        (
+            "ar-EG",
+            "yMdHmsSSSXXX",
+            "١\u{200f}/١\u{200f}/١٩٧٠، ٠٥:٣٠:٠٠٫١٢٣ +05:30",
+        ),
+        ("ja", "hmxxx", "午前5:30 +05:30"),
+        ("fr", "yMdHHmmXXX", "01/01/1970 05:30 +05:30"),
+    ] {
+        let selected = request(
+            IrFormatterKind::Date,
+            &[("skeleton", skeleton), ("time_zone", "+05:30")],
+        );
+        let name = formatter_binding(&selected);
+        let source = formatter_data_declaration(locale, &[selected], false);
+        script.push_str(&format!(
+            "{{\n{source}assert.equal({name}(123),{});\n}}\n",
+            crate::ecmascript::string_literal(expected)
+        ));
+    }
+    script.push_str("console.log('ok');\n");
+    assert_eq!(execute(&script), "ok");
+}

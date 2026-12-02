@@ -12,7 +12,8 @@ ISO date. Update editor snapshots that compare the sample text.
 ## ISO offset skeletons
 
 Use `@date(skeleton = XXX, time_zone = "+05:30")` to print the configured offset.
-Use lowercase `xxx` when UTC should appear as `+00:00`.
+Use lowercase `xxx` when UTC should appear as `+00:00`. Use `HmXXX` to include the clock
+and offset together. Linguini selects their order, spacing and punctuation from the calendar.
 
 ## Localized date fields
 
