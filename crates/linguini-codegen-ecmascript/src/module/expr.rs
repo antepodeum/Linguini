@@ -1,5 +1,7 @@
 use std::collections::BTreeMap;
 
+use crate::templates::ExpressionFragment;
+
 use super::facts::ExpressionFacts;
 use super::scope::ExpressionScope;
 use linguini_ir::{
@@ -16,15 +18,6 @@ pub(super) fn form_object(
     options: &EcmaOptions,
     facts: &ExpressionFacts,
 ) -> String {
-    let define_fields = entries.iter().any(|entry| {
-        matches!(entry,
-            IrFormEntry::Attribute { name, .. }
-                if matches!(
-                    name.as_str(),
-                    "name" | "length" | "caller" | "arguments" | "__proto__"
-                )
-        )
-    });
     let fields = entries
         .iter()
         .filter_map(|entry| match entry {
@@ -44,22 +37,31 @@ pub(super) fn form_object(
         })
         .collect::<Vec<_>>();
 
-    let dispatcher = (!branches.is_empty()).then(|| {
-        map_expression(
-            schema,
-            &branches,
-            &[IrFunctionParameter {
-                name: None,
-                ty: "Plural".to_owned(),
-            }],
-            options,
-            facts,
-        )
-    });
-    crate::templates::render(
-        "expression",
-        minijinja::context! { kind => "object", fields, dispatcher, define_fields },
-    )
+    if branches.is_empty() {
+        return ExpressionFragment::Object.render(minijinja::context! { fields });
+    }
+    let dispatcher = map_expression(
+        schema,
+        &branches,
+        &[IrFunctionParameter {
+            name: None,
+            ty: "Plural".to_owned(),
+        }],
+        options,
+        facts,
+    );
+    if fields.is_empty() {
+        return dispatcher;
+    }
+    // Assigning to function properties such as name or length requires descriptors.
+    if entries.iter().any(|entry| {
+        matches!(entry, IrFormEntry::Attribute { name, .. }
+        if matches!(name.as_str(), "name" | "length" | "caller" | "arguments" | "__proto__"))
+    }) {
+        return ExpressionFragment::DefineProperties
+            .render(minijinja::context! { fields, dispatcher });
+    }
+    ExpressionFragment::Object.render(minijinja::context! { fields, dispatcher })
 }
 
 fn attribute_expression(
@@ -83,10 +85,7 @@ fn attribute_expression(
             });
         if let Some(value) = literal {
             // Enum-valued attributes must retain their literal union when a form is indexed.
-            return crate::templates::render(
-                "expression",
-                minijinja::context! { kind => "literal_attribute", value },
-            );
+            return ExpressionFragment::LiteralAttribute.render(minijinja::context! { value });
         }
     }
     value_expression_with_parameters(schema, value, parameters, options, facts)
@@ -175,21 +174,29 @@ pub(super) fn text_expression_with_context(
     options: &EcmaOptions,
     facts: &ExpressionFacts,
 ) -> String {
-    let parts = text
-        .parts
-        .iter()
-        .map(|part| match part {
-            IrTextPart::Text(raw) => string_literal(raw),
+    let mut parts = Vec::new();
+    let mut input = text.parts.iter().peekable();
+    while let Some(part) = input.next() {
+        let value = match part {
+            IrTextPart::Text(raw) => {
+                let mut literal = std::borrow::Cow::Borrowed(raw.as_str());
+                while let Some(IrTextPart::Text(next)) = input.peek() {
+                    literal.to_mut().push_str(next);
+                    input.next();
+                }
+                string_literal(&literal)
+            }
             IrTextPart::Placeholder(expression) => {
                 expression_string(expression, context, default_formatters, options, facts)
             }
-        })
-        .collect::<Vec<_>>();
-
-    crate::templates::render(
-        "expression",
-        minijinja::context! { kind => "concat", values => parts },
-    )
+        };
+        parts.push(value);
+    }
+    match parts.len() {
+        0 => string_literal(""),
+        1 => parts.pop().expect("single expression"),
+        _ => ExpressionFragment::Concat.render(minijinja::context! { values => parts }),
+    }
 }
 
 fn expression_string(
@@ -216,10 +223,7 @@ fn expression_string(
     {
         return formatted;
     }
-    crate::templates::render(
-        "expression",
-        minijinja::context! { kind => "string", value => formatted },
-    )
+    ExpressionFragment::StringCoercion.render(minijinja::context! { value => formatted })
 }
 
 pub(super) fn expression_value(
@@ -242,45 +246,40 @@ fn unformatted_expression_value(
         !matches!(expression.kind, IrExpressionKind::InlineFunction { .. }),
         "inline dispatch must be lowered before rendering"
     );
+    let Some((root, properties)) = expression.path.split_first() else {
+        return string_literal("");
+    };
     let called = expression.kind == IrExpressionKind::Call;
-    let root = expression.path.first().map(|root| context.binding(root));
-    let form = expression
-        .path
-        .first()
-        .filter(|_| (called || expression.path.len() > 1) && !facts.is_global_call(expression))
-        .and_then(|root| context.get(root))
-        .map(|ty| facts.form_lookup(ty, &expression.path[1..]));
-    let suffix = expression
-        .path
-        .iter()
-        .skip(1)
-        .map(|part| property_access(part))
-        .collect::<String>();
-    let global_variable = expression
-        .path
-        .first()
-        .filter(|root| context.get(root).is_none())
-        .and_then(|_| facts.global_variable_binding(&expression.path));
-    let path = if called && expression.path.len() == 1 && is_plural_intrinsic(&expression.path[0]) {
+    let path = if called && properties.is_empty() && is_plural_intrinsic(root) {
         options.plural_function.clone()
     } else if facts.is_global_call(expression) {
         private_value_name(&expression.path.join("."))
-    } else if let Some(binding) = global_variable {
-        binding
+    } else if let Some(ty) = context.get(root) {
+        if properties.is_empty() && !called {
+            context.binding(root)
+        } else {
+            let suffix = properties
+                .iter()
+                .map(|part| property_access(part))
+                .collect::<String>();
+            ExpressionFragment::FormLookup.render(minijinja::context! {
+                form => facts.form_lookup(ty, properties), root => context.binding(root), suffix,
+            })
+        }
     } else {
-        context.path(&expression.path)
+        facts
+            .global_variable_binding(&expression.path)
+            .unwrap_or_else(|| context.path(&expression.path))
     };
+    if !called {
+        return path;
+    }
     let arguments = expression
         .arguments
         .iter()
         .map(|argument| expression_value(argument, context, options, facts))
         .collect::<Vec<_>>();
-    crate::templates::render(
-        "expression",
-        minijinja::context! {
-            kind => "value", empty => expression.path.is_empty(), root, form, suffix, path, called, arguments,
-        },
-    )
+    ExpressionFragment::Call.render(minijinja::context! { path, arguments })
 }
 
 pub(super) fn function_dispatch_body(

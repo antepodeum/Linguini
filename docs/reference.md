@@ -337,7 +337,9 @@ Runtime compilers emit JavaScript; TypeScript consumers use adjacent declaration
 semantic type and signature models. Separate TS implementation emitters have been removed.
 Physical message compilers reuse the project emitter's constant/function templates, and module
 exports and imported JSDoc typedefs share syntax templates across locale and semantic artifacts.
-Rust selects the semantic plan and source spans; executable statement syntax belongs in templates.
+Rust selects the template fragment for each message expression. Consecutive literal text
+segments become one escaped JavaScript string. Calls and form lookups preserve their original
+order among placeholders.
 Declaration signatures and JSDoc are rendered from the common message-call model through
 build-time templates. The schema-owned contract and locale declarations share namespace-type
 rendering with per-message and group provenance.

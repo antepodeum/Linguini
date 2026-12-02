@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Multiline message output
+
+Rebuild generated files to fold consecutive text segments into one JavaScript literal. Raw
+multiline messages keep CRLF, tabs, and trailing spaces. Rust callers supplying adjacent
+`IrTextPart::Text` segments get the same folding.
+
 ## Generated plural classifiers
 
 Rebuild generated modules to pick up the smaller plural input parser. The existing limit

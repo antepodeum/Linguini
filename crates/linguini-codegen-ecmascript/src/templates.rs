@@ -12,26 +12,26 @@ macro_rules! templates {
     };
 }
 
-macro_rules! date_fragments {
-    ($($variant:ident => $file:literal),+ $(,)?) => {
-        pub(crate) enum DateFragment { $($variant),+ }
+macro_rules! fragments {
+    ($name:ident, $directory:literal, { $($variant:ident => $file:literal),+ $(,)? }) => {
+        pub(crate) enum $name { $($variant),+ }
 
-        impl DateFragment {
+        impl $name {
             const SOURCES: &'static [(&'static str, &'static str)] = &[$((
-                concat!("formatters/date_fields/", $file),
-                include_str!(concat!("../templates/formatters/date_fields/", $file, ".jinja")),
+                concat!($directory, "/", $file),
+                include_str!(concat!("../templates/", $directory, "/", $file, ".jinja")),
             )),+];
 
             pub(crate) fn render(self, values: Value) -> String {
                 render(match self {
-                    $(Self::$variant => concat!("formatters/date_fields/", $file)),+
+                    $(Self::$variant => concat!($directory, "/", $file)),+
                 }, values)
             }
         }
     };
 }
 
-date_fragments! {
+fragments!(DateFragment, "formatters/date_fields", {
     AmPm => "am_pm",
     Day => "day",
     DayOfYear => "day_of_year",
@@ -56,7 +56,17 @@ date_fragments! {
     WeekdayInMonth => "weekday_in_month",
     WeekdayName => "weekday_name",
     Year => "year",
-}
+});
+
+fragments!(ExpressionFragment, "expressions", {
+    Object => "object",
+    Concat => "concat",
+    StringCoercion => "string",
+    LiteralAttribute => "literal_attribute",
+    Call => "call",
+    FormLookup => "form_lookup",
+    DefineProperties => "define_properties",
+});
 
 fn environment() -> &'static EcmaTemplateEngine {
     static ENVIRONMENT: OnceLock<EcmaTemplateEngine> = OnceLock::new();
@@ -87,7 +97,6 @@ fn environment() -> &'static EcmaTemplateEngine {
             "module/locale_default",
             "module/normalization",
             "functions",
-            "expression",
             "property",
             "formatters/date",
             "formatters/date_offset",
@@ -131,7 +140,8 @@ fn environment() -> &'static EcmaTemplateEngine {
         EcmaTemplateEngine::new(
             sources
                 .into_iter()
-                .chain(DateFragment::SOURCES.iter().copied()),
+                .chain(DateFragment::SOURCES.iter().copied())
+                .chain(ExpressionFragment::SOURCES.iter().copied()),
         )
     })
 }

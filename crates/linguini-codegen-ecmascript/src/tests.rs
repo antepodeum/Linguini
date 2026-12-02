@@ -504,7 +504,7 @@ fn project_codegen_emits_dedented_and_raw_semantic_text_exactly() {
     ));
     assert!(
         generated.contents.contains(
-            "export const wire = \"  leading\" + \"\\r\\n\" + \"\\tindentation is data\" + \"\\r\\n\" + \"trailing spaces stay  \";"
+            r#"export const wire = "  leading\r\n\tindentation is data\r\ntrailing spaces stay  ";"#
         ),
         "{}",
         generated.contents
@@ -2925,15 +2925,18 @@ fn project_codegen_emits_schema_namespace_objects() {
         }
     }
 
-    fn locale_message(name: &str, value: &str) -> IrMessage {
+    fn locale_message(name: &str, segments: &[&str]) -> IrMessage {
         IrMessage {
             name: name.to_owned(),
             docs: Vec::new(),
             parameters: Vec::new(),
             body: Some(IrText {
-                parts: vec![IrTextPart::Text(value.to_owned())],
+                parts: segments
+                    .iter()
+                    .map(|text| IrTextPart::Text((*text).to_owned()))
+                    .collect(),
                 mode: IrTextBlockMode::Inline,
-                span: Span::new(0, value.len()),
+                span: Span::new(0, segments.iter().map(|text| text.len()).sum()),
             }),
         }
     }
@@ -2944,8 +2947,8 @@ fn project_codegen_emits_schema_namespace_objects() {
         .build()
         .expect("fixture schema is unique by construction");
     let locale = IrModuleBuilder::new()
-        .push_message(locale_message("checkout.order_ready", "Ready"))
-        .push_message(locale_message("checkout.cart_summary", "Cart"))
+        .push_message(locale_message("checkout.order_ready", &["Re", "", "ady"]))
+        .push_message(locale_message("checkout.cart_summary", &["Cart"]))
         .build()
         .expect("fixture locale is unique by construction");
     let schema = linguini_ir::SchemaIr::try_from_module(schema)
