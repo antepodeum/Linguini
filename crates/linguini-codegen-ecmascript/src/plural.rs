@@ -3,6 +3,8 @@
 use linguini_cldr::{Operand, PluralRules, Relation, RelationOperator};
 use minijinja::context;
 
+mod operands;
+
 /// Target representations selected from the complete classifier's comparison requirements.
 #[derive(Clone, Copy)]
 struct NumericOperands {
@@ -44,11 +46,6 @@ impl NumericOperands {
             Operand::T => !self.significant_fraction,
             _ => false,
         }
-    }
-
-    fn context(self) -> minijinja::Value {
-        context! {integer => self.integer, fraction => self.fraction, significant_fraction => self.significant_fraction,
-        fraction_tail_digits => self.fraction_tail_digits, significant_fraction_tail_digits => self.significant_fraction_tail_digits}
     }
 
     fn tail_digits(self, operand: Operand, integer_tail_digits: Option<usize>) -> Option<usize> {
@@ -125,43 +122,7 @@ fn generate_plural_plan(
     let native_fractional_other =
         native_integer_modulus.is_some() && plan.requires_zero_visible_fraction();
     let mut defined_moduli = Vec::new();
-    let mut defined_operations = Vec::new();
-    let mut take_operations = |requirements: &linguini_codegen::PluralRequirements| {
-        let mut operations = requirements
-            .operands()
-            .iter()
-            .flat_map(|operand| {
-                operand_operations(
-                    *operand,
-                    integer_tail,
-                    numbers.fraction_tail_digits.is_some(),
-                )
-            })
-            .copied()
-            .filter(|operation| {
-                if defined_operations.contains(operation) {
-                    false
-                } else {
-                    defined_operations.push(*operation);
-                    true
-                }
-            })
-            .collect::<Vec<_>>();
-        // Reuse a fraction required by another operand when it is already available.
-        // N alone only needs a nonzero-digit test, without zero-padding an expanded value.
-        if operations.contains(&"has_fraction") {
-            if defined_operations.contains(&"fraction_value")
-                && numbers.fraction_tail_digits.is_none()
-            {
-                operations.push("fraction_value_for_predicate");
-            } else if defined_operations.contains(&"trimmed_fraction") {
-                operations.push("trimmed_fraction_for_predicate");
-            } else if defined_operations.contains(&"fraction") {
-                operations.push("fraction_for_predicate");
-            }
-        }
-        operations
-    };
+    let mut bindings = operands::Bindings::new(integer_tail_digits, numbers);
     let mut take_moduli = |requirements: &linguini_codegen::PluralRequirements| {
         requirements
             .moduli()
@@ -189,20 +150,23 @@ fn generate_plural_plan(
         .iter()
         .map(|relation| {
             let requirements = linguini_codegen::PluralRequirements::for_relations([relation]);
-            let operations = take_operations(&requirements);
+            let operands = bindings.emit(&requirements, false);
             let moduli = take_moduli(&requirements);
-            context! { relation => relation_context(relation, integer_tail_digits, numbers), operations, moduli }
+            context! { relation => relation_context(relation, integer_tail_digits, numbers), operands, moduli }
         })
         .collect::<Vec<_>>();
-    let integer_input_operations = if native_integer_modulus.is_some() {
-        take_operations(&linguini_codegen::PluralRequirements::for_relations(
-            plan.categories
-                .iter()
-                .flat_map(|category| &category.rule.conditions)
-                .flat_map(|condition| &condition.relations),
-        ))
+    let integer_input = if native_integer_modulus.is_some() {
+        bindings.emit(
+            &linguini_codegen::PluralRequirements::for_relations(
+                plan.categories
+                    .iter()
+                    .flat_map(|category| &category.rule.conditions)
+                    .flat_map(|condition| &condition.relations),
+            ),
+            true,
+        )
     } else {
-        Vec::new()
+        String::new()
     };
     let categories = plan
         .categories
@@ -215,7 +179,7 @@ fn generate_plural_plan(
                     .iter()
                     .flat_map(|condition| &condition.relations),
             );
-            let operations = take_operations(&requirements);
+            let operands = bindings.emit(&requirements, false);
             let moduli = take_moduli(&requirements);
             let conditions = entry
                 .rule
@@ -229,13 +193,13 @@ fn generate_plural_plan(
                         .collect::<Vec<_>>()
                 })
                 .collect::<Vec<_>>();
-            context! { name => &entry.category, conditions, operations, moduli }
+            context! { name => &entry.category, conditions, operands, moduli }
         })
         .collect::<Vec<_>>();
     crate::templates::render(
         "plural",
         context! {
-            name => function_name, exported, categories, guards, integer_tail_digits, numbers => numbers.context(), fallback, constant_numeric_result, native_integer_modulus, native_fractional_other, integer_input_operations,
+            name => function_name, exported, categories, guards, fallback, constant_numeric_result, native_integer_modulus, native_fractional_other, integer_input,
         },
     )
 }
@@ -306,35 +270,6 @@ fn modulo_name(
                 operand_binding(operand, tail_digits.is_some())
             )
         })
-}
-
-fn operand_operations(
-    operand: Operand,
-    integer_tail: bool,
-    fraction_tail: bool,
-) -> &'static [&'static str] {
-    match operand {
-        Operand::N if integer_tail => &["digits", "integer_tail", "has_fraction"],
-        Operand::I if integer_tail => &["digits", "integer_tail"],
-        Operand::N => &["digits", "integer", "integer_value", "has_fraction"],
-        Operand::I => &["digits", "integer", "integer_value"],
-        Operand::V => &["visible_fraction_digits"],
-        Operand::W => &[
-            "digits",
-            "fraction",
-            "trimmed_fraction",
-            "significant_fraction_digits",
-        ],
-        Operand::F if fraction_tail => &["digits", "fraction_value"],
-        Operand::F => &["digits", "fraction", "fraction_value"],
-        Operand::T => &[
-            "digits",
-            "fraction",
-            "trimmed_fraction",
-            "significant_fraction_value",
-        ],
-        Operand::C | Operand::E => &["compact_exponent"],
-    }
 }
 
 fn operand_binding(operand: Operand, integer_tail: bool) -> &'static str {

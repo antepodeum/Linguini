@@ -13,7 +13,8 @@ macro_rules! templates {
 }
 
 macro_rules! fragments {
-    ($name:ident, $directory:literal, { $($variant:ident => $file:literal),+ $(,)? }) => {
+    ($(#[$attr:meta])* $name:ident, $directory:literal, { $($variant:ident => $file:literal),+ $(,)? }) => {
+        $(#[$attr])*
         pub(crate) enum $name { $($variant),+ }
 
         impl $name {
@@ -58,6 +59,27 @@ fragments!(DateFragment, "formatters/date_fields", {
     WeekdayInMonth => "weekday_in_month",
     WeekdayName => "weekday_name",
     Year => "year",
+});
+
+// Declaration order places each plural binding after its dependencies.
+fragments!(#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+    PluralOperandFragment, "plural/operands", {
+    Digits => "digits",
+    Integer => "integer",
+    IntegerTail => "integer_tail",
+    Fraction => "fraction",
+    TrimmedFraction => "trimmed_fraction",
+    IntegerValue => "integer_value",
+    VisibleFractionDigits => "visible_fraction_digits",
+    SignificantFractionDigits => "significant_fraction_digits",
+    FractionValue => "fraction_value",
+    FractionTail => "fraction_tail",
+    SignificantFractionValue => "significant_fraction_value",
+    HasFractionFromValue => "has_fraction_from_value",
+    HasFractionFromTrimmed => "has_fraction_from_trimmed",
+    HasFractionFromFraction => "has_fraction_from_fraction",
+    HasFractionFromDigits => "has_fraction_from_digits",
+    CompactExponent => "compact_exponent",
 });
 
 fragments!(DispatchFragment, "dispatch", {
@@ -140,7 +162,6 @@ fn environment() -> &'static EcmaTemplateEngine {
             "week_year_helpers",
             "date_helpers",
             "plural_input",
-            "plural_operands",
             "project/signatures",
             "provider_runtime",
             "shared_signatures",
@@ -150,6 +171,7 @@ fn environment() -> &'static EcmaTemplateEngine {
         EcmaTemplateEngine::new(
             sources
                 .into_iter()
+                .chain(PluralOperandFragment::SOURCES.iter().copied())
                 .chain(DateFragment::SOURCES.iter().copied())
                 .chain(DispatchFragment::SOURCES.iter().copied())
                 .chain(ExpressionFragment::SOURCES.iter().copied()),

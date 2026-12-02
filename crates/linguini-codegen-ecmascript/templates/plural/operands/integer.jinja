@@ -1,0 +1,3 @@
+  const integer = decimalPosition <= 0 ? "0"
+    : decimalPosition >= digitCount ? `${digits}${"0".repeat(decimalPosition - digitCount)}`
+    : digits.slice(0, decimalPosition);

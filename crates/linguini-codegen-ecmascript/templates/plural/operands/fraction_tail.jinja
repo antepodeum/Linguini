@@ -1,0 +1,2 @@
+  const fractionValue = decimalPosition >= digitCount ? 0{{ "" if use_number else "n" }}
+    : {{ "Number" if use_number else "BigInt" }}(digits.slice(Math.max(0, decimalPosition, digitCount - {{ width }})));
