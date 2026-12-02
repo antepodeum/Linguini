@@ -9,6 +9,11 @@ editor boundaries to update this file, public documentation, and executable test
 Schema hovers use the CLI’s first primitive example, including numeric zero and the quoted
 ISO date. Update editor snapshots that compare the sample text.
 
+## ISO offset skeletons
+
+Use `@date(skeleton = XXX, time_zone = "+05:30")` to print the configured offset.
+Use lowercase `xxx` when UTC should appear as `+00:00`.
+
 ## Localized date fields
 
 Regenerate single-field date formatters to pick up direct digit substitution on the selected

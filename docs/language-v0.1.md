@@ -66,6 +66,9 @@ fixed offset. Signed offsets require `HH:MM` within −23:59…+23:59; both sign
 mean UTC. Input strings retain their existing UTC/explicit-offset interpretation. Calendar
 dates, eras, and week/day-period rules use the selected output offset. Zone labels resolve
 into literals during compilation. IANA names and daylight-saving transitions are unavailable.
+A standalone ISO offset skeleton accepts one to five `X` or `x` characters. For example,
+`@date(skeleton = XXX, time_zone = "+05:30")` returns `+05:30`. Uppercase `X` uses `Z`
+at UTC. Lowercase `x` prints a numeric zero offset. These ISO fields always use ASCII digits.
 Exact and complete same-field matches retain precedence. Conflicting equally close patterns,
 other missing fields, and unsupported fields fail generation.
 Currency formatting accepts `display` values of `symbol`, `code`, or `narrowSymbol`, and

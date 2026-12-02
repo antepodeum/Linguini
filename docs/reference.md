@@ -703,6 +703,10 @@ surface. Current guarantees are:
   `time_zone` selects `"UTC"` (default) or a signed whole-minute offset from `"-23:59"`
   through `"+23:59"`, using exactly `HH:MM`. For example,
   `@date(time_zone = "+05:30", skeleton = Hm)` formats `2024-01-01T23:45Z` as `05:15`.
+  Standalone `X` and `x` support widths 1–5. Width 1 omits zero minutes, widths 2 and 4
+  use compact offsets, and widths 3 and 5 include a colon. Uppercase uses `Z` at UTC.
+  The ISO forms `Z`, `ZZ`, `ZZZ`, and `ZZZZZ` also work as standalone skeletons.
+  A zone-only formatter validates the date input and returns the offset selected at build time.
   The offset selects output fields; it does not change how input strings identify an instant.
   Date-only and zone-less inputs still identify UTC instants. `"+00:00"` and `"-00:00"` share
   default UTC output. Calendar dates, eras, week numbering, and day periods use the selected

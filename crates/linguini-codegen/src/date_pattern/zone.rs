@@ -5,6 +5,58 @@ use crate::DateFieldKind as Field;
 use super::{DatePatternError, DatePatternPart};
 use linguini_core::UtcOffset;
 
+#[derive(Clone, Copy)]
+enum OffsetStyle {
+    OptionalMinutes,
+    Basic,
+    Extended,
+}
+
+/// The ISO offset is fully determined by the field width and the configured zone.
+struct IsoOffset {
+    style: OffsetStyle,
+    utc_designator: bool,
+}
+
+impl IsoOffset {
+    fn parse(symbol: char, width: usize) -> Option<Self> {
+        let style = match (symbol, width) {
+            ('X' | 'x', 1) => OffsetStyle::OptionalMinutes,
+            ('X' | 'x', 2 | 4) | ('Z', 1..=3) => OffsetStyle::Basic,
+            ('X' | 'x', 3 | 5) | ('Z', 5) => OffsetStyle::Extended,
+            _ => return None,
+        };
+        Some(Self {
+            style,
+            utc_designator: symbol == 'X' || (symbol == 'Z' && width == 5),
+        })
+    }
+
+    fn format(&self, minutes: i16) -> String {
+        if minutes == 0 && self.utc_designator {
+            return "Z".into();
+        }
+        let sign = if minutes < 0 { '-' } else { '+' };
+        let hours = minutes.unsigned_abs() / 60;
+        let remainder = minutes.unsigned_abs() % 60;
+        match self.style {
+            OffsetStyle::OptionalMinutes if remainder == 0 => format!("{sign}{hours:02}"),
+            OffsetStyle::Basic | OffsetStyle::OptionalMinutes => {
+                format!("{sign}{hours:02}{remainder:02}")
+            }
+            OffsetStyle::Extended => format!("{sign}{hours:02}:{remainder:02}"),
+        }
+    }
+}
+
+pub(super) fn is_iso_skeleton(skeleton: &str) -> bool {
+    let Some(&symbol) = skeleton.as_bytes().first() else {
+        return false;
+    };
+    IsoOffset::parse(char::from(symbol), skeleton.len()).is_some()
+        && skeleton.bytes().all(|byte| byte == symbol)
+}
+
 pub(super) fn literal(
     locale: &str,
     symbol: char,
@@ -12,30 +64,17 @@ pub(super) fn literal(
     offset: UtcOffset,
 ) -> Result<Option<String>, DatePatternError> {
     let minutes = offset.minutes();
-    let iso = match (symbol, width) {
-        ('X' | 'x', 1..=5) | ('Z', 1..=3 | 5) => true,
-        ('z', 1..=4) | ('v' | 'O', 1 | 4) | ('Z', 4) => false,
-        _ => return Ok(None),
-    };
+    if let Some(format) = IsoOffset::parse(symbol, width) {
+        return Ok(Some(format.format(minutes)));
+    }
+    if !matches!(
+        (symbol, width),
+        ('z', 1..=4) | ('v' | 'O', 1 | 4) | ('Z', 4)
+    ) {
+        return Ok(None);
+    }
     let hours = minutes.unsigned_abs() / 60;
     let remainder = minutes.unsigned_abs() % 60;
-    if iso {
-        if minutes == 0 && (symbol == 'X' || symbol == 'Z' && width == 5) {
-            return Ok(Some("Z".into()));
-        }
-        let sign = if minutes < 0 { '-' } else { '+' };
-        let colon =
-            (matches!(symbol, 'X' | 'x') && matches!(width, 3 | 5)) || symbol == 'Z' && width == 5;
-        let text = if matches!(symbol, 'X' | 'x') && width == 1 && remainder == 0 {
-            format!("{sign}{hours:02}")
-        } else {
-            format!(
-                "{sign}{hours:02}{}{remainder:02}",
-                if colon { ":" } else { "" }
-            )
-        };
-        return Ok(Some(text));
-    }
     let missing = || DatePatternError::MissingTimeZoneData {
         locale: locale.to_owned(),
     };

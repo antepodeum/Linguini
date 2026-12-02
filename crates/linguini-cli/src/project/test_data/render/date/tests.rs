@@ -71,6 +71,19 @@ fn date_samples_use_selected_requests_and_preserve_input_validation() {
             vec![("skeleton", "yw")],
             "week 53 of 2020",
         ),
+        ("en", "1970-01-01", vec![("skeleton", "XXX")], "Z"),
+        (
+            "ar-EG",
+            "1970-01-01",
+            vec![("skeleton", "x"), ("time_zone", "-08:00")],
+            "-08",
+        ),
+        (
+            "ar-EG",
+            "1970-01-01",
+            vec![("skeleton", "yMdXXX"), ("time_zone", "+05:30")],
+            "١\u{200f}/١\u{200f}/١٩٧٠، +05:30",
+        ),
         ("gd", "0000-01-01", vec![("skeleton", "yMMM")], "Faoi -1"),
         (
             "en",

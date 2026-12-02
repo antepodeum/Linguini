@@ -153,3 +153,70 @@ console.log('ok');
         assert_eq!(execute(&script), "ok");
     }
 }
+
+#[test]
+fn iso_offset_skeletons_emit_validated_literals_for_every_width() {
+    // ICU 78.3 DateTimePatternGenerator and SimpleDateFormat, including whole-hour elision.
+    let skeletons = [
+        "X", "XX", "XXX", "XXXX", "XXXXX", "x", "xx", "xxx", "xxxx", "xxxxx", "Z", "ZZ", "ZZZ",
+        "ZZZZZ",
+    ];
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for (offset, expected) in [
+        (
+            "UTC",
+            [
+                "Z", "Z", "Z", "Z", "Z", "+00", "+0000", "+00:00", "+0000", "+00:00", "+0000",
+                "+0000", "+0000", "Z",
+            ],
+        ),
+        (
+            "+05:30",
+            [
+                "+0530", "+0530", "+05:30", "+0530", "+05:30", "+0530", "+0530", "+05:30", "+0530",
+                "+05:30", "+0530", "+0530", "+0530", "+05:30",
+            ],
+        ),
+        (
+            "-08:00",
+            [
+                "-08", "-0800", "-08:00", "-0800", "-08:00", "-08", "-0800", "-08:00", "-0800",
+                "-08:00", "-0800", "-0800", "-0800", "-08:00",
+            ],
+        ),
+    ] {
+        let requests = skeletons.map(|skeleton| {
+            request(
+                IrFormatterKind::Date,
+                &[("skeleton", skeleton), ("time_zone", offset)],
+            )
+        });
+        let source = formatter_data_declaration("ar-EG", &requests, true);
+        assert!(
+            source.contains("  coerceDate(value);\n  return "),
+            "{source}"
+        );
+        for absent in [
+            "const date = coerceDate(value)",
+            "getUTC",
+            "shiftedHours",
+            "replaceDigits",
+        ] {
+            assert!(!source.contains(absent), "{offset}/{absent}: {source}");
+        }
+        let url = crate::ecmascript::string_literal(&source);
+        script.push_str(&format!(
+            "{{const f = await import('data:text/javascript,'+encodeURIComponent({url}));\n"
+        ));
+        for (request, expected) in requests.iter().zip(expected) {
+            let name = formatter_binding(request);
+            script.push_str(&format!(r#"
+for (const date of [0, -8640000000000000, 8640000000000000, new Date(0), "0000-01-01"]) assert.equal(f.{name}(date),{expected:?});
+assert.throws(() => f.{name}(new Date(NaN)), RangeError);
+"#));
+        }
+        script.push_str("}\n");
+    }
+    script.push_str("console.log('ok');\n");
+    assert_eq!(execute(&script), "ok");
+}

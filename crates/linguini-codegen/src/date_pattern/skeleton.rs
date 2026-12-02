@@ -36,8 +36,8 @@ fn component_pattern(
     {
         return Ok((*pattern).to_owned());
     }
-    // Standalone numeric ordinal-day fields have no locale-dependent layout.
-    if matches!(skeleton, "F" | "D" | "DD" | "DDD") {
+    // These standalone fields need no locale-dependent layout.
+    if matches!(skeleton, "F" | "D" | "DD" | "DDD") || super::zone::is_iso_skeleton(skeleton) {
         return Ok(skeleton.to_owned());
     }
     match width_pattern(calendar, skeleton) {

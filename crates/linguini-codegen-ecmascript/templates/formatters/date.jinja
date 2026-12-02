@@ -4,6 +4,6 @@
  * @returns {string}
  */
 {% if exported %}export {% endif %}function {{ name }}(value) {
-  const date = coerceDate(value);
+  {% if clock.uses_date %}const date = {% endif %}coerceDate(value);
 {% include "formatters/date_offset" %}{% include "formatters/date_body" %}}
 {{ "\n" -}}

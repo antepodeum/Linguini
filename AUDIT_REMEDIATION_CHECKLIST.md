@@ -436,6 +436,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       six source paths, all module shapes, strict declaration/JSDoc consumers, failure atomicity,
       prerender/live SSR/hydration/no-JS checks, and complete Vite 7/8 consumers pass. Existing UTC
       chunks retain exact bytes. IANA/DST zones and the broader calendar/matching criteria remain open.
+      Standalone ISO offset skeletons compile to validated literals. Source tests cover all
+      fourteen ISO widths/spellings at UTC, a whole-hour offset and a fractional-hour offset.
+      Composed Arabic dates preserve ASCII offset digits alongside localized date fields.
       Numeric local weekdays now compile too (GEN-A150). Bounded numeric weekday aliases match
       pinned weekday patterns without changing textual contexts; `e`/`ee` padding and single-digit
       `c`/`cc` remain distinct. Shared plans retain only the selected weekday rotation, including

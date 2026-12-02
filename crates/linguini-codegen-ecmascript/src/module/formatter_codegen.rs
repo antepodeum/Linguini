@@ -474,6 +474,7 @@ fn project_date_parts(
     let japanese = helpers.japanese;
     let clock = context! {
         offset,
+        uses_date => !fields.is_empty(),
         bound_month => shifted || japanese || fields.iter().any(|kind| matches!(kind, Field::DayOfYear | Field::WeekYear | Field::WeekOfMonth | Field::WeekOfYear)),
         ordinal_setup => date_fields::ordinal_setup(plan, japanese),
         exact_time => exact_count > 1 && (fields.contains(&Field::Minute) || fields.contains(&Field::Second) || fields.contains(&Field::FractionalSecond)),
