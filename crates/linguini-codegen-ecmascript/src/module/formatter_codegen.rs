@@ -526,6 +526,7 @@ fn project_date_parts(
     let japanese = helpers.japanese;
     let clock = context! {
         offset,
+        bound_month => shifted || japanese || fields.iter().any(|kind| matches!(kind, Field::DayOfYear | Field::WeekYear | Field::WeekOfMonth | Field::WeekOfYear)),
         ordinal_setup => date_fields::ordinal_setup(plan, japanese),
         exact_time => exact_count > 1 && (fields.contains(&Field::Minute) || fields.contains(&Field::Second) || fields.contains(&Field::FractionalSecond)),
         year => fields.contains(&Field::Year),
@@ -538,7 +539,6 @@ fn project_date_parts(
         signed_calendar_year_parts => signed_calendar_year && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::Year && field.width > 1))),
         week_year => fields.contains(&Field::WeekYear),
         week_year_binding,
-        month_week => fields.contains(&Field::WeekOfMonth),
         minus_sign,
         signed_week_year,
         era => fields.contains(&Field::Era) && !plan.calendar_year.single_era(),

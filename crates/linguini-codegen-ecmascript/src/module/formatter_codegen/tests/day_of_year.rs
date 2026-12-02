@@ -147,7 +147,14 @@ fn day_of_year_composes_with_prepared_year_era_and_month_fields() {
             )
         });
         let helpers = formatter_data_declaration("en", &requests, false);
-        for pattern in ["y G'|'DDD", "y'|'DDD", "Y'|'DDD", "MMMM'|'DDD"] {
+        for pattern in [
+            "y G'|'DDD",
+            "y'|'DDD",
+            "Y'|'DDD",
+            "MMMM'|'DDD",
+            "QQ'|'DDD",
+            "qqq'|'DDD",
+        ] {
             let plan = linguini_codegen::DatePatternPlan::with_utc_offset(
                 "en",
                 pattern,
@@ -173,13 +180,23 @@ fn day_of_year_composes_with_prepared_year_era_and_month_fields() {
                     )
                 })
                 .unwrap_or_default();
-            script.push_str(&format!(r#"{{
+            script.push_str(&format!(
+                r#"{{
 {helpers}
 {source}
 {week}
-for(const sample of {samples}) assert.equal(formatMixed(sample.input).split('|').at(-1),sample.expected,{label:?}+'/'+sample.iso);
+for(const sample of {samples}) {{
+ const date=new Date(sample.input), month=date.getUTCMonth.bind(date);
+ let monthReads=0;
+ date.getUTCMonth=()=>{{monthReads++;return month()}};
+ assert.equal(formatMixed(date).split('|').at(-1),sample.expected,{label:?}+'/'+sample.iso);
+ assert.equal(monthReads,1);
 }}
-"#,samples=case["samples"], label=format!("{calendar_name}/{zone}/{pattern}")));
+}}
+"#,
+                samples = case["samples"],
+                label = format!("{calendar_name}/{zone}/{pattern}")
+            ));
         }
     }
     script.push_str("console.log('ok');\n");

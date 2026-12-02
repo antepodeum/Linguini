@@ -1,1 +1,3 @@
-{% if part.width >= 3 %}{{ part.table }}[{{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }}]{% elif part.width == 2 %}padNumber({{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }} + 1, 2){% else %}String({{ "month" if clock.week_year or clock.month_week or clock.japanese or clock.offset.civil else "date.getUTCMonth()" }} + 1){% endif %}
+{% from "formatters/date_access" import month_value -%}
+{% from "formatters/date_fields/numeric" import number -%}
+{% call number(part.width) %}{{ month_value(clock) }} + 1{% endcall %}

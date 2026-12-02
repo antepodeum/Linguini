@@ -784,7 +784,8 @@ surface. Current guarantees are:
   `2024-02-29` produces `60`, `60`, or `060`. These single-field requests have an intrinsic
   layout when no exact pinned skeleton exists. They use the selected fixed offset and locale
   digits for all supported calendar policies, without week rules or cardinal data. Widths
-  above three are unsupported. The widths follow the
+  above three are unsupported. Month and quarter fields in the same pattern reuse the month
+  read for the ordinal. The widths follow the
   [pinned CLDR field table](https://www.unicode.org/reports/tr35/48/tr35-dates.html#Date_Field_Symbol_Table).
   Numeric week skeletons `w` and `ww` format week-of-year 1–53; `ww` pads to two digits.
   `W` formats week-of-month 0–6, with incomplete first weeks following the selected minimum-days

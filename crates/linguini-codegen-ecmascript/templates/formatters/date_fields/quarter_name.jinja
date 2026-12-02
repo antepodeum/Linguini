@@ -1,0 +1,2 @@
+{% from "formatters/date_access" import quarter_index -%}
+{{ part.table }}[{{ quarter_index(clock) }}]

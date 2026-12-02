@@ -14,6 +14,9 @@ Native previews follow the same rules. Custom backends must handle `DateFieldKin
 at widths 1–3. The shared `gregorian_day_of_year` helper accepts validated Gregorian fields
 with a zero-based month. Wider fields and general missing-field synthesis remain unsupported.
 
+When an ordinal shares a pattern with a month or quarter, the generated formatter reads
+`getUTCMonth()` once per call. This matters for Date objects that override the getter.
+
 ## Typed compiled date fields
 
 Rust backends consume `DateFieldKind` instead of CLDR character codes. `DatePatternPart::Field`

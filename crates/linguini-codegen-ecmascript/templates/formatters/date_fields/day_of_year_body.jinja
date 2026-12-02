@@ -1,8 +1,7 @@
-{% set month = "month" if cached_month else "ordinalMonth" -%}
 {% set year = "extendedYear" if cached_year else "ordinalYear" -%}
-{% if not cached_month %}  const ordinalMonth = date.getUTCMonth();
-{% endif %}  let dayOfYear = Math.floor((275 * {{ month }} + 5) / 9) + {{ "day" if cached_day else "date.getUTCDate()" }};
-  if ({{ month }} > 1) {
+{% if not cached_month %}  const month = date.getUTCMonth();
+{% endif %}  let dayOfYear = Math.floor((275 * month + 5) / 9) + {{ "day" if cached_day else "date.getUTCDate()" }};
+  if (month > 1) {
 {% if not cached_year %}    const ordinalYear = date.getUTCFullYear();
 {% endif %}    dayOfYear -= {{ year }} % 4 === 0 && ({{ year }} % 100 !== 0 || {{ year }} % 400 === 0) ? 1 : 2;
-  }{{ "\n" -}}
+  }

@@ -5,335 +5,134 @@ use std::sync::OnceLock;
 use crate::EcmaTemplateEngine;
 use minijinja::Value;
 
+// A registration key also identifies its embedded file.
+macro_rules! templates {
+    ($($path:literal),+ $(,)?) => {
+        [$(($path, include_str!(concat!("../templates/", $path, ".jinja")))),+]
+    };
+}
+
+macro_rules! date_fragments {
+    ($($variant:ident => $file:literal),+ $(,)?) => {
+        pub(crate) enum DateFragment { $($variant),+ }
+
+        impl DateFragment {
+            const SOURCES: &'static [(&'static str, &'static str)] = &[$((
+                concat!("formatters/date_fields/", $file),
+                include_str!(concat!("../templates/formatters/date_fields/", $file, ".jinja")),
+            )),+];
+
+            pub(crate) fn render(self, values: Value) -> String {
+                render(match self {
+                    $(Self::$variant => concat!("formatters/date_fields/", $file)),+
+                }, values)
+            }
+        }
+    };
+}
+
+date_fragments! {
+    AmPm => "am_pm",
+    Day => "day",
+    DayOfYear => "day_of_year",
+    DayOfYearBody => "day_of_year_body",
+    Era => "era",
+    EraNames => "era_names",
+    FractionalSecond => "fractional_second",
+    Hour11 => "hour_11",
+    Hour12 => "hour_12",
+    Hour23 => "hour_23",
+    Hour24 => "hour_24",
+    LocalWeekday => "local_weekday",
+    Minute => "minute",
+    Month => "month",
+    MonthName => "month_name",
+    PeriodBinding => "period_binding",
+    Quarter => "quarter",
+    QuarterName => "quarter_name",
+    Second => "second",
+    Week => "week",
+    WeekYear => "week_year",
+    WeekdayInMonth => "weekday_in_month",
+    WeekdayName => "weekday_name",
+    Year => "year",
+}
+
 fn environment() -> &'static EcmaTemplateEngine {
     static ENVIRONMENT: OnceLock<EcmaTemplateEngine> = OnceLock::new();
     ENVIRONMENT.get_or_init(|| {
-        EcmaTemplateEngine::new([
-            (
-                "module/edge",
-                include_str!("../templates/module/edge.jinja"),
-            ),
-            (
-                "types/expression",
-                include_str!("../templates/types/expression.jinja"),
-            ),
-            ("types/host", include_str!("../templates/types/host.jinja")),
-            (
-                "types/documentation",
-                include_str!("../templates/types/documentation.jinja"),
-            ),
-            (
-                "types/object",
-                include_str!("../templates/types/object.jinja"),
-            ),
-            (
-                "types/doc_tag",
-                include_str!("../templates/types/doc_tag.jinja"),
-            ),
-            (
-                "types/signature",
-                include_str!("../templates/types/signature.jinja"),
-            ),
-            (
-                "declarations/constant",
-                include_str!("../templates/declarations/constant.jinja"),
-            ),
-            (
-                "declarations/function",
-                include_str!("../templates/declarations/function.jinja"),
-            ),
-            (
-                "declarations/callable",
-                include_str!("../templates/declarations/callable.jinja"),
-            ),
-            (
-                "declarations/alias",
-                include_str!("../templates/declarations/alias.jinja"),
-            ),
-            (
-                "declarations/default",
-                include_str!("../templates/declarations/default.jinja"),
-            ),
-            (
-                "declarations/property",
-                include_str!("../templates/declarations/property.jinja"),
-            ),
-            (
-                "module/exports",
-                include_str!("../templates/module/exports.jinja"),
-            ),
-            (
-                "module/value_export",
-                include_str!("../templates/module/value_export.jinja"),
-            ),
-            (
-                "module/import_typedefs",
-                include_str!("../templates/module/import_typedefs.jinja"),
-            ),
-            (
-                "index_declarations",
-                include_str!("../templates/index_declarations.jinja"),
-            ),
-            (
-                "module/constant",
-                include_str!("../templates/module/constant.jinja"),
-            ),
-            (
-                "module/form",
-                include_str!("../templates/module/form.jinja"),
-            ),
-            (
-                "module/message",
-                include_str!("../templates/module/message.jinja"),
-            ),
-            (
-                "module/message_property",
-                include_str!("../templates/module/message_property.jinja"),
-            ),
-            (
-                "module/object",
-                include_str!("../templates/module/object.jinja"),
-            ),
-            (
-                "module/locale_default",
-                include_str!("../templates/module/locale_default.jinja"),
-            ),
-            (
-                "module/normalization",
-                include_str!("../templates/module/normalization.jinja"),
-            ),
-            ("functions", include_str!("../templates/functions.jinja")),
-            ("expression", include_str!("../templates/expression.jinja")),
-            ("property", include_str!("../templates/property.jinja")),
-            (
-                "formatters/date",
-                include_str!("../templates/formatters/date.jinja"),
-            ),
-            (
-                "formatters/date_offset",
-                include_str!("../templates/formatters/date_offset.jinja"),
-            ),
-            (
-                "formatters/date_access",
-                include_str!("../templates/formatters/date_access.jinja"),
-            ),
-            (
-                "formatters/date_parts",
-                include_str!("../templates/formatters/date_parts.jinja"),
-            ),
-            (
-                "formatters/date_fields/am_pm",
-                include_str!("../templates/formatters/date_fields/am_pm.jinja"),
-            ),
-            (
-                "formatters/date_fields/day_of_year",
-                include_str!("../templates/formatters/date_fields/day_of_year.jinja"),
-            ),
-            (
-                "formatters/date_fields/day_of_year_body",
-                include_str!("../templates/formatters/date_fields/day_of_year_body.jinja"),
-            ),
-            (
-                "formatters/date_fields/day",
-                include_str!("../templates/formatters/date_fields/day.jinja"),
-            ),
-            (
-                "formatters/date_fields/era",
-                include_str!("../templates/formatters/date_fields/era.jinja"),
-            ),
-            (
-                "formatters/date_fields/era_names",
-                include_str!("../templates/formatters/date_fields/era_names.jinja"),
-            ),
-            (
-                "formatters/date_fields/fractional_second",
-                include_str!("../templates/formatters/date_fields/fractional_second.jinja"),
-            ),
-            (
-                "formatters/date_fields/hour_11",
-                include_str!("../templates/formatters/date_fields/hour_11.jinja"),
-            ),
-            (
-                "formatters/date_fields/hour_12",
-                include_str!("../templates/formatters/date_fields/hour_12.jinja"),
-            ),
-            (
-                "formatters/date_fields/hour_23",
-                include_str!("../templates/formatters/date_fields/hour_23.jinja"),
-            ),
-            (
-                "formatters/date_fields/hour_24",
-                include_str!("../templates/formatters/date_fields/hour_24.jinja"),
-            ),
-            (
-                "formatters/date_fields/local_weekday",
-                include_str!("../templates/formatters/date_fields/local_weekday.jinja"),
-            ),
-            (
-                "formatters/date_fields/minute",
-                include_str!("../templates/formatters/date_fields/minute.jinja"),
-            ),
-            (
-                "formatters/date_fields/month",
-                include_str!("../templates/formatters/date_fields/month.jinja"),
-            ),
-            (
-                "formatters/date_fields/numeric",
-                include_str!("../templates/formatters/date_fields/numeric.jinja"),
-            ),
-            (
-                "formatters/date_fields/period_binding",
-                include_str!("../templates/formatters/date_fields/period_binding.jinja"),
-            ),
-            (
-                "formatters/date_fields/quarter",
-                include_str!("../templates/formatters/date_fields/quarter.jinja"),
-            ),
-            (
-                "formatters/date_fields/second",
-                include_str!("../templates/formatters/date_fields/second.jinja"),
-            ),
-            (
-                "formatters/date_fields/week",
-                include_str!("../templates/formatters/date_fields/week.jinja"),
-            ),
-            (
-                "formatters/date_fields/week_year",
-                include_str!("../templates/formatters/date_fields/week_year.jinja"),
-            ),
-            (
-                "formatters/date_fields/weekday_in_month",
-                include_str!("../templates/formatters/date_fields/weekday_in_month.jinja"),
-            ),
-            (
-                "formatters/date_fields/weekday_name",
-                include_str!("../templates/formatters/date_fields/weekday_name.jinja"),
-            ),
-            (
-                "formatters/date_fields/year",
-                include_str!("../templates/formatters/date_fields/year.jinja"),
-            ),
-            (
-                "formatters/types",
-                include_str!("../templates/formatters/types.jinja"),
-            ),
-            (
-                "formatter_call",
-                include_str!("../templates/formatter_call.jinja"),
-            ),
-            (
-                "formatters/number",
-                include_str!("../templates/formatters/number.jinja"),
-            ),
-            (
-                "formatters/number_fraction",
-                include_str!("../templates/formatters/number_fraction.jinja"),
-            ),
-            (
-                "formatters/number_padding",
-                include_str!("../templates/formatters/number_padding.jinja"),
-            ),
-            ("dispatch", include_str!("../templates/dispatch.jinja")),
-            (
-                "dispatch_function",
-                include_str!("../templates/dispatch_function.jinja"),
-            ),
-            ("selector", include_str!("../templates/selector.jinja")),
-            (
-                "local_function",
-                include_str!("../templates/local_function.jinja"),
-            ),
-            ("plural", include_str!("../templates/plural.jinja")),
-            (
-                "plural_predicates",
-                include_str!("../templates/plural_predicates.jinja"),
-            ),
-            (
-                "project/locale",
-                include_str!("../templates/project/locale.jinja"),
-            ),
-            (
-                "project/locale_declarations",
-                include_str!("../templates/project/locale_declarations.jinja"),
-            ),
-            (
-                "project/index",
-                include_str!("../templates/project/index.jinja"),
-            ),
-            (
-                "number_rounding",
-                include_str!("../templates/number_rounding.jinja"),
-            ),
-            (
-                "number_helpers",
-                include_str!("../templates/number_helpers.jinja"),
-            ),
-            (
-                "digit_lookup",
-                include_str!("../templates/digit_lookup.jinja"),
-            ),
-            (
-                "digit_helpers",
-                include_str!("../templates/digit_helpers.jinja"),
-            ),
-            (
-                "formatters/date_body",
-                include_str!("../templates/formatters/date_body.jinja"),
-            ),
-            (
-                "formatters/japanese_year",
-                include_str!("../templates/formatters/japanese_year.jinja"),
-            ),
-            (
-                "formatters/japanese_helpers",
-                include_str!("../templates/formatters/japanese_helpers.jinja"),
-            ),
-            (
-                "formatters/calendar_year",
-                include_str!("../templates/formatters/calendar_year.jinja"),
-            ),
-            (
-                "formatters/week_date",
-                include_str!("../templates/formatters/week_date.jinja"),
-            ),
-            (
-                "formatters/week_number",
-                include_str!("../templates/formatters/week_number.jinja"),
-            ),
-            (
-                "week_year_helpers",
-                include_str!("../templates/week_year_helpers.jinja"),
-            ),
-            (
-                "date_helpers",
-                include_str!("../templates/date_helpers.jinja"),
-            ),
-            (
-                "plural_input",
-                include_str!("../templates/plural_input.jinja"),
-            ),
-            (
-                "plural_operands",
-                include_str!("../templates/plural_operands.jinja"),
-            ),
-            (
-                "project/signatures",
-                include_str!("../templates/project/signatures.jinja"),
-            ),
-            (
-                "provider_runtime",
-                include_str!("../templates/provider_runtime.jinja"),
-            ),
-            (
-                "shared_signatures",
-                include_str!("../templates/shared_signatures.jinja"),
-            ),
-            ("shared", include_str!("../templates/shared.jinja")),
-            (
-                "shared_declarations",
-                include_str!("../templates/shared_declarations.jinja"),
-            ),
-        ])
+        let sources = templates![
+            "module/edge",
+            "types/expression",
+            "types/host",
+            "types/documentation",
+            "types/object",
+            "types/doc_tag",
+            "types/signature",
+            "declarations/constant",
+            "declarations/function",
+            "declarations/callable",
+            "declarations/alias",
+            "declarations/default",
+            "declarations/property",
+            "module/exports",
+            "module/value_export",
+            "module/import_typedefs",
+            "index_declarations",
+            "module/constant",
+            "module/form",
+            "module/message",
+            "module/message_property",
+            "module/object",
+            "module/locale_default",
+            "module/normalization",
+            "functions",
+            "expression",
+            "property",
+            "formatters/date",
+            "formatters/date_offset",
+            "formatters/date_access",
+            "formatters/date_parts",
+            "formatters/date_fields/numeric",
+            "formatters/types",
+            "formatter_call",
+            "formatters/number",
+            "formatters/number_fraction",
+            "formatters/number_padding",
+            "dispatch",
+            "dispatch_function",
+            "selector",
+            "local_function",
+            "plural",
+            "plural_predicates",
+            "project/locale",
+            "project/locale_declarations",
+            "project/index",
+            "number_rounding",
+            "number_helpers",
+            "digit_lookup",
+            "digit_helpers",
+            "formatters/date_body",
+            "formatters/japanese_year",
+            "formatters/japanese_helpers",
+            "formatters/calendar_year",
+            "formatters/week_date",
+            "formatters/week_number",
+            "week_year_helpers",
+            "date_helpers",
+            "plural_input",
+            "plural_operands",
+            "project/signatures",
+            "provider_runtime",
+            "shared_signatures",
+            "shared",
+            "shared_declarations",
+        ];
+        EcmaTemplateEngine::new(
+            sources
+                .into_iter()
+                .chain(DateFragment::SOURCES.iter().copied()),
+        )
     })
 }
 

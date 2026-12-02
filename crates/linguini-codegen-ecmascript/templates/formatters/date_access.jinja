@@ -2,3 +2,5 @@
 {% macro day_value(clock) -%}{{ "day" if clock.offset.civil or clock.prepared_day|default(false) else "date.getUTCDate()" }}{%- endmacro %}
 {% macro weekday_value(clock) -%}{{ "weekday" if clock.offset.weekday else "date.getUTCDay()" }}{%- endmacro %}
 {% macro hour_value(clock) -%}{{ "hours" if clock.hours or clock.offset.hours else "date.getUTCHours()" }}{%- endmacro %}
+{% macro month_value(clock) -%}{{ "month" if clock.bound_month else "date.getUTCMonth()" }}{%- endmacro %}
+{% macro quarter_index(clock) -%}Math.floor({{ month_value(clock) }} / 3){%- endmacro %}

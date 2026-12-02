@@ -1,49 +1,55 @@
 //! Select and render a concrete field fragment from shared date semantics.
 
+use crate::templates::DateFragment;
 use linguini_codegen::{DateFieldKind, DateFieldPlan};
 use minijinja::{context, Value};
 
 pub(super) fn render(field: &DateFieldPlan, values: Value, clock: &Value) -> String {
     let template = match field.kind {
-        DateFieldKind::Year => "formatters/date_fields/year",
-        DateFieldKind::WeekYear => "formatters/date_fields/week_year",
-        DateFieldKind::Month | DateFieldKind::StandaloneMonth => "formatters/date_fields/month",
-        DateFieldKind::Quarter | DateFieldKind::StandaloneQuarter => {
-            "formatters/date_fields/quarter"
+        DateFieldKind::Year => DateFragment::Year,
+        DateFieldKind::WeekYear => DateFragment::WeekYear,
+        DateFieldKind::Month | DateFieldKind::StandaloneMonth if field.symbols.names.is_some() => {
+            DateFragment::MonthName
         }
-        DateFieldKind::Weekday => "formatters/date_fields/weekday_name",
+        DateFieldKind::Month | DateFieldKind::StandaloneMonth => DateFragment::Month,
+        DateFieldKind::Quarter | DateFieldKind::StandaloneQuarter
+            if field.symbols.names.is_some() =>
+        {
+            DateFragment::QuarterName
+        }
+        DateFieldKind::Quarter | DateFieldKind::StandaloneQuarter => DateFragment::Quarter,
+        DateFieldKind::Weekday => DateFragment::WeekdayName,
         DateFieldKind::LocalWeekday | DateFieldKind::StandaloneWeekday if field.width <= 2 => {
-            "formatters/date_fields/local_weekday"
+            DateFragment::LocalWeekday
         }
-        DateFieldKind::LocalWeekday | DateFieldKind::StandaloneWeekday => {
-            "formatters/date_fields/weekday_name"
-        }
-        DateFieldKind::DayOfYear => "formatters/date_fields/day_of_year",
-        DateFieldKind::Day => "formatters/date_fields/day",
-        DateFieldKind::WeekdayInMonth => "formatters/date_fields/weekday_in_month",
-        DateFieldKind::WeekOfYear | DateFieldKind::WeekOfMonth => "formatters/date_fields/week",
-        DateFieldKind::Hour23 => "formatters/date_fields/hour_23",
-        DateFieldKind::Hour12 => "formatters/date_fields/hour_12",
-        DateFieldKind::Hour11 => "formatters/date_fields/hour_11",
-        DateFieldKind::Hour24 => "formatters/date_fields/hour_24",
-        DateFieldKind::Minute => "formatters/date_fields/minute",
-        DateFieldKind::Second => "formatters/date_fields/second",
-        DateFieldKind::FractionalSecond => "formatters/date_fields/fractional_second",
+        DateFieldKind::LocalWeekday | DateFieldKind::StandaloneWeekday => DateFragment::WeekdayName,
+        DateFieldKind::DayOfYear => DateFragment::DayOfYear,
+        DateFieldKind::Day => DateFragment::Day,
+        DateFieldKind::WeekdayInMonth => DateFragment::WeekdayInMonth,
+        DateFieldKind::WeekOfYear | DateFieldKind::WeekOfMonth => DateFragment::Week,
+        DateFieldKind::Hour23 => DateFragment::Hour23,
+        DateFieldKind::Hour12 => DateFragment::Hour12,
+        DateFieldKind::Hour11 => DateFragment::Hour11,
+        DateFieldKind::Hour24 => DateFragment::Hour24,
+        DateFieldKind::Minute => DateFragment::Minute,
+        DateFieldKind::Second => DateFragment::Second,
+        DateFieldKind::FractionalSecond => DateFragment::FractionalSecond,
         DateFieldKind::DayPeriod
         | DateFieldKind::FixedDayPeriod
         | DateFieldKind::FlexibleDayPeriod
             if field.period.is_some() =>
         {
-            "formatters/date_fields/period_binding"
+            DateFragment::PeriodBinding
         }
         DateFieldKind::DayPeriod
         | DateFieldKind::FixedDayPeriod
-        | DateFieldKind::FlexibleDayPeriod => "formatters/date_fields/am_pm",
-        DateFieldKind::Era if field.symbols.names.is_some() => "formatters/date_fields/era_names",
-        DateFieldKind::Era => "formatters/date_fields/era",
+        | DateFieldKind::FlexibleDayPeriod => DateFragment::AmPm,
+        DateFieldKind::Era if field.symbols.names.is_some() => DateFragment::EraNames,
+        DateFieldKind::Era => DateFragment::Era,
     };
     // Field fragments produce expressions; their file-ending whitespace is not source content.
-    crate::templates::render(template, context! { part => values, clock })
+    template
+        .render(context! { part => values, clock })
         .trim()
         .to_owned()
 }
@@ -63,12 +69,9 @@ pub(super) fn ordinal_setup(plan: &linguini_codegen::DatePatternPlan, japanese: 
             plan.calendar_year,
             linguini_codegen::CalendarYearPlan::Linear { offset: 0, .. }
         );
-    crate::templates::render(
-        "formatters/date_fields/day_of_year_body",
-        context! {
-            cached_month => shifted || japanese || week_year || has(Field::WeekOfMonth),
-            cached_day => shifted || japanese,
-            cached_year => shifted || japanese || week_year || year_and_era,
-        },
-    )
+    DateFragment::DayOfYearBody.render(context! {
+        cached_month => shifted || japanese || week_year || has(Field::WeekOfMonth),
+        cached_day => shifted || japanese,
+        cached_year => shifted || japanese || week_year || year_and_era,
+    })
 }
