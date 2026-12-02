@@ -49,14 +49,6 @@ impl IsoOffset {
     }
 }
 
-pub(super) fn is_iso_skeleton(skeleton: &str) -> bool {
-    let Some(&symbol) = skeleton.as_bytes().first() else {
-        return false;
-    };
-    IsoOffset::parse(char::from(symbol), skeleton.len()).is_some()
-        && skeleton.bytes().all(|byte| byte == symbol)
-}
-
 pub(super) fn literal(
     locale: &str,
     symbol: char,

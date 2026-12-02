@@ -198,6 +198,13 @@ impl fmt::Display for CurrencyCode {
 pub struct DateSkeleton(String);
 
 impl DateSkeleton {
+    /// Single-field skeletons that can be compiled without a locale-specific layout.
+    /// Their output still uses the selected calendar, locale symbols, and time zone.
+    pub const STANDALONE: &'static [&'static str] = &[
+        "D", "DD", "DDD", "F", "O", "OOOO", "X", "XX", "XXX", "XXXX", "XXXXX", "Z", "ZZ", "ZZZ",
+        "ZZZZ", "ZZZZZ", "x", "xx", "xxx", "xxxx", "xxxxx",
+    ];
+
     /// Validate source syntax; availability and field widths are checked during date planning.
     pub fn parse(value: &str) -> Option<Self> {
         (!value.is_empty() && value.bytes().all(|byte| byte.is_ascii_alphabetic()))

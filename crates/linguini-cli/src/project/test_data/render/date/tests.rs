@@ -90,6 +90,18 @@ fn date_samples_use_selected_requests_and_preserve_input_validation() {
             vec![("skeleton", "yMdHmsSSSXXX"), ("time_zone", "+05:30")],
             "١\u{200f}/١\u{200f}/١٩٧٠، ٠٥:٣٠:٠٠٫١٢٣ +05:30",
         ),
+        (
+            "fr",
+            "1970-01-01",
+            vec![("skeleton", "ZZZZ"), ("time_zone", "-08:00")],
+            "UTC−08:00",
+        ),
+        (
+            "ar-EG",
+            "1970-01-01",
+            vec![("skeleton", "HmO"), ("time_zone", "+05:30")],
+            "٠٥:٣٠ غرينتش+٥:٣٠",
+        ),
         ("gd", "0000-01-01", vec![("skeleton", "yMMM")], "Faoi -1"),
         (
             "en",

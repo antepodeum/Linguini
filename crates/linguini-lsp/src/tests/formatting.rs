@@ -164,6 +164,9 @@ fn skeleton_completion_uses_the_annotations_calendar_and_source_locale() {
     let gregory = finnish("day = {d @date(skeleton = |)}");
     assert!(gregory.iter().any(|name| name == "yMMMMccccd"));
     assert!(gregory.iter().any(|name| name == "yw"));
+    for skeleton in ["F", "DDD", "XXX", "OOOO", "ZZZZ", "xxxxx"] {
+        assert!(gregory.iter().any(|name| name == skeleton), "{skeleton}");
+    }
     assert!(gregory.windows(2).all(|pair| pair[0] < pair[1]));
     assert!(gregory
         .iter()

@@ -709,6 +709,8 @@ surface. Current guarantees are:
   Standalone `X` and `x` support widths 1–5. Width 1 omits zero minutes, widths 2 and 4
   use compact offsets, and widths 3 and 5 include a colon. Uppercase uses `Z` at UTC.
   The ISO forms `Z`, `ZZ`, `ZZZ`, and `ZZZZZ` also work as standalone skeletons.
+  Use `O` for a short localized GMT offset and `OOOO` or `ZZZZ` for the long form.
+  In French, an offset of `-08:00` produces `UTC−8` or `UTC−08:00`, respectively.
   A zone-only formatter validates the date input and returns the offset selected at build time.
   In a clock such as `HmXXX`, the offset occupies the zone field of the matched CLDR pattern.
   At `+05:30`, 00:00 UTC becomes `05:30 [+05:30]` in `zh-TW`. The compiler compares

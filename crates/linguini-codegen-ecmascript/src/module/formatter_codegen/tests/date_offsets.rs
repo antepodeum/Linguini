@@ -222,12 +222,44 @@ assert.throws(() => f.{name}(new Date(NaN)), RangeError);
 }
 
 #[test]
-fn clocks_with_iso_offsets_preserve_pinned_zone_placement_and_digits() {
+fn localized_offset_skeletons_emit_only_a_label_after_date_validation() {
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for (locale, offset, short, long) in [
+        ("en", "UTC", "GMT", "GMT"),
+        ("fr", "-08:00", "UTC−8", "UTC−08:00"),
+        ("ar-EG", "+05:30", "غرينتش+٥:٣٠", "غرينتش+٠٥:٣٠"),
+    ] {
+        for (skeleton, expected) in [("O", short), ("OOOO", long), ("ZZZZ", long)] {
+            let selected = request(
+                IrFormatterKind::Date,
+                &[("skeleton", skeleton), ("time_zone", offset)],
+            );
+            let name = formatter_binding(&selected);
+            let source = formatter_data_declaration(locale, &[selected], false);
+            let literal = crate::ecmascript::string_literal(expected);
+            assert!(
+                source.contains(&format!("  coerceDate(value);\n  return {literal};")),
+                "{source}"
+            );
+            script.push_str(&format!("{{\n{source}assert.equal({name}(0),{literal});assert.throws(() => {name}(NaN), RangeError);\n}}\n"));
+        }
+    }
+    script.push_str("console.log('ok');\n");
+    assert_eq!(execute(&script), "ok");
+}
+
+#[test]
+fn clocks_with_fixed_offsets_preserve_pinned_zone_placement_and_digits() {
     // ICU 78.3, epoch 123 ms, +05:30. This includes a prefixed zone, square brackets,
     // a localized fractional separator, a localized day period, and date/time composition.
     let mut script = String::from("import assert from 'node:assert/strict';\n");
     for (locale, skeleton, expected) in [
         ("en", "HmXXX", "05:30 +05:30"),
+        ("zh-TW", "HmO", "05:30 [GMT+5:30]"),
+        ("zh", "HmsOOOO", "GMT+05:3005:30:00"),
+        ("ja", "HmsZZZZ", "5:30:00 GMT+05:30"),
+        ("fr", "yMdHmsSSSOOOO", "01/01/1970 05:30:00,123 UTC+05:30"),
+        ("ar-EG", "HmO", "٠٥:٣٠ غرينتش+٥:٣٠"),
         ("zh", "HmsXXX", "+05:3005:30:00"),
         ("zh", "HHmmssXXX", "+05:30 05:30:00"),
         ("ja", "HmsX", "5時30分00秒 +0530"),

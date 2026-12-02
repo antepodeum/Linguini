@@ -2,7 +2,7 @@
 
 use super::{completion, tokens, CompletionCandidate, CompletionKind, LinguiniDocument};
 use linguini_core::{
-    formatting::{DateCalendar, FormatterOption},
+    formatting::{DateCalendar, DateSkeleton, FormatterOption},
     FormatterKind,
 };
 use linguini_syntax::{Token, TokenKind};
@@ -160,6 +160,7 @@ fn skeletons(document: &LinguiniDocument, arguments: &[Token]) -> Vec<&'static s
         .iter()
         .map(|(key, _)| key.strip_suffix("-count-other").unwrap_or(key))
         .filter(|key| key.bytes().all(|byte| byte.is_ascii_alphabetic()))
+        .chain(DateSkeleton::STANDALONE.iter().copied())
         .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
         .collect()

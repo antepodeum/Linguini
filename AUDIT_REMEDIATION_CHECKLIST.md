@@ -420,7 +420,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #155 — Return structured plural parse errors with offsets.
 - [x] #156 — Implement canonical aliases, parent locales, and likely subtags.
 - [x] #157 — Support CLDR numbering systems beyond `latn`.
-- [-] #158 — Expand date/calendar/context/time-zone/skeleton support. Exact Gregorian
+- [-] #158 — Expand date/calendar/context/time-zone/skeleton support. Localized GMT skeletons
+      select short or long offset literals for standalone, clock, and composed date/time requests.
+      Source completion shares the planner’s standalone skeleton list. Exact Gregorian
       `availableFormats` IDs are resolved during Rust compilation, including schema defaults.
       Source validation rejects style conflicts; unsupported requests and fields fail before
       output mutation. Every pinned entry across 508 resolved locale records is checked, and

@@ -4,6 +4,11 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Localized GMT skeletons
+
+`@date` accepts `O`, `OOOO`, and `ZZZZ` alone or with supported clock and date fields.
+Editor completion includes these and the other standalone date skeletons.
+
 ## Web application base paths
 
 A web environment base of `//app///` now resolves to `/app` for locale resolution, links,

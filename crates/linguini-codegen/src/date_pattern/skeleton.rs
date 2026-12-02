@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 mod composition;
 mod fraction;
-mod iso_offset;
+mod zoned_clock;
 
 type Fields = BTreeMap<char, usize>;
 
@@ -78,12 +78,12 @@ fn component_pattern(
         return Ok((*pattern).to_owned());
     }
     // These standalone fields need no locale-dependent layout.
-    if matches!(skeleton, "F" | "D" | "DD" | "DDD") || super::zone::is_iso_skeleton(skeleton) {
+    if linguini_core::formatting::DateSkeleton::STANDALONE.contains(&skeleton) {
         return Ok(skeleton.to_owned());
     }
     match width_pattern(calendar, skeleton) {
         Err(MatchFailure::Missing) => match fraction::pattern(calendar, skeleton) {
-            Err(MatchFailure::Missing) => iso_offset::pattern(calendar, skeleton),
+            Err(MatchFailure::Missing) => zoned_clock::pattern(calendar, skeleton),
             result => result,
         },
         other => other,
