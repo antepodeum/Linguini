@@ -98,7 +98,9 @@ locale asset. These entries complement `deferred`; an opted-in adapter must hand
 consumed export names for linking the exact selected record. An undefined `exports` value is
 opaque and must not select a union of variants. The analysis follows fulfilled namespaces through
 Promise `.catch()` and `.finally()` chains to their consumer. Preparation must precede the original native
-import, preserving module identity and initialization. The current split requires a leaf boundary
+import, preserving module identity and initialization. When calling `ns.render()` on a lazy
+namespace, reference sibling exports by their local names inside `render`. A narrowed build
+rejects methods whose implementation can read the namespace through `this`. The current split requires a leaf boundary
 with equal relevant parent guarantees; nested and unequal-parent variants remain rejected.
 
 The optional `pageMessages.resolve(canonical)` asynchronously selects the client getter module

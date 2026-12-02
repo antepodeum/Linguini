@@ -5,7 +5,11 @@ export function emittedImports(context,code) {
   while (pending.length) {
     const {node,ancestors} = pending.pop();
     if (!node || typeof node !== 'object' || typeof node.type !== 'string') continue;
-    if (node.type === 'ImportExpression') imports.push({source:node.source,start:node.start,end:node.end,dynamic:true,exports:consumedExports(node,ancestors)});
+    if (node.type === 'ImportExpression') {
+      const receivers = new Set();
+      const names = consumedExports(node,ancestors,receivers);
+      imports.push({source:node.source,start:node.start,end:node.end,dynamic:true,exports:names,receivers:[...receivers].sort()});
+    }
     else if (['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type) && node.source) {
       imports.push({source:node.source,dynamic:false});
     }
@@ -28,7 +32,7 @@ export function analyzeDeferredImports(context,code) {
     .sort((left,right)=>left.start-right.start);
 }
 
-function consumedExports(expression,ancestors) {
+function consumedExports(expression,ancestors,receivers) {
   // catch and finally forward the fulfilled value. Follow the promise until
   // a consumer observes the module namespace or passes it elsewhere.
   while (ancestors?.node.type === 'MemberExpression' && ancestors.node.object === expression) {
@@ -36,7 +40,7 @@ function consumedExports(expression,ancestors) {
     const call = ancestors.parent?.node;
     if (call?.type !== 'CallExpression' || call.callee !== member) return;
     const method = staticPropertyName(member);
-    if (method === 'then') return callbackExports(call.arguments[0]);
+    if (method === 'then') return callbackExports(call.arguments[0],receivers);
     if (method !== 'catch' && method !== 'finally') return;
     expression = call;
     ancestors = ancestors.parent.parent;
@@ -46,21 +50,50 @@ function consumedExports(expression,ancestors) {
   const awaited = ancestors.node;
   const parent = ancestors.parent?.node;
   if (parent?.type === 'VariableDeclarator' && parent.init === awaited) {
-    if (parent.id.type === 'ObjectPattern') return objectExports(parent.id);
+    if (parent.id.type === 'ObjectPattern') {
+      forwardedReceiver(ancestors.parent, receivers);
+      return objectExports(parent.id);
+    }
     const declaration = ancestors.parent.parent;
     const block = declaration?.parent?.node;
     if (parent.id.type === 'Identifier' && declaration?.node.kind === 'const' && block?.type === 'BlockStatement') {
-      return namespaceUses([{node:block}], parent.id.name, [], parent.id);
+      return namespaceUses([{node:block}], parent.id.name, [], receivers, parent.id);
     }
   }
   if (parent?.type === 'MemberExpression' && parent.object === awaited) {
     const name = staticPropertyName(parent);
-    if (typeof name === 'string') return [name];
+    if (typeof name === 'string') {
+      if (isReceiver(parent,ancestors.parent.parent?.node)) receivers.add(name);
+      return [name];
+    }
   }
   if (parent?.type === 'ExpressionStatement') return [];
 }
 
-function callbackExports(callback) {
+// Vite can wrap an awaited import in an async IIFE returning a projection
+// of its namespace. Track a method call on that projection back to its export.
+function forwardedReceiver(declarator, receivers) {
+  const block = declarator.parent?.parent;
+  const fn = block?.parent, call = fn?.parent, awaited = call?.parent;
+  if (block?.node.type !== 'BlockStatement' || block.node.body.length !== 2
+    || block.node.body[0] !== declarator.parent.node || declarator.parent.node.kind !== 'const'
+    || fn?.node.type !== 'ArrowFunctionExpression' || !fn.node.async
+    || call?.node.callee !== fn.node || awaited?.node.type !== 'AwaitExpression') return;
+  const member = awaited.parent;
+  if (member?.node.type !== 'MemberExpression' || member.node.object !== awaited.node
+    || !isReceiver(member.node,member.parent?.node)) return;
+  const name = staticPropertyName(member.node);
+  const returned = block.node.body.at(-1);
+  if (returned?.type !== 'ReturnStatement' || returned.argument?.type !== 'ObjectExpression') return;
+  const projected = returned.argument.properties.find(property => property.type === 'Property'
+    && staticPropertyName(property) === name && property.value.type === 'Identifier');
+  if (!projected) return;
+  const original = declarator.node.id.properties.find(property => property.type === 'Property'
+    && property.value.type === 'Identifier' && property.value.name === projected.value.name);
+  if (original) receivers.add(staticPropertyName(original));
+}
+
+function callbackExports(callback,receivers) {
   if (!['ArrowFunctionExpression','FunctionExpression'].includes(callback?.type)
     || callback.params.length > 1) return;
   const parameter = callback.params[0];
@@ -70,10 +103,15 @@ function callbackExports(callback) {
   const ownArguments = callback.type === 'FunctionExpression';
   const pending = [{node:callback.body,parent:undefined,ownArguments}];
   if (destructured) pending.push({node:parameter,parent:callback,ownArguments});
-  return namespaceUses(pending, namespace, destructured);
+  return namespaceUses(pending, namespace, destructured, receivers);
 }
 
-function namespaceUses(pending, namespace, selected, declaration) {
+function isReceiver(member, consumer) {
+  return (consumer?.type === 'CallExpression' && consumer.callee === member)
+    || (consumer?.type === 'TaggedTemplateExpression' && consumer.tag === member);
+}
+
+function namespaceUses(pending, namespace, selected, receivers, declaration) {
   const names = new Set(selected);
   while (pending.length) {
     const {node,parent,grandparent,ownArguments} = pending.pop();
@@ -87,11 +125,9 @@ function namespaceUses(pending, namespace, selected, declaration) {
     if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'eval') return;
     if (node.type === 'Identifier' && node.name === namespace) {
       if (parent?.type !== 'MemberExpression' || parent.object !== node) return;
-      // A local namespace used as a receiver can reach sibling exports via 'this'.
-      if (declaration && ((grandparent?.type === 'CallExpression' && grandparent.callee === parent)
-        || (grandparent?.type === 'TaggedTemplateExpression' && grandparent.tag === parent))) return;
       const name = staticPropertyName(parent);
       if (typeof name !== 'string') return;
+      if (isReceiver(parent,grandparent)) receivers.add(name);
       names.add(name);
     }
     const childArguments = ['FunctionExpression','FunctionDeclaration'].includes(node.type) ? false : ownArguments;

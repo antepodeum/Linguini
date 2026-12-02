@@ -240,13 +240,21 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
   }
   await writeFile(entry,"export function action(){return import('./promise-lazy.js').then(function(namespace){return arguments[0].render();});}");
   await writeFile(target,exports);
-  await assert.rejects(build({configFile:false,root,logLevel:'silent',plugins:[{
-    name:'unsupported-promise-arguments',
+  const checkPlan = () => build({configFile:false,root,logLevel:'silent',plugins:[{
+    name:'unsupported-namespace-use',
     resolveId(id){if(id.startsWith('virtual:'))return '\0'+id;},
     load(id){if(id.startsWith('\0virtual:'))return 'export function message(){return globalThis.message();}';},
     async generateBundle(){await pageMessagePlan(this,[entry],{root,build:{target:'es2022'}});},
-  }],build:{write:false,rollupOptions:{input:entry,preserveEntrySignatures:'strict'}}}),
-  /cannot determine deferred import exports accessed through callback arguments; use a named namespace parameter/);
+  }],build:{write:false,rollupOptions:{input:entry,preserveEntrySignatures:'strict'}}});
+  await assert.rejects(checkPlan(), /cannot determine deferred import exports accessed through callback arguments/);
+  await writeFile(target,exports+'export function renderViaReceiver(){return this.debug();}');
+  for (const source of [
+    "export function action(){return import('./promise-lazy.js').then(ns=>ns.renderViaReceiver());}",
+    "export async function action(){return (await import('./promise-lazy.js')).renderViaReceiver();}",
+  ]) {
+    await writeFile(entry,source);
+    await assert.rejects(checkPlan(), /deferred export "renderViaReceiver".*module namespace receiver/, source);
+  }
 }
 
 

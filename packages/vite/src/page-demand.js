@@ -2,6 +2,7 @@ import path from "node:path";
 import { build, version as viteVersion } from "vite";
 import {withPreparedMessages} from './deferred-plan.js';
 import {emittedImports} from './import-demand.js';
+import {assertIndependentReceivers} from './receiver-demand.js';
 import {analysisImports} from './preload-analysis.js';
 export {emittedImports} from './import-demand.js';
 
@@ -37,8 +38,8 @@ export async function pageMessagePlan(context,entries,config) {
     const children = new Set();
     const variants = [];
     for (const variant of boundary.variants) {
-      const usage = await analyzePage(context,[{id:boundary.id,exports:variant.map(name => [name])}],config,false);
-      variants.push({exports:variant,messages:usage.messages});
+      const usage = await analyzePage(context,[{id:boundary.id,exports:variant.names.map(name => [name])}],config,false,variant.receivers);
+      variants.push({exports:variant.names,messages:usage.messages});
       for (const name of usage.messages) messages.add(name);
       for (const id of usage.deferred) children.add(id);
     }
@@ -88,7 +89,7 @@ function canSplitLeaf(boundary,initial,boundaries) {
     .every(parent => relevant([...parent.available,...parent.messages]) === available);
 }
 
-async function analyzePage(context, entries, config, followDeferred) {
+async function analyzePage(context, entries, config, followDeferred, receivers) {
   const root = entries.map((entry, index) => {
     if (typeof entry === 'string') return `export * as node${index} from ${JSON.stringify(entry)};`;
     const selected = entry.exports.map((parts, binding) =>
@@ -177,6 +178,10 @@ async function analyzePage(context, entries, config, followDeferred) {
   const deferred = new Set();
   const chunks = new Map((Array.isArray(result) ? result : [result]).flatMap(bundle => bundle.output)
     .filter(chunk => chunk.type === 'chunk').map(chunk => [chunk.fileName,chunk]));
+  if (receivers?.size) {
+    const entry = [...chunks.values()].find(chunk => chunk.isEntry);
+    assertIndependentReceivers(context.parse(entry.code), entries[0].exports, receivers, MESSAGE);
+  }
   const boundaries = new Map();
   for (const chunk of chunks.values()) {
     // Some hosts retain removed dependencies in metadata; the emitted program is authoritative.
@@ -204,7 +209,14 @@ async function analyzePage(context, entries, config, followDeferred) {
           throw new Error(`Linguini deferred analysis cannot resolve consumed exports of ${id}`);
         }
         const variants = previous?.variants ?? [];
-        if (!variants.some(variant => JSON.stringify(variant) === JSON.stringify(requested))) variants.push(requested);
+        let variant = variants.find(other => JSON.stringify(other.names) === JSON.stringify(requested));
+        if (!variant) {
+          variant = {names:requested,receivers:new Set()};
+          variants.push(variant);
+        }
+        if (requested.length < known.length) {
+          for (const name of imported.receivers) variant.receivers.add(name);
+        }
         boundaries.set(id,{id,exports:exports.map(name => [name]),variants});
       }
     }

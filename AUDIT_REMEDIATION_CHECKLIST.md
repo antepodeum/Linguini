@@ -2004,6 +2004,9 @@ and the composed payload/SSR requirements below.
       Deferred analysis follows fulfilled namespaces across Promise catch/finally handlers.
       Executed Vite 7 and 8 consumers select one leaf after recovery, retain initialization
       and preserve the application preload program. Escaping promises still have opaque demand.
+      Narrowed namespace method calls also check the linked implementation for receiver reads.
+      Vite 7 and 8 fixtures cover both callback and awaited calls to an export using a sibling
+      through `this`. Such builds report the unsupported dependency before publishing a payload.
       Message/link/lifecycle insertions also share quote-aware component tag boundaries. Real
       Svelte client/server compilation covers generic constraints containing `>` and `module`,
       script-like HTML/CSS comments, and separate module/instance scripts without extra scripts.

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {parseAst} from 'vite';
 import {analysisImports} from '../src/preload-analysis.js';
+import {assertIndependentReceivers} from '../src/receiver-demand.js';
 import {emittedImports} from '../src/import-demand.js';
 import {analyzeDeferredImports,linguini} from '../src/index.js';
 
@@ -64,8 +65,8 @@ test('block-local awaited namespaces retain exactly their proven member reads', 
   assert.deepEqual(selected('return [mod.title,()=>mod["action"]]'), ['action','title']);
   assert.deepEqual(selected('return 42'), []);
   assert.equal(selected('return mod'), undefined);
-  assert.equal(selected('return mod.render()'), undefined);
-  assert.equal(selected('return mod.tag`text`'), undefined);
+  assert.deepEqual(selected('return mod.render()'), ['render']);
+  assert.deepEqual(selected('return mod.tag`text`'), ['tag']);
   assert.equal(selected('return mod[choice]'), undefined);
   assert.equal(selected('return eval("mod.title")'), undefined);
   assert.equal(selected('return mod.title','let'), undefined);
@@ -93,4 +94,23 @@ test('published deferred import analysis preserves positioned source and opaque 
   assert.deepEqual(imports.map(({start,end})=>source.slice(start,end)),['import("./one.js")','import("./opaque.js")']);
   assert.throws(()=>analyzeDeferredImports({parse:()=>({type:'Program',body:[{type:'ImportExpression',source:{type:'Literal',value:'./one.js'}}]})},source),/positioned syntax nodes/);
   for(const deferredVariants of ['true',1,null]) assert.throws(()=>linguini().api.compilePageBundles({},[],{deferredVariants}),/must be a boolean/);
+});
+
+test('linked namespace methods must have a receiver-independent implementation', () => {
+  const prefix = 'linguini-page-message:';
+  const check = source => assertIndependentReceivers(parseAst(source), [['render']], new Set(['render']), prefix);
+  for (const body of [
+    'function render(){return function(){return this.value}} var binding0_0=render; export {binding0_0};',
+    'export const binding0_0=()=>this;',
+    'import {message as read} from "linguini-page-message:61"; export {read as binding0_0};',
+    'export {message as binding0_0} from "linguini-page-message:61";',
+  ]) assert.doesNotThrow(() => check(body), body);
+  for (const body of [
+    'function render(x=this.value){return x} export {render as binding0_0};',
+    'export const binding0_0=function(){return ()=>this.value};',
+    'let api=()=>0; ({api}=replacement); export {api as binding0_0};',
+    'export var binding0_0=()=>0; for(binding0_0 of replacements) {}',
+    'var binding0_0=()=>0; eval("binding0_0 = other"); export {binding0_0};',
+    'const read=()=>0; export {read as binding0_0} from "external";',
+  ]) assert.throws(() => check(body), /deferred (?:export|namespace receivers)/, body);
 });
