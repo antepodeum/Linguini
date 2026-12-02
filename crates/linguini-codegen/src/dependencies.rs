@@ -179,10 +179,7 @@ struct ClosureWalker<'a> {
     forms: BTreeMap<&'a str, &'a IrForm>,
     functions: BTreeMap<&'a str, &'a IrFunction>,
     selected: BTreeSet<MessageDependencySymbol>,
-    visiting_variables: BTreeSet<String>,
     form_demand: crate::form_demand::FormDemand,
-    visiting_functions: BTreeSet<String>,
-    visiting_types: BTreeSet<String>,
 }
 
 impl<'a> ClosureWalker<'a> {
@@ -221,10 +218,7 @@ impl<'a> ClosureWalker<'a> {
                 .map(|item| (item.name.as_str(), item))
                 .collect(),
             selected: BTreeSet::new(),
-            visiting_variables: BTreeSet::new(),
             form_demand: crate::form_demand::FormDemand::default(),
-            visiting_functions: BTreeSet::new(),
-            visiting_types: BTreeSet::new(),
         }
     }
 
@@ -263,22 +257,23 @@ impl<'a> ClosureWalker<'a> {
     }
 
     fn visit_type(&mut self, ty: &str) {
-        if !self.visiting_types.insert(ty.to_owned()) {
-            return;
+        let mut current = ty;
+        while let Some(alias) = self.aliases.get(current) {
+            if !self
+                .selected
+                .insert(MessageDependencySymbol::SchemaTypeAlias(alias.name.clone()))
+            {
+                return;
+            }
+            current = &alias.target;
         }
-        if let Some(alias) = self.aliases.get(ty) {
+        if self.schema_enums.contains_key(current) {
             self.selected
-                .insert(MessageDependencySymbol::SchemaTypeAlias(alias.name.clone()));
-            let target = alias.target.clone();
-            self.visit_type(&target);
-        } else if self.schema_enums.contains_key(ty) {
+                .insert(MessageDependencySymbol::SchemaEnum(current.to_owned()));
+        } else if self.locale_enums.contains_key(current) {
             self.selected
-                .insert(MessageDependencySymbol::SchemaEnum(ty.to_owned()));
-        } else if self.locale_enums.contains_key(ty) {
-            self.selected
-                .insert(MessageDependencySymbol::LocaleEnum(ty.to_owned()));
+                .insert(MessageDependencySymbol::LocaleEnum(current.to_owned()));
         }
-        self.visiting_types.remove(ty);
     }
 
     fn visit_text(&mut self, text: &IrText, context: &BTreeMap<String, String>) {
@@ -347,23 +342,24 @@ impl<'a> ClosureWalker<'a> {
         let Some(variable) = self.variables.get(name).copied() else {
             return;
         };
-        self.selected
-            .insert(MessageDependencySymbol::LocaleVariable(name.to_owned()));
-        if !self.visiting_variables.insert(name.to_owned()) {
+        if !self
+            .selected
+            .insert(MessageDependencySymbol::LocaleVariable(name.to_owned()))
+        {
             return;
         }
         let context = BTreeMap::new();
         self.visit_text(&variable.value, &context);
-        self.visiting_variables.remove(name);
     }
 
     fn visit_function(&mut self, name: &str) {
         let Some(function) = self.functions.get(name).copied() else {
             return;
         };
-        self.selected
-            .insert(MessageDependencySymbol::LocaleFunction(name.to_owned()));
-        if !self.visiting_functions.insert(name.to_owned()) {
+        if !self
+            .selected
+            .insert(MessageDependencySymbol::LocaleFunction(name.to_owned()))
+        {
             return;
         }
         let mut context = BTreeMap::new();
@@ -376,7 +372,6 @@ impl<'a> ClosureWalker<'a> {
         for branch in &function.branches {
             self.visit_function_branch(branch, &context);
         }
-        self.visiting_functions.remove(name);
     }
 
     fn visit_function_branch(
@@ -400,7 +395,7 @@ impl<'a> ClosureWalker<'a> {
 
     fn visit_form_path(&mut self, ty: &str, path: &[String]) {
         let resolved = self.resolve_type_name(ty);
-        let Some(form) = self.forms.get(resolved.as_str()).copied() else {
+        let Some(form) = self.forms.get(resolved).copied() else {
             return;
         };
         self.selected
@@ -414,14 +409,14 @@ impl<'a> ClosureWalker<'a> {
         }
     }
 
-    fn resolve_type_name(&self, ty: &str) -> String {
-        let mut current = ty.to_owned();
+    fn resolve_type_name<'b>(&'b self, ty: &'b str) -> &'b str {
+        let mut current = ty;
         let mut visited = BTreeSet::new();
-        while visited.insert(current.clone()) {
-            let Some(alias) = self.aliases.get(current.as_str()) else {
+        while let Some(alias) = self.aliases.get(current) {
+            if !visited.insert(current) {
                 break;
-            };
-            current = alias.target.clone();
+            }
+            current = &alias.target;
         }
         current
     }
@@ -764,6 +759,40 @@ mod tests {
             .any(|item| item.name == "drop"));
         assert_eq!(closure.schema().type_aliases()[0].name, "Text");
         assert_eq!(closure.source_ids(), &[SourceId(7), SourceId(8)]);
+    }
+
+    #[test]
+    fn converging_dependencies_keep_each_reachable_declaration() {
+        use std::fmt::Write;
+
+        let schema = lower_schema(
+            &parse_schema("enum Fruit { apple }\ntype Other = Fruit\ntype Item0 = Fruit\nroot(a: Item2047, b: Item1023)\n").unwrap(),
+        );
+        let mut builder = linguini_ir::IrModuleBuilder::seeded(&schema);
+        for index in 1..2048 {
+            builder = builder.push_type_alias(linguini_ir::IrTypeAlias {
+                name: format!("Item{index}"),
+                target: format!("Item{}", index - 1),
+                docs: Vec::new(),
+                formatters: Vec::new(),
+            });
+        }
+        let schema = builder.build().unwrap();
+
+        let mut locale = String::from("let v0 = BASE\n");
+        for index in 1..32 {
+            let prev = index - 1;
+            writeln!(locale, "let v{index} = {{v{prev}}} {{v{prev}}}").unwrap();
+        }
+        locale.push_str("let unused = UNUSED\nroot = {v31}\n");
+        let locale = lower_locale(&parse_locale(&locale).unwrap());
+        let closure = message_dependency_closure(&schema, "en", &locale, "root").unwrap();
+        assert_eq!(closure.schema().enums()[0].name, "Fruit");
+        assert_eq!(closure.schema().type_aliases(), &schema.type_aliases()[1..]);
+        assert_eq!(
+            closure.locale_module().variables(),
+            &locale.variables()[..32]
+        );
     }
 
     #[test]
