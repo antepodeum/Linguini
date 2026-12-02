@@ -33,15 +33,20 @@ export function analyzeDeferredImports(context,code) {
 }
 
 function consumedExports(expression,ancestors,receivers) {
-  // catch and finally forward the fulfilled value. Follow the promise until
+  // Recovery handlers and then without a fulfillment callback forward the value. Follow it until
   // a consumer observes the module namespace or passes it elsewhere.
   while (ancestors?.node.type === 'MemberExpression' && ancestors.node.object === expression) {
     const member = ancestors.node;
     const call = ancestors.parent?.node;
     if (call?.type !== 'CallExpression' || call.callee !== member) return;
     const method = staticPropertyName(member);
-    if (method === 'then') return callbackExports(call.arguments[0],receivers);
-    if (method !== 'catch' && method !== 'finally') return;
+    if (method === 'then') {
+      const handler = call.arguments[0];
+      if (handler && !(handler.type === 'Literal' && handler.value === null)
+        && !(handler.type === 'UnaryExpression' && handler.operator === 'void')) {
+        return callbackExports(handler,receivers);
+      }
+    } else if (method !== 'catch' && method !== 'finally') return;
     expression = call;
     ancestors = ancestors.parent.parent;
   }
@@ -124,11 +129,17 @@ function namespaceUses(pending, namespace, selected, receivers, declaration) {
     // also fail the member-reference check, retaining the source namespace.
     if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'eval') return;
     if (node.type === 'Identifier' && node.name === namespace) {
-      if (parent?.type !== 'MemberExpression' || parent.object !== node) return;
-      const name = staticPropertyName(parent);
-      if (typeof name !== 'string') return;
-      if (isReceiver(parent,grandparent)) receivers.add(name);
-      names.add(name);
+      if (parent?.type === 'VariableDeclarator' && parent.init === node && parent.id.type === 'ObjectPattern') {
+        const keys = objectExports(parent.id);
+        if (!keys) return;
+        for (const key of keys) names.add(key);
+      } else {
+        if (parent?.type !== 'MemberExpression' || parent.object !== node) return;
+        const name = staticPropertyName(parent);
+        if (typeof name !== 'string') return;
+        if (isReceiver(parent,grandparent)) receivers.add(name);
+        names.add(name);
+      }
     }
     const childArguments = ['FunctionExpression','FunctionDeclaration'].includes(node.type) ? false : ownArguments;
     for (const child of Object.values(node)) {

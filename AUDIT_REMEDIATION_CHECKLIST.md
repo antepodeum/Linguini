@@ -2018,6 +2018,8 @@ and the composed payload/SSR requirements below.
       Deferred analysis follows fulfilled namespaces across Promise catch/finally handlers.
       Executed Vite 7 and 8 consumers select one leaf after recovery, retain initialization
       and preserve the application preload program. Escaping promises still have opaque demand.
+      A local destructuring declaration and a pass-through fulfillment handler also preserve
+      finite export demand. The production fixture selects and executes one deferred message.
       Narrowed namespace method calls also check the linked implementation for receiver reads.
       Vite 7 and 8 fixtures cover both callback and awaited calls to an export using a sibling
       through `this`. Such builds report the unsupported dependency before publishing a payload.

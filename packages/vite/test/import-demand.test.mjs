@@ -63,6 +63,11 @@ test('block-local awaited namespaces retain exactly their proven member reads', 
   const selected = (statements, kind='const') => analyzeDeferredImports({parse:parseAst},
     `async function action(){${kind} mod=await import('./lazy.js');${statements}}`)[0].exports;
   assert.deepEqual(selected('return [mod.title,()=>mod["action"]]'), ['action','title']);
+  assert.deepEqual(selected('const {title:label}=mod;return label'), ['title']);
+  assert.deepEqual(selected('const {title=mod.default}=mod;return title'), ['default','title']);
+  assert.equal(selected('const {title,...rest}=mod;return rest'), undefined);
+  assert.equal(selected('const {[key]:title}=mod;return title'), undefined);
+  assert.equal(selected('const {title}=mod;return [title,mod]'), undefined);
   assert.deepEqual(selected('return 42'), []);
   assert.equal(selected('return mod'), undefined);
   assert.deepEqual(selected('return mod.render()'), ['render']);
@@ -84,6 +89,10 @@ test('promise recovery forwards fulfilled namespace demand', () => {
   assert.deepEqual(selected("await " + recovered), []);
   assert.equal(selected("export const pending = " + recovered), undefined);
   assert.equal(selected("const {name} = " + load), undefined);
+  for (const chain of [".then()",".then(null,recover)",".then(void sideEffect(),recover)"]) {
+    assert.deepEqual(selected(load + chain + ".then(ns=>ns.title)"), ['title']);
+  }
+  assert.equal(selected(load + ".then(handler).then(ns=>ns.title)"), undefined);
   assert.equal(selected(load + ".unknown()"), undefined);
 });
 

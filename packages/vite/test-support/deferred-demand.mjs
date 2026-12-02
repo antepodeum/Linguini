@@ -142,6 +142,8 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     ['mod => mod.render()',['one'],'ONE',false,false,undefined,true],
     ['namespace=>namespace.render()',['one'],'ONE',false,false,'.catch(error=>{throw error}).finally(()=>{})'],
     ['namespace=>namespace.render()',['one'],'ONE'],
+    ['namespace=>{const {render:read}=namespace;return read()}',['one'],'ONE'],
+    ['namespace=>{const {render:read}=namespace;return read()}',['one'],'ONE',false,false,'.then().then(null,error=>{throw error})'],
     ['({render})=>render()',['one'],'ONE'],
     ['namespace=>namespace["render"]()',['one'],'ONE'],
     ['namespace=>namespace[`render`]()',['one'],'ONE'],
