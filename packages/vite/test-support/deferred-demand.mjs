@@ -138,6 +138,7 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     messages.set(name,{locales:new Map([['en',{module}]])});
   }
   const all=['one','two','unused'];
+  const conditional = "namespace=>namespace[globalThis.__linguiniDemandSelected ? 'render' : 'default']()";
   const cases=[
     ['mod => mod.render()',['one'],'ONE',false,false,undefined,true],
     ['namespace=>namespace.render()',['one'],'ONE',false,false,'.catch(error=>{throw error}).finally(()=>{})'],
@@ -150,6 +151,7 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     ['({["render"]:render})=>render()',['one'],'ONE'],
     ['({[`render`]:render})=>render()',['one'],'ONE'],
     ['namespace=>[namespace.render(),namespace.default()]',['one','two'],['ONE','TWO']],
+    [conditional,['one','two'],'ONE'],
     ['namespace=>()=>namespace.render()',['one'],'ONE'],
     ['namespace=>namespace',all,['ONE','TWO','UNUSED']],
     ['namespace=>namespace[globalThis.__linguiniDemandSelected]()',all,'UNUSED'],
@@ -222,6 +224,10 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
       if (typeof value==='function') value=value();
       else if (value&&typeof value==='object'&&!Array.isArray(value)) value=[value.render(),value.default(),value.debug()];
       assert.deepEqual(value,expectedValue,callback);
+      if (callback === conditional) {
+        globalThis.__linguiniDemandSelected = false;
+        assert.equal(await application.action(),'TWO');
+      }
       if (effect) {
         assert.deepEqual(globalThis.__linguiniDemandEffects,['ONE']);
         assert.equal(await application.action(),'READY');
@@ -253,6 +259,7 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
   for (const source of [
     "export function action(){return import('./promise-lazy.js').then(ns=>ns.renderViaReceiver());}",
     "export async function action(){return (await import('./promise-lazy.js')).renderViaReceiver();}",
+    "export function action(){return import('./promise-lazy.js').then(ns=>ns[globalThis.choice?'render':'renderViaReceiver']());}",
   ]) {
     await writeFile(entry,source);
     await assert.rejects(checkPlan(), /deferred export "renderViaReceiver".*module namespace receiver/, source);

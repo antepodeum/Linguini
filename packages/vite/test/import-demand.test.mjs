@@ -79,6 +79,23 @@ test('block-local awaited namespaces retain exactly their proven member reads', 
   assert.equal(selected('return {mod}'), undefined);
 });
 
+test('conditional export keys retain each possible receiver and keep unknown alternatives opaque', () => {
+  const read = expression => emittedImports({parse:parseAst},expression).find(item=>item.dynamic);
+  const key = "a ? 'title' : b ? `hint` : 'title'";
+  for (const expression of [
+    `import('./lazy.js').then(ns=>ns[${key}]())`,
+    `(await import('./lazy.js'))[${key}]()`,
+  ]) {
+    const access = read(expression);
+    assert.deepEqual(access.exports, ['hint','title']);
+    assert.deepEqual(access.receivers, ['hint','title']);
+  }
+  const destructured = read(`const {[${key}]:value}=await import('./lazy.js')`);
+  assert.deepEqual(destructured.exports, ['hint','title']);
+  assert.deepEqual(destructured.receivers, []);
+  assert.equal(read("import('./lazy.js').then(ns=>ns[a?'title':other]())").exports, undefined);
+});
+
 test('promise recovery forwards fulfilled namespace demand', () => {
   const selected = code => analyzeDeferredImports({parse:parseAst}, code)[0].exports;
   const load = "import('./lazy.js')";

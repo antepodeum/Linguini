@@ -66,11 +66,11 @@ function consumedExports(expression,ancestors,receivers) {
     }
   }
   if (parent?.type === 'MemberExpression' && parent.object === awaited) {
-    const name = staticPropertyName(parent);
-    if (typeof name === 'string') {
-      if (isReceiver(parent,ancestors.parent.parent?.node)) receivers.add(name);
-      return [name];
+    const names = finitePropertyNames(parent);
+    if (names && isReceiver(parent,ancestors.parent.parent?.node)) {
+      for (const name of names) receivers.add(name);
     }
+    return names;
   }
   if (parent?.type === 'ExpressionStatement') return [];
 }
@@ -87,15 +87,18 @@ function forwardedReceiver(declarator, receivers) {
   const member = awaited.parent;
   if (member?.node.type !== 'MemberExpression' || member.node.object !== awaited.node
     || !isReceiver(member.node,member.parent?.node)) return;
-  const name = staticPropertyName(member.node);
+  const names = finitePropertyNames(member.node);
   const returned = block.node.body.at(-1);
   if (returned?.type !== 'ReturnStatement' || returned.argument?.type !== 'ObjectExpression') return;
-  const projected = returned.argument.properties.find(property => property.type === 'Property'
-    && staticPropertyName(property) === name && property.value.type === 'Identifier');
-  if (!projected) return;
-  const original = declarator.node.id.properties.find(property => property.type === 'Property'
-    && property.value.type === 'Identifier' && property.value.name === projected.value.name);
-  if (original) receivers.add(staticPropertyName(original));
+  for (const projected of returned.argument.properties) {
+    if (projected.type !== 'Property' || projected.value.type !== 'Identifier'
+      || (names && !names.includes(staticPropertyName(projected)))) continue;
+    const original = declarator.node.id.properties.find(property => property.type === 'Property'
+      && property.value.type === 'Identifier' && property.value.name === projected.value.name);
+    if (original) {
+      for (const key of finitePropertyNames(original) ?? []) receivers.add(key);
+    }
+  }
 }
 
 function callbackExports(callback,receivers) {
@@ -135,10 +138,13 @@ function namespaceUses(pending, namespace, selected, receivers, declaration) {
         for (const key of keys) names.add(key);
       } else {
         if (parent?.type !== 'MemberExpression' || parent.object !== node) return;
-        const name = staticPropertyName(parent);
-        if (typeof name !== 'string') return;
-        if (isReceiver(parent,grandparent)) receivers.add(name);
-        names.add(name);
+        const keys = finitePropertyNames(parent);
+        if (!keys) return;
+        const called = isReceiver(parent,grandparent);
+        for (const key of keys) {
+          if (called) receivers.add(key);
+          names.add(key);
+        }
       }
     }
     const childArguments = ['FunctionExpression','FunctionDeclaration'].includes(node.type) ? false : ownArguments;
@@ -160,9 +166,9 @@ function objectExports(pattern) {
   const names = [];
   for (const property of pattern.properties) {
     if (property.type !== 'Property') return;
-    const name = staticPropertyName(property);
-    if (typeof name !== 'string') return;
-    names.push(name);
+    const keys = finitePropertyNames(property);
+    if (!keys) return;
+    for (const key of keys) names.push(key);
   }
   return names;
 }
@@ -170,6 +176,31 @@ function objectExports(pattern) {
 function staticPropertyName(node) {
   const key = node.type === 'MemberExpression' ? node.property : node.key;
   if (!node.computed && key.type === 'Identifier') return key.name;
+  return literalKey(key);
+}
+
+function literalKey(key) {
   if (key.type === 'Literal' && typeof key.value === 'string') return key.value;
   if (key.type === 'TemplateLiteral' && key.expressions.length === 0) return key.quasis[0].value.cooked;
+}
+
+// The bundler has already folded constant conditions. Unknown leaves keep demand opaque.
+function finitePropertyNames(node) {
+  const name = staticPropertyName(node);
+  if (typeof name === 'string') return [name];
+  const key = node.type === 'MemberExpression' ? node.property : node.key;
+  if (!node.computed || key.type !== 'ConditionalExpression') return;
+  const keys = new Set();
+  const pending = [key];
+  while (pending.length) {
+    const choice = pending.pop();
+    if (choice.type === 'ConditionalExpression') {
+      pending.push(choice.alternate,choice.consequent);
+    } else {
+      const value = literalKey(choice);
+      if (typeof value !== 'string') return;
+      keys.add(value);
+    }
+  }
+  return [...keys].sort();
 }
