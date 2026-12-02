@@ -111,6 +111,20 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - name: Test
         run: cargo test --locked --workspace
+      - name: Read pinned CLDR revision
+        id: cldr
+        run: |
+          revision=$(jq -er '.source.commit | select(test("^[a-f0-9]{40}$"))' crates/linguini-cldr/src/data/generated/manifest.json)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Check out CLDR inputs for the source parity test
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: unicode-org/cldr-json
+          ref: ${{ steps.cldr.outputs.revision }}
+          path: crates/linguini-cldr-macros/vendor/cldr-json
+          persist-credentials: false
+      - name: Compare compiled calendars with pinned CLDR sources
+        run: cargo test --locked -p linguini-cldr-macros --lib -- --ignored
       - name: Generate site output from source
         working-directory: site
         run: |
@@ -389,7 +403,11 @@ jobs:
         run: pnpm build:generated
       - name: Install Chromium for hydration tests
         working-directory: site
-        run: pnpm exec playwright install --with-deps chromium
+        run: |
+          pnpm exec playwright install --only-shell chromium
+          if ! node --input-type=module -e 'import {chromium} from "playwright"; await (await chromium.launch()).close()'; then
+            pnpm exec playwright install-deps chromium
+          fi
       - name: Verify production hydration and SSR
         working-directory: site
         run: pnpm test:browser

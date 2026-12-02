@@ -293,6 +293,7 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    #[ignore = "requires the pinned upstream cldr-json checkout"]
     fn compiled_append_items_match_pinned_calendar_patterns_and_field_labels() {
         let source =
             CldrSource::open(&Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/cldr-json"))
@@ -346,6 +347,19 @@ mod tests {
             }
         }
         assert_eq!(pairs, 3060);
+    }
+
+    #[test]
+    fn append_items_preserve_field_labels_and_share_equal_tables() {
+        let french = linguini_cldr::compiled_calendar_formatting("fr", "gregory").unwrap();
+        for (field, pattern, label) in [
+            ("Day-Of-Week", "{0} {1}", "jour de la semaine"),
+            ("Timezone", "{0} {1}", "fuseau horaire"),
+            ("Week", "{0} ({2}: {1})", "semaine"),
+        ] {
+            let item = french.append_item(field).unwrap();
+            assert_eq!((item.pattern, item.name), (pattern, label));
+        }
         let first = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
         let second = linguini_cldr::compiled_calendar_formatting("en", "buddhist").unwrap();
         assert!(
