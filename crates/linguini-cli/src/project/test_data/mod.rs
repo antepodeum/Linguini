@@ -6,6 +6,7 @@ use std::fmt;
 use std::io::{self, IsTerminal};
 use std::path::Path;
 
+use linguini_core::{PrimitiveExample, TypeKind};
 use linguini_ir::{IrMessage, IrModule};
 
 use crate::{CliError, CliResult};
@@ -265,28 +266,18 @@ fn sample_values(schema: &IrModule, ty: &str) -> Result<Vec<SampleValue>, Sample
         });
     }
 
-    match resolved.as_str() {
-        "Number" => Ok(["0", "1", "2", "5", "-1", "9007199254740991"]
-            .into_iter()
-            .map(|value| SampleValue::Number(value.to_owned()))
-            .collect()),
-        "Decimal" => Ok(["0", "1.25", "-1.5", "1234567890.123456789"]
-            .into_iter()
-            .map(|value| SampleValue::Number(value.to_owned()))
-            .collect()),
-        "Date" => Ok(vec![
-            SampleValue::String("2026-05-13".to_owned()),
-            SampleValue::String("2026-05-13T12:00".to_owned()),
-            SampleValue::String("2026-05-13T23:45:56.789+05:30".to_owned()),
-            SampleValue::Number("0".to_owned()),
-            SampleValue::Number("-1".to_owned()),
-        ]),
-        "Boolean" => Ok(vec![
-            SampleValue::Boolean(false),
-            SampleValue::Boolean(true),
-        ]),
-        _ => Ok(vec![SampleValue::String("sample".to_owned())]),
-    }
+    let Some(kind) = TypeKind::from_name(&resolved) else {
+        return Ok(vec![SampleValue::String("sample".to_owned())]);
+    };
+    Ok(kind
+        .examples()
+        .iter()
+        .map(|example| match *example {
+            PrimitiveExample::Text(value) => SampleValue::String(value.to_owned()),
+            PrimitiveExample::Number(value) => SampleValue::Number(value.to_owned()),
+            PrimitiveExample::Boolean(value) => SampleValue::Boolean(value),
+        })
+        .collect())
 }
 
 fn resolve_type(schema: &IrModule, ty: &str) -> Result<String, SampleError> {

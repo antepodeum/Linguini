@@ -922,7 +922,8 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #303 — Reject unrelated nearest-config associations.
 - [x] #304 — Enforce document, project, file, recursion, and nesting limits.
 - [-] #305 — Share preview semantics with the production evaluator. Schema hovers resolve
-      forward enum and primitive aliases and show Boolean samples. Locale hovers use the
+      forward enum and primitive aliases. The CLI and editor take typed primitive samples from
+      the same catalogue, including date strings and numeric epochs. Locale hovers use the
       authored placeholder instead of reinterpreting a call or formatter. Ordinary JavaScript
       Date objects now match native formatted epoch previews for six call paths across four
       locales and three host zones, including invalid instants and both TimeClip endpoints.

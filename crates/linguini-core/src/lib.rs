@@ -4,6 +4,9 @@
 //!
 //! Source validation, semantic IR, code generation, and tooling consume these definitions.
 
+mod samples;
+pub use samples::PrimitiveExample;
+
 mod utc_offset;
 pub use utc_offset::UtcOffset;
 

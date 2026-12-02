@@ -1,11 +1,14 @@
 use super::{parsed_locale, parsed_schema, LinguiniDocument, Symbol};
-use linguini_core::TypeKind;
+use linguini_core::{PrimitiveExample, TypeKind};
 use linguini_format::SourceKind;
 use linguini_syntax::{
     DocComment, LocaleDeclaration, MessageSignature, Name, Parameter, SchemaDeclaration,
     SchemaFile, TextPart, TextPattern,
 };
+use std::borrow::Cow;
 use std::collections::BTreeMap;
+
+type SampleMap<'a> = BTreeMap<&'a str, Cow<'a, str>>;
 
 pub(super) fn symbols(document: &LinguiniDocument) -> Vec<Symbol> {
     match document.kind {
@@ -33,7 +36,7 @@ pub(super) fn symbols(document: &LinguiniDocument) -> Vec<Symbol> {
 
 fn schema_declaration_symbols(
     declaration: &SchemaDeclaration,
-    samples: &BTreeMap<&str, &str>,
+    samples: &SampleMap<'_>,
 ) -> Vec<Symbol> {
     match declaration {
         SchemaDeclaration::Enum(item) => vec![symbol(&item.name, "enum", &item.docs)],
@@ -48,7 +51,7 @@ fn schema_declaration_symbols(
 fn schema_group_symbols(
     group: &linguini_syntax::MessageGroup,
     parent: Option<&str>,
-    samples: &BTreeMap<&str, &str>,
+    samples: &SampleMap<'_>,
 ) -> Vec<Symbol> {
     let path = qualified_name(parent, &group.name.value);
     let mut output = vec![symbol(&group.name, "message group", &group.docs)];
@@ -117,7 +120,7 @@ fn symbol(name: &Name, detail: &str, docs: &[DocComment]) -> Symbol {
 fn schema_message_symbol(
     message: &MessageSignature,
     group: Option<&str>,
-    samples: &BTreeMap<&str, &str>,
+    samples: &SampleMap<'_>,
 ) -> Symbol {
     let mut symbol = symbol(&message.name, "message", &message.docs);
     let display_name = qualified_name(group, &message.name.value);
@@ -142,11 +145,7 @@ fn locale_message_symbol(
     symbol
 }
 
-fn schema_message_preview(
-    name: &str,
-    parameters: &[Parameter],
-    samples: &BTreeMap<&str, &str>,
-) -> String {
+fn schema_message_preview(name: &str, parameters: &[Parameter], samples: &SampleMap<'_>) -> String {
     let arguments = parameters
         .iter()
         .map(|parameter| {
@@ -155,7 +154,7 @@ fn schema_message_preview(
                 parameter.name.value,
                 samples
                     .get(parameter.ty.value.as_str())
-                    .copied()
+                    .map(Cow::as_ref)
                     .unwrap_or("sample")
             )
         })
@@ -164,16 +163,16 @@ fn schema_message_preview(
     format!("{name}({arguments})")
 }
 
-fn schema_sample_values(file: &SchemaFile) -> BTreeMap<&str, &str> {
+fn schema_sample_values(file: &SchemaFile) -> SampleMap<'_> {
     let mut samples: BTreeMap<_, _> = TypeKind::all()
         .iter()
         .map(|kind| {
-            let value = match kind {
-                TypeKind::Number => "3",
-                TypeKind::Decimal => "12.5",
-                TypeKind::String => "\"Sample\"",
-                TypeKind::Date => "2026-05-15",
-                TypeKind::Boolean => "false",
+            let value = match kind.examples()[0] {
+                PrimitiveExample::Text(text) => Cow::Owned(format!("{text:?}")),
+                PrimitiveExample::Number(number) => Cow::Borrowed(number),
+                PrimitiveExample::Boolean(value) => {
+                    Cow::Borrowed(if value { "true" } else { "false" })
+                }
             };
             (kind.as_str(), value)
         })
@@ -183,7 +182,9 @@ fn schema_sample_values(file: &SchemaFile) -> BTreeMap<&str, &str> {
         match declaration {
             SchemaDeclaration::Enum(item) => {
                 if let Some(first) = item.variants.first() {
-                    samples.entry(&item.name.value).or_insert(&first.value);
+                    samples
+                        .entry(&item.name.value)
+                        .or_insert(Cow::Borrowed(&first.value));
                 }
             }
             SchemaDeclaration::TypeAlias(item) => {
@@ -202,8 +203,11 @@ fn schema_sample_values(file: &SchemaFile) -> BTreeMap<&str, &str> {
             path.push(target);
             target = next;
         }
-        let sample = samples.get(target).copied().unwrap_or("sample");
-        samples.extend(path.into_iter().map(|name| (name, sample)));
+        let sample = samples
+            .get(target)
+            .cloned()
+            .unwrap_or(Cow::Borrowed("sample"));
+        samples.extend(path.into_iter().map(|name| (name, sample.clone())));
     }
     samples
 }

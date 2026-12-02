@@ -41,7 +41,7 @@ fn hover_uses_doc_comments_for_schema_symbols() {
     assert!(hover.contains("message `delivery`"));
     assert!(hover.contains("Delivery label"));
     assert!(hover.contains("Sample"));
-    assert!(hover.contains("delivery(count: 3)"));
+    assert!(hover.contains("delivery(count: 0)"));
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn schema_hover_resolves_forward_aliases_and_handles_unfinished_types() {
     let document = LinguiniDocument::new(
         "file:///shop.lgs",
         "linguini-schema",
-        "delivery(fruit: Fruit, other: Basket, enabled: Flag, unknown: Missing, cycle: Loop)\n\
+        "delivery(fruit: Fruit, other: Basket, enabled: Flag, unknown: Missing, cycle: Loop, date: Date, title: String, cost: Decimal)\n\
          type Basket = Produce\ntype Flag = Boolean\ntype Produce = Fruit\n\
          type Loop = Next\ntype Next = Loop\nenum Fruit { pear, apple }\n",
     );
@@ -59,7 +59,7 @@ fn schema_hover_resolves_forward_aliases_and_handles_unfinished_types() {
 
     assert!(
         hover.contains(
-            "delivery(fruit: pear, other: pear, enabled: false, unknown: sample, cycle: sample)"
+            "delivery(fruit: pear, other: pear, enabled: false, unknown: sample, cycle: sample, date: \"2026-05-13\", title: \"sample\", cost: 0)"
         ),
         "{hover}"
     );
