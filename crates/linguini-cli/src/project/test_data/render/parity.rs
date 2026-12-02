@@ -48,6 +48,7 @@ for(const entry of {cases}) {{
     modules.set(entry.locale,main);
   }}
   const args=entry.args ?? [entry.value];
+  if(entry.dateObject) args[0]=new Date(args[0]);
   if(entry.invalid) {{
     assert.throws(()=>main['sample'+entry.index](...args),RangeError,JSON.stringify(entry));
     continue;

@@ -300,7 +300,7 @@ fn native_date_samples_match_real_generated_modules_across_requests_and_locales(
 }
 
 #[test]
-fn date_samples_keep_numeric_and_iso_inputs_through_forwarded_calls() {
+fn date_previews_match_iso_epoch_and_date_objects_through_forwarded_calls() {
     use super::super::{Renderer, SampleValue};
     use linguini_ir::{lower_locale, lower_schema};
     use linguini_syntax::{parse_locale, parse_schema};
@@ -375,21 +375,54 @@ fn date_samples_keep_numeric_and_iso_inputs_through_forwarded_calls() {
                     )
                     .unwrap();
                 assert_eq!(actual, expected, "{locale}/{name}/{milliseconds}");
-                cases.push(serde_json::json!({"locale":locale,"index":index,"args":if index == 4 { serde_json::json!([iso,"receipt"]) } else { serde_json::json!([iso]) },"expected":expected}));
-                cases.push(serde_json::json!({"locale":locale,"index":index,"args":if index == 4 { serde_json::json!([milliseconds,"receipt"]) } else { serde_json::json!([milliseconds]) },"expected":expected}));
+                for (value, date_object) in [
+                    (serde_json::json!(iso), false),
+                    (serde_json::json!(milliseconds), false),
+                    (serde_json::json!(milliseconds), true),
+                ] {
+                    let mut args = vec![value];
+                    if index == 4 {
+                        args.push(serde_json::json!("receipt"));
+                    }
+                    cases.push(serde_json::json!({
+                        "locale": locale, "index": index, "args": args,
+                        "dateObject": date_object, "expected": expected
+                    }));
+                }
             }
         }
         for index in 0..6 {
-            assert!(matches!(
-                renderer.render_message(
-                    &format!("sample{index}"),
-                    &BTreeMap::from([
-                        ("mode".into(), SampleValue::String("receipt".into())),
-                        ("value".into(), SampleValue::String("0".into()))
-                    ])
+            for (native, value, date_object) in [
+                (
+                    SampleValue::String("0".into()),
+                    serde_json::json!("0"),
+                    false,
                 ),
-                Err(RenderError::InvalidDate { .. })
-            ));
+                (
+                    SampleValue::Number("8640000000000001".into()),
+                    serde_json::json!(8_640_000_000_000_001_i64),
+                    true,
+                ),
+            ] {
+                assert!(matches!(
+                    renderer.render_message(
+                        &format!("sample{index}"),
+                        &BTreeMap::from([
+                            ("mode".into(), SampleValue::String("receipt".into())),
+                            ("value".into(), native)
+                        ])
+                    ),
+                    Err(RenderError::InvalidDate { .. })
+                ));
+                let mut args = vec![value];
+                if index == 4 {
+                    args.push(serde_json::json!("receipt"));
+                }
+                cases.push(serde_json::json!({
+                    "locale": locale, "index": index, "args": args,
+                    "dateObject": date_object, "invalid": true
+                }));
+            }
         }
     }
     super::super::parity::assert_generated_samples_in_time_zones(

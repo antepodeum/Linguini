@@ -847,7 +847,10 @@ surface. Current guarantees are:
   Native previews also preserve numeric epoch inputs through functions, callable forms, and
   inline bindings, including fractional-millisecond truncation and negative epochs. A number
   such as `0` denotes the Unix epoch; the string `"0"` remains invalid. Date samples append
-  numeric `0` and `-1` after the ISO cases. Native Date-object parity remains under remediation.
+  numeric `0` and `-1` after the ISO cases. For date formatting, a JavaScript `Date`
+  and its numeric timestamp produce the same preview. An unformatted function payload
+  uses the host's ordinary string conversion, which for a JavaScript `Date` depends on the
+  host time zone.
 
 ```lgl
 created_at = {created @date(style = long, time_style = short)}

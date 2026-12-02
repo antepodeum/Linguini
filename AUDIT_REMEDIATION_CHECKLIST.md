@@ -921,13 +921,19 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #302 — Surface incomplete discovery/read results.
 - [x] #303 — Reject unrelated nearest-config associations.
 - [x] #304 — Enforce document, project, file, recursion, and nesting limits.
-- [-] #305 — Share preview semantics with the production evaluator. Native numeric previews
+- [-] #305 — Share preview semantics with the production evaluator. Schema hovers resolve
+      forward enum and primitive aliases and show Boolean samples. Locale hovers use the
+      authored placeholder instead of reinterpreting a call or formatter. Ordinary JavaScript
+      Date objects now match native formatted epoch previews for six call paths across four
+      locales and three host zones, including invalid instants and both TimeClip endpoints.
+      Raw, unformatted Date-to-string coercion remains host-specific.
+      Native numeric previews
+      and generated output share scientific width/step and effective precision plans (GEN-A83).
       Expanded ISO year inputs now share generated/native behavior (GEN-A155). Signed six-digit
       years cover `toISOString()` output across the Date range; negative zero and invalid widths
       fail. UTC range validation follows input-offset rollover, including both endpoints.
       The ISO grammar has named, documented source-template parts, assembled during generation
       into one literal regex. Existing single-parse and Date-allocation observations remain.
-      now also consume shared scientific width/step and effective precision plans (GEN-A83).
       Significant precision, decimal scaling, and Unicode padding render through a dedicated
       numeric module. The same 800 exact ICU scientific/engineering results pass natively;
       decimal-visibility and optional-integer corpora verify previously rejected compiled styles.
@@ -974,8 +980,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       functions, aliases, inline bindings, callable forms, and explicit formatter results. Native
       `generate` adds `0`/`-1` after the ISO samples. All 144 generated-module cases execute in
       three host zones; 1,042 independent JavaScript Date comparisons verify TimeClip bounds,
-      fractional truncation, negative epochs, BCE/year zero, and UTC fields. Native Date-object
-      parity remains open. CLI unit/integration suites pass on
+      fractional truncation, negative epochs, BCE/year zero, and UTC fields. CLI unit/integration suites pass on
       Node 20 and Node 24, with workspace Clippy, Rust 1.87, executable documentation, and
       packaged-source checks passing. Generated code/declaration/map expectations are unchanged.
       Plural input previews now follow ECMAScript trimming, accepting BOM while rejecting NEL
