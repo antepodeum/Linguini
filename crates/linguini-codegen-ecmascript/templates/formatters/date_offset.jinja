@@ -1,9 +1,15 @@
-{% if clock.offset.carry %}  const shiftedMinutes = date.getUTCMinutes(){% if clock.offset.minute_offset > 0 %} + {{ clock.offset.minute_offset }}{% else %} - {{ 0 - clock.offset.minute_offset }}{% endif %};
-{% endif %}{% if clock.offset.minute %}  const minutes = ({% if clock.offset.carry %}shiftedMinutes{% else %}date.getUTCMinutes(){% if clock.offset.minute_offset > 0 %} + {{ clock.offset.minute_offset }}{% else %} - {{ 0 - clock.offset.minute_offset }}{% endif %}{% endif %} + 60) % 60;
-{% endif %}{% if clock.offset.hour %}  const shiftedHours = date.getUTCHours(){% if clock.offset.hour_offset > 0 %} + {{ clock.offset.hour_offset }}{% elif clock.offset.hour_offset < 0 %} - {{ 0 - clock.offset.hour_offset }}{% endif %}{% if clock.offset.carry %} + Math.floor(shiftedMinutes / 60){% endif %};
-{% endif %}{% if clock.offset.hours %}  const hours = (shiftedHours + 24) % 24;
+{% macro add(value, amount) -%}
+{{ value }}{% if amount > 0 %} + {{ amount }}{% elif amount < 0 %} - {{ -amount }}{% endif %}
+{%- endmacro -%}
+{% macro wrap(value, modulus) -%}
+{% if clock.offset.positive %}{{ value }}{% else %}({{ value }} + {{ modulus }}){% endif %} % {{ modulus }}
+{%- endmacro -%}
+{% if clock.offset.carry %}  const shiftedMinutes = {{ add('date.getUTCMinutes()', clock.offset.minute_offset) }};
+{% endif %}{% if clock.offset.minute %}  const minutes = {% if clock.offset.carry %}{{ wrap('shiftedMinutes', 60) }}{% else %}({{ add('date.getUTCMinutes()', clock.offset.wrapped_minute_offset) }}) % 60{% endif %};
+{% endif %}{% if clock.offset.hour %}  const shiftedHours = {{ add('date.getUTCHours()', clock.offset.hour_offset) }}{% if clock.offset.carry %} + Math.floor(shiftedMinutes / 60){% endif %};
+{% endif %}{% if clock.offset.hours %}  const hours = {{ wrap('shiftedHours', 24) }};
 {% endif %}{% if clock.offset.day %}  const localDayOffset = Math.floor(shiftedHours / 24);
-{% endif %}{% if clock.offset.weekday %}  const weekday = (date.getUTCDay() + localDayOffset + 7) % 7;
+{% endif %}{% if clock.offset.weekday %}  const weekday = (date.getUTCDay() + localDayOffset{% if not clock.offset.positive %} + 7{% endif %}) % 7;
 {% endif %}{% if clock.offset.civil %}  let extendedYear = date.getUTCFullYear();
   let month = date.getUTCMonth();
   let day = date.getUTCDate() + localDayOffset;

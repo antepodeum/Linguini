@@ -71,6 +71,19 @@ pub enum DateFormatPart {
     Field(DateFieldPlan),
 }
 
+/// Retained date fields whose value changes under the selected fixed UTC offset.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct DateOffsetFields {
+    /// Calendar year, month, or day (including fields computed from them).
+    pub civil: bool,
+    /// Weekday, including week rules that use both a date and a weekday.
+    pub weekday: bool,
+    /// Displayed hour or day-period selection.
+    pub hour: bool,
+    /// Displayed minute affected by a fractional-hour offset.
+    pub minute: bool,
+}
+
 /// Selected symbol values and semantic field demand, without target bindings or syntax.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatePatternPlan {
@@ -193,30 +206,7 @@ impl DatePatternPlan {
             calendar,
             utc_offset,
         )?;
-        let calendar_fields = plan.fields.iter().any(|field| {
-            matches!(
-                field,
-                Field::Year
-                    | Field::WeekYear
-                    | Field::Month
-                    | Field::StandaloneMonth
-                    | Field::Quarter
-                    | Field::StandaloneQuarter
-                    | Field::Day
-                    | Field::DayOfYear
-                    | Field::WeekdayInMonth
-                    | Field::Era
-                    | Field::Weekday
-                    | Field::LocalWeekday
-                    | Field::StandaloneWeekday
-                    | Field::WeekOfYear
-                    | Field::WeekOfMonth
-            )
-        });
-        if !calendar_fields
-            && !plan.clock_uses_hour()
-            && !(utc_offset.minutes() % 60 != 0 && plan.fields.contains(&Field::Minute))
-        {
+        if plan.offset_fields() == DateOffsetFields::default() {
             plan.utc_offset = linguini_core::UtcOffset::default();
         }
         Ok(plan)
@@ -225,8 +215,55 @@ impl DatePatternPlan {
     /// Whether retained clock/day-period fields need the hour before offset carry.
     /// Calendar rollover can separately require the hour even for a date-only pattern.
     pub fn clock_uses_hour(&self) -> bool {
-        self.fields.iter().any(|field| matches!(field, Field::Hour23 | Field::Hour12 | Field::Hour11 | Field::Hour24)) || self.parts.iter().any(|part| matches!(part,
-            DateFormatPart::Field(field) if matches!(field.kind, Field::DayPeriod | Field::FixedDayPeriod | Field::FlexibleDayPeriod) && field.period.is_none_or(|index| !self.periods[index].exact.is_empty() || self.periods[index].spans.len() > 1)))
+        self.local_fields().hour
+    }
+
+    /// Which retained values must be shifted from UTC for this pattern.
+    pub fn offset_fields(&self) -> DateOffsetFields {
+        let minutes = self.utc_offset.minutes();
+        if minutes == 0 {
+            return DateOffsetFields::default();
+        }
+        let mut fields = self.local_fields();
+        fields.minute &= minutes % 60 != 0;
+        fields
+    }
+
+    fn local_fields(&self) -> DateOffsetFields {
+        let mut fields = DateOffsetFields::default();
+        for part in &self.parts {
+            let DateFormatPart::Field(field) = part else {
+                continue;
+            };
+            match field.kind {
+                Field::Year
+                | Field::Month
+                | Field::StandaloneMonth
+                | Field::Quarter
+                | Field::StandaloneQuarter
+                | Field::Day
+                | Field::DayOfYear
+                | Field::WeekdayInMonth
+                | Field::Era => fields.civil = true,
+                Field::Weekday | Field::LocalWeekday | Field::StandaloneWeekday => {
+                    fields.weekday = true
+                }
+                Field::WeekYear | Field::WeekOfYear | Field::WeekOfMonth => {
+                    fields.civil = true;
+                    fields.weekday = true;
+                }
+                Field::Hour23 | Field::Hour12 | Field::Hour11 | Field::Hour24 => fields.hour = true,
+                Field::DayPeriod | Field::FixedDayPeriod | Field::FlexibleDayPeriod => {
+                    fields.hour |= field.period.is_none_or(|index| {
+                        let period = &self.periods[index];
+                        !period.exact.is_empty() || period.spans.len() > 1
+                    });
+                }
+                Field::Minute => fields.minute = true,
+                Field::Second | Field::FractionalSecond => {}
+            }
+        }
+        fields
     }
 
     pub(crate) fn for_week(

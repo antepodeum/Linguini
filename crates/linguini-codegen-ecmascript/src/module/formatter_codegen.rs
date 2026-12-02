@@ -269,9 +269,10 @@ fn project_date_parts(
     let mut parts = Vec::new();
     let mut tables = std::collections::BTreeMap::<String, Vec<&str>>::new();
     let fields = &plan.fields;
-    let offset = offset_context(plan, false);
+    let shifted_fields = plan.offset_fields();
+    let offset = offset_context(plan.utc_offset, shifted_fields, false);
     let shifted = plan.utc_offset.minutes() != 0;
-    helpers.month_days = offset.get_attr("civil").unwrap().is_true();
+    helpers.month_days = shifted_fields.civil;
     let mut has_periods = false;
     let mut exact_periods = false;
     let mut total_minutes = false;
@@ -428,43 +429,24 @@ fn project_date_parts(
 }
 
 /// A static getter/rollover demand plan; no time-zone option is interpreted by the runtime.
-fn offset_context(plan: &linguini_codegen::DatePatternPlan, week: bool) -> minijinja::Value {
+fn offset_context(
+    offset: linguini_codegen::UtcOffset,
+    fields: linguini_codegen::DateOffsetFields,
+    week_number: bool,
+) -> minijinja::Value {
     use minijinja::context;
-    let minutes = plan.utc_offset.minutes();
-    let any = |kinds: &[Field]| plan.fields.iter().any(|field| kinds.contains(field));
-    let civil = minutes != 0
-        && (week
-            || any(&[
-                Field::Year,
-                Field::WeekYear,
-                Field::Month,
-                Field::StandaloneMonth,
-                Field::Quarter,
-                Field::StandaloneQuarter,
-                Field::Day,
-                Field::DayOfYear,
-                Field::WeekdayInMonth,
-                Field::Era,
-                Field::WeekOfYear,
-                Field::WeekOfMonth,
-            ]));
-    let weekday = minutes != 0
-        && (week
-            || any(&[
-                Field::Weekday,
-                Field::LocalWeekday,
-                Field::StandaloneWeekday,
-                Field::WeekYear,
-                Field::WeekOfYear,
-                Field::WeekOfMonth,
-            ]));
-    let hours = minutes != 0 && plan.clock_uses_hour();
-    let minute = minutes % 60 != 0 && any(&[Field::Minute]);
+    let minutes = offset.minutes();
+    let shifted_week = week_number && minutes != 0;
+    let civil = shifted_week || fields.civil;
+    let weekday = shifted_week || fields.weekday;
+    let hours = fields.hour;
+    let minute = fields.minute;
     let day = civil || weekday;
     let hour = day || hours;
     context! { civil, weekday, hours, minute, day, hour,
         carry => hour && minutes % 60 != 0,
         hour_offset => minutes / 60, minute_offset => minutes % 60,
+        wrapped_minute_offset => minutes.rem_euclid(60),
         positive => minutes > 0,
     }
 }

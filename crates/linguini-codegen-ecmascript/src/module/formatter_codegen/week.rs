@@ -103,7 +103,7 @@ pub(super) fn generate(
             month_week => plan.kind == linguini_codegen::WeekDateKind::Month,
             month_field => plan.patterns.iter().any(|pattern| pattern.fields.iter().any(|field| matches!(field, Field::Month | Field::StandaloneMonth | Field::Quarter | Field::StandaloneQuarter | Field::DayOfYear))),
             prepared_day => helpers.japanese && plan.kind == linguini_codegen::WeekDateKind::Year,
-            offset => super::offset_context(&plan.patterns[0], true),
+            offset => super::offset_context(plan.patterns[0].utc_offset, plan.patterns[0].offset_fields(), true),
             month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => &contexts,
             fallback => &contexts[plan.selection.fallback],
             week_year => plan.patterns.iter().any(|pattern| pattern.fields.contains(&Field::WeekYear)),

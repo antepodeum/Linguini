@@ -37,7 +37,8 @@ pub use date_pattern::{
     DatePatternPart,
 };
 pub use date_plan::{
-    DateFieldPlan, DateFormatPart, DateLiteralChoice, DatePatternPlan, DatePlanError,
+    DateFieldPlan, DateFormatPart, DateLiteralChoice, DateOffsetFields, DatePatternPlan,
+    DatePlanError,
 };
 pub use date_symbols::{date_field_symbols, DateFieldSymbols};
 pub use day_periods::{day_period_plan, DayPeriodPlan, DayPeriodSpan, ExactDayPeriod};

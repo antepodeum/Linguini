@@ -84,6 +84,10 @@ When an ordinal shares a pattern with a month or quarter, the generated formatte
 
 ## Typed compiled date fields
 
+Backend authors can use `DatePatternPlan::offset_fields()` to select civil-date, weekday,
+hour, and minute adjustments for a fixed offset. For example, a minute-only pattern needs
+an adjustment at `+05:30` and uses the UTC minute directly at `+05:00`.
+
 Rust backends consume `DateFieldKind` instead of CLDR character codes. `DatePatternPart::Field`
 and `DateFieldPlan` now expose `kind`; `DatePatternPlan::fields` is a `BTreeSet<DateFieldKind>`.
 `DatePlanError::MissingFieldSymbols` likewise carries `kind`. Pass `DateFieldKind` to

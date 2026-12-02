@@ -96,6 +96,25 @@ fn offset_demand_keeps_getters_single_and_omits_unused_clock_calendar_and_alloca
             ),
         ] {
             let source = raw_runtime(pattern, offset);
+            if offset.starts_with('+') {
+                for redundant in [
+                    "shiftedMinutes + 60",
+                    "shiftedHours + 24",
+                    "localDayOffset + 7",
+                ] {
+                    assert!(
+                        !source.contains(redundant),
+                        "{pattern}/{offset}: {redundant}"
+                    );
+                }
+            }
+            if pattern == "mm" && fractional {
+                let minutes = linguini_codegen::UtcOffset::parse(offset)
+                    .unwrap()
+                    .minutes()
+                    .rem_euclid(60);
+                assert!(source.contains(&format!("(date.getUTCMinutes() + {minutes}) % 60")));
+            }
             script.push_str(&format!(r#"{{
 {source}
 const NativeDate=Date;const date=new NativeDate('2024-12-31T23:45:56.123Z');
