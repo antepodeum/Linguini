@@ -82,12 +82,14 @@ export function resolveEnvironmentProtocol(origin: string | URL | undefined): st
     }
 }
 
-export function resolveCookieSecure(policy: boolean | "auto", input: Record<string, unknown>, origin?: string | URL): boolean {
-    if (typeof input.secure === "boolean")
-        return input.secure;
+export function resolveCookieSecure(options: LinguiniWebLocale<string>["options"], input: Record<string, unknown>): boolean {
+    const override = input.secure;
+    if (typeof override === "boolean")
+        return override;
+    const policy = options.cookie.secure;
     if (policy !== "auto")
         return policy;
-    return resolveEnvironmentProtocol((input.origin as string | URL | undefined) ?? origin) === "https:";
+    return resolveEnvironmentProtocol((input.origin as string | URL | undefined) ?? options.environment.origin) === "https:";
 }
 
 export function parseRuntimeUrl(url: string | URL, options: LinguiniWebLocale<string>["options"], input: Record<string, unknown> = {}): URL {

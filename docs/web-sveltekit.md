@@ -200,7 +200,9 @@ headers and a distinct original request header bag are tried once each.
 Persistence is a separate operation: import `serializeLocaleCookie` from
 `@antepodeum/linguini-web` for `serializeLocaleCookie(web, locale, input)`, or
 `persistLocaleCookie` from `@antepodeum/linguini-web/server` for
-`persistLocaleCookie(web, target, locale, input)`. These are not methods on `web`.
+`persistLocaleCookie(web, target, locale, input)`. A framework cookie setter receives the
+locale and structured options. A response header sink receives an appended `Set-Cookie`
+header.
 The client and SvelteKit adapters compose them internally; a routing-only web consumer can
 omit both transports. Cookie policy remains part of the application's normalized options.
 Unsupported values continue to the next resolver and finally to the base locale. Runtime adapters

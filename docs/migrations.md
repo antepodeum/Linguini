@@ -4,6 +4,11 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Server cookie persistence
+
+`persistLocaleCookie` reads each request override once when writing through a framework cookie
+setter. A target with only a header sink receives the serialized `Set-Cookie` value.
+
 ## Multiline message output
 
 Rebuild generated files to fold consecutive text segments into one JavaScript literal. Raw

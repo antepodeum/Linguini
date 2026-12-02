@@ -1323,7 +1323,9 @@ TypeScript, and application/bundler imports select their capabilities.
       cookies retain authority. Request preparation and language negotiation share one private
       header reader, retaining receiver/error behavior. Public API, installed strict TypeScript,
       and complete Vite 7/8 consumers cover the change; compressed bytes grow slightly, with
-      fewer header operations. Broader capability/platform pruning remains open.
+      fewer header operations. The generic server writer selects the sink before serializing,
+      preserves the framework setter receiver, and evaluates request overrides once.
+      Broader capability/platform pruning remains open.
       Verify tree-shaken page graphs for unused
       platform operations and libraries; exact delivery remains GEN-A9/MOD-A4.
       Metadata construction now copies only declared locale fields, without enumerating or reading

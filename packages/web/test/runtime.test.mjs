@@ -80,6 +80,33 @@ test('explicit cookie transports preserve serialization, append headers, and pre
   assert.equal(serializeLocaleCookie(web,'fr',{...input,secure:false,httpOnly:false}), 'LANG=fr; Max-Age=60; Path=/app; Domain=example.test; SameSite=strict');
 });
 
+test('cookie persistence evaluates only the selected sink and policy values', () => {
+  const web = createWebLocaleI18n(runtime, {cookie:{name:'LANG'}});
+  Object.defineProperty(web.options.environment,'origin',{get(){assert.fail('explicit secure override must suffice');}});
+  const calls = [];
+  function once(name,value) {
+    return function() {
+      assert.ok(!calls.includes(name), `repeated access to ${name}`);
+      calls.push(name);
+      return value;
+    };
+  }
+  const cookies = Object.defineProperty({},'set',{get:once('set',function(name,value,attrs) {
+    assert.equal(this,cookies);
+    assert.deepEqual([name,value,attrs.secure,attrs.maxAge],['LANG','fr',false,37]);
+  })});
+  const sink = Object.defineProperty({get headers(){assert.fail('unused headers');}},'cookies',{get:once('cookies',cookies)});
+  const input = Object.defineProperties({},{
+    secure:{get:once('secure',false)},maxAge:{get:once('maxAge',37)},
+  });
+  persistLocaleCookie(web,sink,'fr',input);
+  assert.deepEqual(calls,['cookies','set','maxAge','secure']);
+  persistLocaleCookie(web,{},'fr',{get secure(){assert.fail('unused transport');}});
+  const response = new Response();
+  persistLocaleCookie(web,response,'fr',{get secure(){return true;}});
+  assert.match(response.headers.get('set-cookie'),/; Secure/);
+});
+
 test('automatic secure cookies use request, configured, and browser origins in order', context => {
   const descriptor=Object.getOwnPropertyDescriptor(globalThis,'location');
   context.after(()=>{if(descriptor) Object.defineProperty(globalThis,'location',descriptor);else delete globalThis.location;});
