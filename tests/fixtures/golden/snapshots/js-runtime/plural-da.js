@@ -35,7 +35,7 @@ export function classify(value) {
   const integerValue = Number(integer);
   const significantFractionValue = Number(trimmedFraction);
   const hasFraction = trimmedFraction !== "";
-  if ((!hasFraction && (integerValue === 1)) || significantFractionValue !== 0 && (integerValue === 0 || integerValue === 1)) return "one";
+  if (!hasFraction && integerValue === 1 || significantFractionValue !== 0 && (integerValue === 0 || integerValue === 1)) return "one";
   return "other";
 }
 

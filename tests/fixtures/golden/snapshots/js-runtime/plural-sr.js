@@ -35,7 +35,7 @@ export function classify(value) {
   const integerTailModulo10 = integerTail % 10;
   const fractionValueModulo10 = fractionValue % 10;
   if (visibleFractionDigits === 0 && integerTailModulo10 === 1 && integerTail !== 11 || fractionValueModulo10 === 1 && fractionValue !== 11) return "one";
-  if (visibleFractionDigits === 0 && (integerTailModulo10 >= 2 && integerTailModulo10 <= 4) && (integerTail < 12 || integerTail > 14) || (fractionValueModulo10 >= 2 && fractionValueModulo10 <= 4) && (fractionValue < 12 || fractionValue > 14)) return "few";
+  if (visibleFractionDigits === 0 && integerTailModulo10 >= 2 && integerTailModulo10 <= 4 && (integerTail < 12 || integerTail > 14) || fractionValueModulo10 >= 2 && fractionValueModulo10 <= 4 && (fractionValue < 12 || fractionValue > 14)) return "few";
   return "other";
 }
 

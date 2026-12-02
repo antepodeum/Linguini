@@ -37,7 +37,7 @@ export function classify(value) {
   const significantFractionValue = BigInt(trimmedFraction || "0");
   const hasFraction = fractionValue !== 0;
   const significantFractionValueModulo3 = significantFractionValue % 3n;
-  if (fractionValue === 2 && significantFractionValueModulo3 === 2n && ((integerValue >= 1 && (integerValue < 3 || (integerValue === 3 && !hasFraction))))) return "one";
+  if (fractionValue === 2 && significantFractionValueModulo3 === 2n && integerValue >= 1 && (integerValue < 3 || integerValue === 3 && !hasFraction)) return "one";
   return "other";
 }
 

@@ -1,4 +1,4 @@
-{% from "formatters/date_access" import day_value, weekday_value %}{% set clock = {"offset": offset, "prepared_day": prepared_day} %}{% from "plural_predicates" import predicate, moduli %}{% from "types/host" import date_input %}{% for pattern in patterns %}{% for table in pattern.tables %}const {{ table.name }} = [{% for value in table.values %}{{ value|js }}{{ ", " if not loop.last }}{% endfor %}];
+{% from "formatters/date_access" import day_value, weekday_value %}{% set clock = {"offset": offset, "prepared_day": prepared_day} %}{% from "plural/moduli" import moduli %}{% from "types/host" import date_input %}{% for pattern in patterns %}{% for table in pattern.tables %}const {{ table.name }} = [{% for value in table.values %}{{ value|js }}{{ ", " if not loop.last }}{% endfor %}];
 {% endfor %}{% endfor %}/**
  * @param { {{- date_input() -}} } value
  * @returns {string}
@@ -9,7 +9,7 @@
 {% endif %}{% if not month_week or month_field %}  const month = date.getUTCMonth();
 {% endif %}{% if prepared_day %}  const day = date.getUTCDate();
 {% endif %}{% endif %}{% if month_week %}  const weekNumber = Math.floor(({{ day_value(clock) }}{% if month_anchor_offset > 0 %} + {{ month_anchor_offset }}{% elif month_anchor_offset < 0 %} - {{ -month_anchor_offset }}{% endif %} - {% if weekday_shift %}(({{ weekday_value(clock) }} + {{ weekday_shift }}) % 7){% else %}{{ weekday_value(clock) }}{% endif %}) / 7) + 1;
-{% else %}{% include "formatters/week_number" %}{% endif %}{% if factored is not none %}{% for branch in branches %}{{ moduli(branch.moduli) }}{% endfor %}{% with clock=factored.clock, result=factored.result, periods=factored.periods, prepared_week=true %}{% include "formatters/date_body" %}{% endwith %}{% else %}{% for branch in branches %}{{ moduli(branch.moduli) }}  if ({% for condition in branch.conditions %}{% for relation in condition %}{{ predicate(relation, false, branch.conditions|length > 1 or condition|length > 1) }}{{ " && " if not loop.last }}{% else %}true{% endfor %}{{ " || " if not loop.last }}{% endfor %}) {
+{% else %}{% include "formatters/week_number" %}{% endif %}{% if factored is not none %}{% for branch in branches %}{{ moduli(branch.moduli) }}{% endfor %}{% with clock=factored.clock, result=factored.result, periods=factored.periods, prepared_week=true %}{% include "formatters/date_body" %}{% endwith %}{% else %}{% for branch in branches %}{{ moduli(branch.moduli) }}  if ({{ branch.test }}) {
 {% with clock=branch.pattern.clock, result=branch.pattern.result, periods=branch.pattern.periods, prepared_week=true %}{% filter indent(2, true) %}{% include "formatters/date_body" %}{% endfilter %}{% endwith %}
   }
 {% endfor %}{% with clock=fallback.clock, result=fallback.result, periods=fallback.periods, prepared_week=true %}{% include "formatters/date_body" %}{% endwith %}{% endif %}}

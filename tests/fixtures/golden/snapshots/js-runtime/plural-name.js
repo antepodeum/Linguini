@@ -41,7 +41,7 @@ function __lgl_name_$String(value) {
   }
   const integerTailModulo10 = integerTail % 10;
   if (integerTailModulo10 === 1 && integerTail !== 11) return "one";
-  if ((integerTailModulo10 >= 2 && integerTailModulo10 <= 4) && (integerTail < 12 || integerTail > 14)) return "few";
+  if (integerTailModulo10 >= 2 && integerTailModulo10 <= 4 && (integerTail < 12 || integerTail > 14)) return "few";
   return "many";
 }
 

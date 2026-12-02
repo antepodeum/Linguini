@@ -82,6 +82,17 @@ fragments!(#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
     CompactExponent => "compact_exponent",
 });
 
+fragments!(PluralPredicateFragment, "plural/predicates", {
+    Equal => "equal",
+    Interval => "interval",
+    FractionalInterval => "fractional_interval",
+    Fraction => "fraction",
+    All => "all",
+    Any => "any",
+    Group => "group",
+    Negate => "negate",
+});
+
 fragments!(DispatchFragment, "dispatch", {
     Bind => "bind",
     Evaluate => "evaluate",
@@ -145,7 +156,7 @@ fn environment() -> &'static EcmaTemplateEngine {
             "selector",
             "local_function",
             "plural",
-            "plural_predicates",
+            "plural/moduli",
             "project/locale",
             "project/locale_declarations",
             "project/index",
@@ -172,6 +183,7 @@ fn environment() -> &'static EcmaTemplateEngine {
             sources
                 .into_iter()
                 .chain(PluralOperandFragment::SOURCES.iter().copied())
+                .chain(PluralPredicateFragment::SOURCES.iter().copied())
                 .chain(DateFragment::SOURCES.iter().copied())
                 .chain(DispatchFragment::SOURCES.iter().copied())
                 .chain(ExpressionFragment::SOURCES.iter().copied()),

@@ -34,9 +34,9 @@ export function classify(value) {
     : Number(digits.slice(Math.max(0, decimalPosition, digitCount - 2)));
   const hasFraction = decimalPosition < digitCount && /[1-9]/.test(digits.slice(Math.max(0, decimalPosition)));
   const integerTailModulo10 = integerTail % 10;
-  if ((!hasFraction && (integerTailModulo10 === 0)) || (!hasFraction && ((integerTail >= 11 && integerTail <= 19))) || visibleFractionDigits === 2 && (fractionValue >= 11 && fractionValue <= 19)) return "zero";
+  if (!hasFraction && integerTailModulo10 === 0 || !hasFraction && integerTail >= 11 && integerTail <= 19 || visibleFractionDigits === 2 && fractionValue >= 11 && fractionValue <= 19) return "zero";
   const fractionValueModulo10 = fractionValue % 10;
-  if ((!hasFraction && (integerTailModulo10 === 1)) && !(!hasFraction && (integerTail === 11)) || visibleFractionDigits === 2 && fractionValueModulo10 === 1 && fractionValue !== 11 || visibleFractionDigits !== 2 && fractionValueModulo10 === 1) return "one";
+  if (!hasFraction && integerTailModulo10 === 1 && (hasFraction || integerTail !== 11) || visibleFractionDigits === 2 && fractionValueModulo10 === 1 && fractionValue !== 11 || visibleFractionDigits !== 2 && fractionValueModulo10 === 1) return "one";
   return "other";
 }
 

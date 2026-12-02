@@ -31,12 +31,12 @@ export function classify(value) {
     : digits.slice(0, decimalPosition);
   const integerValue = BigInt(integer);
   const hasFraction = decimalPosition < digitCount && /[1-9]/.test(digits.slice(Math.max(0, decimalPosition)));
-  if ((!hasFraction && (integerValue === 0n))) return "zero";
-  if ((!hasFraction && (integerValue === 1n))) return "one";
-  if ((!hasFraction && (integerValue === 2n))) return "two";
+  if (!hasFraction && integerValue === 0n) return "zero";
+  if (!hasFraction && integerValue === 1n) return "one";
+  if (!hasFraction && integerValue === 2n) return "two";
   const integerValueModulo100 = integerValue % 100n;
-  if ((!hasFraction && ((integerValueModulo100 >= 3n && integerValueModulo100 <= 10n)))) return "few";
-  if ((!hasFraction && ((integerValueModulo100 >= 11n && integerValueModulo100 <= 99n)))) return "many";
+  if (!hasFraction && integerValueModulo100 >= 3n && integerValueModulo100 <= 10n) return "few";
+  if (!hasFraction && integerValueModulo100 >= 11n && integerValueModulo100 <= 99n) return "many";
   return "other";
 }
 

@@ -1,10 +1,10 @@
 {% from "types/host" import numeric_input -%}
-{% from "plural_predicates" import predicate, moduli -%}
+{% from "plural/moduli" import moduli -%}
 {% macro passthrough() %}  if (value === "zero" || value === "one" || value === "two" || value === "few" || value === "many" || value === "other") return value;
 {% endmacro -%}
 {% macro parsed_input(guards, constant_numeric_result, integer_input="") -%}
 {{ passthrough() }}{% include "plural_input" %}
-{% for guard in guards %}{{ guard.operands }}{{ moduli(guard.moduli) }}  if ({{ predicate(guard.relation, true) }}) return "other";
+{% for guard in guards %}{{ guard.operands }}{{ moduli(guard.moduli) }}  if ({{ guard.test }}) return "other";
 {% endfor %}{{ integer_input }}
 {%- endmacro -%}
 /**
@@ -19,7 +19,7 @@
   } else {
 {{ parsed_input(guards, constant_numeric_result, integer_input)|indent(2, true) }}
   }
-{% else %}{{ parsed_input(guards, constant_numeric_result) }}{% endif %}{% for category in categories %}{{ category.operands }}{{ moduli(category.moduli) }}  if ({% for condition in category.conditions %}{% for relation in condition %}{{ predicate(relation) }}{{ " && " if not loop.last }}{% else %}true{% endfor %}{{ " || " if not loop.last }}{% else %}false{% endfor %}) return {{ category.name|js }};
+{% else %}{{ parsed_input(guards, constant_numeric_result) }}{% endif %}{% for category in categories %}{{ category.operands }}{{ moduli(category.moduli) }}  if ({{ category.test }}) return {{ category.name|js }};
 {% endfor %}  return {{ fallback|js }};
 }
 

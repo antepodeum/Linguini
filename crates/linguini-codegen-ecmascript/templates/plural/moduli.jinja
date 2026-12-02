@@ -1,0 +1,4 @@
+{% macro moduli(expressions) -%}
+{% for expression in expressions %}  const {{ expression.name }} = {{ expression.binding }} % {{ expression.modulo }}{{ "n" if expression.bigint }};
+{% endfor %}
+{%- endmacro %}

@@ -62,23 +62,27 @@ pub(super) fn generate(
         choice = None;
     }
     let mut defined = std::collections::BTreeSet::new();
-    let branches = plan.selection.branches.iter().map(|branch| {
+    let mut branches = Vec::new();
+    for branch in &plan.selection.branches {
         let mut moduli = Vec::new();
-        let conditions = branch.rule.conditions.iter().map(|condition| {
-            condition.relations.iter().map(|relation| {
-                let modulo_name = relation.expression.modulo.map(|modulus| {
-                    let name = format!("weekNumberModulo{modulus}");
-                    if defined.insert(modulus) {
-                        moduli.push(context! { name => &name, binding => "weekNumber", modulo => modulus, bigint => false });
-                    }
-                    name
-                });
-                crate::plural::integer_relation_context(relation, "weekNumber", modulo_name)
-            }).collect::<Vec<_>>()
-        }).collect::<Vec<_>>();
-        context! { conditions, moduli, pattern => &contexts[branch.result],
-            value => choice.as_ref().map(|choice| &choice.values[branch.result]) }
-    }).collect::<Vec<_>>();
+        let test = crate::plural::predicate::rule(&branch.rule, |relation| {
+            let modulo_name = relation.expression.modulo.map(|modulus| {
+                let name = format!("weekNumberModulo{modulus}");
+                if defined.insert(modulus) {
+                    moduli.push(context! { name => &name, binding => "weekNumber", modulo => modulus, bigint => false });
+                }
+                name
+            });
+            crate::plural::predicate::integer(
+                relation,
+                modulo_name.as_deref().unwrap_or("weekNumber"),
+            )
+        });
+        branches.push(
+            context! { test, moduli, pattern => &contexts[branch.result],
+            value => choice.as_ref().map(|choice| &choice.values[branch.result]) },
+        );
+    }
     let factored = choice.as_ref().map(|choice| {
         let base = &patterns[0];
         let mut parts = base.parts[..choice.prefix.len()].to_vec();

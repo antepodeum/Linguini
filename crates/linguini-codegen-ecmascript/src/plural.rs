@@ -1,9 +1,10 @@
 //! Build-time CLDR plural-rule lowering for canonical runtime templates.
 
-use linguini_cldr::{Operand, PluralRules, Relation, RelationOperator};
+use linguini_cldr::{Operand, PluralRules, Relation};
 use minijinja::context;
 
 mod operands;
+pub(crate) mod predicate;
 
 /// Target representations selected from the complete classifier's comparison requirements.
 #[derive(Clone, Copy)]
@@ -152,7 +153,7 @@ fn generate_plural_plan(
             let requirements = linguini_codegen::PluralRequirements::for_relations([relation]);
             let operands = bindings.emit(&requirements, false);
             let moduli = take_moduli(&requirements);
-            context! { relation => relation_context(relation, integer_tail_digits, numbers), operands, moduli }
+            context! { test => relation_test(relation, integer_tail_digits, numbers, true).source, operands, moduli }
         })
         .collect::<Vec<_>>();
     let integer_input = if native_integer_modulus.is_some() {
@@ -181,19 +182,10 @@ fn generate_plural_plan(
             );
             let operands = bindings.emit(&requirements, false);
             let moduli = take_moduli(&requirements);
-            let conditions = entry
-                .rule
-                .conditions
-                .iter()
-                .map(|condition| {
-                    condition
-                        .relations
-                        .iter()
-                        .map(|relation| relation_context(relation, integer_tail_digits, numbers))
-                        .collect::<Vec<_>>()
-                })
-                .collect::<Vec<_>>();
-            context! { name => &entry.category, conditions, operands, moduli }
+            let test = predicate::rule(&entry.rule, |relation| {
+                relation_test(relation, integer_tail_digits, numbers, false)
+            });
+            context! { name => &entry.category, test, operands, moduli }
         })
         .collect::<Vec<_>>();
     crate::templates::render(
@@ -204,53 +196,22 @@ fn generate_plural_plan(
     )
 }
 
-fn relation_context(
+fn relation_test(
     relation: &Relation,
     integer_tail_digits: Option<usize>,
     numbers: NumericOperands,
-) -> minijinja::Value {
-    predicate_context(
-        relation,
-        operand_name(relation.expression.operand),
-        operand_binding(relation.expression.operand, integer_tail_digits.is_some()),
-        modulo_name(
-            relation.expression.operand,
-            relation.expression.modulo,
-            numbers.tail_digits(relation.expression.operand, integer_tail_digits),
-        ),
-        numbers.bigint(relation.expression.operand),
-    )
-}
-
-pub(crate) fn integer_relation_context(
-    relation: &Relation,
-    binding: &str,
-    modulo_name: Option<String>,
-) -> minijinja::Value {
-    predicate_context(relation, "i", binding, modulo_name, false)
-}
-
-fn predicate_context(
-    relation: &Relation,
-    operand: &str,
-    binding: &str,
-    modulo_name: Option<String>,
-    bigint: bool,
-) -> minijinja::Value {
-    let ranges = relation
-        .ranges
-        .ranges
-        .iter()
-        .map(|range| {
-            context! { start => range.start, end => range.end }
-        })
-        .collect::<Vec<_>>();
-    context! {
-        operand, binding, modulo_name, bigint,
-        allow_fraction => matches!(relation.operator, RelationOperator::Within | RelationOperator::NotWithin),
-        negated => matches!(relation.operator, RelationOperator::NotEqual | RelationOperator::NotIn | RelationOperator::NotWithin),
-        ranges,
-    }
+    invert: bool,
+) -> predicate::Test {
+    let operand = relation.expression.operand;
+    let modulo = modulo_name(
+        operand,
+        relation.expression.modulo,
+        numbers.tail_digits(operand, integer_tail_digits),
+    );
+    let value = modulo
+        .as_deref()
+        .unwrap_or_else(|| operand_binding(operand, integer_tail_digits.is_some()));
+    predicate::classifier(relation, value, numbers.bigint(operand), invert)
 }
 
 fn modulo_name(
@@ -281,19 +242,6 @@ fn operand_binding(operand: Operand, integer_tail: bool) -> &'static str {
         Operand::F => "fractionValue",
         Operand::T => "significantFractionValue",
         Operand::C | Operand::E => "compactExponent",
-    }
-}
-
-fn operand_name(operand: Operand) -> &'static str {
-    match operand {
-        Operand::N => "n",
-        Operand::I => "i",
-        Operand::V => "v",
-        Operand::W => "w",
-        Operand::F => "f",
-        Operand::T => "t",
-        Operand::C => "c",
-        Operand::E => "e",
     }
 }
 
