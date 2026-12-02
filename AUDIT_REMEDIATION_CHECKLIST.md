@@ -2001,6 +2001,9 @@ and the composed payload/SSR requirements below.
       Full Vite/Kit suites, thirteen focused Node 20 tests, and ten documentation/package/site
       gates pass. All 45 existing production locale payloads retain identical paths and bytes.
       Default/mixed declarations remain outside this receipt.
+      Deferred analysis follows fulfilled namespaces across Promise catch/finally handlers.
+      Executed Vite 7 and 8 consumers select one leaf after recovery, retain initialization
+      and preserve the application preload program. Escaping promises still have opaque demand.
       Message/link/lifecycle insertions also share quote-aware component tag boundaries. Real
       Svelte client/server compilation covers generic constraints containing `>` and `module`,
       script-like HTML/CSS comments, and separate module/instance scripts without extra scripts.

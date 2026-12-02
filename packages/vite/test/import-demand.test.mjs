@@ -58,6 +58,19 @@ test('deferred export demand recognizes ignored results and finite computed keys
   ]) assert.throws(()=>selected(`import('./lazy.js').then(${callback})`),/callback arguments/,callback);
 });
 
+test('promise recovery forwards fulfilled namespace demand', () => {
+  const selected = code => analyzeDeferredImports({parse:parseAst}, code)[0].exports;
+  const load = "import('./lazy.js')";
+  const recovered = load + ".catch(onError).finally(cleanup)";
+  assert.deepEqual(selected(recovered + ".then(ns => ns.render())"), ['render']);
+  assert.deepEqual(selected("const {catch:handler} = await " + recovered), ['catch']);
+  assert.deepEqual(selected("(await " + recovered + ").finally"), ['finally']);
+  assert.deepEqual(selected("await " + recovered), []);
+  assert.equal(selected("export const pending = " + recovered), undefined);
+  assert.equal(selected("const {name} = " + load), undefined);
+  assert.equal(selected(load + ".unknown()"), undefined);
+});
+
 test('published deferred import analysis preserves positioned source and opaque demand',()=>{
   const source='/* 🍏 */ async function action(){const {one}=await import("./one.js");return import("./opaque.js");}';
   const imports=analyzeDeferredImports({parse:parseAst},source);

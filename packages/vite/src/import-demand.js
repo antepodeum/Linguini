@@ -1,6 +1,6 @@
 /** Infer statically consumed import exports without treating escaped namespaces as finite. */
 export function emittedImports(context,code) {
-  const pending = [{node:context.parse(code),ancestors:[]}];
+  const pending = [{node:context.parse(code)}];
   const imports = [];
   while (pending.length) {
     const {node,ancestors} = pending.pop();
@@ -9,9 +9,10 @@ export function emittedImports(context,code) {
     else if (['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type) && node.source) {
       imports.push({source:node.source,dynamic:false});
     }
+    const path = {node, parent:ancestors};
     for (const child of Object.values(node)) {
-      if (Array.isArray(child)) pending.push(...child.map(value => ({node:value,ancestors:[node,...ancestors].slice(0,3)})));
-      else if (child && typeof child === 'object') pending.push({node:child,ancestors:[node,...ancestors].slice(0,3)});
+      if (Array.isArray(child)) pending.push(...child.map(value => ({node:value,ancestors:path})));
+      else if (child && typeof child === 'object') pending.push({node:child,ancestors:path});
     }
   }
   return imports;
@@ -28,20 +29,28 @@ export function analyzeDeferredImports(context,code) {
 }
 
 function consumedExports(expression,ancestors) {
-  let [parent,grandparent] = ancestors;
-  if (parent?.type === 'AwaitExpression') {
-    expression = parent;
-    parent = grandparent;
+  // catch and finally forward the fulfilled value. Follow the promise until
+  // a consumer observes the module namespace or passes it elsewhere.
+  while (ancestors?.node.type === 'MemberExpression' && ancestors.node.object === expression) {
+    const member = ancestors.node;
+    const call = ancestors.parent?.node;
+    if (call?.type !== 'CallExpression' || call.callee !== member) return;
+    const method = staticPropertyName(member);
+    if (method === 'then') return callbackExports(call.arguments[0]);
+    if (method !== 'catch' && method !== 'finally') return;
+    expression = call;
+    ancestors = ancestors.parent.parent;
   }
-  if (parent?.type === 'VariableDeclarator' && parent.init === expression && parent.id.type === 'ObjectPattern') {
+  if (ancestors?.node.type === 'ExpressionStatement') return [];
+  if (ancestors?.node.type !== 'AwaitExpression') return;
+  const awaited = ancestors.node;
+  const parent = ancestors.parent?.node;
+  if (parent?.type === 'VariableDeclarator' && parent.init === awaited && parent.id.type === 'ObjectPattern') {
     return objectExports(parent.id);
   }
-  if (parent?.type === 'MemberExpression' && parent.object === expression) {
+  if (parent?.type === 'MemberExpression' && parent.object === awaited) {
     const name = staticPropertyName(parent);
-    if (typeof name === 'string' && name !== 'then') return [name];
-    if (name === 'then' && grandparent?.type === 'CallExpression' && grandparent.callee === parent) {
-      return callbackExports(grandparent.arguments[0]);
-    }
+    if (typeof name === 'string') return [name];
   }
   if (parent?.type === 'ExpressionStatement') return [];
 }

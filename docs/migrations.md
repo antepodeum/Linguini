@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Lazy imports with promise handlers
+
+Rebuild the Vite application if a lazy import uses `.catch()` or `.finally()`. Page payload
+planning follows the fulfilled namespace through these handlers. For example,
+`import("./settings").catch(onError).then(mod => mod.title)` selects the messages used by
+`title`. Existing application handlers keep their execution order.
+
 ## Day of year
 
 Rebuild output to use `@date(skeleton = D)`, `DD`, or `DDD`. These numeric requests return

@@ -139,6 +139,7 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
   }
   const all=['one','two','unused'];
   const cases=[
+    ['namespace=>namespace.render()',['one'],'ONE',false,false,'.catch(error=>{throw error}).finally(()=>{})'],
     ['namespace=>namespace.render()',['one'],'ONE'],
     ['({render})=>render()',['one'],'ONE'],
     ['namespace=>namespace["render"]()',['one'],'ONE'],
@@ -161,10 +162,10 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     ['()=>"READY"',['one'],'READY',false,true],
     ['()=>"READY"',all,'READY',true],
   ];
-  for (const [index,[callback,expected,expectedValue,thenable,effect]] of cases.entries()) {
+  for (const [index,[callback,expected,expectedValue,thenable,effect,chain='']] of cases.entries()) {
     await writeFile(target,exports+(thenable ? 'import {one} from "./shared.js";export function then(resolve){resolve({render:one});}' : '')
       +(effect ? 'import {one as initialize} from "./shared.js";globalThis.__linguiniDemandEffects.push(initialize());' : ''));
-    await writeFile(entry,`export function action(){return import('./promise-lazy.js').then(${callback});}`);
+    await writeFile(entry,`export function action(){return import('./promise-lazy.js')${chain}.then(${callback});}`);
     let plan,receipt;
     const host={
       name:'promise-demand-fixture',
