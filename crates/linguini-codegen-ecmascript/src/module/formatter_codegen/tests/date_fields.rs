@@ -30,8 +30,7 @@ fn every_field_fragment_renders_valid_expressions_at_supported_widths() {
             let [part] = compiled.parts.as_slice() else {
                 panic!("{pattern}: expected one field")
             };
-            let source = part.get_attr("source").unwrap();
-            let source = source.as_str().expect("rendered field expression");
+            let source = &part.source;
             assert!(!source.is_empty(), "{pattern}: empty expression");
             expressions.push(source.to_owned());
         }
@@ -39,4 +38,15 @@ fn every_field_fragment_renders_valid_expressions_at_supported_widths() {
     assert!(expressions.len() > 75);
     let expressions = serde_json::to_string(&expressions).unwrap();
     assert_eq!(execute(&format!("for (const source of {expressions}) new Function('return (' + source + ');'); console.log('ok');")), "ok");
+}
+
+#[test]
+fn single_numeric_date_field_substitutes_digits_directly() {
+    let dates = linguini_cldr::compiled_date_formatting("ar-EG").unwrap();
+    let pattern = date_parts("d", &dates, "formatDay", "ar-EG");
+    let source = pattern.render("formatDay", false);
+    assert!(
+        source.contains(r"return String(date.getUTCDate()).replace(/\d/g, localizeDigit);"),
+        "{source}"
+    );
 }

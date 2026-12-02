@@ -369,22 +369,28 @@ fn generated_date_request(
         DateFormatterPlan::Pattern(plan) => plan,
     };
     let pattern = project_date_parts(plan, dates, name, locale, shared_tables);
-    (
-        crate::templates::render(
-            "formatters/date",
-            minijinja::context! { name, exported, parts => pattern.parts, tables => pattern.tables, periods => pattern.periods, clock => pattern.clock, digits => dates.digits, localize_result => pattern.localize_result },
-        ),
-        pattern.helpers,
-    )
+    (pattern.render(name, exported), pattern.helpers)
 }
 
 struct CompiledDatePattern {
-    parts: Vec<minijinja::Value>,
+    parts: Vec<date_fields::DateExpression>,
     tables: Vec<minijinja::Value>,
     periods: Vec<minijinja::Value>,
     helpers: DateHelperRequirements,
     clock: minijinja::Value,
     localize_result: bool,
+}
+
+impl CompiledDatePattern {
+    fn render(&self, name: &str, exported: bool) -> String {
+        crate::templates::render(
+            "formatters/date",
+            minijinja::context! {
+                name, exported, result => date_fields::compose(&self.parts, self.localize_result),
+                tables => &self.tables, periods => &self.periods, clock => &self.clock,
+            },
+        )
+    }
 }
 
 #[cfg(test)]
@@ -443,10 +449,59 @@ fn project_date_parts(
         }).collect();
         context! { binding, spans, exact, minute_clock }
     }).collect();
+    helpers.week_year = fields
+        .contains(&Field::WeekYear)
+        .then(|| plan.week.expect("validated week-year field rules"));
+    helpers.week_parts = shifted && helpers.week_year.is_some();
+    let week_year_binding = helpers.week_year.map(|week| {
+        let mut binding = super::formatter_helpers::week_year_binding(requested_locale, week);
+        if helpers.week_parts {
+            binding.push_str("FromParts");
+        }
+        binding
+    });
+    helpers.japanese = plan.calendar_year == linguini_codegen::CalendarYearPlan::Japanese
+        && (fields.contains(&Field::Year) || fields.contains(&Field::Era));
+    helpers.japanese_year = helpers.japanese && fields.contains(&Field::Year);
+    let signed_calendar_year = plan.calendar_year.signed_year() && fields.contains(&Field::Year);
+    let minus_sign = (helpers.week_year.is_some() || signed_calendar_year).then(|| {
+        compiled_number_formatting(requested_locale)
+            .expect("validated numeric date symbols")
+            .minus_sign
+    });
+    let signed_week_year = minus_sign.is_some_and(|sign| sign != "-")
+        || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::WeekYear && field.width > 1));
+    let japanese = helpers.japanese;
+    let clock = context! {
+        offset,
+        bound_month => shifted || japanese || fields.iter().any(|kind| matches!(kind, Field::DayOfYear | Field::WeekYear | Field::WeekOfMonth | Field::WeekOfYear)),
+        ordinal_setup => date_fields::ordinal_setup(plan, japanese),
+        exact_time => exact_count > 1 && (fields.contains(&Field::Minute) || fields.contains(&Field::Second) || fields.contains(&Field::FractionalSecond)),
+        year => fields.contains(&Field::Year),
+        prepared_year => fields.contains(&Field::WeekOfYear),
+        prepared_day => fields.contains(&Field::WeekOfYear) && japanese,
+        year_offset => match plan.calendar_year { linguini_codegen::CalendarYearPlan::Linear {offset,..} => offset, linguini_codegen::CalendarYearPlan::Japanese => 0 },
+        japanese,
+        single_era => plan.calendar_year.single_era(),
+        signed_calendar_year,
+        signed_calendar_year_parts => signed_calendar_year && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::Year && field.width > 1))),
+        week_year => fields.contains(&Field::WeekYear),
+        week_year_binding,
+        minus_sign,
+        signed_week_year,
+        era => fields.contains(&Field::Era) && !plan.calendar_year.single_era(),
+        hours => has_periods,
+        minutes => (exact_periods || total_minutes) && fields.contains(&Field::Minute),
+        seconds => exact_periods && fields.contains(&Field::Second),
+        milliseconds => exact_periods && fields.contains(&Field::FractionalSecond),
+        total_minutes,
+    };
     for part in &plan.parts {
         let field = match part {
             linguini_codegen::DateFormatPart::Literal(value) => {
-                parts.push((None, context! { kind => "literal", value }));
+                parts.push(date_fields::DateExpression::plain(
+                    crate::ecmascript::string_literal(value),
+                ));
                 continue;
             }
             linguini_codegen::DateFormatPart::Field(field) => field,
@@ -499,65 +554,16 @@ fn project_date_parts(
         // Short static suffixes replace a padEnd call without expanding large widths.
         let fraction_zeros = (kind == Field::FractionalSecond && (4..=12).contains(&width))
             .then(|| "0".repeat(width - 3));
-        parts.push((Some(field), context! { width, table, weekday_shift => field.weekday_shift, period, fraction_zeros, am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc,first_year => symbols.first_year }));
+        let values = context! {
+            width, table, weekday_shift => field.weekday_shift, period, fraction_zeros,
+            am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc,
+            first_year => symbols.first_year,
+        };
+        parts.push(date_fields::DateExpression {
+            source: date_fields::render(field, values, &clock),
+            localize_digits: numeric && dates.digits != "0123456789",
+        });
     }
-    helpers.week_year = fields
-        .contains(&Field::WeekYear)
-        .then(|| plan.week.expect("validated week-year field rules"));
-    helpers.week_parts = shifted && helpers.week_year.is_some();
-    let week_year_binding = helpers.week_year.map(|week| {
-        let mut binding = super::formatter_helpers::week_year_binding(requested_locale, week);
-        if helpers.week_parts {
-            binding.push_str("FromParts");
-        }
-        binding
-    });
-    helpers.japanese = plan.calendar_year == linguini_codegen::CalendarYearPlan::Japanese
-        && (fields.contains(&Field::Year) || fields.contains(&Field::Era));
-    helpers.japanese_year = helpers.japanese && fields.contains(&Field::Year);
-    let signed_calendar_year = plan.calendar_year.signed_year() && fields.contains(&Field::Year);
-    let minus_sign = (helpers.week_year.is_some() || signed_calendar_year).then(|| {
-        compiled_number_formatting(requested_locale)
-            .expect("validated numeric date symbols")
-            .minus_sign
-    });
-    let signed_week_year = minus_sign.is_some_and(|sign| sign != "-")
-        || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::WeekYear && field.width > 1));
-    let japanese = helpers.japanese;
-    let clock = context! {
-        offset,
-        bound_month => shifted || japanese || fields.iter().any(|kind| matches!(kind, Field::DayOfYear | Field::WeekYear | Field::WeekOfMonth | Field::WeekOfYear)),
-        ordinal_setup => date_fields::ordinal_setup(plan, japanese),
-        exact_time => exact_count > 1 && (fields.contains(&Field::Minute) || fields.contains(&Field::Second) || fields.contains(&Field::FractionalSecond)),
-        year => fields.contains(&Field::Year),
-        prepared_year => fields.contains(&Field::WeekOfYear),
-        prepared_day => fields.contains(&Field::WeekOfYear) && japanese,
-        year_offset => match plan.calendar_year { linguini_codegen::CalendarYearPlan::Linear {offset,..} => offset, linguini_codegen::CalendarYearPlan::Japanese => 0 },
-        japanese,
-        single_era => plan.calendar_year.single_era(),
-        signed_calendar_year,
-        signed_calendar_year_parts => signed_calendar_year && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::Year && field.width > 1))),
-        week_year => fields.contains(&Field::WeekYear),
-        week_year_binding,
-        minus_sign,
-        signed_week_year,
-        era => fields.contains(&Field::Era) && !plan.calendar_year.single_era(),
-        hours => has_periods,
-        minutes => (exact_periods || total_minutes) && fields.contains(&Field::Minute),
-        seconds => exact_periods && fields.contains(&Field::Second),
-        milliseconds => exact_periods && fields.contains(&Field::FractionalSecond),
-        total_minutes,
-    };
-    let parts = parts
-        .into_iter()
-        .map(|(field, values)| match field {
-            None => values,
-            Some(field) => context! {
-                kind => "field", source => date_fields::render(field, values, &clock),
-                numeric => field.kind.is_numeric(field.width),
-            },
-        })
-        .collect();
     CompiledDatePattern {
         localize_result: helpers.digits && plan.can_localize_whole_result,
         parts,

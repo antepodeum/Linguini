@@ -1292,10 +1292,7 @@ fn generated_date_symbols_preserve_cldr_context_width_and_locale() {
     ] {
         let dates = linguini_cldr::compiled_date_formatting(locale).unwrap();
         let compiled = date_parts(pattern, &dates, "formatTest", locale);
-        let formatter = crate::templates::render(
-            "formatters/date",
-            minijinja::context! { name => "formatTest", exported => false, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result },
-        );
+        let formatter = compiled.render("formatTest", false);
         if locale == "en" && pattern == "MMMM LLLL" {
             assert_eq!(formatter.matches("const formatTest_").count(), 1);
         }
@@ -1320,10 +1317,7 @@ fn gregorian_years_preserve_era_boundaries_and_minimum_widths() {
     let pattern = "y yy yyy yyyy yyyyy yyyyyy yyyyyyy yyyyyyyy G";
     let compiled = date_parts(pattern, &dates, "formatYear", dates.locale);
     assert!(compiled.helpers.padding);
-    let formatter = crate::templates::render(
-        "formatters/date",
-        minijinja::context! { name => "formatYear", exported => false, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result },
-    );
+    let formatter = compiled.render("formatYear", false);
     assert_eq!(formatter.matches("date.getUTCFullYear()").count(), 1);
     assert!(!formatter.contains("Intl."));
     let mut script = format!("{formatter}{}", date_formatter_helpers(true));
@@ -1386,10 +1380,7 @@ fn compiled_day_periods_match_pinned_rules_across_every_minute_and_precision() {
                 count += 1;
                 let pattern = format!("{}'|'m'|'s'|'SSS", field.to_string().repeat(width));
                 let compiled = date_parts(&pattern, &dates, &name, dates.locale);
-                let formatter = crate::templates::render(
-                    "formatters/date",
-                    minijinja::context! { name, exported => false, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result },
-                );
+                let formatter = compiled.render(&name, false);
                 for forbidden in [
                     "dayPeriods",
                     "dayPeriodRule",
@@ -1481,10 +1472,7 @@ fn exact_periods_follow_displayed_fields_and_omit_unused_clock_reads() {
     ] {
         let dates = linguini_cldr::compiled_date_formatting("en").unwrap();
         let compiled = date_parts(pattern, &dates, "formatPeriod", dates.locale);
-        let formatter = crate::templates::render(
-            "formatters/date",
-            minijinja::context! { name => "formatPeriod", exported => false, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result },
-        );
+        let formatter = compiled.render("formatPeriod", false);
         if pattern == "B BBB'|'m" {
             assert_eq!(formatter.matches("let dayPeriod").count(), 1);
         }
@@ -1519,10 +1507,7 @@ fn compiled_day_period_fixture_preserves_readable_checked_javascript() {
     ] {
         let dates = linguini_cldr::compiled_date_formatting(locale).unwrap();
         let compiled = date_parts(pattern, &dates, name, dates.locale);
-        output.push_str(&crate::templates::render(
-            "formatters/date",
-            minijinja::context! { name, exported => true, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result },
-        ));
+        output.push_str(&compiled.render(name, true));
     }
     output.push_str(&date_formatter_helpers(true));
     output.push_str(&digit_formatter_helper(
@@ -1707,14 +1692,7 @@ fn utc_zone_names_are_selected_from_pinned_cldr_and_folded_into_generated_litera
         assert!(compiled.tables.is_empty());
         assert!(!compiled.helpers.padding);
         assert!(!compiled.helpers.digits);
-        let formatter = crate::templates::render(
-            "formatters/date",
-            minijinja::context! {
-                name => "formatZone", exported => false, parts => compiled.parts,
-                tables => compiled.tables, periods => compiled.periods, clock => compiled.clock,
-                digits => dates.digits, localize_result => compiled.localize_result,
-            },
-        );
+        let formatter = compiled.render("formatZone", false);
         assert!(
             !formatter.contains("getUTC"),
             "a constant UTC zone must not read date fields"

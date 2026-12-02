@@ -9,10 +9,7 @@ fn short_fraction_padding_uses_static_zeros_and_preserves_custom_getters() {
         let name = format!("fraction{width}");
         let pattern = "S".repeat(width);
         let compiled = date_parts(&pattern, &dates, &name, dates.locale);
-        script.push_str(&crate::templates::render(
-            "formatters/date",
-            minijinja::context! { name, exported => false, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result },
-        ));
+        script.push_str(&compiled.render(&name, false));
         script.push_str(&format!(
             r#"{{
  const date=new Date(0), original=String.prototype.padEnd;

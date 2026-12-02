@@ -4,6 +4,49 @@ use crate::templates::DateFragment;
 use linguini_codegen::{DateFieldKind, DateFieldPlan};
 use minijinja::{context, Value};
 
+#[derive(Clone)]
+pub(super) struct DateExpression {
+    pub(super) source: String,
+    pub(super) localize_digits: bool,
+}
+
+impl DateExpression {
+    pub(super) fn plain(source: String) -> Self {
+        Self {
+            source,
+            localize_digits: false,
+        }
+    }
+}
+
+pub(super) fn compose(parts: &[DateExpression], localize_whole: bool) -> String {
+    use std::borrow::Cow;
+    let localize_whole = localize_whole && parts.len() > 1;
+    let values: Vec<_> = parts
+        .iter()
+        .map(|part| {
+            if part.localize_digits && !localize_whole {
+                Cow::Owned(
+                    DateFragment::LocalizeDigits
+                        .render(context! { value => &part.source, group => false }),
+                )
+            } else {
+                Cow::Borrowed(part.source.as_str())
+            }
+        })
+        .collect();
+    let value = match values.as_slice() {
+        [] => crate::ecmascript::string_literal(""),
+        [value] => value.to_string(),
+        _ => crate::templates::ExpressionFragment::Concat.render(context! { values }),
+    };
+    if localize_whole {
+        DateFragment::LocalizeDigits.render(context! { value, group => true })
+    } else {
+        value
+    }
+}
+
 pub(super) fn render(field: &DateFieldPlan, values: Value, clock: &Value) -> String {
     let template = match field.kind {
         DateFieldKind::Year => DateFragment::Year,

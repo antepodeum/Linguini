@@ -61,10 +61,7 @@ fn raw_runtime(pattern: &str, offset: &str) -> String {
         locale,
         &mut DateTables::new(),
     );
-    let mut source = crate::templates::render(
-        "formatters/date",
-        minijinja::context! {name => "formatOffset", exported => false, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result},
-    );
+    let mut source = compiled.render("formatOffset", false);
     assert!(!source.contains("new Date"));
     source.push_str(&crate::templates::render("date_helpers",minijinja::context! {padding => compiled.helpers.padding, month_days => compiled.helpers.month_days}));
     if let Some(week) = compiled.helpers.week_year {

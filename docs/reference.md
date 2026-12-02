@@ -38,7 +38,8 @@ previews, and target backends. `DatePatternPart::Field` and `DateFieldPlan` carr
 `DatePatternPlan::fields` records typed field demand. `DateSymbolGroup` supplies the indexing
 semantics for selected name tables. Backends match the field variants exhaustively; CLDR field
 letters appear at parsing, serialization, and diagnostic boundaries. Rust selects and renders
-concrete ECMAScript field fragments; composition joins their expressions without dispatching
+concrete ECMAScript fragments for fields, literals, and plural-dependent week labels.
+Composition joins their expressions without dispatching
 on field-operation strings.
 
 `date_field_symbols` resolves selected-calendar month/weekday contexts and widths, AM/PM values, and era

@@ -2,7 +2,9 @@
 
 use linguini_codegen::DateFieldKind as Field;
 
-use super::{CompiledDatePattern, DateHelperRequirements, DateTables};
+use super::date_fields::{compose, DateExpression};
+use super::{DateHelperRequirements, DateTables};
+use crate::templates::DateFragment;
 use minijinja::context;
 
 pub(super) fn generate(
@@ -27,12 +29,15 @@ pub(super) fn generate(
         helpers.japanese_year |= compiled.helpers.japanese_year;
         patterns.push(compiled);
     }
-    let pattern_context = |pattern: &CompiledDatePattern| {
-        context! {
-            parts => &pattern.parts, tables => &pattern.tables, periods => &pattern.periods,
-            clock => &pattern.clock, localize_result => pattern.localize_result,
-        }
-    };
+    let contexts: Vec<_> = patterns
+        .iter()
+        .map(|pattern| {
+            context! {
+                result => compose(&pattern.parts, pattern.localize_result),
+                tables => &pattern.tables, periods => &pattern.periods, clock => &pattern.clock,
+            }
+        })
+        .collect();
     let mut choice = linguini_codegen::DateLiteralChoice::for_patterns(&plan.patterns);
     // Keep first-use remainder evaluation when a later branch introduces new arithmetic.
     let moduli_for = |rule: &linguini_cldr::PluralRule| {
@@ -71,17 +76,21 @@ pub(super) fn generate(
                 crate::plural::integer_relation_context(relation, "weekNumber", modulo_name)
             }).collect::<Vec<_>>()
         }).collect::<Vec<_>>();
-        context! { conditions, moduli, pattern => pattern_context(&patterns[branch.result]),
+        context! { conditions, moduli, pattern => &contexts[branch.result],
             value => choice.as_ref().map(|choice| &choice.values[branch.result]) }
     }).collect::<Vec<_>>();
     let factored = choice.as_ref().map(|choice| {
         let base = &patterns[0];
         let mut parts = base.parts[..choice.prefix.len()].to_vec();
-        parts.push(context! { kind => "choice", branches => &branches,
-        fallback => &choice.values[plan.selection.fallback] });
+        let selected = DateFragment::LiteralChoice.render(context! {
+            branches => &branches, fallback => &choice.values[plan.selection.fallback],
+        });
+        parts.push(DateExpression::plain(selected));
         parts.extend_from_slice(&base.parts[base.parts.len() - choice.suffix.len()..]);
-        context! { parts, clock => &base.clock, periods => &base.periods,
-        localize_result => base.helpers.digits && choice.can_localize_whole_result }
+        context! {
+            result => compose(&parts, base.helpers.digits && choice.can_localize_whole_result),
+            clock => &base.clock, periods => &base.periods,
+        }
     });
     let output = crate::templates::render(
         "formatters/week_date",
@@ -91,8 +100,8 @@ pub(super) fn generate(
             month_field => plan.patterns.iter().any(|pattern| pattern.fields.iter().any(|field| matches!(field, Field::Month | Field::StandaloneMonth | Field::Quarter | Field::StandaloneQuarter | Field::DayOfYear))),
             prepared_day => helpers.japanese && plan.kind == linguini_codegen::WeekDateKind::Year,
             offset => super::offset_context(&plan.patterns[0], true),
-            month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => patterns.iter().map(pattern_context).collect::<Vec<_>>(),
-            fallback => pattern_context(&patterns[plan.selection.fallback]), digits => dates.digits,
+            month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => &contexts,
+            fallback => &contexts[plan.selection.fallback],
             week_year => plan.patterns.iter().any(|pattern| pattern.fields.contains(&Field::WeekYear)),
             previous => plan.week.previous_last_day.is_some(), next => plan.week.next_first_day.is_some(),
             anchor_offset => plan.week.anchor_offset, weekday_shift => plan.week.weekday_shift,

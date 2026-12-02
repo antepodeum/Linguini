@@ -4,6 +4,11 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Localized date fields
+
+Regenerate single-field date formatters to pick up direct digit substitution on the selected
+field. Compilers still preserve literal ASCII digits in CLDR patterns and display names.
+
 ## Server cookie persistence
 
 `persistLocaleCookie` reads each request override once when writing through a framework cookie

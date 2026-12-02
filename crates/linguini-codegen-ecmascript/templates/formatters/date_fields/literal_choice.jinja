@@ -1,0 +1,5 @@
+{% from "plural_predicates" import predicate -%}
+(
+{% for branch in branches %}    {{ "  : " if not loop.first }}{% for condition in branch.conditions %}{% for relation in condition %}{{ predicate(relation, false, branch.conditions|length > 1 or condition|length > 1) }}{{ " && " if not loop.last }}{% else %}true{% endfor %}{{ " || " if not loop.last }}{% endfor %} ? {{ branch.value|js }}
+{% endfor %}      : {{ fallback|js }}
+  )

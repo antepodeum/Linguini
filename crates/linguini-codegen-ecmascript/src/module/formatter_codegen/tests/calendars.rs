@@ -119,10 +119,7 @@ fn calendar_and_gregorian_week_years_share_one_year_read() {
             "en-GB",
             &mut DateTables::new(),
         );
-        let source = crate::templates::render(
-            "formatters/date",
-            minijinja::context! {name=>"formatYears",exported=>false,parts=>compiled.parts,tables=>compiled.tables,periods=>compiled.periods,clock=>compiled.clock,digits=>dates.digits,localize_result=>compiled.localize_result},
-        );
+        let source = compiled.render("formatYears", false);
         assert_eq!(source.matches("date.getUTCFullYear()").count(), 1);
         assert_eq!(
             execute(&format!(
@@ -157,10 +154,7 @@ fn a_single_buddhist_era_needs_no_year_getter() {
         let calendar = linguini_cldr::compiled_calendar_formatting("en", calendar_name).unwrap();
         let plan = linguini_codegen::DatePatternPlan::new("en", "G", &calendar).unwrap();
         let compiled = project_date_parts(&plan, &dates, "formatEra", "en", &mut DateTables::new());
-        let source = crate::templates::render(
-            "formatters/date",
-            minijinja::context! {name=>"formatEra",exported=>false,parts=>compiled.parts,tables=>compiled.tables,periods=>compiled.periods,clock=>compiled.clock,digits=>dates.digits,localize_result=>compiled.localize_result},
-        );
+        let source = compiled.render("formatEra", false);
         let script = format!(
             r#"
 import assert from 'node:assert/strict';

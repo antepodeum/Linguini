@@ -4,10 +4,7 @@ fn runtime(locale: &str, pattern: &str, exported: bool) -> String {
     let dates = linguini_cldr::compiled_date_formatting(locale).unwrap();
     let compiled = date_parts(pattern, &dates, "formatWeekYear", locale);
     assert!(compiled.helpers.week_year.is_some());
-    let formatter = crate::templates::render(
-        "formatters/date",
-        minijinja::context! { name => "formatWeekYear", exported, parts => compiled.parts, tables => compiled.tables, periods => compiled.periods, clock => compiled.clock, digits => dates.digits, localize_result => compiled.localize_result },
-    );
+    let formatter = compiled.render("formatWeekYear", exported);
     assert_eq!(formatter.matches("date.getUTCFullYear()").count(), 1);
     assert_eq!(formatter.matches("date.getUTCMonth()").count(), 1);
     let mut output = formatter;
