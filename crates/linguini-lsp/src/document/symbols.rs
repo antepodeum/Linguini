@@ -1,4 +1,5 @@
 use super::{parsed_locale, parsed_schema, LinguiniDocument, Symbol};
+use linguini_core::TypeKind;
 use linguini_format::SourceKind;
 use linguini_syntax::{
     DocComment, LocaleDeclaration, MessageSignature, Name, Parameter, SchemaDeclaration,
@@ -32,7 +33,7 @@ pub(super) fn symbols(document: &LinguiniDocument) -> Vec<Symbol> {
 
 fn schema_declaration_symbols(
     declaration: &SchemaDeclaration,
-    samples: &BTreeMap<String, String>,
+    samples: &BTreeMap<&str, &str>,
 ) -> Vec<Symbol> {
     match declaration {
         SchemaDeclaration::Enum(item) => vec![symbol(&item.name, "enum", &item.docs)],
@@ -47,7 +48,7 @@ fn schema_declaration_symbols(
 fn schema_group_symbols(
     group: &linguini_syntax::MessageGroup,
     parent: Option<&str>,
-    samples: &BTreeMap<String, String>,
+    samples: &BTreeMap<&str, &str>,
 ) -> Vec<Symbol> {
     let path = qualified_name(parent, &group.name.value);
     let mut output = vec![symbol(&group.name, "message group", &group.docs)];
@@ -116,7 +117,7 @@ fn symbol(name: &Name, detail: &str, docs: &[DocComment]) -> Symbol {
 fn schema_message_symbol(
     message: &MessageSignature,
     group: Option<&str>,
-    samples: &BTreeMap<String, String>,
+    samples: &BTreeMap<&str, &str>,
 ) -> Symbol {
     let mut symbol = symbol(&message.name, "message", &message.docs);
     let display_name = qualified_name(group, &message.name.value);
@@ -144,7 +145,7 @@ fn locale_message_symbol(
 fn schema_message_preview(
     name: &str,
     parameters: &[Parameter],
-    samples: &BTreeMap<String, String>,
+    samples: &BTreeMap<&str, &str>,
 ) -> String {
     let arguments = parameters
         .iter()
@@ -152,7 +153,10 @@ fn schema_message_preview(
             format!(
                 "{}: {}",
                 parameter.name.value,
-                sample_value_for_type(&parameter.ty.value, samples)
+                samples
+                    .get(parameter.ty.value.as_str())
+                    .copied()
+                    .unwrap_or("sample")
             )
         })
         .collect::<Vec<_>>()
@@ -160,34 +164,48 @@ fn schema_message_preview(
     format!("{name}({arguments})")
 }
 
-fn sample_value_for_type(ty: &str, samples: &BTreeMap<String, String>) -> String {
-    match ty {
-        "Number" => "3".to_owned(),
-        "Decimal" => "12.5".to_owned(),
-        "String" => "\"Sample\"".to_owned(),
-        "Date" => "2026-05-15".to_owned(),
-        _ => samples
-            .get(ty)
-            .cloned()
-            .unwrap_or_else(|| "sample".to_owned()),
-    }
-}
-
-fn schema_sample_values(file: &SchemaFile) -> BTreeMap<String, String> {
-    file.declarations()
+fn schema_sample_values(file: &SchemaFile) -> BTreeMap<&str, &str> {
+    let mut samples: BTreeMap<_, _> = TypeKind::all()
         .iter()
-        .filter_map(|declaration| match declaration {
-            SchemaDeclaration::Enum(item) => item
-                .variants
-                .first()
-                .map(|variant| (item.name.value.clone(), variant.value.clone())),
-            SchemaDeclaration::TypeAlias(item) => Some((
-                item.name.value.clone(),
-                sample_value_for_type(&item.target.value, &BTreeMap::new()),
-            )),
-            SchemaDeclaration::Message(_) | SchemaDeclaration::Group(_) => None,
+        .map(|kind| {
+            let value = match kind {
+                TypeKind::Number => "3",
+                TypeKind::Decimal => "12.5",
+                TypeKind::String => "\"Sample\"",
+                TypeKind::Date => "2026-05-15",
+                TypeKind::Boolean => "false",
+            };
+            (kind.as_str(), value)
         })
-        .collect()
+        .collect();
+    let mut aliases = BTreeMap::new();
+    for declaration in file.declarations() {
+        match declaration {
+            SchemaDeclaration::Enum(item) => {
+                if let Some(first) = item.variants.first() {
+                    samples.entry(&item.name.value).or_insert(&first.value);
+                }
+            }
+            SchemaDeclaration::TypeAlias(item) => {
+                if TypeKind::from_name(&item.name.value).is_none() {
+                    aliases.insert(item.name.value.as_str(), item.target.value.as_str());
+                }
+            }
+            SchemaDeclaration::Message(_) | SchemaDeclaration::Group(_) => {}
+        }
+    }
+
+    // Consume each alias once, including cycles in an unfinished document.
+    while let Some((name, mut target)) = aliases.pop_first() {
+        let mut path = vec![name];
+        while let Some(next) = aliases.remove(target) {
+            path.push(target);
+            target = next;
+        }
+        let sample = samples.get(target).copied().unwrap_or("sample");
+        samples.extend(path.into_iter().map(|name| (name, sample)));
+    }
+    samples
 }
 
 fn text_preview(value: &TextPattern, source: &str) -> String {

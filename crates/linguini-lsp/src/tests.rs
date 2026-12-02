@@ -45,17 +45,24 @@ fn hover_uses_doc_comments_for_schema_symbols() {
 }
 
 #[test]
-fn hover_uses_enum_samples_for_schema_messages() {
+fn schema_hover_resolves_forward_aliases_and_handles_unfinished_types() {
     let document = LinguiniDocument::new(
         "file:///shop.lgs",
         "linguini-schema",
-        "enum Fruit { apple, pear }\ndelivery(fruit: Fruit)\n",
+        "delivery(fruit: Fruit, other: Basket, enabled: Flag, unknown: Missing, cycle: Loop)\n\
+         type Basket = Produce\ntype Flag = Boolean\ntype Produce = Fruit\n\
+         type Loop = Next\ntype Next = Loop\nenum Fruit { pear, apple }\n",
     );
     let offset = document.text.find("delivery").expect("delivery offset");
 
     let hover = hover_at(&document, offset).expect("hover");
 
-    assert!(hover.contains("delivery(fruit: apple)"));
+    assert!(
+        hover.contains(
+            "delivery(fruit: pear, other: pear, enabled: false, unknown: sample, cycle: sample)"
+        ),
+        "{hover}"
+    );
 }
 
 #[test]
@@ -161,7 +168,7 @@ fn locale_hover_preserves_authored_formatter_and_call_syntax() {
     let document = LinguiniDocument::new(
         "file:///fr.lgl",
         "linguini-locale",
-        &format!("price = {value}\n"),
+        format!("price = {value}\n"),
     );
     let hover = hover_at(&document, 0).expect("message hover");
     assert!(hover.contains(&format!("price -> {value}")), "{hover}");
