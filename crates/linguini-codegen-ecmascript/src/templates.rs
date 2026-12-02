@@ -32,6 +32,32 @@ macro_rules! fragments {
     };
 }
 
+// Keep related syntax in one template while exposing each fragment with a Rust signature.
+macro_rules! template_macros {
+    ($module:ident, $template:literal, { $($name:ident($($arg:ident: $ty:ty),*)),+ $(,)? }) => {
+        pub(crate) mod $module {
+            $(pub(crate) fn $name($($arg: $ty),*) -> String {
+                super::environment().render_macro($template, stringify!($name), &[$($arg.into()),*])
+            })+
+        }
+    };
+}
+
+template_macros!(host, "types/host", {
+    numeric_input(), date_input(), string_union(variants: minijinja::Value),
+});
+
+template_macros!(signature, "types/signature", {
+    positional(parameters: minijinja::Value), named(parameters: minijinja::Value),
+    tuple(parameters: minijinja::Value), named_argument(parameters: minijinja::Value),
+    rest(name: &str), callable_declaration(parameters: minijinja::Value),
+    callable_jsdoc(parameters: minijinja::Value),
+});
+
+template_macros!(doc_tag, "types/doc_tag", {
+    overload(), param(name: &str, ty: &str), returns(ty: &str), typedef(name: &str, ty: &str),
+});
+
 fragments!(DateFragment, "formatters/date_fields", {
     AmPm => "am_pm",
     Day => "day",
@@ -118,7 +144,6 @@ fn environment() -> &'static EcmaTemplateEngine {
     ENVIRONMENT.get_or_init(|| {
         let sources = templates![
             "module/edge",
-            "types/expression",
             "types/host",
             "types/documentation",
             "types/object",

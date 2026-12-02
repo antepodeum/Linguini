@@ -31,4 +31,11 @@ impl EcmaTemplateEngine {
             .render(values)
             .expect("complete validated codegen template context")
     }
+
+    pub(crate) fn render_macro(&self, template: &str, name: &str, arguments: &[Value]) -> String {
+        self.environment
+            .get_template(template)
+            .and_then(|template| template.eval_to_state(())?.call_macro(name, arguments))
+            .unwrap_or_else(|error| panic!("cannot render {template}::{name}: {error}"))
+    }
 }

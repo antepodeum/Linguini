@@ -1,5 +1,4 @@
-{%- if kind == "overload" -%}@overload
-{%- elif kind == "param" -%}@param { {{- ty -}} } {{ name }}
-{%- elif kind == "returns" -%}@returns { {{- ty -}} }
-{%- elif kind == "typedef" -%}@typedef { {{- ty -}} } {{ name }}
-{%- endif -%}
+{% macro overload() %}@overload{% endmacro %}
+{% macro param(name, ty) %}@param { {{- ty -}} } {{ name }}{% endmacro %}
+{% macro returns(ty) %}@returns { {{- ty -}} }{% endmacro %}
+{% macro typedef(name, ty) %}@typedef { {{- ty -}} } {{ name }}{% endmacro %}

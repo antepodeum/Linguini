@@ -5,6 +5,7 @@
 //! runtime emitter, declaration emitter, and nested message object all render exactly the same
 //! contract.
 
+use crate::templates::signature;
 use linguini_ir::IrMessage;
 use std::collections::BTreeSet;
 
@@ -81,12 +82,12 @@ impl MessageCallSignature {
 
     /// Positional call parameters, for example `count: number, date: globalThis.Date | number | string`.
     pub(crate) fn positional_params(&self) -> String {
-        self.render_signature("positional", false)
+        signature::positional(self.parameter_types())
     }
 
     /// Required named-object argument type, preserving source property names.
     pub(crate) fn named_object_type(&self) -> String {
-        self.render_signature("named", false)
+        signature::named(self.parameter_types())
     }
 
     /// The implementation rest parameter accepted by the generated runtime leaf.
@@ -95,10 +96,7 @@ impl MessageCallSignature {
     /// property keys.  This gives the implementation one type-safe input shape while keeping
     /// expression references valid for reserved and punctuation-bearing source names.
     pub(crate) fn implementation_rest_params(&self) -> String {
-        crate::templates::render(
-            "types/signature",
-            minijinja::context! { kind => "rest", name => IMPLEMENTATION_ARGS },
-        )
+        signature::rest(IMPLEMENTATION_ARGS)
     }
 
     pub(crate) fn parameter_bindings(&self) -> Vec<String> {
@@ -119,7 +117,7 @@ impl MessageCallSignature {
             "module/normalization",
             minijinja::context! {
                 bindings, keys_binding => &self.keys_binding, arguments => IMPLEMENTATION_ARGS,
-                tuple => self.render_signature("tuple", true),
+                tuple => signature::tuple(self.parameter_types()),
             },
         )
         .trim_end()
@@ -162,22 +160,31 @@ impl MessageCallSignature {
 
     /// The public callable value type used by locale and nested message objects.
     pub(crate) fn callable_type(&self) -> String {
-        self.render_signature("callable", false)
+        self.render_callable(signature::callable_declaration)
     }
 
     pub(crate) fn javascript_callable_type(&self) -> String {
-        self.render_signature("callable", true)
+        self.render_callable(signature::callable_jsdoc)
     }
 
-    fn render_signature(&self, kind: &str, jsdoc: bool) -> String {
-        let parameters = self.parameters.iter().map(|parameter| minijinja::context! {
-            binding => &parameter.binding, property => parameter.property_key(),
-            ty => if jsdoc { render_jsdoc_type(&parameter.ty) } else { render_typescript_type(&parameter.ty) },
-        }).collect::<Vec<_>>();
-        crate::templates::render(
-            "types/signature",
-            minijinja::context! { kind, jsdoc, parameters },
-        )
+    fn render_callable(&self, render: fn(minijinja::Value) -> String) -> String {
+        if self.is_parameterized() {
+            render(self.parameter_types())
+        } else {
+            render_typescript_type(&TypeModel::String)
+        }
+    }
+
+    fn parameter_types(&self) -> minijinja::Value {
+        self.parameters
+            .iter()
+            .map(|parameter| {
+                minijinja::context! {
+                    binding => &parameter.binding, property => parameter.property_key(),
+                    ty => render_typescript_type(&parameter.ty),
+                }
+            })
+            .collect()
     }
 
     fn positional_doc_tags(&self) -> Vec<JsDocTag> {
@@ -226,7 +233,7 @@ impl MessageCallSignature {
         emit_docs_with_tags(docs, &self.positional_doc_tags(), "", &mut output);
         output.push_str(&crate::templates::render("declarations/function", minijinja::context! { name, exported, parameters => self.positional_params(), blank_line => false }));
         emit_docs_with_tags(docs, &self.named_doc_tags(), "", &mut output);
-        output.push_str(&crate::templates::render("declarations/function", minijinja::context! { name, exported, parameters => self.render_signature("named_argument", false), blank_line => exported }));
+        output.push_str(&crate::templates::render("declarations/function", minijinja::context! { name, exported, parameters => signature::named_argument(self.parameter_types()), blank_line => exported }));
         output
     }
 
@@ -263,7 +270,7 @@ impl MessageCallSignature {
             (self.positional_doc_tags(), self.positional_params()),
             (
                 self.named_doc_tags(),
-                self.render_signature("named_argument", false),
+                signature::named_argument(self.parameter_types()),
             ),
         ]
         .into_iter()

@@ -3,16 +3,13 @@ pub use linguini_codegen::TypeModel;
 use super::names::safe_type_identifier;
 
 pub fn render_typescript_type(model: &TypeModel) -> String {
-    let value = match model {
-        TypeModel::String => minijinja::context! { kind => "string" },
-        TypeModel::Boolean => minijinja::context! { kind => "boolean" },
-        TypeModel::NumberInput => minijinja::context! { kind => "number_input" },
-        TypeModel::DateInput => minijinja::context! { kind => "date_input" },
-        TypeModel::Named(name) => {
-            minijinja::context! { kind => "named", name => safe_type_identifier(name) }
-        }
-    };
-    crate::templates::render("types/expression", value)
+    match model {
+        TypeModel::String => "string".to_owned(),
+        TypeModel::Boolean => "boolean".to_owned(),
+        TypeModel::NumberInput => crate::templates::host::numeric_input(),
+        TypeModel::DateInput => crate::templates::host::date_input(),
+        TypeModel::Named(name) => safe_type_identifier(name),
+    }
 }
 
 pub fn render_jsdoc_type(model: &TypeModel) -> String {
@@ -20,10 +17,7 @@ pub fn render_jsdoc_type(model: &TypeModel) -> String {
 }
 
 pub(super) fn render_string_union(variants: &[String]) -> String {
-    crate::templates::render(
-        "types/expression",
-        minijinja::context! { kind => "string_union", variants },
-    )
+    crate::templates::host::string_union(minijinja::Value::from_serialize(variants))
 }
 
 #[cfg(test)]

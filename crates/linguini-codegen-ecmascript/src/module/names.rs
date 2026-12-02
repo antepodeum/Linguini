@@ -361,13 +361,14 @@ pub(crate) fn emit_docs_with_tags(
         lines.push(String::new());
     }
     lines.extend(tags.iter().map(|tag| {
-        let context = match tag {
-            JsDocTag::Overload => minijinja::context! { kind => "overload" },
-            JsDocTag::Param { name, ty } => minijinja::context! { kind => "param", name, ty },
-            JsDocTag::Returns { ty } => minijinja::context! { kind => "returns", ty },
-            JsDocTag::Typedef { name, ty } => minijinja::context! { kind => "typedef", name, ty },
+        use crate::templates::doc_tag;
+        let line = match tag {
+            JsDocTag::Overload => doc_tag::overload(),
+            JsDocTag::Param { name, ty } => doc_tag::param(name, ty),
+            JsDocTag::Returns { ty } => doc_tag::returns(ty),
+            JsDocTag::Typedef { name, ty } => doc_tag::typedef(name, ty),
         };
-        escape_comment(&crate::templates::render("types/doc_tag", context))
+        escape_comment(&line)
     }));
     output.push_str(&crate::templates::render(
         "types/documentation",
