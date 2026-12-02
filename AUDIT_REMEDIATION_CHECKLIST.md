@@ -930,7 +930,10 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #303 — Reject unrelated nearest-config associations.
 - [x] #304 — Enforce document, project, file, recursion, and nesting limits.
 - [-] #305 — Share preview semantics with the production evaluator. Schema hovers resolve
-      forward enum and primitive aliases. The CLI and editor take typed primitive samples from
+      forward enum and primitive aliases. Schema validation, IR reference checks, editor hovers,
+      and CLI sampling/rendering share an iterative alias index. Each lookup reuses the terminal
+      type. Diagnostics retain the path from the queried alias to its cycle. The CLI and editor
+      take typed primitive samples from
       the same catalogue, including date strings and numeric epochs. Locale hovers use the
       authored placeholder instead of reinterpreting a call or formatter. Ordinary JavaScript
       Date objects now match native formatted epoch previews for six call paths across four

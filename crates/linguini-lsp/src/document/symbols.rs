@@ -8,7 +8,18 @@ use linguini_syntax::{
 use std::borrow::Cow;
 use std::collections::BTreeMap;
 
-type SampleMap<'a> = BTreeMap<&'a str, Cow<'a, str>>;
+struct SampleMap<'a> {
+    aliases: linguini_core::TypeAliases<'a>,
+    examples: BTreeMap<&'a str, Cow<'a, str>>,
+}
+
+impl SampleMap<'_> {
+    fn get(&self, ty: &str) -> Option<&str> {
+        self.examples
+            .get(self.aliases.resolve(ty).ok()?)
+            .map(Cow::as_ref)
+    }
+}
 
 pub(super) fn symbols(document: &LinguiniDocument) -> Vec<Symbol> {
     match document.kind {
@@ -152,10 +163,7 @@ fn schema_message_preview(name: &str, parameters: &[Parameter], samples: &Sample
             format!(
                 "{}: {}",
                 parameter.name.value,
-                samples
-                    .get(parameter.ty.value.as_str())
-                    .map(Cow::as_ref)
-                    .unwrap_or("sample")
+                samples.get(parameter.ty.value.as_str()).unwrap_or("sample")
             )
         })
         .collect::<Vec<_>>()
@@ -177,7 +185,7 @@ fn schema_sample_values(file: &SchemaFile) -> SampleMap<'_> {
             (kind.as_str(), value)
         })
         .collect();
-    let mut aliases = BTreeMap::new();
+    let mut aliases = Vec::new();
     for declaration in file.declarations() {
         match declaration {
             SchemaDeclaration::Enum(item) => {
@@ -189,27 +197,18 @@ fn schema_sample_values(file: &SchemaFile) -> SampleMap<'_> {
             }
             SchemaDeclaration::TypeAlias(item) => {
                 if TypeKind::from_name(&item.name.value).is_none() {
-                    aliases.insert(item.name.value.as_str(), item.target.value.as_str());
+                    aliases.push((item.name.value.as_str(), item.target.value.as_str()));
                 }
             }
             SchemaDeclaration::Message(_) | SchemaDeclaration::Group(_) => {}
         }
     }
 
-    // Consume each alias once, including cycles in an unfinished document.
-    while let Some((name, mut target)) = aliases.pop_first() {
-        let mut path = vec![name];
-        while let Some(next) = aliases.remove(target) {
-            path.push(target);
-            target = next;
-        }
-        let sample = samples
-            .get(target)
-            .cloned()
-            .unwrap_or(Cow::Borrowed("sample"));
-        samples.extend(path.into_iter().map(|name| (name, sample.clone())));
+    SampleMap {
+        // Preserve the most recent spelling while a duplicate declaration is being edited.
+        aliases: aliases.into_iter().rev().collect(),
+        examples: samples,
     }
-    samples
 }
 
 fn text_preview(value: &TextPattern, source: &str) -> String {

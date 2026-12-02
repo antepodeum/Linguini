@@ -594,61 +594,21 @@ impl SchemaSymbolBuilder {
     }
 
     fn detect_alias_cycles(&mut self) {
-        #[derive(Clone, Copy, PartialEq, Eq)]
-        enum State {
-            Visiting,
-            Complete,
-        }
-
-        fn visit(
-            name: &str,
-            aliases: &BTreeMap<String, TypeAliasSymbol>,
-            states: &mut BTreeMap<String, State>,
-            stack: &mut Vec<String>,
-            diagnostics: &mut Vec<Diagnostic>,
-        ) {
-            if states.get(name) == Some(&State::Complete) {
-                return;
-            }
-            if states.get(name) == Some(&State::Visiting) {
-                let offset = stack.iter().position(|item| item == name).unwrap_or(0);
-                let mut cycle = stack[offset..].to_vec();
-                cycle.push(name.to_owned());
-                let alias = &aliases[name];
-                let mut diagnostic = Diagnostic::error(
-                    format!("cyclic type alias `{}`", cycle.join(" -> ")),
-                    alias.target_span,
-                );
-                for member in &stack[offset..] {
-                    diagnostic = diagnostic
-                        .with_related(aliases[member].span, format!("alias `{member}` is here"));
-                }
-                diagnostics.push(diagnostic);
-                return;
-            }
-
-            states.insert(name.to_owned(), State::Visiting);
-            stack.push(name.to_owned());
-            if let Some(target) = aliases.get(name).map(|alias| alias.target.as_str()) {
-                if aliases.contains_key(target) {
-                    visit(target, aliases, states, stack, diagnostics);
-                }
-            }
-            stack.pop();
-            states.insert(name.to_owned(), State::Complete);
-        }
-
-        let aliases = self.symbols.type_aliases.clone();
-        let mut states = BTreeMap::new();
-        let mut stack = Vec::new();
-        for name in aliases.keys() {
-            visit(
-                name,
-                &aliases,
-                &mut states,
-                &mut stack,
-                &mut self.diagnostics,
+        let aliases = &self.symbols.type_aliases;
+        let index: linguini_core::TypeAliases = aliases
+            .iter()
+            .map(|(name, alias)| (name.as_str(), alias.target.as_str()))
+            .collect();
+        for cycle in index.cycles() {
+            let mut diagnostic = Diagnostic::error(
+                format!("cyclic type alias `{}`", cycle.join(" -> ")),
+                aliases[cycle[0]].target_span,
             );
+            for member in &cycle[..cycle.len() - 1] {
+                diagnostic = diagnostic
+                    .with_related(aliases[*member].span, format!("alias `{member}` is here"));
+            }
+            self.diagnostics.push(diagnostic);
         }
     }
 

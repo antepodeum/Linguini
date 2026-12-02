@@ -133,6 +133,7 @@ impl fmt::Display for RenderError {
 }
 
 pub(super) struct Renderer<'a> {
+    pub(super) aliases: linguini_core::TypeAliases<'a>,
     schema: &'a IrModule,
     module: IrModule,
     locale: &'a str,
@@ -142,6 +143,7 @@ impl<'a> Renderer<'a> {
     /// Prepare display defaults and lifted captures once, before rendering a locale's cases.
     pub(super) fn new(schema: &'a IrModule, module: &IrModule, locale: &'a str) -> Self {
         Self {
+            aliases: schema.type_alias_index(),
             schema,
             module: linguini_codegen::lower_inline_functions(schema, module),
             locale,
@@ -534,7 +536,7 @@ impl<'a> Renderer<'a> {
                 kind: "message parameter",
                 name: root.to_owned(),
             })?;
-        let resolved = linguini_codegen::resolve_type_name(self.schema, ty);
+        let resolved = self.resolve_type(ty)?;
         self.module
             .forms()
             .iter()
@@ -559,7 +561,7 @@ impl<'a> Renderer<'a> {
             .parameters
             .iter()
             .map(|parameter| {
-                self.validate_alias_chain(&parameter.ty)?;
+                self.resolve_type(&parameter.ty)?;
                 Ok((parameter.name.clone(), parameter.ty.clone()))
             })
             .collect()
@@ -573,31 +575,13 @@ impl<'a> Renderer<'a> {
     ) -> Result<ParameterScope, RenderError> {
         let scope = parameter_scope(callable, parameters, args)?;
         for ty in scope.0.values() {
-            self.validate_alias_chain(ty)?;
+            self.resolve_type(ty)?;
         }
         Ok(scope)
     }
 
-    fn validate_alias_chain(&self, ty: &str) -> Result<(), RenderError> {
-        let aliases = self.schema.type_aliases();
-        let resolved = linguini_codegen::resolve_type_name(self.schema, ty);
-        if !aliases.iter().any(|alias| alias.name == resolved) {
-            return Ok(());
-        }
-        let mut chain = Vec::new();
-        let mut current = ty;
-        loop {
-            let repeated = chain.iter().any(|name| name == current);
-            chain.push(current.to_owned());
-            if repeated {
-                return Err(RenderError::AliasCycle { chain });
-            }
-            current = &aliases
-                .iter()
-                .find(|alias| alias.name == current)
-                .expect("bounded alias resolution established a cycle")
-                .target;
-        }
+    fn resolve_type<'b>(&'b self, ty: &'b str) -> Result<&'b str, RenderError> {
+        super::resolve_type(&self.aliases, ty).map_err(|chain| RenderError::AliasCycle { chain })
     }
 
     fn apply_formatter(

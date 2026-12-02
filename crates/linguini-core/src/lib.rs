@@ -4,6 +4,9 @@
 //!
 //! Source validation, semantic IR, code generation, and tooling consume these definitions.
 
+mod aliases;
+pub use aliases::TypeAliases;
+
 mod samples;
 pub use samples::PrimitiveExample;
 

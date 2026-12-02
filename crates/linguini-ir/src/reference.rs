@@ -513,7 +513,7 @@ struct ReferenceContext<'a> {
     forms: BTreeMap<&'a str, &'a IrForm>,
     variables: BTreeMap<&'a str, &'a crate::IrVariable>,
     enums: BTreeMap<&'a str, &'a crate::IrEnum>,
-    aliases: BTreeMap<&'a str, &'a crate::IrTypeAlias>,
+    aliases: linguini_core::TypeAliases<'a>,
 }
 
 impl<'a> ReferenceContext<'a> {
@@ -561,27 +561,12 @@ impl<'a> ReferenceContext<'a> {
                     .map(|item| (item.name.as_str(), item)),
             ),
             enums,
-            aliases: first_wins(
-                schema
-                    .type_aliases
-                    .iter()
-                    .map(|item| (item.name.as_str(), item)),
-            ),
+            aliases: schema.type_alias_index(),
         }
     }
 
-    fn resolve_alias<'b>(&'b self, ty: &'b str) -> Result<&'b str, Vec<&'b str>> {
-        let mut current = ty;
-        let mut path = Vec::new();
-        while let Some(alias) = self.aliases.get(current) {
-            if let Some(offset) = path.iter().position(|item| *item == current) {
-                path.push(current);
-                return Err(path[offset..].to_vec());
-            }
-            path.push(current);
-            current = &alias.target;
-        }
-        Ok(current)
+    fn resolve_alias<'b>(&'b self, ty: &'b str) -> Result<&'b str, &'b [&'a str]> {
+        self.aliases.resolve(ty)
     }
 
     fn known_type(&self, ty: &str) -> bool {
@@ -608,10 +593,13 @@ fn validate_schema_types(
     for alias in &schema.type_aliases {
         match context.resolve_alias(&alias.name) {
             Err(cycle) => {
-                let mut identity = cycle[..cycle.len().saturating_sub(1)].to_vec();
-                identity.sort_unstable();
-                identity.dedup();
-                if reported_alias_cycles.insert(identity.join("\u{1f}")) {
+                if reported_alias_cycles.insert(cycle[0]) {
+                    // Report the cycle starting where this declaration first reaches it.
+                    let path = context
+                        .aliases
+                        .cycle_path(&alias.name)
+                        .expect("cyclic alias");
+                    let cycle = &path[path.len() - cycle.len()..];
                     errors.push(IrReferenceError::new(
                         "IR008",
                         format!("cyclic type alias `{}`", cycle.join(" -> ")),

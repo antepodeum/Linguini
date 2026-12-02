@@ -1,12 +1,12 @@
 mod render;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::env;
 use std::fmt;
 use std::io::{self, IsTerminal};
 use std::path::Path;
 
-use linguini_core::{PrimitiveExample, TypeKind};
+use linguini_core::{PrimitiveExample, TypeAliases, TypeKind};
 use linguini_ir::{IrMessage, IrModule};
 
 use crate::{CliError, CliResult};
@@ -173,7 +173,7 @@ fn render_message_cases(
         color("message", Style::Magenta, style),
         color(&message.name, Style::BoldWhite, style)
     ));
-    let cases = message_cases(schema, message)?;
+    let cases = message_cases(schema, &renderer.aliases, message)?;
 
     for inputs in &cases {
         output.push_str("    ");
@@ -196,12 +196,15 @@ fn render_message_cases(
 
 fn message_cases(
     schema: &IrModule,
+    aliases: &TypeAliases,
     message: &IrMessage,
 ) -> Result<Vec<BTreeMap<String, SampleValue>>, SampleError> {
     let values = message
         .parameters
         .iter()
-        .map(|parameter| sample_values(schema, &parameter.ty).map(|values| (parameter, values)))
+        .map(|parameter| {
+            sample_values(schema, aliases, &parameter.ty).map(|values| (parameter, values))
+        })
         .collect::<Result<Vec<_>, _>>()?;
 
     if values.is_empty() {
@@ -247,8 +250,12 @@ fn message_cases(
     Ok(cases)
 }
 
-fn sample_values(schema: &IrModule, ty: &str) -> Result<Vec<SampleValue>, SampleError> {
-    let resolved = resolve_type(schema, ty)?;
+fn sample_values(
+    schema: &IrModule,
+    aliases: &TypeAliases,
+    ty: &str,
+) -> Result<Vec<SampleValue>, SampleError> {
+    let resolved = resolve_type(aliases, ty).map_err(|chain| SampleError::AliasCycle { chain })?;
     if let Some(enumeration) = schema
         .enums()
         .iter()
@@ -266,7 +273,7 @@ fn sample_values(schema: &IrModule, ty: &str) -> Result<Vec<SampleValue>, Sample
         });
     }
 
-    let Some(kind) = TypeKind::from_name(&resolved) else {
+    let Some(kind) = TypeKind::from_name(resolved) else {
         return Ok(vec![SampleValue::String("sample".to_owned())]);
     };
     Ok(kind
@@ -280,27 +287,15 @@ fn sample_values(schema: &IrModule, ty: &str) -> Result<Vec<SampleValue>, Sample
         .collect())
 }
 
-fn resolve_type(schema: &IrModule, ty: &str) -> Result<String, SampleError> {
-    let mut current = ty;
-    let mut visited = BTreeSet::new();
-    let mut chain = Vec::new();
-
-    loop {
-        if !visited.insert(current.to_owned()) {
-            chain.push(current.to_owned());
-            return Err(SampleError::AliasCycle { chain });
-        }
-        chain.push(current.to_owned());
-
-        let Some(alias) = schema
-            .type_aliases()
-            .iter()
-            .find(|alias| alias.name == current)
-        else {
-            return Ok(current.to_owned());
-        };
-        current = &alias.target;
-    }
+fn resolve_type<'a>(aliases: &'a TypeAliases, ty: &'a str) -> Result<&'a str, Vec<String>> {
+    aliases.resolve(ty).map_err(|_| {
+        aliases
+            .cycle_path(ty)
+            .expect("cyclic alias")
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+    })
 }
 
 fn format_args(inputs: &BTreeMap<String, SampleValue>, style: OutputStyle) -> String {
@@ -549,7 +544,7 @@ console.log(JSON.stringify(main));
         ] {
             assert!(output.contains(expected), "{output}");
         }
-        for sample in sample_values(&schema, "Date").unwrap() {
+        for sample in sample_values(&schema, &schema.type_alias_index(), "Date").unwrap() {
             assert!(output.contains(&sample.as_text()), "{output}");
         }
     }
@@ -577,15 +572,21 @@ console.log(JSON.stringify(main));
 
     #[test]
     fn alias_cycles_are_reported_without_recursion() {
-        let schema = schema("type A = B\ntype B = A\nmessage(value: A)\n");
+        let schema = schema("type A = B\ntype B = A\ntype Start = B\nmessage(value: Start)\n");
         let message = schema.messages().first().expect("message");
 
-        let error = message_cases(&schema, message).expect_err("cycle must fail");
+        let error = message_cases(&schema, &schema.type_alias_index(), message)
+            .expect_err("cycle must fail");
 
         assert_eq!(
             error,
             SampleError::AliasCycle {
-                chain: vec!["A".to_owned(), "B".to_owned(), "A".to_owned()]
+                chain: vec![
+                    "Start".to_owned(),
+                    "B".to_owned(),
+                    "A".to_owned(),
+                    "B".to_owned()
+                ]
             }
         );
     }
@@ -595,7 +596,8 @@ console.log(JSON.stringify(main));
         let schema =
             schema("enum Fruit { apple pear }\ntype Produce = Fruit\nmessage(value: Produce)\n");
 
-        let values = sample_values(&schema, "Produce").expect("enum alias samples");
+        let values = sample_values(&schema, &schema.type_alias_index(), "Produce")
+            .expect("enum alias samples");
 
         assert_eq!(
             values,
@@ -611,8 +613,12 @@ console.log(JSON.stringify(main));
         let schema = schema(
             "enum A { a1 a2 a3 }\nenum B { b1 b2 b3 }\nenum C { c1 c2 c3 }\nmessage(a: A, b: B, c: C)\n",
         );
-        let cases = message_cases(&schema, schema.messages().first().expect("message"))
-            .expect("sample cases");
+        let cases = message_cases(
+            &schema,
+            &schema.type_alias_index(),
+            schema.messages().first().expect("message"),
+        )
+        .expect("sample cases");
 
         assert_eq!(cases.len(), 7);
         for expected in ["a1", "a2", "a3", "b1", "b2", "b3", "c1", "c2", "c3"] {
@@ -626,8 +632,12 @@ console.log(JSON.stringify(main));
     fn canonical_types_include_precise_and_large_samples() {
         let schema =
             schema("message(number: Number, decimal: Decimal, date: Date, flag: Boolean)\n");
-        let cases = message_cases(&schema, schema.messages().first().expect("message"))
-            .expect("sample cases");
+        let cases = message_cases(
+            &schema,
+            &schema.type_alias_index(),
+            schema.messages().first().expect("message"),
+        )
+        .expect("sample cases");
 
         assert!(cases.iter().any(|case| {
             case.get("number").map(SampleValue::as_text).as_deref() == Some("9007199254740991")

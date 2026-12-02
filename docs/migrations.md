@@ -82,6 +82,12 @@ with a zero-based month. Wider fields and general missing-field synthesis remain
 When an ordinal shares a pattern with a month or quarter, the generated formatter reads
 `getUTCMonth()` once per call. This matters for Date objects that override the getter.
 
+## Type alias lookups in Rust
+
+For repeated lookups on lowered schema types, build `IrModule::type_alias_index()` once.
+`resolve(name)` returns the terminal spelling or the shared cycle. For a diagnostic,
+`cycle_path(name)` includes the full path from the queried name to the first repetition.
+
 ## Typed compiled date fields
 
 Backend authors can use `DatePatternPlan::offset_fields()` to select civil-date, weekday,

@@ -71,6 +71,14 @@ macro_rules! builder_push {
 }
 
 impl IrModule {
+    /// Index the module's type aliases for repeated validation and preview lookups.
+    pub fn type_alias_index(&self) -> linguini_core::TypeAliases<'_> {
+        self.type_aliases
+            .iter()
+            .map(|alias| (alias.name.as_str(), alias.target.as_str()))
+            .collect()
+    }
+
     declaration_slice!(enums, enums, IrEnum);
     declaration_slice!(type_aliases, type_aliases, IrTypeAlias);
     declaration_slice!(variables, variables, IrVariable);
