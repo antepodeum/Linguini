@@ -1818,11 +1818,11 @@ flags, fallback dispatch, duplicated templates, or two production emitters behin
       overloads, callable signatures, and JSDoc now use shared templates; locale and schema message
       types share one provenance-aware namespace renderer. Web/framework runtime policy and
       types now live in maintained TypeScript npm adapters; no native web type emitter remains.
-      Primitive and named types plus enum literal unions share one type-expression template; schema and
-      locale JSDoc, declarations, and selector annotations reuse its escaping and type semantics.
-      Current runtime/declaration/map snapshots remain byte-identical.
-      Structured imports/re-exports now use one module-edge template and one named-binding
-      renderer for value, type, and mixed lists. Executed native ESM checks cover side-effect,
+      JSDoc and declarations render the same Rust type and parameter models. Rust selects
+      signature and documentation fragments directly. Enum literal unions use shared JS literal
+      escaping. Runtime, declaration, and source-map snapshot checks pass.
+      Rust import and re-export variants select individual macros in one module-edge template.
+      The module builder erases type-only dependencies before rendering. Executed tests cover side-effect,
       default, namespace, named/aliased and empty imports, escaped Unicode specifiers, re-exports,
       dependency initialization count, and omitted missing type-only modules. Declaration tests
       retain type-only/mixed edges; production schema alias coverage replaces its retired emitter.

@@ -43,6 +43,14 @@ macro_rules! template_macros {
     };
 }
 
+template_macros!(edge, "module/edge", {
+    side_effect(specifier: &str), default_import(local: &str, specifier: &str),
+    namespace_import(local: &str, specifier: &str),
+    named_import(names: minijinja::Value, specifier: &str, type_only: bool),
+    named_export(names: minijinja::Value, specifier: &str, type_only: bool),
+    export_all(specifier: &str, type_only: bool),
+});
+
 template_macros!(host, "types/host", {
     numeric_input(), date_input(), string_union(variants: minijinja::Value),
 });

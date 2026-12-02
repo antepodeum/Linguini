@@ -375,29 +375,21 @@ fn render_module_body(
     output: &mut String,
     mut record_mapping: impl FnMut((usize, Span)),
 ) {
-    let mut rendered_module_edge = false;
     for item in &module.imports {
-        rendered_module_edge |= render_import(item, module.output.target, output);
+        output.push_str(&render_import(item));
     }
     for item in &module.re_exports {
-        rendered_module_edge |= render_re_export(item, module.output.target, output);
+        output.push_str(&render_re_export(item));
     }
-    let renders_statement = module.statements.iter().any(|statement| {
-        module.output.target.is_declaration()
-            || statement.statement.kind != EcmaStatementKind::TypeDeclaration
-    });
-    if rendered_module_edge && renders_statement {
+    if (!module.imports.is_empty() || !module.re_exports.is_empty())
+        && !module.statements.is_empty()
+    {
         output.push('\n');
     }
 
     let mut generated_line = output.bytes().filter(|byte| *byte == b'\n').count();
     for item in &module.statements {
         let statement = &item.statement;
-        if !module.output.target.is_declaration()
-            && statement.kind == EcmaStatementKind::TypeDeclaration
-        {
-            continue;
-        }
         if let Some(span) = statement.source_span {
             record_mapping((generated_line, span));
         }

@@ -1,2 +1,15 @@
-{% macro named(bindings, statement) %}{ {% for binding in bindings %}{% if binding.type_only %}type {% endif %}{% if binding.imported_identifier %}{{ binding.imported }}{% else %}{{ binding.imported|js }}{% endif %}{% if binding.local != binding.imported or (statement == "import" and not binding.imported_identifier) %} as {% if statement == "export" and not binding.local_identifier %}{{ binding.local|js }}{% else %}{{ binding.local }}{% endif %}{% endif %}{{ ", " if not loop.last }}{% endfor %} }{% endmacro -%}
-{{ statement }} {% if bindings.type_only %}type {% endif %}{% if bindings.kind == "side_effect" %}{{ specifier|js }}{% else %}{% if bindings.kind == "named" %}{{ named(bindings.names, statement) }}{% elif bindings.kind == "default" %}{{ bindings.local }}{% elif bindings.kind == "namespace" %}* as {{ bindings.local }}{% elif bindings.kind == "all" %}*{% endif %} from {{ specifier|js }}{% endif %};
+{% macro named(bindings) -%}
+{ {% for binding in bindings %}{{ "type " if binding.type_only }}{{ binding.imported }}{% if binding.alias is not none %} as {{ binding.alias }}{% endif %}{{ ", " if not loop.last }}{% endfor %} }
+{%- endmacro %}
+{% macro side_effect(specifier) %}import {{ specifier|js }};
+{% endmacro %}
+{% macro default_import(local, specifier) %}import {{ local }} from {{ specifier|js }};
+{% endmacro %}
+{% macro namespace_import(local, specifier) %}import * as {{ local }} from {{ specifier|js }};
+{% endmacro %}
+{% macro named_import(names, specifier, type_only) %}import {{ "type " if type_only }}{{ named(names) }} from {{ specifier|js }};
+{% endmacro %}
+{% macro named_export(names, specifier, type_only) %}export {{ "type " if type_only }}{{ named(names) }} from {{ specifier|js }};
+{% endmacro %}
+{% macro export_all(specifier, type_only) %}export {{ "type " if type_only }}* from {{ specifier|js }};
+{% endmacro %}

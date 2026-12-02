@@ -1,81 +1,73 @@
-//! Structured module dependencies share one syntax renderer and literal escaping.
+//! Render the module dependencies retained by the output plan.
+
+use std::borrow::Cow;
 
 use super::{
-    EcmaImport, EcmaImportBindings, EcmaModuleKind, EcmaNamedImport, EcmaReExport,
-    EcmaReExportBindings,
+    is_identifier_text, string_literal, EcmaImport, EcmaImportBindings, EcmaNamedImport,
+    EcmaReExport, EcmaReExportBindings,
 };
+use crate::templates::edge;
 use minijinja::{context, Value};
 
-fn named_bindings(values: &[EcmaNamedImport], types: &[EcmaNamedImport]) -> Vec<Value> {
+fn export_name(name: &str) -> Cow<'_, str> {
+    if is_identifier_text(name) {
+        Cow::Borrowed(name)
+    } else {
+        Cow::Owned(string_literal(name))
+    }
+}
+
+fn import_names(values: &[EcmaNamedImport], types: &[EcmaNamedImport]) -> Value {
     values
         .iter()
-        .map(|binding| (binding, false))
-        .chain(types.iter().map(|binding| (binding, true)))
-        .map(|(binding, type_only)| {
-            context! { imported => &binding.imported, local => &binding.local, type_only,
-                imported_identifier => super::is_identifier_text(&binding.imported),
-                local_identifier => super::is_identifier_text(&binding.local),
-            }
+        .map(|name| (name, false))
+        .chain(types.iter().map(|name| (name, true)))
+        .map(|(name, type_only)| {
+            let imported = export_name(&name.imported);
+            let alias = (imported != name.local).then_some(&name.local);
+            context! { imported, alias, type_only }
         })
         .collect()
 }
 
-pub(super) fn render_import(
-    item: &EcmaImport,
-    target: EcmaModuleKind,
-    output: &mut String,
-) -> bool {
-    if !target.is_declaration() && matches!(item.bindings, EcmaImportBindings::TypeNamed(_)) {
-        return false;
-    }
-    let bindings = match &item.bindings {
-        EcmaImportBindings::SideEffect => context! { kind => "side_effect", type_only => false },
-        EcmaImportBindings::Default(local) => {
-            context! { kind => "default", local, type_only => false }
-        }
-        EcmaImportBindings::Namespace(local) => {
-            context! { kind => "namespace", local, type_only => false }
-        }
-        EcmaImportBindings::Named(names) | EcmaImportBindings::TypeNamed(names) => {
-            context! {
-                kind => "named", names => named_bindings(names, &[]),
-                type_only => matches!(item.bindings, EcmaImportBindings::TypeNamed(_)),
-            }
-        }
-        EcmaImportBindings::NamedWithTypes { values, types } => {
-            context! { kind => "named", names => named_bindings(values, types), type_only => false }
-        }
-    };
-    output.push_str(&crate::templates::render(
-        "module/edge",
-        context! { statement => "import", specifier => &item.specifier, bindings },
-    ));
-    true
+fn export_names(names: &[EcmaNamedImport]) -> Value {
+    names
+        .iter()
+        .map(|name| {
+            let alias = (name.local != name.imported).then(|| export_name(&name.local));
+            context! { imported => export_name(&name.imported), alias, type_only => false }
+        })
+        .collect()
 }
 
-pub(super) fn render_re_export(
-    item: &EcmaReExport,
-    target: EcmaModuleKind,
-    output: &mut String,
-) -> bool {
-    let type_only = matches!(
-        item.bindings,
-        EcmaReExportBindings::TypeAll | EcmaReExportBindings::TypeNamed(_)
-    );
-    if !target.is_declaration() && type_only {
-        return false;
+pub(super) fn render_import(item: &EcmaImport) -> String {
+    let source = item.specifier.as_str();
+    match &item.bindings {
+        EcmaImportBindings::SideEffect => edge::side_effect(source),
+        EcmaImportBindings::Default(local) => edge::default_import(local, source),
+        EcmaImportBindings::Namespace(local) => edge::namespace_import(local, source),
+        EcmaImportBindings::Named(names) => {
+            edge::named_import(import_names(names, &[]), source, false)
+        }
+        EcmaImportBindings::TypeNamed(names) => {
+            edge::named_import(import_names(names, &[]), source, true)
+        }
+        EcmaImportBindings::NamedWithTypes { values, types } => {
+            edge::named_import(import_names(values, types), source, false)
+        }
     }
-    let bindings = match &item.bindings {
-        EcmaReExportBindings::All | EcmaReExportBindings::TypeAll => {
-            context! { kind => "all", type_only }
+}
+
+pub(super) fn render_re_export(item: &EcmaReExport) -> String {
+    let source = item.specifier.as_str();
+    match &item.bindings {
+        EcmaReExportBindings::All => edge::export_all(source, false),
+        EcmaReExportBindings::TypeAll => edge::export_all(source, true),
+        EcmaReExportBindings::Named(names) => {
+            edge::named_export(export_names(names), source, false)
         }
-        EcmaReExportBindings::Named(names) | EcmaReExportBindings::TypeNamed(names) => {
-            context! { kind => "named", names => named_bindings(names, &[]), type_only }
+        EcmaReExportBindings::TypeNamed(names) => {
+            edge::named_export(export_names(names), source, true)
         }
-    };
-    output.push_str(&crate::templates::render(
-        "module/edge",
-        context! { statement => "export", specifier => &item.specifier, bindings },
-    ));
-    true
+    }
 }
