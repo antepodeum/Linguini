@@ -37,10 +37,7 @@ fn decimal_visibility_specializes_fixed_significant_and_scientific_output() {
                 if visible { "visible" } else { "ordinary" }
             );
             let plan = number_plan(&pattern, None, &numbers, None, &mut bindings);
-            source.push_str(&crate::templates::render(
-                "formatters/number",
-                minijinja::context! { name, plan => plan.clone(), exported => true },
-            ));
+            source.push_str(&plan.render(&name, true));
             plans.push(plan);
             for sample in case["samples"].as_array().unwrap() {
                 let expected = &sample[if visible { "visible" } else { "ordinary" }];
@@ -97,10 +94,7 @@ fn decimal_visibility_preserves_unicode_affixes_and_padding_width() {
         pattern.positive.decimal_separator_always = true;
         let name = format!("unicode{}", plans.len());
         let plan = number_plan(&pattern, None, &numbers, None, &mut bindings);
-        source.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! { name, plan => plan.clone(), exported => false },
-        ));
+        source.push_str(&plan.render(&name, false));
         plans.push(plan);
         checks.push_str(&format!(
             "assert.equal({name}({input:?}), {});\n",
@@ -128,10 +122,7 @@ fn decimal_visibility_preserves_unicode_affixes_and_padding_width() {
         });
         let name = format!("padding{}", plans.len());
         let plan = number_plan(&pattern, Some("$"), &numbers, None, &mut bindings);
-        source.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! { name, plan => plan.clone(), exported => false },
-        ));
+        source.push_str(&plan.render(&name, false));
         plans.push(plan);
         checks.push_str(&format!("assert.equal({name}('1.2'), {expected:?});\n"));
     }

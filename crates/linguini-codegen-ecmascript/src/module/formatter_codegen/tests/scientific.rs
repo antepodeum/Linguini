@@ -46,30 +46,18 @@ fn scientific_and_engineering_widths_match_exact_icu_results() {
             ".##E0" => Some("scientificFractionOptional"),
             _ => None,
         } {
-            checked.push_str(&crate::templates::render(
-                "formatters/number",
-                minijinja::context! {name, plan => plan.clone(), exported => true},
-            ));
+            checked.push_str(&plan.render(name, true));
             checked_plans.push(plan.clone());
         }
-        let function = crate::templates::render(
-            "formatters/number",
-            minijinja::context! {name, plan => plan.clone(), exported => false},
-        );
-        if !plan.get_attr("fixed_significant_zero").unwrap().is_none() {
+        let function = plan.render(&name, false);
+        if plan.fixed_significant {
             assert!(!function.contains("replace(/0+$/"));
             assert!(!function.contains("padTo"));
-            if plan
-                .get_attr("max_significant")
-                .unwrap()
-                .as_usize()
-                .unwrap()
-                > plan
-                    .get_attr("scientific_carry_width")
-                    .unwrap()
-                    .as_usize()
-                    .unwrap()
-            {
+            let scientific = plan.model.scientific.as_ref().unwrap();
+            let NumberPrecisionPlan::Significant { maximum, .. } = scientific.precision else {
+                panic!("expected fixed significant precision");
+            };
+            if maximum > u16::from(scientific.integer_digits.max(scientific.exponent_step)) {
                 assert!(!function.contains("fraction ? integer"));
             }
         }
@@ -171,10 +159,7 @@ fn scientific_symbols_and_numeric_digits_are_compiled_independently() {
                 pattern.positive.exponent_sign_always = always_sign;
                 let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
                 let name = format!("scientific{index}_{integer_width}{}", u8::from(always_sign));
-                let function = crate::templates::render(
-                    "formatters/number",
-                    minijinja::context! { name, plan => plan.clone(), exported => false },
-                );
+                let function = plan.render(&name, false);
                 if integer_width == 0 {
                     assert!(!function.contains("const integer ="));
                     assert!(!function.contains("SignificantDigits("));
@@ -285,10 +270,7 @@ fn scientific_runtime_snapshot_is_strict_checked() {
         pattern.positive.exponent_digits = Some(2);
         pattern.positive.exponent_sign_always = true;
         let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-        output.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! { name, plan => plan.clone(), exported => true },
-        ));
+        output.push_str(&plan.render(name, true));
         plans.push(plan);
     }
     let numbers = compiled_number_formatting("en").unwrap();
@@ -299,10 +281,7 @@ fn scientific_runtime_snapshot_is_strict_checked() {
     pattern.positive.min_significant_digits = Some(3);
     pattern.positive.max_significant_digits = Some(3);
     let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-    output.push_str(&crate::templates::render(
-        "formatters/number",
-        minijinja::context! {name => "scientificSignificant", plan => plan.clone(), exported => true},
-    ));
+    output.push_str(&plan.render("scientificSignificant", true));
     plans.push(plan);
     output.push_str(&number_helpers(&plans));
     let snapshot = Path::new(env!("CARGO_MANIFEST_DIR"))

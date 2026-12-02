@@ -39,11 +39,8 @@ fn generated_currency_substitution_preserves_literal_marks() {
             None,
         )
         .unwrap();
-        let plan = number_plan_context(&compiled, &mut bindings);
-        source.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! { name, plan => plan.clone(), exported => true },
-        ));
+        let plan = compile_number(compiled, &mut bindings);
+        source.push_str(&plan.render(&name, true));
         plans.push(plan);
         for (input, expected) in [("1", case.positive), ("-1", case.negative_text)] {
             checks.push_str(&format!(

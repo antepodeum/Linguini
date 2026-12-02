@@ -213,12 +213,7 @@ console.log('ok');
             None,
             &mut digit_bindings,
         );
-        let source = crate::templates::render(
-            "formatters/number",
-            minijinja::context! {
-                name => "formatDigits", plan => plan.clone(), exported => false,
-            },
-        );
+        let source = plan.render("formatDigits", false);
         let symbols = digits
             .chars()
             .map(|symbol| symbol.to_string())
@@ -390,10 +385,7 @@ fn generated_number_runtime_receives_complete_pattern_semantics() {
     };
 
     let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-    let generated = crate::templates::render(
-        "formatters/number",
-        minijinja::context! { name => "formatTest", plan => plan.clone(), exported => false },
-    );
+    let generated = plan.render("formatTest", false);
     let helpers = number_helpers(&[plan]);
     assert!(!generated.contains("formatGeneratedNumber"));
     assert!(!generated.contains("undefined"));
@@ -444,10 +436,7 @@ fn number_affixes_use_pinned_localized_signs_and_scaling_symbols() {
             .map(|pattern| number_plan(&pattern, None, &numbers, None, &mut digit_bindings));
         let mut runtime = String::new();
         for (name, plan) in ["decimal", "percent"].into_iter().zip(&plans) {
-            runtime.push_str(&crate::templates::render(
-                "formatters/number",
-                minijinja::context! { name, plan, exported => false },
-            ));
+            runtime.push_str(&plan.render(name, false));
         }
         runtime.push_str(&number_helpers(&plans));
         let script = format!(
@@ -486,12 +475,7 @@ fn numeric_operations_are_selected_independently_and_execute_without_unused_help
             _ => {}
         }
         let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-        let formatter = crate::templates::render(
-            "formatters/number",
-            minijinja::context! {
-                name => "formatTest", plan => plan.clone(), exported => false,
-            },
-        );
+        let formatter = plan.render("formatTest", false);
         let helpers = number_helpers(&[plan]);
         for (name, selected) in [
             ("scaleBy100", "scale"),
@@ -550,10 +534,7 @@ fn scientific_rounding_carry_preserves_compiled_precision() {
             }
             let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
             let name = format!("scientific{precision}{mode}");
-            let formatter = crate::templates::render(
-                "formatters/number",
-                minijinja::context! { name, plan => plan.clone(), exported => false },
-            );
+            let formatter = plan.render(&name, false);
             assert!(!formatter.contains("const shift"));
             assert!(!formatter.contains("rounded.integer.slice"));
             assert_eq!(
@@ -640,12 +621,7 @@ fn currency_increment_is_specialized_before_runtime_execution() {
         Some("5"),
         &mut digit_bindings,
     );
-    let formatter = crate::templates::render(
-        "formatters/number",
-        minijinja::context! {
-            name => "formatCash", plan => plan.clone(), exported => false,
-        },
-    );
+    let formatter = plan.render("formatCash", false);
     let helpers = number_helpers(&[plan]);
     assert!(formatter.contains("const fraction = rounded.fraction;"));
     assert!(!helpers.contains("trimOptionalFractionDigits"));
@@ -684,10 +660,7 @@ fn known_fraction_presence_removes_branches_without_changing_optional_or_signifi
         pattern.positive.max_significant_digits = significant;
         pattern.positive.min_integer_digits = if significant.is_some() { 0 } else { 1 };
         let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-        let source = crate::templates::render(
-            "formatters/number",
-            minijinja::context! {name => "formatValue", plan => plan.clone(), exported => false},
-        );
+        let source = plan.render("formatValue", false);
         assert_eq!(
             source.contains("fraction ? integer"),
             min == 0 && max != 0 || significant.is_some()
@@ -700,10 +673,7 @@ fn known_fraction_presence_removes_branches_without_changing_optional_or_signifi
     pattern.positive.max_significant_digits = None;
     numbers.digits = "٠١٢٣٤٥٦٧٨٩";
     let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-    let source = crate::templates::render(
-        "formatters/number",
-        minijinja::context! {name => "formatInteger", plan => plan.clone(), exported => false},
-    );
+    let source = plan.render("formatInteger", false);
     assert!(source.contains("const localized = integer.replace"));
     assert!(!source.contains("const fraction ="));
     assert_eq!(
@@ -718,10 +688,7 @@ fn known_fraction_presence_removes_branches_without_changing_optional_or_signifi
     pattern.positive.suffix = NumberAffix::Literal("tail");
     pattern.negative = Some(pattern.positive);
     let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-    let source = crate::templates::render(
-        "formatters/number",
-        minijinja::context! {name => "formatInteger", plan => plan.clone(), exported => false},
-    );
+    let source = plan.render("formatInteger", false);
     assert!(source.contains("const prefix = \"prefix\";"));
     assert!(!source.contains("decimal.negative ?"));
     assert_eq!(
@@ -735,10 +702,7 @@ fn known_fraction_presence_removes_branches_without_changing_optional_or_signifi
     pattern.positive.prefix = NumberAffix::Literal("");
     pattern.negative = Some(pattern.positive);
     let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-    let source = crate::templates::render(
-        "formatters/number",
-        minijinja::context! {name => "formatUnsigned", plan => plan.clone(), exported => false},
-    );
+    let source = plan.render("formatUnsigned", false);
     assert!(!source.contains("prefix"));
     assert!(source.contains("return localized + suffix;"));
     assert_eq!(
@@ -777,7 +741,7 @@ fn compiled_rounding_matches_exact_rational_oracle_without_static_runtime_parsin
                 Some(increment),
                 &mut digit_bindings,
             );
-            let name = plan.get_attr("rounding_helper").unwrap();
+            let name = plan.rounding_helper.as_str();
             cases.push_str(&format!("[{name}, {precision}, {increment:?}],"));
             plans.push(plan);
         }
@@ -902,10 +866,7 @@ fn compiled_grouping_covers_width_boundaries_padding_and_long_exact_values() {
                     numbers.minimum_grouping_digits = grouping;
                     let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
                     let name = format!("group{primary}_{secondary}_{minimum}_g{grouping}");
-                    generated.push_str(&crate::templates::render(
-                        "formatters/number",
-                        minijinja::context! { name => &name, plan => plan.clone(), exported => false },
-                    ));
+                    generated.push_str(&plan.render(&name, false));
                     cases.push_str(&format!(
                         "[{name}, {primary}, {secondary}, {minimum}, {:?}, {grouping}],",
                         numbers.group_symbol

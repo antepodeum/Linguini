@@ -190,17 +190,14 @@ fn currency_display_fixture_shares_precision_and_digit_helpers() {
             locale, code, accounting, "code",
         )
         .unwrap();
-        let plan = number_plan_context(&compiled, &mut bindings);
+        let plan = compile_number(compiled, &mut bindings);
         let name = format!(
             "currency_{}_{}_{}",
             locale.replace('-', "_"),
             code,
             if accounting { "accounting" } else { "standard" }
         );
-        source.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! { name,plan => plan.clone(),exported => true },
-        ));
+        source.push_str(&plan.render(&name, true));
         plans.push(plan);
     }
     source.push_str(&number_helpers(&plans));

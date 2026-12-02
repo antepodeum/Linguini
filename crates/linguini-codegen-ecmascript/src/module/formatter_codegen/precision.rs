@@ -1,73 +1,79 @@
 //! Input-shape proofs shared by every caller of a generated precision helper.
 
+use super::CompiledNumber;
+use linguini_codegen::NumberPrecisionPlan;
+use minijinja::{context, Value};
 use std::collections::BTreeMap;
 
-use minijinja::{context, Value};
-
+#[derive(Default)]
 pub(super) struct PrecisionHelpers {
-    pub rounding: Vec<Value>,
-    pub padding: Vec<Value>,
-    pub variable_rounding: bool,
-    pub fraction_bounded: bool,
+    rounding: Widths,
+    padding: Widths,
+}
+
+// Keep the established lexical order of the emitted digit counts.
+type Widths = BTreeMap<String, (u16, Option<u8>)>;
+
+fn require(groups: &mut Widths, digits: u16, width: Option<u8>) {
+    let (_, common) = groups.entry(digits.to_string()).or_insert((digits, width));
+    // A caller with unknown integer width invalidates the proof for this helper.
+    *common = common
+        .zip(width)
+        .map(|(previous, current)| previous.max(current));
 }
 
 impl PrecisionHelpers {
-    pub fn for_plans(plans: &[Value], maximum_digits: usize) -> Self {
-        let rounding = groups(plans, "max_significant");
-        let fixed = rounding.len() == 1
-            && rounding[0].1 == Some(1)
-            && (1..=maximum_digits).contains(&digits(&rounding[0].0, "max_significant"));
-        let variable_rounding = !fixed && !rounding.is_empty();
-        let fraction_bounded = rounding.iter().all(|(plan, width)| {
-            width.is_some() && digits(plan, "max_significant") <= maximum_digits
-        });
-        Self {
-            rounding: rounding.into_iter().map(|(plan, integer_width)| {
-                let maximum = digits(&plan, "max_significant");
-                context! { plan, integer_width, fixed_fraction => fixed.then_some(maximum.saturating_sub(1)), name => format!("roundTo{maximum}SignificantDigits") }
-            }).collect(),
-            padding: groups(plans, "min_significant").into_iter().map(|(plan, integer_width)| {
-                context! { plan, normalized => integer_width.is_some() }
-            }).collect(),
-            variable_rounding,
-            fraction_bounded,
-        }
-    }
-}
-
-/// A non-normalized caller invalidates the proof for the entire shared helper.
-/// String keys retain the established helper ordering.
-fn groups(plans: &[Value], key: &str) -> Vec<(Value, Option<usize>)> {
-    let mut groups = BTreeMap::<String, (Value, Option<usize>)>::new();
-    for plan in plans {
-        let precision = plan.get_attr(key).expect("compiled precision field");
-        if precision.is_none()
-            || (key == "min_significant"
-                && !plan.get_attr("fixed_significant_zero").unwrap().is_none())
-        {
-            continue;
-        }
-        let width = if !plan.get_attr("exponent_digits").unwrap().is_none()
-            && !plan.get_attr("max_significant").unwrap().is_none()
-        {
-            Some(digits(plan, "scientific_carry_width"))
-        } else {
-            None
+    pub fn include(&mut self, number: &CompiledNumber) {
+        let plan = &number.model;
+        let width = match plan.precision() {
+            NumberPrecisionPlan::Significant { maximum, .. } => {
+                let width = plan
+                    .scientific
+                    .as_ref()
+                    .map(|s| s.integer_digits.max(s.exponent_step));
+                require(&mut self.rounding, maximum, width);
+                width
+            }
+            NumberPrecisionPlan::Fraction | NumberPrecisionPlan::Unlimited => None,
         };
-        let entry = groups
-            .entry(precision.to_string())
-            .or_insert_with(|| (plan.clone(), Some(0)));
-        entry.1 = entry
-            .1
-            .zip(width)
-            .map(|(previous, current)| previous.max(current));
+        if !number.fixed_significant {
+            if let Some(minimum) = plan.minimum_significant_digits() {
+                require(&mut self.padding, minimum, width);
+            }
+        }
     }
-    groups.into_values().collect()
-}
 
-fn digits(plan: &Value, key: &str) -> usize {
-    plan.get_attr(key)
-        .expect("compiled digit field")
-        .as_usize()
-        .expect("nonnegative digit count")
+    pub fn context(self, limit: usize) -> Value {
+        let entries = &self.rounding;
+        let fixed = entries.len() == 1
+            && entries
+                .values()
+                .copied()
+                .next()
+                .is_some_and(|(digits, width)| {
+                    width == Some(1) && (1..=limit).contains(&usize::from(digits))
+                });
+        let variable = !fixed && !entries.is_empty();
+        let bounded = entries
+            .values()
+            .copied()
+            .all(|(digits, width)| width.is_some() && usize::from(digits) <= limit);
+        let rounding: Vec<_> = self.rounding.into_values().map(|(digits, width)| context! {
+            digits, integer_width => width, fixed_fraction => fixed.then_some(digits.saturating_sub(1)),
+            name => format!("roundTo{digits}SignificantDigits"),
+        }).collect();
+        let padding: Vec<_> = self
+            .padding
+            .into_values()
+            .map(|(digits, width)| {
+                context! {
+                    digits, normalized => width.is_some()
+                }
+            })
+            .collect();
+        context! {
+            significant_plans => rounding, padding_plans => padding,
+            significant_fraction_rounding => variable, significant_fraction_bounded => bounded,
+        }
+    }
 }

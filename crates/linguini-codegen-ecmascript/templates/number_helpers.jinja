@@ -124,20 +124,20 @@ function shiftScientificMantissa(decimal, shift) {
   };
 }
 
-{% endif %}{% for entry in significant_plans %}{% set plan = entry.plan %}{% if entry.fixed_fraction is not none %}{% with fraction_digits=entry.fixed_fraction, increment="1", name=entry.name, normalized_significant=true %}{% include "number_rounding" %}{% endwith %}
+{% endif %}{% for entry in significant_plans %}{% if entry.fixed_fraction is not none %}{% with fraction_digits=entry.fixed_fraction, increment="1", name=entry.name, normalized_significant=true %}{% include "number_rounding" %}{% endwith %}
 {% else %}/**
  * @param {__lgl_Decimal} decimal
  * @returns {{ "{{" }} integer: string, fraction: string }}
  */
-function roundTo{{ plan.max_significant }}SignificantDigits(decimal) {
+function roundTo{{ entry.digits }}SignificantDigits(decimal) {
 {% if entry.integer_width is not none %}  if (decimal.integer === "0") return { integer: "0", fraction: "" };
-{% if entry.integer_width <= plan.max_significant %}  return roundGeneratedFraction(decimal, {% if entry.integer_width == 1 %}{{ plan.max_significant - 1 }}{% else %}{{ plan.max_significant }} - decimal.integer.length{% endif %});
-{% else %}  const cut = {{ plan.max_significant }};
+{% if entry.integer_width <= entry.digits %}  return roundGeneratedFraction(decimal, {% if entry.integer_width == 1 %}{{ entry.digits - 1 }}{% else %}{{ entry.digits }} - decimal.integer.length{% endif %});
+{% else %}  const cut = {{ entry.digits }};
 {% endif %}{% else %}  const combined = `${decimal.integer}${decimal.fraction}`;
   const first = combined.search(/[1-9]/);
   if (first < 0) return { integer: "0", fraction: "" };
-  const cut = first + {{ plan.max_significant }};
-{% endif %}{% if entry.integer_width is none or entry.integer_width > plan.max_significant %}  if (cut >= decimal.integer.length) {
+  const cut = first + {{ entry.digits }};
+{% endif %}{% if entry.integer_width is none or entry.integer_width > entry.digits %}  if (cut >= decimal.integer.length) {
     return roundGeneratedFraction(decimal, cut - decimal.integer.length);
   }
 
@@ -150,17 +150,17 @@ function roundTo{{ plan.max_significant }}SignificantDigits(decimal) {
 {% endif -%}
 }
 
-{% endif %}{% endfor %}{% for entry in padding_plans %}{% set plan = entry.plan %}/**
+{% endif %}{% endfor %}{% for entry in padding_plans %}/**
  * @param {string} integer
  * @param {string} fraction
  * @returns {string}
  */
-function padTo{{ plan.min_significant }}SignificantDigits(integer, fraction) {
+function padTo{{ entry.digits }}SignificantDigits(integer, fraction) {
 {% if entry.normalized %}  const current = integer === "0" ? 1 : integer.length + fraction.length;
 {% else %}  const combined = `${integer}${fraction}`;
   const first = combined.search(/[1-9]/);
   const current = first < 0 ? 1 : combined.length - first;
-{% endif %}  return fraction.padEnd(fraction.length + Math.max(0, {{ plan.min_significant }} - current), "0");
+{% endif %}  return fraction.padEnd(fraction.length + Math.max(0, {{ entry.digits }} - current), "0");
 }
 
 {% endfor %}{% for plan in rounding_plans %}{% with fraction_digits=plan.max_fraction, increment=plan.rounding, half=plan.rounding_half, half_fraction=plan.rounding_half_fraction, name=plan.rounding_helper %}{% include "number_rounding" %}{% endwith %}

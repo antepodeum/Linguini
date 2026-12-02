@@ -25,14 +25,9 @@ fn wide_numeric_quanta_match_independent_exact_half_up_results() {
             case["quantum"].as_str(),
         )
         .unwrap();
-        let plan = number_plan_context(&compiled, &mut bindings);
+        let plan = compile_number(compiled, &mut bindings);
         let name = format!("wideQuantum{index}");
-        source.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! {
-                name, plan => plan.clone(), exported => false,
-            },
-        ));
+        source.push_str(&plan.render(&name, false));
         plans.push(plan);
         for sample in case["samples"].as_array().unwrap() {
             checks.push_str(&format!(
@@ -230,10 +225,7 @@ fn rounding_padding_matches_selected_minima_and_retains_quantum_rounding() {
         pattern.positive.primary_group_size = None;
         let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
         let name = format!("minimum{minimum}");
-        source.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! {name,plan=>plan.clone(),exported=>false},
-        ));
+        source.push_str(&plan.render(&name, false));
         plans.push(plan);
         for (value, integer, fraction) in [
             ("1", "1", ""),

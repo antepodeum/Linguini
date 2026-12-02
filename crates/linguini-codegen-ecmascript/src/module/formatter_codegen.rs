@@ -1,17 +1,25 @@
 //! Locale formatter lowering and demand-selected runtime assembly.
 
-use linguini_codegen::DateFieldKind as Field;
+use linguini_codegen::{DateFieldKind as Field, NumberFormatPlan};
 
 mod calendar;
 mod date_fields;
+mod number;
+mod number_helpers;
 mod number_output;
+mod precision;
 mod week;
+
+use number::{compile_number, CompiledNumber};
+use number_helpers::number_helpers;
 
 #[cfg(test)]
 use super::formatter_helpers::{date_formatter_helpers, week_year_formatter_helper};
+use linguini_cldr::{compiled_date_formatting, compiled_number_formatting};
 #[cfg(test)]
-use linguini_cldr::NumberPattern;
-use linguini_cldr::{compiled_date_formatting, compiled_number_formatting, NumberPaddingPosition};
+use linguini_cldr::{NumberPaddingPosition, NumberPattern};
+#[cfg(test)]
+use linguini_codegen::NumberPrecisionPlan;
 
 use super::formatter_helpers::{digit_formatter_helper, digit_lookup, DigitBindings};
 
@@ -37,8 +45,7 @@ pub(super) fn formatter_data_declaration(
             .digits
     }));
     let mut output = crate::templates::render("formatters/types", context! { needs_number });
-    let mut plans = Vec::new();
-    let mut numeric_bindings: Vec<(linguini_codegen::NumberFormatPlan, String)> = Vec::new();
+    let mut numeric_bindings: Vec<(CompiledNumber, String)> = Vec::new();
     let mut date_bindings: Vec<(DateFormatterPlan, String)> = Vec::new();
     let mut date_helpers = DateHelperRequirements::default();
     let mut week_plans = Vec::new();
@@ -48,28 +55,21 @@ pub(super) fn formatter_data_declaration(
         match request.options() {
             Formatter::Number(_) | Formatter::Currency(_) => {
                 let selected = match request.options() {
-                    Formatter::Number(options) => {
-                        linguini_codegen::NumberFormatPlan::number(locale, options.style)
-                    }
-                    Formatter::Currency(options) => {
-                        linguini_codegen::NumberFormatPlan::currency(locale, options)
-                    }
+                    Formatter::Number(options) => NumberFormatPlan::number(locale, options.style),
+                    Formatter::Currency(options) => NumberFormatPlan::currency(locale, options),
                     Formatter::Date(_) => unreachable!("numeric request"),
                 }
                 .expect("validated CLDR number formatting plan");
-                if let Some((_, binding)) =
-                    numeric_bindings.iter().find(|(plan, _)| *plan == selected)
+                if let Some((_, binding)) = numeric_bindings
+                    .iter()
+                    .find(|(number, _)| number.model == selected)
                 {
                     output.push_str(&formatter_alias(&name, binding, export_helpers));
                     continue;
                 }
-                let plan = number_plan_context(&selected, &mut digit_bindings);
-                plans.push(plan.clone());
-                output.push_str(&crate::templates::render(
-                    "formatters/number",
-                    context! { name => &name, plan, exported => export_helpers },
-                ));
-                numeric_bindings.push((selected, name));
+                let number = compile_number(selected, &mut digit_bindings);
+                output.push_str(&number.render(&name, export_helpers));
+                numeric_bindings.push((number, name));
             }
             Formatter::Date(_) => {
                 let dates = compiled_date_formatting(locale).expect("validated date locale");
@@ -103,7 +103,9 @@ pub(super) fn formatter_data_declaration(
         }
     }
     if needs_number {
-        output.push_str(&number_helpers(&plans));
+        output.push_str(&number_helpers(
+            numeric_bindings.iter().map(|(number, _)| number),
+        ));
     }
     if needs_date {
         output.push_str(&crate::templates::render(
@@ -126,9 +128,9 @@ pub(super) fn formatter_data_declaration(
     }
     if date_helpers.digits {
         let dates = compiled_date_formatting(locale).expect("validated date locale");
-        if !plans
+        if !numeric_bindings
             .iter()
-            .any(|plan| plan.get_attr("digits").unwrap() == minijinja::Value::from(dates.digits))
+            .any(|(number, _)| number.model.digits == dates.digits)
         {
             output.push_str(&digit_formatter_helper(dates.digits));
         }
@@ -136,53 +138,7 @@ pub(super) fn formatter_data_declaration(
     output
 }
 
-fn number_helpers(plans: &[minijinja::Value]) -> String {
-    use minijinja::context;
-    use std::collections::BTreeMap;
-    let unique = |key: &str, selected: &dyn Fn(&minijinja::Value) -> bool| {
-        plans
-            .iter()
-            .filter(|plan| selected(plan))
-            .map(|plan| {
-                (
-                    plan.get_attr(key)
-                        .expect("compiled number-plan field")
-                        .to_string(),
-                    plan.clone(),
-                )
-            })
-            .collect::<BTreeMap<_, _>>()
-            .into_values()
-            .collect::<Vec<_>>()
-    };
-    let present = |plan: &minijinja::Value, key: &str| !plan.get_attr(key).unwrap().is_none();
-    let precision = precision::PrecisionHelpers::for_plans(plans, MAX_NUMBER_DECIMAL_DIGITS);
-    let mut output = crate::templates::render(
-        "number_helpers",
-        context! {
-            rounding_plans => unique("rounding_helper", &|plan| !present(plan, "max_significant") && plan.get_attr("unlimited_precision").unwrap() != minijinja::Value::from(true)),
-            scale_plans => unique("scale", &|plan| plan.get_attr("scale").unwrap() != minijinja::Value::from(1)),
-            significant_plans => precision.rounding,
-            padding_plans => precision.padding,
-            significant_fraction_rounding => precision.variable_rounding,
-            significant_fraction_bounded => precision.fraction_bounded,
-            max_decimal_digits => MAX_NUMBER_DECIMAL_DIGITS,
-            scientific_plans => unique("scientific_helper", &|plan| present(plan, "exponent_digits")),
-            scientific_shift => plans.iter().any(|plan| present(plan, "exponent_digits") && !present(plan, "carry_fraction") && plan.get_attr("unlimited_precision").unwrap() != minijinja::Value::from(true)),
-        },
-    );
-    for plan in unique("digit_helper", &|plan| present(plan, "digit_helper")) {
-        output.push_str(&crate::templates::render(
-            "digit_helpers",
-            context! { name => plan.get_attr("digit_helper").unwrap(), lookup => plan.get_attr("digit_lookup").unwrap() },
-        ));
-    }
-    output
-}
-
 const MAX_NUMBER_DECIMAL_DIGITS: usize = 8192;
-
-mod precision;
 
 #[cfg(test)]
 fn number_plan(
@@ -191,128 +147,10 @@ fn number_plan(
     numbers: &linguini_cldr::NumberFormatData,
     rounding: Option<&str>,
     digit_bindings: &mut DigitBindings,
-) -> minijinja::Value {
-    let plan = linguini_codegen::NumberFormatPlan::new(pattern, symbol, numbers, rounding)
+) -> CompiledNumber {
+    let plan = NumberFormatPlan::new(pattern, symbol, numbers, rounding)
         .expect("validated CLDR number formatting plan");
-    number_plan_context(&plan, digit_bindings)
-}
-
-fn number_plan_context(
-    plan: &linguini_codegen::NumberFormatPlan,
-    digit_bindings: &mut DigitBindings,
-) -> minijinja::Value {
-    use minijinja::context;
-    let rounding = &plan.rounding;
-    let grouping = plan.grouping;
-    let scientific = plan.scientific.as_ref();
-    let significant = match plan.precision() {
-        linguini_codegen::NumberPrecisionPlan::Significant { minimum, maximum } => {
-            Some((minimum, maximum))
-        }
-        _ => None,
-    };
-    let scientific_helper = scientific.map(|scientific| {
-        if scientific.exponent_step > 1 {
-            format!("engineeringWith{}IntegerDigits", scientific.exponent_step)
-        } else if scientific.integer_digits != 1 {
-            format!("scientificWith{}IntegerDigits", scientific.integer_digits)
-        } else {
-            "scientificGeneratedDecimal".to_owned()
-        }
-    });
-    // Significant rounding already pads nonzero mantissas. Zero alone needs a
-    // literal suffix; engineering carries may shorten the remaining fraction.
-    let fixed_significant_zero = scientific
-        .and(significant)
-        .filter(|(minimum, maximum)| {
-            minimum == maximum
-                && *maximum > 0
-                && plan.minimum_significant_digits() == Some(*minimum)
-        })
-        .map(|(_, maximum)| "0".repeat(usize::from(maximum) - 1));
-    let padding = number_padding_context(plan);
-    let output = number_output::layout(
-        plan,
-        padding.as_ref().map(|(position, _)| *position),
-        fixed_significant_zero.as_deref(),
-    );
-    let padding = padding.map(|(_, values)| values);
-    let rounding_helper = if rounding.increment == "1" {
-        format!("roundTo{}FractionDigits", rounding.fraction_digits)
-    } else {
-        format!(
-            "roundTo{}FractionDigitsIncrement{}",
-            rounding.fraction_digits, rounding.increment
-        )
-    };
-    context! {
-        output, prefix => &plan.affixes.prefix, suffix => &plan.affixes.suffix,
-        negative_prefix => &plan.affixes.negative_prefix, negative_suffix => &plan.affixes.negative_suffix,
-        min_integer => plan.min_integer_digits, min_fraction => plan.minimum_fraction_digits(),
-        omit_integer_zero => plan.can_omit_integer_zero(),
-        max_fraction => plan.max_fraction_digits, primary_group => grouping.map(|group| group.primary_size),
-        grouping_threshold => grouping.map(|group| group.threshold), secondary_group => grouping.map(|group| group.secondary_size),
-        decimal_symbol => plan.decimal_symbol, group_symbol => plan.group_symbol, digits => plan.digits, digit_lookup => digit_lookup(plan.digits),
-        decimal_separator_always => plan.decimal_separator_always,
-        digit_helper => digit_bindings.binding(plan.digits),
-        scale => plan.scale, scale_shift => plan.scale_shift,
-        min_significant => plan.minimum_significant_digits(),
-        max_significant => significant.map(|(_, maximum)| maximum),
-        fixed_significant_zero,
-        rounding_helper, rounding => &rounding.increment, rounding_half => &rounding.half_integer,
-        rounding_half_fraction => rounding.half_fraction,
-        exponent_digits => scientific.map(|scientific| scientific.exponent_digits),
-        exponential_symbol => scientific.map(|scientific| scientific.separator),
-        minus_sign => scientific.map(|scientific| scientific.negative_sign),
-        exponent_plus => scientific.map(|scientific| scientific.positive_sign),
-        carry_fraction => scientific.and_then(|scientific| scientific.carry_fraction.as_deref()), padding,
-        scientific_helper,
-        scientific_integer_digits => scientific.map_or(1, |scientific| scientific.integer_digits),
-        scientific_exponent_step => scientific.map_or(1, |scientific| scientific.exponent_step),
-        scientific_carry_width => scientific.map_or(1, |scientific| scientific.integer_digits.max(scientific.exponent_step)),
-        scientific_carry_integer => scientific.map(|scientific| if scientific.integer_digits == 0 { "0".to_owned() } else { "1".to_owned() + &"0".repeat(usize::from(scientific.integer_digits) - 1) }),
-        unlimited_precision => plan.precision() == linguini_codegen::NumberPrecisionPlan::Unlimited,
-    }
-}
-
-fn number_padding_context(
-    plan: &linguini_codegen::NumberFormatPlan,
-) -> Option<(NumberPaddingPosition, minijinja::Value)> {
-    use minijinja::context;
-    let padding = plan.padding.as_ref()?;
-    let exponent_sign_width = plan.scientific.as_ref().and_then(|scientific| {
-        let positive = scientific.positive_sign.chars().count();
-        let negative = scientific.negative_sign.chars().count();
-        (positive != negative).then(|| context! { positive, negative })
-    });
-    let scientific_width = plan.scientific.as_ref().map_or(0, |scientific| {
-        scientific.separator.chars().count()
-            + if exponent_sign_width.is_none() {
-                scientific.positive_sign.chars().count()
-            } else {
-                0
-            }
-    });
-    let available_width = |prefix: &str, suffix: &str| {
-        usize::from(padding.width)
-            .saturating_sub(prefix.chars().count() + suffix.chars().count() + scientific_width)
-    };
-    let positive_width = available_width(&plan.affixes.prefix, &plan.affixes.suffix);
-    let negative_width =
-        available_width(&plan.affixes.negative_prefix, &plan.affixes.negative_suffix);
-    if positive_width == 0 && negative_width == 0 {
-        return None;
-    }
-    // Each digit substitution replaces one scalar with one scalar. Measure the body
-    // before substitution and correct only the selected separators' UTF-16 widths.
-    let surrogates = |text: &str| text.encode_utf16().count() - text.chars().count();
-    Some((
-        padding.position,
-        context! {
-            character => padding.character.to_string(), positive_width, negative_width, exponent_sign_width,
-            decimal_surrogates => surrogates(plan.decimal_symbol), group_surrogates => surrogates(plan.group_symbol),
-        },
-    ))
+    compile_number(plan, digit_bindings)
 }
 
 #[derive(Default)]

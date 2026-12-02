@@ -44,10 +44,7 @@ fn compiled_padding_preserves_positions_and_literal_codepoints() {
                 });
                 let name = format!("padding{locale_index}_{position_index}_{character_index}");
                 let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
-                source.push_str(&crate::templates::render(
-                    "formatters/number",
-                    minijinja::context! { name => &name, plan => plan.clone(), exported => false },
-                ));
+                source.push_str(&plan.render(&name, false));
                 plans.push(plan);
                 for (input, prefix, number, count) in [
                     ("1", "pre", "1.0", 4),
@@ -200,10 +197,7 @@ fn padding_width_uses_compiled_scalar_widths_without_iterating_text() {
         pattern.negative = Some(negative);
         let base_name = format!("paddingBase{index}");
         let base_plan = number_plan(&pattern, None, &numbers, None, &mut bindings);
-        source.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! { name => &base_name, plan => base_plan.clone(), exported => false },
-        ));
+        source.push_str(&base_plan.render(&base_name, false));
         plans.push(base_plan);
         for width in [0, 6, 14, 24] {
             for (position_index, position) in [
@@ -222,10 +216,7 @@ fn padding_width_uses_compiled_scalar_widths_without_iterating_text() {
                 });
                 let name = format!("padding{index}_{width}_{position_index}");
                 let plan = number_plan(&pattern, None, &numbers, None, &mut bindings);
-                let emitted = crate::templates::render(
-                    "formatters/number",
-                    minijinja::context! { name => &name, plan => plan.clone(), exported => true },
-                );
+                let emitted = plan.render(&name, true);
                 if width == 0 {
                     assert!(!emitted.contains("const padding"));
                     assert!(!emitted.contains("paddingWidth"));

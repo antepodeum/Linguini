@@ -98,12 +98,9 @@ fn numeric_style_fixtures_share_only_selected_helpers() {
         for case in corpus(style)["cases"].as_array().unwrap() {
             let locale = case["locale"].as_str().unwrap();
             let compiled = linguini_codegen::NumberFormatPlan::parse_number(locale, style).unwrap();
-            let plan = number_plan_context(&compiled, &mut bindings);
+            let plan = compile_number(compiled, &mut bindings);
             let name = format!("{style}_{}", locale.replace('-', "_"));
-            source.push_str(&crate::templates::render(
-                "formatters/number",
-                minijinja::context! {name,plan => plan.clone(),exported => true},
-            ));
+            source.push_str(&plan.render(&name, true));
             plans.push(plan);
         }
         source.push_str(&number_helpers(&plans));

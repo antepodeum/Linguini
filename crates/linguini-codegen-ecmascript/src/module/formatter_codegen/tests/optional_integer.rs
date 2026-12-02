@@ -19,12 +19,7 @@ fn zero_integer_is_omitted_only_when_the_selected_fraction_requires_it() {
     for case in cases::CASES {
         let (numbers, pattern) = case.formatting();
         let plan = number_plan(&pattern, None, &numbers, None, &mut bindings);
-        source.push_str(&crate::templates::render(
-            "formatters/number",
-            minijinja::context! {
-                name => case.name, plan => plan.clone(), exported => true,
-            },
-        ));
+        source.push_str(&plan.render(case.name, true));
         plans.push(plan);
         for (input, expected) in case.samples {
             checks.push_str(&format!(

@@ -2424,8 +2424,9 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       message closure. Deduplicate genuinely shared operations without importing whole formatter,
       plural, locale, or message runtimes. Emit no unused helper, data entry, option dispatcher,
       inactive locale, or scaffolding in initial page delivery; integrate with ESM-A3/MOD-A4.
-      Numeric scale/scientific/significant/padding helpers now have independent demand flags,
-      verified by isolated generated/executed plans and absence checks for unselected helpers.
+      The emitter selects and deduplicates numeric helpers from the typed number plans.
+      Each used digit alphabet is projected once. Isolated and shared generated-module tests
+      verify the selected scale, scientific, precision, and padding helpers.
       Significant helpers now combine every caller's shape before omitting first-digit scans,
       unreachable integer rounding, or derived fraction-limit checks (GEN-A84). Mixed ordinary
       callers preserve the general path regardless of request order. All 800 ICU expectations
