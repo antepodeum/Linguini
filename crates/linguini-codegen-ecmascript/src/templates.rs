@@ -62,6 +62,12 @@ template_macros!(signature, "types/signature", {
     callable_jsdoc(parameters: minijinja::Value),
 });
 
+template_macros!(fraction, "formatters/number_fraction", {
+    unlimited(), fixed_significant(zero: &str, maximum: u16, engineering: bool),
+    fixed_fraction(width: u8, pad: bool), trim(input: &str, reuse_input: bool),
+    trim_after(minimum: u8, input: &str, reuse_input: bool),
+});
+
 template_macros!(doc_tag, "types/doc_tag", {
     overload(), param(name: &str, ty: &str), returns(ty: &str), typedef(name: &str, ty: &str),
 });

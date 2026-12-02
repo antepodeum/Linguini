@@ -231,7 +231,11 @@ fn number_plan_context(
         })
         .map(|(_, maximum)| "0".repeat(usize::from(maximum) - 1));
     let padding = number_padding_context(plan);
-    let output = number_output::layout(plan, padding.as_ref().map(|(position, _)| *position));
+    let output = number_output::layout(
+        plan,
+        padding.as_ref().map(|(position, _)| *position),
+        fixed_significant_zero.as_deref(),
+    );
     let padding = padding.map(|(_, values)| values);
     let rounding_helper = if rounding.increment == "1" {
         format!("roundTo{}FractionDigits", rounding.fraction_digits)
