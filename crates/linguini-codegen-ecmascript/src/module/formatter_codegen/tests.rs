@@ -731,6 +731,23 @@ fn known_fraction_presence_removes_branches_without_changing_optional_or_signifi
         )),
         "prefix١,٢٣٥tail"
     );
+
+    pattern.positive.prefix = NumberAffix::Literal("");
+    pattern.negative = Some(pattern.positive);
+    let plan = number_plan(&pattern, None, &numbers, None, &mut digit_bindings);
+    let source = crate::templates::render(
+        "formatters/number",
+        minijinja::context! {name => "formatUnsigned", plan => plan.clone(), exported => false},
+    );
+    assert!(!source.contains("prefix"));
+    assert!(source.contains("return localized + suffix;"));
+    assert_eq!(
+        execute(&format!(
+            "{source}{}console.log(formatUnsigned('-1234.5'));",
+            number_helpers(&[plan])
+        )),
+        "١,٢٣٥tail"
+    );
 }
 
 #[test]

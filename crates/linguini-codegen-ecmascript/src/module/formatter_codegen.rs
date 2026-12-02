@@ -4,6 +4,7 @@ use linguini_codegen::DateFieldKind as Field;
 
 mod calendar;
 mod date_fields;
+mod number_output;
 mod week;
 
 #[cfg(test)]
@@ -230,6 +231,8 @@ fn number_plan_context(
         })
         .map(|(_, maximum)| "0".repeat(usize::from(maximum) - 1));
     let padding = number_padding_context(plan);
+    let output = number_output::layout(plan, padding.as_ref().map(|(position, _)| *position));
+    let padding = padding.map(|(_, values)| values);
     let rounding_helper = if rounding.increment == "1" {
         format!("roundTo{}FractionDigits", rounding.fraction_digits)
     } else {
@@ -239,7 +242,7 @@ fn number_plan_context(
         )
     };
     context! {
-        prefix => &plan.affixes.prefix, suffix => &plan.affixes.suffix,
+        output, prefix => &plan.affixes.prefix, suffix => &plan.affixes.suffix,
         negative_prefix => &plan.affixes.negative_prefix, negative_suffix => &plan.affixes.negative_suffix,
         min_integer => plan.min_integer_digits, min_fraction => plan.minimum_fraction_digits(),
         omit_integer_zero => plan.can_omit_integer_zero(),
@@ -268,7 +271,9 @@ fn number_plan_context(
     }
 }
 
-fn number_padding_context(plan: &linguini_codegen::NumberFormatPlan) -> Option<minijinja::Value> {
+fn number_padding_context(
+    plan: &linguini_codegen::NumberFormatPlan,
+) -> Option<(NumberPaddingPosition, minijinja::Value)> {
     use minijinja::context;
     let padding = plan.padding.as_ref()?;
     let exponent_sign_width = plan.scientific.as_ref().and_then(|scientific| {
@@ -297,11 +302,13 @@ fn number_padding_context(plan: &linguini_codegen::NumberFormatPlan) -> Option<m
     // Each digit substitution replaces one scalar with one scalar. Measure the body
     // before substitution and correct only the selected separators' UTF-16 widths.
     let surrogates = |text: &str| text.encode_utf16().count() - text.chars().count();
-    Some(context! {
-        character => padding.character.to_string(), positive_width, negative_width, exponent_sign_width,
-        decimal_surrogates => surrogates(plan.decimal_symbol), group_surrogates => surrogates(plan.group_symbol),
-        position => match padding.position { NumberPaddingPosition::BeforePrefix => 0, NumberPaddingPosition::AfterPrefix => 1, NumberPaddingPosition::BeforeSuffix => 2, NumberPaddingPosition::AfterSuffix => 3 },
-    })
+    Some((
+        padding.position,
+        context! {
+            character => padding.character.to_string(), positive_width, negative_width, exponent_sign_width,
+            decimal_surrogates => surrogates(plan.decimal_symbol), group_surrogates => surrogates(plan.group_symbol),
+        },
+    ))
 }
 
 #[derive(Default)]

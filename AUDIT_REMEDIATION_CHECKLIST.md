@@ -2303,6 +2303,8 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       ownership evidence. Feature breadth (#9/#158/#178), finer specialization (OPT-A2/A4/A7),
       and composed-page/SSR delivery retain their separate open criteria.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Rust orders numeric output from the typed CLDR padding position. Equal empty positive and
+      negative prefixes emit no binding or concatenation. Execution covers all four positions.
       Unused year/era policies now normalize after resolving selected symbols and constant eras
       (GEN-A154). Equivalent five-calendar `F` requests share one body for each locale/offset,
       retaining separate validation/getter reads, selected text, and distinct live year/era/week
