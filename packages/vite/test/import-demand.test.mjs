@@ -58,6 +58,21 @@ test('deferred export demand recognizes ignored results and finite computed keys
   ]) assert.throws(()=>selected(`import('./lazy.js').then(${callback})`),/callback arguments/,callback);
 });
 
+test('block-local awaited namespaces retain exactly their proven member reads', () => {
+  const selected = (statements, kind='const') => analyzeDeferredImports({parse:parseAst},
+    `async function action(){${kind} mod=await import('./lazy.js');${statements}}`)[0].exports;
+  assert.deepEqual(selected('return [mod.title,()=>mod["action"]]'), ['action','title']);
+  assert.deepEqual(selected('return 42'), []);
+  assert.equal(selected('return mod'), undefined);
+  assert.equal(selected('return mod.render()'), undefined);
+  assert.equal(selected('return mod.tag`text`'), undefined);
+  assert.equal(selected('return mod[choice]'), undefined);
+  assert.equal(selected('return eval("mod.title")'), undefined);
+  assert.equal(selected('return mod.title','let'), undefined);
+  assert.equal(selected('{ const mod=other; run(mod.title); }'), undefined);
+  assert.equal(selected('return {mod}'), undefined);
+});
+
 test('promise recovery forwards fulfilled namespace demand', () => {
   const selected = code => analyzeDeferredImports({parse:parseAst}, code)[0].exports;
   const load = "import('./lazy.js')";

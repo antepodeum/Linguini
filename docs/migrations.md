@@ -9,7 +9,9 @@ editor boundaries to update this file, public documentation, and executable test
 Rebuild the Vite application if a lazy import uses `.catch()` or `.finally()`. Page payload
 planning follows the fulfilled namespace through these handlers. For example,
 `import("./settings").catch(onError).then(mod => mod.title)` selects the messages used by
-`title`. Existing application handlers keep their execution order.
+`title`. Existing application handlers keep their execution order. A block-local
+`const mod = await import("./settings")` can also select just `mod.title` when every use
+of the binding reads a statically named export.
 
 ## Day of year
 

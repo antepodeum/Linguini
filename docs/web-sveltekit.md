@@ -76,7 +76,9 @@ re-enables CSR receives its own selected-locale payload before hydration.
 Deferred reads of messages already in the page payload reuse that preparation. Their unused
 module exports do not widen the page: the build checks what the page consumes across dynamic
 boundaries. When a lazy module needs additional messages, the adapter compiles only that
-additional closure into one file per locale. Calling the dynamic import prepares the selected
+additional closure into one file per locale. A block-local `const mod = await import("./action")`
+can read a specific export such as `mod.label`. Passing the namespace itself to another
+function makes its export demand opaque. Calling the dynamic import prepares the selected
 file before evaluating the module, preserving native namespace identity and live exports.
 No additional locale file is requested before the action. Repeated actions and other pages
 using the same closure reuse the browser cache. Locale changes prepare already activated
