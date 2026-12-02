@@ -7,8 +7,8 @@ editor boundaries to update this file, public documentation, and executable test
 ## Lazy exports with nested imports
 
 Adapters using `deferredVariants` can now split a lazy module that itself imports another
-module. The child can use messages common to all parent exports and load its own additional
-messages. The build reports an error if its required messages depend on which parent export ran.
+module. The child can reuse messages common to the parent exports that actually import it
+and load its own additional messages. The build reports an error if its required messages depend on which parent export ran.
 
 ## Localized GMT skeletons
 

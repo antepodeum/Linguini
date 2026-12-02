@@ -90,14 +90,15 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
       export async function two(){const {two}=await import('./leaf-lazy.js');return two();}`);
     const nested=initializer && !initialA;
     if(nested) await writeFile(child,childSource('init'));
-    const variant=(name,message)=>nested
+    const variant=(name,message,importsChild)=>importsChild
       ? `import {message as ${message}} from ${JSON.stringify(virtual(message))};
          export async function ${name}(){const {render}=await import('./leaf-detail.js');return ${message}()+render();}`
       : `export {message as ${name}} from ${JSON.stringify(virtual(message))};`;
-    await writeFile(target,`${variant('one','a')}
-      ${variant('two','b')}
+    const source=(one,two)=>`${variant('one','a',one)}
+      ${variant('two','b',two)}
       export {message as debug} from ${JSON.stringify(virtual('unused'))};
-      ${initializer?'import {message as init} from '+JSON.stringify(virtual('init'))+';globalThis.leafInitialization=init();':''}`);
+      ${initializer?'import {message as init} from '+JSON.stringify(virtual('init'))+';globalThis.leafInitialization=init();':''}`;
+    await writeFile(target,source(nested,nested));
     let receipt,plan;
     const run=(enabled=true)=>build({configFile:false,root,logLevel:'silent',plugins:[{
       name:'leaf-variant-demand',
@@ -144,6 +145,14 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
       // The descendant may also be reached without the export that supplied b.
       await writeFile(child,childSource('b'));
       await assert.rejects(run(),/parent paths supply different messages/);
+      // Only two supplies b. Giving it the sole import makes b guaranteed at the child.
+      await writeFile(target,source(false,true));
+      await run();
+      assert.deepEqual(receipt.deferred[child]['/'].fr.messages,['detail']);
+      // If only one imports the child instead, b has to arrive with that child.
+      await writeFile(target,source(true,false));
+      await run();
+      assert.deepEqual(receipt.deferred[child]['/'].fr.messages,['b','detail']);
     }
   }
 }

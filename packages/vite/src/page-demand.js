@@ -39,7 +39,7 @@ export async function pageMessagePlan(context,entries,config) {
     const variants = [];
     for (const variant of boundary.variants) {
       const usage = await analyzePage(context,[{id:boundary.id,exports:variant.names.map(name => [name])}],config,false,variant.receivers);
-      variants.push({exports:variant.names,messages:usage.messages});
+      variants.push({exports:variant.names,messages:usage.messages,deferred:usage.deferred});
       for (const name of usage.messages) messages.add(name);
       for (const id of usage.deferred) children.add(id);
     }
@@ -51,7 +51,7 @@ export async function pageMessagePlan(context,entries,config) {
   if (unmapped.length) {
     throw new Error(`Linguini cannot determine deferred boundaries for ${unmapped.join(', ')}`);
   }
-  const prepared = withPreparedMessages(initial,deferred);
+  const prepared = withPreparedMessages(initial,deferred,demands);
   const byId = new Map(prepared.map(boundary => [boundary.id,boundary]));
   for (const boundary of prepared) {
     // Export variants may read different messages already guaranteed by every
@@ -70,42 +70,44 @@ export async function pageMessagePlan(context,entries,config) {
       if (!config.deferredVariants) {
         throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; adapter must enable call-site preparation`);
       }
-      if (!canSplitBoundary(boundary,demands.get(boundary.id),initial,byId)) {
+      if (!canSplitBoundary(boundary,demands,initial,byId)) {
         throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; parent paths supply different messages needed by a deferred call`);
       }
-      boundary.messageVariants = demands.get(boundary.id);
+      boundary.messageVariants = demands.get(boundary.id).map(({exports,messages}) => ({exports,messages}));
     }
   }
   return {messages:initial.messages,deferred:prepared};
 }
 
 /** Splitting must preserve the prepared messages used to compile every downstream payload. */
-function canSplitBoundary(boundary,variants,initial,byId) {
+function canSplitBoundary(boundary,demands,initial,byId) {
   const available = new Set(boundary.available);
   const needed = new Set(boundary.messages.filter(name => !available.has(name)));
   const supplied = messages => messages.some(name => needed.has(name));
   if (initial.deferred.includes(boundary.id) && supplied(initial.messages)) return false;
   for (const parent of byId.values()) {
-    if (parent.deferred.includes(boundary.id) && (supplied(parent.messages) || supplied(parent.available))) return false;
+    if (!parent.deferred.includes(boundary.id)) continue;
+    if (supplied(parent.available) || demands.get(parent.id).some(variant =>
+      variant.deferred.includes(boundary.id) && supplied(variant.messages))) return false;
   }
-
   if (!boundary.deferred.length) return true;
 
-  // Every entry to this module prepares its common reads. Only conditional reads
-  // could be incorrectly treated as guaranteed by the union used for descendants.
-  const conditional = new Set(needed);
+  // A conditional parent read is reusable wherever all paths to the reader supply it.
+  // Follow only the outgoing imports of exports that actually prepared this message.
+  const variants = demands.get(boundary.id);
   for (const name of needed) {
-    if (variants.every(variant => variant.messages.includes(name))) conditional.delete(name);
-  }
-  const pending = [...boundary.deferred];
-  const visited = new Set();
-  while (pending.length) {
-    const id = pending.pop();
-    const child = byId.get(id);
-    if (!child || visited.has(id)) continue;
-    if (child.messages.some(name => conditional.has(name))) return false;
-    visited.add(id);
-    pending.push(...child.deferred);
+    const providers = variants.filter(variant => variant.messages.includes(name));
+    if (providers.length === variants.length) continue;
+    const pending = providers.flatMap(variant => variant.deferred);
+    const visited = new Set();
+    while (pending.length) {
+      const id = pending.pop();
+      const child = byId.get(id);
+      if (!child || visited.has(id)) continue;
+      if (child.messages.includes(name) && !child.available.includes(name)) return false;
+      visited.add(id);
+      pending.push(...child.deferred);
+    }
   }
   return true;
 }

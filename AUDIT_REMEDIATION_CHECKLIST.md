@@ -2023,7 +2023,9 @@ and the composed payload/SSR requirements below.
       A local destructuring declaration and a pass-through fulfillment handler also preserve
       finite export demand. The production fixture selects and executes one deferred message.
       Export-specific payloads can have deferred descendants when conditional parent messages
-      are independent of downstream reads. Shared reads remain available to children.
+      are independent of downstream reads. Each child inherits the messages supplied by every
+      parent export that can reach it. A message supplied only by a non-calling export remains
+      in the child payload.
       Conditional namespace keys select their finite alternatives together and check every
       possible method receiver. Both alternatives execute from one two-message payload.
       Narrowed namespace method calls also check the linked implementation for receiver reads.

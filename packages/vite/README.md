@@ -104,7 +104,8 @@ import, preserving module identity and initialization. When calling `ns.render()
 namespace, reference sibling exports by their local names inside `render`. A narrowed build
 rejects methods whose implementation can read the namespace through `this`. A lazy export can import a child with its own message set.
 Splitting requires equal parent guarantees for the selected messages. Descendants can reuse common
-parent messages. A descendant that reads a message prepared by only some variants is rejected.
+parent messages. If only one export imports a child, that child can also reuse messages prepared
+by that export. An overlap is ambiguous when some paths to the reader supply it and others do not.
 
 The optional `pageMessages.resolve(canonical)` asynchronously selects the client getter module
 and export for a message. SSR retains direct compiled message bindings. Build-only integration
