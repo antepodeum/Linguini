@@ -3087,6 +3087,9 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
 ### P2
 
 - [-] P2-1 — Complete the canonical JavaScript template backend and shared semantic models.
+      Rust selects return, guard, and switch fragments directly from typed decisions for forms
+      and functions. Single-key misses retain their observed selector in the error. A generated
+      project verifies one coercion on each success and failure path.
   `linguini-codegen` owns common types, requirements, and message dependency slicing.
   Canonical runtime extraction and shared type ownership are complete under ESM-M12/M13;
   earlier paired-target matrix receipts remain historical baselines. Exact composed-page demand,

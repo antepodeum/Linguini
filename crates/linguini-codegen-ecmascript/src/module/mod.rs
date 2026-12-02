@@ -1,6 +1,7 @@
 mod artifacts;
 mod decl;
 mod deps;
+mod dispatch;
 mod emit;
 mod entry;
 mod exports;

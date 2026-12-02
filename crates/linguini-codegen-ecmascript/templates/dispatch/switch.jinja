@@ -1,0 +1,4 @@
+{{ indent }}switch ({{ selector }}) {
+{% for arm in arms %}{% for key in arm.keys %}{{ indent }}  case {{ key|js }}:
+{% endfor %}{{ arm.body }}{% endfor %}{{ indent }}  default:
+{{ fallback }}{{ indent }}}

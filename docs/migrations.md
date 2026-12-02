@@ -1199,7 +1199,8 @@ generated output, declarations, and source maps are unchanged.
 ## Removed branch-table helper
 
 Regenerate output: generated `shared.js` and its declarations no longer export `selectBranch`.
-Static form and function dispatch already compiles to direct branches and returns. Applications
+Rebuilding also reduces a single accepted key without a default to one conditional. An unknown
+key still raises the same error after one evaluation of the selector. Applications
 should call generated messages/forms/functions instead of importing this obsolete implementation
 helper. Literal translation text containing `selectBranch(` no longer creates a false shared
 runtime import in physical message or semantic modules. Named-argument normalization is unchanged.

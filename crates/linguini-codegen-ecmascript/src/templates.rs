@@ -60,6 +60,16 @@ fragments!(DateFragment, "formatters/date_fields", {
     Year => "year",
 });
 
+fragments!(DispatchFragment, "dispatch", {
+    Bind => "bind",
+    Evaluate => "evaluate",
+    Return => "return",
+    Guard => "guard",
+    If => "if",
+    Switch => "switch",
+    Missing => "missing",
+});
+
 fragments!(ExpressionFragment, "expressions", {
     Object => "object",
     Concat => "concat",
@@ -109,7 +119,6 @@ fn environment() -> &'static EcmaTemplateEngine {
             "formatters/number",
             "formatters/number_fraction",
             "formatters/number_padding",
-            "dispatch",
             "dispatch_function",
             "selector",
             "local_function",
@@ -142,6 +151,7 @@ fn environment() -> &'static EcmaTemplateEngine {
             sources
                 .into_iter()
                 .chain(DateFragment::SOURCES.iter().copied())
+                .chain(DispatchFragment::SOURCES.iter().copied())
                 .chain(ExpressionFragment::SOURCES.iter().copied()),
         )
     })

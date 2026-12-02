@@ -134,10 +134,7 @@ pub fn map_expression(
     let decision = linguini_codegen::form_dispatch_plan(branches, selector, |text| {
         text_expression_with_context(text, &context, &BTreeMap::new(), options, facts)
     });
-    let body = crate::templates::render(
-        "dispatch",
-        minijinja::context! { node => decision_context(&decision, 0) },
-    );
+    let body = super::dispatch::body(&decision);
     let parameter_type = if dispatch.ty == "Plural" {
         render_jsdoc_type(&TypeModel::NumberInput)
     } else {
@@ -315,33 +312,7 @@ pub(super) fn function_dispatch_body(
         },
         |text| text_expression_with_context(text, context, default_formatters, options, facts),
     );
-    crate::templates::render(
-        "dispatch",
-        minijinja::context! { node => decision_context(&decision, 0) },
-    )
-}
-
-fn decision_context(
-    decision: &linguini_codegen::Decision<String, String>,
-    depth: usize,
-) -> minijinja::Value {
-    use linguini_codegen::Decision;
-    use minijinja::context;
-    match decision {
-        Decision::Return(value) => context! { kind => "return", value },
-        Decision::Branch {
-            selector,
-            arms,
-            fallback,
-        } => {
-            let arms: Vec<_> = arms.iter().map(|arm| context! { keys => &arm.keys, result => decision_context(&arm.result, depth + 1) }).collect();
-            context! {
-                kind => "branch", selector, arms,
-                fallback => fallback.as_ref().map(|node| decision_context(node, depth + 1)),
-                key_binding => format!("__lgl_key_{depth}"),
-            }
-        }
-    }
+    super::dispatch::body(&decision)
 }
 
 fn selector_expression(value: &str, plural: bool, coerce: bool, options: &EcmaOptions) -> String {

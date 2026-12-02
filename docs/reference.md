@@ -1572,7 +1572,8 @@ a bounded dispatch object for its explicitly allowed messages.
 Generated JavaScript and its declaration companion describe one implementation. Dispatch and
 message-argument normalization check own branches before `_` and `other` fallbacks;
 named arguments reject unknown own keys, including symbols.
-Static form/function dispatch uses direct decisions with merged equal results. Generated shared
+Static form/function dispatch merges equal results and uses a single conditional for one
+accepted key. Failed matches report the observed key without evaluating its selector again. Generated shared
 modules contain argument normalization; the obsolete `selectBranch` implementation/export is
 removed. Literal message text cannot select a dispatch runtime dependency.
 Numeric, currency, date, and digit formatting use canonical runtime templates;

@@ -1957,6 +1957,48 @@ fn project_codegen_internal_parameters_do_not_collide_with_source_names() {
 }
 
 #[test]
+fn single_dispatch_key_checks_the_selector_once_even_without_a_default() {
+    let schema = lower_schema(&parse_schema("enum Tone { formal }\nlabel(tone: Tone)\n").unwrap());
+    let locale = lower_locale(
+        &parse_locale("fn Label(Tone) {\n formal => Dear\n}\nlabel = {Label(tone)}\n").unwrap(),
+    );
+    let files = generate_project_files(
+        &schema,
+        &[EcmaLocaleModule {
+            locale: "en".to_owned(),
+            module: locale,
+        }],
+        &project_options("en"),
+    )
+    .unwrap();
+    let globals = files
+        .iter()
+        .find(|file| file.path == "locales/en/_globals.js")
+        .unwrap();
+    assert!(
+        !globals.contents.contains("switch ("),
+        "{}",
+        globals.contents
+    );
+    assert_eq!(
+        execute_project(
+            &files,
+            r#"
+import assert from "node:assert/strict";
+const { label } = await import("./locales/en.js");
+let reads = 0;
+const key = (name) => ({ toString() { reads++; return name; } });
+assert.equal(label({ tone: key("formal") }), "Dear");
+assert.throws(() => label({ tone: key("absent") }), { message: 'Linguini dispatch has no branch for key "absent"' });
+assert.equal(reads, 2);
+console.log("ok");
+"#
+        ),
+        "ok"
+    );
+}
+
+#[test]
 fn project_codegen_emits_nested_anonymous_function_dispatch() {
     let schema = lower_schema(
         &parse_schema(
