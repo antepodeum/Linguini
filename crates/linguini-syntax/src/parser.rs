@@ -1,4 +1,4 @@
-use chumsky::{input::IterInput, input::ValueInput, prelude::*};
+use chumsky::{input::ValueInput, prelude::*};
 
 mod locale_parser;
 #[cfg(test)]
@@ -70,7 +70,7 @@ pub fn parse_locale_with_tokens_in(
     let syntax_tokens = strip_trivia(&tokens);
     let eof = Span::in_source(source_id, source.len(), source.len());
     let (ast, errors) = locale_parser::locale_parser()
-        .parse(IterInput::new(syntax_tokens.into_iter(), eof))
+        .parse(syntax_tokens.as_slice().split_token_span(eof))
         .into_output_errors();
 
     let mut errors: Vec<_> = errors.into_iter().map(parse_error_from_rich).collect();
@@ -109,7 +109,7 @@ pub fn parse_locale_with_recovery_in(source: &str, source_id: SourceId) -> Parse
     let syntax_tokens = strip_trivia(&lexed.tokens);
     let eof = Span::in_source(source_id, source.len(), source.len());
     let (ast, parse_errors) = locale_parser::locale_parser()
-        .parse(IterInput::new(syntax_tokens.into_iter(), eof))
+        .parse(syntax_tokens.as_slice().split_token_span(eof))
         .into_output_errors();
 
     extend_unique_errors(
@@ -146,7 +146,7 @@ pub fn parse_schema_with_tokens_in(
     let syntax_tokens = strip_trivia(&tokens);
     let eof = Span::in_source(source_id, source.len(), source.len());
     let (ast, errors) = schema_parser()
-        .parse(IterInput::new(syntax_tokens.into_iter(), eof))
+        .parse(syntax_tokens.as_slice().split_token_span(eof))
         .into_output_errors();
 
     let mut errors: Vec<_> = errors.into_iter().map(parse_error_from_rich).collect();
@@ -185,7 +185,7 @@ pub fn parse_schema_with_recovery_in(source: &str, source_id: SourceId) -> Parse
     let syntax_tokens = strip_trivia(&lexed.tokens);
     let eof = Span::in_source(source_id, source.len(), source.len());
     let (ast, parse_errors) = schema_parser()
-        .parse(IterInput::new(syntax_tokens.into_iter(), eof))
+        .parse(syntax_tokens.as_slice().split_token_span(eof))
         .into_output_errors();
 
     extend_unique_errors(
