@@ -104,3 +104,17 @@ pub(super) fn week_year_parts_formatter_helper(
         },
     )
 }
+
+pub(super) fn render_week_year_helper(
+    locale: &str,
+    plan: linguini_codegen::GregorianWeekYearPlan,
+    from_parts: bool,
+) -> String {
+    let mut name = week_year_binding(locale, plan);
+    if from_parts {
+        name.push_str("FromParts");
+        week_year_parts_formatter_helper(&name, plan)
+    } else {
+        week_year_formatter_helper(&name, plan)
+    }
+}

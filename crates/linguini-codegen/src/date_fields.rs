@@ -48,6 +48,8 @@ date_fields! {
     StandaloneWeekday => b'c',
     /// Day of month.
     Day => b'd',
+    /// Ordinal day within the selected solar calendar year.
+    DayOfYear => b'D',
     /// Weekday occurrence within its month.
     WeekdayInMonth => b'F',
     /// Week of year.
@@ -107,6 +109,7 @@ impl DateFieldKind {
                 | Self::Era => width <= 5,
                 Self::Weekday | Self::LocalWeekday | Self::StandaloneWeekday => width <= 6,
                 Self::WeekdayInMonth => width == 1,
+                Self::DayOfYear => width <= 3,
                 Self::Day
                 | Self::Hour23
                 | Self::Hour12
@@ -127,6 +130,7 @@ impl DateFieldKind {
             | Self::WeekOfYear
             | Self::WeekOfMonth
             | Self::Day
+            | Self::DayOfYear
             | Self::WeekdayInMonth
             | Self::Hour23
             | Self::Hour12
@@ -163,6 +167,7 @@ impl DateFieldKind {
             | Self::WeekOfYear
             | Self::WeekOfMonth
             | Self::Day
+            | Self::DayOfYear
             | Self::WeekdayInMonth
             | Self::Hour23
             | Self::Hour12
@@ -239,7 +244,7 @@ mod tests {
             assert!(!kind.supports_width(0, true));
         }
         assert!(count > 75, "insufficient field/width coverage: {count}");
-        for symbol in ['D', 'u', 'r', 'g', 'J', 'z', 'x', 'é', '\u{179}'] {
+        for symbol in ['u', 'r', 'g', 'J', 'z', 'x', 'é', '\u{179}'] {
             assert_eq!(DateFieldKind::from_symbol(symbol), None);
         }
     }

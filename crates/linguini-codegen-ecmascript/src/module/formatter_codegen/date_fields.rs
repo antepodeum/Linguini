@@ -18,6 +18,7 @@ pub(super) fn render(field: &DateFieldPlan, values: Value, clock: &Value) -> Str
         DateFieldKind::LocalWeekday | DateFieldKind::StandaloneWeekday => {
             "formatters/date_fields/weekday_name"
         }
+        DateFieldKind::DayOfYear => "formatters/date_fields/day_of_year",
         DateFieldKind::Day => "formatters/date_fields/day",
         DateFieldKind::WeekdayInMonth => "formatters/date_fields/weekday_in_month",
         DateFieldKind::WeekOfYear | DateFieldKind::WeekOfMonth => "formatters/date_fields/week",
@@ -45,4 +46,29 @@ pub(super) fn render(field: &DateFieldPlan, values: Value, clock: &Value) -> Str
     crate::templates::render(template, context! { part => values, clock })
         .trim()
         .to_owned()
+}
+
+/// Reuse civil fields prepared by the surrounding calendar or week calculation.
+pub(super) fn ordinal_setup(plan: &linguini_codegen::DatePatternPlan, japanese: bool) -> String {
+    use DateFieldKind as Field;
+    let has = |kind| plan.fields.contains(&kind);
+    if !has(Field::DayOfYear) {
+        return String::new();
+    }
+    let shifted = plan.utc_offset.minutes() != 0;
+    let week_year = has(Field::WeekYear) || has(Field::WeekOfYear);
+    let year_and_era = has(Field::Year)
+        && has(Field::Era)
+        && matches!(
+            plan.calendar_year,
+            linguini_codegen::CalendarYearPlan::Linear { offset: 0, .. }
+        );
+    crate::templates::render(
+        "formatters/date_fields/day_of_year_body",
+        context! {
+            cached_month => shifted || japanese || week_year || has(Field::WeekOfMonth),
+            cached_day => shifted || japanese,
+            cached_year => shifted || japanese || week_year || year_and_era,
+        },
+    )
 }

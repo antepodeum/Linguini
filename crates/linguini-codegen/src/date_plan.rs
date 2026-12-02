@@ -203,6 +203,7 @@ impl DatePatternPlan {
                     | Field::Quarter
                     | Field::StandaloneQuarter
                     | Field::Day
+                    | Field::DayOfYear
                     | Field::WeekdayInMonth
                     | Field::Era
                     | Field::Weekday

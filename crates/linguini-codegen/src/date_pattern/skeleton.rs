@@ -36,8 +36,8 @@ fn component_pattern(
     {
         return Ok((*pattern).to_owned());
     }
-    // A standalone numeric day-of-week-in-month has no locale-dependent layout.
-    if skeleton == "F" {
+    // Standalone numeric ordinal-day fields have no locale-dependent layout.
+    if matches!(skeleton, "F" | "D" | "DD" | "DDD") {
         return Ok(skeleton.to_owned());
     }
     match width_pattern(calendar, skeleton) {
@@ -106,6 +106,7 @@ enum WidthClass {
 fn width_class(symbol: char, width: usize) -> WidthClass {
     match symbol {
         'y' | 'Y' | 'S' => WidthClass::Numeric,
+        'D' if width <= 3 => WidthClass::Numeric,
         'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' | 'e' | 'c' if width <= 2 => WidthClass::Numeric,
         'M' | 'L' | 'Q' | 'q' if width <= 2 => WidthClass::Numeric,
         'M' | 'L' | 'Q' | 'q' | 'G' | 'a' | 'b' | 'B' if width <= 5 => WidthClass::Text,

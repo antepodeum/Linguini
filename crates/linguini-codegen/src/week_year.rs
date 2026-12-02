@@ -2,6 +2,21 @@
 
 use linguini_cldr::{compiled_week_data, WeekData};
 
+fn is_leap_year(year: i64) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+/// Ordinal day (1–366) for validated proleptic Gregorian fields; month is zero-based.
+/// The supported Buddhist, ROC, and Japanese calendars share these month/day boundaries.
+pub fn gregorian_day_of_year(year: i32, month: u8, day: u8) -> u16 {
+    // This month prefix counts February as 30 days. Correct it once February is past.
+    let ordinal = (275 * u16::from(month) + 5) / 9 + u16::from(day);
+    if month < 2 {
+        return ordinal;
+    }
+    ordinal - if is_leap_year(i64::from(year)) { 1 } else { 2 }
+}
+
 /// Only a bounded January/December window can change a Gregorian week-year.
 /// Weekdays are numbered from Sunday at zero; backends emit these scalar facts directly.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,24 +68,14 @@ impl GregorianWeekYearPlan {
     /// Gregorian week number (1–53) for validated fields, using the same convention as
     /// [`Self::year_offset`]. Month and weekday are zero-based; day is one-based.
     pub fn week_number(self, year: i32, month: u8, day: u8, weekday: u8) -> u8 {
-        let leap = |year: i64| year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        let ordinal = i32::from(gregorian_day_of_year(year, month, day));
         let year = i64::from(year);
-        let ordinal = (275 * i32::from(month) + 5) / 9 + i32::from(day)
-            - if month > 1 {
-                if leap(year) {
-                    1
-                } else {
-                    2
-                }
-            } else {
-                0
-            };
         let local_weekday = (u16::from(weekday) + u16::from(self.weekday_shift)) % 7;
         let mut anchor = ordinal + i32::from(self.anchor_offset) - i32::from(local_weekday);
         if anchor < 1 {
-            anchor += if leap(year - 1) { 366 } else { 365 };
+            anchor += if is_leap_year(year - 1) { 366 } else { 365 };
         } else {
-            let days = if leap(year) { 366 } else { 365 };
+            let days = if is_leap_year(year) { 366 } else { 365 };
             if anchor > days {
                 anchor -= days;
             }

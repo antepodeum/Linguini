@@ -186,6 +186,14 @@ fn format_date_input(
                         pad((date.month - 1) / 3 + 1, width)
                     }
                     Field::Day => pad(date.day, width),
+                    Field::DayOfYear => pad(
+                        linguini_codegen::gregorian_day_of_year(
+                            date.year,
+                            date.month - 1,
+                            date.day,
+                        ),
+                        width,
+                    ),
                     Field::WeekdayInMonth => pad((date.day - 1) / 7 + 1, width),
                     Field::Hour23 => pad(date.hour, width),
                     Field::Hour11 => pad(date.hour % 12, width),

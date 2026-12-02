@@ -126,6 +126,14 @@ fn environment() -> &'static EcmaTemplateEngine {
                 include_str!("../templates/formatters/date_fields/am_pm.jinja"),
             ),
             (
+                "formatters/date_fields/day_of_year",
+                include_str!("../templates/formatters/date_fields/day_of_year.jinja"),
+            ),
+            (
+                "formatters/date_fields/day_of_year_body",
+                include_str!("../templates/formatters/date_fields/day_of_year_body.jinja"),
+            ),
+            (
                 "formatters/date_fields/day",
                 include_str!("../templates/formatters/date_fields/day.jinja"),
             ),

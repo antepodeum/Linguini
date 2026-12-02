@@ -4,6 +4,16 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Day of year
+
+Rebuild output to use `@date(skeleton = D)`, `DD`, or `DDD`. These numeric requests return
+the day of year, from 1 to 366, with a minimum width of one, two, or three digits. They use
+the selected fixed offset and locale digits for all supported calendar policies. Exact pinned
+skeletons retain precedence; otherwise these single-field requests have an intrinsic layout.
+Native previews follow the same rules. Custom backends must handle `DateFieldKind::DayOfYear`
+at widths 1–3. The shared `gregorian_day_of_year` helper accepts validated Gregorian fields
+with a zero-based month. Wider fields and general missing-field synthesis remain unsupported.
+
 ## Typed compiled date fields
 
 Rust backends consume `DateFieldKind` instead of CLDR character codes. `DatePatternPart::Field`

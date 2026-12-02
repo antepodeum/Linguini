@@ -7,14 +7,12 @@ mod date_fields;
 mod week;
 
 #[cfg(test)]
-use super::formatter_helpers::date_formatter_helpers;
+use super::formatter_helpers::{date_formatter_helpers, week_year_formatter_helper};
 #[cfg(test)]
 use linguini_cldr::NumberPattern;
 use linguini_cldr::{compiled_date_formatting, compiled_number_formatting, NumberPaddingPosition};
 
-use super::formatter_helpers::{
-    digit_formatter_helper, digit_lookup, week_year_formatter_helper, DigitBindings,
-};
+use super::formatter_helpers::{digit_formatter_helper, digit_lookup, DigitBindings};
 
 pub(super) fn formatter_data_declaration(
     locale: &str,
@@ -121,15 +119,9 @@ pub(super) fn formatter_data_declaration(
         output.push_str(&crate::templates::render("formatters/japanese_helpers", context! {tree => calendar::japanese_tree(eras), year => date_helpers.japanese_year, offsets}));
     }
     for (week, parts) in week_plans {
-        let mut name = super::formatter_helpers::week_year_binding(locale, week);
-        if parts {
-            name.push_str("FromParts");
-            output.push_str(&super::formatter_helpers::week_year_parts_formatter_helper(
-                &name, week,
-            ));
-        } else {
-            output.push_str(&week_year_formatter_helper(&name, week));
-        }
+        output.push_str(&super::formatter_helpers::render_week_year_helper(
+            locale, week, parts,
+        ));
     }
     if date_helpers.digits {
         let dates = compiled_date_formatting(locale).expect("validated date locale");
@@ -501,6 +493,7 @@ fn project_date_parts(
         let numeric = kind.is_numeric(width);
         helpers.padding |= kind == Field::FractionalSecond
             || (numeric && width == 2)
+            || (kind == Field::DayOfYear && width > 1)
             || (matches!(kind, Field::Year | Field::WeekYear) && width > 2);
         helpers.digits |= numeric && dates.digits != "0123456789";
         // Short static suffixes replace a padEnd call without expanding large widths.
@@ -533,6 +526,7 @@ fn project_date_parts(
     let japanese = helpers.japanese;
     let clock = context! {
         offset,
+        ordinal_setup => date_fields::ordinal_setup(plan, japanese),
         exact_time => exact_count > 1 && (fields.contains(&Field::Minute) || fields.contains(&Field::Second) || fields.contains(&Field::FractionalSecond)),
         year => fields.contains(&Field::Year),
         prepared_year => fields.contains(&Field::WeekOfYear),
@@ -592,6 +586,7 @@ fn offset_context(plan: &linguini_codegen::DatePatternPlan, week: bool) -> minij
                 Field::Quarter,
                 Field::StandaloneQuarter,
                 Field::Day,
+                Field::DayOfYear,
                 Field::WeekdayInMonth,
                 Field::Era,
                 Field::WeekOfYear,

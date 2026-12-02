@@ -60,7 +60,7 @@ pub use requirements::{
 };
 pub use types::{expression_value_type, resolve_type_name, TypeModel};
 pub use week_date::{week_date_request_plan, WeekDateKind, WeekDatePlan};
-pub use week_year::GregorianWeekYearPlan;
+pub use week_year::{gregorian_day_of_year, GregorianWeekYearPlan};
 
 pub use formatters::{
     default_type_formatters, formatter_requests, parameter_formatters, FormatterRequest,

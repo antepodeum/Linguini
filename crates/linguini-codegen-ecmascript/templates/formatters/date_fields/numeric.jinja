@@ -1,1 +1,1 @@
-{% macro number(width) -%}{% if width == 2 %}padNumber({% else %}String({% endif %}{{ caller() }}{% if width == 2 %}, 2{% endif %}){%- endmacro %}
+{% macro number(width) -%}{% if width > 1 %}padNumber({% else %}String({% endif %}{{ caller() }}{% if width > 1 %}, {{ width }}{% endif %}){%- endmacro %}

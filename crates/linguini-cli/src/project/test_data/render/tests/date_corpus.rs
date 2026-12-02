@@ -1,4 +1,10 @@
 use super::*;
+mod ordinal_fixture {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/support/date_day_of_year.rs"
+    ));
+}
 
 pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons: &[&str]) {
     let records = corpus["cases"].as_array().unwrap();
@@ -137,6 +143,12 @@ fn weekday_in_month_shares_native_and_generated_source_semantics() {
     )))
     .unwrap();
     assert_date_formatter_corpus(&corpus, &["F"]);
+}
+
+#[test]
+fn day_of_year_shares_native_and_generated_source_semantics() {
+    let corpus = ordinal_fixture::day_of_year_corpus();
+    assert_date_formatter_corpus(&corpus, &["D", "DD", "DDD"]);
 }
 
 #[test]

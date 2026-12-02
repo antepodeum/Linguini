@@ -57,6 +57,10 @@ time fields can resolve separately and combine using the pinned locale's date-ti
 Seconds plus fractional seconds can match a seconds pattern: `HmsSSS` adds the locale decimal
 separator and requested fraction width during compilation. Fractions use millisecond precision,
 truncating or zero-padding to the requested width.
+Single-field skeletons `D`, `DD`, and `DDD` format day-of-year 1–366 with the requested
+minimum digit count. `F` formats the weekday's occurrence within its month, from 1 to 5.
+These numeric fields use locale digits and the selected fixed offset in every supported
+calendar policy. Exact pinned skeletons retain precedence over their intrinsic layouts.
 Static `time_zone = UTC` (default) or `time_zone = "+05:30"` selects output fields at a
 fixed offset. Signed offsets require `HH:MM` within −23:59…+23:59; both signed zero offsets
 mean UTC. Input strings retain their existing UTC/explicit-offset interpretation. Calendar

@@ -779,6 +779,13 @@ surface. Current guarantees are:
   It uses the day of month at the selected fixed offset for every supported calendar, with
   localized digits. Only width one is supported. It differs from week-of-month `W` below
   and requires no territory week rules or cardinal data.
+  `skeleton = D`, `DD`, or `DDD` formats day-of-year 1–366, with minimum digit counts of
+  one, two, or three. For `2024-01-01`, English output is `1`, `01`, or `001`; leap day
+  `2024-02-29` produces `60`, `60`, or `060`. These single-field requests have an intrinsic
+  layout when no exact pinned skeleton exists. They use the selected fixed offset and locale
+  digits for all supported calendar policies, without week rules or cardinal data. Widths
+  above three are unsupported. The widths follow the
+  [pinned CLDR field table](https://www.unicode.org/reports/tr35/48/tr35-dates.html#Date_Field_Symbol_Table).
   Numeric week skeletons `w` and `ww` format week-of-year 1–53; `ww` pads to two digits.
   `W` formats week-of-month 0–6, with incomplete first weeks following the selected minimum-days
   rule. These numeric requests work for all supported calendar policies, with localized digits

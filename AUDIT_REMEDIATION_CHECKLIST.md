@@ -451,6 +451,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       policies, and three offsets provide 2,175 independent ICU outcomes, including month,
       leap, BCE, and TimeClip boundaries. Focused emitter/native/parser checks pass; six source
       paths add 13,050 native/generated comparisons. This closes that field only.
+      Day-of-year fields `D`, `DD`, and `DDD` use the selected fixed offset and locale
+      digits across all five supported calendar policies (GEN-A162). The pinned ICU corpus
+      covers 4,500 results, including year zero and both Date range endpoints.
       Numeric week-of-year (`w`/`ww`) and week-of-month (`W`) now compile across all five
       supported calendar policies (GEN-A157), reusing finite week arithmetic without wording or
       cardinal data. The common plan owns year/month kind. UTC `W` omits year/month reads.

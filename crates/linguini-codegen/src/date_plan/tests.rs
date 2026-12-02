@@ -10,7 +10,7 @@ fn unused_year_policies_do_not_distinguish_resolved_field_plans() {
         )
         .unwrap();
         calendar.calendar = name;
-        for pattern in ["HH:mm:ss", "F", "MM-dd", "ee", "Y"] {
+        for pattern in ["HH:mm:ss", "F", "D", "DD", "DDD", "MM-dd", "ee", "Y"] {
             for zone in ["UTC", "+05:30", "-08:00"] {
                 let offset = linguini_core::UtcOffset::parse(zone).unwrap();
                 assert_eq!(
@@ -36,6 +36,47 @@ fn unused_year_policies_do_not_distinguish_resolved_field_plans() {
         DatePatternPlan::new("en-GB", "'BE'", &gregory).unwrap(),
         "folded eras retain their selected text without an unused year policy"
     );
+}
+
+#[test]
+fn day_of_year_selects_only_ordinal_fields_and_retains_fixed_offsets() {
+    for locale in ["en", "ar-EG", "ccp"] {
+        let mut calendar = linguini_cldr::compiled_calendar_formatting(locale, "gregory").unwrap();
+        // Intrinsic ordinal layouts do not require a CLDR availableFormats entry.
+        calendar.skeletons = &[];
+        let dates = linguini_cldr::compiled_date_formatting(locale).unwrap();
+        let select = |calendar: &linguini_cldr::CalendarFormatData, skeleton: &str| {
+            let request = crate::FormatterRequest::new(&linguini_ir::IrFormatter::new(
+                linguini_ir::IrFormatterKind::Date,
+                vec![linguini_ir::IrFormatterArgument {
+                    name: "skeleton".into(),
+                    value: skeleton.into(),
+                }],
+            ));
+            crate::date_pattern::pattern_for_calendar(&dates, &request, calendar)
+        };
+        for skeleton in ["D", "DD", "DDD"] {
+            assert_eq!(select(&calendar, skeleton).unwrap(), skeleton);
+            for zone in ["UTC", "+05:30", "-08:00"] {
+                let offset = linguini_core::UtcOffset::parse(zone).unwrap();
+                let plan =
+                    DatePatternPlan::with_utc_offset(locale, skeleton, &calendar, offset).unwrap();
+                assert_eq!(plan.fields, BTreeSet::from([Field::DayOfYear]));
+                assert_eq!(plan.utc_offset, offset);
+                assert!(plan.week.is_none());
+                assert!(plan.periods.is_empty());
+                let DateFormatPart::Field(field) = &plan.parts[0] else {
+                    panic!("ordinal field")
+                };
+                assert_eq!(field.width, skeleton.len());
+                assert_eq!(field.symbols, crate::DateFieldSymbols::default());
+            }
+        }
+        assert!(DatePatternPlan::new(locale, "DDDD", &calendar).is_err());
+        assert!(select(&calendar, "DDDD").is_err());
+        calendar.skeletons = &[("DDD", "DDD 'ordinal'")];
+        assert_eq!(select(&calendar, "DDD").unwrap(), "DDD 'ordinal'");
+    }
 }
 
 #[test]
