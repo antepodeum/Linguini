@@ -2,7 +2,7 @@
 
 use minijinja::context;
 
-use super::{locale_identifier, EcmaLocaleModule};
+use super::{locale_identifier, EcmaLocaleModule, JSDOC_SIGNATURES};
 use crate::module::names::{property_key, string_literal};
 
 pub(super) fn render(locales: &[EcmaLocaleModule], base_locale: Option<&str>) -> String {
@@ -20,6 +20,7 @@ pub(super) fn render(locales: &[EcmaLocaleModule], base_locale: Option<&str>) ->
     crate::templates::render(
         "project/index",
         context! {
+            signature_syntax => JSDOC_SIGNATURES,
             base_binding => locale_identifier(base_locale),
             base_property => property_key(base_locale),
             base_path => string_literal(&format!("./locales/{base_locale}.js")),

@@ -1,4 +1,4 @@
-{% import 'project/signatures' as signatures -%}
+{% import 'project/signatures' as signatures with context -%}
 import type { Locale } from "./locale.js";
 export {
   locales,
@@ -13,17 +13,17 @@ export type * from "./shared.js";
 import type { LinguiniMessages } from "./messages.js";
 export type { LinguiniMessages } from "./messages.js";
 
-export declare const localeModules: {{ signatures.types.modules }};
+export declare const localeModules: {{ signatures.modules }};
 
-export declare const localeLoaders: {{ signatures.types.loaders }};
+export declare const localeLoaders: {{ signatures.loaders }};
 
-type {{ signatures.language_name }} = {{ signatures.types.locale }};
-export type {{ signatures.types.messages }} = {{ signatures.types.schema_messages }};
+type LinguiniLanguage = Locale;
+export type Linguini = LinguiniMessages;
 
-type {{ signatures.language_input_name }} = {{ signatures.language_name }};
+type LinguiniLanguageInput = LinguiniLanguage;
 
-{{ signatures.provider_options('declaration') }}
+{{ signatures.provider_options() }}
 
-{% for signature in signatures.provider_functions %}{{ signatures.declaration(signature) }}
+{% for signature in [signatures.prepare, signatures.create, signatures.provider, signatures.configure] %}{{ signature() }}
 
-{% endfor %}export declare const lgl: {{ signatures.types.messages }};
+{% endfor %}export declare const lgl: Linguini;

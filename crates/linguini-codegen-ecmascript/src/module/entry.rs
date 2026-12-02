@@ -72,8 +72,16 @@ pub(super) fn project_module(
     module
 }
 
+const JSDOC_SIGNATURES: &str = "project/jsdoc";
+const DECLARATION_SIGNATURES: &str = "project/declaration";
+
 fn index_declaration() -> String {
-    crate::templates::render("index_declarations", minijinja::context! {})
+    crate::templates::render(
+        "index_declarations",
+        minijinja::context! {
+            signature_syntax => DECLARATION_SIGNATURES,
+        },
+    )
 }
 
 fn locale_identifier(locale: &str) -> String {

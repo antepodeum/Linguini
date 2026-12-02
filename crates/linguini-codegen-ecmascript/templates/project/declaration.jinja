@@ -1,0 +1,16 @@
+{% set language_input = 'LinguiniLanguageInput' -%}
+
+{% macro function(name, parameter, ty, result, default=none, asynchronous=false) -%}
+export declare function {{ name }}({{ parameter }}{{ '?' if default is not none }}: {{ ty }}): {{ result }};
+{%- endmacro %}
+
+{% macro configuration(language) -%}{
+  language: {{ language }};
+}
+{%- endmacro %}
+
+{% macro provider_options(fields) -%}
+export type LinguiniProviderOptions = {
+{% for field in fields %}  {{ field }}?: () => {{ language_input }};
+{% endfor %}};
+{%- endmacro %}

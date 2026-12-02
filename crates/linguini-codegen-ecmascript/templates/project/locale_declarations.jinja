@@ -1,4 +1,4 @@
-{% import 'project/signatures' as signatures -%}
+{% import 'project/signatures' as signatures with context -%}
 export declare const locales: readonly [{% for locale in locales %}{{ locale.literal }}{% if not loop.last %}, {% endif %}{% endfor %}];
 export declare const baseLocale: {{ base_locale }};
 
@@ -9,5 +9,5 @@ export declare const localeDirections: {
 export type Locale = {{ signatures.locale_expression }};
 export type TextDirection = {{ signatures.direction_values }};
 
-{% for signature in signatures.locale_functions %}{{ signatures.declaration(signature) }}
+{% for signature in [signatures.is_locale, signatures.normalize, signatures.direction] %}{{ signature() }}
 {% endfor %}

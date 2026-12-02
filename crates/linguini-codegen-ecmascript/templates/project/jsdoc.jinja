@@ -1,0 +1,18 @@
+{% set language_input = 'Locale' -%}
+
+{% macro function(name, parameter, ty, result, default=none, asynchronous=false) -%}
+/**
+ * @param { {{- ty -}} } {% if default is not none %}[{{ parameter }}]{% else %}{{ parameter }}{% endif %}
+ * @returns { {{- result -}} }
+ */
+export {% if asynchronous %}async {% endif %}function {{ name }}({{ parameter }}{% if default is not none %} = {{ default }}{% endif %}) {
+{%- endmacro %}
+
+{% macro configuration(language) -%}{{ '{language: ' ~ language ~ '}' }}{%- endmacro %}
+
+{% macro provider_options(fields) -%}
+/**
+ * @typedef {object} LinguiniProviderOptions
+{% for field in fields %} * @property {(() => {{ language_input }})=} {{ field }}
+{% endfor %} */
+{%- endmacro %}

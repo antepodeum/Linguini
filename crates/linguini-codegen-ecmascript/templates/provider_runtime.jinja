@@ -1,8 +1,7 @@
-{% import 'project/signatures' as signatures -%}
 /** @type {Map<Locale, Promise<Linguini>>} */
 const pendingLocales = new Map();
 
-{{ signatures.runtime(signatures.prepare) }}
+{{ signatures.prepare() }}
   const locale = normalizeLocale(language) ?? baseLocale;
   const available = localeModules[locale];
   if (available) return available;
@@ -18,28 +17,28 @@ const pendingLocales = new Map();
   return task;
 }
 
-{{ signatures.runtime(signatures.create) }}
+{{ signatures.create() }}
   const locale = normalizeLocale(language) ?? baseLocale;
   const messages = localeModules[locale];
   if (messages) return messages;
   throw new Error(`Linguini: locale ${JSON.stringify(locale)} is not prepared; call prepareLinguini(locale) first`);
 }
 
-{{ signatures.runtime(signatures.provider) }}
+{{ signatures.provider() }}
   const resolve = options.getLocale ?? options.resolveLanguage ?? (() => baseLocale);
-  return new Proxy(/** @type { {{- signatures.types.messages -}} } */ ({}), {
+  return new Proxy(/** @type {Linguini} */ ({}), {
     get(_target, property) {
       return createLinguini(resolve())[/** @type {keyof Linguini} */ (property)];
     },
   });
 }
 
-{{ signatures.runtime(signatures.configure) }}
+{{ signatures.configure() }}
   if (typeof options.language === "function") {
     return createLinguiniProvider({ resolveLanguage: options.language });
   }
   return createLinguini(options.language);
 }
 
-/** @type { {{- signatures.types.messages -}} } */
+/** @type {Linguini} */
 export const lgl = createLinguini(baseLocale);

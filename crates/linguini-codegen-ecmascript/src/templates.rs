@@ -207,6 +207,8 @@ fn environment() -> &'static EcmaTemplateEngine {
             "date_helpers",
             "plural_input",
             "project/signatures",
+            "project/jsdoc",
+            "project/declaration",
             "provider_runtime",
             "shared_signatures",
             "shared",

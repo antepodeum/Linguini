@@ -1,4 +1,4 @@
-{% import 'project/signatures' as signatures -%}
+{% import 'project/signatures' as signatures with context -%}
 import {{ base_binding }} from {{ base_path }};
 import { baseLocale, normalizeLocale } from "./locale.js";
 export {
@@ -13,14 +13,14 @@ export {
 /** @typedef {import("./locale.js").Locale} Locale */
 /** @typedef {import("./messages.js").LinguiniMessages} LinguiniMessages */
 /** @typedef {LinguiniMessages} Linguini */
-{{ signatures.provider_options('jsdoc') }}
+{{ signatures.provider_options() }}
 
-/** @type { {{- signatures.types.modules -}} } */
+/** @type { {{- signatures.modules -}} } */
 export const localeModules = {
   {{ base_property }}: {{ base_binding }},
 };
 
-/** @type { {{- signatures.types.loaders -}} } */
+/** @type { {{- signatures.loaders -}} } */
 export const localeLoaders = {
 {% for locale in locales %}  {{ locale.property }}: () => {% if locale.is_base %}Promise.resolve({{ base_binding }}){% else %}import({{ locale.path }}).then((module) => module.default){% endif %},
 {% endfor %}};

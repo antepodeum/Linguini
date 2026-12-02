@@ -1,4 +1,4 @@
-{% import 'project/signatures' as signatures -%}
+{% import 'project/signatures' as signatures with context -%}
 export const locales = /** @type {const} */ ([{% for locale in locales %}{{ locale.literal }}{% if not loop.last %}, {% endif %}{% endfor %}]);
 export const baseLocale = {{ base_locale }};
 
@@ -14,15 +14,15 @@ const localeResolution = /** @type {Readonly<Record<string, Locale>>} */ (/** @t
 {% for resolution in resolutions %}  {{ resolution.candidate }}: {{ resolution.locale }},
 {% endfor %}}));
 
-{{ signatures.runtime(signatures.is_locale) }}
+{{ signatures.is_locale() }}
   return typeof locale === "string" && normalizeLocale(locale) === locale;
 }
 
-{{ signatures.runtime(signatures.normalize) }}
+{{ signatures.normalize() }}
   if (typeof locale !== "string") return undefined;
   return localeResolution[locale.toLowerCase()];
 }
 
-{{ signatures.runtime(signatures.direction) }}
+{{ signatures.direction() }}
   return localeDirections[normalizeLocale(locale) ?? baseLocale];
 }
