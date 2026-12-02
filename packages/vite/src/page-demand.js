@@ -52,6 +52,7 @@ export async function pageMessagePlan(context,entries,config) {
     throw new Error(`Linguini cannot determine deferred boundaries for ${unmapped.join(', ')}`);
   }
   const prepared = withPreparedMessages(initial,deferred);
+  const byId = new Map(prepared.map(boundary => [boundary.id,boundary]));
   for (const boundary of prepared) {
     // Export variants may read different messages already guaranteed by every
     // parent path. Only their remaining payload demand must agree.
@@ -69,8 +70,8 @@ export async function pageMessagePlan(context,entries,config) {
       if (!config.deferredVariants) {
         throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; adapter must enable call-site preparation`);
       }
-      if (!canSplitLeaf(boundary,initial,prepared)) {
-        throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; nested or unequal parent paths cannot be split exactly yet`);
+      if (!canSplitBoundary(boundary,demands.get(boundary.id),initial,byId)) {
+        throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; parent paths supply different messages needed by a deferred call`);
       }
       boundary.messageVariants = demands.get(boundary.id);
     }
@@ -78,15 +79,35 @@ export async function pageMessagePlan(context,entries,config) {
   return {messages:initial.messages,deferred:prepared};
 }
 
-/** Splitting a leaf cannot propagate union facts to children or duplicate path-guaranteed messages. */
-function canSplitLeaf(boundary,initial,boundaries) {
-  if (boundary.deferred.length) return false;
-  const needed = new Set(boundary.messages);
-  const relevant = messages => JSON.stringify([...new Set(messages)].filter(name => needed.has(name)).sort());
-  const available = relevant(boundary.available);
-  if (initial.deferred.includes(boundary.id) && relevant(initial.messages) !== available) return false;
-  return boundaries.filter(parent => parent.deferred.includes(boundary.id))
-    .every(parent => relevant([...parent.available,...parent.messages]) === available);
+/** Splitting must preserve the prepared messages used to compile every downstream payload. */
+function canSplitBoundary(boundary,variants,initial,byId) {
+  const available = new Set(boundary.available);
+  const needed = new Set(boundary.messages.filter(name => !available.has(name)));
+  const supplied = messages => messages.some(name => needed.has(name));
+  if (initial.deferred.includes(boundary.id) && supplied(initial.messages)) return false;
+  for (const parent of byId.values()) {
+    if (parent.deferred.includes(boundary.id) && (supplied(parent.messages) || supplied(parent.available))) return false;
+  }
+
+  if (!boundary.deferred.length) return true;
+
+  // Every entry to this module prepares its common reads. Only conditional reads
+  // could be incorrectly treated as guaranteed by the union used for descendants.
+  const conditional = new Set(needed);
+  for (const name of needed) {
+    if (variants.every(variant => variant.messages.includes(name))) conditional.delete(name);
+  }
+  const pending = [...boundary.deferred];
+  const visited = new Set();
+  while (pending.length) {
+    const id = pending.pop();
+    const child = byId.get(id);
+    if (!child || visited.has(id)) continue;
+    if (child.messages.some(name => conditional.has(name))) return false;
+    visited.add(id);
+    pending.push(...child.deferred);
+  }
+  return true;
 }
 
 async function analyzePage(context, entries, config, followDeferred, receivers) {

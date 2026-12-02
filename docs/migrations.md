@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Lazy exports with nested imports
+
+Adapters using `deferredVariants` can now split a lazy module that itself imports another
+module. The child can use messages common to all parent exports and load its own additional
+messages. The build reports an error if its required messages depend on which parent export ran.
+
 ## Localized GMT skeletons
 
 `@date` accepts `O`, `OOOO`, and `ZZZZ` alone or with supported clock and date fields.
@@ -300,7 +306,7 @@ Rebuild with the updated SvelteKit adapter to support finite action imports from
 module with different remaining message sets. Each call prepares its selected closure; calls
 whose messages are guaranteed by their page/parent imports emit no additional locale asset. Native imports, module
 initialization, shared state, and source maps are preserved. No TOML or runtime-policy changes
-are required. Nested/unequal-parent variants and opaque emitted export use remain diagnosed.
+are required. Unequal parent guarantees and opaque emitted export use remain diagnosed.
 
 Custom framework adapters keep the existing rejection unless they opt in with
 `compilePageBundles(context,pages,{deferredVariants:true})` and consume the optional

@@ -92,7 +92,7 @@ to reject new deferred messages for hosts without this protocol.
 
 Adapters supporting call-site selection can pass `{deferredVariants:true}` to `compilePageBundles`.
 The optional `deferredVariants[target][page]` list then contains `{exports,payloads}` records for
-otherwise incompatible leaf closures. An empty `payloads` record requires no preparation or
+otherwise incompatible export closures. An empty `payloads` record requires no preparation or
 locale asset. These entries complement `deferred`; an opted-in adapter must handle both shapes.
 `analyzeDeferredImports(context,code)` returns literal import sources, JavaScript string offsets, and finite
 consumed export names for linking the exact selected record. An undefined `exports` value is
@@ -102,8 +102,9 @@ Promise `.catch()`, `.finally()`, and `.then()` calls that omit the fulfillment 
 such as `namespace[short ? "title" : "description"]`, selects both exports. Preparation must precede the original native
 import, preserving module identity and initialization. When calling `ns.render()` on a lazy
 namespace, reference sibling exports by their local names inside `render`. A narrowed build
-rejects methods whose implementation can read the namespace through `this`. The current split requires a leaf boundary
-with equal relevant parent guarantees; nested and unequal-parent variants remain rejected.
+rejects methods whose implementation can read the namespace through `this`. A lazy export can import a child with its own message set.
+Splitting requires equal parent guarantees for the selected messages. Descendants can reuse common
+parent messages. A descendant that reads a message prepared by only some variants is rejected.
 
 The optional `pageMessages.resolve(canonical)` asynchronously selects the client getter module
 and export for a message. SSR retains direct compiled message bindings. Build-only integration

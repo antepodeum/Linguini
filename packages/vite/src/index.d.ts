@@ -85,7 +85,7 @@ export declare function analyzeDeferredImports(context: Pick<Rollup.PluginContex
 export interface LinguiniPageBundles {
   readonly pages: Record<string,Record<string,LinguiniPagePayload>>;
   readonly deferred: Record<string,Record<string,Record<string,LinguiniPagePayload>>>;
-  /** Opt-in, call-site-selected leaf payloads; an empty payload map needs no preparation. */
+  /** Opt-in, call-site-selected export payloads; an empty payload map needs no preparation. */
   readonly deferredVariants?: Record<string,Record<string,readonly LinguiniDeferredVariant[]>>;
   /** Build-only message-bearing lazy targets per page, including transit-only modules. */
   readonly deferredImports?: Record<string,readonly string[]>;

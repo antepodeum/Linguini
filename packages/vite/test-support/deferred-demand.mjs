@@ -67,7 +67,8 @@ export async function verifyDeferredDemand({build,pageMessagePlan,compilePageBun
 async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles}) {
   const virtual=name=>'virtual:linguini/message/'+Buffer.from(name).toString('hex');
   const entry=path.join(root,'leaf-entry.js'),target=path.join(root,'leaf-lazy.js');
-  const names=['a','b','init','initial','unused'];
+  const names=['a','b','detail','init','initial','unused'];
+  const child=path.join(root,'leaf-detail.js');
   const messages=new Map();
   for(const name of names) {
     const locales=new Map();
@@ -79,13 +80,22 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
     }
     messages.set(name,{locales});
   }
+  const childSource=name=>`import {message as prepared} from ${JSON.stringify(virtual(name))};
+    import {message as detail} from ${JSON.stringify(virtual('detail'))}; export function render(){return prepared()+detail();}`;
+
   for(const initialA of [false,true]) for(const initializer of [false,true]) {
     await writeFile(entry,`export {message as initial} from ${JSON.stringify(virtual('initial'))};
       ${initialA?'export {message as prepared} from '+JSON.stringify(virtual('a'))+';':''}
       export async function one(){const {one}=await import('./leaf-lazy.js');return one();}
       export async function two(){const {two}=await import('./leaf-lazy.js');return two();}`);
-    await writeFile(target,`export {message as one} from ${JSON.stringify(virtual('a'))};
-      export {message as two} from ${JSON.stringify(virtual('b'))};
+    const nested=initializer && !initialA;
+    if(nested) await writeFile(child,childSource('init'));
+    const variant=(name,message)=>nested
+      ? `import {message as ${message}} from ${JSON.stringify(virtual(message))};
+         export async function ${name}(){const {render}=await import('./leaf-detail.js');return ${message}()+render();}`
+      : `export {message as ${name}} from ${JSON.stringify(virtual(message))};`;
+    await writeFile(target,`${variant('one','a')}
+      ${variant('two','b')}
       export {message as debug} from ${JSON.stringify(virtual('unused'))};
       ${initializer?'import {message as init} from '+JSON.stringify(virtual('init'))+';globalThis.leafInitialization=init();':''}`);
     let receipt,plan;
@@ -103,11 +113,18 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
     await assert.rejects(run(false),/require different message sets/,'adapters must opt in to the call-site protocol');
     const result=await run();
     assert.deepEqual(plan.messages,initialA?['a','initial']:['initial']);
-    assert.deepEqual(Object.keys(receipt.deferred),[],'no union payload may accompany variants');
+    assert.deepEqual(Object.keys(receipt.deferred),nested?[child]:[],'no union payload may accompany variants');
     const variants=receipt.deferredVariants[target]['/'];
     assert.equal(variants.length,2);
     const assets=new Map(result.output.filter(item=>item.type==='asset').map(asset=>[asset.fileName,asset.source]));
-    assert.equal(assets.size,2+(initialA&&!initializer?2:4));
+    assert.equal(assets.size,2+(initialA&&!initializer?2:4)+(nested?2:0));
+    if(nested) for(const locale of ['en','fr']) {
+      const payload=receipt.deferred[child]['/'][locale];
+      assert.deepEqual(payload.messages,['detail']);
+      const loaded=await import('data:text/javascript;base64,'+Buffer.from(assets.get(payload.file)).toString('base64'));
+      assert.deepEqual(Object.keys(loaded.messages),[String(names.indexOf('detail'))]);
+      assert.equal(loaded.messages[names.indexOf('detail')](),'detail:'+locale);
+    }
     for(const variant of variants) {
       assert.equal(variant.exports.length,1);
       const selected=variant.exports[0]==='one'?'a':'b';
@@ -122,6 +139,11 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
         assert.deepEqual(Object.keys(module.messages).sort(),expected.map(name=>String(names.indexOf(name))).sort());
         for(const name of expected)assert.equal(module.messages[names.indexOf(name)](),name+':'+(name==='b'?'en':locale));
       }
+    }
+    if(nested) {
+      // The descendant may also be reached without the export that supplied b.
+      await writeFile(child,childSource('b'));
+      await assert.rejects(run(),/parent paths supply different messages/);
     }
   }
 }
@@ -321,7 +343,7 @@ async function verifyPreparedVariants(root,{build,pageMessagePlan,compilePageBun
     });
     if (coverage!=='parent') {
       await assert.rejects(run,/require different message sets; adapter must enable call-site preparation/);
-      if(coverage!=='partial') await assert.rejects(run(true),/nested or unequal parent paths cannot be split exactly/);
+      if(coverage!=='partial') await assert.rejects(run(true),/parent paths supply different messages needed by a deferred call/);
       continue;
     }
     const result=await run();

@@ -2022,6 +2022,8 @@ and the composed payload/SSR requirements below.
       and preserve the application preload program. Escaping promises still have opaque demand.
       A local destructuring declaration and a pass-through fulfillment handler also preserve
       finite export demand. The production fixture selects and executes one deferred message.
+      Export-specific payloads can have deferred descendants when conditional parent messages
+      are independent of downstream reads. Shared reads remain available to children.
       Conditional namespace keys select their finite alternatives together and check every
       possible method receiver. Both alternatives execute from one two-message payload.
       Narrowed namespace method calls also check the linked implementation for receiver reads.
