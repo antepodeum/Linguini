@@ -1,5 +1,5 @@
 import type { LinguiniWebLocale, LinkLocalizationAttributes } from './types.js';
-import { matchesRoute } from './routes.js';
+import { excludesBeforeLocalization } from './routes.js';
 import { resolveBaseUrl, parseUrl, isInternalHttpUrl, localizeParsedUrl } from './url.js';
 
 /** Check href safety and configured route exclusions without changing the href. */
@@ -50,11 +50,7 @@ export function localizeLinkHref<Locale extends string>(web: LinguiniWebLocale<L
     } catch {
         return href;
     }
-    // Predicates receive an isolated URL. Their mutations must not change the
-    // URL being localized, but later predicates still observe earlier mutations.
-    const exclusions = normalized.routes.exclude;
-    const checked = exclusions.some(matcher => typeof matcher === 'function') ? new URL(url) : url;
-    if (exclusions.some(matcher => matchesRoute(matcher, checked))) return href;
+    if (excludesBeforeLocalization(normalized.routes.exclude, url)) return href;
     localizeParsedUrl(url, web.matchLocale(locale) ?? web.baseLocale, normalized, web);
     return scheme ? url.toString() : `${url.pathname}${url.search}${url.hash}`;
 }

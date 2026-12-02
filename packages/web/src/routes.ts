@@ -21,3 +21,16 @@ export function matchesRoute(pattern: string | RegExp | ((url: URL) => boolean),
     }
     return url.pathname === pattern;
 }
+
+/** Predicates may mutate their copy of the URL while the caller retains its original path. */
+export function excludesBeforeLocalization(
+    exclusions: readonly (string | RegExp | ((url: URL) => boolean))[],
+    url: URL,
+): boolean {
+    let checked = url;
+    for (const matcher of exclusions) {
+        if (checked === url && typeof matcher === 'function') checked = new URL(url);
+        if (matchesRoute(matcher, checked)) return true;
+    }
+    return false;
+}

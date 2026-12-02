@@ -261,6 +261,30 @@ test('combined link localization parses one environment snapshot and isolates ex
   assert.equal(localizeLinkHref(manual, '/cart', 'fr'), '/cart');
 });
 
+test('canonical redirects resolve the request URL once and isolate route predicates', () => {
+  const seen = [];
+  const web = createWebLocaleI18n(runtime, {routing:{canonical:'redirect'}, routes:{exclude:[
+    url => { seen.push(url.pathname); url.pathname = '/changed'; return false; },
+    url => { seen.push(url.pathname); return false; },
+  ]}}, environment);
+  let origins = 0, currentUrls = 0, targetReads = 0;
+  const input = {
+    get origin() { origins++; return environment.origin; },
+    get currentUrl() { currentUrls++; return environment.origin + '/app/en/page'; },
+  };
+  const target = new URL('/app/en/cart?q=1#item', environment.origin);
+  const original = target.href;
+  target.toString = () => { targetReads++; return original; };
+  assert.equal(web.getCanonicalRedirect(target, 'fr', input), '/app/fr/cart?q=1#item');
+  assert.deepEqual([origins,currentUrls,targetReads], [1,1,1]);
+  assert.deepEqual(seen, ['/app/en/cart','/changed']);
+  assert.equal(target.href, original);
+  assert.equal(web.getCanonicalRedirect('https://outside.test/cart', 'fr', input), undefined);
+  assert.equal(web.getCanonicalRedirect('/app/fr/cart', 'fr', input), undefined);
+  const excluded = createWebLocaleI18n(runtime, {routing:{canonical:'redirect'},routes:{exclude:['/private/**']}}, environment);
+  assert.equal(excluded.getCanonicalRedirect('/private/cart', 'fr', input), undefined);
+});
+
 test('request metadata snapshots direction once per context without caching across requests', () => {
   let calls = 0;
   let reads = 0;

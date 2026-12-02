@@ -1311,6 +1311,11 @@ internal pattern support rather than an exposed formatter option. Rust callers c
 `NumberFormatData` directly must supply `minus_sign`, including the locale's bidi marks. Callers
 using `compiled_number_formatting` receive it from the pinned artifact automatically.
 
+## Canonical redirect URL resolution
+
+`getCanonicalRedirect` reads each request URL and its base once. Ordered route predicates
+share their own URL copy. Changes they make stay local to the exclusion check.
+
 ## Application origin validation
 
 Web adapter construction now rejects malformed or relative `environment.origin` values,

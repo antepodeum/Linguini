@@ -1,6 +1,6 @@
 import type { LinguiniLocaleRuntime, LinguiniWebEnvironment, LinguiniWebLocale, LinguiniWebOptions, TextDirection } from "./types.js";
 import { normalizeOptions } from "./options.js";
-import { matchesRoute } from "./routes.js";
+import { excludesBeforeLocalization, matchesRoute } from "./routes.js";
 import { matchLocaleValue, resolveBaseUrl, parseUrl, isInternalHttpUrl, stripBasePath, stripLeadingLocale, joinPath, localizeParsedUrl, parseRuntimeUrl } from "./url.js";
 
 export function createWebLocaleI18n<Locale extends string>(runtime: LinguiniLocaleRuntime<Locale>, options: LinguiniWebOptions = {}, environment: LinguiniWebEnvironment = {}): LinguiniWebLocale<Locale> {
@@ -72,11 +72,18 @@ export function createWebLocaleI18n<Locale extends string>(runtime: LinguiniLoca
     }
 
     function getCanonicalRedirect(url: string | URL, locale: Locale, input: Record<string, unknown> = {}): string | undefined {
-        if (normalized.routing.localePrefix === "never" || normalized.routing.canonical === "preserve" || shouldExclude(url, input))
+        if (normalized.routing.localePrefix === "never" || normalized.routing.canonical === "preserve")
             return undefined;
-        const parsed = parseRuntimeUrl(url, normalized, input);
-        const canonical = localizeUrl(parsed, locale, input);
-        return canonical.pathname === parsed.pathname ? undefined : `${canonical.pathname}${canonical.search}${canonical.hash}`;
+        const base = resolveBaseUrl(normalized, input);
+        const parsed = parseUrl(url, base);
+        if (excludesBeforeLocalization(normalized.routes.exclude, parsed))
+            return undefined;
+        const resolved = matchLocale(locale) ?? runtime.baseLocale;
+        if (!isInternalHttpUrl(parsed, base.origin))
+            return undefined;
+        const originalPath = parsed.pathname;
+        localizeParsedUrl(parsed, resolved, normalized, runtime);
+        return parsed.pathname === originalPath ? undefined : `${parsed.pathname}${parsed.search}${parsed.hash}`;
     }
 
     function shouldExclude(url: string | URL, input: Record<string, unknown> = {}): boolean {
