@@ -26,6 +26,11 @@ and load its own additional messages. The build reports an error if its required
 `@date` accepts `O`, `OOOO`, and `ZZZZ` alone or with supported clock and date fields.
 Editor completion includes these and the other standalone date skeletons.
 
+## Julian day skeleton
+
+Use `@date(skeleton = g)` for the CLDR day count at local midnight. Add a fixed
+`time_zone` to change when the count advances, or repeat `g` to set the minimum digit width.
+
 ## Web application base paths
 
 A web environment base of `//app///` now resolves to `/app` for locale resolution, links,

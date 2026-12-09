@@ -1,11 +1,10 @@
-{% from "formatters/date_access" import day_value, weekday_value %}{% set clock = {"offset": offset, "prepared_day": prepared_day} %}{% from "plural/moduli" import moduli %}{% from "types/host" import date_input %}{% for pattern in patterns %}{% for table in pattern.tables %}const {{ table.name }} = [{% for value in table.values %}{{ value|js }}{{ ", " if not loop.last }}{% endfor %}];
+{% from "formatters/date_access" import coerce, day_value, weekday_value %}{% set clock = {"offset": offset, "prepared_day": prepared_day} %}{% from "plural/moduli" import moduli %}{% from "types/host" import date_input %}{% for pattern in patterns %}{% for table in pattern.tables %}const {{ table.name }} = [{% for value in table.values %}{{ value|js }}{{ ", " if not loop.last }}{% endfor %}];
 {% endfor %}{% endfor %}/**
  * @param { {{- date_input() -}} } value
  * @returns {string}
  */
 {% if exported %}export {% endif %}function {{ name }}(value) {
-  const date = coerceDate(value);
-{% include "formatters/date_offset" %}{% if not clock.offset.civil %}{% if not month_week %}  const extendedYear = date.getUTCFullYear();
+{{ coerce(true, timestamp) }}{% include "formatters/date_offset" %}{% if not clock.offset.civil %}{% if not month_week %}  const extendedYear = date.getUTCFullYear();
 {% endif %}{% if not month_week or month_field %}  const month = date.getUTCMonth();
 {% endif %}{% if prepared_day %}  const day = date.getUTCDate();
 {% endif %}{% endif %}{% if month_week %}  const weekNumber = Math.floor(({{ day_value(clock) }}{% if month_anchor_offset > 0 %} + {{ month_anchor_offset }}{% elif month_anchor_offset < 0 %} - {{ -month_anchor_offset }}{% endif %} - {% if weekday_shift %}(({{ weekday_value(clock) }} + {{ weekday_shift }}) % 7){% else %}{{ weekday_value(clock) }}{% endif %}) / 7) + 1;

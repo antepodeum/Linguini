@@ -15,6 +15,16 @@ pub(super) struct DateParts {
 }
 
 impl DateParts {
+    pub(super) fn days_since_epoch(self) -> i64 {
+        days_before_year(self.year) - days_before_year(1970)
+            + i64::from(linguini_codegen::gregorian_day_of_year(
+                self.year,
+                self.month - 1,
+                self.day,
+            ))
+            - 1
+    }
+
     pub(super) fn with_offset(mut self, offset: linguini_codegen::UtcOffset) -> Self {
         let minutes =
             i32::from(self.hour) * 60 + i32::from(self.minute) + i32::from(offset.minutes());
@@ -218,12 +228,7 @@ fn parse_iso(value: &str) -> Option<DateParts> {
         millisecond,
     };
     if expanded {
-        let days = days_before_year(year) - days_before_year(1970)
-            + (1..month)
-                .map(|month| i64::from(days_in_month(year, month)))
-                .sum::<i64>()
-            + i64::from(day - 1);
-        let timestamp = days * 86_400_000
+        let timestamp = result.days_since_epoch() * 86_400_000
             + i64::from(minutes) * 60_000
             + i64::from(second) * 1000
             + i64::from(millisecond);

@@ -1,9 +1,8 @@
-{% from "types/host" import date_input %}{% for table in tables %}const {{ table.name }} = [{% for value in table.values %}{{ value|js }}{{ ", " if not loop.last }}{% endfor %}];
+{% from "types/host" import date_input %}{% from "formatters/date_access" import coerce %}{% for table in tables %}const {{ table.name }} = [{% for value in table.values %}{{ value|js }}{{ ", " if not loop.last }}{% endfor %}];
 {% endfor %}/**
  * @param { {{- date_input() -}} } value
  * @returns {string}
  */
 {% if exported %}export {% endif %}function {{ name }}(value) {
-  {% if clock.uses_date %}const date = {% endif %}coerceDate(value);
-{% include "formatters/date_offset" %}{% include "formatters/date_body" %}}
+{{ coerce(clock.uses_date, clock.julian_day) }}{% include "formatters/date_offset" %}{% include "formatters/date_body" %}}
 {{ "\n" -}}

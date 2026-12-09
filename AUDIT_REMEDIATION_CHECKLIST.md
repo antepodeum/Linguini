@@ -436,6 +436,12 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       pattern reuses the civil-year read.
       The related Gregorian year `r` shares that fragment for the supported solar calendars.
       Another 168 ICU comparisons verify its output independently across the same requests.
+      Julian day `g` compiles to a validated timestamp, a fixed offset, and a local-day
+      calculation. All five supported calendar policies share the plan. Three digit locales,
+      three offsets, two widths, and fourteen boundary instants give 252 ICU outcomes, cross-
+      checked under each calendar policy. Native and generated calls cover six source paths.
+      Combined patterns read a supplied Date timestamp once. The existing output goldens,
+      all 1,133 workspace tests, and scoped strict Clippy pass.
       The nine-locale site also verifies the exact owning-page payload, absence of time-field
       operations, concurrent SSR, hydration, locale navigation, and no-JS requests.
       Static `time_zone` requests now select UTC or signed minute offsets during compilation

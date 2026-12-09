@@ -91,6 +91,7 @@ fragments!(DateFragment, "formatters/date_fields", {
     EraNames => "era_names",
     ExtendedYear => "extended_year",
     FractionalSecond => "fractional_second",
+    JulianDay => "julian_day",
     MillisecondOfDay => "millisecond_of_day",
     Hour11 => "hour_11",
     Hour12 => "hour_12",

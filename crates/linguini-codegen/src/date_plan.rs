@@ -206,7 +206,9 @@ impl DatePatternPlan {
             calendar,
             utc_offset,
         )?;
-        if plan.offset_fields() == DateOffsetFields::default() {
+        if plan.offset_fields() == DateOffsetFields::default()
+            && !plan.fields.contains(&Field::JulianDay)
+        {
             plan.utc_offset = linguini_core::UtcOffset::default();
         }
         Ok(plan)
@@ -266,7 +268,7 @@ impl DatePatternPlan {
                     fields.minute = true;
                 }
                 Field::Minute => fields.minute = true,
-                Field::Second | Field::FractionalSecond => {}
+                Field::Second | Field::FractionalSecond | Field::JulianDay => {}
             }
         }
         fields
@@ -407,11 +409,12 @@ impl DatePatternPlan {
         } else {
             None
         };
-        let signed_year = fields.contains(&Field::WeekYear)
+        let signed_number = fields.contains(&Field::WeekYear)
             || fields.contains(&Field::ExtendedYear)
             || fields.contains(&Field::RelatedYear)
+            || fields.contains(&Field::JulianDay)
             || (calendar_year.signed_year() && fields.contains(&Field::Year));
-        let numbers = signed_year
+        let numbers = signed_number
             .then(|| linguini_cldr::compiled_number_formatting(locale))
             .flatten();
         if let Some(numbers) = numbers {
@@ -421,7 +424,7 @@ impl DatePatternPlan {
             calendar_year,
             utc_offset,
             week,
-            can_localize_whole_result: (!signed_year || numbers.is_some())
+            can_localize_whole_result: (!signed_number || numbers.is_some())
                 && can_localize_date_result(&parsed, textual_symbols),
             parts,
             periods,

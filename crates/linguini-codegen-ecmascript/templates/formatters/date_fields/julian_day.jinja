@@ -1,0 +1,6 @@
+{% from "formatters/date_fields/numeric" import number -%}
+{%- if clock.signed_julian_day -%}
+(julianDaySign + {% call number(part.width) %}julianDayMagnitude{% endcall %})
+{%- else -%}
+String(julianDay)
+{%- endif %}

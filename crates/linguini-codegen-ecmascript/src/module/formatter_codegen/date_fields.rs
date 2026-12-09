@@ -51,6 +51,7 @@ pub(super) fn render(field: &DateFieldPlan, values: Value, clock: &Value) -> Str
     let template = match field.kind {
         DateFieldKind::Year => DateFragment::Year,
         DateFieldKind::ExtendedYear | DateFieldKind::RelatedYear => DateFragment::ExtendedYear,
+        DateFieldKind::JulianDay => DateFragment::JulianDay,
         DateFieldKind::WeekYear => DateFragment::WeekYear,
         DateFieldKind::Month | DateFieldKind::StandaloneMonth if field.symbols.names.is_some() => {
             DateFragment::MonthName

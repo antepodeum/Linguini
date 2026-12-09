@@ -816,6 +816,9 @@ surface. Current guarantees are:
   `uu` renders year 1 as `01` and year 2026 as `2026`. The locale supplies digits and the minus sign.
   `skeleton = r` formats the corresponding Gregorian year. For the supported solar calendars,
   it shares the year value, minimum digit widths, and locale number symbols of `u`.
+  `skeleton = g` formats the CLDR Julian day number at the selected fixed offset. The count
+  advances at local midnight and starts at `2440588` on 1970-01-01. Repeating `g` sets the
+  minimum digit width. The locale supplies the digits and minus sign.
   Numeric week skeletons `w` and `ww` format week-of-year 1–53; `ww` pads to two digits.
   `W` formats week-of-month 0–6, with incomplete first weeks following the selected minimum-days
   rule. These numeric requests work for all supported calendar policies, with localized digits

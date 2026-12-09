@@ -91,6 +91,8 @@ pub(super) fn formatter_data_declaration(
                 date_helpers.month_days |= helpers.month_days;
                 date_helpers.padding |= helpers.padding;
                 date_helpers.digits |= helpers.digits;
+                date_helpers.timestamp |= helpers.timestamp;
+                date_helpers.date_coercion |= helpers.date_coercion;
                 if let Some(week) = helpers.week_year {
                     if !week_plans.contains(&(week, helpers.week_parts)) {
                         week_plans.push((week, helpers.week_parts));
@@ -110,7 +112,10 @@ pub(super) fn formatter_data_declaration(
     if needs_date {
         output.push_str(&crate::templates::render(
             "date_helpers",
-            context! { padding => date_helpers.padding, month_days => date_helpers.month_days },
+            context! {
+                padding => date_helpers.padding, month_days => date_helpers.month_days,
+                timestamp => date_helpers.timestamp, date_coercion => date_helpers.date_coercion,
+            },
         ));
     }
     if date_helpers.japanese {
@@ -155,6 +160,8 @@ fn number_plan(
 
 #[derive(Default)]
 struct DateHelperRequirements {
+    timestamp: bool,
+    date_coercion: bool,
     month_days: bool,
     week_parts: bool,
     japanese: bool,
@@ -316,19 +323,29 @@ fn project_date_parts(
     let signed_calendar_year = plan.calendar_year.signed_year() && fields.contains(&Field::Year);
     let extended_year =
         fields.contains(&Field::ExtendedYear) || fields.contains(&Field::RelatedYear);
+    let julian_day = fields.contains(&Field::JulianDay);
+    helpers.timestamp = julian_day;
+    helpers.date_coercion = !julian_day;
     let minus_sign =
-        (helpers.week_year.is_some() || signed_calendar_year || extended_year).then(|| {
-            compiled_number_formatting(requested_locale)
-                .expect("validated numeric date symbols")
-                .minus_sign
-        });
+        (helpers.week_year.is_some() || signed_calendar_year || extended_year || julian_day).then(
+            || {
+                compiled_number_formatting(requested_locale)
+                    .expect("validated numeric date symbols")
+                    .minus_sign
+            },
+        );
     let signed_week_year = minus_sign.is_some_and(|sign| sign != "-")
         || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::WeekYear && field.width > 1));
     let japanese = helpers.japanese;
     let milliseconds_in_day = fields.contains(&Field::MillisecondOfDay);
     let clock = context! {
         offset,
-        uses_date => !fields.is_empty(),
+        uses_date => fields.len() > usize::from(julian_day),
+        julian_day,
+        julian_day_epoch => linguini_codegen::JULIAN_DAY_UNIX_EPOCH,
+        timestamp_offset => i64::from(plan.utc_offset.minutes().unsigned_abs()) * 60_000,
+        timestamp_offset_negative => plan.utc_offset.minutes() < 0,
+        signed_julian_day => julian_day && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::JulianDay && field.width > 1))),
         bound_month => shifted || japanese || fields.iter().any(|kind| matches!(kind, Field::DayOfYear | Field::WeekYear | Field::WeekOfMonth | Field::WeekOfYear)),
         ordinal_setup => date_fields::ordinal_setup(plan, japanese),
         exact_time => exact_count > 1 && (milliseconds_in_day || fields.contains(&Field::Minute) || fields.contains(&Field::Second) || fields.contains(&Field::FractionalSecond)),
@@ -409,6 +426,7 @@ fn project_date_parts(
             || (matches!(
                 kind,
                 Field::DayOfYear
+                    | Field::JulianDay
                     | Field::MillisecondOfDay
                     | Field::ExtendedYear
                     | Field::RelatedYear

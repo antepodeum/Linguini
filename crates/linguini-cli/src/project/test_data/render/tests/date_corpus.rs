@@ -152,6 +152,16 @@ fn day_of_year_shares_native_and_generated_source_semantics() {
 }
 
 #[test]
+fn julian_day_matches_icu_in_native_and_generated_messages() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-julian-day.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(&corpus, &["g", "ggggggggg"]);
+}
+
+#[test]
 fn milliseconds_of_day_match_icu_in_native_and_generated_messages() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

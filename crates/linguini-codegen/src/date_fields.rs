@@ -1,5 +1,8 @@
 //! Semantic date fields shared by pattern compilation and target backends.
 
+/// CLDR Julian day number for 1970-01-01. The count changes at local midnight.
+pub const JULIAN_DAY_UNIX_EPOCH: i64 = 2_440_588;
+
 macro_rules! date_fields {
     ($($(#[$doc:meta])* $variant:ident => $symbol:literal),* $(,)?) => {
         /// A supported date-field operation, independent of CLDR spelling and target syntax.
@@ -56,6 +59,8 @@ date_fields! {
     DayOfYear => b'D',
     /// Weekday occurrence within its month.
     WeekdayInMonth => b'F',
+    /// Continuous day count with the boundary at local midnight.
+    JulianDay => b'g',
     /// Week of year.
     WeekOfYear => b'w',
     /// Week of month.
@@ -108,6 +113,7 @@ impl DateFieldKind {
                 | Self::ExtendedYear
                 | Self::RelatedYear
                 | Self::WeekYear
+                | Self::JulianDay
                 | Self::FractionalSecond
                 | Self::MillisecondOfDay => true,
                 Self::Month
@@ -145,6 +151,7 @@ impl DateFieldKind {
             | Self::Day
             | Self::DayOfYear
             | Self::WeekdayInMonth
+            | Self::JulianDay
             | Self::Hour23
             | Self::Hour12
             | Self::Hour11
@@ -185,6 +192,7 @@ impl DateFieldKind {
             | Self::Day
             | Self::DayOfYear
             | Self::WeekdayInMonth
+            | Self::JulianDay
             | Self::Hour23
             | Self::Hour12
             | Self::Hour11
@@ -261,7 +269,7 @@ mod tests {
             assert!(!kind.supports_width(0, true));
         }
         assert!(count > 75, "insufficient field/width coverage: {count}");
-        for symbol in ['g', 'J', 'z', 'x', 'é', '\u{179}'] {
+        for symbol in ['J', 'z', 'x', 'é', '\u{179}'] {
             assert_eq!(DateFieldKind::from_symbol(symbol), None);
         }
     }

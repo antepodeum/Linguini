@@ -20,11 +20,31 @@ function padNumber(value, length) {
   return String(value).padStart(length, "0");
 }
 
-{% endif %}/**
+{% endif %}{% if timestamp|default(false) %}{% if date_coercion %}/**
  * @param { {{- date_input() -}} } value
  * @returns { {{- date_value() -}} }
  */
 function coerceDate(value) {
+  const date = readDateInput(value);
+  dateTimestamp(date);
+  return date;
+}
+
+{% endif %}/**
+ * @param { {{- date_value() -}} } date
+ * @returns {number}
+ */
+function dateTimestamp(date) {
+  const timestamp = date.getTime();
+  if (!Number.isFinite(timestamp)) throwInvalidDate();
+  return timestamp;
+}
+
+{% endif %}/**
+ * @param { {{- date_input() -}} } value
+ * @returns { {{- date_value() -}} }
+ */
+function {{ "readDateInput" if timestamp|default(false) else "coerceDate" }}(value) {
   /** @type { {{- date_value() -}} } */
   let date;
   if (value instanceof Date) {
@@ -45,10 +65,10 @@ function coerceDate(value) {
   } else {
     date = new Date(value);
   }
-  if (!Number.isFinite(date.getTime())) {
+{% if not timestamp|default(false) %}  if (!Number.isFinite(date.getTime())) {
     throwInvalidDate();
   }
-  return date;
+{% endif %}  return date;
 }
 
 /**

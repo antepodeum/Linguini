@@ -88,6 +88,10 @@ fn format_date_input(
         ordinary.as_ref().expect("ordinary date plan")
     };
     let milliseconds_in_day = plan.fields.contains(&Field::MillisecondOfDay);
+    let julian_day = plan
+        .fields
+        .contains(&Field::JulianDay)
+        .then(|| date.days_since_epoch() + linguini_codegen::JULIAN_DAY_UNIX_EPOCH);
     let displayed_minutes = if milliseconds_in_day || plan.fields.contains(&Field::Minute) {
         date.minute
     } else {
@@ -134,10 +138,10 @@ fn format_date_input(
                                 continue;
                             }
                         }
-                        format_year(year, width, true, locale)?
+                        format_signed_field(year, width, true, locale)?
                     }
                     Field::ExtendedYear | Field::RelatedYear => {
-                        format_year(i64::from(date.year), width, false, locale)?
+                        format_signed_field(i64::from(date.year), width, false, locale)?
                     }
                     Field::WeekYear => {
                         let plan = plan
@@ -145,7 +149,7 @@ fn format_date_input(
                             .ok_or_else(|| super::missing_cldr_data("week rules", locale))?;
                         let year = i64::from(date.year)
                             + i64::from(plan.year_offset(date.month - 1, date.day, date.weekday));
-                        format_year(year, width, true, locale)?
+                        format_signed_field(year, width, true, locale)?
                     }
                     Field::LocalWeekday | Field::StandaloneWeekday => pad(
                         (date.weekday + field.weekday_shift.expect("compiled local weekday")) % 7
@@ -169,6 +173,12 @@ fn format_date_input(
                         width,
                     ),
                     Field::WeekdayInMonth => pad((date.day - 1) / 7 + 1, width),
+                    Field::JulianDay => format_signed_field(
+                        julian_day.expect("compiled Julian day field"),
+                        width,
+                        false,
+                        locale,
+                    )?,
                     Field::Hour23 => pad(date.hour, width),
                     Field::Hour11 => pad(date.hour % 12, width),
                     Field::Hour12 => pad(
@@ -252,22 +262,22 @@ fn pattern_error(error: impl std::fmt::Display) -> RenderError {
     }
 }
 
-fn format_year(
-    year: i64,
+fn format_signed_field(
+    value: i64,
     width: usize,
-    shorten_two_digits: bool,
+    truncate_two_digit_year: bool,
     locale: &str,
 ) -> Result<String, RenderError> {
-    let magnitude = year.unsigned_abs();
+    let magnitude = value.unsigned_abs();
     let mut text = pad(
-        if shorten_two_digits && width == 2 {
+        if truncate_two_digit_year && width == 2 {
             magnitude % 100
         } else {
             magnitude
         },
         width,
     );
-    if year < 0 {
+    if value < 0 {
         let numbers = linguini_cldr::compiled_number_formatting(locale)
             .ok_or_else(|| super::missing_cldr_data("numeric date symbols", locale))?;
         text.insert_str(0, numbers.minus_sign);

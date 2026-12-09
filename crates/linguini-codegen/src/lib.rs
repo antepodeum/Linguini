@@ -31,7 +31,7 @@ mod week_date;
 mod week_year;
 
 pub use calendar_year::CalendarYearPlan;
-pub use date_fields::{DateFieldKind, DateSymbolGroup};
+pub use date_fields::{DateFieldKind, DateSymbolGroup, JULIAN_DAY_UNIX_EPOCH};
 pub use date_pattern::{
     compile_date_pattern, date_request_calendar, date_request_pattern, DatePatternError,
     DatePatternPart,

@@ -25,10 +25,12 @@ pub(super) fn generate(
         helpers.month_days |= compiled.helpers.month_days;
         helpers.padding |= compiled.helpers.padding;
         helpers.digits |= compiled.helpers.digits;
+        helpers.timestamp |= compiled.helpers.timestamp;
         helpers.japanese |= compiled.helpers.japanese;
         helpers.japanese_year |= compiled.helpers.japanese_year;
         patterns.push(compiled);
     }
+    helpers.date_coercion = !helpers.timestamp;
     let contexts: Vec<_> = patterns
         .iter()
         .map(|pattern| {
@@ -100,6 +102,7 @@ pub(super) fn generate(
         "formatters/week_date",
         context! {
             name, exported, branches, factored,
+            timestamp => helpers.timestamp,
             month_week => plan.kind == linguini_codegen::WeekDateKind::Month,
             month_field => plan.patterns.iter().any(|pattern| pattern.fields.iter().any(|field| matches!(field, Field::Month | Field::StandaloneMonth | Field::Quarter | Field::StandaloneQuarter | Field::DayOfYear))),
             prepared_day => helpers.japanese && plan.kind == linguini_codegen::WeekDateKind::Year,
