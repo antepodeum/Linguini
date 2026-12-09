@@ -240,7 +240,9 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
         receipt=await compilePageBundles(this,[{id:'/',entries}],
           {messages,baseLocale:'en',effectiveLocales:['en']},config);
       },
-    }],build:{write:false,modulePreload,rollupOptions:{input:entry,preserveEntrySignatures:'strict'}}});
+    }],build:{write:false,modulePreload,
+      ...(localNamespace === 'module' ? {target:'es2022'} : {}),
+      rollupOptions:{input:entry,preserveEntrySignatures:'strict'}}});
     const result=await run();
     assert.deepEqual(plan.messages,[],callback);
     assert.deepEqual(plan.deferred.find(boundary=>boundary.id===target)?.messages??[],expected,callback);
