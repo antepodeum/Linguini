@@ -2260,6 +2260,9 @@ and the composed payload/SSR requirements below.
       Link policy and browser traversal now use the same compiled package in tests, including
       frame budgets, ignored attributes, DOM mutations, locale changes, and disposal. All 44
       web tests and the checked Svelte-effect fixture pass.
+      The server switch-route matrix now exercises the package handler for both redirect
+      statuses, both base paths, and each server persistence strategy. The live package
+      tests retain cookie failure propagation and the installed TypeScript checks.
       A newer macOS [run 45866332671](https://github.com/antepodeum/Linguini/actions/runs/45866332671)
       on `93a8d78` timed out waiting for a TypeScript watch locale edit. Known source/configuration
       files now use adaptive priority polling independently of OS event delivery; directories

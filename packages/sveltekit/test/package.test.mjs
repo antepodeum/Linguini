@@ -101,6 +101,12 @@ void (()=>persistLocaleCookie(web,response,'ar'));
 // @ts-expect-error Persistence implementations are explicit helpers, not metadata methods.
 void (()=>web.setLocaleCookie(response,'fr'));
 if (localizeLinkHref(web,'/en/shop','fr',{download:false}) !== '/fr/shop') throw Error('combined link localization failed');
+// @ts-expect-error Transformed hrefs require strings.
+void (()=>localizeLinkHref(web,4,'fr'));
+// @ts-expect-error Link ignore attributes require booleans.
+void (()=>localizeLinkHref(web,'/','fr',{ignored:'yes'}));
+// @ts-expect-error Link requests take a record as their context.
+void (()=>localizeLinkHref(web,'/','fr',{},'input'));
 // @ts-expect-error Combined links preserve finite locale typing.
 void (()=>localizeLinkHref(web,'/','ar'));
 // @ts-expect-error Plain-attribute helpers also preserve the web locale union.

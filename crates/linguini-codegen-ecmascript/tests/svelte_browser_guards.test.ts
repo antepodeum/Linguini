@@ -23,9 +23,6 @@ async function readTemplate(name: string) {
   if (name.startsWith("sveltekit")) {
     return readFile(new URL(`../../../tests/fixtures/golden/snapshots/js-sveltekit/legacy/${name}`, import.meta.url), "utf8");
   }
-  if (name.startsWith("web.server-cookie.") || name.startsWith("web.switch-route.")) {
-    return readFile(new URL(`../../../tests/fixtures/golden/snapshots/js-web-server/legacy/${name}`, import.meta.url), "utf8");
-  }
   if (name === "svelte.runtime.ts") {
     return readFile(new URL("../../../tests/fixtures/golden/snapshots/js-svelte-facade/web/typescript/svelte.ts", import.meta.url), "utf8");
   }
@@ -411,58 +408,6 @@ function createWeb(_runtime: unknown, options: any) {
       assert.equal(globalThis.__linguiniProbeCookieWrites, writesCookie ? 1 : 0);
     }
   }
-  delete globalThis.__linguiniProbeCookieWrites;
-});
-
-test("switch route rejects unsafe returns and follows shared path/cookie plan", async () => {
-  const source = (await readTemplate("web.switch-route.runtime.ts"))
-    .replace('import type { LinguiniWebLocale } from "../web";', "")
-    .replace(
-      "{{SERVER_COOKIE_IMPORT}}",
-      "const persistLocaleCookie = (_web: any, _target: unknown, _locale: string) => { globalThis.__linguiniProbeCookieWrites += 1; };",
-    )
-    .replace("{{SWITCH_ROUTE_PATH}}", "/_linguini/locale/{locale}")
-    .replace("{{SWITCH_ROUTE_RETURN_QUERY}}", "return")
-    .replace("{{SWITCH_ROUTE_STATUS}}", "303")
-    .replace(
-      "{{PERSIST_SWITCH_COOKIE}}",
-      "  if (web.options.locale.switch.writesCookie) persistLocaleCookie(web, response, locale);",
-    );
-  const generated = await importTypeScript(source);
-  const web = {
-    options: {
-      environment: { base: "/app" },
-      locale: { switch: { writesPath: true, writesCookie: true } },
-    },
-    matchLocale: (value: unknown) => ["en", "de"].includes(String(value)) ? String(value) : undefined,
-    localizeHref: (href: string, locale: string) => `/${locale}${href}`,
-  };
-  const event = (url: string, referer?: string) => ({
-    url: new URL(url),
-    request: new Request(url, { headers: referer ? { referer } : {} }),
-  });
-
-  globalThis.__linguiniProbeCookieWrites = 0;
-  const valid = generated.handleLocaleSwitchRoute(
-    web,
-    event("https://app.example/app/_linguini/locale/de?return=%2Faccount%3Ftab%3Dprofile"),
-  );
-  assert.equal(valid.status, 303);
-  assert.equal(valid.headers.get("location"), "/de/account?tab=profile");
-  assert.equal(globalThis.__linguiniProbeCookieWrites, 1);
-
-  const unsafe = generated.handleLocaleSwitchRoute(
-    web,
-    event(
-      "https://app.example/app/_linguini/locale/de?return=%252F%252Fevil.example%252Fsteal",
-      "https://outside.example/account",
-    ),
-  );
-  assert.equal(unsafe.headers.get("location"), "/de/app");
-  assert.equal(
-    generated.handleLocaleSwitchRoute(web, event("https://app.example/app/_linguini/locale/xx")),
-    undefined,
-  );
   delete globalThis.__linguiniProbeCookieWrites;
 });
 

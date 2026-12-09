@@ -95,9 +95,9 @@ verification remains tracked by ESM-M11 in the remediation checklist.
 
 ## Frozen evidence
 
-- Server cookie/switch-route TS/JS/declaration snapshots, strict target types, delegation identity,
-  base paths, route suffixes, malformed encodings, same-origin query/referrer safety, redirect
-  status, and path/cookie transport parity: `tests/fixtures/golden/snapshots/js-web-server`.
+- Server cookie and switch-route tests run against the web package in
+  `packages/web/test/switch-route.test.mjs`. They cover base paths, route suffixes, selected
+  transports, status, same-origin return policy, and cookie-sink errors.
 
 - Svelte facade TS/JS/declaration snapshots and strict types, real generated message-provider
   integration, live getters, preparation failures, forwarded controls, and HMR loader disposal:
