@@ -1,45 +1,6 @@
 //! The pinned layouts and display names used for long currency formatting.
 
-/// Cardinal categories used by currency layouts and display names.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-#[repr(u8)]
-pub enum CurrencyUnitCount {
-    Zero,
-    One,
-    Two,
-    Few,
-    Many,
-    Other,
-}
-
-impl CurrencyUnitCount {
-    pub(super) const LEN: usize = Self::Other as usize + 1;
-
-    /// Interpret a count spelling at the CLDR data boundary.
-    pub fn parse(count: &str) -> Option<Self> {
-        Some(match count {
-            "zero" => Self::Zero,
-            "one" => Self::One,
-            "two" => Self::Two,
-            "few" => Self::Few,
-            "many" => Self::Many,
-            "other" => Self::Other,
-            _ => return None,
-        })
-    }
-
-    /// The pinned CLDR spelling for this category.
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Zero => "zero",
-            Self::One => "one",
-            Self::Two => "two",
-            Self::Few => "few",
-            Self::Many => "many",
-            Self::Other => "other",
-        }
-    }
-}
+pub use crate::plural::CardinalCategory as CurrencyUnitCount;
 
 /// A currency display-name layout whose two placeholders have already been resolved.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

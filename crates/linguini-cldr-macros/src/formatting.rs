@@ -1,4 +1,5 @@
 mod affix;
+mod compact;
 mod currency_units;
 
 use affix::{affix_tokens, compile_affix, CompiledAffix, NumberAffixSymbols};
@@ -18,6 +19,8 @@ pub(crate) struct FormattingCoverage {
     pub(crate) currency_locales: usize,
     pub(crate) currency_fraction_rules: usize,
     pub(crate) currency_name_tables: usize,
+    pub(crate) compact_short_tables: usize,
+    pub(crate) compact_long_tables: usize,
     pub(crate) date_locales: usize,
     pub(crate) text_direction_exclusions: Vec<String>,
     pub(crate) date_exclusions: Vec<String>,
@@ -99,6 +102,7 @@ pub(crate) fn generate_formatting_tables(
     let mut symbol_arms = Vec::new();
     let mut narrow_symbols = BTreeMap::<Vec<(String, String)>, Vec<String>>::new();
     let mut currency_units = currency_units::CurrencyUnits::default();
+    let mut compact_formats = compact::CompactFormats::default();
     let mut date_arms = Vec::new();
     let mut date_exclusions = Vec::new();
     let numbering_systems = extract_numbering_systems(numbering_systems_path)?;
@@ -107,6 +111,9 @@ pub(crate) fn generate_formatting_tables(
         let numbers_path = numbers_main.join(locale).join("numbers.json");
         let numbers_value = read_json(&numbers_path)?;
         let numbers = extract_numbers(&numbers_value, locale, &numbering_systems)
+            .map_err(|error| format!("{}: {error}", numbers_path.display()))?;
+        compact_formats
+            .record(&numbers_value, locale, &numbers.numbering_system)
             .map_err(|error| format!("{}: {error}", numbers_path.display()))?;
         let digits = numbers.digits.clone();
         number_arms.push(number_arm(locale, numbers));
@@ -156,6 +163,8 @@ pub(crate) fn generate_formatting_tables(
     });
     let currency_name_tables = currency_units.name_table_count();
     let currency_units = currency_units.generate()?;
+    let (compact_short_tables, compact_long_tables) = compact_formats.table_counts();
+    let compact_formats = compact_formats.generate();
 
     let coverage = FormattingCoverage {
         numbering_systems: numbering_systems.len(),
@@ -164,6 +173,8 @@ pub(crate) fn generate_formatting_tables(
         currency_locales: currency_arms.len(),
         currency_fraction_rules,
         currency_name_tables,
+        compact_short_tables,
+        compact_long_tables,
         date_locales: date_arms.len(),
         text_direction_exclusions: Vec::new(),
         date_exclusions,
@@ -193,6 +204,8 @@ pub(crate) fn generate_formatting_tables(
             }
 
             #currency_units
+
+            #compact_formats
 
             fn generated_currency_fraction(currency: &str) -> Option<CurrencyFractionData> {
                 match currency {

@@ -1,15 +1,17 @@
+mod compact;
 mod compiled;
 mod currency_units;
 
 use crate::plural::{PluralOperands, PluralRule};
+pub use compact::{CompactCount, CompactNumberFormats, CompactPattern, CompactTier};
 pub use compiled::{
     built_in_plural_rules, built_in_text_direction, compiled_calendar_formatting,
-    compiled_currency_codes, compiled_currency_formatting, compiled_currency_fraction,
-    compiled_currency_narrow_symbol, compiled_currency_symbol, compiled_currency_unit_forms,
-    compiled_date_formatting, compiled_day_period_rules, compiled_number_formatting,
-    compiled_plural_rules, compiled_time_zone_formatting, compiled_week_data,
-    compiled_week_data_for_calendar, japanese_era_starts, CompiledPluralCategory,
-    CompiledPluralRules, CLDR_DATA_MANIFEST_JSON,
+    compiled_compact_number_formats, compiled_currency_codes, compiled_currency_formatting,
+    compiled_currency_fraction, compiled_currency_narrow_symbol, compiled_currency_symbol,
+    compiled_currency_unit_forms, compiled_date_formatting, compiled_day_period_rules,
+    compiled_number_formatting, compiled_plural_rules, compiled_time_zone_formatting,
+    compiled_week_data, compiled_week_data_for_calendar, japanese_era_starts,
+    CompiledPluralCategory, CompiledPluralRules, CLDR_DATA_MANIFEST_JSON,
 };
 pub(crate) use compiled::{
     generated_extension_key_alias, generated_extension_type_alias, generated_language_alias,

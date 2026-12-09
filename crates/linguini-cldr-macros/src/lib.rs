@@ -35,6 +35,16 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
     artifact.push('\n');
     let artifact_sha256 = hex(&digest(artifact.as_bytes()));
     let artifact_bytes = artifact.len() as u64;
+    let excluded = json!({
+        "date": generated.formatting.date_exclusions.iter().map(|locale| json!({
+            "locale": locale,
+            "reason": "short date uses unsupported M=romanlow numbering override"
+        })).collect::<Vec<_>>(),
+        "text_direction": generated.formatting.text_direction_exclusions.iter().map(|locale| json!({
+            "locale": locale,
+            "reason": "vertical top-to-bottom layout is not representable as ltr/rtl"
+        })).collect::<Vec<_>>(),
+    });
 
     let manifest = json!({
         "schema": 1,
@@ -52,7 +62,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "license": "Unicode-3.0"
         },
         "inputs": {
-            "profile": "linguini-cldr-v18",
+            "profile": "linguini-cldr-v19",
             "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
             "tree_sha256": source.source_tree_sha256(),
             "file_count": source.input_file_count(),
@@ -96,20 +106,13 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "currency_locales": generated.formatting.currency_locales,
             "currency_fraction_rules": generated.formatting.currency_fraction_rules,
             "currency_name_tables": generated.formatting.currency_name_tables,
+            "compact_short_tables": generated.formatting.compact_short_tables,
+            "compact_long_tables": generated.formatting.compact_long_tables,
             "date_locales": generated.formatting.date_locales,
             "calendars": ["gregory", "buddhist", "roc", "japanese"],
             "calendar_locale_pairs": (source.locales().len() - 1) * calendar::CALENDARS.len(),
             "text_direction_locales": generated.formatting.text_direction_locales,
-            "excluded": {
-                "date": generated.formatting.date_exclusions.iter().map(|locale| json!({
-                    "locale": locale,
-                    "reason": "short date uses unsupported M=romanlow numbering override"
-                })).collect::<Vec<_>>(),
-                "text_direction": generated.formatting.text_direction_exclusions.iter().map(|locale| json!({
-                    "locale": locale,
-                    "reason": "vertical top-to-bottom layout is not representable as ltr/rtl"
-                })).collect::<Vec<_>>()
-            }
+            "excluded": excluded,
         }
     });
     let mut manifest =
@@ -152,9 +155,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "0d72eb6b6064a8dc8a71e015b9e337d390a202e13c16651224513e9f6fa349e1";
+        "13b0517826934d5c6bf6ce08387e725084cd854a1647bcd4d52983a6c47b5340";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "ebcf117c90d78b5b27cf45b2e32686daf7fd1a9eeb851035a0c25c49bf48efb0";
+        "33ea302d68abbb6a6062b59dfc5f42871fb6bb69d06f256ee4c8f7816325dab4";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {
@@ -182,7 +185,7 @@ mod tests {
             manifest["inputs"]["tree_sha256"],
             "e1b9e0f299954ef582e36791dc4b917706f545cf49832d471b2629804ebf35fa"
         );
-        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v18");
+        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v19");
         assert_eq!(manifest["inputs"]["file_count"], 6_929);
         assert_eq!(manifest["coverage"]["source_locales"], 766);
         assert_eq!(manifest["coverage"]["regular_week_regions"], 257);
@@ -217,6 +220,8 @@ mod tests {
         assert_eq!(manifest["coverage"]["currency_locales"], 766);
         assert_eq!(manifest["coverage"]["currency_fraction_rules"], 75);
         assert_eq!(manifest["coverage"]["currency_name_tables"], 259);
+        assert_eq!(manifest["coverage"]["compact_short_tables"], 128);
+        assert_eq!(manifest["coverage"]["compact_long_tables"], 152);
         assert_eq!(manifest["coverage"]["date_locales"], 765);
         assert_eq!(manifest["coverage"]["calendar_locale_pairs"], 3060);
         assert_eq!(manifest["coverage"]["text_direction_locales"], 764);

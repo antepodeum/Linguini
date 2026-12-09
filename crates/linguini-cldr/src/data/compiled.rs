@@ -1,13 +1,14 @@
 use super::currency_units::CurrencyNameTable;
 use super::{
-    CalendarFormatData, CurrencyFormatData, CurrencyFractionData, CurrencyUnitCount,
-    CurrencyUnitForms, CurrencyUnitLayout, DateAppendItem, DateFormatData, DateSymbolWidths,
-    DayPeriodRule, FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData, NumberPattern,
-    NumberPatternPart, PluralCategoryRule, PluralRules, TimeZoneFormatData, WeekData,
+    CalendarFormatData, CompactCount, CompactNumberFormats, CompactPattern, CompactTier,
+    CurrencyFormatData, CurrencyFractionData, CurrencyUnitCount, CurrencyUnitForms,
+    CurrencyUnitLayout, DateAppendItem, DateFormatData, DateSymbolWidths, DayPeriodRule,
+    FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData, NumberPattern, NumberPatternPart,
+    PluralCategoryRule, PluralRules, TimeZoneFormatData, WeekData,
 };
 use crate::plural::{
-    Condition, Operand, OperandExpression, PluralOperands, PluralRule, Range, RangeList, Relation,
-    RelationOperator,
+    CardinalCategory, Condition, Operand, OperandExpression, PluralOperands, PluralRule, Range,
+    RangeList, Relation, RelationOperator,
 };
 use crate::{canonicalize_locale, locale_fallback_chain_for, LocaleFallbackComponent};
 
@@ -96,6 +97,16 @@ pub fn compiled_number_formatting(locale: &str) -> Option<NumberFormatData> {
         generated_number_formatting,
     )
     .copied()
+}
+
+/// Get the compiler's compact layouts after locale fallback.
+pub fn compiled_compact_number_formats(locale: &str) -> Option<CompactNumberFormats> {
+    resolve_locale_tag(locale, LocaleFallbackComponent::Main, |tag| {
+        Some(CompactNumberFormats {
+            short: generated_compact_short(tag)?,
+            long: generated_compact_long(tag)?,
+        })
+    })
 }
 
 pub fn compiled_currency_formatting(locale: &str) -> Option<CurrencyFormatData> {

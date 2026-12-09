@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "0d72eb6b6064a8dc8a71e015b9e337d390a202e13c16651224513e9f6fa349e1"
+        "13b0517826934d5c6bf6ce08387e725084cd854a1647bcd4d52983a6c47b5340"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -417,6 +417,46 @@ fn currency_unit_forms_resolve_names_and_layouts_independently() {
     let unknown = compiled_currency_unit_forms("en", "ZZZ").unwrap();
     assert_eq!(unknown.get(Count::One).1, None);
     assert_eq!(unknown.get(Count::Other).0.separator, " ");
+}
+
+#[test]
+fn compact_decimal_patterns_keep_sentinels_exact_counts_and_negative_affixes() {
+    use super::{compiled_compact_number_formats, CompactCount, CompactPattern};
+    use crate::CardinalCategory;
+
+    let japanese = compiled_compact_number_formats("ja-JP").unwrap();
+    assert_eq!(japanese.short[0].divisor_exponent, 0);
+    assert_eq!(japanese.short[0].forms[0].1, CompactPattern::Decimal);
+    assert_eq!(japanese.short[1].divisor_exponent, 4);
+    let french = compiled_compact_number_formats("fr-FR").unwrap();
+    assert_eq!(french.long[0].divisor_exponent, 3);
+    assert!(french.long[0].forms.contains(&(
+        CompactCount::ExactOne,
+        CompactPattern::Literal {
+            positive: "mille",
+            negative: "-mille"
+        },
+    )));
+    let swahili = compiled_compact_number_formats("sw-CD").unwrap();
+    assert!(swahili.short[0].forms.contains(&(
+        CompactCount::Cardinal(CardinalCategory::Other),
+        CompactPattern::Scaled {
+            prefix: "elfu\u{a0}",
+            suffix: "",
+            negative_prefix: "elfu\u{a0}-",
+            negative_suffix: "",
+        },
+    )));
+    let kenya = compiled_compact_number_formats("sw-KE").unwrap();
+    assert!(kenya.short[0].forms.contains(&(
+        CompactCount::Cardinal(CardinalCategory::Other),
+        CompactPattern::Scaled {
+            prefix: "elfu\u{a0}",
+            suffix: "",
+            negative_prefix: "-elfu\u{a0}",
+            negative_suffix: "",
+        },
+    )));
 }
 use super::{NumberAffix, NumberAffixPart};
 

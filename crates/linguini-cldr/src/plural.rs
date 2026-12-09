@@ -4,6 +4,47 @@ mod eval;
 
 pub use eval::{evaluate_plural_rule, PluralOperands};
 
+/// The six named cardinal categories in CLDR.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[repr(u8)]
+pub enum CardinalCategory {
+    Zero,
+    One,
+    Two,
+    Few,
+    Many,
+    Other,
+}
+
+impl CardinalCategory {
+    pub(crate) const LEN: usize = Self::Other as usize + 1;
+
+    /// Interpret a count spelling at the CLDR data boundary.
+    pub fn parse(count: &str) -> Option<Self> {
+        Some(match count {
+            "zero" => Self::Zero,
+            "one" => Self::One,
+            "two" => Self::Two,
+            "few" => Self::Few,
+            "many" => Self::Many,
+            "other" => Self::Other,
+            _ => return None,
+        })
+    }
+
+    /// The pinned CLDR spelling for this category.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Zero => "zero",
+            Self::One => "one",
+            Self::Two => "two",
+            Self::Few => "few",
+            Self::Many => "many",
+            Self::Other => "other",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PluralRule {
     pub conditions: Vec<Condition>,

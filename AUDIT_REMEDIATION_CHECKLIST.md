@@ -676,6 +676,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       nine site gates pass, including the English and French SSR, hydration, and no-JS fixture.
       The formatter fixture adds one used message to its existing locale file. The English
       file grows by 43 Brotli bytes and the French file by 107 bytes.
+      The offline compiler also validates pinned compact-decimal forms and records 128
+      distinct short tables and 152 long tables. Locale fallback, literal forms, decimal
+      sentinels, and sign placement pass. The original CLDR tables retain their bytes.
       Compact formats and remaining pattern combinations stay open.
       Currency separators also resolve pinned `currencyDecimal`/`currencyGroup` overrides during
       compilation, independently of ordinary number symbols. Generated/native comparisons cover

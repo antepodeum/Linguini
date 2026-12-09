@@ -5,17 +5,18 @@ mod project_locales;
 
 pub use data::{
     built_in_plural_rules, built_in_text_direction, compiled_calendar_formatting,
-    compiled_currency_codes, compiled_currency_formatting, compiled_currency_fraction,
-    compiled_currency_narrow_symbol, compiled_currency_symbol, compiled_currency_unit_forms,
-    compiled_date_formatting, compiled_day_period_rules, compiled_number_formatting,
-    compiled_plural_rules, compiled_time_zone_formatting, compiled_week_data,
-    compiled_week_data_for_calendar, japanese_era_starts, CalendarFormatData,
+    compiled_compact_number_formats, compiled_currency_codes, compiled_currency_formatting,
+    compiled_currency_fraction, compiled_currency_narrow_symbol, compiled_currency_symbol,
+    compiled_currency_unit_forms, compiled_date_formatting, compiled_day_period_rules,
+    compiled_number_formatting, compiled_plural_rules, compiled_time_zone_formatting,
+    compiled_week_data, compiled_week_data_for_calendar, japanese_era_starts, CalendarFormatData,
     CompiledPluralCategory, CompiledPluralRules, CurrencyFormatData, CurrencyFractionData,
     CurrencyUnitCount, CurrencyUnitForms, CurrencyUnitLayout, DateAppendItem, DateFormatData,
     DateSymbolWidths, DayPeriodRule, FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData,
     NumberPadding, NumberPaddingPosition, NumberPattern, NumberPatternPart, PluralCategoryRule,
     PluralRules, TimeZoneFormatData, WeekData, CLDR_DATA_MANIFEST_JSON,
 };
+pub use data::{CompactCount, CompactNumberFormats, CompactPattern, CompactTier};
 pub use locale::{
     canonicalize_locale, locale_fallback_chain, locale_fallback_chain_for,
     locale_resolution_candidates, maximize_locale, LocaleError, LocaleFallbackComponent,
@@ -23,9 +24,9 @@ pub use locale::{
 pub use project_locales::ProjectLocalePlan;
 
 pub use plural::{
-    evaluate_plural_rule, parse_plural_rule, Condition, Operand, OperandExpression, PluralOperands,
-    PluralParseError, PluralParseErrorKind, PluralRule, Range, RangeList, Relation,
-    RelationOperator,
+    evaluate_plural_rule, parse_plural_rule, CardinalCategory, Condition, Operand,
+    OperandExpression, PluralOperands, PluralParseError, PluralParseErrorKind, PluralRule, Range,
+    RangeList, Relation, RelationOperator,
 };
 
 #[cfg(test)]
