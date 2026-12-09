@@ -62,41 +62,44 @@ export function* mixedDeferredRoutes(plan:LinguiniPageBundles): Generator<{targe
 }
 
 interface DeferredGroup {
-  route:string;
-  payloads:LocalePayloads;
-  messages:Set<string>;
+  file: string;
+  payloads: LocalePayloads;
+  messages: Set<string>;
 }
 
-function deferredGroups(plan:LinguiniPageBundles): DeferredGroup[] {
-  const groups:DeferredGroup[]=[];
-  const seen=new Set<string>();
+export interface DeferredCoverage {
+  readonly route: string;
+  readonly coveringPayloads: ReadonlyMap<string, readonly LocalePayloads[]>;
+}
+
+/** Compute known subset coverage once for a plan with one owning page. */
+export function planDeferredCoverage(plan: LinguiniPageBundles): DeferredCoverage | undefined {
+  let owner: string | undefined;
+  const groups = new Map<string, DeferredGroup>();
   for (const [route,payloads] of deferredPagePayloads(plan)) {
-    const payload=Object.values(payloads)[0];
+    const payload = Object.values(payloads)[0];
     if (!payload) continue;
-    const key=JSON.stringify([route,payload.file]);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    groups.push({route,payloads,messages:new Set(payload.messages)});
+    if (owner !== undefined && owner !== route) return;
+    owner = route;
+    if (!groups.has(payload.file)) {
+      groups.set(payload.file, {file:payload.file, payloads, messages:new Set(payload.messages)});
+    }
   }
-  return groups;
+  if (owner === undefined) return;
+
+  const coveringPayloads = new Map<string, LocalePayloads[]>();
+  for (const required of groups.values()) {
+    for (const candidate of groups.values()) {
+      if (candidate.messages.size <= required.messages.size || !covers(candidate.messages, required.messages)) continue;
+      const matches = coveringPayloads.get(required.file);
+      if (matches) matches.push(candidate.payloads);
+      else coveringPayloads.set(required.file, [candidate.payloads]);
+    }
+  }
+  if (coveringPayloads.size) return {route:owner, coveringPayloads};
 }
 
-function covers(candidate:DeferredGroup,required:DeferredGroup): boolean {
-  if (candidate.route!==required.route || candidate.messages.size<=required.messages.size) return false;
-  for (const message of required.messages) if (!candidate.messages.has(message)) return false;
+function covers(candidate: ReadonlySet<string>, required: ReadonlySet<string>): boolean {
+  for (const message of required) if (!candidate.has(message)) return false;
   return true;
-}
-
-/** Keep the optional cache query in one owning page until shared-call ownership is exact. */
-export function hasDeferredCoverage(plan:LinguiniPageBundles): boolean {
-  const groups=deferredGroups(plan);
-  return new Set(groups.map(group=>group.route)).size===1
-    && groups.some(required=>groups.some(candidate=>covers(candidate,required)));
-}
-
-export function coveringDeferredPayloads(plan:LinguiniPageBundles,route:string,payloads:LocalePayloads): LocalePayloads[] {
-  const payload=Object.values(payloads)[0];
-  if (!payload) return [];
-  const required={route,payloads,messages:new Set(payload.messages)};
-  return deferredGroups(plan).filter(candidate=>covers(candidate,required)).map(candidate=>candidate.payloads);
 }

@@ -4,7 +4,8 @@ import type {LinguiniPageBundles,LinguiniPage} from '@antepodeum/linguini-vite';
 import {analyzeDeferredImports} from '@antepodeum/linguini-vite';
 import type {Plugin,Rollup} from 'vite';
 import {CLIENT_ENTRY} from './client-entry.js';
-import {deferredCallPayloads,deferredTargets,coveringDeferredPayloads} from './deferred-payloads.js';
+import {deferredCallPayloads,deferredTargets} from './deferred-payloads.js';
+import type {DeferredCoverage} from './deferred-payloads.js';
 
 export const PREPARE_EXPORT = '__linguiniPrepare';
 export const LOCALE_EXPORT = '__linguiniLocale';
@@ -12,7 +13,7 @@ export const COVERAGE_EXPORT = '__linguiniCovered';
 export const PREPARED_EXPORT = '__linguiniPrepared';
 
 /** Lower after shaking, preserving the host's namespace consumption and native live bindings. */
-export function deferredImports(bundles: () => LinguiniPageBundles | undefined,host:(target:string)=>string = () => CLIENT_ENTRY,pages:()=>readonly LinguiniPage[] = () => [],coverage:()=>boolean = () => false): Plugin {
+export function deferredImports(bundles: () => LinguiniPageBundles | undefined,host:(target:string)=>string = () => CLIENT_ENTRY,pages:()=>readonly LinguiniPage[] = () => [],coverage:()=>DeferredCoverage | undefined = () => undefined): Plugin {
   const observed = new Set<string>();
   return {
     name:'linguini-sveltekit-deferred-imports',
@@ -56,6 +57,7 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       const roots = pages();
       const scopes = pageScopes(roots,chunk.fileName,meta.chunks,plan.deferredImports);
       let changed = false;
+      const coveragePlan = coverage();
       let usesCoverage = false;
       let usesPrepared = false;
       for (const expression of analyzeDeferredImports(this,code).reverse()) {
@@ -85,9 +87,11 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
           }
           const original = code.slice(expression.start,expression.end);
           let replacement=`${prepare}(${descriptor},${locale}).then(() => ${original})`;
-          if (coverage() && payloadRoutes.length===1) {
+          if (coveragePlan && payloadRoutes.length===1) {
             const [route,locales]=payloadRoutes[0];
-            const candidates=coveringDeferredPayloads(plan,route,locales).map(payloads=>directoryBinding(payloads,route));
+            const file=Object.values(locales)[0]?.file;
+            const covering=file && route===coveragePlan.route && coveragePlan.coveringPayloads.get(file);
+            const candidates=covering ? covering.map(payloads=>directoryBinding(payloads,route)) : [];
             if (candidates.length) {
               const key=candidates.join(',');
               let list=coverageLists.get(key);

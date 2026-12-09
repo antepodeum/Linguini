@@ -2854,6 +2854,9 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       active supersets now cover later subset actions in the same request/locale for builds with
       one page owning additional payloads (GEN-A140/A143). Build-only set inclusion supplies static
       candidate directories; no runtime message-set comparison or export dispatcher is added.
+      The Kit builder now computes subset coverage once per compilation. A local 64-payload
+      probe took 20 ms across 30 planning and lookup cycles, down from 193 ms. All 31 Kit tests
+      and six site gates pass. The 45 production locale assets have byte-identical hashes.
       Pending payloads still do not establish readiness. A subset now joins an already loading
       superset for the same request/route/locale and evaluates only after its messages are stored
       (GEN-A149). Failure falls back to the subset's own payload; replaced requests/routes abort,

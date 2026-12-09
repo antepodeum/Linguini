@@ -8,7 +8,7 @@ import test from 'node:test';
 import {build} from 'vite';
 import {clientEntry} from '../dist/build/client-entry.js';
 import {deferredImports} from '../dist/build/deferred-imports.js';
-import {hasDeferredCoverage,hasPreparedDeferredRoutes} from '../dist/build/deferred-payloads.js';
+import {planDeferredCoverage,hasPreparedDeferredRoutes} from '../dist/build/deferred-payloads.js';
 import {sharedPreparedRoutes} from '../dist/build/prepared-routes.js';
 
 test('late deferred preparation preserves shaking, evaluation order, cached imports, and live namespaces', async context => {
@@ -253,7 +253,7 @@ async function verifyExportVariants(context,preload,prepared) {
   const viteEntry=pathToFileURL(createRequire(import.meta.url).resolve('@antepodeum/linguini-vite'));
   const {compilePageBundles}=await import(new URL('./page-payloads.js',viteEntry));
   const pages=[{id:'/owner',entries:[owner]}];
-  let plan;
+  let plan, coverage;
   const result=await build({configFile:false,root,logLevel:'silent',plugins:[{
     name:'variant-message-facades',
     resolveId(id){if(id.startsWith('virtual:'))return '\0'+id;},
@@ -266,6 +266,7 @@ async function verifyExportVariants(context,preload,prepared) {
   },clientEntry(async compiler=>{
     plan=await compilePageBundles(compiler,pages,{messages,baseLocale:'en',effectiveLocales:['en','fr']},
       {root,deferredVariants:true,build:{target:'es2022',minify:true,assetsDir:'assets'}});
+    coverage=planDeferredCoverage(plan);
     return `export const __linguiniLocale=()=>globalThis.__linguiniVariantsTest.locale;
       const pending=new Map(),ready=new Set();
       export function __linguiniCovered(routes,directories,locale){
@@ -283,13 +284,13 @@ async function verifyExportVariants(context,preload,prepared) {
         }
         await pending.get(href);
       }`;
-  }),deferredImports(()=>plan,undefined,()=>pages,()=>true)],
+  }),deferredImports(()=>plan,undefined,()=>pages,()=>coverage)],
     build:{write:true,minify:true,manifest:true,sourcemap:true,modulePreload:preload,
       rollupOptions:{input:{app:application,owner},preserveEntrySignatures:'strict'}},
   });
   assert.deepEqual(Object.keys(plan.pages),[],'no initial message demand means no initial locale payload');
-  assert.equal(hasDeferredCoverage(plan),prepared.length===1);
-  assert.equal(hasDeferredCoverage({...plan,deferred:{...plan.deferred,extra:{'/other':{en:{file:'assets/other/en.js',messages:['a']}}}}}),false,'shared-page builds retain their ownership guard');
+  assert.equal(Boolean(coverage),prepared.length===1);
+  assert.equal(planDeferredCoverage({...plan,deferred:{...plan.deferred,extra:{'/other':{en:{file:'assets/other/en.js',messages:['a']}}}}}),undefined,'shared-page builds retain their ownership guard');
   const needed={one:['a','c'].filter(name=>!prepared.includes(name)),two:['b','c'].filter(name=>!prepared.includes(name))};
   const payload=(name,locale)=>{
     const variants=plan.deferredVariants?.[child]?.['/owner'];
