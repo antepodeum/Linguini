@@ -2250,12 +2250,10 @@ The reference now documents all four modes, brace handling, and invalid escapes.
 - Dynamic locale loading prepares a locale before publishing it. Direct framework-agnostic callers
   must await `prepareLinguini(locale)` before synchronous non-base access.
 
-The closed project web facade now has `compile_typescript_web_module` and
-`compile_javascript_web_module` entry points. Both use the same selected physical locale-source
-modules, URL/request policy, public type model, and target-owned source maps. The superseded
-TypeScript web template is retained only as a frozen test oracle. Checked target types, closed
-source matrices, URL/link/cookie safety, and concurrent request preparation run in quick/full gates
-through `tests/fixtures/golden/snapshots/js-web`.
+Import `createWebLocaleI18n` or `createWebI18n` from `@antepodeum/linguini-web` and pass the
+locale-source capabilities used by the application. For example, configure
+`locale: { sources: [pathLocale(), cookieLocale(), requestLanguage()] }` to resolve locale
+from the path, cookie, then request language.
 
 SvelteKit server adapters now use one target-aware builder through
 `compile_typescript_sveltekit_module`, `compile_javascript_sveltekit_module`,

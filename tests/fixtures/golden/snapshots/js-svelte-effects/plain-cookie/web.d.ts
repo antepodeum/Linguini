@@ -1,1 +1,1 @@
-export * from "../../js-web/default/typescript/web";
+export * from "../web-policy-types";

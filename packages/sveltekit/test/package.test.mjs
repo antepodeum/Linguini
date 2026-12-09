@@ -134,6 +134,10 @@ void (()=>createWebLocaleI18n(metadata,{locale:{sources:['path']}}));
 void (()=>cookieLocale({sameSite:'anything'}));
 const requestWeb=createWebI18n({locales:['en','fr'] as const,baseLocale:'en' as const,createLinguini:(locale:'en'|'fr')=>({locale})},
   {locale:{sources:[cookieLocale({name:'LANG'}),requestLanguage()]}},{origin:'https://example.test'});
+// @ts-expect-error Flat obsolete routing policy is rejected.
+void (()=>createWebLocaleI18n(metadata,{prefixDefaultLocale:true}));
+// @ts-expect-error Message context retains the declared factory result.
+void (()=>requestWeb.createRequestContext('fr').messages.missing);
 const request=new Request('https://example.test/',{headers:{cookie:'LANG=en','accept-language':'fr'}});
 const getHeader=request.headers.get.bind(request.headers);
 let rawCookieReads=0;

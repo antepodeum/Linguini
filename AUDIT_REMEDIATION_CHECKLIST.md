@@ -2263,6 +2263,9 @@ and the composed payload/SSR requirements below.
       The server switch-route matrix now exercises the package handler for both redirect
       statuses, both base paths, and each server persistence strategy. The live package
       tests retain cookie failure propagation and the installed TypeScript checks.
+      The retired web facade snapshots are removed. Tests for source precedence, prefix
+      policy, route and link output, and failed or concurrent request preparation run
+      against the shipped package. All 53 web tests and 31 Kit tests pass.
       A newer macOS [run 45866332671](https://github.com/antepodeum/Linguini/actions/runs/45866332671)
       on `93a8d78` timed out waiting for a TypeScript watch locale edit. Known source/configuration
       files now use adaptive priority polling independently of OS event delivery; directories
