@@ -80,8 +80,9 @@ additional closure into one file per locale. A block-local `const mod = await im
 can read a specific export such as `mod.label`. Passing the namespace itself to another
 function makes its export demand opaque. Calling the dynamic import prepares the selected
 file before evaluating the module, preserving native namespace identity and live exports.
-No additional locale file is requested before the action. Repeated actions and other pages
-using the same closure reuse the browser cache. Locale changes prepare already activated
+No additional locale file is requested before the action. Repeated actions on the same page
+reuse its prepared messages. Other pages using the same closure reuse the browser cache.
+Locale changes prepare already activated
 closures before publication; navigating to another page starts with its own initial closure.
 Preparation code belongs to the owning page nodes or a shared runtime for callers used by
 several pages.

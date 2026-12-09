@@ -264,6 +264,8 @@ build-proven superset in the same request, route, and locale instead of fetching
 file. A failed superset falls back to the subset's own payload; replaced requests and routes
 still abort before evaluating the action. Internal build-linked preparation accepts the
 optional candidate directories supplied by the linker; applications should keep native imports.
+An action whose own messages are already prepared can run while a larger payload is still
+loading. Repeated actions on the same page reuse the prepared records for that locale.
 
 ## Per-mille requests and numeric symbol slots
 

@@ -26,7 +26,12 @@ export async function prepareDeferredCurrentPageMessages(locale: string): Promis
   const request = requestContext();
   const state = request && deferred.get(request);
   if (!request || !state) return;
-  await Promise.all([...state.active].map(([directory,entry]) => prepareDirectory(request,state,directory,entry,locale)));
+  let pending: Promise<void>[] | undefined;
+  for (const [directory,entry] of state.active) {
+    const task = prepareDirectory(request,state,directory,entry,locale);
+    if (task) (pending ??= []).push(task);
+  }
+  if (pending) await Promise.all(pending);
 }
 
 export async function prepareDeferredPageMessages(routes: Readonly<Record<string,string>>,getLocale: () => string,covering?:readonly string[]): Promise<void> {
@@ -43,10 +48,15 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
   try {
     for (;;) {
       const locale = getLocale();
-      const covered = covering && await preparePendingCoverage(request,state,route,covering,locale);
+      const ready = entry.ready === locale;
+      const covered = !ready && covering && await preparePendingCoverage(request,state,route,covering,locale);
       if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
       if (covering && getLocale() !== locale) continue;
-      if (!covered) await prepareDirectory(request,state,directory,entry,locale);
+      if (ready) return;
+      if (!covered) {
+        const task = prepareDirectory(request,state,directory,entry,locale);
+        if (task) await task;
+      }
       if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
       if (getLocale() === locale) return;
     }
@@ -56,7 +66,8 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
   }
 }
 
-function prepareDirectory(request: RequestContext,state: DeferredRequest,directory: string,entry: DeferredDirectory,locale: string): Promise<void> {
+function prepareDirectory(request: RequestContext,state: DeferredRequest,directory: string,entry: DeferredDirectory,locale: string): Promise<void> | undefined {
+  if (entry.ready === locale) return;
   if (entry.pending?.locale === locale) return entry.pending.promise;
   const promise = directoryMessages(directory,locale).then(messages => {
     if (requestContext() === request) storeDirectory(state,directory,entry,locale,messages);

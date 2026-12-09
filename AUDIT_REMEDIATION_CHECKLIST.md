@@ -2881,7 +2881,12 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       timing shows no comparable gain. The broader representation/page-demand audit stays open.
 
 - [-] OPT-A8 — Minimize localization requests, transferred bytes, and runtime work. Completed
-      active supersets now cover later subset actions in the same request/locale for builds with
+      actions reuse their prepared messages in the same request and locale. An action can
+      run immediately if its own payload is ready, including while a larger payload is loading.
+      The regression observed three merges of one payload before the change and one after it.
+      All 33 Kit tests and the production build, graph, and twelve browser/SSR checks pass.
+      All 45 locale assets retain identical paths and bytes.
+      An active superset also covers later subset actions in the same request/locale for builds with
       one page owning additional payloads (GEN-A140/A143). Build-only set inclusion supplies static
       candidate directories; no runtime message-set comparison or export dispatcher is added.
       The Kit builder now computes subset coverage once per compilation. A local 64-payload

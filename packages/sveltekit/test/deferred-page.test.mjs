@@ -30,7 +30,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   const chunks = result.output.filter(item => item.type === 'chunk');
   assert.equal(chunks.length,1);
   const module = await import('data:text/javascript;base64,' + Buffer.from(chunks[0].code).toString('base64'));
-  const control = {events:[],gates:new Map(),notify:undefined};
+  const control = {events:[],reads:[],gates:new Map(),notify:undefined};
   globalThis.__linguiniPayloadTest = control;
   let locale = 'fr';
   const getLocale = () => locale;
@@ -45,7 +45,9 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
     await writeFile(path.join(directory,language + '.js'),
       `const control = globalThis.__linguiniPayloadTest; control.events.push(${JSON.stringify(tag)});
        control.notify?.(${JSON.stringify(tag)}); await control.gates.get(${JSON.stringify(tag)});
-       export const messages = {1:${JSON.stringify(text)},2:()=>${JSON.stringify(text)}};`);
+       export const messages = new Proxy({1:${JSON.stringify(text)},2:()=>${JSON.stringify(text)}},{
+         ownKeys(values){control.reads.push(${JSON.stringify(tag)});return Reflect.ownKeys(values);}
+       });`);
     return tag;
   }
   function started(tag) {
@@ -82,7 +84,9 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   assert.equal(module.getDeferredPageMessage(1,'fr'),'FIRST_FR');
   const captured = module.getDeferredPageMessage(2,'fr');
   await module.prepareDeferredPageMessages(routes(first),getLocale);
+  await module.prepareDeferredCurrentPageMessages('fr');
   assert.equal(module.getDeferredPageMessage(2,'fr'),captured);
+  assert.deepEqual(control.reads,['first:fr'],'a ready payload must not merge its messages again');
   await module.prepareDeferredCurrentPageMessages('en');
   locale = 'en';
   assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'en'),true);
@@ -169,6 +173,24 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   await module.prepareDeferredCurrentPageMessages('en');
   assert.equal(control.events.includes('subset:en'),false,'a covered subset must not become an active directory for later locale changes');
   assert.equal(module.getDeferredPageMessage(1,'en'),'WIDE_EN');
+
+  newRequest();
+  await payload(subset,'fr','SUBSET_FR');
+  await module.prepareDeferredPageMessages(routes(subset),getLocale);
+  const pendingWide = path.join(root,'pending-wide');
+  const pendingTag = await payload(pendingWide,'fr','PENDING_WIDE');
+  control.gates.set(pendingTag,new Promise(resolve => {release=resolve;}));
+  const pendingStarted = started(pendingTag);
+  const pendingLoad = module.prepareDeferredPageMessages(routes(pendingWide),getLocale);
+  await pendingStarted;
+  const readySubset = module.prepareDeferredPageMessages(routes(subset),getLocale,[routes(pendingWide)['/lab']]);
+  let reused = false;
+  readySubset.then(() => {reused=true;});
+  await new Promise(resolve => setImmediate(resolve));
+  const reusedWhilePending = reused;
+  release();
+  await Promise.all([pendingLoad,readySubset]);
+  assert(reusedWhilePending,'a prepared subset must proceed while a covering payload is still pending');
 
   for (const change of ['request','route']) {
     newRequest();
