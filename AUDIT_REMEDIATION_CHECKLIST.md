@@ -2253,6 +2253,10 @@ and the composed payload/SSR requirements below.
       shared frontend package and platform packages before the launcher. Local Vite, strict tsc/packed APIs,
       site production, and fresh native generation pass. Cross-version/platform and composed-page
       delivery/SSR verification remain open.
+      Resolver and route-matching tests now execute the compiled TypeScript web package.
+      The five paired-output fixtures are removed. The production tests cover the original
+      cases and compare 512 mixed language headers against independently ranked candidates.
+      The package and test registry suites pass.
       A newer macOS [run 45866332671](https://github.com/antepodeum/Linguini/actions/runs/45866332671)
       on `93a8d78` timed out waiting for a TypeScript watch locale edit. Known source/configuration
       files now use adaptive priority polling independently of OS event delivery; directories

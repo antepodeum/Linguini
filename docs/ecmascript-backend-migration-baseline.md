@@ -132,17 +132,10 @@ verification remains tracked by ESM-M11 in the remediation checklist.
 - Project-entry TypeScript/JavaScript byte snapshots, strict JSDoc positive/negative checks,
   target-owned source maps, and executable loader/provider parity:
   `tests/fixtures/golden/snapshots/js-project`.
-- Web route TypeScript/JavaScript byte snapshots, strict JSDoc, target-owned maps, and exact,
-  recursive, predicate, and regex parity: `tests/fixtures/golden/snapshots/js-web-routes`.
-- Web path TypeScript/JavaScript byte snapshots, strict JSDoc, target-owned maps, and base-path,
-  boundary, invalid-URL, and locale-casing parity: `tests/fixtures/golden/snapshots/js-web-path`.
-- Web cookie TypeScript/JavaScript byte snapshots, strict JSDoc, target-owned maps, and cookie
-  boundary, decoding, and malformed-value parity: `tests/fixtures/golden/snapshots/js-web-cookie`.
-- Web local-storage TypeScript/JavaScript byte snapshots, strict JSDoc, target-owned maps, and
-  stored, absent, and denied-value parity: `tests/fixtures/golden/snapshots/js-web-local-storage`.
-- Web Accept-Language TypeScript/JavaScript byte snapshots, strict JSDoc, target-owned maps, and
-  quality, specificity, wildcard, navigator, and hostile-getter parity:
-  `tests/fixtures/golden/snapshots/js-web-accept-language`.
+- Route matching and path, cookie, storage, and Accept-Language resolution now execute
+  against the TypeScript web package's compiled output in `packages/web/test/sources.test.mjs`.
+  The suite covers boundaries, decoding, malformed and denied values, specificity, and
+  deterministic ordering across 512 mixed language headers.
 - Web transformed-link TypeScript/JavaScript byte snapshots, strict JSDoc, target-owned maps, and
   selected/ignored-link parity: `tests/fixtures/golden/snapshots/js-web-link-transform`.
 - Runtime behavior: Rust project-codegen tests plus `crates/linguini-codegen-ecmascript/tests/*.test.ts`.
