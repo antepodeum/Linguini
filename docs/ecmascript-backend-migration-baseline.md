@@ -99,23 +99,12 @@ verification remains tracked by ESM-M11 in the remediation checklist.
   `packages/web/test/switch-route.test.mjs`. They cover base paths, route suffixes, selected
   transports, status, same-origin return policy, and cookie-sink errors.
 
-- Svelte facade TS/JS/declaration snapshots and strict types, real generated message-provider
-  integration, live getters, preparation failures, forwarded controls, and HMR loader disposal:
-  `tests/fixtures/golden/snapshots/js-svelte-facade`.
-
-- Svelte lightweight-control TS/JS/declaration snapshots and strict types across both frameworks
-  and closed capabilities, plus frozen-runtime parity for preparation ordering, denied persistence,
-  disabled transports/options, navigation failures, live getters, and forwarded link APIs:
-  `tests/fixtures/golden/snapshots/js-svelte-control`.
-
-- Svelte browser-effect TS/JS snapshots and checked types across standalone/SvelteKit and all
-  closed source capabilities, with SSR, denied-getter, runtime-link, and HMR cleanup parity:
-  `tests/fixtures/golden/snapshots/js-svelte-effects`.
-
-- Svelte locale TypeScript/JavaScript byte snapshots, strict positive/negative JSDoc,
-  target-owned maps, real Svelte client/server rune compilation, loader snapshots/disposal,
-  failure handling, and request-data parity:
-  `tests/fixtures/golden/snapshots/js-svelte-locale`.
+- The shipped Svelte runtime tests compile the real client and server runes and exercise
+  request isolation, loader disposal, publication order, live getters, and callable messages.
+  Vite integration tests cover HMR cleanup. Packed consumer checks typecheck the public Svelte
+  and SvelteKit APIs with strict NodeNext and `allowJs: false`.
+- The web client and source tests cover transport options, browser access failures,
+  navigation, and server guards across the shipped runtime.
 
 - Browser runtime-link scheduling, frame budgets, mutation queues, and cleanup run against
   the web package in `packages/web/test/runtime-links.test.mjs`.

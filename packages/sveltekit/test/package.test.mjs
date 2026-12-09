@@ -30,6 +30,7 @@ test('published runtime packages preserve strict TypeScript, declarations/maps, 
   const consumer=path.join(root,'consumer');mkdirSync(consumer);
   writeFileSync(path.join(consumer,'package.json'),JSON.stringify({type:'module',private:true,dependencies:{
     '@antepodeum/linguini-sveltekit':`file:${kit.replaceAll('\\','/')}`,
+    '@antepodeum/linguini-svelte':`file:${svelte.replaceAll('\\','/')}`,
     '@antepodeum/linguini-web':`file:${web.replaceAll('\\','/')}`,
     vite:'8.0.13','@sveltejs/vite-plugin-svelte':'7.1.2','@sveltejs/kit':'2.60.1',svelte:'5.55.8',typescript:'6.0.3','@types/node':'24.12.4',
   }}));
@@ -40,6 +41,7 @@ test('published runtime packages preserve strict TypeScript, declarations/maps, 
 import {createWebI18n,createWebLocaleI18n,pathLocale,cookieLocale,requestLanguage,serializeLocaleCookie,alternateLinks,createLocaleRequestContext,shouldLocalizeHref,shouldLocalizeLink,localizeHrefAttribute,localizeLinkHref} from '@antepodeum/linguini-web';
 import {persistLocaleCookie,createLocaleSwitchHandler} from '@antepodeum/linguini-web/server';
 import {createLocaleControl} from '@antepodeum/linguini-web/client';
+import type {createLinguiniRune,createLocaleState} from '@antepodeum/linguini-svelte';
 import type {createControls} from '@antepodeum/linguini-sveltekit/client';
 import {createReroute} from '@antepodeum/linguini-sveltekit';
 import {createHandle,createLoad} from '@antepodeum/linguini-sveltekit/server';
@@ -78,6 +80,20 @@ function checkKitControls(controls:ReturnType<typeof createControls<'en'|'fr'>>)
   void (()=>controls.localizeLinkHref('/'));
 }
 void checkKitControls;
+async function checkSvelteProvider(state:ReturnType<typeof createLocaleState<'en'|'fr'>>,
+  provider:ReturnType<typeof createLinguiniRune<'en'|'fr',{greet(name:string):string}>>) {
+  const release=state.registerLocaleLoader(locale=>{const selected:'en'|'fr'=locale;void selected;});
+  const locale:'en'|'fr'=await provider.setLocale('FR');
+  const attributes:{lang:'en'|'fr';dir:'ltr'|'rtl'}=provider.htmlAttrs;
+  const greeting:string=provider.l.greet('Ada');
+  // @ts-expect-error Message calls keep their original parameter types.
+  void provider.messages.greet(1);
+  // @ts-expect-error A Svelte message provider omits web routing.
+  void provider.localizeHref('/');
+  release();
+  return {locale,attributes,greeting};
+}
+void checkSvelteProvider;
 const context=createLocaleRequestContext(web,'fr');
 // @ts-expect-error Routing metadata omits optional link-safety methods.
 void (()=>web.localizeLinkHref('/','fr'));

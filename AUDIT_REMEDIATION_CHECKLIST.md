@@ -2269,6 +2269,10 @@ and the composed payload/SSR requirements below.
       The Kit hook tests exercise the real metadata adapter and installed declarations.
       They cover streaming, request isolation, cookie policy, and a failed page-payload
       selection before rendering. The 32 Kit tests pass with the old generated hook fixtures removed.
+      The retired generated Svelte state, controls, effects, and provider fixtures are removed.
+      Real rune compilation, loader disposal, HMR, live text direction, and failed preparation
+      are covered by 64 Svelte tests. The packed runtime consumer checks Svelte provider types
+      and Kit navigation state under strict NodeNext without `allowJs`. All 32 Kit tests pass.
       A newer macOS [run 45866332671](https://github.com/antepodeum/Linguini/actions/runs/45866332671)
       on `93a8d78` timed out waiting for a TypeScript watch locale edit. Known source/configuration
       files now use adaptive priority polling independently of OS event delivery; directories

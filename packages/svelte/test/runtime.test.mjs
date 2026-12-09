@@ -60,24 +60,51 @@ test('real Svelte client compilation preserves preparation, loader snapshots, di
   failed();
 });
 
-test('message providers retain callable messages and wait before publishing locale state',async()=>{
-  let locale='en',release;
+test('message providers publish live getters and callable messages after preparation',async()=>{
+  let locale='en',release,preparationError;
   const gate=new Promise(resolve=>{release=resolve;});
-  const messages={en:{title:'EN',greet:name=>'Hello '+name},fr:{title:'FR',greet:name=>'Bonjour '+name}};
-  const state={getCurrentLocale:()=>locale,async prepareLocale(value){await gate;return runtime.normalizeLocale(value)??'en';},setCurrentLocale(value){locale=value;return locale;}};
-  const provider=createLinguiniRune({...runtime,createLinguiniProvider({getLocale}){return new Proxy({},{get(_target,key){return messages[getLocale()][key];}});}},state,{
+  const messages={en:{title:'EN',greet:name=>'Hello '+name},ar:{title:'AR',greet:name=>'مرحبًا '+name}};
+  const providerRuntime={
+    ...runtime,
+    locales:['en','ar'],
+    getTextDirection:locale=>locale==='ar'?'rtl':'ltr',
+    createLinguiniProvider({getLocale}) {
+      return new Proxy({},{get(_target,key){return messages[getLocale()][key];}});
+    },
+  };
+  const state={
+    getCurrentLocale:()=>locale,
+    async prepareLocale(value) {
+      await gate;
+      if (preparationError) throw preparationError;
+      return providerRuntime.normalizeLocale(value)??'en';
+    },
+    setCurrentLocale(value){locale=value;return locale;},
+  };
+  const provider=createLinguiniRune(providerRuntime,state,{
     getRequestIdentity() {throw Error('server providers must not read client request identity');},
   });
   assert.equal(provider.l,provider.messages);
   assert.equal(provider.l.greet('Ada'),'Hello Ada');
-  const switching=provider.setLocale('FR');
+  const switching=provider.setLocale('AR');
   assert.equal(provider.locale,'en');
+  assert.deepEqual(provider.htmlAttrs,{lang:'en',dir:'ltr'});
   release();
-  assert.equal(await switching,'fr');
-  assert.equal(provider.l.title,'FR');
-  assert.equal(provider.messages.greet('Ada'),'Bonjour Ada');
+  assert.equal(await switching,'ar');
+  assert.equal(provider.locale,'ar');
+  assert.equal(provider.lang,'ar');
+  assert.equal(provider.direction,'rtl');
+  assert.equal(provider.textDirection,'rtl');
+  assert.deepEqual(provider.htmlAttrs,{lang:'ar',dir:'rtl'});
+  assert.equal(provider.l.title,'AR');
+  assert.equal(provider.messages.greet('Ada'),'مرحبًا Ada');
+  preparationError=new Error('message preparation failed');
+  await assert.rejects(provider.setLocale('en'),error=>error===preparationError);
+  assert.deepEqual(provider.htmlAttrs,{lang:'ar',dir:'rtl'});
+  assert.equal(provider.l.title,'AR');
+  preparationError=undefined;
   const setter = createLocaleSetter(state);
-  const bound = createLinguiniRune({...runtime,createLinguiniProvider:()=>messages.fr},state,{setLocale:setter});
+  const bound = createLinguiniRune(providerRuntime,state,{setLocale:setter});
   assert.equal(bound.setLocale,setter,'generated facade and provider must share one setter function');
   assert.equal(await bound.setLocale('en'),'en');
 });
