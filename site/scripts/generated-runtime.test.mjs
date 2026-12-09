@@ -59,7 +59,7 @@ test('executes generated JavaScript messages, lazy forms, exact numbers, currenc
     configFile: false,
     logLevel: 'silent',
     appType: 'custom',
-    server: { middlewareMode: true }
+    server: { middlewareMode: true, watch: null }
   });
   context.after(async () => {
     await server.close();
@@ -137,7 +137,7 @@ test('loads non-base locales once before synchronous access', async (context) =>
     configFile: false,
     logLevel: 'silent',
     appType: 'custom',
-    server: { middlewareMode: true }
+    server: { middlewareMode: true, watch: null }
   });
   context.after(() => server.close());
 
