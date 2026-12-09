@@ -1,0 +1,12 @@
+{% from "formatters/selected_affix" import amount -%}
+{% from "plural/moduli" import moduli -%}
+{% macro render_tier(tier, output, decimal_symbol) -%}
+{% if tier.exact %}  if (!decimal.negative && rounded.integer === "1" && fraction === "") return {{ amount(tier.exact, output, decimal_symbol) }};
+{% endif %}{% for guard in tier.guards %}{{ guard.operands }}{{ moduli(guard.moduli) }}  if ({{ guard.test }}) return {{ amount(tier.fallback, output, decimal_symbol) }};
+{% endfor %}{% for branch in tier.branches %}{{ branch.operands }}{{ moduli(branch.moduli) }}  if ({{ branch.test }}) return {{ amount(branch.affix, output, decimal_symbol) }};
+{% endfor %}  return {{ amount(tier.fallback, output, decimal_symbol) }};
+{%- endmacro -%}
+{% for tier in plan.compact.tiers|reverse %}  if (magnitude >= {{ tier.magnitude }}) {
+{{ render_tier(tier, plan.output, plan.decimal_symbol)|indent(2, true) }}
+  }
+{% endfor %}  return {{ amount(plan.compact.fallback, plan.output, plan.decimal_symbol) }};

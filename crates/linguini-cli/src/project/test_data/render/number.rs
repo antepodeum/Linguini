@@ -1,5 +1,6 @@
 //! Exact numeric previews from shared compiled formatter plans.
 
+mod compact;
 mod rounding;
 
 use super::{
@@ -51,6 +52,9 @@ pub(super) fn format_number_plan(
     decimal
         .fraction
         .truncate(decimal.fraction.trim_end_matches('0').len());
+    if let Some(compact) = &plan.compact {
+        return compact::format(decimal, plan, compact, locale);
+    }
     if plan.scale_shift > 0 {
         if decimal.integer.len() + decimal.fraction.len() + usize::from(plan.scale_shift)
             > MAX_DECIMAL_DIGITS
@@ -100,16 +104,6 @@ pub(super) fn format_number_plan(
             .push_str(&"0".repeat(usize::from(minimum).saturating_sub(current)));
     }
 
-    let grouped = if plan.can_omit_integer_zero() && decimal.integer == "0" {
-        String::new()
-    } else {
-        group_integer_digits(&decimal.integer, plan.grouping, plan.group_symbol)
-    };
-    let formatted = if decimal.fraction.is_empty() && !plan.decimal_separator_always {
-        grouped
-    } else {
-        format!("{grouped}{}{}", plan.decimal_symbol, decimal.fraction)
-    };
     let affixes = if let Some(selection) = &plan.currency_affixes {
         let operands = super::ExactPluralOperands::from_decimal_parts(
             decimal.integer.clone(),
@@ -141,8 +135,7 @@ pub(super) fn format_number_plan(
     };
     let digits = linguini_codegen::decimal_digit_symbols(plan.digits)
         .ok_or_else(|| missing_cldr_data("numeric symbols", locale))?;
-    let mut numeric = String::new();
-    append_localized_digits(&mut numeric, &formatted, &digits);
+    let mut numeric = localize_amount(&decimal, plan, &digits);
     if let Some(scientific) = &plan.scientific {
         numeric.push_str(scientific.separator);
         numeric.push_str(if exponent < 0 {
@@ -176,6 +169,22 @@ pub(super) fn format_number_plan(
         Some(NumberPaddingPosition::BeforeSuffix) => format!("{prefix}{numeric}{padding}{suffix}"),
         _ => format!("{prefix}{numeric}{suffix}{padding}"),
     })
+}
+
+fn localize_amount(decimal: &DecimalParts, plan: &NumberFormatPlan, digits: &[char; 10]) -> String {
+    let grouped = if plan.can_omit_integer_zero() && decimal.integer == "0" {
+        String::new()
+    } else {
+        group_integer_digits(&decimal.integer, plan.grouping, plan.group_symbol)
+    };
+    let formatted = if decimal.fraction.is_empty() && !plan.decimal_separator_always {
+        grouped
+    } else {
+        format!("{grouped}{}{}", plan.decimal_symbol, decimal.fraction)
+    };
+    let mut numeric = String::new();
+    append_localized_digits(&mut numeric, &formatted, digits);
+    numeric
 }
 
 fn magnitude(decimal: &DecimalParts) -> Option<i32> {

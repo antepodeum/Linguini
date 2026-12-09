@@ -88,6 +88,10 @@ closed_values! {
         Scientific => ["scientific"],
         /// Scientific notation with exponents grouped in threes.
         Engineering => ["engineering"],
+        /// Locale's abbreviated compact notation.
+        CompactShort => ["compactShort"],
+        /// Locale's written compact notation.
+        CompactLong => ["compactLong"],
     }
 }
 

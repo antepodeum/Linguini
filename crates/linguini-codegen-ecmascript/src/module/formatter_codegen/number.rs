@@ -74,8 +74,12 @@ pub(super) fn compile_number(
         .currency_affixes
         .as_deref()
         .map(|selection| crate::plural::rounded_affix_selection(selection, &plan.affixes));
+    let compact = plan
+        .compact
+        .as_deref()
+        .map(|compact| super::compact::project(compact, &plan.affixes));
     let values = context! {
-        currency_affixes,
+        currency_affixes, compact,
         output, prefix => &plan.affixes.prefix, suffix => &plan.affixes.suffix,
         negative_prefix => &plan.affixes.negative_prefix, negative_suffix => &plan.affixes.negative_suffix,
         min_integer => plan.min_integer_digits, min_fraction => plan.minimum_fraction_digits(),

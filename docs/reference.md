@@ -655,10 +655,12 @@ surface. Current guarantees are:
   `@number(style = engineering)` uses exponent groups of three: English `12345.678` becomes
   `12.345678E3`. It retains locale affixes and fraction/significant-digit requirements, adding
   a minimal exponent where the pinned scientific pattern has none. Exponent symbols, signs,
-  and digits remain localized. Styles must be static `decimal`, `percent`, `permille`, `scientific`, or
-  `engineering` values; other styles and unknown options fail validation. All five work in
-  aliases, annotations, nested call arguments, inline bindings, previews, and SSR. Compact,
-  caller-selected significant precision, and caller-selected numbering-system styles are not exposed.
+  and digits remain localized. `@number(style = compactShort)` abbreviates amounts and
+  `@number(style = compactLong)` uses words where the locale supplies them. In English,
+  `1250` becomes `1.3K` or `1.3 thousand`. Rounding can advance the scale, so English
+  `999.5` becomes `1K` or `1 thousand`. The available scales and word forms are locale-specific.
+  Use the static style names in aliases, annotations, nested call arguments, and inline bindings.
+  The same styles work in previews and SSR.
 - `@currency` requires an explicit three-letter ASCII `code`, matched without case sensitivity.
   Omitting it is an error; no currency is selected implicitly. Equivalent
   code spellings and explicit `accounting = false` share the default formatter. The optional static `display = code` uses the

@@ -56,8 +56,9 @@ fn fraction_expression(plan: &NumberFormatPlan, fixed_zero: Option<&str>, input:
     use crate::templates::fraction;
     let minimum = plan.minimum_fraction_digits();
     // Unit rounding can return its input, whose trailing zeros have already been stripped.
-    let reuse_input =
-        plan.precision() == NumberPrecisionPlan::Fraction && plan.rounding.is_unit_increment();
+    let reuse_input = plan.compact.is_none()
+        && plan.precision() == NumberPrecisionPlan::Fraction
+        && plan.rounding.is_unit_increment();
     match (plan.precision(), fixed_zero) {
         (NumberPrecisionPlan::Unlimited, _) => fraction::unlimited(),
         (NumberPrecisionPlan::Significant { maximum, .. }, Some(zero)) => {

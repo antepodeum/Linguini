@@ -5,7 +5,7 @@ use minijinja::context;
 
 mod operands;
 mod rounded;
-pub(crate) use rounded::rounded_affix_selection;
+pub(crate) use rounded::{rounded_affix_selection, rounded_selection};
 pub(crate) mod predicate;
 
 /// Target representations selected from the complete classifier's comparison requirements.

@@ -1,0 +1,10 @@
+{% macro affix(positive, negative) -%}
+{% if positive == negative %}{{ positive|js }}{% else %}(decimal.negative ? {{ negative|js }} : {{ positive|js }}){% endif %}
+{%- endmacro -%}
+{% macro amount(form, output, decimal_symbol) -%}
+{% if form.literal is defined %}{{ affix(form.literal, form.negative) }}{% else -%}
+{% if form.prefix or form.negative_prefix %}{{ affix(form.prefix, form.negative_prefix) }} + {% endif -%}
+{{ output.numeric }}{% if output.inline_decimal %} + {{ decimal_symbol|js }}{% endif -%}
+{% if form.suffix or form.negative_suffix %} + {{ affix(form.suffix, form.negative_suffix) }}{% endif %}
+{%- endif %}
+{%- endmacro -%}

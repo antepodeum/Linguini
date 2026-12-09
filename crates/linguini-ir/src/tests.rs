@@ -738,6 +738,8 @@ fn numeric_styles_are_static_validated_options_on_aliases_and_nested_inputs() {
         "{value @number(style = \"decimal\")}",
         "{value @number(style = \"scientific\")}",
         "{value @number(style = \"engineering\")}",
+        "{value @number(style = compactShort)}",
+        "{Echo(value @number(style = compactLong))}",
         "{Echo(value @number(style = \"engineering\"))}",
         "{Echo(value @number(style = \"percent\"))}",
         "{fn(copy: value @number(style = \"percent\")) { _ => {copy} }}",

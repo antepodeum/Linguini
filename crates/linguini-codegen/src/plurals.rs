@@ -1,6 +1,9 @@
 //! Backend-independent demand analysis for compiled CLDR plural predicates.
 
+mod decimal;
 mod integral;
+pub(crate) use decimal::project_decimal_plural;
+pub use decimal::DecimalPluralBranches;
 
 use linguini_cldr::{Operand, OperandExpression, PluralCategoryRule, PluralRules, Relation};
 

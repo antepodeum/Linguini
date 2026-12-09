@@ -124,6 +124,20 @@ function shiftScientificMantissa(decimal, shift) {
   };
 }
 
+{% endif %}{% if compact_shift %}/**
+ * @param {__lgl_Decimal} decimal
+ * @param {number} divisor
+ * @returns {__lgl_Decimal}
+ */
+function scaleCompactAmount(decimal, divisor) {
+  const end = decimal.integer.length - divisor;
+  return {
+    negative: decimal.negative,
+    integer: decimal.integer.slice(0, end),
+    fraction: decimal.integer.slice(end) + decimal.fraction,
+  };
+}
+
 {% endif %}{% for body in significant_plans %}{{ body }}
 
 {% endfor %}{% for entry in padding_plans %}/**

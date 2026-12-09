@@ -104,11 +104,11 @@ impl Bindings {
                     SignificantFractionValue => {
                         context! { use_number => self.numbers.significant_fraction, width => self.numbers.significant_fraction_tail_digits }
                     }
+                    VisibleFractionDigits => context! { rounded => self.rounded },
                     Digits
                     | Integer
                     | Fraction
                     | TrimmedFraction
-                    | VisibleFractionDigits
                     | SignificantFractionDigits
                     | HasFractionFromTrimmed
                     | HasFractionFromFraction

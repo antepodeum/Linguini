@@ -679,7 +679,14 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       The offline compiler also validates pinned compact-decimal forms and records 128
       distinct short tables and 152 long tables. Locale fallback, literal forms, decimal
       sentinels, and sign placement pass. The original CLDR tables retain their bytes.
-      Compact formats and remaining pattern combinations stay open.
+      `compactShort` and `compactLong` now emit selected scale boundaries and direct
+      affix branches from those records. Native previews and generated modules match
+      594 ICU results across eleven locales and three source paths. They cover scale
+      carries, exact word forms, negative placement, plural forms, and localized digits.
+      Checked JavaScript and strict TypeScript declarations pass. The English and French
+      SSR fixture adds one used compact message to each page's existing locale file,
+      costing 335 and 421 Brotli bytes respectively. Prerender, live SSR, hydration, and
+      no-JavaScript rendering pass. Compact currency and other pattern combinations remain open.
       Currency separators also resolve pinned `currencyDecimal`/`currencyGroup` overrides during
       compilation, independently of ordinary number symbols. Generated/native comparisons cover
       Austrian German and Swiss French alongside the existing digit-system corpus.

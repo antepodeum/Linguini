@@ -5,6 +5,8 @@ use linguini_cldr::{NumberAffix, NumberAffixPart, NumberFormatData, NumberPaddin
 use crate::NumberRoundingPlan;
 use linguini_core::formatting::NumberStyle;
 
+mod compact;
+pub use compact::{CompactDecimalPlan, CompactTierPlan};
 mod currency;
 use currency::CurrencyMarkers;
 mod currency_units;
@@ -45,6 +47,8 @@ pub struct NumberFormatPlan {
     pub affixes: NumberAffixPlan,
     /// Ordered affix choices after rounding a currency amount to its display precision.
     pub currency_affixes: Option<Box<CurrencyAffixSelection>>,
+    /// Scale changes and layouts for the selected compact decimal style.
+    pub compact: Option<Box<CompactDecimalPlan>>,
     pub min_integer_digits: u8,
     pub min_fraction_digits: u8,
     pub max_fraction_digits: u8,
@@ -63,10 +67,18 @@ pub struct NumberFormatPlan {
 }
 
 impl NumberFormatPlan {
-    /// Resolve decimal, percent, per-mille, scientific, or engineering style from pinned locale data.
+    /// Resolve a number style from pinned locale data.
     /// Unsupported locales/styles or invalid compiled patterns return `None`.
     pub fn number(locale: &str, style: NumberStyle) -> Option<Self> {
-        Self::number_for_data(linguini_cldr::compiled_number_formatting(locale)?, style)
+        let numbers = linguini_cldr::compiled_number_formatting(locale)?;
+        let mut plan = Self::number_for_data(numbers, style)?;
+        if matches!(style, NumberStyle::CompactShort | NumberStyle::CompactLong) {
+            plan.compact = Some(Box::new(CompactDecimalPlan::for_locale(locale, style)?));
+            if let Some(group) = &mut plan.grouping {
+                group.threshold = group.threshold.max(u16::from(group.primary_size) + 1);
+            }
+        }
+        Some(plan)
     }
 
     /// Parse an external style spelling before constructing a typed plan.
@@ -76,7 +88,9 @@ impl NumberFormatPlan {
 
     fn number_for_data(mut numbers: NumberFormatData, style: NumberStyle) -> Option<Self> {
         let mut pattern = match style {
-            NumberStyle::Decimal => numbers.decimal_pattern,
+            NumberStyle::Decimal | NumberStyle::CompactShort | NumberStyle::CompactLong => {
+                numbers.decimal_pattern
+            }
             NumberStyle::Percent | NumberStyle::PerMille => numbers.percent_pattern,
             NumberStyle::Scientific | NumberStyle::Engineering => numbers.scientific_pattern,
         };
@@ -247,6 +261,7 @@ impl NumberFormatPlan {
                 negative_suffix,
             },
             currency_affixes: None,
+            compact: None,
             min_integer_digits: scientific
                 .as_ref()
                 .map_or(positive.min_integer_digits, |plan| plan.integer_digits),

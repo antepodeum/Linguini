@@ -12,10 +12,15 @@ pub(super) fn number_helpers<'a>(plans: impl IntoIterator<Item = &'a CompiledNum
     let mut digits = BTreeMap::new();
     let mut precision = super::precision::PrecisionHelpers::default();
     let mut scientific_shift = false;
+    let mut compact_shift = false;
     for number in plans {
         let plan = &number.model;
         let selected = plan.precision();
-        if selected == NumberPrecisionPlan::Fraction {
+        compact_shift |= plan
+            .compact
+            .as_ref()
+            .is_some_and(|compact| compact.tiers.iter().any(|tier| tier.divisor_exponent != 0));
+        if plan.compact.is_none() && selected == NumberPrecisionPlan::Fraction {
             rounding.insert(number.rounding_helper.as_str(), &plan.rounding);
         }
         if plan.scale != 1 {
@@ -56,7 +61,7 @@ pub(super) fn number_helpers<'a>(plans: impl IntoIterator<Item = &'a CompiledNum
             rounding_plans => rounding,
             scale_plans => scale.into_values().collect::<Vec<_>>(),
             scientific_plans => scientific.into_values().collect::<Vec<_>>(),
-            scientific_shift, max_decimal_digits => MAX_NUMBER_DECIMAL_DIGITS,
+            scientific_shift, compact_shift, max_decimal_digits => MAX_NUMBER_DECIMAL_DIGITS,
             ..precision.context(MAX_NUMBER_DECIMAL_DIGITS)
         },
     );

@@ -1145,6 +1145,7 @@ fn increment_integer(integer: &mut String) {
 
 #[cfg(test)]
 mod tests {
+    mod compact;
     mod currency_affixes;
     mod currency_display;
     mod currency_names;

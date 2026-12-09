@@ -3,6 +3,7 @@
 use linguini_codegen::{DateFieldKind as Field, NumberFormatPlan};
 
 mod calendar;
+mod compact;
 mod date_fields;
 mod number;
 mod number_helpers;

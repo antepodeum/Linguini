@@ -164,7 +164,9 @@ impl FormatterOption {
     /// Human-readable value domain for diagnostics and editor hints.
     pub const fn expected(self) -> &'static str {
         match self {
-            Self::NumberStyle => "decimal, percent, permille, scientific, or engineering",
+            Self::NumberStyle => {
+                "decimal, percent, permille, scientific, engineering, compactShort, or compactLong"
+            }
             Self::CurrencyCode => "a three-letter currency code",
             Self::Accounting => "`true` or `false`",
             Self::CurrencyDisplay => "symbol, code, narrowSymbol, or name",

@@ -37,6 +37,11 @@ Use `@currency(code = USD, display = name)` to print the localized currency name
 Rebuild generated output to use the new display option. The name follows the rounded
 displayed value, so the pinned currency precision also determines its cardinal form.
 
+## Compact decimal notation
+
+Use `@number(style = compactShort)` for amounts such as `1.3K` or
+`@number(style = compactLong)` for amounts such as `1.3 thousand` in English.
+
 ## Web application base paths
 
 A web environment base of `//app///` now resolves to `/app` for locale resolution, links,

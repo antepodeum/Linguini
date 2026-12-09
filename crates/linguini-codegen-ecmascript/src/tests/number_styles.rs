@@ -73,3 +73,58 @@ console.log('ok');
     );
     assert_eq!(execute_project(&files, &script), "ok");
 }
+
+#[test]
+fn compact_styles_emit_only_the_selected_locale_forms_in_every_module_shape() {
+    let schema_source =
+        "type Compact = Decimal @number(style = compactShort)\nroot(value: Compact)\n";
+    let locale_source = "root = {value}\n";
+    let schema = lower_schema(&parse_schema_in(schema_source, SourceId(1)).unwrap());
+    let locales = [EcmaLocaleModule {
+        locale: "en".into(),
+        module: lower_locale(&parse_locale_in(locale_source, SourceId(2)).unwrap()),
+    }];
+    let project = ValidatedEcmaProject::try_new(&schema, &locales, &project_options("en")).unwrap();
+    let sources = [
+        crate::EcmaSource::new(SourceId(1), "schema.lgs", schema_source),
+        crate::EcmaSource::new(SourceId(2), "en.lgl", locale_source),
+    ];
+    let (files, physical) = root_project_artifacts("en", &project, &sources);
+    for path in ["locales/en/_runtime.js", "standalone.js"] {
+        let source = &files
+            .iter()
+            .find(|file| file.path == path)
+            .unwrap()
+            .contents;
+        assert_eq!(source.matches("function scaleCompactAmount(").count(), 1);
+        assert!(source.contains("return (decimal.negative ? \"-\" : \"\") + formatted + \"K\";"));
+        for absent in [
+            "thousand",
+            "compactLong",
+            "pluralOperands",
+            "Intl.NumberFormat",
+        ] {
+            assert!(!source.contains(absent), "{path}/{absent}");
+        }
+    }
+    let script = format!(
+        r#"
+import assert from 'node:assert/strict';
+const ordinary=await import('./locales/en.js');
+const physical=await import({physical:?});
+const standalone=await import('./standalone.js');
+Intl.NumberFormat=class{{constructor(){{throw Error('no host formatter');}}}};
+for(const root of [ordinary.root,physical.message,standalone.message]) {{
+ assert.equal(root({{value:'999.5'}}),'1K');
+ assert.equal(root(1250n),'1.3K');
+ assert.equal(root(-0),'-0');
+ let reads=0;
+ assert.equal(root({{toString(){{reads++;return '1250'}}}}),'1.3K');
+ assert.equal(reads,1);
+ assert.throws(()=>root('invalid'),RangeError);
+}}
+console.log('ok');
+"#
+    );
+    assert_eq!(execute_project(&files, &script), "ok");
+}

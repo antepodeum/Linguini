@@ -25,6 +25,9 @@ fn require(groups: &mut Widths, digits: u16, width: Option<u8>) {
 impl PrecisionHelpers {
     pub fn include(&mut self, number: &CompiledNumber) {
         let plan = &number.model;
+        if plan.compact.is_some() {
+            require(&mut self.rounding, 2, None);
+        }
         let width = match plan.precision() {
             NumberPrecisionPlan::Significant { maximum, .. } => {
                 let width = plan

@@ -71,9 +71,10 @@ pub use inline::lower_inline_functions;
 pub use integer_plurals::{IntegerPluralBranch, IntegerPluralPlan};
 pub use locales::{compose_locale_modules, ProjectLocalePlan};
 pub use numbers::{
-    CurrencyAffixSelection, NumberAffixPlan, NumberFormatPlan, NumberGroupingPlan,
-    NumberPrecisionPlan, NumberScientificPlan,
+    CompactDecimalPlan, CompactTierPlan, CurrencyAffixSelection, NumberAffixPlan, NumberFormatPlan,
+    NumberGroupingPlan, NumberPrecisionPlan, NumberScientificPlan,
 };
+pub use plurals::DecimalPluralBranches;
 
 pub use paths::lexical_relative_path;
 pub use plurals::{PluralDecisionPlan, PluralRequirements};
