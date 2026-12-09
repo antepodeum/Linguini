@@ -33,8 +33,7 @@ export function analyzeDeferredImports(context,code) {
 }
 
 function consumedExports(expression,ancestors,receivers) {
-  // Recovery handlers and then without a fulfillment callback forward the value. Follow it until
-  // a consumer observes the module namespace or passes it elsewhere.
+  // Follow handlers that forward the fulfilled value until a consumer observes the namespace.
   while (ancestors?.node.type === 'MemberExpression' && ancestors.node.object === expression) {
     const member = ancestors.node;
     const call = ancestors.parent?.node;
@@ -44,7 +43,7 @@ function consumedExports(expression,ancestors,receivers) {
       const handler = call.arguments[0];
       if (handler && !(handler.type === 'Literal' && handler.value === null)
         && !(handler.type === 'UnaryExpression' && handler.operator === 'void')) {
-        return callbackExports(handler,receivers);
+        if (!returnsNamespace(handler)) return callbackExports(handler,receivers);
       }
     } else if (method !== 'catch' && method !== 'finally') return;
     expression = call;
@@ -60,9 +59,15 @@ function consumedExports(expression,ancestors,receivers) {
       return objectExports(parent.id);
     }
     const declaration = ancestors.parent.parent;
-    const block = declaration?.parent?.node;
-    if (parent.id.type === 'Identifier' && declaration?.node.kind === 'const' && block?.type === 'BlockStatement') {
-      return namespaceUses([{node:block}], parent.id.name, [], receivers, parent.id);
+    const scope = declaration?.parent?.node;
+    if (parent.id.type === 'Identifier') {
+      const kind = declaration?.node.kind;
+      // Some bundlers emit top-level const bindings as var. The full-program
+      // scan also rejects subsequent assignments and exports of the binding.
+      if ((scope?.type === 'Program' && (kind === 'const' || kind === 'var'))
+        || (scope?.type === 'BlockStatement' && kind === 'const')) {
+        return namespaceUses([{node:scope}], parent.id.name, [], receivers, parent.id);
+      }
     }
   }
   if (parent?.type === 'MemberExpression' && parent.object === awaited) {
@@ -99,6 +104,18 @@ function forwardedReceiver(declarator, receivers) {
       for (const key of finitePropertyNames(original) ?? []) receivers.add(key);
     }
   }
+}
+
+function returnsNamespace(handler) {
+  if (!['ArrowFunctionExpression','FunctionExpression'].includes(handler.type)
+    || handler.generator || handler.params.length !== 1 || handler.params[0].type !== 'Identifier') return false;
+  let result = handler.body;
+  if (result.type === 'BlockStatement') {
+    const [statement] = result.body;
+    if (result.body.length !== 1 || statement.type !== 'ReturnStatement') return false;
+    result = statement.argument;
+  }
+  return result?.type === 'Identifier' && result.name === handler.params[0].name;
 }
 
 function callbackExports(callback,receivers) {

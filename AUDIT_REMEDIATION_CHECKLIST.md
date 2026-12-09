@@ -2029,6 +2029,10 @@ and the composed payload/SSR requirements below.
       Deferred analysis follows fulfilled namespaces across Promise catch/finally handlers.
       Executed Vite 7 and 8 consumers select one leaf after recovery, retain initialization
       and preserve the application preload program. Escaping promises still have opaque demand.
+      Promise callbacks that return the namespace unchanged and module-scope namespace bindings
+      now let the same analysis select one used export. Executed Vite 7 and 8 fixtures verify
+      one locale asset with the selected message, while thenable and exported namespaces
+      retain the required wider demand.
       A local destructuring declaration and a pass-through fulfillment handler also preserve
       finite export demand. The production fixture selects and executes one deferred message.
       Export-specific payloads can have deferred descendants when conditional parent messages

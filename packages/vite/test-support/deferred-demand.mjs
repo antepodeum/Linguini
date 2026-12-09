@@ -181,9 +181,11 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     }`;
   const cases=[
     ['mod => mod.render()',['one'],'ONE',false,false,undefined,true],
+    ['mod => mod.render()',['one'],'ONE',false,false,undefined,'module'],
     [classCall,['one'],'ONE'],
     ['namespace=>namespace.render()',['one'],'ONE',false,false,'.catch(error=>{throw error}).finally(()=>{})'],
     ['namespace=>namespace.render()',['one'],'ONE'],
+    ['namespace=>namespace.render()',['one'],'ONE',false,false,'.then(ns=>ns).then(function(ns){return ns})'],
     ['namespace=>{const {render:read}=namespace;return read()}',['one'],'ONE'],
     ['namespace=>{const {render:read}=namespace;return read()}',['one'],'ONE',false,false,'.then().then(null,error=>{throw error})'],
     ['({render})=>render()',['one'],'ONE'],
@@ -202,6 +204,7 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     ['function(namespace){return ({arguments:namespace.render()}).arguments;}',['one'],'ONE'],
     ['namespace=>{const inner=function(value){return arguments[0];};return inner(namespace.render());}',['one'],'ONE'],
     ['namespace=>namespace.render()',all,'ONE',true],
+    ['namespace=>namespace.render()',all,'ONE',true,false,'.then(ns=>ns)'],
     ['()=>"READY"',[],'READY'],
     ['function(){return "READY";}',[],'READY'],
     ['()=>{const inner=function(value){return arguments[0];};return inner("READY");}',[],'READY'],
@@ -211,9 +214,12 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
   for (const [index,[callback,expected,expectedValue,thenable,effect,chain='',localNamespace=false]] of cases.entries()) {
     await writeFile(target,exports+(callback===classCall ? localClass : '')+(thenable ? 'import {one} from "./shared.js";export function then(resolve){resolve({render:one});}' : '')
       +(effect ? 'import {one as initialize} from "./shared.js";globalThis.__linguiniDemandEffects.push(initialize());' : ''));
-    await writeFile(entry,localNamespace
-      ? "export async function action(){const mod=await import('./promise-lazy.js'); const render=mod.render; return render();}"
-      : `export function action(){return import('./promise-lazy.js')${chain}.then(${callback});}`);
+    const source = localNamespace === 'module'
+      ? "const mod=await import('./promise-lazy.js'); export function action(){return mod.render();}"
+      : localNamespace
+        ? "export async function action(){const mod=await import('./promise-lazy.js'); const render=mod.render; return render();}"
+        : `export function action(){return import('./promise-lazy.js')${chain}.then(${callback});}`;
+    await writeFile(entry,source);
     let plan,receipt;
     const host={
       name:'promise-demand-fixture',

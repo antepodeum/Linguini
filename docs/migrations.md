@@ -75,8 +75,10 @@ planning follows the fulfilled namespace through these handlers. For example,
 `import("./settings").catch(onError).then(mod => mod.title)` selects the messages used by
 `title`. Existing application handlers keep their execution order. A block-local
 `const mod = await import("./settings")` can also select just `mod.title` when every use
-of the binding reads a statically named export. This also covers a local destructuring
-declaration such as `const {title: label} = mod` and fulfillment forwarded by `.then(null, onError)`.
+of the binding reads a statically named export. This also covers an unexported module-scope
+binding and a destructuring declaration such as `const {title: label} = mod`.
+A handler such as `.then(mod => mod)` forwards the namespace, so a later
+`.then(mod => mod.title)` selects only the messages used by `title`.
 A conditional key such as `mod[short ? "label" : "description"]` selects both possible
 exports in the same deferred payload. If a called export depends on its namespace receiver,
 replace sibling access such as `this.debug()` with a
