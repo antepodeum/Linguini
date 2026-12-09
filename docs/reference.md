@@ -804,6 +804,10 @@ surface. Current guarantees are:
   field, compilation can substitute the requested period at the same position. An explicit
   period on a 24-hour clock, such as `BHm`, resolves to the 24-hour pattern. Exact noon and
   midnight names are available where the locale supplies them and follow the displayed precision.
+  `jm` chooses the locale's preferred clock, so 18:30 UTC becomes `6:30 PM` in English
+  and `18:30` in French. `Jm` uses that hour cycle without a day-period label, and `Cm`
+  uses the locale's ordered clock formats, which can select a flexible period. Unicode
+  `hc` and `rg` locale preferences apply when selecting the clock.
   `skeleton = F` formats the ordinal occurrence of the weekday in its month, from 1 to 5:
   days 1–7 produce 1, days 8–14 produce 2, and so on. This single numeric field has an
   intrinsic layout when no exact pinned skeleton exists; exact entries retain precedence.

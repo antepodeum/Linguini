@@ -204,6 +204,9 @@ impl fmt::Display for CurrencyCode {
 pub struct DateSkeleton(String);
 
 impl DateSkeleton {
+    /// Common clock skeletons whose hour cycle is selected from the locale's preferences.
+    pub const LOCALE_CLOCKS: &'static [&'static str] = &["j", "jm", "J", "Jm", "C", "Cm"];
+
     /// Single-field skeletons that can be compiled without a locale-specific layout.
     /// Their output still uses the selected calendar, locale symbols, and time zone.
     pub const STANDALONE: &'static [&'static str] = &[

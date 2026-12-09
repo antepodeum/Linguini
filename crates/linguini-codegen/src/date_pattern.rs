@@ -120,23 +120,24 @@ pub fn date_request_pattern(
     request: &FormatterRequest,
 ) -> Result<String, DatePatternError> {
     let calendar = date_request_calendar(dates.locale, request)?;
-    pattern_for_calendar(dates, request, &calendar)
+    pattern_for_calendar(dates, request, &calendar, dates.locale)
 }
 
 pub(crate) fn pattern_for_calendar(
     dates: &DateFormatData,
     request: &FormatterRequest,
     calendar: &linguini_cldr::CalendarFormatData,
+    locale: &str,
 ) -> Result<String, DatePatternError> {
     let options = request_date_options(request)?;
     if let DateFormat::Skeleton(skeleton) = &options.format {
-        return self::skeleton::pattern(calendar, skeleton.as_str()).ok_or_else(|| {
-            DatePatternError::MissingSkeleton {
+        return self::skeleton::pattern_for_locale(calendar, skeleton.as_str(), locale).ok_or_else(
+            || DatePatternError::MissingSkeleton {
                 locale: dates.locale.to_owned(),
                 calendar: calendar.calendar.to_owned(),
                 skeleton: skeleton.as_str().to_owned(),
-            }
-        });
+            },
+        );
     }
     let select = |widths: FormatWidths, style: DateStyle| match style {
         DateStyle::Full => widths.full,

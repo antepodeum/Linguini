@@ -28,6 +28,7 @@ const formattedText=locale=>({
   'currency-code':locale==='fr'?'1,01\u00a0USD':'USD\u00a01.01',
   'currency-name':locale==='fr'?'1,01 dollar des États-Unis|2,50 dollars des États-Unis':'1.01 US dollars|2.50 US dollars',
   'compact-amount':locale==='fr'?'mille|1,3 millier':'1 thousand|1.3 thousand',
+  'preferred-time':locale==='fr'?'18:30':'6:30\u202fPM',
   'narrow-currency':locale==='fr'?'1\u202f234,50\u00a0$':'$1,234.50',
   'standard-currency':locale==='fr'?'1\u202f234,50\u00a0$US':'$1,234.50',
   'precise-stamp':locale==='fr'?'01/01/2024 00:00:00,12300':'01/01/2024, 00:00:00.12300',
@@ -142,8 +143,8 @@ test('CSR-disabled pages render localization without client payloads, and childr
     context.diagnostic(JSON.stringify({page:'variants-prepared',locale,raw:preparedCode.length,gzip:gzipSync(preparedCode).length,brotli:brotliCompressSync(preparedCode).length,messages:4}));
     const formatterFile=join(outputRoot,payloads['/formatters'][locale]);
     const formatterPayload=await import(pathToFileURL(formatterFile).href);
-    assert.equal(Object.keys(formatterPayload.messages).length,26);
-    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,23);
+    assert.equal(Object.keys(formatterPayload.messages).length,27);
+    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,24);
     const formatterCode=await readFile(formatterFile,'utf8');
     context.diagnostic(JSON.stringify({page:'formatters',locale,raw:Buffer.byteLength(formatterCode),gzip:gzipSync(formatterCode).length,brotli:brotliCompressSync(formatterCode).length}));
     assert.doesNotMatch(formatterCode,/CLIENT_PAGE|DO_NOT_SHIP|Intl\.|availableFormats|import\(/);

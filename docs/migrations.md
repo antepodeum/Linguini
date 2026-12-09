@@ -37,6 +37,11 @@ Use `@date(skeleton = bhm)` to request fixed day-period names such as noon, or
 `@date(skeleton = Bhm)` for names such as “in the afternoon.” Both keep the locale's
 clock layout.
 
+## Locale-selected clock skeletons
+
+Use `@date(skeleton = jm)` for the locale's preferred clock, `Jm` to omit the period
+label, or `Cm` to allow a localized period such as “in the afternoon.”
+
 ## Currency display names
 
 Use `@currency(code = USD, display = name)` to print the localized currency name.

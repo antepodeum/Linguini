@@ -538,6 +538,13 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       hour cycles and ordered allowed formats. The hashed source profile includes `timeData`.
       Locale lookup resolves region and hour-cycle overrides, and prior tables retain their
       exact bytes. Offline regeneration and 91 CLDR and maintainer tests pass.
+      Locale-selected `j`, `J`, and `C` skeletons now resolve to ordinary clock fields at
+      compilation. Hour-cycle and region overrides, day-period widths, and date-time
+      composition pass across ten locales and six native/generated source paths. The 770
+      outcomes retain ICU's original values in the eleven cases with pinned CLDR wording
+      or punctuation differences. Editor completion includes the common clock skeletons.
+      The English and French SSR fixture adds one message to its existing selected-locale
+      file and passes the nine production site gates.
       Supplemental day-period lookup now uses structural language parents rather than main-locale
       overrides (GEN-A108). Traditional Chinese and Latin Serbian retain their language rules;
       generated Traditional Chinese executes night/morning/afternoon boundaries and the optional

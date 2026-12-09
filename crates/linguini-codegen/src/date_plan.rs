@@ -171,7 +171,7 @@ impl DatePatternPlan {
         request: &crate::FormatterRequest,
     ) -> Result<Self, DatePlanError> {
         let calendar = crate::date_request_calendar(dates.locale, request)?;
-        let pattern = crate::date_pattern::pattern_for_calendar(dates, request, &calendar)?;
+        let pattern = crate::date_pattern::pattern_for_calendar(dates, request, &calendar, locale)?;
         Self::with_utc_offset(
             locale,
             &pattern,

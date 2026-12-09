@@ -16,6 +16,21 @@ fn clock_day_periods_share_native_and_generated_skeleton_patterns() {
     );
 }
 
+#[test]
+fn preferred_clocks_share_native_and_generated_skeleton_patterns() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-preferred-clock-skeletons.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "j", "jj", "jm", "jjjm", "jjjjjjm", "Jm", "JJm", "Cm", "CCCm", "yMdjm", "jmsSSS",
+        ],
+    );
+}
+
 mod ordinal_fixture {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),

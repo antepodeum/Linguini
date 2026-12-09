@@ -10,9 +10,21 @@ use std::collections::BTreeMap;
 mod composition;
 mod day_period;
 mod fraction;
+mod preferred_clock;
 mod zoned_clock;
 
 type Fields = BTreeMap<char, usize>;
+
+pub(super) fn pattern_for_locale(
+    calendar: &CalendarFormatData,
+    skeleton: &str,
+    locale: &str,
+) -> Option<String> {
+    if skeleton.contains(['j', 'J', 'C']) {
+        return preferred_clock::pattern(calendar, skeleton, locale);
+    }
+    pattern(calendar, skeleton)
+}
 
 pub(super) fn pattern(calendar: &CalendarFormatData, skeleton: &str) -> Option<String> {
     match component_pattern(calendar, skeleton) {

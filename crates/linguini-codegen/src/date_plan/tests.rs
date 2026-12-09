@@ -53,7 +53,7 @@ fn day_of_year_selects_only_ordinal_fields_and_retains_fixed_offsets() {
                     value: skeleton.into(),
                 }],
             ));
-            crate::date_pattern::pattern_for_calendar(&dates, &request, calendar)
+            crate::date_pattern::pattern_for_calendar(&dates, &request, calendar, dates.locale)
         };
         for skeleton in ["D", "DD", "DDD"] {
             assert_eq!(select(&calendar, skeleton).unwrap(), skeleton);
