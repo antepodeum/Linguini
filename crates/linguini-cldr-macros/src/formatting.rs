@@ -1,4 +1,5 @@
 mod affix;
+mod currency_units;
 
 use affix::{affix_tokens, compile_affix, CompiledAffix, NumberAffixSymbols};
 use linguini_cldr::{NumberPadding, NumberPaddingPosition};
@@ -16,6 +17,7 @@ pub(crate) struct FormattingCoverage {
     pub(crate) number_locales: usize,
     pub(crate) currency_locales: usize,
     pub(crate) currency_fraction_rules: usize,
+    pub(crate) currency_name_tables: usize,
     pub(crate) date_locales: usize,
     pub(crate) text_direction_exclusions: Vec<String>,
     pub(crate) date_exclusions: Vec<String>,
@@ -96,6 +98,7 @@ pub(crate) fn generate_formatting_tables(
     let mut currency_arms = Vec::new();
     let mut symbol_arms = Vec::new();
     let mut narrow_symbols = BTreeMap::<Vec<(String, String)>, Vec<String>>::new();
+    let mut currency_units = currency_units::CurrencyUnits::default();
     let mut date_arms = Vec::new();
     let mut date_exclusions = Vec::new();
     let numbering_systems = extract_numbering_systems(numbering_systems_path)?;
@@ -112,6 +115,9 @@ pub(crate) fn generate_formatting_tables(
         currency_arms.push(currency_arm(locale, currency));
         let path = numbers_main.join(locale).join("currencies.json");
         let value = read_json(&path)?;
+        currency_units
+            .record(&numbers_value, &value, locale)
+            .map_err(|error| format!("{locale} currency names: {error}"))?;
         let symbols = extract_currency_symbols(&value, locale)
             .map_err(|error| format!("{}: {error}", path.display()))?;
         let entries = symbols
@@ -148,6 +154,8 @@ pub(crate) fn generate_formatting_tables(
             .map(|(code, symbol)| quote! { (#code, #symbol) });
         quote! { #(#locales)|* => Some(&[#(#entries),*]), }
     });
+    let currency_name_tables = currency_units.name_table_count();
+    let currency_units = currency_units.generate()?;
 
     let coverage = FormattingCoverage {
         numbering_systems: numbering_systems.len(),
@@ -155,6 +163,7 @@ pub(crate) fn generate_formatting_tables(
         number_locales: number_arms.len(),
         currency_locales: currency_arms.len(),
         currency_fraction_rules,
+        currency_name_tables,
         date_locales: date_arms.len(),
         text_direction_exclusions: Vec::new(),
         date_exclusions,
@@ -182,6 +191,8 @@ pub(crate) fn generate_formatting_tables(
             fn generated_currency_narrow_symbols(locale: &str) -> Option<&'static [(&'static str, &'static str)]> {
                 match locale { #(#narrow_symbol_arms)* _ => None }
             }
+
+            #currency_units
 
             fn generated_currency_fraction(currency: &str) -> Option<CurrencyFractionData> {
                 match currency {
@@ -211,9 +222,7 @@ fn extract_currency_symbols<'a>(
     value: &'a Value,
     locale: &str,
 ) -> Result<CurrencySymbols<'a>, String> {
-    let currencies = value["main"][locale]["numbers"]["currencies"]
-        .as_object()
-        .ok_or("missing currencies object")?;
+    let currencies = currency_table(value, locale)?;
     let mut symbols = CurrencySymbols {
         standard: Vec::new(),
         narrow: Vec::new(),
@@ -240,6 +249,15 @@ fn extract_currency_symbols<'a>(
         }
     }
     Ok(symbols)
+}
+
+fn currency_table<'a>(
+    value: &'a Value,
+    locale: &str,
+) -> Result<&'a serde_json::Map<String, Value>, String> {
+    value["main"][locale]["numbers"]["currencies"]
+        .as_object()
+        .ok_or_else(|| "missing currencies object".to_owned())
 }
 
 fn currency_fraction_arm((currency, rule): &(String, CurrencyFractionRule)) -> TokenStream {
@@ -510,11 +528,7 @@ fn extract_currency(value: &Value, locale: &str) -> Result<CurrencyData, String>
     let locale_value = required_field(main, locale, "main")?;
     let numbers = required_field(locale_value, "numbers", locale)?;
     let numbering_system = string_field(numbers, "defaultNumberingSystem", "numbers")?;
-    let currency_formats = required_field(
-        numbers,
-        &format!("currencyFormats-numberSystem-{numbering_system}"),
-        "numbers",
-    )?;
+    let currency_formats = currency_formats(numbers, &numbering_system)?;
     let standard = string_field(currency_formats, "standard", "currency formats")?;
     let symbols = required_field(
         numbers,
@@ -560,6 +574,14 @@ fn extract_currency(value: &Value, locale: &str) -> Result<CurrencyData, String>
         standard_alpha_next_to_number,
         accounting_alpha_next_to_number,
     })
+}
+
+fn currency_formats<'a>(numbers: &'a Value, numbering_system: &str) -> Result<&'a Value, String> {
+    required_field(
+        numbers,
+        &format!("currencyFormats-numberSystem-{numbering_system}"),
+        "numbers",
+    )
 }
 
 fn extract_currency_fractions(path: &Path) -> Result<Vec<(String, CurrencyFractionRule)>, String> {

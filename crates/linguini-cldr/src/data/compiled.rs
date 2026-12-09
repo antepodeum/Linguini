@@ -1,8 +1,9 @@
+use super::currency_units::CurrencyNameTable;
 use super::{
-    CalendarFormatData, CurrencyFormatData, CurrencyFractionData, DateAppendItem, DateFormatData,
-    DateSymbolWidths, DayPeriodRule, FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData,
-    NumberPattern, NumberPatternPart, PluralCategoryRule, PluralRules, TimeZoneFormatData,
-    WeekData,
+    CalendarFormatData, CurrencyFormatData, CurrencyFractionData, CurrencyUnitCount,
+    CurrencyUnitForms, CurrencyUnitLayout, DateAppendItem, DateFormatData, DateSymbolWidths,
+    DayPeriodRule, FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData, NumberPattern,
+    NumberPatternPart, PluralCategoryRule, PluralRules, TimeZoneFormatData, WeekData,
 };
 use crate::plural::{
     Condition, Operand, OperandExpression, PluralOperands, PluralRule, Range, RangeList, Relation,
@@ -141,6 +142,52 @@ pub fn compiled_currency_narrow_symbol(locale: &str, currency: &str) -> Option<&
     })
     .map(|(_, symbol)| *symbol)
     .or_else(|| compiled_currency_symbol(locale, currency))
+}
+
+/// Resolve one currency's cardinal displays from the pinned locale fallback chain.
+pub fn compiled_currency_unit_forms(locale: &str, currency: &str) -> Option<CurrencyUnitForms> {
+    let chain = locale_fallback_chain_for(locale, LocaleFallbackComponent::Main).ok()?;
+    let mut layouts = [None; CurrencyUnitCount::LEN];
+    let mut names = [None; CurrencyUnitCount::LEN];
+    let mut general = None;
+    for locale in chain {
+        let is_non_root = locale != "und";
+        if is_non_root {
+            if let Some(record) = generated_currency_unit_layouts(&locale) {
+                for &(category, layout) in record {
+                    layouts[category as usize].get_or_insert(layout);
+                }
+            }
+        }
+        let Some((mask, mut values)) =
+            generated_currency_names(&locale).and_then(|table| table.get(currency))
+        else {
+            continue;
+        };
+        for (index, name) in names.iter_mut().enumerate() {
+            if mask & (1 << index) != 0 {
+                let value = values
+                    .next()
+                    .expect("currency name present in compiled row");
+                if is_non_root {
+                    name.get_or_insert(value);
+                }
+            }
+        }
+        general = general.or_else(|| values.next());
+    }
+    let default_layout = layouts[CurrencyUnitCount::Other as usize].or_else(|| {
+        generated_currency_unit_layouts("und")?
+            .iter()
+            .find_map(|&(category, layout)| {
+                (category == CurrencyUnitCount::Other).then_some(layout)
+            })
+    })?;
+    let default_name = names[CurrencyUnitCount::Other as usize].or(general);
+    Some(CurrencyUnitForms {
+        layouts: layouts.map(|layout| layout.unwrap_or(default_layout)),
+        names: names.map(|name| name.or(default_name)),
+    })
 }
 
 /// Returns CLDR supplemental fraction and rounding rules for a currency code.

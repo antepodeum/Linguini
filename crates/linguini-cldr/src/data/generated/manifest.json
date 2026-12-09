@@ -1,8 +1,8 @@
 {
   "artifact": {
-    "bytes": 19305399,
+    "bytes": 21926134,
     "path": "cldr_tables.rs",
-    "sha256": "bd15a70e36b16c3f04e3522bb142784a725916bfc8d3388ed5c1ae38efb4ae32"
+    "sha256": "0d72eb6b6064a8dc8a71e015b9e337d390a202e13c16651224513e9f6fa349e1"
   },
   "coverage": {
     "calendar_locale_pairs": 3060,
@@ -14,6 +14,7 @@
     ],
     "currency_fraction_rules": 75,
     "currency_locales": 766,
+    "currency_name_tables": 259,
     "date_locales": 765,
     "default_content_locales": 355,
     "deprecated_week_subdivisions": 626,
@@ -73,7 +74,7 @@
     ],
     "bytes": 173751596,
     "file_count": 6929,
-    "profile": "linguini-cldr-v17",
+    "profile": "linguini-cldr-v18",
     "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
     "tree_sha256": "e1b9e0f299954ef582e36791dc4b917706f545cf49832d471b2629804ebf35fa"
   },

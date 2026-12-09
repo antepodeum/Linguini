@@ -665,6 +665,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       Five-sign narrow currency slots resolve from the locale and code before emission, including
       mixed standard/narrow/ISO affixes and letter-boundary selection. Three-sign display names
       still need plural-dependent lowering.
+      Pinned currency name and unit-layout records now compile into 259 shared name tables.
+      Name and layout fallbacks resolve independently by locale and cardinal category.
+      The offline regeneration check passes and previous CLDR records retain identical bytes.
       Currency separators also resolve pinned `currencyDecimal`/`currencyGroup` overrides during
       compilation, independently of ordinary number symbols. Generated/native comparisons cover
       Austrian German and Swiss French alongside the existing digit-system corpus.

@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "bd15a70e36b16c3f04e3522bb142784a725916bfc8d3388ed5c1ae38efb4ae32"
+        "0d72eb6b6064a8dc8a71e015b9e337d390a202e13c16651224513e9f6fa349e1"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -392,6 +392,31 @@ fn currency_symbols_resolve_pinned_locale_data_without_host_intl() {
     assert_eq!(super::compiled_currency_symbol("ru", "RUB"), Some("₽"));
     assert_eq!(super::compiled_currency_symbol("fr-CA", "CAD"), Some("$"));
     assert_eq!(super::compiled_currency_symbol("en", "ZZZ"), None);
+}
+
+#[test]
+fn currency_unit_forms_resolve_names_and_layouts_independently() {
+    use super::{compiled_currency_unit_forms, CurrencyUnitCount as Count};
+
+    let english = compiled_currency_unit_forms("en-US", "usd").unwrap();
+    assert_eq!(english.get(Count::One).1, Some("US dollar"));
+    assert_eq!(english.get(Count::Other).1, Some("US dollars"));
+    assert_eq!(english.get(Count::Few), english.get(Count::Other));
+    let russian = compiled_currency_unit_forms("ru", "USD").unwrap();
+    assert_eq!(russian.get(Count::Few).1, Some("доллара США"));
+    assert_eq!(russian.get(Count::Many).1, Some("долларов США"));
+
+    let romanian = compiled_currency_unit_forms("ro-MD", "USD").unwrap();
+    assert_eq!(romanian.get(Count::One).0.separator, " ");
+    assert_eq!(romanian.get(Count::Other).0.separator, " de ");
+    let swahili = compiled_currency_unit_forms("sw-UG", "USD").unwrap();
+    assert!(!swahili.get(Count::One).0.name_first);
+    assert!(swahili.get(Count::Other).0.name_first);
+    let canadian = compiled_currency_unit_forms("fr-CA", "USD").unwrap();
+    assert_eq!(canadian.get(Count::Other).0.separator, "\u{a0}");
+    let unknown = compiled_currency_unit_forms("en", "ZZZ").unwrap();
+    assert_eq!(unknown.get(Count::One).1, None);
+    assert_eq!(unknown.get(Count::Other).0.separator, " ");
 }
 use super::{NumberAffix, NumberAffixPart};
 
