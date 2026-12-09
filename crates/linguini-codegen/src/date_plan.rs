@@ -238,6 +238,7 @@ impl DatePatternPlan {
             match field.kind {
                 Field::Year
                 | Field::ExtendedYear
+                | Field::RelatedYear
                 | Field::Month
                 | Field::StandaloneMonth
                 | Field::Quarter
@@ -408,6 +409,7 @@ impl DatePatternPlan {
         };
         let signed_year = fields.contains(&Field::WeekYear)
             || fields.contains(&Field::ExtendedYear)
+            || fields.contains(&Field::RelatedYear)
             || (calendar_year.signed_year() && fields.contains(&Field::Year));
         let numbers = signed_year
             .then(|| linguini_cldr::compiled_number_formatting(locale))

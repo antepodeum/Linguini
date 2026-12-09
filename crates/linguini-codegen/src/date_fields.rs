@@ -32,6 +32,8 @@ date_fields! {
     Year => b'y',
     /// Signed proleptic year, with year zero immediately before year one.
     ExtendedYear => b'u',
+    /// Gregorian year corresponding to the selected calendar's date.
+    RelatedYear => b'r',
     /// Gregorian extended week-year under selected week rules.
     WeekYear => b'Y',
     /// Contextual calendar month.
@@ -104,6 +106,7 @@ impl DateFieldKind {
             && match self {
                 Self::Year
                 | Self::ExtendedYear
+                | Self::RelatedYear
                 | Self::WeekYear
                 | Self::FractionalSecond
                 | Self::MillisecondOfDay => true,
@@ -135,6 +138,7 @@ impl DateFieldKind {
         match self {
             Self::Year
             | Self::ExtendedYear
+            | Self::RelatedYear
             | Self::WeekYear
             | Self::WeekOfYear
             | Self::WeekOfMonth
@@ -174,6 +178,7 @@ impl DateFieldKind {
             Self::Era => Some(DateSymbolGroup::Era),
             Self::Year
             | Self::ExtendedYear
+            | Self::RelatedYear
             | Self::WeekYear
             | Self::WeekOfYear
             | Self::WeekOfMonth
@@ -256,7 +261,7 @@ mod tests {
             assert!(!kind.supports_width(0, true));
         }
         assert!(count > 75, "insufficient field/width coverage: {count}");
-        for symbol in ['r', 'g', 'J', 'z', 'x', 'é', '\u{179}'] {
+        for symbol in ['g', 'J', 'z', 'x', 'é', '\u{179}'] {
             assert_eq!(DateFieldKind::from_symbol(symbol), None);
         }
     }

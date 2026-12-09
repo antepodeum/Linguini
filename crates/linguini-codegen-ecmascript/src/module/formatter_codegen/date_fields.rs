@@ -50,7 +50,7 @@ pub(super) fn compose(parts: &[DateExpression], localize_whole: bool) -> String 
 pub(super) fn render(field: &DateFieldPlan, values: Value, clock: &Value) -> String {
     let template = match field.kind {
         DateFieldKind::Year => DateFragment::Year,
-        DateFieldKind::ExtendedYear => DateFragment::ExtendedYear,
+        DateFieldKind::ExtendedYear | DateFieldKind::RelatedYear => DateFragment::ExtendedYear,
         DateFieldKind::WeekYear => DateFragment::WeekYear,
         DateFieldKind::Month | DateFieldKind::StandaloneMonth if field.symbols.names.is_some() => {
             DateFragment::MonthName
@@ -117,6 +117,6 @@ pub(super) fn ordinal_setup(plan: &linguini_codegen::DatePatternPlan, japanese: 
     DateFragment::DayOfYearBody.render(context! {
         cached_month => shifted || japanese || week_year || has(Field::WeekOfMonth),
         cached_day => shifted || japanese,
-        cached_year => shifted || japanese || week_year || year_and_era || has(Field::ExtendedYear),
+        cached_year => shifted || japanese || week_year || year_and_era || has(Field::ExtendedYear) || has(Field::RelatedYear),
     })
 }

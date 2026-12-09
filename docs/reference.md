@@ -814,6 +814,8 @@ surface. Current guarantees are:
   `skeleton = u` formats the signed extended year shared by the supported solar calendars.
   It uses year zero for 1 BCE. Repeating `u` sets the minimum width of the digits. For example,
   `uu` renders year 1 as `01` and year 2026 as `2026`. The locale supplies digits and the minus sign.
+  `skeleton = r` formats the corresponding Gregorian year. For the supported solar calendars,
+  it shares the year value, minimum digit widths, and locale number symbols of `u`.
   Numeric week skeletons `w` and `ww` format week-of-year 1–53; `ww` pads to two digits.
   `W` formats week-of-month 0–6, with incomplete first weeks following the selected minimum-days
   rule. These numeric requests work for all supported calendar policies, with localized digits

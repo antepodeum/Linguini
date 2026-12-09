@@ -434,6 +434,8 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       168-case ICU corpus covers the five supported calendar policies, three fixed offsets,
       localized signs and digits, and both TimeClip endpoints. A combined era and ordinal
       pattern reuses the civil-year read.
+      The related Gregorian year `r` shares that fragment for the supported solar calendars.
+      Another 168 ICU comparisons verify its output independently across the same requests.
       The nine-locale site also verifies the exact owning-page payload, absence of time-field
       operations, concurrent SSR, hydration, locale navigation, and no-JS requests.
       Static `time_zone` requests now select UTC or signed minute offsets during compilation

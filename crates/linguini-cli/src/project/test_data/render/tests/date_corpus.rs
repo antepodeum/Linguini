@@ -163,12 +163,17 @@ fn milliseconds_of_day_match_icu_in_native_and_generated_messages() {
 
 #[test]
 fn extended_year_matches_icu_in_native_and_generated_messages() {
-    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+    let mut corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/fixtures/codegen/date-extended-year.json"
     )))
     .unwrap();
     assert_date_formatter_corpus(&corpus, &["u", "uu", "uuuu"]);
+    for case in corpus["cases"].as_array_mut().unwrap() {
+        let skeleton = case["arguments"]["skeleton"].as_str().unwrap();
+        case["arguments"]["skeleton"] = "r".repeat(skeleton.len()).into();
+    }
+    assert_date_formatter_corpus(&corpus, &["r", "rr", "rrrr"]);
 }
 
 #[test]

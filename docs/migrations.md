@@ -93,6 +93,7 @@ Repeat `A` to set the minimum digit count, for example `@date(skeleton = AAAAAAA
 
 `@date(skeleton = uuuu)` formats the signed extended year with at least four digits.
 Year zero represents 1 BCE. Use `y` for the year under the selected calendar's era rules.
+`@date(skeleton = rrrr)` formats the related Gregorian year with the same minimum width.
 
 ## Day of year
 

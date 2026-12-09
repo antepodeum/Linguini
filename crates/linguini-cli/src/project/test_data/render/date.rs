@@ -136,7 +136,9 @@ fn format_date_input(
                         }
                         format_year(year, width, true, locale)?
                     }
-                    Field::ExtendedYear => format_year(i64::from(date.year), width, false, locale)?,
+                    Field::ExtendedYear | Field::RelatedYear => {
+                        format_year(i64::from(date.year), width, false, locale)?
+                    }
                     Field::WeekYear => {
                         let plan = plan
                             .week

@@ -202,14 +202,15 @@ impl DateSkeleton {
     /// Their output still uses the selected calendar, locale symbols, and time zone.
     pub const STANDALONE: &'static [&'static str] = &[
         "A", "AAAAAAAA", "D", "DD", "DDD", "F", "O", "OOOO", "X", "XX", "XXX", "XXXX", "XXXXX",
-        "Z", "ZZ", "ZZZ", "ZZZZ", "ZZZZZ", "u", "uuuu", "x", "xx", "xxx", "xxxx", "xxxxx",
+        "Z", "ZZ", "ZZZ", "ZZZZ", "ZZZZZ", "r", "rrrr", "u", "uuuu", "x", "xx", "xxx", "xxxx",
+        "xxxxx",
     ];
 
     /// Whether a standalone request is available without a localized layout.
     pub fn is_standalone(value: &str) -> bool {
         Self::STANDALONE.contains(&value)
             || value.as_bytes().first().is_some_and(|&symbol| {
-                matches!(symbol, b'A' | b'u') && value.bytes().all(|other| other == symbol)
+                matches!(symbol, b'A' | b'r' | b'u') && value.bytes().all(|other| other == symbol)
             })
     }
 
