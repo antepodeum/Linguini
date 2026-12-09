@@ -2278,15 +2278,14 @@ and the composed payload/SSR requirements below.
       shared native/generated formatter corpora verify current consumers. Remaining CLDR domains,
       finer helper demand, typed property navigation, page delivery, and distribution retain
       their separate acceptance criteria; they do not change this ownership boundary.
-- [-] MOD-A8 — Update public APIs, migration notes, examples, the real site, package boundaries,
+- [x] MOD-A8 — Update public APIs, migration notes, examples, the real site, package boundaries,
       and CI. Verify canonical JS + `.d.ts`, strict TS without `allowJs`, plain `tsc` build/watch/
       project references, Vite 5–8, and SvelteKit production with the new configuration and modules.
       Public adapters, executable documentation, and the site use application-owned runtime policy;
       the temporary native policy transport and SDK entries are removed. All npm
       packages use `@antepodeum/linguini` / `@antepodeum/linguini-*`; release tooling packs the
       shared frontend package and platform packages before the launcher. Local Vite, strict tsc/packed APIs,
-      site production, and fresh native generation pass. Cross-version/platform and composed-page
-      delivery/SSR verification remain open.
+      site production, and fresh native generation pass.
       Resolver and route-matching tests now execute the compiled TypeScript web package.
       The five paired-output fixtures are removed. The production tests cover the original
       cases and compare 512 mixed language headers against independently ranked candidates.
@@ -2320,12 +2319,16 @@ and the composed payload/SSR requirements below.
       recovery, namespace changes, and disposal, passes locally. The real watch/solution-watch
       lifecycle also passes on Node 20. Run 45868820891 on `3ec4923` now passes the complete
       remote matrix, including macOS/Windows TypeScript watch integration and Rust tests.
-      Generated application code has no added watcher or polling runtime; exact composed-page
-      delivery and final architecture-wide verification remain open.
+      Generated application code has no added watcher or polling runtime.
       Site descriptions across all nine locales now distinguish generated JavaScript plus
       declarations from reusable web/Svelte/SvelteKit adapters and application-owned policy.
       They describe message-level fallback and preparation before reactive publication;
       all nine site gates pass, including production graphs and browser/no-JS checks.
+      [Run 48358889977](https://github.com/antepodeum/Linguini/actions/runs/48358889977)
+      passes all four Vite and four TypeScript jobs, public API compatibility, and the production
+      site. Local checked JS, strict NodeNext without `allowJs`, runtime execution, documented
+      consumers, and packaged documentation pass. Local documentation and watch retries use
+      polling because this workstation reached its filesystem watcher limit.
 
 ### Typed formatting contracts
 
