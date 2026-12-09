@@ -1,4 +1,4 @@
-import type { LinguiniWebLocale } from "../web.js";
+import type { LinguiniWebLocale } from "./plain-all/web.js";
 
 export declare function startRuntimeLinkLocalization<Locale extends string>(
   web: LinguiniWebLocale<Locale>,

@@ -1,1 +1,1 @@
-export * from "../../../js-web-runtime-links/typescript/web/runtime-links";
+export * from "../../runtime-link-types";

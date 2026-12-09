@@ -2257,6 +2257,9 @@ and the composed payload/SSR requirements below.
       The five paired-output fixtures are removed. The production tests cover the original
       cases and compare 512 mixed language headers against independently ranked candidates.
       The package and test registry suites pass.
+      Link policy and browser traversal now use the same compiled package in tests, including
+      frame budgets, ignored attributes, DOM mutations, locale changes, and disposal. All 44
+      web tests and the checked Svelte-effect fixture pass.
       A newer macOS [run 45866332671](https://github.com/antepodeum/Linguini/actions/runs/45866332671)
       on `93a8d78` timed out waiting for a TypeScript watch locale edit. Known source/configuration
       files now use adaptive priority polling independently of OS event delivery; directories

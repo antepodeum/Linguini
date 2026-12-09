@@ -117,9 +117,8 @@ verification remains tracked by ESM-M11 in the remediation checklist.
   failure handling, and request-data parity:
   `tests/fixtures/golden/snapshots/js-svelte-locale`.
 
-- Browser runtime-link TypeScript/JavaScript byte snapshots, checked DOM/lifecycle JSDoc,
-  generated-only maps, frame/timer budgets, mutation overflow, and cleanup parity:
-  `tests/fixtures/golden/snapshots/js-web-runtime-links`.
+- Browser runtime-link scheduling, frame budgets, mutation queues, and cleanup run against
+  the web package in `packages/web/test/runtime-links.test.mjs`.
 
 - Byte snapshots: `tests/fixtures/golden/snapshots/ts`, `ts-runtime`, and `js`.
 - Message/semantic JavaScript, JSDoc, dependency, and source-map fixtures:
@@ -136,8 +135,7 @@ verification remains tracked by ESM-M11 in the remediation checklist.
   against the TypeScript web package's compiled output in `packages/web/test/sources.test.mjs`.
   The suite covers boundaries, decoding, malformed and denied values, specificity, and
   deterministic ordering across 512 mixed language headers.
-- Web transformed-link TypeScript/JavaScript byte snapshots, strict JSDoc, target-owned maps, and
-  selected/ignored-link parity: `tests/fixtures/golden/snapshots/js-web-link-transform`.
+- Transformed-link policy runs against the web package in `packages/web/test/runtime.test.mjs`.
 - Runtime behavior: Rust project-codegen tests plus `crates/linguini-codegen-ecmascript/tests/*.test.ts`.
 - Manifest, atomic output, and cleanup behavior: `crates/linguini-cli/src/tests.rs` and
   `crates/linguini-cli/src/project/output.rs` tests.

@@ -243,6 +243,20 @@ test('request resolution reads each header bag once and honors authoritative fra
     {locale:'fr',reads:['override:accept-language'],headersRead:0},'an explicit empty cookie header remains authoritative');
 });
 
+test('transformed links use explicit link and URL policy', () => {
+  const web = createWebLocaleI18n(runtime, {
+    routing: {localePrefix: 'always'},
+    links: {mode: 'transform'},
+  }, environment);
+  for (const [href, attributes, expected] of [
+    ['/app/shop', {}, '/app/fr/shop'],
+    ['/app/shop', {ignored: true}, '/app/shop'],
+    ['/app/download', {download: true}, '/app/download'],
+    ['/app/external', {rel: 'external'}, '/app/external'],
+    ['https://other.example/app/shop', {}, 'https://other.example/app/shop'],
+  ]) assert.equal(localizeLinkHref(web, href, 'fr', attributes), expected);
+});
+
 test('combined link localization parses one environment snapshot and isolates exclusion mutations', context => {
   const web = createWebLocaleI18n(runtime, {}, environment);
   const NativeURL = globalThis.URL;

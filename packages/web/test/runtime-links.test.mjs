@@ -5,9 +5,8 @@ import ts from 'typescript';
 import {createWebLocaleI18n} from '../dist/index.js';
 import {startRuntimeLinkLocalization} from '../dist/runtime-links.js';
 
-// Reuse the browser fixture exercised by the frozen JS/TS comparison corpus.
 const fixture = ts.transpileModule(readFileSync(new URL(
-  '../../../tests/fixtures/golden/snapshots/js-web-runtime-links/browser-harness.ts', import.meta.url,
+  '../test-support/browser-harness.ts', import.meta.url,
 ), 'utf8'), {
   fileName: 'browser-harness.ts',
   compilerOptions: {target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler},
@@ -25,8 +24,37 @@ function resetVisits(browser) {
   for (const element of [browser.root, ...browser.anchors]) element.visits = 0;
 }
 
+test('runtime link localization has no browser effects on the server', () => {
+  assert.equal(startRuntimeLinkLocalization(web, () => 'en'), undefined);
+});
+
 for (const animation of [true, false]) {
   const scheduler = animation ? 'animation' : 'timer';
+  test(`${scheduler}: localization observes the frame budget, link attributes, and active locale`, () => withLinkBrowser(animation, browser => {
+    let locale = 'en';
+    const effects = startRuntimeLinkLocalization(web, () => locale);
+    try {
+      browser.flushOne();
+      assert.equal(browser.anchors.reduce((total, anchor) => total + anchor.visits, 0), 255);
+      assert.equal(browser.frames.size + browser.timers.size, 1);
+      browser.flushAll();
+      assert.equal(browser.anchors[0].getAttribute('href'), '/en/item/0');
+      assert.equal(browser.anchors[1].getAttribute('href'), '/item/1');
+      assert.equal(browser.anchors[2].getAttribute('href'), '/item/2');
+      locale = 'fr';
+      browser.listeners.get('click')?.({target: browser.anchors[0]});
+      assert.equal(browser.anchors[0].getAttribute('href'), '/fr/item/0');
+      browser.mutate([{type: 'childList', addedNodes: browser.anchors.slice(0, 200)}]);
+      browser.flushAll();
+      assert.equal(browser.anchors[599].getAttribute('href'), '/fr/item/599');
+      effects.refresh();
+      assert.equal(browser.frames.size + browser.timers.size, 1);
+    } finally { effects.destroy(); }
+    assert.equal(browser.disconnected(), 1);
+    assert.equal(browser.frames.size + browser.timers.size, 0);
+    assert.equal(browser.listeners.size, 0);
+  }));
+
   test(`${scheduler}: disposed handles are inert when browser globals disappear`, () => withLinkBrowser(animation, browser => {
     const effects = startRuntimeLinkLocalization(web, () => 'fr');
     browser.flushOne();
