@@ -2266,6 +2266,9 @@ and the composed payload/SSR requirements below.
       The retired web facade snapshots are removed. Tests for source precedence, prefix
       policy, route and link output, and failed or concurrent request preparation run
       against the shipped package. All 53 web tests and 31 Kit tests pass.
+      The Kit hook tests exercise the real metadata adapter and installed declarations.
+      They cover streaming, request isolation, cookie policy, and a failed page-payload
+      selection before rendering. The 32 Kit tests pass with the old generated hook fixtures removed.
       A newer macOS [run 45866332671](https://github.com/antepodeum/Linguini/actions/runs/45866332671)
       on `93a8d78` timed out waiting for a TypeScript watch locale edit. Known source/configuration
       files now use adaptive priority polling independently of OS event delivery; directories

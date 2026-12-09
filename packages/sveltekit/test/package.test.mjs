@@ -43,7 +43,7 @@ import {createLocaleControl} from '@antepodeum/linguini-web/client';
 import type {createControls} from '@antepodeum/linguini-sveltekit/client';
 import {createReroute} from '@antepodeum/linguini-sveltekit';
 import {createHandle,createLoad} from '@antepodeum/linguini-sveltekit/server';
-import type {Handle} from '@sveltejs/kit';
+import type {Handle,Reroute,ServerLoad} from '@sveltejs/kit';
 declare global { namespace App { interface PageState { activeTab:'shop'|'account'; } } }
 const metadata={locales:['en','fr'] as const,baseLocale:'en' as const,
   get createLinguini():never {throw Error('metadata read a catalog factory');},
@@ -120,7 +120,14 @@ void createHandle(web,{persistCookie:false});
 void (()=>createHandle(web,{persistCookie:persistLocaleCookie}));
 // @ts-expect-error Configure a route instead of wiring an HTTP handler.
 void (()=>createHandle(web,{switchHandler:createLocaleSwitchHandler(web)}));
-const reroute=createReroute(web);
+const reroute:Reroute=createReroute(web);
+const serverLoad:ServerLoad=createLoad();
+void serverLoad;
+// @ts-expect-error Kit hooks require the resolve callback.
+void (()=>handle({event:{}}));
+// @ts-expect-error Kit reroutes receive the original URL.
+void (()=>reroute({url:'https://example.test'}));
+
 const load=createLoad<'en'|'fr'>();
 const locale:'en'|'fr'|undefined=load({locals:{}}).linguini?.locale;
 void load({locals:{},url:new URL('https://example.test/fr/page')});

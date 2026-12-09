@@ -20,9 +20,6 @@ async function importTypeScript(source: string) {
 }
 
 async function readTemplate(name: string) {
-  if (name.startsWith("sveltekit")) {
-    return readFile(new URL(`../../../tests/fixtures/golden/snapshots/js-sveltekit/legacy/${name}`, import.meta.url), "utf8");
-  }
   if (name === "svelte.runtime.ts") {
     return readFile(new URL("../../../tests/fixtures/golden/snapshots/js-svelte-facade/web/typescript/svelte.ts", import.meta.url), "utf8");
   }
@@ -303,141 +300,23 @@ const setCurrentLocale = (locale: string) => {
   }
 });
 
-test("SvelteKit adapters gate server cookie persistence through locale switch plan", async () => {
-  for (const template of ["sveltekit.runtime.ts", "sveltekit-control.runtime.ts"]) {
-    for (const writesCookie of [false, true]) {
-      const source = (await readTemplate(template))
-        .replace(
-          'import type { Handle, Reroute, ServerLoad } from "@sveltejs/kit";',
-          "",
-        )
-        .replace('import { base } from "$app/paths";', 'const base = "";')
-        .replace(
-          'import type { Locale } from "./locale";',
-          'type Locale = "en";',
-        )
-        .replace(
-          'import * as locale from "./locale";',
-          'const locale = { locales: ["en"], baseLocale: "en" };',
-        )
-        .replace(
-          'import * as runtime from "./index";',
-          'const runtime = { locales: ["en"], baseLocale: "en" };',
-        )
-        .replace(
-          'import { createWebI18n } from "./web";',
-          "const createWebI18n = (runtime: any, options: any) => createWeb(runtime, options);",
-        )
-        .replace(
-          'import { createWebLocaleI18n } from "./web";',
-          "const createWebLocaleI18n = (runtime: any, options: any) => createWeb(runtime, options);",
-        )
-        .replace(
-          "const options = {{OPTIONS}};",
-          `const options = {
-  locale: { switch: { writesPath: false, writesCookie: ${writesCookie}, writesLocalStorage: false } },
-};`,
-        )
-        .replace(
-          "{{SERVER_COOKIE_IMPORT}}",
-          "const persistLocaleCookie = (web: any, target: unknown, locale: string) => web.setLocaleCookie(target, locale);",
-        )
-        .replace(
-          "{{PERSIST_COOKIE_DECLARATION}}",
-          "  const persistCookie = options.persistCookie !== false && web.options.locale.switch.writesCookie;",
-        )
-        .replace(
-          "{{COOKIE_INPUT}}",
-          '      cookie: event.request.headers.get("cookie") ?? undefined,',
-        )
-        .replace(
-          "{{PERSIST_REDIRECT_COOKIE}}",
-          "      if (persistCookie) persistLocaleCookie(web, response, context.locale);",
-        )
-        .replace(
-          "{{PERSIST_RESPONSE_COOKIE}}",
-          "    if (persistCookie) persistLocaleCookie(web, response, context.locale);",
-        )
-        .replace("{{SWITCH_ROUTE_IMPORT}}", "")
-        .replace("{{SWITCH_ROUTE_BRANCH}}", "");
-      const sourceWithWeb = `${source}
-function createWeb(_runtime: unknown, options: any) {
-  const context = {
-    locale: "en",
-    baseLocale: "en",
-    locales: ["en"],
-    direction: "ltr",
-    textDirection: "ltr",
-    lang: "en",
-    htmlAttrs: { lang: "en", dir: "ltr" },
-  };
-  return {
-    options: { locale: { switch: options.locale.switch } },
-    baseLocale: "en",
-    locales: ["en"],
-    shouldExclude: () => false,
-    resolveRequest: async () => context,
-    resolveLocale: async () => "en",
-    matchLocale: () => "en",
-    getTextDirection: () => "ltr",
-    htmlAttrs: () => ({ lang: "en", dir: "ltr" }),
-    localizeHref: (href: string) => href,
-    localizeUrl: (url: string | URL) => new URL(url),
-    shouldLocalizeHref: () => false,
-    shouldLocalizeLink: () => false,
-    localizeHrefAttribute: (href: string) => href,
-    delocalizeUrl: (url: string | URL) => new URL(url),
-    alternateLinks: () => [],
-    delocalizePathname: (pathname: string) => pathname,
-    getCanonicalRedirect: () => undefined,
-    setLocaleCookie: () => { globalThis.__linguiniProbeCookieWrites += 1; },
-  };
-}
-`;
-
-      globalThis.__linguiniProbeCookieWrites = 0;
-      const generated = await importTypeScript(sourceWithWeb);
-      await generated.handle({
-        event: {
-          url: new URL("https://app.example/"),
-          request: { headers: new Headers() },
-          locals: {},
-        },
-        resolve: async () => new Response("ok"),
-      });
-      assert.equal(globalThis.__linguiniProbeCookieWrites, writesCookie ? 1 : 0);
-    }
-  }
-  delete globalThis.__linguiniProbeCookieWrites;
-});
-
-test("lightweight controls and SvelteKit hooks have no eager message imports", async () => {
+test("lightweight controls have no eager message imports", async () => {
   const controls = await readTemplate("svelte-control.runtime.ts");
   const svelte = await readTemplate("svelte.runtime.ts");
-  const sveltekit = await readTemplate("sveltekit-control.runtime.ts");
-  const legacySveltekit = await readTemplate("sveltekit.runtime.ts");
-
-  for (const source of [controls, sveltekit]) {
-    for (const forbidden of [
-      'from "./index"',
-      'import("./index")',
-      'from "./locales/',
-      'from "./messages',
-    ]) {
-      assert.ok(!source.includes(forbidden), `unexpected eager import ${forbidden}`);
-    }
+  for (const forbidden of [
+    'from "./index"',
+    'import("./index")',
+    'from "./locales/',
+    'from "./messages',
+  ]) {
+    assert.ok(!controls.includes(forbidden), `unexpected eager import ${forbidden}`);
   }
-  assert.match(sveltekit, /import \* as locale from "\.\/locale"/);
-  assert.match(sveltekit, /createWebLocaleI18n/);
-  assert.match(legacySveltekit, /from "\.\/index"/);
-  assert.match(legacySveltekit, /createWebI18n/);
   assert.match(svelte, /get locale\(\) \{\s+return controls\.locale;/);
   assert.ok(!svelte.includes("...controls"));
 });
 
 declare global {
   var __linguiniProbeCurrent: string | undefined;
-  var __linguiniProbeCookieWrites: number;
   var __linguiniProbeInput: Record<string, unknown> | undefined;
   var __linguiniProbeLocale: unknown;
 }

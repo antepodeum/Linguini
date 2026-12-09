@@ -314,16 +314,6 @@ export const TASKS = Object.freeze([
     requiresNodeModules: false,
   }),
   Object.freeze({
-    id: "codegen:sveltekit-js", project: "site", label: "SvelteKit server checked target conformance",
-    command: "pnpm", args: ["exec", "tsc", "--project", "../tests/fixtures/golden/snapshots/js-sveltekit/tsconfig.json"],
-    profiles: ["quick", "full"], tools: ["pnpm"], requiresNodeModules: true,
-  }),
-  Object.freeze({
-    id: "codegen:sveltekit-runtime", project: "rust", label: "SvelteKit server request, streaming and policy parity",
-    command: "bun", args: ["test", "./tests/fixtures/golden/snapshots/js-sveltekit/parity.test.ts"],
-    profiles: ["quick", "full"], tools: ["bun"], requiresNodeModules: false,
-  }),
-  Object.freeze({
     id: "codegen:complete-project-js", project: "site", label: "Complete mapped native project checked target conformance",
     command: "pnpm", args: ["exec", "tsc", "--project", "../tests/fixtures/golden/snapshots/js-complete-project/tsconfig.json"],
     profiles: ["quick", "full"], tools: ["pnpm"], requiresNodeModules: true,

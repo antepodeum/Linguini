@@ -120,6 +120,16 @@ test('canonical redirects use the actual request origin without a configured ori
   await expectRedirect(createHandle(web)({event:event('/page',{cookie:'LANG=fr'}),resolve(){throw Error('must redirect');}}),307,'/fr/page');
 });
 
+test('a failed page payload selection prevents SSR from resolving the route', async () => {
+  const web = createWebLocaleI18n(runtime,{routing:{localePrefix:'always'},locale:{sources:[pathLocale()]}},environment);
+  const failure = new Error('page payload selection failed');
+  const handle = createHandle(web,{async getPagePayload() { throw failure; }});
+  const request = {...event('/app/fr/page'),route:{id:'/page'},isDataRequest:false};
+  await assert.rejects(handle({event:request,resolve() {
+    assert.fail('route resolved after its payload selection failed');
+  }}), error => error === failure);
+});
+
 test('page payload selection is request-local metadata and navigation data does not add HTML preloads', async () => {
   const web = createWebLocaleI18n(runtime,{routing:{localePrefix:'always'},locale:{sources:[pathLocale()]}},environment);
   const selected = [];
