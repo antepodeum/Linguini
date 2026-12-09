@@ -318,6 +318,10 @@ defaults to an object state and accepts a custom state type as its second generi
 Adapters that own navigation can use `createLocaleControlWithNavigation` from
 `@antepodeum/linguini-web/client` and supply their navigation callback. SvelteKit's
 `createControls` supplies `goto` automatically.
+Use `createControlsWithPersistence` when the browser needs a particular write transport.
+Pass `browserCookiePersistence(web)` or `browserStoragePersistence(web)` from
+`@antepodeum/linguini-web/client`. Omit the persistence argument for a control that only
+prepares, publishes, and navigates. Server cookies use the request hooks above.
 
 Within one request context, a newer `setLocale` choice supersedes an earlier pending change.
 SvelteKit controls also bind preparation to the current request metadata, so a preload that

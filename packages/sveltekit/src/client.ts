@@ -10,21 +10,39 @@ export function navigate(href: string, options: Parameters<typeof goto>[1]): Pro
 
 import { browser } from '$app/environment';
 import type { LinguiniWebLocale } from '@antepodeum/linguini-web';
-import { createLocaleControlWithNavigation } from '@antepodeum/linguini-web/client';
-import type { LocaleState, LocaleControlOptions } from '@antepodeum/linguini-web/client';
+import { createLocaleControlWithNavigation, createLocaleControlWithTransports } from '@antepodeum/linguini-web/client';
+import type { LocaleState, LocaleControlOptions, LocalePersistence, SetLocaleOptions } from '@antepodeum/linguini-web/client';
 
-export function createControls<Locale extends string>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: Omit<LocaleControlOptions<Locale, NavigationState>, 'navigate'|'browser'> = {}) {
-  return createLocaleControlWithNavigation<Locale, NavigationState>(web,state,{
+type ControlsOptions<Locale extends string> = Omit<LocaleControlOptions<Locale, NavigationState>, 'navigate'|'browser'>;
+
+function kitControlOptions<Locale extends string>(options: ControlsOptions<Locale>) {
+  return {
     ...options,
     browser,
     getRequestIdentity: options.getRequestIdentity ?? (() => page.data.linguini),
-    navigate: (href, input) => navigate(href,{
+    navigate: (href: string, input: SetLocaleOptions<NavigationState>) => navigate(href,{
       replaceState: input.replaceState ?? false,
       invalidateAll: input.invalidateAll ?? true,
       keepFocus: input.keepFocus ?? true,
       noScroll: input.noScroll ?? true,
       state: input.state,
     }),
+  };
+}
+
+export function createControls<Locale extends string>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: ControlsOptions<Locale> = {}) {
+  return createLocaleControlWithNavigation<Locale, NavigationState>(web,state,kitControlOptions(options));
+}
+
+export function createControlsWithPersistence<Locale extends string>(
+  web: LinguiniWebLocale<Locale>,
+  state: LocaleState<Locale>,
+  persistence?: LocalePersistence<Locale>,
+  options: Omit<ControlsOptions<Locale>, 'persistLocale'> = {},
+) {
+  return createLocaleControlWithTransports<Locale, NavigationState>(web,state,{
+    ...kitControlOptions<Locale>(options),
+    persistence,
   });
 }
 

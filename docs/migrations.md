@@ -53,6 +53,11 @@ variant such as `DateAppendField::Week`.
 Framework adapters can use `createLocaleControlWithNavigation` to supply their navigation
 callback. SvelteKit's `createControls` uses this path with `goto`.
 
+## Selected browser persistence
+
+Use `createControlsWithPersistence` with `browserCookiePersistence(web)` or
+`browserStoragePersistence(web)` to select the browser's write transport.
+
 ## Currency display names
 
 Use `@currency(code = USD, display = name)` to print the localized currency name.

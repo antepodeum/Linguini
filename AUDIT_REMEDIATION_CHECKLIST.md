@@ -1394,8 +1394,10 @@ TypeScript, and application/bundler imports select their capabilities.
       URL objects, absent browser state, invalid origins, and explicit policy/secure overrides.
       Four web/Kit/package/parity gates, 25 Node 20 web/hook/graph tests, and all nine site-profile
       gates pass this follow-up; the frozen comparison implementations are unchanged.
-- [-] WEB-A13 — Import resolver implementations as explicit capabilities and keep metadata-only
-      request hooks independent of message catalogs. Generic message-enabled request preparation
+- [x] WEB-A13 — Import resolver implementations as explicit capabilities and keep metadata-only
+      request hooks independent of message catalogs. Verify tree-shaken page graphs for unused
+      platform operations and libraries. Exact delivery remains under GEN-A9/MOD-A4.
+      Generic message-enabled request preparation
       now skips raw Cookie reads when framework readers are present, and reads each distinct
       header bag at most once otherwise (GEN-A142). Explicit overrides and absent framework
       cookies retain authority. Request preparation and language negotiation share one private
@@ -1406,14 +1408,10 @@ TypeScript, and application/bundler imports select their capabilities.
       The explicit cookie resolver scans one pair at a time and decodes only the first matching
       value. All 33 web tests pass. Local medians for 60,000 scans fell from 400 to 108 ms
       with a 32-cookie prefix and from 12 to 6 ms when the selected cookie came first.
-      Broader capability/platform pruning remains open.
-      Verify tree-shaken page graphs for unused
-      platform operations and libraries; exact delivery remains GEN-A9/MOD-A4.
       Metadata construction now copies only declared locale fields, without enumerating or reading
       unrelated string/symbol getters or forwarding message factories. Hook and packed strict-TS
       consumers use throwing catalog getters. An executed production SSR graph shakes catalog
-      barrel exports and unselected cookie/storage/request-language resolver modules. Broader
-      platform-operation pruning and exact page delivery remain open.
+      barrel exports and unselected cookie/storage/request-language resolver modules.
       Cookie serialization and server writes now have explicit shared helper owners, composed by
       browser controls and Kit hooks instead of attached to every metadata/routing object.
       An executed Vite 8 routing-only graph excludes both transports and unselected resolver
@@ -1426,8 +1424,7 @@ TypeScript, and application/bundler imports select their capabilities.
       on metadata, request contexts, or controls. Executed routing/control/SSR graphs omit the
       unselected SEO module; selected helpers preserve URL snapshots, request-origin reads,
       locale order, and `x-default`. Complete Vite 7 routing/control consumers save another
-      83/94 Brotli bytes respectively. Generic framework controls still retain optional operations;
-      keep this criterion open until their platform and page-demand acceptance passes.
+      83/94 Brotli bytes respectively.
       Link safety now has an explicit shared TypeScript helper owner too. Routing metadata,
       request contexts, and controls omit its methods, while runtime DOM traversal imports the
       same combined helper. Executed production routing/control/SSR graphs omit unselected
@@ -1436,15 +1433,13 @@ TypeScript, and application/bundler imports select their capabilities.
       ordered isolated predicates, short-circuiting, and thrown error identity remain covered.
       Installed strict TypeScript consumers require explicit helper imports and retain finite
       locale and attribute types. Fourteen runtime/parity, documentation/package, and production
-      site/browser gates pass; twenty-nine Node 20 runtime/hook/graph tests also pass. Broader
-      platform and page-demand acceptance remains open.
+      site/browser gates pass; twenty-nine Node 20 runtime/hook/graph tests also pass.
       Runtime link queues now count newly accepted roots, skipping text nodes and duplicate
       records (GEN-A66). A fixture with 600 anchors visits zero elements instead of 601 after
       text additions, and one instead of 601 for repeated records on one changed link.
       Animation/timer scheduling, both overflow paths, the 256-element frame budget, ignored
       attributes, refresh, and cleanup remain covered. Vite 7/8 consumers retain one chunk;
-      the cost audit records byte/compression tradeoffs. Generic framework capability and page
-      delivery requirements remain open.
+      the cost audit records byte/compression tradeoffs.
       All 25 web tests pass on Node 20/24, alongside thirteen runtime/parity, packaging,
       documentation, and production site/SSR/browser/graph gates.
       Disposed runtime link handles are now inert (GEN-A67): refresh/repeated destruction read
@@ -1462,12 +1457,18 @@ TypeScript, and application/bundler imports select their capabilities.
       actual request origins, exclusions, opt-out, and concurrency. Generic HTTP cookie sinks
       remain absent from metadata-hook graphs; optional route matching may remain through
       runtime configuration. Scoped tests, packed types, examples, production site/type/graph
-      checks, and twelve browser/live-SSR checks pass. Browser capability selection stays open.
+      checks, and twelve browser/live-SSR checks pass.
       SvelteKit's control bundle now uses only its supplied navigation callback and omits the
       browser location assignment and replacement code. The built adapter preserves typed
       navigation state, preparation and publication order, and cleanup after navigation.
       All 53 web and 34 Kit tests pass, including installed strict TypeScript and the built
-      consumer. All nine production site gates pass. Browser persistence pruning stays open.
+      consumer. All nine production site gates pass.
+      Browser cookie and storage writes now have separate selectable implementations. Built Kit
+      consumers with a cookie, storage, or neither prove that the linked program contains only
+      the chosen transport and omits native location changes. The selected controls execute
+      preparation, publication, and their configured writes. The site uses both stores by
+      application policy. All 53 web and 35 Kit tests, packaged strict types, and nine site gates
+      pass, including the twelve browser and live-SSR checks.
 
 - [x] WEB-A14 — Normalize one `LocaleSwitchPlan` shared by browser and server transports.
 - [x] WEB-A15 — Use `localizeHref` for all path-based transitions.

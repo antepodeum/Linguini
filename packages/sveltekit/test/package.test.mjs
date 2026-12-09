@@ -40,9 +40,9 @@ test('published runtime packages preserve strict TypeScript, declarations/maps, 
   writeFileSync(path.join(consumer,'consumer.ts'),`
 import {createWebI18n,createWebLocaleI18n,pathLocale,cookieLocale,requestLanguage,serializeLocaleCookie,alternateLinks,createLocaleRequestContext,shouldLocalizeHref,shouldLocalizeLink,localizeHrefAttribute,localizeLinkHref} from '@antepodeum/linguini-web';
 import {persistLocaleCookie,createLocaleSwitchHandler} from '@antepodeum/linguini-web/server';
-import {createLocaleControl,createLocaleControlWithNavigation} from '@antepodeum/linguini-web/client';
+import {browserCookiePersistence,createLocaleControl,createLocaleControlWithNavigation,createLocaleControlWithTransports} from '@antepodeum/linguini-web/client';
 import type {createLinguiniRune,createLocaleState} from '@antepodeum/linguini-svelte';
-import type {createControls} from '@antepodeum/linguini-sveltekit/client';
+import type {createControls,createControlsWithPersistence} from '@antepodeum/linguini-sveltekit/client';
 import {createReroute} from '@antepodeum/linguini-sveltekit';
 import {createHandle,createLoad} from '@antepodeum/linguini-sveltekit/server';
 import type {Handle,Reroute,ServerLoad} from '@sveltejs/kit';
@@ -70,6 +70,14 @@ void (()=>hostControls.setLocale('fr',{state:{tab:'shop'}}));
 void (()=>createLocaleControlWithNavigation(web,localeState,{browser:false}));
 // @ts-expect-error Framework-owned controls preserve custom navigation state.
 void (()=>hostControls.setLocale('fr',{state:{tab:'wrong'}}));
+const selectedControls=createLocaleControlWithTransports(web,localeState,{
+  browser:false,
+  navigate:()=>undefined,
+  persistence:browserCookiePersistence(web),
+});
+void (()=>selectedControls.setLocale('fr'));
+// @ts-expect-error Explicit transports require the host to supply browser availability.
+void (()=>createLocaleControlWithTransports(web,localeState,{navigate:()=>undefined}));
 void (()=>controls.setLocale('fr',{state:{custom:'host'}}));
 // @ts-expect-error Framework-independent history state remains an object.
 void (()=>controls.setLocale('fr',{state:1}));
@@ -92,6 +100,8 @@ function checkKitControls(controls:ReturnType<typeof createControls<'en'|'fr'>>)
   void (()=>controls.localizeLinkHref('/'));
 }
 void checkKitControls;
+const checkSelectedKitControls: (controls: ReturnType<typeof createControlsWithPersistence<'en'|'fr'>>) => void = checkKitControls;
+void checkSelectedKitControls;
 async function checkSvelteProvider(state:ReturnType<typeof createLocaleState<'en'|'fr'>>,
   provider:ReturnType<typeof createLinguiniRune<'en'|'fr',{greet(name:string):string}>>) {
   const release=state.registerLocaleLoader(locale=>{const selected:'en'|'fr'=locale;void selected;});

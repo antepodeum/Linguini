@@ -1,5 +1,8 @@
 import type { LinguiniWebLocale } from './types.js';
-import { serializeLocaleCookie } from './cookie.js';
+import { defaultBrowserPersistence } from './client-persistence.js';
+import type { LocalePersistence } from './client-persistence.js';
+export { browserCookiePersistence, browserStoragePersistence } from './client-persistence.js';
+export type { LocalePersistence } from './client-persistence.js';
 
 export interface LocaleState<Locale extends string> {
   getCurrentLocale(): Locale;
@@ -30,7 +33,9 @@ export interface LocaleControlOptions<Locale extends string, NavigationState ext
 }
 
 export function createLocaleControl<Locale extends string, NavigationState extends object = Record<string, unknown>>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: LocaleControlOptions<Locale, NavigationState> = {}) {
-  return localeControl(web, state, options, navigateBrowser);
+  const browser = isBrowser(options);
+  const persistence = browser ? defaultBrowserPersistence(web, options) : undefined;
+  return localeControl(web, state, options, browser, persistence, navigateBrowser);
 }
 
 /** Create controls for a host that owns navigation. */
@@ -39,7 +44,26 @@ export function createLocaleControlWithNavigation<Locale extends string, Navigat
   state: LocaleState<Locale>,
   options: LocaleControlOptions<Locale, NavigationState> & { navigate: Navigate<NavigationState> },
 ) {
-  return localeControl(web, state, options);
+  const browser = isBrowser(options);
+  const persistence = browser ? defaultBrowserPersistence(web, options) : undefined;
+  return localeControl(web, state, options, browser, persistence);
+}
+
+/** Create controls with the host's navigation and selected persistence operations. */
+export function createLocaleControlWithTransports<Locale extends string, NavigationState extends object = Record<string, unknown>>(
+  web: LinguiniWebLocale<Locale>,
+  state: LocaleState<Locale>,
+  options: Omit<LocaleControlOptions<Locale, NavigationState>, 'persistLocale'> & {
+    browser: boolean;
+    navigate: Navigate<NavigationState>;
+    persistence?: LocalePersistence<Locale>;
+  },
+) {
+  return localeControl(web, state, options, options.browser, options.persistence);
+}
+
+function isBrowser(options: {browser?: boolean}): boolean {
+  return options.browser ?? (typeof window !== 'undefined' && typeof document !== 'undefined');
 }
 
 function navigateBrowser(href: string, replace: boolean) {
@@ -51,9 +75,10 @@ function localeControl<Locale extends string, NavigationState extends object>(
   web: LinguiniWebLocale<Locale>,
   state: LocaleState<Locale>,
   options: LocaleControlOptions<Locale, NavigationState>,
+  browser: boolean,
+  persistence?: LocalePersistence<Locale>,
   fallbackNavigation?: (href: string, replace: boolean) => void,
 ) {
-  const browser = options.browser ?? (typeof window !== 'undefined' && typeof document !== 'undefined');
   let latestChange = 0;
   let destroyed = false;
   function isCurrent(change: number, request: unknown): boolean {
@@ -67,20 +92,13 @@ function localeControl<Locale extends string, NavigationState extends object>(
     const locale = await state.prepareLocale(value);
     if (!browser) return locale;
     if (!isCurrent(change,request)) return state.getCurrentLocale();
-    if (input.cookie !== false && web.options.locale.switch.writesCookie && web.options.cookie.httpOnly && !options.persistLocale) {
-      throw new TypeError('HttpOnly locale switching requires a server persistence callback');
-    }
-    if (input.cookie !== false && web.options.locale.switch.writesCookie && options.persistLocale) {
-      await options.persistLocale(locale);
+    const pending = persistence?.prepare?.(locale, input);
+    if (pending) {
+      await pending;
       if (!isCurrent(change,request)) return state.getCurrentLocale();
     }
     state.setCurrentLocale(locale);
-    if (web.options.locale.switch.writesLocalStorage) {
-      try { window.localStorage.setItem(web.options.localStorage.key, locale); } catch { /* Storage can be denied. */ }
-    }
-    if (input.cookie !== false && web.options.locale.switch.writesCookie && !options.persistLocale) {
-      try { document.cookie = serializeLocaleCookie(web, locale, {httpOnly:false}); } catch { /* Cookies can be denied. */ }
-    }
+    persistence?.commit?.(locale, input);
     if (input.navigate !== false && web.options.locale.switch.writesPath) {
       const href = web.localizeHref(window.location.href, locale);
       if (options.navigate) {

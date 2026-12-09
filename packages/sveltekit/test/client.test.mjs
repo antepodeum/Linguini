@@ -5,19 +5,15 @@ import {build} from 'vite';
 import {createWebLocaleI18n} from '@antepodeum/linguini-web';
 
 let module, clientSource;
-before(async () => {
+async function buildKitClient(source, minify = false) {
   const entry = '\0kit-provider-test';
-  const client = fileURLToPath(new URL('../dist/client.js',import.meta.url));
   const result = await build({
     configFile:false,logLevel:'silent',ssr:{noExternal:true,resolve:{conditions:['browser']}},
     plugins:[{
       name:'kit-provider-host',enforce:'pre',
       resolveId(id) {if (id === entry || id.startsWith('$app/')) return id;},
       load(id) {
-        if (id === entry) return `
-          export {createControls,createLinguiniRune,createLocaleSetter,navigate,getRequestLocale} from ${JSON.stringify(client)};
-          export {page} from '$app/state';
-          export {setGoto} from '$app/navigation';`;
+        if (id === entry) return source;
         if (id === '$app/state') return 'export const page = {data:{linguini:{locale:"en"}}};';
         if (id === '$app/environment') return 'export const browser = true;';
         if (id === '$app/navigation') return `
@@ -26,11 +22,20 @@ before(async () => {
           export function goto(href,options) {return go(href,options);}`;
       },
     }],
-    build:{ssr:true,write:false,target:'es2022',rollupOptions:{input:entry,preserveEntrySignatures:'strict'}},
+    build:{ssr:true,write:false,minify,target:'es2022',rollupOptions:{input:entry,preserveEntrySignatures:'strict'}},
   });
   const chunks = result.output.filter(item => item.type === 'chunk');
   assert.equal(chunks.length,1);
-  clientSource = chunks[0].code;
+  assert.deepEqual(chunks[0].imports,[]);
+  return chunks[0].code;
+}
+
+const client = fileURLToPath(new URL('../dist/client.js',import.meta.url));
+before(async () => {
+  clientSource = await buildKitClient(`
+    export {createControls,createLinguiniRune,createLocaleSetter,navigate,getRequestLocale} from ${JSON.stringify(client)};
+    export {page} from '$app/state';
+    export {setGoto} from '$app/navigation';`);
   module = await import('data:text/javascript;base64,' + Buffer.from(clientSource).toString('base64'));
 });
 
@@ -135,4 +140,50 @@ test('Kit controls use only framework navigation and retain publication order', 
   release();
   assert.equal(await change,'fr');
   assert.deepEqual(events.slice(-2),[['clear'],['refresh']]);
+});
+
+test('explicit Kit controls include only the selected browser persistence', async context => {
+  const previous = ['window','document'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
+  context.after(() => {
+    for (const [key,descriptor] of previous) {
+      if (descriptor) Object.defineProperty(globalThis,key,descriptor); else delete globalThis[key];
+    }
+  });
+  const events=[];
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage:{
+    setItem(key,value){events.push(['storage',key,value]);},
+  }}});
+  Object.defineProperty(globalThis,'document',{configurable:true,value:{
+    set cookie(value){events.push(['cookie',value]);},
+  }});
+  for (const [factory,effect,selected,unselected] of [
+    ['browserCookiePersistence','cookie',/Max-Age=/,/localStorage\.setItem/],
+    ['browserStoragePersistence','storage',/localStorage\.setItem/,/document\.cookie|Max-Age=/],
+    [undefined,undefined,undefined,/document\.cookie|Max-Age=|localStorage\.setItem/],
+  ]) {
+    const source=await buildKitClient(`
+import {createControlsWithPersistence} from ${JSON.stringify(client)};
+${factory ? `import {${factory}} from '@antepodeum/linguini-web/client';` : ''}
+import {createWebLocaleI18n} from '@antepodeum/linguini-web';
+const web=createWebLocaleI18n({baseLocale:'en',locales:['en','fr']},
+  {locale:{switch:{writesPath:false,writesCookie:${effect==='cookie'},writesLocalStorage:${effect==='storage'}}},cookie:{secure:true}},
+  {origin:'https://example.test'});
+export function controls(state){return createControlsWithPersistence(web,state${factory ? `,${factory}(web)` : ''});}
+`,true);
+    if (selected) assert.equal(selected.test(source),true,factory);
+    assert.equal(unselected.test(source),false,factory);
+    assert.equal(/window\.location\.(assign|replace)\(/.test(source),false,factory);
+    const {controls}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+    let locale='en';
+    events.length=0;
+    const settings=controls({
+      getCurrentLocale:()=>locale,
+      async prepareLocale(value){events.push(['prepare',value]);return value;},
+      setCurrentLocale(value){events.push(['publish',value]);locale=value;return value;},
+    });
+    assert.equal(await settings.setLocale('fr'),'fr');
+    assert.deepEqual(events.map(event=>event[0]),['prepare','publish',...(effect ? [effect] : [])]);
+    if (effect==='cookie') assert.match(events[2][1],/^LINGUINI_LOCALE=fr;.*; Secure$/);
+    if (effect==='storage') assert.deepEqual(events[2],['storage','LINGUINI_LOCALE','fr']);
+  }
 });
