@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import test, {before} from 'node:test';
 import {build} from 'vite';
+import {createWebLocaleI18n} from '@antepodeum/linguini-web';
 
-let module;
+let module, clientSource;
 before(async () => {
   const entry = '\0kit-provider-test';
   const client = fileURLToPath(new URL('../dist/client.js',import.meta.url));
@@ -14,7 +15,7 @@ before(async () => {
       resolveId(id) {if (id === entry || id.startsWith('$app/')) return id;},
       load(id) {
         if (id === entry) return `
-          export {createLinguiniRune,createLocaleSetter,navigate,getRequestLocale} from ${JSON.stringify(client)};
+          export {createControls,createLinguiniRune,createLocaleSetter,navigate,getRequestLocale} from ${JSON.stringify(client)};
           export {page} from '$app/state';
           export {setGoto} from '$app/navigation';`;
         if (id === '$app/state') return 'export const page = {data:{linguini:{locale:"en"}}};';
@@ -29,7 +30,8 @@ before(async () => {
   });
   const chunks = result.output.filter(item => item.type === 'chunk');
   assert.equal(chunks.length,1);
-  module = await import('data:text/javascript;base64,' + Buffer.from(chunks[0].code).toString('base64'));
+  clientSource = chunks[0].code;
+  module = await import('data:text/javascript;base64,' + Buffer.from(clientSource).toString('base64'));
 });
 
 test('the Kit message provider automatically scopes direct locale changes to its incoming request', async context => {
@@ -94,4 +96,43 @@ test('Kit reads the live page locale and returns the framework navigation promis
   module.page.data = {};
   assert.equal(module.getRequestLocale(),'ru');
   assert.equal(documentReads,1);
+});
+
+test('Kit controls use only framework navigation and retain publication order', async context => {
+  assert.equal(/window\.location\.(assign|replace)\(/.test(clientSource),false,'framework controls omit native browser navigation');
+  const previous = Object.getOwnPropertyDescriptor(globalThis,'window');
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{
+    href:'https://example.test/en/page?tab=account',
+    assign() {assert.fail('native location assignment');},
+    replace() {assert.fail('native location replacement');},
+  }}});
+  context.after(() => {if (previous) Object.defineProperty(globalThis,'window',previous); else delete globalThis.window;});
+  const web=createWebLocaleI18n({baseLocale:'en',locales:['en','fr']},
+    {routing:{localePrefix:'always'},locale:{switch:{writesPath:true,writesCookie:false,writesLocalStorage:false}}},
+    {origin:'https://example.test'});
+  const events=[];
+  let locale='en', release;
+  module.setGoto((href, options) => {
+    events.push(['navigate',href,options]);
+    return new Promise(resolve => {release=resolve;});
+  });
+  const controls=module.createControls(web,{
+    getCurrentLocale:()=>locale,
+    async prepareLocale(value) {events.push(['prepare',value]);return value;},
+    setCurrentLocale(value) {events.push(['publish',value]);locale=value;return value;},
+    clearCurrentLocaleOverride() {events.push(['clear']);},
+  },{refresh:()=>events.push(['refresh'])});
+  const state={tab:'account'};
+  const change=controls.setLocale('fr',{replaceState:true,keepFocus:false,state});
+  await Promise.resolve();
+  assert.deepEqual(events,[
+    ['prepare','fr'],
+    ['publish','fr'],
+    ['navigate','https://example.test/fr/page?tab=account',{
+      replaceState:true,invalidateAll:true,keepFocus:false,noScroll:true,state,
+    }],
+  ]);
+  release();
+  assert.equal(await change,'fr');
+  assert.deepEqual(events.slice(-2),[['clear'],['refresh']]);
 });

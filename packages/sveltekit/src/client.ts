@@ -10,11 +10,11 @@ export function navigate(href: string, options: Parameters<typeof goto>[1]): Pro
 
 import { browser } from '$app/environment';
 import type { LinguiniWebLocale } from '@antepodeum/linguini-web';
-import { createLocaleControl } from '@antepodeum/linguini-web/client';
+import { createLocaleControlWithNavigation } from '@antepodeum/linguini-web/client';
 import type { LocaleState, LocaleControlOptions } from '@antepodeum/linguini-web/client';
 
 export function createControls<Locale extends string>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: Omit<LocaleControlOptions<Locale, NavigationState>, 'navigate'|'browser'> = {}) {
-  return createLocaleControl<Locale, NavigationState>(web,state,{
+  return createLocaleControlWithNavigation<Locale, NavigationState>(web,state,{
     ...options,
     browser,
     getRequestIdentity: options.getRequestIdentity ?? (() => page.data.linguini),

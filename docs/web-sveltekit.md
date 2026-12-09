@@ -315,6 +315,9 @@ export const trailingSlash = "never";
 `setLocale(locale, { state })` navigation state. Declare application fields in `src/app.d.ts`
 as for `goto`; omitting `state` remains valid. Framework-independent `createLocaleControl`
 defaults to an object state and accepts a custom state type as its second generic parameter.
+Adapters that own navigation can use `createLocaleControlWithNavigation` from
+`@antepodeum/linguini-web/client` and supply their navigation callback. SvelteKit's
+`createControls` supplies `goto` automatically.
 
 Within one request context, a newer `setLocale` choice supersedes an earlier pending change.
 SvelteKit controls also bind preparation to the current request metadata, so a preload that

@@ -1463,6 +1463,11 @@ TypeScript, and application/bundler imports select their capabilities.
       remain absent from metadata-hook graphs; optional route matching may remain through
       runtime configuration. Scoped tests, packed types, examples, production site/type/graph
       checks, and twelve browser/live-SSR checks pass. Browser capability selection stays open.
+      SvelteKit's control bundle now uses only its supplied navigation callback and omits the
+      browser location assignment and replacement code. The built adapter preserves typed
+      navigation state, preparation and publication order, and cleanup after navigation.
+      All 53 web and 34 Kit tests pass, including installed strict TypeScript and the built
+      consumer. All nine production site gates pass. Browser persistence pruning stays open.
 
 - [x] WEB-A14 — Normalize one `LocaleSwitchPlan` shared by browser and server transports.
 - [x] WEB-A15 — Use `localizeHref` for all path-based transitions.

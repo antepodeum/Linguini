@@ -48,6 +48,11 @@ Skeletons such as `yMdQ` and `yMdw` can add a quarter or week to the matched
 date layout. Rust callers of `CalendarFormatData::append_item` pass an enum
 variant such as `DateAppendField::Week`.
 
+## Framework-owned locale navigation
+
+Framework adapters can use `createLocaleControlWithNavigation` to supply their navigation
+callback. SvelteKit's `createControls` uses this path with `goto`.
+
 ## Currency display names
 
 Use `@currency(code = USD, display = name)` to print the localized currency name.

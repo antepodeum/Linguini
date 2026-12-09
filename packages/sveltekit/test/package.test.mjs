@@ -40,7 +40,7 @@ test('published runtime packages preserve strict TypeScript, declarations/maps, 
   writeFileSync(path.join(consumer,'consumer.ts'),`
 import {createWebI18n,createWebLocaleI18n,pathLocale,cookieLocale,requestLanguage,serializeLocaleCookie,alternateLinks,createLocaleRequestContext,shouldLocalizeHref,shouldLocalizeLink,localizeHrefAttribute,localizeLinkHref} from '@antepodeum/linguini-web';
 import {persistLocaleCookie,createLocaleSwitchHandler} from '@antepodeum/linguini-web/server';
-import {createLocaleControl} from '@antepodeum/linguini-web/client';
+import {createLocaleControl,createLocaleControlWithNavigation} from '@antepodeum/linguini-web/client';
 import type {createLinguiniRune,createLocaleState} from '@antepodeum/linguini-svelte';
 import type {createControls} from '@antepodeum/linguini-sveltekit/client';
 import {createReroute} from '@antepodeum/linguini-sveltekit';
@@ -55,11 +55,21 @@ const alternates=alternateLinks(web,'/en/shop',{url:'https://example.test/en/sho
 if (alternates[1].href!=='https://example.test/fr/shop') throw Error('alternate links failed');
 // @ts-expect-error SEO is an explicit helper, not a metadata method.
 void (()=>web.alternateLinks('/'));
-const controls=createLocaleControl(web,{
+const localeState={
   getCurrentLocale:()=>'en' as const,
   prepareLocale:async(locale:'en'|'fr')=>locale,
   setCurrentLocale:(locale:'en'|'fr')=>locale,
-},{browser:false});
+};
+const controls=createLocaleControl(web,localeState,{browser:false});
+const hostControls=createLocaleControlWithNavigation<'en'|'fr',{tab:'shop'|'account'}>(web,localeState,{
+  browser:false,
+  navigate(_href, options) {const tab:'shop'|'account'|undefined=options.state?.tab;void tab;},
+});
+void (()=>hostControls.setLocale('fr',{state:{tab:'shop'}}));
+// @ts-expect-error Framework-owned controls require their navigation callback.
+void (()=>createLocaleControlWithNavigation(web,localeState,{browser:false}));
+// @ts-expect-error Framework-owned controls preserve custom navigation state.
+void (()=>hostControls.setLocale('fr',{state:{tab:'wrong'}}));
 void (()=>controls.setLocale('fr',{state:{custom:'host'}}));
 // @ts-expect-error Framework-independent history state remains an object.
 void (()=>controls.setLocale('fr',{state:1}));

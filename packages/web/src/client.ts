@@ -16,17 +16,43 @@ export interface SetLocaleOptions<NavigationState extends object = Record<string
   noScroll?: boolean;
   state?: NavigationState;
 }
+type Navigate<NavigationState extends object> =
+  (href: string, options: SetLocaleOptions<NavigationState>) => void | Promise<void>;
+
 export interface LocaleControlOptions<Locale extends string, NavigationState extends object = Record<string, unknown>> {
   browser?: boolean;
   /** Replacing the authoritative request cancels changes that are still being prepared. */
   getRequestIdentity?: () => unknown;
-  navigate?: (href: string, options: SetLocaleOptions<NavigationState>) => void | Promise<void>;
+  navigate?: Navigate<NavigationState>;
   persistLocale?: (locale: Locale) => void | Promise<void>;
   refresh?: () => void;
   destroy?: () => void;
 }
 
 export function createLocaleControl<Locale extends string, NavigationState extends object = Record<string, unknown>>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: LocaleControlOptions<Locale, NavigationState> = {}) {
+  return localeControl(web, state, options, navigateBrowser);
+}
+
+/** Create controls for a host that owns navigation. */
+export function createLocaleControlWithNavigation<Locale extends string, NavigationState extends object = Record<string, unknown>>(
+  web: LinguiniWebLocale<Locale>,
+  state: LocaleState<Locale>,
+  options: LocaleControlOptions<Locale, NavigationState> & { navigate: Navigate<NavigationState> },
+) {
+  return localeControl(web, state, options);
+}
+
+function navigateBrowser(href: string, replace: boolean) {
+  if (replace) window.location.replace(href);
+  else window.location.assign(href);
+}
+
+function localeControl<Locale extends string, NavigationState extends object>(
+  web: LinguiniWebLocale<Locale>,
+  state: LocaleState<Locale>,
+  options: LocaleControlOptions<Locale, NavigationState>,
+  fallbackNavigation?: (href: string, replace: boolean) => void,
+) {
   const browser = options.browser ?? (typeof window !== 'undefined' && typeof document !== 'undefined');
   let latestChange = 0;
   let destroyed = false;
@@ -61,8 +87,7 @@ export function createLocaleControl<Locale extends string, NavigationState exten
         await options.navigate(href, input);
         if (destroyed || change !== latestChange) return state.getCurrentLocale();
         state.clearCurrentLocaleOverride?.();
-      } else if (input.replaceState) window.location.replace(href);
-      else window.location.assign(href);
+      } else fallbackNavigation?.(href, input.replaceState ?? false);
     }
     options.refresh?.();
     return locale;
