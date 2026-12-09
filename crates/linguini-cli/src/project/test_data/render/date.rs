@@ -87,13 +87,16 @@ fn format_date_input(
     } else {
         ordinary.as_ref().expect("ordinary date plan")
     };
-    let displayed_minutes = if plan.fields.contains(&Field::Minute) {
+    let milliseconds_in_day = plan.fields.contains(&Field::MillisecondOfDay);
+    let displayed_minutes = if milliseconds_in_day || plan.fields.contains(&Field::Minute) {
         date.minute
     } else {
         0
     };
-    let exact_period = (!plan.fields.contains(&Field::Second) || date.second == 0)
-        && (!plan.fields.contains(&Field::FractionalSecond) || date.millisecond == 0);
+    let exact_period = (!(milliseconds_in_day || plan.fields.contains(&Field::Second))
+        || date.second == 0)
+        && (!(milliseconds_in_day || plan.fields.contains(&Field::FractionalSecond))
+            || date.millisecond == 0);
     let period_minute = u16::from(date.hour) * 60 + u16::from(displayed_minutes);
     let digits = decimal_digit_symbols(dates.digits)
         .ok_or_else(|| super::missing_cldr_data("numeric date symbols", locale))?;
@@ -208,6 +211,13 @@ fn format_date_input(
                     Field::Hour24 => pad(if date.hour == 0 { 24 } else { date.hour }, width),
                     Field::Minute => pad(date.minute, width),
                     Field::Second => pad(date.second, width),
+                    Field::MillisecondOfDay => pad(
+                        ((u32::from(date.hour) * 60 + u32::from(date.minute)) * 60
+                            + u32::from(date.second))
+                            * 1000
+                            + u32::from(date.millisecond),
+                        width,
+                    ),
                     Field::FractionalSecond => {
                         let mut fraction = pad(date.millisecond, 3);
                         fraction.truncate(width);

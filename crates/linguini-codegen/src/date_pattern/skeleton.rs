@@ -78,7 +78,7 @@ fn component_pattern(
         return Ok((*pattern).to_owned());
     }
     // These standalone fields need no locale-dependent layout.
-    if linguini_core::formatting::DateSkeleton::STANDALONE.contains(&skeleton) {
+    if linguini_core::formatting::DateSkeleton::is_standalone(skeleton) {
         return Ok(skeleton.to_owned());
     }
     match width_pattern(calendar, skeleton) {

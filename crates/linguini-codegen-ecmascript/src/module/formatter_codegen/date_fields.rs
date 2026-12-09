@@ -77,6 +77,7 @@ pub(super) fn render(field: &DateFieldPlan, values: Value, clock: &Value) -> Str
         DateFieldKind::Minute => DateFragment::Minute,
         DateFieldKind::Second => DateFragment::Second,
         DateFieldKind::FractionalSecond => DateFragment::FractionalSecond,
+        DateFieldKind::MillisecondOfDay => DateFragment::MillisecondOfDay,
         DateFieldKind::DayPeriod
         | DateFieldKind::FixedDayPeriod
         | DateFieldKind::FlexibleDayPeriod

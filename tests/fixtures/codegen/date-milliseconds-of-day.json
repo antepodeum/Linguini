@@ -1,0 +1,436 @@
+{
+  "cases": [
+    {
+      "locale": "en",
+      "arguments": {"skeleton": "A", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "0"},
+        {"input": -1, "expected": "86399999"},
+        {"input": 0, "expected": "0"},
+        {"input": 1, "expected": "1"},
+        {"input": 3599999, "expected": "3599999"},
+        {"input": 19800001, "expected": "19800001"},
+        {"input": 64799999, "expected": "64799999"},
+        {"input": 66600000, "expected": "66600000"},
+        {"input": 84599999, "expected": "84599999"},
+        {"input": 86399999, "expected": "86399999"},
+        {"input": 86400000, "expected": "0"},
+        {"input": 8640000000000000, "expected": "0"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"skeleton": "A", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "٠"},
+        {"input": -1, "expected": "٨٦٣٩٩٩٩٩"},
+        {"input": 0, "expected": "٠"},
+        {"input": 1, "expected": "١"},
+        {"input": 3599999, "expected": "٣٥٩٩٩٩٩"},
+        {"input": 19800001, "expected": "١٩٨٠٠٠٠١"},
+        {"input": 64799999, "expected": "٦٤٧٩٩٩٩٩"},
+        {"input": 66600000, "expected": "٦٦٦٠٠٠٠٠"},
+        {"input": 84599999, "expected": "٨٤٥٩٩٩٩٩"},
+        {"input": 86399999, "expected": "٨٦٣٩٩٩٩٩"},
+        {"input": 86400000, "expected": "٠"},
+        {"input": 8640000000000000, "expected": "٠"}
+      ]
+    },
+    {
+      "locale": "bn",
+      "arguments": {"skeleton": "A", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "০"},
+        {"input": -1, "expected": "৮৬৩৯৯৯৯৯"},
+        {"input": 0, "expected": "০"},
+        {"input": 1, "expected": "১"},
+        {"input": 3599999, "expected": "৩৫৯৯৯৯৯"},
+        {"input": 19800001, "expected": "১৯৮০০০০১"},
+        {"input": 64799999, "expected": "৬৪৭৯৯৯৯৯"},
+        {"input": 66600000, "expected": "৬৬৬০০০০০"},
+        {"input": 84599999, "expected": "৮৪৫৯৯৯৯৯"},
+        {"input": 86399999, "expected": "৮৬৩৯৯৯৯৯"},
+        {"input": 86400000, "expected": "০"},
+        {"input": 8640000000000000, "expected": "০"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"skeleton": "A", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "𞥐"},
+        {"input": -1, "expected": "𞥘𞥖𞥓𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 0, "expected": "𞥐"},
+        {"input": 1, "expected": "𞥑"},
+        {"input": 3599999, "expected": "𞥓𞥕𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 19800001, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 64799999, "expected": "𞥖𞥔𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 66600000, "expected": "𞥖𞥖𞥖𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 84599999, "expected": "𞥘𞥔𞥕𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86399999, "expected": "𞥘𞥖𞥓𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86400000, "expected": "𞥐"},
+        {"input": 8640000000000000, "expected": "𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "00000000"},
+        {"input": -1, "expected": "86399999"},
+        {"input": 0, "expected": "00000000"},
+        {"input": 1, "expected": "00000001"},
+        {"input": 3599999, "expected": "03599999"},
+        {"input": 19800001, "expected": "19800001"},
+        {"input": 64799999, "expected": "64799999"},
+        {"input": 66600000, "expected": "66600000"},
+        {"input": 84599999, "expected": "84599999"},
+        {"input": 86399999, "expected": "86399999"},
+        {"input": 86400000, "expected": "00000000"},
+        {"input": 8640000000000000, "expected": "00000000"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "٠٠٠٠٠٠٠٠"},
+        {"input": -1, "expected": "٨٦٣٩٩٩٩٩"},
+        {"input": 0, "expected": "٠٠٠٠٠٠٠٠"},
+        {"input": 1, "expected": "٠٠٠٠٠٠٠١"},
+        {"input": 3599999, "expected": "٠٣٥٩٩٩٩٩"},
+        {"input": 19800001, "expected": "١٩٨٠٠٠٠١"},
+        {"input": 64799999, "expected": "٦٤٧٩٩٩٩٩"},
+        {"input": 66600000, "expected": "٦٦٦٠٠٠٠٠"},
+        {"input": 84599999, "expected": "٨٤٥٩٩٩٩٩"},
+        {"input": 86399999, "expected": "٨٦٣٩٩٩٩٩"},
+        {"input": 86400000, "expected": "٠٠٠٠٠٠٠٠"},
+        {"input": 8640000000000000, "expected": "٠٠٠٠٠٠٠٠"}
+      ]
+    },
+    {
+      "locale": "bn",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "০০০০০০০০"},
+        {"input": -1, "expected": "৮৬৩৯৯৯৯৯"},
+        {"input": 0, "expected": "০০০০০০০০"},
+        {"input": 1, "expected": "০০০০০০০১"},
+        {"input": 3599999, "expected": "০৩৫৯৯৯৯৯"},
+        {"input": 19800001, "expected": "১৯৮০০০০১"},
+        {"input": 64799999, "expected": "৬৪৭৯৯৯৯৯"},
+        {"input": 66600000, "expected": "৬৬৬০০০০০"},
+        {"input": 84599999, "expected": "৮৪৫৯৯৯৯৯"},
+        {"input": 86399999, "expected": "৮৬৩৯৯৯৯৯"},
+        {"input": 86400000, "expected": "০০০০০০০০"},
+        {"input": 8640000000000000, "expected": "০০০০০০০০"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "𞥐𞥐𞥐𞥐𞥐𞥐𞥐𞥐"},
+        {"input": -1, "expected": "𞥘𞥖𞥓𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 0, "expected": "𞥐𞥐𞥐𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 1, "expected": "𞥐𞥐𞥐𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 3599999, "expected": "𞥐𞥓𞥕𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 19800001, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 64799999, "expected": "𞥖𞥔𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 66600000, "expected": "𞥖𞥖𞥖𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 84599999, "expected": "𞥘𞥔𞥕𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86399999, "expected": "𞥘𞥖𞥓𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86400000, "expected": "𞥐𞥐𞥐𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 8640000000000000, "expected": "𞥐𞥐𞥐𞥐𞥐𞥐𞥐𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"skeleton": "A", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "19800000"},
+        {"input": -1, "expected": "19799999"},
+        {"input": 0, "expected": "19800000"},
+        {"input": 1, "expected": "19800001"},
+        {"input": 3599999, "expected": "23399999"},
+        {"input": 19800001, "expected": "39600001"},
+        {"input": 64799999, "expected": "84599999"},
+        {"input": 66600000, "expected": "0"},
+        {"input": 84599999, "expected": "17999999"},
+        {"input": 86399999, "expected": "19799999"},
+        {"input": 86400000, "expected": "19800000"},
+        {"input": 8640000000000000, "expected": "19800000"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"skeleton": "A", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "١٩٨٠٠٠٠٠"},
+        {"input": -1, "expected": "١٩٧٩٩٩٩٩"},
+        {"input": 0, "expected": "١٩٨٠٠٠٠٠"},
+        {"input": 1, "expected": "١٩٨٠٠٠٠١"},
+        {"input": 3599999, "expected": "٢٣٣٩٩٩٩٩"},
+        {"input": 19800001, "expected": "٣٩٦٠٠٠٠١"},
+        {"input": 64799999, "expected": "٨٤٥٩٩٩٩٩"},
+        {"input": 66600000, "expected": "٠"},
+        {"input": 84599999, "expected": "١٧٩٩٩٩٩٩"},
+        {"input": 86399999, "expected": "١٩٧٩٩٩٩٩"},
+        {"input": 86400000, "expected": "١٩٨٠٠٠٠٠"},
+        {"input": 8640000000000000, "expected": "١٩٨٠٠٠٠٠"}
+      ]
+    },
+    {
+      "locale": "bn",
+      "arguments": {"skeleton": "A", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "১৯৮০০০০০"},
+        {"input": -1, "expected": "১৯৭৯৯৯৯৯"},
+        {"input": 0, "expected": "১৯৮০০০০০"},
+        {"input": 1, "expected": "১৯৮০০০০১"},
+        {"input": 3599999, "expected": "২৩৩৯৯৯৯৯"},
+        {"input": 19800001, "expected": "৩৯৬০০০০১"},
+        {"input": 64799999, "expected": "৮৪৫৯৯৯৯৯"},
+        {"input": 66600000, "expected": "০"},
+        {"input": 84599999, "expected": "১৭৯৯৯৯৯৯"},
+        {"input": 86399999, "expected": "১৯৭৯৯৯৯৯"},
+        {"input": 86400000, "expected": "১৯৮০০০০০"},
+        {"input": 8640000000000000, "expected": "১৯৮০০০০০"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"skeleton": "A", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": -1, "expected": "𞥑𞥙𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 0, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 1, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 3599999, "expected": "𞥒𞥓𞥓𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 19800001, "expected": "𞥓𞥙𞥖𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 64799999, "expected": "𞥘𞥔𞥕𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 66600000, "expected": "𞥐"},
+        {"input": 84599999, "expected": "𞥑𞥗𞥙𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86399999, "expected": "𞥑𞥙𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86400000, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 8640000000000000, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "19800000"},
+        {"input": -1, "expected": "19799999"},
+        {"input": 0, "expected": "19800000"},
+        {"input": 1, "expected": "19800001"},
+        {"input": 3599999, "expected": "23399999"},
+        {"input": 19800001, "expected": "39600001"},
+        {"input": 64799999, "expected": "84599999"},
+        {"input": 66600000, "expected": "00000000"},
+        {"input": 84599999, "expected": "17999999"},
+        {"input": 86399999, "expected": "19799999"},
+        {"input": 86400000, "expected": "19800000"},
+        {"input": 8640000000000000, "expected": "19800000"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "١٩٨٠٠٠٠٠"},
+        {"input": -1, "expected": "١٩٧٩٩٩٩٩"},
+        {"input": 0, "expected": "١٩٨٠٠٠٠٠"},
+        {"input": 1, "expected": "١٩٨٠٠٠٠١"},
+        {"input": 3599999, "expected": "٢٣٣٩٩٩٩٩"},
+        {"input": 19800001, "expected": "٣٩٦٠٠٠٠١"},
+        {"input": 64799999, "expected": "٨٤٥٩٩٩٩٩"},
+        {"input": 66600000, "expected": "٠٠٠٠٠٠٠٠"},
+        {"input": 84599999, "expected": "١٧٩٩٩٩٩٩"},
+        {"input": 86399999, "expected": "١٩٧٩٩٩٩٩"},
+        {"input": 86400000, "expected": "١٩٨٠٠٠٠٠"},
+        {"input": 8640000000000000, "expected": "١٩٨٠٠٠٠٠"}
+      ]
+    },
+    {
+      "locale": "bn",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "১৯৮০০০০০"},
+        {"input": -1, "expected": "১৯৭৯৯৯৯৯"},
+        {"input": 0, "expected": "১৯৮০০০০০"},
+        {"input": 1, "expected": "১৯৮০০০০১"},
+        {"input": 3599999, "expected": "২৩৩৯৯৯৯৯"},
+        {"input": 19800001, "expected": "৩৯৬০০০০১"},
+        {"input": 64799999, "expected": "৮৪৫৯৯৯৯৯"},
+        {"input": 66600000, "expected": "০০০০০০০০"},
+        {"input": 84599999, "expected": "১৭৯৯৯৯৯৯"},
+        {"input": 86399999, "expected": "১৯৭৯৯৯৯৯"},
+        {"input": 86400000, "expected": "১৯৮০০০০০"},
+        {"input": 8640000000000000, "expected": "১৯৮০০০০০"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": -1, "expected": "𞥑𞥙𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 0, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 1, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 3599999, "expected": "𞥒𞥓𞥓𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 19800001, "expected": "𞥓𞥙𞥖𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 64799999, "expected": "𞥘𞥔𞥕𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 66600000, "expected": "𞥐𞥐𞥐𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 84599999, "expected": "𞥑𞥗𞥙𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86399999, "expected": "𞥑𞥙𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86400000, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 8640000000000000, "expected": "𞥑𞥙𞥘𞥐𞥐𞥐𞥐𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"skeleton": "A", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "73800000"},
+        {"input": -1, "expected": "73799999"},
+        {"input": 0, "expected": "73800000"},
+        {"input": 1, "expected": "73800001"},
+        {"input": 3599999, "expected": "77399999"},
+        {"input": 19800001, "expected": "7200001"},
+        {"input": 64799999, "expected": "52199999"},
+        {"input": 66600000, "expected": "54000000"},
+        {"input": 84599999, "expected": "71999999"},
+        {"input": 86399999, "expected": "73799999"},
+        {"input": 86400000, "expected": "73800000"},
+        {"input": 8640000000000000, "expected": "73800000"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"skeleton": "A", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "٧٣٨٠٠٠٠٠"},
+        {"input": -1, "expected": "٧٣٧٩٩٩٩٩"},
+        {"input": 0, "expected": "٧٣٨٠٠٠٠٠"},
+        {"input": 1, "expected": "٧٣٨٠٠٠٠١"},
+        {"input": 3599999, "expected": "٧٧٣٩٩٩٩٩"},
+        {"input": 19800001, "expected": "٧٢٠٠٠٠١"},
+        {"input": 64799999, "expected": "٥٢١٩٩٩٩٩"},
+        {"input": 66600000, "expected": "٥٤٠٠٠٠٠٠"},
+        {"input": 84599999, "expected": "٧١٩٩٩٩٩٩"},
+        {"input": 86399999, "expected": "٧٣٧٩٩٩٩٩"},
+        {"input": 86400000, "expected": "٧٣٨٠٠٠٠٠"},
+        {"input": 8640000000000000, "expected": "٧٣٨٠٠٠٠٠"}
+      ]
+    },
+    {
+      "locale": "bn",
+      "arguments": {"skeleton": "A", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "৭৩৮০০০০০"},
+        {"input": -1, "expected": "৭৩৭৯৯৯৯৯"},
+        {"input": 0, "expected": "৭৩৮০০০০০"},
+        {"input": 1, "expected": "৭৩৮০০০০১"},
+        {"input": 3599999, "expected": "৭৭৩৯৯৯৯৯"},
+        {"input": 19800001, "expected": "৭২০০০০১"},
+        {"input": 64799999, "expected": "৫২১৯৯৯৯৯"},
+        {"input": 66600000, "expected": "৫৪০০০০০০"},
+        {"input": 84599999, "expected": "৭১৯৯৯৯৯৯"},
+        {"input": 86399999, "expected": "৭৩৭৯৯৯৯৯"},
+        {"input": 86400000, "expected": "৭৩৮০০০০০"},
+        {"input": 8640000000000000, "expected": "৭৩৮০০০০০"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"skeleton": "A", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": -1, "expected": "𞥗𞥓𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 0, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 1, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 3599999, "expected": "𞥗𞥗𞥓𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 19800001, "expected": "𞥗𞥒𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 64799999, "expected": "𞥕𞥒𞥑𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 66600000, "expected": "𞥕𞥔𞥐𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 84599999, "expected": "𞥗𞥑𞥙𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86399999, "expected": "𞥗𞥓𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86400000, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 8640000000000000, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "73800000"},
+        {"input": -1, "expected": "73799999"},
+        {"input": 0, "expected": "73800000"},
+        {"input": 1, "expected": "73800001"},
+        {"input": 3599999, "expected": "77399999"},
+        {"input": 19800001, "expected": "07200001"},
+        {"input": 64799999, "expected": "52199999"},
+        {"input": 66600000, "expected": "54000000"},
+        {"input": 84599999, "expected": "71999999"},
+        {"input": 86399999, "expected": "73799999"},
+        {"input": 86400000, "expected": "73800000"},
+        {"input": 8640000000000000, "expected": "73800000"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "٧٣٨٠٠٠٠٠"},
+        {"input": -1, "expected": "٧٣٧٩٩٩٩٩"},
+        {"input": 0, "expected": "٧٣٨٠٠٠٠٠"},
+        {"input": 1, "expected": "٧٣٨٠٠٠٠١"},
+        {"input": 3599999, "expected": "٧٧٣٩٩٩٩٩"},
+        {"input": 19800001, "expected": "٠٧٢٠٠٠٠١"},
+        {"input": 64799999, "expected": "٥٢١٩٩٩٩٩"},
+        {"input": 66600000, "expected": "٥٤٠٠٠٠٠٠"},
+        {"input": 84599999, "expected": "٧١٩٩٩٩٩٩"},
+        {"input": 86399999, "expected": "٧٣٧٩٩٩٩٩"},
+        {"input": 86400000, "expected": "٧٣٨٠٠٠٠٠"},
+        {"input": 8640000000000000, "expected": "٧٣٨٠٠٠٠٠"}
+      ]
+    },
+    {
+      "locale": "bn",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "৭৩৮০০০০০"},
+        {"input": -1, "expected": "৭৩৭৯৯৯৯৯"},
+        {"input": 0, "expected": "৭৩৮০০০০০"},
+        {"input": 1, "expected": "৭৩৮০০০০১"},
+        {"input": 3599999, "expected": "৭৭৩৯৯৯৯৯"},
+        {"input": 19800001, "expected": "০৭২০০০০১"},
+        {"input": 64799999, "expected": "৫২১৯৯৯৯৯"},
+        {"input": 66600000, "expected": "৫৪০০০০০০"},
+        {"input": 84599999, "expected": "৭১৯৯৯৯৯৯"},
+        {"input": 86399999, "expected": "৭৩৭৯৯৯৯৯"},
+        {"input": 86400000, "expected": "৭৩৮০০০০০"},
+        {"input": 8640000000000000, "expected": "৭৩৮০০০০০"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"skeleton": "AAAAAAAA", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": -1, "expected": "𞥗𞥓𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 0, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 1, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 3599999, "expected": "𞥗𞥗𞥓𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 19800001, "expected": "𞥐𞥗𞥒𞥐𞥐𞥐𞥐𞥑"},
+        {"input": 64799999, "expected": "𞥕𞥒𞥑𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 66600000, "expected": "𞥕𞥔𞥐𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 84599999, "expected": "𞥗𞥑𞥙𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86399999, "expected": "𞥗𞥓𞥗𞥙𞥙𞥙𞥙𞥙"},
+        {"input": 86400000, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥐"},
+        {"input": 8640000000000000, "expected": "𞥗𞥓𞥘𞥐𞥐𞥐𞥐𞥐"}
+      ]
+    }
+  ]
+}

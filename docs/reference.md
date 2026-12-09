@@ -808,6 +808,9 @@ surface. Current guarantees are:
   above three are unsupported. Month and quarter fields in the same pattern reuse the month
   read for the ordinal. The widths follow the
   [pinned CLDR field table](https://www.unicode.org/reports/tr35/48/tr35-dates.html#Date_Field_Symbol_Table).
+  `skeleton = A` formats the milliseconds elapsed since midnight at the selected fixed offset.
+  At `00:00:01.234`, English produces `1234`. Repeating `A` sets the minimum width, so
+  `AAAAAAAA` produces `00001234`. The output uses locale digits.
   Numeric week skeletons `w` and `ww` format week-of-year 1–53; `ww` pads to two digits.
   `W` formats week-of-month 0–6, with incomplete first weeks following the selected minimum-days
   rule. These numeric requests work for all supported calendar policies, with localized digits

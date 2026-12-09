@@ -12,6 +12,7 @@ mod day_of_year;
 mod day_period_inheritance;
 mod decimal_separator;
 mod digit_callbacks;
+mod milliseconds_of_day;
 mod month_weeks;
 mod number_inputs;
 mod number_styles;

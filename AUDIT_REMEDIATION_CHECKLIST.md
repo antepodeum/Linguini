@@ -427,6 +427,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       Source validation rejects style conflicts; unsupported requests and fields fail before
       output mutation. Every pinned entry across 508 resolved locale records is checked, and
       generated English/Russian/French/Chinese requests execute with host formatting disabled.
+      The `A` field compiles milliseconds since local midnight with the selected offset and
+      minimum width. Native and generated output match 288 ICU samples across four digit
+      locales and three offsets. Mixed clock patterns read each required field once.
       The nine-locale site also verifies the exact owning-page payload, absence of time-field
       operations, concurrent SSR, hydration, locale navigation, and no-JS requests.
       Static `time_zone` requests now select UTC or signed minute offsets during compilation

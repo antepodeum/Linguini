@@ -70,6 +70,8 @@ date_fields! {
     Second => b's',
     /// Fraction of a second.
     FractionalSecond => b'S',
+    /// Number of milliseconds since the selected local midnight.
+    MillisecondOfDay => b'A',
     /// AM/PM label.
     DayPeriod => b'a',
     /// Fixed periods, including noon and midnight.
@@ -98,7 +100,9 @@ impl DateFieldKind {
     pub const fn supports_width(self, width: usize, week_fields: bool) -> bool {
         width != 0
             && match self {
-                Self::Year | Self::WeekYear | Self::FractionalSecond => true,
+                Self::Year | Self::WeekYear | Self::FractionalSecond | Self::MillisecondOfDay => {
+                    true
+                }
                 Self::Month
                 | Self::StandaloneMonth
                 | Self::Quarter
@@ -138,7 +142,8 @@ impl DateFieldKind {
             | Self::Hour24
             | Self::Minute
             | Self::Second
-            | Self::FractionalSecond => true,
+            | Self::FractionalSecond
+            | Self::MillisecondOfDay => true,
             Self::Month
             | Self::StandaloneMonth
             | Self::Quarter
@@ -176,6 +181,7 @@ impl DateFieldKind {
             | Self::Minute
             | Self::Second
             | Self::FractionalSecond
+            | Self::MillisecondOfDay
             | Self::DayPeriod
             | Self::FixedDayPeriod
             | Self::FlexibleDayPeriod => None,

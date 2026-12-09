@@ -259,6 +259,10 @@ impl DatePatternPlan {
                         !period.exact.is_empty() || period.spans.len() > 1
                     });
                 }
+                Field::MillisecondOfDay => {
+                    fields.hour = true;
+                    fields.minute = true;
+                }
                 Field::Minute => fields.minute = true,
                 Field::Second | Field::FractionalSecond => {}
             }

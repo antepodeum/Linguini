@@ -12,6 +12,7 @@
 {% endif %}{% if clock.minutes and not clock.offset.minute %}  const minutes = date.getUTCMinutes();
 {% endif %}{% if clock.seconds %}  const seconds = date.getUTCSeconds();
 {% endif %}{% if clock.milliseconds %}  const milliseconds = date.getUTCMilliseconds();
+{% endif %}{% if clock.milliseconds_in_day %}  const millisecondsInDay = ((hours * 60 + minutes) * 60 + seconds) * 1000 + milliseconds;
 {% endif %}{% if clock.total_minutes %}  const totalMinutes = hours * 60{% if clock.minutes %} + minutes{% endif %};
 {% endif %}{% if clock.exact_time %}  const exactTime = {% if clock.minutes %}minutes === 0{% endif %}{% if clock.seconds %}{{ " && " if clock.minutes }}seconds === 0{% endif %}{% if clock.milliseconds %}{{ " && " if clock.minutes or clock.seconds }}milliseconds === 0{% endif %};
 {% endif %}{{ clock.ordinal_setup }}{% for period in periods %}{% if period.exact or period.spans|length > 1 %}  let {{ period.binding }};

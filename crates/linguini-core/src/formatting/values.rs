@@ -201,9 +201,15 @@ impl DateSkeleton {
     /// Single-field skeletons that can be compiled without a locale-specific layout.
     /// Their output still uses the selected calendar, locale symbols, and time zone.
     pub const STANDALONE: &'static [&'static str] = &[
-        "D", "DD", "DDD", "F", "O", "OOOO", "X", "XX", "XXX", "XXXX", "XXXXX", "Z", "ZZ", "ZZZ",
-        "ZZZZ", "ZZZZZ", "x", "xx", "xxx", "xxxx", "xxxxx",
+        "A", "AAAAAAAA", "D", "DD", "DDD", "F", "O", "OOOO", "X", "XX", "XXX", "XXXX", "XXXXX",
+        "Z", "ZZ", "ZZZ", "ZZZZ", "ZZZZZ", "x", "xx", "xxx", "xxxx", "xxxxx",
     ];
+
+    /// Whether a standalone request is available without a localized layout.
+    pub fn is_standalone(value: &str) -> bool {
+        Self::STANDALONE.contains(&value)
+            || (!value.is_empty() && value.bytes().all(|symbol| symbol == b'A'))
+    }
 
     /// Validate source syntax; availability and field widths are checked during date planning.
     pub fn parse(value: &str) -> Option<Self> {

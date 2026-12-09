@@ -84,6 +84,11 @@ exports in the same deferred payload. If a called export depends on its namespac
 replace sibling access such as `this.debug()` with a
 direct reference to `debug()` inside the exporting module.
 
+## Milliseconds of the day
+
+`@date(skeleton = A)` formats milliseconds since midnight in the selected fixed offset.
+Repeat `A` to set the minimum digit count, for example `@date(skeleton = AAAAAAAA)`.
+
 ## Day of year
 
 Rebuild output to use `@date(skeleton = D)`, `DD`, or `DDD`. These numeric requests return
