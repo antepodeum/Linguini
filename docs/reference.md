@@ -799,8 +799,11 @@ surface. Current guarantees are:
   Compilation adds the locale's decimal separator and requested fraction width immediately
   after seconds. Fraction output truncates milliseconds below three digits and pads with zeros
   above three digits. A fractional field without seconds does not enable this matching rule.
-  Outside the two week families below, cross-field substitution, numeric/text conversion,
-  and other missing-field synthesis remain unsupported. There is no host-formatting fallback.
+  Clock skeletons such as `ahm`, `bhm`, and `Bhm` choose AM/PM, fixed day periods,
+  or flexible day periods respectively. When a 12-hour clock pattern has an implicit AM/PM
+  field, compilation can substitute the requested period at the same position. An explicit
+  period on a 24-hour clock, such as `BHm`, resolves to the 24-hour pattern. Exact noon and
+  midnight names are available where the locale supplies them and follow the displayed precision.
   `skeleton = F` formats the ordinal occurrence of the weekday in its month, from 1 to 5:
   days 1–7 produce 1, days 8–14 produce 2, and so on. This single numeric field has an
   intrinsic layout when no exact pinned skeleton exists; exact entries retain precedence.

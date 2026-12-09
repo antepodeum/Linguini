@@ -1,4 +1,21 @@
 use super::*;
+
+#[test]
+fn clock_day_periods_share_native_and_generated_skeleton_patterns() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-day-period-skeletons.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "ah", "bh", "bbbbbh", "bbhm", "Bh", "Bhm", "BBBBhm", "bhmsSSS", "BhmsSSS", "aH", "BHm",
+            "yMdBhm",
+        ],
+    );
+}
+
 mod ordinal_fixture {
     include!(concat!(
         env!("CARGO_MANIFEST_DIR"),

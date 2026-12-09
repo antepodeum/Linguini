@@ -31,6 +31,12 @@ Editor completion includes these and the other standalone date skeletons.
 Use `@date(skeleton = g)` for the CLDR day count at local midnight. Add a fixed
 `time_zone` to change when the count advances, or repeat `g` to set the minimum digit width.
 
+## Clock day-period skeletons
+
+Use `@date(skeleton = bhm)` to request fixed day-period names such as noon, or
+`@date(skeleton = Bhm)` for names such as “in the afternoon.” Both keep the locale's
+clock layout.
+
 ## Currency display names
 
 Use `@currency(code = USD, display = name)` to print the localized currency name.

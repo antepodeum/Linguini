@@ -8,6 +8,7 @@ use linguini_cldr::CalendarFormatData;
 use std::collections::BTreeMap;
 
 mod composition;
+mod day_period;
 mod fraction;
 mod zoned_clock;
 
@@ -81,13 +82,19 @@ fn component_pattern(
     if linguini_core::formatting::DateSkeleton::is_standalone(skeleton) {
         return Ok(skeleton.to_owned());
     }
-    match width_pattern(calendar, skeleton) {
-        Err(MatchFailure::Missing) => match fraction::pattern(calendar, skeleton) {
-            Err(MatchFailure::Missing) => zoned_clock::pattern(calendar, skeleton),
-            result => result,
-        },
-        other => other,
+    let matchers: [fn(&CalendarFormatData, &str) -> _; 4] = [
+        width_pattern,
+        fraction::pattern,
+        zoned_clock::pattern,
+        day_period::pattern,
+    ];
+    for matcher in matchers {
+        let result = matcher(calendar, skeleton);
+        if !matches!(result, Err(MatchFailure::Missing)) {
+            return result;
+        }
     }
+    Err(MatchFailure::Missing)
 }
 
 fn width_pattern(calendar: &CalendarFormatData, skeleton: &str) -> Result<String, MatchFailure> {

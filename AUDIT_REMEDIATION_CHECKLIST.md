@@ -528,6 +528,12 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       paths add 4,320 comparisons; six module-shape projects, checked JS/TS, getter/error
       observations, and complete Vite 7/8 consumers cover the new matching rule. Broader #158
       requirements remain open.
+      Explicit clock day periods now resolve during date skeleton matching. Existing exact
+      matches retain precedence. Implicit AM/PM can supply the placement for `a`, `b`, or
+      `B` in a 12-hour request, and explicit periods on 24-hour clocks use the bare clock
+      pattern. The corpus contains 540 outcomes across five locales, including fraction
+      precision and date-time composition. Of those, 66 apply pinned CLDR periods at
+      displayed midnight/noon and retain the original ICU outcomes.
       Supplemental day-period lookup now uses structural language parents rather than main-locale
       overrides (GEN-A108). Traditional Chinese and Latin Serbian retain their language rules;
       generated Traditional Chinese executes night/morning/afternoon boundaries and the optional
