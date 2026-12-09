@@ -404,3 +404,57 @@ fn assert_plural_snapshot(name: &str, source: &str) {
     }
     assert_eq!(source, std::fs::read_to_string(path).unwrap());
 }
+
+#[test]
+fn zero_visible_fraction_guards_select_only_the_required_integer_suffix() {
+    use linguini_cldr::{parse_plural_rule, PluralCategoryRule, PluralRules};
+
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for width in [1, 2, 3, 15, 16, 19] {
+        let modulus = 10_u64.pow(width);
+        let rules = PluralRules {
+            locale: "suffix".into(),
+            categories: [("one", 1), ("many", 0)]
+                .map(|(name, tail)| {
+                    let source = format!("v = 0 and i % {modulus} = {tail}");
+                    PluralCategoryRule {
+                        category: name.into(),
+                        rule: parse_plural_rule(&source).unwrap(),
+                        source,
+                    }
+                })
+                .into(),
+        };
+        let generated = generate_plural_function_with_visibility("classify", &rules, false);
+        assert!(generated.contains("decimalPosition < digitCount"));
+        assert!(!generated.contains("visibleFractionDigits"));
+        if width <= 2 {
+            assert!(!generated.contains(".repeat("));
+        }
+        script.push_str("{\n");
+        script.push_str(&generated);
+        for value in [
+            "1",
+            "1.0",
+            "1.00",
+            "1.20c1",
+            "1.20c2",
+            "0.001c3",
+            "0.0c1",
+            "0.001c4",
+            "1c1",
+            "1c2",
+            "1c3",
+            "1c18",
+            "1c19",
+            "1234567890123456001",
+        ] {
+            let category = rules.category_for(value).unwrap();
+            script.push_str(&format!(
+                "assert.equal(classify({value:?}), {category:?});\n"
+            ));
+        }
+        script.push_str("assert.equal(classify(Number.MIN_VALUE), 'other');\nassert.equal(classify('1c8191'), 'many');\nassert.throws(()=>classify('1c8192'), RangeError);\n}\n");
+    }
+    execute(&script);
+}

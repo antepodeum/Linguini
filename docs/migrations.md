@@ -54,6 +54,8 @@ of 8,192 digits applies both to the exponent spelling and to the expanded decima
 If you snapshot generated JavaScript, refresh those snapshots for the simpler plural comparisons.
 Custom backends can use `PluralDecisionPlan::starts_with_integral_guard()` to return
 `other` before constructing a large integer. Validate the numeric input before taking that exit.
+For rules that require zero visible fraction digits, `zero_visible_fraction_guard()` identifies
+the guard satisfied when the expanded decimal point reaches or passes the last input digit.
 
 ## Lazy imports with promise handlers
 

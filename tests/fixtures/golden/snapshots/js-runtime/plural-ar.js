@@ -23,9 +23,7 @@ export function classify(value) {
   const digitCount = whole.length + sourceFraction.length;
   const decimalPosition = whole.length + exponent;
 
-  const expandedLength = decimalPosition <= 0
-    ? digitCount - decimalPosition
-    : Math.max(decimalPosition, digitCount);
+  const expandedLength = Math.max(decimalPosition, digitCount);
   if (expandedLength > MAX_PLURAL_DECIMAL_DIGITS) throwInvalidPluralNumber();
 
   if (exponent < sourceFraction.length && /[1-9]/.test(sourceFraction.slice(exponent))) return "other";

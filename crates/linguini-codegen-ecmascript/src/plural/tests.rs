@@ -687,7 +687,9 @@ for (const invalid of ['invalid', NaN, Infinity, '1'.repeat(8193)]) {{
     ));
     let russian = generate_plural_function("pluralRu", &built_in_plural_rules("ru").unwrap());
     assert_eq!(russian.matches("return \"many\";").count(), 1);
-    assert!(russian.contains("if (visibleFractionDigits !== 0) return \"other\";"));
+    assert!(russian.contains("if (decimalPosition < digitCount) return \"other\";"));
+    assert!(!russian.contains("visibleFractionDigits"));
+    assert!(!russian.contains("decimalPosition <= 0"));
     assert!(russian.contains("return \"many\";\n}"));
 }
 

@@ -106,6 +106,12 @@ fn generate_plural_plan(
     };
     // Every finite ECMAScript number fits the validated decimal expansion limit.
     let constant_numeric_result = plan.guards.is_empty() && plan.categories.is_empty();
+    let suffix_modulus = plan.integer_input_suffix_modulus();
+    let visible_guard = plan.zero_visible_fraction_guard();
+    if let Some(index) = visible_guard {
+        plan.guards.remove(index);
+    }
+    let no_visible_fraction = visible_guard.is_some();
     let integral_guard = plan.starts_with_integral_guard();
     let remaining_guards = &plan.guards[usize::from(integral_guard)..];
     let requirements = linguini_codegen::PluralRequirements::for_relations(
@@ -119,13 +125,11 @@ fn generate_plural_plan(
     let integer_tail_digits = requirements.integer_tail_digits();
     let numbers = NumericOperands::for_requirements(&requirements);
     let integer_tail = integer_tail_digits.is_some();
-    let native_integer_modulus = plan
-        .integer_input_suffix_modulus()
-        .filter(|_| integer_tail_digits.is_some_and(|digits| digits <= 15));
-    let native_fractional_other = integral_guard
-        || (native_integer_modulus.is_some() && plan.requires_zero_visible_fraction());
+    let native_integer_modulus =
+        suffix_modulus.filter(|_| integer_tail_digits.is_some_and(|digits| digits <= 15));
+    let native_fractional_other = integral_guard || no_visible_fraction;
     let mut defined_moduli = Vec::new();
-    let mut bindings = operands::Bindings::new(integer_tail_digits, numbers);
+    let mut bindings = operands::Bindings::new(integer_tail_digits, numbers, no_visible_fraction);
     let mut take_moduli = |requirements: &linguini_codegen::PluralRequirements| {
         requirements
             .moduli()
@@ -192,7 +196,7 @@ fn generate_plural_plan(
     crate::templates::render(
         "plural",
         context! {
-            name => function_name, exported, categories, guards, fallback, constant_numeric_result, integral_guard, native_integer_modulus, native_fractional_other, integer_input,
+            name => function_name, exported, categories, guards, fallback, constant_numeric_result, integral_guard, no_visible_fraction, native_integer_modulus, native_fractional_other, integer_input,
         },
     )
 }

@@ -59,7 +59,12 @@ impl PluralDecisionPlan {
     /// Every non-default category requires a value with no visible fractional digits.
     /// Modulo and negated guards do not prove this restriction.
     pub fn requires_zero_visible_fraction(&self) -> bool {
-        self.guards.iter().any(|relation| {
+        self.zero_visible_fraction_guard().is_some()
+    }
+
+    /// The guard a backend can replace with a direct test of the decimal spelling.
+    pub fn zero_visible_fraction_guard(&self) -> Option<usize> {
+        self.guards.iter().position(|relation| {
             relation.expression.operand == Operand::V && integral::requires_zero(relation)
         })
     }

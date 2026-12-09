@@ -4,7 +4,8 @@
 {% endmacro -%}
 {% macro parsed_input(guards, constant_numeric_result, integer_input="") -%}
 {{ passthrough() }}{% include "plural_input" %}
-{% if integral_guard %}  if (exponent < sourceFraction.length && /[1-9]/.test(sourceFraction.slice(exponent))) return "other";
+{% if no_visible_fraction %}  if (decimalPosition < digitCount) return "other";
+{% elif integral_guard %}  if (exponent < sourceFraction.length && /[1-9]/.test(sourceFraction.slice(exponent))) return "other";
 {% endif %}{% for guard in guards %}{{ guard.operands }}{{ moduli(guard.moduli) }}  if ({{ guard.test }}) return "other";
 {% endfor %}{{ integer_input }}
 {%- endmacro -%}

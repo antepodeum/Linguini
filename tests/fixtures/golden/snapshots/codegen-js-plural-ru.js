@@ -27,17 +27,14 @@ export function pluralRu(value) {
     const digitCount = whole.length + sourceFraction.length;
     const decimalPosition = whole.length + exponent;
 
-    const expandedLength = decimalPosition <= 0
-      ? digitCount - decimalPosition
-      : Math.max(decimalPosition, digitCount);
+    const expandedLength = Math.max(decimalPosition, digitCount);
     if (expandedLength > MAX_PLURAL_DECIMAL_DIGITS) throwInvalidPluralNumber();
 
-    const visibleFractionDigits = Math.max(0, digitCount - decimalPosition);
-    if (visibleFractionDigits !== 0) return "other";
+    if (decimalPosition < digitCount) return "other";
     const digits = `${whole}${sourceFraction}`;
-    integerTail = decimalPosition <= 0 || decimalPosition - digitCount >= 2 ? 0
-      : Number(digits.slice(Math.max(0, decimalPosition - 2), decimalPosition)
-        + (decimalPosition > digitCount ? "0".repeat(decimalPosition - digitCount) : ""));
+    const trailingZeros = decimalPosition - digitCount;
+    integerTail = trailingZeros === 0 ? Number(digits.slice(-2))
+      : trailingZeros === 1 ? Number(digits.slice(-1)) * 10 : 0;
   }
   const integerTailModulo10 = integerTail % 10;
   if (integerTailModulo10 === 1 && integerTail !== 11) return "one";

@@ -13,15 +13,21 @@ pub(super) struct Bindings {
     defined: BTreeSet<Fragment>,
     has_fraction: bool,
     integer_width: Option<usize>,
+    no_visible_fraction: bool,
     numbers: NumericOperands,
 }
 
 impl Bindings {
-    pub(super) fn new(integer_width: Option<usize>, numbers: NumericOperands) -> Self {
+    pub(super) fn new(
+        integer_width: Option<usize>,
+        numbers: NumericOperands,
+        no_visible_fraction: bool,
+    ) -> Self {
         Self {
             defined: BTreeSet::new(),
             has_fraction: false,
             integer_width,
+            no_visible_fraction,
             numbers,
         }
     }
@@ -66,7 +72,19 @@ impl Bindings {
         for fragment in needed {
             if self.defined.insert(fragment) {
                 let values = match fragment {
-                    IntegerTail => context! { width => self.integer_width, assign => assign_tail },
+                    IntegerTail if self.no_visible_fraction => {
+                        use crate::templates::whole_tail;
+                        let source = match self.integer_width.expect("integer suffix width") {
+                            1 => whole_tail::one(assign_tail),
+                            2 => whole_tail::two(assign_tail),
+                            width => whole_tail::many(assign_tail, width),
+                        };
+                        output.push_str(&source);
+                        continue;
+                    }
+                    IntegerTail => {
+                        context! { width => self.integer_width, assign => assign_tail }
+                    }
                     IntegerValue => context! { use_number => self.numbers.integer },
                     FractionTail => {
                         context! { use_number => self.numbers.fraction, width => self.numbers.fraction_tail_digits }

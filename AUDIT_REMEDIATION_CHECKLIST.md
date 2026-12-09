@@ -2679,6 +2679,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      A shared `v = 0` guard compares the decimal point with the last input digit before
+      reading the integer suffix. The Russian classifier reads at most two suffix digits and
+      needs no padding. Its standalone fixture shrank from 2,219 to 2,013 bytes (718 to 664
+      Brotli), with identical results and errors across 24,024 differential inputs.
       The plural input parser drops its unused sign capture and redundant size checks.
       The minified Russian public classifier falls from 931 to 856 bytes (455 bytes Brotli).
       Long signed inputs, oversized exponents, category passthrough and coercion remain covered.

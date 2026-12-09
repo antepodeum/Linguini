@@ -1,0 +1,12 @@
+{% macro binding(assign) %}{% if not assign %}const {% endif %}integerTail{% endmacro %}
+
+{% macro one(assign) %}  {{ binding(assign) }} = decimalPosition === digitCount ? Number(digits.slice(-1)) : 0;
+{% endmacro %}
+{% macro two(assign) %}  const trailingZeros = decimalPosition - digitCount;
+  {{ binding(assign) }} = trailingZeros === 0 ? Number(digits.slice(-2))
+    : trailingZeros === 1 ? Number(digits.slice(-1)) * 10 : 0;
+{% endmacro %}
+{% macro many(assign, width) %}  const trailingZeros = decimalPosition - digitCount;
+  {{ binding(assign) }} = trailingZeros >= {{ width }} ? 0{{ "n" if width > 15 }}
+    : {{ "BigInt" if width > 15 else "Number" }}(digits.slice(trailingZeros - {{ width }}) + "0".repeat(trailingZeros));
+{% endmacro %}

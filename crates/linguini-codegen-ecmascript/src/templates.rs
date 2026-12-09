@@ -68,6 +68,10 @@ template_macros!(fraction, "formatters/number_fraction", {
     trim_after(minimum: u8, input: &str, reuse_input: bool),
 });
 
+template_macros!(whole_tail, "plural/operands/whole_integer_tail", {
+    one(assign: bool), two(assign: bool), many(assign: bool, width: usize),
+});
+
 template_macros!(rounding, "number_rounding", {
     unit(name: &str, width: u16, normalized: bool),
     multiple(name: &str, width: u8, increment: &str, half: &str, half_fraction: bool),
@@ -206,6 +210,7 @@ fn environment() -> &'static EcmaTemplateEngine {
             "project/locale_declarations",
             "project/index",
             "number_rounding",
+            "plural/operands/whole_integer_tail",
             "number_helpers",
             "digit_lookup",
             "digit_helpers",

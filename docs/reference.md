@@ -588,6 +588,8 @@ plan selects only the needed suffix digits. Suffixes up to 15 digits use exact n
 wider suffixes and full integer/fraction values use bigint arithmetic. The largest selected modulus
 is omitted because the suffix is already its remainder. Input bounds and visible-fraction semantics
 are preserved, and discarded leading digits or large zero suffixes are never expanded into bigints.
+Russian distinguishes `"1"` (one) from `"1.0"` (other). Its compiled classifier tests whether
+the expanded spelling retains fraction digits before reading its last two integer digits.
 When shared planning also proves that native integers satisfy the fractional/compact guards and
 only integer suffix relations remain, safe integer `number` inputs calculate that suffix directly.
 They perform no string conversion or regex matching. Strings, bigints, fractional/unsafe numbers,

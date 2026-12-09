@@ -24,7 +24,7 @@
   const decimalPosition = whole.length + exponent;
 {# Expanded length covers the input digit count and both exponent directions, including
    exponents too large to represent as a finite Number. Guard before any digit expansion. #}
-{% if constant_numeric_result %}  const expandedLength = Math.max(decimalPosition, digitCount);
+{% if constant_numeric_result or native_fractional_other %}  const expandedLength = Math.max(decimalPosition, digitCount);
 {% else %}  const expandedLength = decimalPosition <= 0
     ? digitCount - decimalPosition
     : Math.max(decimalPosition, digitCount);
