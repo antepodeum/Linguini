@@ -2989,8 +2989,11 @@ remaining emitter extraction, exact page delivery, or framework SSR/hydration ve
       preserves the signed bundle. Both publishers verify the manifest's workflow identity/source
       commit and every archive hash before publishing; npm keeps its registry provenance.
       Workflow/composite shell lint and complete/missing-adapter/tampered-VSIX inventory controls
-      pass locally. No native/platform packaging loop was rerun. Hosted signature generation,
-      current remote cross-platform jobs, and actual marketplace publication remain unverified.
+      pass locally. Hosted release run [48344963470](https://github.com/antepodeum/Linguini/actions/runs/48344963470)
+      passes all six native platforms and the universal WASM build, verifies the archive
+      inventory, and [attests 22 subjects](https://github.com/antepodeum/Linguini/attestations/78763015)
+      covering fourteen npm archives, seven VSIX archives, and their checksum manifest.
+      Both publish jobs were disabled for that run. Registry publication remains unverified.
 
 ### Bundler-native nested message API
 
