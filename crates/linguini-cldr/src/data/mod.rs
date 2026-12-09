@@ -212,6 +212,8 @@ pub enum NumberAffixPart<Text = &'static str> {
     PerMilleSymbol,
     CurrencySymbol,
     CurrencyCode,
+    /// The five-sign LDML slot selects the locale's narrow currency symbol.
+    NarrowCurrencySymbol,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

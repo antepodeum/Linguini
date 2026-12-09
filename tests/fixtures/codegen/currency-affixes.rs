@@ -12,6 +12,15 @@ pub struct CurrencyAffixCase {
 
 pub const CASES: &[CurrencyAffixCase] = &[
     CurrencyAffixCase {
+        name: "narrow_with_iso",
+        pattern: "¤¤¤¤¤0' '¤¤",
+        prefix: NumberAffix::Parts(&[NumberAffixPart::NarrowCurrencySymbol]),
+        suffix: NumberAffix::Parts(&[NumberAffixPart::Literal(" "), NumberAffixPart::CurrencyCode]),
+        negative: None,
+        positive: "$1 USD",
+        negative_text: "-$1 USD",
+    },
+    CurrencyAffixCase {
         name: "code_prefix",
         pattern: "¤¤0",
         prefix: NumberAffix::CurrencyCode,

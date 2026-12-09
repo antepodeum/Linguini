@@ -61,19 +61,20 @@ pub(super) fn compile_affix(
                         chars.next();
                         width += 1;
                     }
-                    if width > 2 {
-                        return Err(format!(
-                            "unsupported currency marker width {width} in affix `{affix}`"
-                        ));
-                    }
+                    let part = match width {
+                        1 => NumberAffixPart::CurrencySymbol,
+                        2 => NumberAffixPart::CurrencyCode,
+                        5 => NumberAffixPart::NarrowCurrencySymbol,
+                        _ => {
+                            return Err(format!(
+                                "unsupported currency marker width {width} in affix `{affix}`"
+                            ))
+                        }
+                    };
                     if !literal.is_empty() {
                         parts.push(NumberAffixPart::Literal(std::mem::take(&mut literal)));
                     }
-                    parts.push(if width == 1 {
-                        NumberAffixPart::CurrencySymbol
-                    } else {
-                        NumberAffixPart::CurrencyCode
-                    });
+                    parts.push(part);
                 }
                 '#' | '@' | '0'..='9' | '.' | ',' | '*' | ';' if !quoted => {
                     return Err(format!(
@@ -112,6 +113,9 @@ pub(super) fn affix_tokens(parts: &[NumberAffixPart<String>]) -> TokenStream {
                 NumberAffixPart::PercentSymbol => quote! { NumberAffixPart::PercentSymbol },
                 NumberAffixPart::PerMilleSymbol => quote! { NumberAffixPart::PerMilleSymbol },
                 NumberAffixPart::CurrencySymbol => quote! { NumberAffixPart::CurrencySymbol },
+                NumberAffixPart::NarrowCurrencySymbol => {
+                    quote! { NumberAffixPart::NarrowCurrencySymbol }
+                }
                 NumberAffixPart::CurrencyCode => quote! { NumberAffixPart::CurrencyCode },
             });
             quote! { NumberAffix::Parts(&[#(#parts),*]) }

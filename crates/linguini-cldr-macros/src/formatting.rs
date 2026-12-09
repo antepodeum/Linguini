@@ -1423,6 +1423,7 @@ mod tests {
                     NumberAffixPart::PerMilleSymbol => NumberAffixPart::PerMilleSymbol,
                     NumberAffixPart::CurrencySymbol => NumberAffixPart::CurrencySymbol,
                     NumberAffixPart::CurrencyCode => NumberAffixPart::CurrencyCode,
+                    NumberAffixPart::NarrowCurrencySymbol => NumberAffixPart::NarrowCurrencySymbol,
                 })
                 .collect(),
         }
@@ -1813,7 +1814,7 @@ mod tests {
 
     #[test]
     fn unsupported_currency_display_widths_fail_instead_of_repeating_symbols() {
-        for width in 3..=6 {
+        for width in [3, 4, 6, 7] {
             let marker = "¤".repeat(width);
             for source in [format!("{marker}0"), format!("0{marker}")] {
                 let error = parse_number_pattern(&source).err().unwrap();

@@ -11,6 +11,28 @@ use super::NumberFormatPlan;
 
 use linguini_core::formatting::{CurrencyCode, CurrencyDisplay, CurrencyOptions, CurrencyUsage};
 
+#[derive(Clone, Copy)]
+pub(super) struct CurrencyMarkers<'a> {
+    locale: &'a str,
+    pub(super) symbol: &'a str,
+    pub(super) code: Option<&'a str>,
+}
+
+impl<'a> CurrencyMarkers<'a> {
+    pub(super) fn new(locale: &'a str, symbol: Option<&'a str>, code: Option<&'a str>) -> Self {
+        Self {
+            locale,
+            symbol: symbol.unwrap_or("¤"),
+            code,
+        }
+    }
+
+    pub(super) fn narrow(self) -> Option<&'a str> {
+        let code = self.code?;
+        Some(compiled_currency_narrow_symbol(self.locale, code).unwrap_or(code))
+    }
+}
+
 impl NumberFormatPlan {
     /// Parse a caller-supplied currency code at an external input boundary.
     pub fn parse_currency(locale: &str, code: &str, accounting: bool) -> Option<Self> {
@@ -69,7 +91,8 @@ impl NumberFormatPlan {
             }
             CurrencyDisplay::Code => code,
         };
-        let mut pattern = select_pattern(&currency, symbol, accounting);
+        let markers = CurrencyMarkers::new(locale, Some(symbol), Some(code));
+        let mut pattern = select_pattern(&currency, markers, accounting);
         let (digits, rounding) = if cash {
             (fraction.cash_digits, fraction.cash_rounding)
         } else {
@@ -82,17 +105,15 @@ impl NumberFormatPlan {
             group_symbol: currency.group_symbol,
             ..numbers
         };
-        Self::compile(
-            &pattern,
-            Some(symbol),
-            Some(code),
-            &numbers,
-            Some(&rounding.to_string()),
-        )
+        Self::compile(&pattern, markers, &numbers, Some(&rounding.to_string()))
     }
 }
 
-fn select_pattern(currency: &CurrencyFormatData, symbol: &str, accounting: bool) -> NumberPattern {
+fn select_pattern(
+    currency: &CurrencyFormatData,
+    markers: CurrencyMarkers<'_>,
+    accounting: bool,
+) -> NumberPattern {
     let (base, alternative) = match (accounting, currency.accounting_pattern) {
         (true, Some(pattern)) => (pattern, currency.accounting_alpha_next_to_number),
         _ => (
@@ -103,30 +124,37 @@ fn select_pattern(currency: &CurrencyFormatData, symbol: &str, accounting: bool)
     alternative
         .copied()
         .filter(|_| {
-            currency_boundary_is_letter(base.positive.prefix, symbol, true)
-                || currency_boundary_is_letter(base.positive.suffix, symbol, false)
+            currency_boundary_is_letter(base.positive.prefix, markers, true)
+                || currency_boundary_is_letter(base.positive.suffix, markers, false)
         })
         .unwrap_or(base)
 }
 
-fn currency_boundary_is_letter(affix: NumberAffix, symbol: &str, prefix: bool) -> bool {
-    let symbol_is_letter = if prefix {
-        symbol.chars().next_back()
-    } else {
-        symbol.chars().next()
-    }
-    .is_some_and(is_letter);
+fn currency_boundary_is_letter(
+    affix: NumberAffix,
+    markers: CurrencyMarkers<'_>,
+    prefix: bool,
+) -> bool {
+    let letter_boundary = |symbol: &str| {
+        if prefix {
+            symbol.chars().next_back()
+        } else {
+            symbol.chars().next()
+        }
+        .is_some_and(is_letter)
+    };
     let slot = |part: &NumberAffixPart| match part {
         NumberAffixPart::Literal(_)
         | NumberAffixPart::PercentSymbol
         | NumberAffixPart::PerMilleSymbol => None,
-        NumberAffixPart::CurrencySymbol => Some(symbol_is_letter),
+        NumberAffixPart::CurrencySymbol => Some(letter_boundary(markers.symbol)),
+        NumberAffixPart::NarrowCurrencySymbol => markers.narrow().map(letter_boundary),
         // Resolved ISO currency codes consist of three ASCII letters.
         NumberAffixPart::CurrencyCode => Some(true),
     };
     match affix {
         NumberAffix::Literal(_) => false,
-        NumberAffix::CurrencySymbol => symbol_is_letter,
+        NumberAffix::CurrencySymbol => letter_boundary(markers.symbol),
         NumberAffix::CurrencyCode => true,
         NumberAffix::Parts(parts) => if prefix {
             parts.iter().rev().find_map(slot)
@@ -152,8 +180,19 @@ fn is_letter(character: char) -> bool {
 mod tests {
     use super::*;
 
+    fn markers(symbol: &str) -> CurrencyMarkers<'_> {
+        CurrencyMarkers::new("en", Some(symbol), Some("CAD"))
+    }
+
     #[test]
     fn currency_codes_use_the_slot_nearest_the_number_for_letter_boundaries() {
+        let narrow = NumberAffix::Parts(&[NumberAffixPart::NarrowCurrencySymbol]);
+        assert!(!currency_boundary_is_letter(narrow, markers("CAD"), true));
+        assert!(currency_boundary_is_letter(
+            narrow,
+            CurrencyMarkers::new("en", Some("$"), Some("CHF")),
+            false,
+        ));
         for (affix, prefix, suffix) in [
             (NumberAffix::CurrencyCode, true, true),
             (NumberAffix::CurrencySymbol, false, false),
@@ -180,7 +219,7 @@ mod tests {
             currency.standard_pattern.positive.prefix = affix;
             currency.standard_pattern.positive.suffix = NumberAffix::Literal("");
             assert_eq!(
-                select_pattern(&currency, "$", false),
+                select_pattern(&currency, markers("$"), false),
                 if prefix {
                     alternative
                 } else {
@@ -190,7 +229,7 @@ mod tests {
             currency.standard_pattern.positive.prefix = NumberAffix::Literal("");
             currency.standard_pattern.positive.suffix = affix;
             assert_eq!(
-                select_pattern(&currency, "$", false),
+                select_pattern(&currency, markers("$"), false),
                 if suffix {
                     alternative
                 } else {
@@ -222,7 +261,7 @@ mod tests {
             ("", false),
         ] {
             assert_eq!(
-                select_pattern(&currency, symbol, false),
+                select_pattern(&currency, markers(symbol), false),
                 if letter {
                     alternative
                 } else {
@@ -239,7 +278,7 @@ mod tests {
             ("A\u{301}", true),
         ] {
             assert_eq!(
-                select_pattern(&currency, symbol, false),
+                select_pattern(&currency, markers(symbol), false),
                 if letter {
                     *currency.standard_alpha_next_to_number.unwrap()
                 } else {
@@ -255,13 +294,13 @@ mod tests {
         let mut currency = compiled_currency_formatting("en").unwrap();
         let base = currency.standard_pattern;
         currency.standard_alpha_next_to_number = None;
-        assert_eq!(select_pattern(&currency, "CHF", false), base);
+        assert_eq!(select_pattern(&currency, markers("CHF"), false), base);
         currency.accounting_pattern = None;
-        assert_eq!(select_pattern(&currency, "CHF", true), base);
+        assert_eq!(select_pattern(&currency, markers("CHF"), true), base);
         let mut currency = compiled_currency_formatting("en").unwrap();
         currency.standard_pattern.positive.prefix = NumberAffix::Literal("¤");
         assert_eq!(
-            select_pattern(&currency, "CHF", false),
+            select_pattern(&currency, markers("CHF"), false),
             currency.standard_pattern
         );
         currency.standard_pattern.positive.prefix = NumberAffix::Parts(&[
@@ -269,7 +308,7 @@ mod tests {
             NumberAffixPart::CurrencySymbol,
         ]);
         assert_eq!(
-            select_pattern(&currency, "CHF", false),
+            select_pattern(&currency, markers("CHF"), false),
             *currency.standard_alpha_next_to_number.unwrap()
         );
         assert_eq!(

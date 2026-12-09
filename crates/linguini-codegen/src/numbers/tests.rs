@@ -179,6 +179,22 @@ fn currency_code_slots_require_context_and_preserve_symbol_resolution() {
             "{code}"
         );
     }
+    pattern.positive.prefix = NumberAffix::Parts(&[
+        NumberAffixPart::CurrencySymbol,
+        NumberAffixPart::Literal("/"),
+        NumberAffixPart::NarrowCurrencySymbol,
+    ]);
+    assert!(NumberFormatPlan::new(&pattern, Some("CA$"), &numbers, None).is_none());
+    for (code, symbol, expected) in [
+        ("CAD", "CA$", "CA$/$"),
+        ("CHF", "CHF", "CHF/CHF"),
+        ("ZZZ", "ZZZ", "ZZZ/ZZZ"),
+    ] {
+        let plan =
+            NumberFormatPlan::new_with_currency_code(&pattern, Some(symbol), code, &numbers, None)
+                .unwrap();
+        assert_eq!(plan.affixes.prefix, expected);
+    }
     pattern.positive.prefix = NumberAffix::Literal("literal");
     pattern.negative = Some(linguini_cldr::NumberPatternPart {
         suffix: NumberAffix::CurrencyCode,

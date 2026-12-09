@@ -727,7 +727,8 @@ Rust consumers with exhaustive matches must handle that variant. Use
 `NumberFormatPlan::new_with_currency_code` for custom code-bearing patterns; provide the symbol
 and code separately. The existing `new` signature is unchanged and returns `None` when a code
 slot has no code context. Codes must be three ASCII letters and are uppercased during planning.
-Other currency display widths still fail during offline compilation instead of repeating symbols.
+Exhaustive Rust matches on `NumberAffixPart` must also handle `NarrowCurrencySymbol` for
+a five-sign marker. Custom patterns resolve it using the number-data locale and currency code.
 JavaScript APIs and application configuration are unchanged.
 
 ## Currency letter-boundary patterns

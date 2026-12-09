@@ -6,6 +6,7 @@ use crate::NumberRoundingPlan;
 use linguini_core::formatting::NumberStyle;
 
 mod currency;
+use currency::CurrencyMarkers;
 mod scientific;
 
 pub use scientific::NumberScientificPlan;
@@ -165,7 +166,12 @@ impl NumberFormatPlan {
         numbers: &NumberFormatData,
         rounding: Option<&str>,
     ) -> Option<Self> {
-        Self::compile(pattern, symbol, None, numbers, rounding)
+        Self::compile(
+            pattern,
+            CurrencyMarkers::new(numbers.locale, symbol, None),
+            numbers,
+            rounding,
+        )
     }
 
     /// Resolve code markers independently of localized currency-symbol markers.
@@ -178,18 +184,22 @@ impl NumberFormatPlan {
         rounding: Option<&str>,
     ) -> Option<Self> {
         let code = linguini_core::formatting::CurrencyCode::parse(code)?;
-        Self::compile(pattern, symbol, Some(code.as_str()), numbers, rounding)
+        Self::compile(
+            pattern,
+            CurrencyMarkers::new(numbers.locale, symbol, Some(code.as_str())),
+            numbers,
+            rounding,
+        )
     }
 
     fn compile(
         pattern: &NumberPattern,
-        symbol: Option<&str>,
-        code: Option<&str>,
+        currency: CurrencyMarkers<'_>,
         numbers: &NumberFormatData,
         rounding: Option<&str>,
     ) -> Option<Self> {
         let positive = &pattern.positive;
-        let affix = |value| resolve_affix(value, symbol, code, numbers);
+        let affix = |value| resolve_affix(value, currency, numbers);
         let prefix = affix(positive.prefix)?;
         let suffix = affix(positive.suffix)?;
         let negative_prefix = pattern.negative.as_ref().map_or_else(
@@ -255,22 +265,22 @@ impl NumberFormatPlan {
 
 fn resolve_affix(
     affix: NumberAffix,
-    symbol: Option<&str>,
-    code: Option<&str>,
+    currency: CurrencyMarkers<'_>,
     numbers: &NumberFormatData,
 ) -> Option<String> {
     match affix {
         NumberAffix::Literal(text) => Some(text.to_owned()),
-        NumberAffix::CurrencySymbol => Some(symbol.unwrap_or("¤").to_owned()),
-        NumberAffix::CurrencyCode => code.map(str::to_owned),
+        NumberAffix::CurrencySymbol => Some(currency.symbol.to_owned()),
+        NumberAffix::CurrencyCode => currency.code.map(str::to_owned),
         NumberAffix::Parts(parts) => parts
             .iter()
             .map(|part| match part {
                 NumberAffixPart::Literal(text) => Some(*text),
                 NumberAffixPart::PercentSymbol => Some(numbers.percent_sign),
                 NumberAffixPart::PerMilleSymbol => Some(numbers.per_mille_sign),
-                NumberAffixPart::CurrencySymbol => Some(symbol.unwrap_or("¤")),
-                NumberAffixPart::CurrencyCode => code,
+                NumberAffixPart::CurrencySymbol => Some(currency.symbol),
+                NumberAffixPart::CurrencyCode => currency.code,
+                NumberAffixPart::NarrowCurrencySymbol => currency.narrow(),
             })
             .collect(),
     }

@@ -4,6 +4,20 @@
  * @param {__lgl_Numeric} value
  * @returns {string}
  */
+export function affix_narrow_with_iso(value) {
+  const decimal = parseGeneratedDecimal(value);
+  if (!decimal) return String(value);
+  const rounded = roundTo0FractionDigits(decimal);
+  const integer = rounded.integer;
+  const prefix = decimal.negative ? "-$" : "$";
+  const suffix = " USD";
+  return prefix + integer + suffix;
+}
+
+/**
+ * @param {__lgl_Numeric} value
+ * @returns {string}
+ */
 export function affix_code_prefix(value) {
   const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);

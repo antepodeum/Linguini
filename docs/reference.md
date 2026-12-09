@@ -305,13 +305,12 @@ and document locale. Schemas use the CLDR root locale. You can also type a skele
 from supported fields.
 
 Numeric pattern affixes use `NumberAffix::Literal`, `CurrencySymbol`, `CurrencyCode`, or `Parts`.
-Composite `NumberAffixPart` entries preserve the same distinctions. A quoted `¤` or `¤¤` stays
-literal; unquoted `¤` resolves to the localized symbol, and `¤¤` resolves to the currency code.
-`NumberFormatPlan::new_with_currency_code` accepts a separate three-letter ASCII code and
-canonicalizes it to uppercase. `new` returns `None` for a code slot without code context.
-The shared planner resolves fragments before target rendering, preserving their order and
-explicit negative affixes. Code markers are letters for `alphaNextToNumber` selection; mixed
-slots use the marker nearest the number. Other currency display widths remain unsupported.
+An unquoted `¤` uses the selected display symbol, `¤¤` uses the ISO code, and
+`¤¤¤¤¤` uses the locale’s narrow symbol. Quoting the signs preserves them as text.
+For example, the English CAD markers resolve to `CA$`, `CAD`, and `$` with standard display.
+For custom patterns, pass the symbol and code to `NumberFormatPlan::new_with_currency_code`.
+A code or narrow slot requires a currency code. The marker nearest the number determines
+letter-boundary pattern selection. Width three (plural display names) is still unsupported.
 
 Native numeric previews accept the shared rounding plan's decimal increment without the former
 `u16` limit. Fraction precision uses the selected quantum; significant precision uses unit
