@@ -60,16 +60,20 @@ fn format_date_input(
     } else {
         None
     };
-    let offset = week
+    let offset_plan = week
         .as_ref()
-        .map(|plan| plan.patterns[0].utc_offset)
-        .or_else(|| ordinary.as_ref().map(|plan| plan.utc_offset))
+        .map(|plan| &plan.patterns[0])
+        .or(ordinary.as_ref())
         .expect("selected date plan");
     let date = match value {
         DateInput::Iso(value) => parse_date(value)?,
         DateInput::Timestamp(value) => input::parse_timestamp(value)?,
-    }
-    .with_offset(offset);
+    };
+    let offset = match &offset_plan.zone_offsets {
+        Some(zone) => zone.offset_at(date.unix_seconds(), date.year),
+        None => i32::from(offset_plan.utc_offset.minutes()) * 60,
+    };
+    let date = date.with_offset(offset);
     let week_number = week.as_ref().map(|plan| {
         if plan.kind == linguini_codegen::WeekDateKind::Month {
             plan.week.month_week_number(date.day, date.weekday)
@@ -108,6 +112,12 @@ fn format_date_input(
     for part in &plan.parts {
         match part {
             DateFormatPart::Literal(value) => output.push_str(value),
+            DateFormatPart::OffsetLiteral(labels) => {
+                let index = labels
+                    .binary_search_by_key(&offset, |(seconds, _)| *seconds)
+                    .expect("reachable timezone offset has a compiled label");
+                output.push_str(&labels[index].1);
+            }
             DateFormatPart::Field(field) => {
                 let kind = field.kind;
                 let width = field.width;

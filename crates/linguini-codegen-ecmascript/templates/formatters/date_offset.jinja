@@ -4,7 +4,7 @@
 {% macro wrap(value, modulus) -%}
 {% if clock.offset.positive %}{{ value }}{% else %}({{ value }} + {{ modulus }}){% endif %} % {{ modulus }}
 {%- endmacro -%}
-{% if clock.offset.carry %}  const shiftedMinutes = {{ add('date.getUTCMinutes()', clock.offset.minute_offset) }};
+{% if clock.offset.named %}{% include "formatters/date_zone_fields" %}{% else %}{% if clock.offset.carry %}  const shiftedMinutes = {{ add('date.getUTCMinutes()', clock.offset.minute_offset) }};
 {% endif %}{% if clock.offset.minute %}  const minutes = {% if clock.offset.carry %}{{ wrap('shiftedMinutes', 60) }}{% else %}({{ add('date.getUTCMinutes()', clock.offset.wrapped_minute_offset) }}) % 60{% endif %};
 {% endif %}{% if clock.offset.hour %}  const shiftedHours = {{ add('date.getUTCHours()', clock.offset.hour_offset) }}{% if clock.offset.carry %} + Math.floor(shiftedMinutes / 60){% endif %};
 {% endif %}{% if clock.offset.hours %}  const hours = {{ wrap('shiftedHours', 24) }};
@@ -23,4 +23,4 @@
     else month--;
     day = daysInGregorianMonth(extendedYear, month);
   }
-{% endif %}{% endif -%}
+{% endif %}{% endif %}{% endif -%}

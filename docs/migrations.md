@@ -48,6 +48,13 @@ Skeletons such as `yMdQ` and `yMdw` can add a quarter or week to the matched
 date layout. Rust callers of `CalendarFormatData::append_item` pass an enum
 variant such as `DateAppendField::Week`.
 
+## Named date time zones
+
+Rebuild generated output to use `@date(time_zone = "America/New_York")` or another IANA zone.
+Rust callers constructing `DateOptions` wrap an existing offset in `DateZone::Fixed(offset)`.
+Custom backends can resolve named zones through `DatePatternPlan::for_request` and render
+`DateFormatPart::OffsetLiteral` with the selected offset.
+
 ## Framework-owned locale navigation
 
 Framework adapters can use `createLocaleControlWithNavigation` to supply their navigation
@@ -333,7 +340,7 @@ Rebuild generated output to use the additive `@date(time_zone = "+05:30")` optio
 zones, `"UTC"`, and signed zero offsets retain default UTC output. Offsets change the displayed
 calendar and clock fields; date-only and zone-less input strings still identify UTC instants.
 Aliases, explicit calls, functions/forms, native previews, and SSR use the same static option.
-IANA zone names remain unsupported and fail validation before output mutation.
+See [named date time zones](#named-date-time-zones) for identifiers and daylight-saving rules.
 
 Rust callers constructing `DatePatternPlan` literals must provide `utc_offset` (use
 `UtcOffset::default()` for UTC). Compiled ordinary plans discard offsets that cannot affect
@@ -657,7 +664,7 @@ Calendar patterns, symbols, offsets, and era choices resolve during compilation;
 calendar table, option object, or pattern parser is added. Buddhist years preserve their sign
 and zero; ROC eras change at Gregorian 1912-01-01. Week-year `Y` remains Gregorian.
 Worded week families are covered in [the week-wording migration](#worded-weeks-for-selected-calendars).
-Named IANA zones remain unsupported. Japanese requests are covered above.
+Japanese requests are covered above.
 Application date inputs and UTC interpretation retain their behavior.
 
 Rust backend authors can use `CalendarYearPlan`, `date_request_calendar`, and

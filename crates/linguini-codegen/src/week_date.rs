@@ -75,7 +75,7 @@ impl WeekDatePlan {
             calendar,
             Some(rules),
             skeleton,
-            linguini_core::UtcOffset::default(),
+            linguini_core::formatting::DateZone::default(),
         )
     }
 
@@ -84,7 +84,7 @@ impl WeekDatePlan {
         calendar: &CalendarFormatData,
         rules: Option<&PluralRules>,
         skeleton: &str,
-        utc_offset: linguini_core::UtcOffset,
+        zone: linguini_core::formatting::DateZone,
     ) -> Result<Self, DatePlanError> {
         let missing = || {
             DatePlanError::Pattern(DatePatternError::MissingSkeleton {
@@ -125,7 +125,7 @@ impl WeekDatePlan {
                 locale,
                 lookup(skeleton).unwrap_or(skeleton),
                 calendar,
-                utc_offset,
+                zone,
             )?;
             return Ok(Self::numeric(kind, week, pattern));
         }
@@ -138,12 +138,12 @@ impl WeekDatePlan {
         let Some(rules) = rules else {
             // Cardinal data cannot affect a family whose compiled variants are equal.
             // Prove that equality rather than selecting an assumed default category.
-            let pattern = DatePatternPlan::for_week(locale, &fallback, calendar, utc_offset)?;
+            let pattern = DatePatternPlan::for_week(locale, &fallback, calendar, zone)?;
             let prefix = format!("{skeleton}-count-");
             for &(name, source) in calendar.skeletons {
                 if name.starts_with(&prefix)
                     && source != fallback
-                    && DatePatternPlan::for_week(locale, source, calendar, utc_offset)? != pattern
+                    && DatePatternPlan::for_week(locale, source, calendar, zone)? != pattern
                 {
                     return Err(missing());
                 }
@@ -172,7 +172,7 @@ impl WeekDatePlan {
                 continue;
             }
             let source = lookup(&format!("{skeleton}-count-{category}")).unwrap_or(&fallback);
-            let pattern = DatePatternPlan::for_week(locale, source, calendar, utc_offset)?;
+            let pattern = DatePatternPlan::for_week(locale, source, calendar, zone)?;
             let index = patterns
                 .iter()
                 .position(|existing| existing == &pattern)

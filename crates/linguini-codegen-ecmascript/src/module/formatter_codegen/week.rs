@@ -16,7 +16,7 @@ pub(super) fn generate(
     shared_tables: &mut DateTables,
 ) -> (String, DateHelperRequirements) {
     let mut helpers = DateHelperRequirements {
-        month_days: plan.patterns[0].utc_offset.minutes() != 0,
+        month_days: plan.patterns[0].offset_fields().civil,
         ..DateHelperRequirements::default()
     };
     let mut patterns = Vec::new();
@@ -37,6 +37,7 @@ pub(super) fn generate(
             context! {
                 result => compose(&pattern.parts, pattern.localize_result),
                 tables => &pattern.tables, periods => &pattern.periods, clock => &pattern.clock,
+                zone_source => &pattern.zone_source,
             }
         })
         .collect();
@@ -106,7 +107,9 @@ pub(super) fn generate(
             month_week => plan.kind == linguini_codegen::WeekDateKind::Month,
             month_field => plan.patterns.iter().any(|pattern| pattern.fields.iter().any(|field| matches!(field, Field::Month | Field::StandaloneMonth | Field::Quarter | Field::StandaloneQuarter | Field::DayOfYear))),
             prepared_day => helpers.japanese && plan.kind == linguini_codegen::WeekDateKind::Year,
-            offset => super::offset_context(plan.patterns[0].utc_offset, plan.patterns[0].offset_fields(), true),
+            offset => super::offset_context(&plan.patterns[0], true),
+            zone => &patterns[0].zone,
+            julian_day => plan.patterns.iter().any(|pattern| pattern.fields.contains(&Field::JulianDay)),
             month_anchor_offset => i16::from(plan.week.anchor_offset) - 1, patterns => &contexts,
             fallback => &contexts[plan.selection.fallback],
             week_year => plan.patterns.iter().any(|pattern| pattern.fields.contains(&Field::WeekYear)),

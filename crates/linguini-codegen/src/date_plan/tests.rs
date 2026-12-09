@@ -1,6 +1,15 @@
 use super::*;
 
 #[test]
+fn named_zone_data_is_omitted_when_selected_fields_are_invariant() {
+    let calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
+    let zone = DateZone::parse("America/New_York").unwrap();
+    let plan = DatePatternPlan::with_zone("en", "SSS", &calendar, zone, false).unwrap();
+    assert!(plan.zone_offsets.is_none());
+    assert_eq!(plan, DatePatternPlan::new("en", "SSS", &calendar).unwrap());
+}
+
+#[test]
 fn unused_year_policies_do_not_distinguish_resolved_field_plans() {
     let gregory = linguini_cldr::compiled_calendar_formatting("en-GB", "gregory").unwrap();
     for name in ["iso8601", "buddhist", "roc", "japanese"] {
@@ -150,7 +159,7 @@ fn selected_contexts_periods_and_field_demand_are_resolved_together() {
         .iter()
         .filter_map(|part| match part {
             DateFormatPart::Field(field) => Some(field),
-            DateFormatPart::Literal(_) => None,
+            DateFormatPart::Literal(_) | DateFormatPart::OffsetLiteral(_) => None,
         })
         .collect::<Vec<_>>();
     assert_eq!(fields[0].symbols.names.as_ref().unwrap()[0], "января");
@@ -239,13 +248,7 @@ fn all_source_selectable_pinned_gregorian_skeletons_resolve_their_symbol_plans()
 fn literal_choices_factor_only_text_and_preserve_digit_and_field_semantics() {
     let calendar = linguini_cldr::compiled_calendar_formatting("ar-EG", "gregory").unwrap();
     let patterns = ["w 'week' Y", "w 'week1' Y"].map(|pattern| {
-        DatePatternPlan::for_week(
-            "ar-EG",
-            pattern,
-            &calendar,
-            linguini_core::UtcOffset::default(),
-        )
-        .unwrap()
+        DatePatternPlan::for_week("ar-EG", pattern, &calendar, Default::default()).unwrap()
     });
     let choice = DateLiteralChoice::for_patterns(&patterns).unwrap();
     assert_eq!(choice.prefix.len(), 1);
@@ -260,13 +263,8 @@ fn literal_choices_factor_only_text_and_preserve_digit_and_field_semantics() {
     }
     assert!(DateLiteralChoice::for_patterns(&patterns[..1]).is_none());
     assert!(DateLiteralChoice::for_patterns(&[patterns[0].clone(), patterns[0].clone()]).is_none());
-    let changed_field = DatePatternPlan::for_week(
-        "ar-EG",
-        "Y 'week' w",
-        &calendar,
-        linguini_core::UtcOffset::default(),
-    )
-    .unwrap();
+    let changed_field =
+        DatePatternPlan::for_week("ar-EG", "Y 'week' w", &calendar, Default::default()).unwrap();
     assert!(DateLiteralChoice::for_patterns(&[patterns[0].clone(), changed_field]).is_none());
     let calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
     let mut periods = [

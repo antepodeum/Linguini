@@ -107,7 +107,7 @@ pub(super) fn ordinal_setup(plan: &linguini_codegen::DatePatternPlan, japanese: 
     if !has(Field::DayOfYear) {
         return String::new();
     }
-    let shifted = plan.utc_offset.minutes() != 0;
+    let shifted = plan.offset_fields().civil;
     let week_year = has(Field::WeekYear) || has(Field::WeekOfYear);
     let year_and_era = has(Field::Year)
         && has(Field::Era)

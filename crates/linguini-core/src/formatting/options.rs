@@ -1,10 +1,10 @@
 //! Semantic options and the single source-language parsing boundary.
 
 use super::{
-    CurrencyCode, CurrencyDisplay, CurrencyUsage, DateCalendar, DateSkeleton, DateStyle,
-    NumberStyle,
+    CurrencyCode, CurrencyDisplay, CurrencyUsage, DateCalendar, DateSkeleton, DateStyle, DateZone,
+    IanaZone, NumberStyle,
 };
-use crate::{FormatterKind, UtcOffset};
+use crate::FormatterKind;
 use std::collections::BTreeSet;
 
 /// A fully validated formatter; target backends must handle every variant.
@@ -61,8 +61,8 @@ pub enum DateFormat {
 pub struct DateOptions {
     /// Requested calendar policy.
     pub calendar: DateCalendar,
-    /// Fixed offset applied before field extraction.
-    pub time_zone: UtcOffset,
+    /// Output time zone used before field extraction.
+    pub time_zone: DateZone,
     /// Requested fields or presentation widths.
     pub format: DateFormat,
 }
@@ -71,7 +71,7 @@ impl Default for DateOptions {
     fn default() -> Self {
         Self {
             calendar: DateCalendar::default(),
-            time_zone: UtcOffset::default(),
+            time_zone: DateZone::default(),
             format: DateFormat::Date(DateStyle::default()),
         }
     }
@@ -98,7 +98,7 @@ pub enum FormatterOption {
     Skeleton,
     /// Calendar policy.
     Calendar,
-    /// Static UTC offset.
+    /// Output time zone.
     TimeZone,
 }
 
@@ -156,7 +156,7 @@ impl FormatterOption {
             Self::DateStyle | Self::TimeStyle => DateStyle::spellings(),
             Self::Calendar => DateCalendar::spellings(),
             Self::Accounting => &["true", "false"],
-            Self::TimeZone => &["UTC"],
+            Self::TimeZone => IanaZone::names(),
             Self::CurrencyCode | Self::Skeleton => &[],
         }
     }
@@ -174,7 +174,9 @@ impl FormatterOption {
             Self::DateStyle | Self::TimeStyle => "full, long, medium, or short",
             Self::Skeleton => "a nonempty sequence of ASCII field letters",
             Self::Calendar => "gregory, gregorian, iso8601, buddhist, roc, or japanese",
-            Self::TimeZone => "UTC or a signed HH:MM offset within -23:59..+23:59",
+            Self::TimeZone => {
+                "UTC, a signed HH:MM offset within -23:59..+23:59, or an IANA zone name"
+            }
         }
     }
 }
@@ -278,7 +280,7 @@ impl Formatter {
                 FormatterOption::Calendar => DateCalendar::parse(value)
                     .map(|value| date.calendar = value)
                     .is_some(),
-                FormatterOption::TimeZone => UtcOffset::parse(value)
+                FormatterOption::TimeZone => DateZone::parse(value)
                     .map(|value| date.time_zone = value)
                     .is_some(),
             };
@@ -371,17 +373,21 @@ impl Formatter {
                 if options.calendar != DateCalendar::Gregorian {
                     add("calendar", options.calendar.as_str());
                 }
-                let offset = options.time_zone.minutes();
-                if offset != 0 {
-                    add(
-                        "time_zone",
-                        &format!(
-                            "{}{:02}:{:02}",
-                            if offset < 0 { "-" } else { "+" },
-                            offset.abs() / 60,
-                            offset.abs() % 60
-                        ),
-                    );
+                match options.time_zone {
+                    DateZone::Fixed(offset) if offset.minutes() != 0 => {
+                        let minutes = offset.minutes();
+                        add(
+                            "time_zone",
+                            &format!(
+                                "{}{:02}:{:02}",
+                                if minutes < 0 { "-" } else { "+" },
+                                minutes.abs() / 60,
+                                minutes.abs() % 60
+                            ),
+                        );
+                    }
+                    DateZone::Fixed(_) => {}
+                    DateZone::Named(zone) => add("time_zone", zone.name()),
                 }
                 match &options.format {
                     DateFormat::Date(style) => {

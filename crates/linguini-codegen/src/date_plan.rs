@@ -5,10 +5,12 @@ use crate::DateFieldKind as Field;
 use std::collections::BTreeSet;
 
 use linguini_cldr::CalendarFormatData;
+use linguini_core::formatting::DateZone;
+use linguini_core::UtcOffset;
 
 use crate::{
     can_localize_date_result, date_field_symbols, day_period_plan, DateFieldSymbols,
-    DatePatternError, DatePatternPart, DayPeriodPlan,
+    DatePatternError, DatePatternPart, DayPeriodPlan, ZoneOffsetPlan,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,10 +70,11 @@ pub struct DateFieldPlan {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DateFormatPart {
     Literal(String),
+    OffsetLiteral(Vec<(i32, String)>),
     Field(DateFieldPlan),
 }
 
-/// Retained date fields whose value changes under the selected fixed UTC offset.
+/// Retained date fields whose value changes under the selected UTC offset.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct DateOffsetFields {
     /// Calendar year, month, or day (including fields computed from them).
@@ -82,6 +85,8 @@ pub struct DateOffsetFields {
     pub hour: bool,
     /// Displayed minute affected by a fractional-hour offset.
     pub minute: bool,
+    /// Displayed second affected by a sub-minute historical offset.
+    pub second: bool,
 }
 
 /// Selected symbol values and semantic field demand, without target bindings or syntax.
@@ -93,6 +98,8 @@ pub struct DatePatternPlan {
     /// Offset needed by retained fields; zero when those fields are offset-independent.
     /// Zone labels have already become literal parts.
     pub utc_offset: linguini_core::UtcOffset,
+    /// The selected historical/recurring offset program, if any retained part uses it.
+    pub zone_offsets: Option<ZoneOffsetPlan>,
     /// Selected week rules, present only for `Y`, `w`, or `W` fields.
     pub week: Option<crate::GregorianWeekYearPlan>,
     pub parts: Vec<DateFormatPart>,
@@ -121,6 +128,7 @@ impl DateLiteralChoice {
                     || pattern.calendar_year != first.calendar_year
                     || pattern.week != first.week
                     || pattern.utc_offset != first.utc_offset
+                    || pattern.zone_offsets != first.zone_offsets
             })
         {
             return None;
@@ -147,7 +155,7 @@ impl DateLiteralChoice {
             for part in &pattern.parts[prefix..pattern.parts.len() - suffix] {
                 match part {
                     DateFormatPart::Literal(text) => value.push_str(text),
-                    DateFormatPart::Field(_) => return None,
+                    DateFormatPart::Field(_) | DateFormatPart::OffsetLiteral(_) => return None,
                 }
             }
             values.push(value);
@@ -172,11 +180,12 @@ impl DatePatternPlan {
     ) -> Result<Self, DatePlanError> {
         let calendar = crate::date_request_calendar(dates.locale, request)?;
         let pattern = crate::date_pattern::pattern_for_calendar(dates, request, &calendar, locale)?;
-        Self::with_utc_offset(
+        Self::with_zone(
             locale,
             &pattern,
             &calendar,
-            crate::date_pattern::request_offset(request)?,
+            crate::date_pattern::request_date_options(request)?.time_zone,
+            false,
         )
     }
 
@@ -198,18 +207,66 @@ impl DatePatternPlan {
         locale: &str,
         pattern: &str,
         calendar: &CalendarFormatData,
-        utc_offset: linguini_core::UtcOffset,
+        utc_offset: UtcOffset,
     ) -> Result<Self, DatePlanError> {
+        Self::with_zone(
+            locale,
+            pattern,
+            calendar,
+            DateZone::Fixed(utc_offset),
+            false,
+        )
+    }
+
+    fn with_zone(
+        locale: &str,
+        pattern: &str,
+        calendar: &CalendarFormatData,
+        zone: DateZone,
+        week_fields: bool,
+    ) -> Result<Self, DatePlanError> {
+        let (utc_offset, zone_offsets) = match zone {
+            DateZone::Fixed(offset) => (offset, None),
+            DateZone::Named(id) => {
+                let plan = ZoneOffsetPlan::for_zone(id)
+                    .ok_or(DatePatternError::UnsupportedTimeZone { name: id.name() })?;
+                let fixed = (plan.changes.is_empty()
+                    && plan.recurring.is_none()
+                    && plan.initial_seconds % 60 == 0)
+                    .then(|| {
+                        i16::try_from(plan.initial_seconds / 60)
+                            .ok()
+                            .and_then(UtcOffset::from_minutes)
+                    })
+                    .flatten();
+                match fixed {
+                    Some(offset) => (offset, None),
+                    None => (UtcOffset::default(), Some(plan)),
+                }
+            }
+        };
         let mut plan = Self::from_parts(
             locale,
-            crate::date_pattern::compile_offset_pattern(locale, pattern, utc_offset)?,
+            crate::date_pattern::compile_pattern(
+                locale,
+                pattern,
+                week_fields,
+                utc_offset,
+                zone_offsets.as_ref(),
+            )?,
             calendar,
             utc_offset,
+            zone_offsets,
         )?;
         if plan.offset_fields() == DateOffsetFields::default()
             && !plan.fields.contains(&Field::JulianDay)
+            && !plan
+                .parts
+                .iter()
+                .any(|part| matches!(part, DateFormatPart::OffsetLiteral(_)))
         {
-            plan.utc_offset = linguini_core::UtcOffset::default();
+            plan.utc_offset = UtcOffset::default();
+            plan.zone_offsets = None;
         }
         Ok(plan)
     }
@@ -222,12 +279,19 @@ impl DatePatternPlan {
 
     /// Which retained values must be shifted from UTC for this pattern.
     pub fn offset_fields(&self) -> DateOffsetFields {
+        if let Some(zone) = &self.zone_offsets {
+            let mut fields = self.local_fields();
+            fields.minute &= zone.offsets().any(|seconds| seconds % 3600 != 0);
+            fields.second &= zone.offsets().any(|seconds| seconds % 60 != 0);
+            return fields;
+        }
         let minutes = self.utc_offset.minutes();
         if minutes == 0 {
             return DateOffsetFields::default();
         }
         let mut fields = self.local_fields();
         fields.minute &= minutes % 60 != 0;
+        fields.second = false;
         fields
     }
 
@@ -266,9 +330,11 @@ impl DatePatternPlan {
                 Field::MillisecondOfDay => {
                     fields.hour = true;
                     fields.minute = true;
+                    fields.second = true;
                 }
                 Field::Minute => fields.minute = true,
-                Field::Second | Field::FractionalSecond | Field::JulianDay => {}
+                Field::Second => fields.second = true,
+                Field::FractionalSecond | Field::JulianDay => {}
             }
         }
         fields
@@ -278,14 +344,9 @@ impl DatePatternPlan {
         locale: &str,
         pattern: &str,
         calendar: &CalendarFormatData,
-        utc_offset: linguini_core::UtcOffset,
+        zone: DateZone,
     ) -> Result<Self, DatePlanError> {
-        Self::from_parts(
-            locale,
-            crate::date_pattern::compile_week_pattern(locale, pattern, utc_offset)?,
-            calendar,
-            utc_offset,
-        )
+        Self::with_zone(locale, pattern, calendar, zone, true)
     }
 
     fn from_parts(
@@ -293,6 +354,7 @@ impl DatePatternPlan {
         parsed: Vec<DatePatternPart>,
         calendar: &CalendarFormatData,
         utc_offset: linguini_core::UtcOffset,
+        zone_offsets: Option<ZoneOffsetPlan>,
     ) -> Result<Self, DatePlanError> {
         let calendar_kind = linguini_core::formatting::DateCalendar::parse(calendar.calendar)
             .ok_or_else(|| DatePatternError::UnsupportedCalendar {
@@ -314,6 +376,10 @@ impl DatePatternPlan {
             let (mut kind, mut width) = match part {
                 DatePatternPart::Literal(value) => {
                     append_literal(&mut parts, value);
+                    continue;
+                }
+                DatePatternPart::OffsetLiteral(labels) => {
+                    parts.push(DateFormatPart::OffsetLiteral(labels.clone()));
                     continue;
                 }
                 DatePatternPart::Field { kind, width } => (*kind, *width),
@@ -423,6 +489,7 @@ impl DatePatternPlan {
         Ok(Self {
             calendar_year,
             utc_offset,
+            zone_offsets,
             week,
             can_localize_whole_result: (!signed_number || numbers.is_some())
                 && can_localize_date_result(&parsed, textual_symbols),

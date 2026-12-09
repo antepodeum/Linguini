@@ -1627,8 +1627,16 @@ fn currency_usage_is_static_and_validated_in_aliases_and_expressions() {
 }
 
 #[test]
-fn static_date_offsets_validate_defaults_and_reject_unavailable_zones() {
-    for value in ["UTC", "+00:00", "-00:00", "+05:30", "-23:59"] {
+fn date_zones_validate_offsets_named_zones_and_aliases() {
+    for value in [
+        "UTC",
+        "+00:00",
+        "-00:00",
+        "+05:30",
+        "-23:59",
+        "America/New_York",
+        "US/Eastern",
+    ] {
         let schema = lower_schema(
             &parse_schema(&format!(
                 "type LocalDate = Date @date(time_zone = {value:?})\nmessage(value: LocalDate)\n"
@@ -1643,7 +1651,7 @@ fn static_date_offsets_validate_defaults_and_reject_unavailable_zones() {
         );
         assert!(validate_ir(&schema, &locale).is_ok(), "{value}");
     }
-    for value in ["America/New_York", "+24:00", "+5:30", "-00:60", "UTC "] {
+    for value in ["America/Invalid", "+24:00", "+5:30", "-00:60", "UTC "] {
         let schema = lower_schema(&parse_schema("message(value: Date)\n").unwrap());
         let locale = lower_locale(
             &parse_locale(&format!(

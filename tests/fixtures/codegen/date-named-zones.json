@@ -1,0 +1,652 @@
+{
+  "oracle": "ICU 78.3; pinned date patterns with IANA zone data",
+  "cases": [
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "America/New_York",
+        "skeleton": "Hms"
+      },
+      "icu_pattern": "HH:mm:ss",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "19:03:58"
+        },
+        {
+          "input": -2717650800001,
+          "expected": "12:03:57"
+        },
+        {
+          "input": -2717650800000,
+          "expected": "12:00:00"
+        },
+        {
+          "input": -2717650799999,
+          "expected": "12:00:00"
+        },
+        {
+          "input": -1,
+          "expected": "18:59:59"
+        },
+        {
+          "input": 0,
+          "expected": "19:00:00"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "01:59:59"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00:00"
+        },
+        {
+          "input": 1710054000001,
+          "expected": "03:00:00"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "01:59:59"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "01:00:00"
+        },
+        {
+          "input": 1730613600001,
+          "expected": "01:00:00"
+        },
+        {
+          "input": 16731471599999,
+          "expected": "01:59:59"
+        },
+        {
+          "input": 16731471600000,
+          "expected": "03:00:00"
+        },
+        {
+          "input": 16731471600001,
+          "expected": "03:00:00"
+        },
+        {
+          "input": 16752031199999,
+          "expected": "01:59:59"
+        },
+        {
+          "input": 16752031200000,
+          "expected": "01:00:00"
+        },
+        {
+          "input": 16752031200001,
+          "expected": "01:00:00"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "20:00:00"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "America/New_York",
+        "skeleton": "yMd"
+      },
+      "icu_pattern": "M/d/y",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "4/19/271822"
+        },
+        {
+          "input": -2717650800001,
+          "expected": "11/18/1883"
+        },
+        {
+          "input": -2717650800000,
+          "expected": "11/18/1883"
+        },
+        {
+          "input": -2717650799999,
+          "expected": "11/18/1883"
+        },
+        {
+          "input": -1,
+          "expected": "12/31/1969"
+        },
+        {
+          "input": 0,
+          "expected": "12/31/1969"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "3/10/2024"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "3/10/2024"
+        },
+        {
+          "input": 1710054000001,
+          "expected": "3/10/2024"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "11/3/2024"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "11/3/2024"
+        },
+        {
+          "input": 1730613600001,
+          "expected": "11/3/2024"
+        },
+        {
+          "input": 16731471599999,
+          "expected": "3/14/2500"
+        },
+        {
+          "input": 16731471600000,
+          "expected": "3/14/2500"
+        },
+        {
+          "input": 16731471600001,
+          "expected": "3/14/2500"
+        },
+        {
+          "input": 16752031199999,
+          "expected": "11/7/2500"
+        },
+        {
+          "input": 16752031200000,
+          "expected": "11/7/2500"
+        },
+        {
+          "input": 16752031200001,
+          "expected": "11/7/2500"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "9/12/275760"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "America/New_York",
+        "skeleton": "XXXXX"
+      },
+      "icu_pattern": "XXXXX",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "-04:56:02"
+        },
+        {
+          "input": -2717650800001,
+          "expected": "-04:56:02"
+        },
+        {
+          "input": -2717650800000,
+          "expected": "-05:00"
+        },
+        {
+          "input": -2717650799999,
+          "expected": "-05:00"
+        },
+        {
+          "input": -1,
+          "expected": "-05:00"
+        },
+        {
+          "input": 0,
+          "expected": "-05:00"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "-05:00"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "-04:00"
+        },
+        {
+          "input": 1710054000001,
+          "expected": "-04:00"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "-04:00"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "-05:00"
+        },
+        {
+          "input": 1730613600001,
+          "expected": "-05:00"
+        },
+        {
+          "input": 16731471599999,
+          "expected": "-05:00"
+        },
+        {
+          "input": 16731471600000,
+          "expected": "-04:00"
+        },
+        {
+          "input": 16731471600001,
+          "expected": "-04:00"
+        },
+        {
+          "input": 16752031199999,
+          "expected": "-04:00"
+        },
+        {
+          "input": 16752031200000,
+          "expected": "-05:00"
+        },
+        {
+          "input": 16752031200001,
+          "expected": "-05:00"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "-04:00"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "America/New_York",
+        "skeleton": "g"
+      },
+      "icu_pattern": "g",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "-97559413"
+        },
+        {
+          "input": -2717650800001,
+          "expected": "2409133"
+        },
+        {
+          "input": -2717650800000,
+          "expected": "2409133"
+        },
+        {
+          "input": -2717650799999,
+          "expected": "2409133"
+        },
+        {
+          "input": -1,
+          "expected": "2440587"
+        },
+        {
+          "input": 0,
+          "expected": "2440587"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "2460380"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "2460380"
+        },
+        {
+          "input": 1710054000001,
+          "expected": "2460380"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "2460618"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "2460618"
+        },
+        {
+          "input": 1730613600001,
+          "expected": "2460618"
+        },
+        {
+          "input": 16731471599999,
+          "expected": "2634239"
+        },
+        {
+          "input": 16731471600000,
+          "expected": "2634239"
+        },
+        {
+          "input": 16731471600001,
+          "expected": "2634239"
+        },
+        {
+          "input": 16752031199999,
+          "expected": "2634477"
+        },
+        {
+          "input": 16752031200000,
+          "expected": "2634477"
+        },
+        {
+          "input": 16752031200001,
+          "expected": "2634477"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "102440587"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "Australia/Lord_Howe",
+        "skeleton": "Hms"
+      },
+      "icu_pattern": "HH:mm:ss",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "10:36:20"
+        },
+        {
+          "input": -1,
+          "expected": "09:59:59"
+        },
+        {
+          "input": 0,
+          "expected": "10:00:00"
+        },
+        {
+          "input": 1712415599999,
+          "expected": "01:59:59"
+        },
+        {
+          "input": 1712415600000,
+          "expected": "01:30:00"
+        },
+        {
+          "input": 1712415600001,
+          "expected": "01:30:00"
+        },
+        {
+          "input": 1728142199999,
+          "expected": "01:59:59"
+        },
+        {
+          "input": 1728142200000,
+          "expected": "02:30:00"
+        },
+        {
+          "input": 1728142200001,
+          "expected": "02:30:00"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "10:30:00"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "Australia/Lord_Howe",
+        "skeleton": "A"
+      },
+      "icu_pattern": "A",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "38180000"
+        },
+        {
+          "input": -1,
+          "expected": "35999999"
+        },
+        {
+          "input": 0,
+          "expected": "36000000"
+        },
+        {
+          "input": 1712415599999,
+          "expected": "7199999"
+        },
+        {
+          "input": 1712415600000,
+          "expected": "5400000"
+        },
+        {
+          "input": 1712415600001,
+          "expected": "5400001"
+        },
+        {
+          "input": 1728142199999,
+          "expected": "7199999"
+        },
+        {
+          "input": 1728142200000,
+          "expected": "9000000"
+        },
+        {
+          "input": 1728142200001,
+          "expected": "9000001"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "37800000"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "Europe/Dublin",
+        "skeleton": "OOOO"
+      },
+      "icu_pattern": "OOOO",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "UTC−00:25:21"
+        },
+        {
+          "input": -1,
+          "expected": "UTC+01:00"
+        },
+        {
+          "input": 0,
+          "expected": "UTC+01:00"
+        },
+        {
+          "input": 57722399999,
+          "expected": "UTC+01:00"
+        },
+        {
+          "input": 57722400000,
+          "expected": "UTC",
+          "icu_expected": "UTC+00:00"
+        },
+        {
+          "input": 57722400001,
+          "expected": "UTC",
+          "icu_expected": "UTC+00:00"
+        },
+        {
+          "input": 1711846799999,
+          "expected": "UTC",
+          "icu_expected": "UTC+00:00"
+        },
+        {
+          "input": 1711846800000,
+          "expected": "UTC+01:00"
+        },
+        {
+          "input": 1711846800001,
+          "expected": "UTC+01:00"
+        },
+        {
+          "input": 1729990799999,
+          "expected": "UTC+01:00"
+        },
+        {
+          "input": 1729990800000,
+          "expected": "UTC",
+          "icu_expected": "UTC+00:00"
+        },
+        {
+          "input": 1729990800001,
+          "expected": "UTC",
+          "icu_expected": "UTC+00:00"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "UTC+01:00"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "Asia/Kathmandu",
+        "skeleton": "XXXXX"
+      },
+      "icu_pattern": "XXXXX",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "+05:41:16"
+        },
+        {
+          "input": -1577943676001,
+          "expected": "+05:41:16"
+        },
+        {
+          "input": -1577943676000,
+          "expected": "+05:30"
+        },
+        {
+          "input": -1577943675999,
+          "expected": "+05:30"
+        },
+        {
+          "input": -1,
+          "expected": "+05:30"
+        },
+        {
+          "input": 0,
+          "expected": "+05:30"
+        },
+        {
+          "input": 504901799999,
+          "expected": "+05:30"
+        },
+        {
+          "input": 504901800000,
+          "expected": "+05:45"
+        },
+        {
+          "input": 504901800001,
+          "expected": "+05:45"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "+05:45"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "iso8601",
+        "time_zone": "Pacific/Apia",
+        "skeleton": "w"
+      },
+      "icu_pattern": "w",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "16"
+        },
+        {
+          "input": -1,
+          "expected": "1"
+        },
+        {
+          "input": 0,
+          "expected": "1"
+        },
+        {
+          "input": 1325239199999,
+          "expected": "52"
+        },
+        {
+          "input": 1325239200000,
+          "expected": "52"
+        },
+        {
+          "input": 1325239200001,
+          "expected": "52"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "37"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "calendar": "gregory",
+        "time_zone": "Pacific/Apia",
+        "skeleton": "yMd"
+      },
+      "icu_pattern": "M/d/y",
+      "samples": [
+        {
+          "input": -8640000000000000,
+          "expected": "4/20/271822"
+        },
+        {
+          "input": -1,
+          "expected": "12/31/1969"
+        },
+        {
+          "input": 0,
+          "expected": "12/31/1969"
+        },
+        {
+          "input": 1325239199999,
+          "expected": "12/29/2011"
+        },
+        {
+          "input": 1325239200000,
+          "expected": "12/31/2011"
+        },
+        {
+          "input": 1325239200001,
+          "expected": "12/31/2011"
+        },
+        {
+          "input": 8640000000000000,
+          "expected": "9/13/275760"
+        }
+      ]
+    }
+  ]
+}

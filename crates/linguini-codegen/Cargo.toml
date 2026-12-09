@@ -12,4 +12,6 @@ linguini-cldr = { path = "../linguini-cldr", version = "0.1.0-alpha.4" }
 linguini-core = { path = "../linguini-core", version = "0.1.0-alpha.4" }
 linguini-ir = { path = "../linguini-ir", version = "0.1.0-alpha.4" }
 linguini-syntax = { path = "../linguini-syntax", version = "0.1.0-alpha.4" }
+tz-rs = { version = "=0.7.3", default-features = false }
+tzdb_data = "=0.2.6"
 unicode-general-category = "=1.1.0"

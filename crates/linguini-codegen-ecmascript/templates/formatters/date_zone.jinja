@@ -1,0 +1,40 @@
+{% macro recurrence(rule, indent) -%}
+{{ indent }}const year = date.getUTCFullYear();
+{{ indent }}const previousYear = year - 1;
+{{ indent }}const leapDay = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 1 : 0;
+{{ indent }}const yearStart = previousYear * 365 + Math.floor(previousYear / 4) - Math.floor(previousYear / 100) + Math.floor(previousYear / 400) - 719162 + leapDay;
+{% for name, transition in [('start', rule.start), ('end', rule.end)] %}
+{{ indent }}const {{ name }}Anchor = yearStart + {{ transition.anchor_day }};
+{% if transition.last_week %}
+{{ indent }}const {{ name }}Day = {{ name }}Anchor - ((({{ name }}Anchor + {{ 4 - transition.weekday }}) % 7 + 7) % 7);
+{% else %}
+{{ indent }}const {{ name }}Day = {{ name }}Anchor + ((({{ transition.weekday - 4 }} - {{ name }}Anchor) % 7 + 7) % 7);
+{% endif %}
+{{ indent }}const {{ name }} = {{ name }}Day * 86400{% if transition.utc_seconds > 0 %} + {{ transition.utc_seconds }}{% elif transition.utc_seconds < 0 %} - {{ -(transition.utc_seconds) }}{% endif %};
+{% endfor %}
+{{ indent }}return unixSeconds >= start {{ '||' if rule.wraps_year else '&&' }} unixSeconds < end ? {{ rule.daylight }} : {{ rule.standard }};
+{%- endmacro %}
+{% if changes|length > 2 %}const {{ name }}_transitions = [{{ initial }}{% for change in changes %}, {{ change.time }}, {{ change.offset }}{% endfor %}];
+{% endif %}/**
+ * @param {number} timestamp
+{% if recurring %} * @param {Date} date
+{% endif %} * @returns {number}
+ */
+function {{ name }}(timestamp{% if recurring %}, date{% endif %}) {
+  const unixSeconds = timestamp / 1000;
+{% if recurring %}{% if recurring.first is none %}{{ recurrence(recurring, '  ') }}
+{% else %}  if (unixSeconds >= {{ recurring.first }}) {
+{{ recurrence(recurring, '    ') }}
+  }
+{% endif %}{% endif %}{% if not recurring or recurring.first is not none %}{% if changes|length > 2 %}  let lower = 0;
+  let upper = {{ changes|length }};
+  while (lower < upper) {
+    const middle = (lower + upper) >>> 1;
+    if (unixSeconds < {{ name }}_transitions[middle * 2 + 1]) upper = middle;
+    else lower = middle + 1;
+  }
+  return {{ name }}_transitions[lower * 2];
+{% else %}{% for change in changes|reverse %}  if (unixSeconds >= {{ change.time }}) return {{ change.offset }};
+{% endfor %}  return {{ initial }};
+{% endif %}{% endif %}}
+{{ "\n" -}}

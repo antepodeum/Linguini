@@ -1,4 +1,4 @@
-{% from "formatters/date_access" import coerce, day_value, weekday_value %}{% set clock = {"offset": offset, "prepared_day": prepared_day} %}{% from "plural/moduli" import moduli %}{% from "types/host" import date_input %}{% for pattern in patterns %}{% for table in pattern.tables %}const {{ table.name }} = [{% for value in table.values %}{{ value|js }}{{ ", " if not loop.last }}{% endfor %}];
+{% from "formatters/date_access" import coerce, day_value, weekday_value %}{% set clock = {"offset": offset, "prepared_day": prepared_day, "julian_day": julian_day} %}{% from "plural/moduli" import moduli %}{% from "types/host" import date_input %}{% for pattern in patterns %}{{ pattern.zone_source }}{% for table in pattern.tables %}const {{ table.name }} = [{% for value in table.values %}{{ value|js }}{{ ", " if not loop.last }}{% endfor %}];
 {% endfor %}{% endfor %}/**
  * @param { {{- date_input() -}} } value
  * @returns {string}

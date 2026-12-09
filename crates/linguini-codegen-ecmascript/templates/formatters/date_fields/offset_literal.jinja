@@ -1,0 +1,1 @@
+({% for group in groups %}{% for offset in group.offsets %}{% if not loop.first %} || {% endif %}offsetSeconds === {{ offset }}{% endfor %} ? {{ group.value|js }} : {% endfor %}{{ fallback|js }})

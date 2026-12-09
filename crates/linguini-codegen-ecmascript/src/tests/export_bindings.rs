@@ -297,6 +297,8 @@ fn sdk_source_functions_cannot_redeclare_selected_iso_helpers() {
             ", time_zone = \"+05:30\"",
         ),
         ("daysInGregorianMonth", ", time_zone = \"+05:30\""),
+        ("readDateInput", ", time_zone = \"Europe/Berlin\""),
+        ("dateTimestamp", ", time_zone = \"Europe/Berlin\""),
     ] {
         let schema_source = "root(value: Date)\n";
         let schema = lower_schema(&parse_schema(schema_source).unwrap());

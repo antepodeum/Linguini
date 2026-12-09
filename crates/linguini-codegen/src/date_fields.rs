@@ -235,13 +235,9 @@ mod tests {
                 )
                 .unwrap();
                 assert_eq!(parts, [crate::DatePatternPart::Field { kind, width }]);
-                let plan = crate::DatePatternPlan::for_week(
-                    "en",
-                    &pattern,
-                    &calendar,
-                    crate::UtcOffset::default(),
-                )
-                .unwrap_or_else(|error| panic!("{pattern}: {error}"));
+                let plan =
+                    crate::DatePatternPlan::for_week("en", &pattern, &calendar, Default::default())
+                        .unwrap_or_else(|error| panic!("{pattern}: {error}"));
                 let [crate::DateFormatPart::Field(field)] = plan.parts.as_slice() else {
                     panic!("{pattern}: missing field")
                 };

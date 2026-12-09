@@ -28,9 +28,13 @@ pub fn can_localize_date_result<'a>(
     textual_symbols: impl IntoIterator<Item = &'a str>,
 ) -> bool {
     let contains_digits = |value: &str| value.bytes().any(|byte| byte.is_ascii_digit());
-    !pattern.iter().any(
-        |part| matches!(part, crate::DatePatternPart::Literal(value) if contains_digits(value)),
-    ) && !textual_symbols.into_iter().any(contains_digits)
+    !pattern.iter().any(|part| match part {
+        crate::DatePatternPart::Literal(value) => contains_digits(value),
+        crate::DatePatternPart::OffsetLiteral(labels) => {
+            labels.iter().any(|(_, value)| contains_digits(value))
+        }
+        crate::DatePatternPart::Field { .. } => false,
+    }) && !textual_symbols.into_iter().any(contains_digits)
 }
 
 #[cfg(test)]

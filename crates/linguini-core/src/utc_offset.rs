@@ -5,6 +5,11 @@
 pub struct UtcOffset(i16);
 
 impl UtcOffset {
+    /// Construct a whole-minute offset in the same range as source offsets.
+    pub fn from_minutes(minutes: i16) -> Option<Self> {
+        (-1439..=1439).contains(&minutes).then_some(Self(minutes))
+    }
+
     /// Resolve exact `UTC` or signed `HH:MM` source spellings; both zero signs mean UTC.
     pub fn parse(value: &str) -> Option<Self> {
         if value == "UTC" {

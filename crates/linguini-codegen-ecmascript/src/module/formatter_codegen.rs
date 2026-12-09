@@ -5,6 +5,7 @@ use linguini_codegen::{DateFieldKind as Field, NumberFormatPlan};
 mod calendar;
 mod compact;
 mod date_fields;
+mod date_zone;
 mod number;
 mod number_helpers;
 mod number_output;
@@ -178,7 +179,17 @@ struct DateHelperRequirements {
     digits: bool,
 }
 
-type DateTables = std::collections::BTreeMap<String, Vec<&'static str>>;
+#[derive(Default)]
+struct DateTables {
+    symbols: std::collections::BTreeMap<String, Vec<&'static str>>,
+    zones: Vec<(linguini_codegen::ZoneOffsetPlan, String)>,
+}
+
+impl DateTables {
+    fn new() -> Self {
+        Self::default()
+    }
+}
 
 fn formatter_alias(name: &str, binding: &str, exported: bool) -> String {
     if exported {
@@ -241,6 +252,8 @@ struct CompiledDatePattern {
     periods: Vec<minijinja::Value>,
     helpers: DateHelperRequirements,
     clock: minijinja::Value,
+    zone: Option<minijinja::Value>,
+    zone_source: String,
     localize_result: bool,
 }
 
@@ -251,6 +264,7 @@ impl CompiledDatePattern {
             minijinja::context! {
                 name, exported, result => date_fields::compose(&self.parts, self.localize_result),
                 tables => &self.tables, periods => &self.periods, clock => &self.clock,
+                timestamp => self.helpers.timestamp, zone => &self.zone, zone_source => &self.zone_source,
             },
         )
     }
@@ -284,8 +298,17 @@ fn project_date_parts(
     let mut tables = std::collections::BTreeMap::<String, Vec<&str>>::new();
     let fields = &plan.fields;
     let shifted_fields = plan.offset_fields();
-    let offset = offset_context(plan.utc_offset, shifted_fields, false);
-    let shifted = plan.utc_offset.minutes() != 0;
+    let offset = offset_context(plan, false);
+    let (zone, zone_source) = plan
+        .zone_offsets
+        .as_ref()
+        .map(|plan| {
+            let (values, source) =
+                date_zone::share_offset_binding(plan, name, &mut shared_tables.zones);
+            (Some(values), source)
+        })
+        .unwrap_or_default();
+    let shifted = shifted_fields.civil;
     helpers.month_days = shifted_fields.civil;
     let mut has_periods = false;
     let mut exact_periods = false;
@@ -331,8 +354,8 @@ fn project_date_parts(
     let extended_year =
         fields.contains(&Field::ExtendedYear) || fields.contains(&Field::RelatedYear);
     let julian_day = fields.contains(&Field::JulianDay);
-    helpers.timestamp = julian_day;
-    helpers.date_coercion = !julian_day;
+    helpers.timestamp = julian_day || zone.is_some();
+    helpers.date_coercion = !helpers.timestamp;
     let minus_sign =
         (helpers.week_year.is_some() || signed_calendar_year || extended_year || julian_day).then(
             || {
@@ -347,7 +370,7 @@ fn project_date_parts(
     let milliseconds_in_day = fields.contains(&Field::MillisecondOfDay);
     let clock = context! {
         offset,
-        uses_date => fields.len() > usize::from(julian_day),
+        uses_date => fields.len() > usize::from(julian_day) || plan.zone_offsets.as_ref().is_some_and(|offsets| offsets.recurring.is_some()),
         julian_day,
         julian_day_epoch => linguini_codegen::JULIAN_DAY_UNIX_EPOCH,
         timestamp_offset => i64::from(plan.utc_offset.minutes().unsigned_abs()) * 60_000,
@@ -386,6 +409,12 @@ fn project_date_parts(
                 ));
                 continue;
             }
+            linguini_codegen::DateFormatPart::OffsetLiteral(labels) => {
+                parts.push(date_fields::DateExpression::plain(date_zone::literal(
+                    labels,
+                )));
+                continue;
+            }
             linguini_codegen::DateFormatPart::Field(field) => field,
         };
         let kind = field.kind;
@@ -417,12 +446,15 @@ fn project_date_parts(
                 }
             );
             let binding = shared_tables
+                .symbols
                 .iter()
                 .find(|(_, existing)| existing.as_slice() == values.as_slice())
                 .map(|(binding, _)| binding.clone())
                 .unwrap_or(proposed);
-            if !shared_tables.contains_key(&binding) {
-                shared_tables.insert(binding.clone(), values.clone());
+            if !shared_tables.symbols.contains_key(&binding) {
+                shared_tables
+                    .symbols
+                    .insert(binding.clone(), values.clone());
                 tables.insert(binding.clone(), values.clone());
             }
             table = Some(binding);
@@ -463,25 +495,28 @@ fn project_date_parts(
         periods,
         helpers,
         clock,
+        zone,
+        zone_source,
     }
 }
 
 /// A static getter/rollover demand plan; no time-zone option is interpreted by the runtime.
-fn offset_context(
-    offset: linguini_codegen::UtcOffset,
-    fields: linguini_codegen::DateOffsetFields,
-    week_number: bool,
-) -> minijinja::Value {
+fn offset_context(plan: &linguini_codegen::DatePatternPlan, week_number: bool) -> minijinja::Value {
     use minijinja::context;
-    let minutes = offset.minutes();
-    let shifted_week = week_number && minutes != 0;
+    let minutes = plan.utc_offset.minutes();
+    let fields = plan.offset_fields();
+    let named = plan.zone_offsets.as_ref();
+    let shifted_week = week_number && (minutes != 0 || named.is_some());
     let civil = shifted_week || fields.civil;
     let weekday = shifted_week || fields.weekday;
     let hours = fields.hour;
     let minute = fields.minute;
     let day = civil || weekday;
     let hour = day || hours;
-    context! { civil, weekday, hours, minute, day, hour,
+    context! { civil, weekday, hours, minute, day, hour, second => fields.second,
+        named => named.is_some(),
+        forward => named.is_some_and(|zone| zone.offsets().any(|offset| offset > 0)),
+        backward => named.is_some_and(|zone| zone.offsets().any(|offset| offset < 0)),
         carry => hour && minutes % 60 != 0,
         hour_offset => minutes / 60, minute_offset => minutes % 60,
         wrapped_minute_offset => minutes.rem_euclid(60),

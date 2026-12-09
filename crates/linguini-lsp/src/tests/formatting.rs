@@ -87,6 +87,41 @@ fn formatter_completion_uses_shared_domains_in_schema_and_locale_sources() {
 }
 
 #[test]
+fn named_zone_completion_inserts_a_valid_formatter_value() {
+    for (source, previous, replacement) in [
+        (
+            "root = {date @date(time_zone = |)}\n",
+            "",
+            "\"America/New_York\"",
+        ),
+        (
+            "root = {date @date(time_zone = Amer|)}\n",
+            "Amer",
+            "\"America/New_York\"",
+        ),
+        (
+            "root = {date @date(time_zone = \"America/N|\")}\n",
+            "America/N",
+            "America/New_York",
+        ),
+    ] {
+        let candidate = complete(source, "linguini-locale")
+            .into_iter()
+            .find(|candidate| candidate.label == "America/New_York")
+            .unwrap();
+        let edit = candidate.edit.unwrap();
+        let mut text = source.replace('|', "");
+        assert_eq!(&text[edit.span.start..edit.span.end], previous);
+        assert_eq!(edit.new_text, replacement);
+        text.replace_range(edit.span.start..edit.span.end, &edit.new_text);
+        assert_eq!(
+            text,
+            "root = {date @date(time_zone = \"America/New_York\")}\n"
+        );
+    }
+}
+
+#[test]
 fn formatter_completion_respects_selected_fields_and_opaque_text() {
     let items = complete("root = {value @number(style = |)}\n", "linguini-locale");
     assert_eq!(

@@ -42,7 +42,7 @@ fn native_fixed_offsets_build_preview_and_retain_output_on_invalid_zone() {
         include_str!("../../../tests/fixtures/codegen/date-offsets/en.lgl"),
         include_str!("../../../tests/fixtures/codegen/date-offsets.json"),
         r#"[{"calendar":"gregory","time_zone":"+05:30","skeleton":"Hm"},{"calendar":"buddhist","time_zone":"-00:30","skeleton":"GyyyyMMdd"},{"calendar":"iso8601","time_zone":"+23:59","skeleton":"yw"}]"#,
-        ("+05:30", "America/New_York", "time_zone"),
+        ("+05:30", "America/Invalid", "time_zone"),
         &[
             "en", "ru", "gd", "ar-EG", "ff-Adlm", "fr", "ja", "zh", "en-GB",
         ],

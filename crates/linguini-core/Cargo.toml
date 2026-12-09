@@ -8,3 +8,4 @@ repository.workspace = true
 rust-version.workspace = true
 
 [dependencies]
+tzdb_data = "=0.2.6"

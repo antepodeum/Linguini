@@ -197,9 +197,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #8 — Use one CLDR-aware locale canonicalization and fallback algorithm everywhere.
 - [-] #9 — Expand CLDR formatting to the documented production contract. Pinned Gregorian,
       ISO, Buddhist, ROC, and Japanese styles and supported skeleton matches now compile to selected
-      operations/literals. General closest matching, further calendars, and IANA/DST zones
-      remain open. Fixed UTC offsets now compile
-      through the shared request plan (GEN-A145), including localized zone literals.
+      operations and literals. Fixed UTC offsets and named IANA offsets compile through the
+      shared request plan. General closest matching, further calendars, and localized
+      named-zone display names remain open.
 - [x] #10 — Keep builds hermetic. Rust compilation consumes checked-in, hash-verified CLDR
       artifacts. The site regenerates localization output through the workspace compiler during
       builds; CI uses the same source build. Application-generated JavaScript, declarations,
@@ -452,7 +452,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       outcomes cover BCE, leap/era/week boundaries, and both TimeClip endpoints. Native previews,
       six source paths, all module shapes, strict declaration/JSDoc consumers, failure atomicity,
       prerender/live SSR/hydration/no-JS checks, and complete Vite 7/8 consumers pass. Existing UTC
-      chunks retain exact bytes. IANA/DST zones and the broader calendar/matching criteria remain open.
+      chunks retain exact bytes.
       Standalone ISO offset skeletons compile to validated literals. Source tests cover all
       fourteen ISO widths/spellings at UTC, a whole-hour offset and a fractional-hour offset.
       Composed Arabic dates preserve ASCII offset digits alongside localized date fields.
@@ -569,8 +569,16 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       helper binding safety, checked JS/TS, and the real prerender/live SSR/hydration fixture pass.
       All 87 common, 59 IR, 244 emitter, and 127 CLI tests plus scoped Clippy pass. The formatter
       page retains one selected 16-message payload; the unrelated page has no calendar code.
-      Further calendars, general missing-field matching, and IANA/DST zones remain open;
-      the supported worded week families are covered by GEN-A159.
+      Named IANA zone identifiers now resolve against the bundled 2026f database. The shared
+      plan keeps observed offset changes and recurring UTC transition rules. Native previews
+      and generated JavaScript match 133 independent ICU outcomes across five zones and six
+      source paths, with the original ICU output retained where the pinned French zero-offset
+      label differs. The compiler plan also matches every bundled zone at all historical
+      transition boundaries, both TimeClip endpoints, and 400 years of recurring boundaries.
+      Generated lookup functions are shared by equal zone plans and omitted for invariant
+      fields. Strict checked JavaScript and named-zone editor completion pass. Localized
+      named-zone display names, further calendars, and general missing-field matching remain
+      open. The supported worded week families are covered by GEN-A159.
       Source `calendar = "iso8601"` now compiles selected week rules while reusing Gregorian
       display data (GEN-A132). Valid `fw`/`rg` overrides retain first-weekday precedence;
       mixed Gregorian/ISO requests share equal helpers and retain distinct policies.

@@ -5,6 +5,7 @@ mod currency_usage;
 mod date_composition;
 mod date_fields;
 mod date_fractions;
+mod date_named_zones;
 mod date_offsets;
 mod date_sharing;
 mod date_weekdays;
@@ -117,7 +118,7 @@ console.log(JSON.stringify(results));
         1,
         "different Russian month contexts must retain distinct values"
     );
-    assert_eq!(pool.len(), 2);
+    assert_eq!(pool.symbols.len(), 2);
 
     let weekdays =
         ["yMMMEd", "MEd"].map(|skeleton| request(IrFormatterKind::Date, &[("skeleton", skeleton)]));

@@ -1,11 +1,11 @@
 //! Formatter completion from lexer context and the compiler's shared option domains.
 
-use super::{completion, tokens, CompletionCandidate, CompletionKind, LinguiniDocument};
+use super::{completion, tokens, CompletionCandidate, CompletionKind, LinguiniDocument, TextEdit};
 use linguini_core::{
     formatting::{DateCalendar, DateSkeleton, FormatterOption},
     FormatterKind,
 };
-use linguini_syntax::{Token, TokenKind};
+use linguini_syntax::{Span, Token, TokenKind};
 
 pub(super) fn completions(
     document: &LinguiniDocument,
@@ -77,7 +77,17 @@ pub(super) fn completions(
         return Some(
             values
                 .into_iter()
-                .map(|value| completion(value, CompletionKind::EnumMember, option.expected()))
+                .map(|value| {
+                    let mut item = completion(value, CompletionKind::EnumMember, option.expected());
+                    if option == FormatterOption::TimeZone {
+                        item.edit = Some(time_zone_edit(
+                            value,
+                            segment.get(equal + 1).copied(),
+                            offset,
+                        ));
+                    }
+                    item
+                })
                 .collect(),
         );
     }
@@ -105,6 +115,29 @@ pub(super) fn completions(
             .map(|option| completion(option.name(), CompletionKind::Property, option.expected()))
             .collect(),
     )
+}
+
+fn time_zone_edit(value: &str, token: Option<&Token>, offset: usize) -> TextEdit {
+    let token = token.filter(|token| (token.span.start..=token.span.end).contains(&offset));
+    if let Some(token) = token.filter(|token| matches!(token.kind, TokenKind::String(_))) {
+        let span = Span::new(token.span.start + 1, token.span.end - 1);
+        if (span.start..=span.end).contains(&offset) {
+            return TextEdit {
+                span,
+                new_text: value.to_owned(),
+            };
+        }
+    }
+    let span = token.map_or_else(|| Span::new(offset, offset), |token| token.span);
+    let new_text = if value
+        .bytes()
+        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+    {
+        value.to_owned()
+    } else {
+        format!("\"{value}\"")
+    };
+    TextEdit { span, new_text }
 }
 
 fn significant(token: &Token) -> bool {

@@ -29,6 +29,7 @@ mod rounding;
 mod types;
 mod week_date;
 mod week_year;
+mod zone_offset;
 
 pub use calendar_year::CalendarYearPlan;
 pub use date_fields::{DateFieldKind, DateSymbolGroup, JULIAN_DAY_UNIX_EPOCH};
@@ -62,6 +63,7 @@ pub use requirements::{
 pub use types::{expression_value_type, resolve_type_name, TypeModel};
 pub use week_date::{week_date_request_plan, WeekDateKind, WeekDatePlan};
 pub use week_year::{gregorian_day_of_year, GregorianWeekYearPlan};
+pub use zone_offset::{OffsetChange, RecurringOffset, RecurringTransition, ZoneOffsetPlan};
 
 pub use formatters::{
     default_type_formatters, formatter_requests, parameter_formatters, FormatterRequest,

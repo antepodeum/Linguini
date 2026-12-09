@@ -1,9 +1,8 @@
-//! Resolve fixed-offset names and LDML offset layouts into final literals at build time.
+//! Resolve LDML offset layouts into final literals at build time.
 
 use crate::DateFieldKind as Field;
 
 use super::{DatePatternError, DatePatternPart};
-use linguini_core::UtcOffset;
 
 #[derive(Clone, Copy)]
 enum OffsetStyle {
@@ -16,6 +15,7 @@ enum OffsetStyle {
 struct IsoOffset {
     style: OffsetStyle,
     utc_designator: bool,
+    show_seconds: bool,
 }
 
 impl IsoOffset {
@@ -29,22 +29,25 @@ impl IsoOffset {
         Some(Self {
             style,
             utc_designator: symbol == 'X' || (symbol == 'Z' && width == 5),
+            show_seconds: matches!((symbol, width), ('X' | 'x', 4 | 5) | ('Z', 5)),
         })
     }
 
-    fn format(&self, minutes: i16) -> String {
-        if minutes == 0 && self.utc_designator {
+    fn format(&self, offset: i32) -> String {
+        if offset == 0 && self.utc_designator {
             return "Z".into();
         }
-        let sign = if minutes < 0 { '-' } else { '+' };
-        let hours = minutes.unsigned_abs() / 60;
-        let remainder = minutes.unsigned_abs() % 60;
-        match self.style {
-            OffsetStyle::OptionalMinutes if remainder == 0 => format!("{sign}{hours:02}"),
-            OffsetStyle::Basic | OffsetStyle::OptionalMinutes => {
-                format!("{sign}{hours:02}{remainder:02}")
+        let sign = if offset < 0 { '-' } else { '+' };
+        let absolute = offset.unsigned_abs();
+        let (hours, minutes, seconds) = (absolute / 3600, absolute / 60 % 60, absolute % 60);
+        match (self.style, self.show_seconds && seconds != 0) {
+            (OffsetStyle::Basic, true) => format!("{sign}{hours:02}{minutes:02}{seconds:02}"),
+            (OffsetStyle::Extended, true) => format!("{sign}{hours:02}:{minutes:02}:{seconds:02}"),
+            (OffsetStyle::OptionalMinutes, _) if minutes == 0 => format!("{sign}{hours:02}"),
+            (OffsetStyle::Basic | OffsetStyle::OptionalMinutes, _) => {
+                format!("{sign}{hours:02}{minutes:02}")
             }
-            OffsetStyle::Extended => format!("{sign}{hours:02}:{remainder:02}"),
+            (OffsetStyle::Extended, false) => format!("{sign}{hours:02}:{minutes:02}"),
         }
     }
 }
@@ -53,11 +56,11 @@ pub(super) fn literal(
     locale: &str,
     symbol: char,
     width: usize,
-    offset: UtcOffset,
+    offset: i32,
+    utc_names: bool,
 ) -> Result<Option<String>, DatePatternError> {
-    let minutes = offset.minutes();
     if let Some(format) = IsoOffset::parse(symbol, width) {
-        return Ok(Some(format.format(minutes)));
+        return Ok(Some(format.format(offset)));
     }
     if !matches!(
         (symbol, width),
@@ -65,25 +68,28 @@ pub(super) fn literal(
     ) {
         return Ok(None);
     }
-    let hours = minutes.unsigned_abs() / 60;
-    let remainder = minutes.unsigned_abs() % 60;
+    let absolute = offset.unsigned_abs();
+    let (hours, minutes, seconds) = (absolute / 3600, absolute / 60 % 60, absolute % 60);
     let missing = || DatePatternError::MissingTimeZoneData {
         locale: locale.to_owned(),
     };
     let data = linguini_cldr::compiled_time_zone_formatting(locale).ok_or_else(missing)?;
-    if minutes == 0 {
+    if offset == 0 {
         return Ok(Some(
-            match symbol {
-                'z' | 'v' if width == 4 => data.utc_standard_long.unwrap_or(data.gmt_zero_format),
-                'z' | 'v' => data.utc_standard_short.unwrap_or(data.gmt_zero_format),
+            match (symbol, utc_names) {
+                ('z' | 'v', true) if width == 4 => {
+                    data.utc_standard_long.unwrap_or(data.gmt_zero_format)
+                }
+                ('z' | 'v', true) => data.utc_standard_short.unwrap_or(data.gmt_zero_format),
                 _ => data.gmt_zero_format,
             }
             .into(),
         ));
     }
     let (positive, negative) = data.hour_format.split_once(';').ok_or_else(missing)?;
-    let parts = super::compile_date_pattern(locale, if minutes < 0 { negative } else { positive })?;
+    let parts = super::compile_date_pattern(locale, if offset < 0 { negative } else { positive })?;
     let short = width == 1 || symbol == 'z' && width < 4;
+    let show_minutes = !short || minutes != 0 || seconds != 0;
     let mut hour = String::new();
     for (index, part) in parts.iter().enumerate() {
         match part {
@@ -98,14 +104,23 @@ pub(super) fn literal(
             DatePatternPart::Field {
                 kind: Field::Minute,
                 ..
-            } if !short || remainder != 0 => hour.push_str(&format!("{remainder:02}")),
+            } if show_minutes => {
+                hour.push_str(&format!("{minutes:02}"));
+                if seconds != 0 {
+                    let separator = match index.checked_sub(1).and_then(|i| parts.get(i)) {
+                        Some(DatePatternPart::Literal(separator)) => separator,
+                        _ => ":",
+                    };
+                    hour.push_str(separator);
+                    hour.push_str(&format!("{seconds:02}"));
+                }
+            }
             DatePatternPart::Field {
                 kind: Field::Minute,
                 ..
             } => {}
             DatePatternPart::Literal(text) => {
-                if !(short
-                    && remainder == 0
+                if !(!show_minutes
                     && index > 0
                     && matches!(
                         parts.get(index + 1),
@@ -139,6 +154,7 @@ pub(super) fn literal(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use linguini_core::UtcOffset;
 
     #[test]
     fn zone_fields_become_final_iso_and_localized_literals() {

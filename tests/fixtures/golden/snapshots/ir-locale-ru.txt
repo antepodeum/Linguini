@@ -359,8 +359,10 @@ IrModule {
                                             Date(
                                                 DateOptions {
                                                     calendar: Gregorian,
-                                                    time_zone: UtcOffset(
-                                                        0,
+                                                    time_zone: Fixed(
+                                                        UtcOffset(
+                                                            0,
+                                                        ),
                                                     ),
                                                     format: Date(
                                                         Short,

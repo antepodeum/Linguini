@@ -713,15 +713,17 @@ surface. Current guarantees are:
   `"long"`, `"medium"`, or `"short"`. Supplying only `time_style` emits only
   the time, while supplying both combines them with the matching CLDR
   date-time pattern. Quoted literal text and literal braces in either component are preserved.
-  `time_zone` selects `"UTC"` (default) or a signed whole-minute offset from `"-23:59"`
-  through `"+23:59"`, using exactly `HH:MM`. For example,
+  `time_zone` selects `UTC` (default), a signed offset from `"-23:59"` through `"+23:59"`,
+  or a named IANA zone such as `"America/New_York"`.
   `@date(time_zone = "+05:30", skeleton = Hm)` formats `2024-01-01T23:45Z` as `05:15`.
+  `@date(time_zone = "America/New_York", skeleton = Hm)` gives `19:45` at `23:45Z` in July
+  and `18:45` at the same UTC time in January.
   Standalone `X` and `x` support widths 1–5. Width 1 omits zero minutes, widths 2 and 4
   use compact offsets, and widths 3 and 5 include a colon. Uppercase uses `Z` at UTC.
   The ISO forms `Z`, `ZZ`, `ZZZ`, and `ZZZZZ` also work as standalone skeletons.
   Use `O` for a short localized GMT offset and `OOOO` or `ZZZZ` for the long form.
   In French, an offset of `-08:00` produces `UTC−8` or `UTC−08:00`, respectively.
-  A zone-only formatter validates the date input and returns the offset selected at build time.
+  A zone-only formatter validates the date input and returns the offset for that instant.
   In a clock such as `HmXXX`, the offset occupies the zone field of the matched CLDR pattern.
   At `+05:30`, 00:00 UTC becomes `05:30 [+05:30]` in `zh-TW`. The compiler compares
   matching clock fields in available formats and standard time styles. A tie between distinct
@@ -729,9 +731,11 @@ surface. Current guarantees are:
   The offset selects output fields; it does not change how input strings identify an instant.
   Date-only and zone-less inputs still identify UTC instants. `"+00:00"` and `"-00:00"` share
   default UTC output. Calendar dates, eras, week numbering, and day periods use the selected
-  offset, independently of the host time zone. Fixed-offset names and ISO zone fields become
-  compiled literals; localized GMT labels use the pinned locale's digits and layout.
-  IANA zone names and daylight-saving transitions are not supported.
+  offset, independently of the host time zone. Named zones use the IANA rules bundled with
+  the compiler, including historical changes and recurring daylight saving. Localized GMT
+  labels use the locale's digits and layout. The `z` and `v` fields render localized GMT
+  offsets for named zones. `XXXX`, `XXXXX`, `xxxx`, `xxxxx`, and `ZZZZZ` include seconds for
+  historical offsets that have them.
   Date-only `style = medium` shares the default formatter implementation; explicit date-plus-time
   requests remain distinct from time-only requests.
   `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"iso8601"`, `"buddhist"`, `"roc"`, or `"japanese"`.

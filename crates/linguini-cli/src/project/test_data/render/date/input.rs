@@ -25,12 +25,26 @@ impl DateParts {
             - 1
     }
 
-    pub(super) fn with_offset(mut self, offset: linguini_codegen::UtcOffset) -> Self {
-        let minutes =
-            i32::from(self.hour) * 60 + i32::from(self.minute) + i32::from(offset.minutes());
-        let carry = minutes.div_euclid(1440);
-        self.hour = (minutes.rem_euclid(1440) / 60) as u8;
-        self.minute = minutes.rem_euclid(60) as u8;
+    pub(super) fn unix_seconds(self) -> i64 {
+        self.days_since_epoch() * 86_400
+            + i64::from(self.hour) * 3600
+            + i64::from(self.minute) * 60
+            + i64::from(self.second)
+    }
+
+    pub(super) fn with_offset(mut self, offset_seconds: i32) -> Self {
+        if offset_seconds == 0 {
+            return self;
+        }
+        let seconds = i32::from(self.hour) * 3600
+            + i32::from(self.minute) * 60
+            + i32::from(self.second)
+            + offset_seconds;
+        let carry = seconds.div_euclid(86_400);
+        let local = seconds.rem_euclid(86_400);
+        self.hour = (local / 3600) as u8;
+        self.minute = (local / 60 % 60) as u8;
+        self.second = (local % 60) as u8;
         self.weekday = (i32::from(self.weekday) + carry).rem_euclid(7) as u8;
         let mut day = i32::from(self.day) + carry;
         if day < 1 {

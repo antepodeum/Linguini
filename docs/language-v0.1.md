@@ -59,13 +59,13 @@ separator and requested fraction width during compilation. Fractions use millise
 truncating or zero-padding to the requested width.
 Single-field skeletons `D`, `DD`, and `DDD` format day-of-year 1–366 with the requested
 minimum digit count. `F` formats the weekday's occurrence within its month, from 1 to 5.
-These numeric fields use locale digits and the selected fixed offset in every supported
+These numeric fields use locale digits and the selected time zone in every supported
 calendar policy. Exact pinned skeletons retain precedence over their intrinsic layouts.
-Static `time_zone = UTC` (default) or `time_zone = "+05:30"` selects output fields at a
-fixed offset. Signed offsets require `HH:MM` within −23:59…+23:59; both signed zero offsets
-mean UTC. Input strings retain their existing UTC/explicit-offset interpretation. Calendar
-dates, eras, and week/day-period rules use the selected output offset. Zone labels resolve
-into literals during compilation. IANA names and daylight-saving transitions are unavailable.
+`time_zone` selects `UTC` (default), a signed `HH:MM` offset within −23:59…+23:59, or a
+quoted IANA name such as `"America/New_York"`. Named zones use the offset in effect at the
+input instant, including historical and daylight-saving changes. The selected zone applies
+to calendar dates, eras, weeks, and day periods. Date-only and zone-less inputs identify UTC
+instants, and a zone written in an input string takes precedence in identifying that instant.
 A standalone ISO offset skeleton accepts one to five `X` or `x` characters. For example,
 `@date(skeleton = XXX, time_zone = "+05:30")` returns `+05:30`. Uppercase `X` uses `Z`
 at UTC. Lowercase `x` prints a numeric zero offset. These ISO fields always use ASCII digits.

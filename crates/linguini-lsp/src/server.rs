@@ -584,6 +584,12 @@ impl LanguageServer for Backend {
                 crate::CompletionKind::Property => CompletionItemKind::PROPERTY,
             }),
             detail: candidate.detail,
+            text_edit: candidate.edit.map(|edit| {
+                CompletionTextEdit::Edit(TextEdit {
+                    range: to_range(&document, edit.span),
+                    new_text: edit.new_text,
+                })
+            }),
             ..Default::default()
         })
         .collect();

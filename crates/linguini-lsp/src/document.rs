@@ -79,6 +79,7 @@ pub struct CompletionCandidate {
     pub label: String,
     pub kind: CompletionKind,
     pub detail: Option<String>,
+    pub edit: Option<TextEdit>,
 }
 
 #[derive(Debug, Clone, Eq, PartialEq)]
@@ -469,6 +470,7 @@ pub fn completion_candidates_with_workspace(
                         label: parameter.name().to_owned(),
                         kind: CompletionKind::Variable,
                         detail: Some(format!("parameter: {}", parameter.ty())),
+                        edit: None,
                     });
                 }
             }
@@ -506,6 +508,7 @@ fn completion(label: &str, kind: CompletionKind, detail: &str) -> CompletionCand
         label: label.to_owned(),
         kind,
         detail: Some(detail.to_owned()),
+        edit: None,
     }
 }
 
@@ -522,6 +525,7 @@ fn completion_from_symbol(symbol: Symbol) -> CompletionCandidate {
         label: symbol.name,
         kind,
         detail: Some(symbol.detail),
+        edit: None,
     }
 }
 

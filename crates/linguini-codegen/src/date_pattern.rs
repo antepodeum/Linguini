@@ -5,6 +5,7 @@ use linguini_cldr::{DateFormatData, FormatWidths};
 use linguini_core::formatting::{
     DateCalendar, DateFormat, DateOptions, DateStyle, FormatError, Formatter,
 };
+use linguini_core::UtcOffset;
 use std::fmt;
 
 mod append;
@@ -15,6 +16,7 @@ mod zone;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternPart {
     Literal(String),
+    OffsetLiteral(Vec<(i32, String)>),
     Field { kind: Field, width: usize },
 }
 
@@ -42,6 +44,9 @@ pub enum DatePatternError {
     },
     MissingTimeZoneData {
         locale: String,
+    },
+    UnsupportedTimeZone {
+        name: &'static str,
     },
     MissingWeekData {
         locale: String,
@@ -90,6 +95,9 @@ impl fmt::Display for DatePatternError {
             ),
             Self::MissingTimeZoneData { locale } => {
                 write!(f, "missing pinned time-zone data for `{locale}`")
+            }
+            Self::UnsupportedTimeZone { name } => {
+                write!(f, "unable to compile time-zone rules for `{name}`")
             }
             Self::MissingWeekData { locale } => {
                 write!(f, "missing pinned week data for `{locale}`")
@@ -206,22 +214,24 @@ pub fn compile_date_pattern(
     locale: &str,
     pattern: &str,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
-    compile_pattern(locale, pattern, false, linguini_core::UtcOffset::default())
+    compile_pattern(locale, pattern, false, UtcOffset::default(), None)
 }
 
+#[cfg(test)]
 pub(crate) fn compile_week_pattern(
     locale: &str,
     pattern: &str,
     offset: linguini_core::UtcOffset,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
-    compile_pattern(locale, pattern, true, offset)
+    compile_pattern(locale, pattern, true, offset, None)
 }
 
-fn compile_pattern(
+pub(crate) fn compile_pattern(
     locale: &str,
     pattern: &str,
     week_fields: bool,
-    utc_offset: linguini_core::UtcOffset,
+    utc_offset: UtcOffset,
+    zone_offsets: Option<&crate::ZoneOffsetPlan>,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
     let mut parts = Vec::new();
     let mut literal = String::new();
@@ -254,8 +264,29 @@ fn compile_pattern(
             offset,
         };
         if matches!(symbol, 'z' | 'v' | 'O' | 'Z' | 'X' | 'x') {
-            let zone = zone::literal(locale, symbol, width, utc_offset)?.ok_or_else(unsupported)?;
-            literal.push_str(&zone);
+            let label =
+                |seconds| zone::literal(locale, symbol, width, seconds, zone_offsets.is_none());
+            if let Some(zone_offsets) = zone_offsets {
+                let mut labels = std::collections::BTreeMap::new();
+                for seconds in zone_offsets.offsets() {
+                    if let std::collections::btree_map::Entry::Vacant(entry) = labels.entry(seconds)
+                    {
+                        entry.insert(label(seconds)?.ok_or_else(unsupported)?);
+                    }
+                }
+                let first = labels.values().next().expect("zone has an initial offset");
+                if labels.values().all(|label| label == first) {
+                    literal.push_str(first);
+                } else {
+                    if !literal.is_empty() {
+                        parts.push(DatePatternPart::Literal(std::mem::take(&mut literal)));
+                    }
+                    parts.push(DatePatternPart::OffsetLiteral(labels.into_iter().collect()));
+                }
+            } else {
+                let value = label(i32::from(utc_offset.minutes()) * 60)?.ok_or_else(unsupported)?;
+                literal.push_str(&value);
+            }
             continue;
         }
         let kind = Field::from_symbol(symbol)
@@ -302,18 +333,13 @@ pub(crate) fn request_date_options(
     }
 }
 
-pub(crate) fn request_offset(
-    request: &FormatterRequest,
-) -> Result<linguini_core::UtcOffset, DatePatternError> {
-    Ok(request_date_options(request)?.time_zone)
-}
-
+#[cfg(test)]
 pub(crate) fn compile_offset_pattern(
     locale: &str,
     pattern: &str,
     offset: linguini_core::UtcOffset,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
-    compile_pattern(locale, pattern, false, offset)
+    compile_pattern(locale, pattern, false, offset, None)
 }
 
 #[cfg(test)]
