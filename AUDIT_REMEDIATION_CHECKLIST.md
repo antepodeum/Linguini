@@ -430,6 +430,10 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       The `A` field compiles milliseconds since local midnight with the selected offset and
       minimum width. Native and generated output match 288 ICU samples across four digit
       locales and three offsets. Mixed clock patterns read each required field once.
+      The `u` field uses a signed extended year with year zero and minimum digit widths. A
+      168-case ICU corpus covers the five supported calendar policies, three fixed offsets,
+      localized signs and digits, and both TimeClip endpoints. A combined era and ordinal
+      pattern reuses the civil-year read.
       The nine-locale site also verifies the exact owning-page payload, absence of time-field
       operations, concurrent SSR, hydration, locale navigation, and no-JS requests.
       Static `time_zone` requests now select UTC or signed minute offsets during compilation

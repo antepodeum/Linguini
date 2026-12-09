@@ -30,6 +30,8 @@ macro_rules! date_fields {
 date_fields! {
     /// Year under the selected calendar/era policy.
     Year => b'y',
+    /// Signed proleptic year, with year zero immediately before year one.
+    ExtendedYear => b'u',
     /// Gregorian extended week-year under selected week rules.
     WeekYear => b'Y',
     /// Contextual calendar month.
@@ -100,9 +102,11 @@ impl DateFieldKind {
     pub const fn supports_width(self, width: usize, week_fields: bool) -> bool {
         width != 0
             && match self {
-                Self::Year | Self::WeekYear | Self::FractionalSecond | Self::MillisecondOfDay => {
-                    true
-                }
+                Self::Year
+                | Self::ExtendedYear
+                | Self::WeekYear
+                | Self::FractionalSecond
+                | Self::MillisecondOfDay => true,
                 Self::Month
                 | Self::StandaloneMonth
                 | Self::Quarter
@@ -130,6 +134,7 @@ impl DateFieldKind {
     pub const fn is_numeric(self, width: usize) -> bool {
         match self {
             Self::Year
+            | Self::ExtendedYear
             | Self::WeekYear
             | Self::WeekOfYear
             | Self::WeekOfMonth
@@ -168,6 +173,7 @@ impl DateFieldKind {
             }
             Self::Era => Some(DateSymbolGroup::Era),
             Self::Year
+            | Self::ExtendedYear
             | Self::WeekYear
             | Self::WeekOfYear
             | Self::WeekOfMonth
@@ -250,7 +256,7 @@ mod tests {
             assert!(!kind.supports_width(0, true));
         }
         assert!(count > 75, "insufficient field/width coverage: {count}");
-        for symbol in ['u', 'r', 'g', 'J', 'z', 'x', 'é', '\u{179}'] {
+        for symbol in ['r', 'g', 'J', 'z', 'x', 'é', '\u{179}'] {
             assert_eq!(DateFieldKind::from_symbol(symbol), None);
         }
     }

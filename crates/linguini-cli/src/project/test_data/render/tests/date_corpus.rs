@@ -162,6 +162,16 @@ fn milliseconds_of_day_match_icu_in_native_and_generated_messages() {
 }
 
 #[test]
+fn extended_year_matches_icu_in_native_and_generated_messages() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-extended-year.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(&corpus, &["u", "uu", "uuuu"]);
+}
+
+#[test]
 fn numeric_week_fields_share_native_and_generated_source_semantics() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

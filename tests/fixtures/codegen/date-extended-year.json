@@ -1,0 +1,298 @@
+{
+  "cases": [
+    {
+      "locale": "en",
+      "arguments": {"calendar": "gregory", "skeleton": "u", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-271821"},
+        {"input": -62198755200001, "expected": "-2"},
+        {"input": -62198755200000, "expected": "-1"},
+        {"input": -62167219200000, "expected": "0"},
+        {"input": -62135596800000, "expected": "1"},
+        {"input": -1, "expected": "1969"},
+        {"input": 0, "expected": "1970"},
+        {"input": 8640000000000000, "expected": "275760"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"calendar": "gregory", "skeleton": "u", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "؜-٢٧١٨٢١"},
+        {"input": -62198755200001, "expected": "؜-٢"},
+        {"input": -62198755200000, "expected": "؜-١"},
+        {"input": -62167219200000, "expected": "٠"},
+        {"input": -62135596800000, "expected": "١"},
+        {"input": -1, "expected": "١٩٦٩"},
+        {"input": 0, "expected": "١٩٧٠"},
+        {"input": 8640000000000000, "expected": "٢٧٥٧٦٠"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"calendar": "gregory", "skeleton": "u", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-𞥒𞥗𞥑𞥘𞥒𞥑"},
+        {"input": -62198755200001, "expected": "-𞥒"},
+        {"input": -62198755200000, "expected": "-𞥑"},
+        {"input": -62167219200000, "expected": "𞥐"},
+        {"input": -62135596800000, "expected": "𞥑"},
+        {"input": -1, "expected": "𞥑𞥙𞥖𞥙"},
+        {"input": 0, "expected": "𞥑𞥙𞥗𞥐"},
+        {"input": 8640000000000000, "expected": "𞥒𞥗𞥕𞥗𞥖𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"calendar": "gregory", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-271821"},
+        {"input": -62198755200001, "expected": "-02"},
+        {"input": -62198755200000, "expected": "-01"},
+        {"input": -62167219200000, "expected": "00"},
+        {"input": -62135596800000, "expected": "01"},
+        {"input": -1, "expected": "1969"},
+        {"input": 0, "expected": "1970"},
+        {"input": 8640000000000000, "expected": "275760"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"calendar": "gregory", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "؜-٢٧١٨٢١"},
+        {"input": -62198755200001, "expected": "؜-٠٢"},
+        {"input": -62198755200000, "expected": "؜-٠١"},
+        {"input": -62167219200000, "expected": "٠٠"},
+        {"input": -62135596800000, "expected": "٠١"},
+        {"input": -1, "expected": "١٩٦٩"},
+        {"input": 0, "expected": "١٩٧٠"},
+        {"input": 8640000000000000, "expected": "٢٧٥٧٦٠"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"calendar": "gregory", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-𞥒𞥗𞥑𞥘𞥒𞥑"},
+        {"input": -62198755200001, "expected": "-𞥐𞥒"},
+        {"input": -62198755200000, "expected": "-𞥐𞥑"},
+        {"input": -62167219200000, "expected": "𞥐𞥐"},
+        {"input": -62135596800000, "expected": "𞥐𞥑"},
+        {"input": -1, "expected": "𞥑𞥙𞥖𞥙"},
+        {"input": 0, "expected": "𞥑𞥙𞥗𞥐"},
+        {"input": 8640000000000000, "expected": "𞥒𞥗𞥕𞥗𞥖𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"calendar": "gregory", "skeleton": "uuuu", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-271821"},
+        {"input": -62198755200001, "expected": "-0001"},
+        {"input": -62198755200000, "expected": "-0001"},
+        {"input": -62167219200000, "expected": "0000"},
+        {"input": -62135596800000, "expected": "0001"},
+        {"input": -1, "expected": "1970"},
+        {"input": 0, "expected": "1970"},
+        {"input": 8640000000000000, "expected": "275760"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"calendar": "gregory", "skeleton": "uuuu", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "؜-٢٧١٨٢١"},
+        {"input": -62198755200001, "expected": "؜-٠٠٠١"},
+        {"input": -62198755200000, "expected": "؜-٠٠٠١"},
+        {"input": -62167219200000, "expected": "٠٠٠٠"},
+        {"input": -62135596800000, "expected": "٠٠٠١"},
+        {"input": -1, "expected": "١٩٧٠"},
+        {"input": 0, "expected": "١٩٧٠"},
+        {"input": 8640000000000000, "expected": "٢٧٥٧٦٠"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"calendar": "gregory", "skeleton": "uuuu", "time_zone": "+05:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-𞥒𞥗𞥑𞥘𞥒𞥑"},
+        {"input": -62198755200001, "expected": "-𞥐𞥐𞥐𞥑"},
+        {"input": -62198755200000, "expected": "-𞥐𞥐𞥐𞥑"},
+        {"input": -62167219200000, "expected": "𞥐𞥐𞥐𞥐"},
+        {"input": -62135596800000, "expected": "𞥐𞥐𞥐𞥑"},
+        {"input": -1, "expected": "𞥑𞥙𞥗𞥐"},
+        {"input": 0, "expected": "𞥑𞥙𞥗𞥐"},
+        {"input": 8640000000000000, "expected": "𞥒𞥗𞥕𞥗𞥖𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"calendar": "iso8601", "skeleton": "uu", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-271821"},
+        {"input": -62198755200001, "expected": "-02"},
+        {"input": -62198755200000, "expected": "-02"},
+        {"input": -62167219200000, "expected": "-01"},
+        {"input": -62135596800000, "expected": "00"},
+        {"input": -1, "expected": "1969"},
+        {"input": 0, "expected": "1969"},
+        {"input": 8640000000000000, "expected": "275760"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"calendar": "iso8601", "skeleton": "uu", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "؜-٢٧١٨٢١"},
+        {"input": -62198755200001, "expected": "؜-٠٢"},
+        {"input": -62198755200000, "expected": "؜-٠٢"},
+        {"input": -62167219200000, "expected": "؜-٠١"},
+        {"input": -62135596800000, "expected": "٠٠"},
+        {"input": -1, "expected": "١٩٦٩"},
+        {"input": 0, "expected": "١٩٦٩"},
+        {"input": 8640000000000000, "expected": "٢٧٥٧٦٠"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"calendar": "iso8601", "skeleton": "uu", "time_zone": "-03:30"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-𞥒𞥗𞥑𞥘𞥒𞥑"},
+        {"input": -62198755200001, "expected": "-𞥐𞥒"},
+        {"input": -62198755200000, "expected": "-𞥐𞥒"},
+        {"input": -62167219200000, "expected": "-𞥐𞥑"},
+        {"input": -62135596800000, "expected": "𞥐𞥐"},
+        {"input": -1, "expected": "𞥑𞥙𞥖𞥙"},
+        {"input": 0, "expected": "𞥑𞥙𞥖𞥙"},
+        {"input": 8640000000000000, "expected": "𞥒𞥗𞥕𞥗𞥖𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"calendar": "buddhist", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-271821"},
+        {"input": -62198755200001, "expected": "-02"},
+        {"input": -62198755200000, "expected": "-01"},
+        {"input": -62167219200000, "expected": "00"},
+        {"input": -62135596800000, "expected": "01"},
+        {"input": -1, "expected": "1969"},
+        {"input": 0, "expected": "1970"},
+        {"input": 8640000000000000, "expected": "275760"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"calendar": "buddhist", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "؜-٢٧١٨٢١"},
+        {"input": -62198755200001, "expected": "؜-٠٢"},
+        {"input": -62198755200000, "expected": "؜-٠١"},
+        {"input": -62167219200000, "expected": "٠٠"},
+        {"input": -62135596800000, "expected": "٠١"},
+        {"input": -1, "expected": "١٩٦٩"},
+        {"input": 0, "expected": "١٩٧٠"},
+        {"input": 8640000000000000, "expected": "٢٧٥٧٦٠"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"calendar": "buddhist", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-𞥒𞥗𞥑𞥘𞥒𞥑"},
+        {"input": -62198755200001, "expected": "-𞥐𞥒"},
+        {"input": -62198755200000, "expected": "-𞥐𞥑"},
+        {"input": -62167219200000, "expected": "𞥐𞥐"},
+        {"input": -62135596800000, "expected": "𞥐𞥑"},
+        {"input": -1, "expected": "𞥑𞥙𞥖𞥙"},
+        {"input": 0, "expected": "𞥑𞥙𞥗𞥐"},
+        {"input": 8640000000000000, "expected": "𞥒𞥗𞥕𞥗𞥖𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"calendar": "roc", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-271821"},
+        {"input": -62198755200001, "expected": "-02"},
+        {"input": -62198755200000, "expected": "-01"},
+        {"input": -62167219200000, "expected": "00"},
+        {"input": -62135596800000, "expected": "01"},
+        {"input": -1, "expected": "1969"},
+        {"input": 0, "expected": "1970"},
+        {"input": 8640000000000000, "expected": "275760"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"calendar": "roc", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "؜-٢٧١٨٢١"},
+        {"input": -62198755200001, "expected": "؜-٠٢"},
+        {"input": -62198755200000, "expected": "؜-٠١"},
+        {"input": -62167219200000, "expected": "٠٠"},
+        {"input": -62135596800000, "expected": "٠١"},
+        {"input": -1, "expected": "١٩٦٩"},
+        {"input": 0, "expected": "١٩٧٠"},
+        {"input": 8640000000000000, "expected": "٢٧٥٧٦٠"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"calendar": "roc", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-𞥒𞥗𞥑𞥘𞥒𞥑"},
+        {"input": -62198755200001, "expected": "-𞥐𞥒"},
+        {"input": -62198755200000, "expected": "-𞥐𞥑"},
+        {"input": -62167219200000, "expected": "𞥐𞥐"},
+        {"input": -62135596800000, "expected": "𞥐𞥑"},
+        {"input": -1, "expected": "𞥑𞥙𞥖𞥙"},
+        {"input": 0, "expected": "𞥑𞥙𞥗𞥐"},
+        {"input": 8640000000000000, "expected": "𞥒𞥗𞥕𞥗𞥖𞥐"}
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {"calendar": "japanese", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-271821"},
+        {"input": -62198755200001, "expected": "-02"},
+        {"input": -62198755200000, "expected": "-01"},
+        {"input": -62167219200000, "expected": "00"},
+        {"input": -62135596800000, "expected": "01"},
+        {"input": -1, "expected": "1969"},
+        {"input": 0, "expected": "1970"},
+        {"input": 8640000000000000, "expected": "275760"}
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {"calendar": "japanese", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "؜-٢٧١٨٢١"},
+        {"input": -62198755200001, "expected": "؜-٠٢"},
+        {"input": -62198755200000, "expected": "؜-٠١"},
+        {"input": -62167219200000, "expected": "٠٠"},
+        {"input": -62135596800000, "expected": "٠١"},
+        {"input": -1, "expected": "١٩٦٩"},
+        {"input": 0, "expected": "١٩٧٠"},
+        {"input": 8640000000000000, "expected": "٢٧٥٧٦٠"}
+      ]
+    },
+    {
+      "locale": "ff-Adlm",
+      "arguments": {"calendar": "japanese", "skeleton": "uu", "time_zone": "UTC"},
+      "samples": [
+        {"input": -8640000000000000, "expected": "-𞥒𞥗𞥑𞥘𞥒𞥑"},
+        {"input": -62198755200001, "expected": "-𞥐𞥒"},
+        {"input": -62198755200000, "expected": "-𞥐𞥑"},
+        {"input": -62167219200000, "expected": "𞥐𞥐"},
+        {"input": -62135596800000, "expected": "𞥐𞥑"},
+        {"input": -1, "expected": "𞥑𞥙𞥖𞥙"},
+        {"input": 0, "expected": "𞥑𞥙𞥗𞥐"},
+        {"input": 8640000000000000, "expected": "𞥒𞥗𞥕𞥗𞥖𞥐"}
+      ]
+    }
+  ]
+}

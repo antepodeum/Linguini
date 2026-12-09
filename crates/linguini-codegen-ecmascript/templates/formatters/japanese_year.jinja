@@ -1,5 +1,5 @@
-{% if not clock.week_year and not clock.prepared_year and not clock.offset.civil %}  const extendedYear = date.getUTCFullYear();
-  const month = date.getUTCMonth();
+{% if not clock.week_year and not clock.prepared_year and not clock.offset.civil %}{% if not clock.extended_year %}  const extendedYear = date.getUTCFullYear();
+{% endif %}  const month = date.getUTCMonth();
 {% endif %}{% if not clock.offset.civil and not clock.prepared_day %}  const day = date.getUTCDate();
 {% endif %}  const era = japaneseEra(extendedYear, month, day);
 {% if clock.year %}  const year = extendedYear - japaneseYearOffsets[era];

@@ -1,10 +1,13 @@
-{% from "formatters/date_access" import year_value %}{% if clock.week_year %}{% if not prepared_week|default(false) %}{% if not clock.offset.civil and not clock.prepared_year %}  const extendedYear = {{ year_value(clock) }};
-  const month = date.getUTCMonth();
+{% from "formatters/date_access" import year_value %}{% if clock.extended_year and not clock.offset.civil and not clock.prepared_year %}  const extendedYear = date.getUTCFullYear();
+{% endif %}{% if clock.signed_extended_year %}  const extendedYearMagnitude = Math.abs(extendedYear);
+  const extendedYearSign = extendedYear < 0 ? {{ clock.minus_sign|js }} : "";
+{% endif %}{% if clock.week_year %}{% if not prepared_week|default(false) %}{% if not clock.offset.civil and not clock.prepared_year %}{% if not clock.extended_year %}  const extendedYear = {{ year_value(clock) }};
+{% endif %}  const month = date.getUTCMonth();
 {% endif %}  const weekYear = {{ clock.week_year_binding }}({% if not clock.offset.civil %}date, {% endif %}extendedYear, month{% if clock.offset.civil %}, day, weekday{% endif %});
 {% endif %}{% if clock.signed_week_year %}  const weekYearMagnitude = Math.abs(weekYear);
   const weekYearSign = weekYear < 0 ? {{ clock.minus_sign|js }} : "";
 {% endif %}{% if clock.year and clock.year_offset == 0 and not clock.japanese %}  const year = extendedYear > 0 ? extendedYear : 1 - extendedYear;
-{% endif %}{% elif clock.year and clock.year_offset == 0 and not clock.japanese %}{% if clock.era %}{% if not clock.offset.civil and not clock.prepared_year %}  const extendedYear = {{ year_value(clock) }};
+{% endif %}{% elif clock.year and clock.year_offset == 0 and not clock.japanese %}{% if clock.era %}{% if not clock.offset.civil and not clock.prepared_year and not clock.extended_year %}  const extendedYear = {{ year_value(clock) }};
 {% endif %}  const year = extendedYear > 0 ? extendedYear : 1 - extendedYear;
 {% else %}  let year = {{ year_value(clock) }};
   if (year <= 0) year = 1 - year;

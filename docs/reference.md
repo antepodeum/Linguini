@@ -811,6 +811,9 @@ surface. Current guarantees are:
   `skeleton = A` formats the milliseconds elapsed since midnight at the selected fixed offset.
   At `00:00:01.234`, English produces `1234`. Repeating `A` sets the minimum width, so
   `AAAAAAAA` produces `00001234`. The output uses locale digits.
+  `skeleton = u` formats the signed extended year shared by the supported solar calendars.
+  It uses year zero for 1 BCE. Repeating `u` sets the minimum width of the digits. For example,
+  `uu` renders year 1 as `01` and year 2026 as `2026`. The locale supplies digits and the minus sign.
   Numeric week skeletons `w` and `ww` format week-of-year 1–53; `ww` pads to two digits.
   `W` formats week-of-month 0–6, with incomplete first weeks following the selected minimum-days
   rule. These numeric requests work for all supported calendar policies, with localized digits

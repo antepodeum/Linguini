@@ -89,6 +89,11 @@ direct reference to `debug()` inside the exporting module.
 `@date(skeleton = A)` formats milliseconds since midnight in the selected fixed offset.
 Repeat `A` to set the minimum digit count, for example `@date(skeleton = AAAAAAAA)`.
 
+## Extended year
+
+`@date(skeleton = uuuu)` formats the signed extended year with at least four digits.
+Year zero represents 1 BCE. Use `y` for the year under the selected calendar's era rules.
+
 ## Day of year
 
 Rebuild output to use `@date(skeleton = D)`, `DD`, or `DDD`. These numeric requests return

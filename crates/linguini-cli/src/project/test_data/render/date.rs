@@ -134,47 +134,16 @@ fn format_date_input(
                                 continue;
                             }
                         }
-                        let magnitude = year.unsigned_abs();
-                        let mut text = pad(
-                            if width == 2 {
-                                magnitude % 100
-                            } else {
-                                magnitude
-                            },
-                            width,
-                        );
-                        if year < 0 {
-                            let numbers = linguini_cldr::compiled_number_formatting(locale)
-                                .ok_or_else(|| {
-                                    super::missing_cldr_data("numeric date symbols", locale)
-                                })?;
-                            text.insert_str(0, numbers.minus_sign);
-                        }
-                        text
+                        format_year(year, width, true, locale)?
                     }
+                    Field::ExtendedYear => format_year(i64::from(date.year), width, false, locale)?,
                     Field::WeekYear => {
                         let plan = plan
                             .week
                             .ok_or_else(|| super::missing_cldr_data("week rules", locale))?;
                         let year = i64::from(date.year)
                             + i64::from(plan.year_offset(date.month - 1, date.day, date.weekday));
-                        let magnitude = year.unsigned_abs();
-                        let mut text = pad(
-                            if width == 2 {
-                                magnitude % 100
-                            } else {
-                                magnitude
-                            },
-                            width,
-                        );
-                        if year < 0 {
-                            let numbers = linguini_cldr::compiled_number_formatting(locale)
-                                .ok_or_else(|| {
-                                    super::missing_cldr_data("numeric date symbols", locale)
-                                })?;
-                            text.insert_str(0, numbers.minus_sign);
-                        }
-                        text
+                        format_year(year, width, true, locale)?
                     }
                     Field::LocalWeekday | Field::StandaloneWeekday => pad(
                         (date.weekday + field.weekday_shift.expect("compiled local weekday")) % 7
@@ -279,6 +248,29 @@ fn pattern_error(error: impl std::fmt::Display) -> RenderError {
     RenderError::Unsupported {
         detail: error.to_string(),
     }
+}
+
+fn format_year(
+    year: i64,
+    width: usize,
+    shorten_two_digits: bool,
+    locale: &str,
+) -> Result<String, RenderError> {
+    let magnitude = year.unsigned_abs();
+    let mut text = pad(
+        if shorten_two_digits && width == 2 {
+            magnitude % 100
+        } else {
+            magnitude
+        },
+        width,
+    );
+    if year < 0 {
+        let numbers = linguini_cldr::compiled_number_formatting(locale)
+            .ok_or_else(|| super::missing_cldr_data("numeric date symbols", locale))?;
+        text.insert_str(0, numbers.minus_sign);
+    }
+    Ok(text)
 }
 
 fn pad(value: impl std::fmt::Display, width: usize) -> String {

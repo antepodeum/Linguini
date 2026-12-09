@@ -1,0 +1,6 @@
+{% from "formatters/date_fields/numeric" import number -%}
+{%- if clock.signed_extended_year -%}
+(extendedYearSign + {% call number(part.width) %}extendedYearMagnitude{% endcall %})
+{%- else -%}
+String(extendedYear)
+{%- endif %}

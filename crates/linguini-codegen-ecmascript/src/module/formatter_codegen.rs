@@ -314,11 +314,13 @@ fn project_date_parts(
         && (fields.contains(&Field::Year) || fields.contains(&Field::Era));
     helpers.japanese_year = helpers.japanese && fields.contains(&Field::Year);
     let signed_calendar_year = plan.calendar_year.signed_year() && fields.contains(&Field::Year);
-    let minus_sign = (helpers.week_year.is_some() || signed_calendar_year).then(|| {
-        compiled_number_formatting(requested_locale)
-            .expect("validated numeric date symbols")
-            .minus_sign
-    });
+    let extended_year = fields.contains(&Field::ExtendedYear);
+    let minus_sign =
+        (helpers.week_year.is_some() || signed_calendar_year || extended_year).then(|| {
+            compiled_number_formatting(requested_locale)
+                .expect("validated numeric date symbols")
+                .minus_sign
+        });
     let signed_week_year = minus_sign.is_some_and(|sign| sign != "-")
         || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::WeekYear && field.width > 1));
     let japanese = helpers.japanese;
@@ -330,6 +332,8 @@ fn project_date_parts(
         ordinal_setup => date_fields::ordinal_setup(plan, japanese),
         exact_time => exact_count > 1 && (milliseconds_in_day || fields.contains(&Field::Minute) || fields.contains(&Field::Second) || fields.contains(&Field::FractionalSecond)),
         year => fields.contains(&Field::Year),
+        extended_year,
+        signed_extended_year => extended_year && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::ExtendedYear && field.width > 1))),
         prepared_year => fields.contains(&Field::WeekOfYear),
         prepared_day => fields.contains(&Field::WeekOfYear) && japanese,
         year_offset => match plan.calendar_year { linguini_codegen::CalendarYearPlan::Linear {offset,..} => offset, linguini_codegen::CalendarYearPlan::Japanese => 0 },
@@ -401,7 +405,10 @@ fn project_date_parts(
         let numeric = kind.is_numeric(width);
         helpers.padding |= kind == Field::FractionalSecond
             || (numeric && width == 2)
-            || (matches!(kind, Field::DayOfYear | Field::MillisecondOfDay) && width > 1)
+            || (matches!(
+                kind,
+                Field::DayOfYear | Field::MillisecondOfDay | Field::ExtendedYear
+            ) && width > 1)
             || (matches!(kind, Field::Year | Field::WeekYear) && width > 2);
         helpers.digits |= numeric && dates.digits != "0123456789";
         // Short static suffixes replace a padEnd call without expanding large widths.
