@@ -238,12 +238,11 @@ jobs:
           toolchain: stable
       - uses: taiki-e/install-action@67729d5c413db75907f0ad1e39bb04b9c868ff60 # v2.85.7
         with:
-          tool: cargo-deny
+          tool: cargo-deny,cargo-audit
       - name: Check dependency policy
         run: cargo deny --locked check
-      - uses: rustsec/audit-check@69366f33c96575abad1ee0dba8212993eecbe998 # v2.0.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Audit locked dependencies
+        run: cargo audit --deny warnings
 
   semver:
     name: Public API compatibility
