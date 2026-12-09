@@ -6,16 +6,22 @@ export function resolveCookieLocale<Locale extends string>(input: Record<string,
 }, matchLocale: (value: unknown) => Locale | undefined): Locale | undefined {
     const getCookie = input.getCookie;
     if (typeof getCookie === 'function') return matchLocale(getCookie(options.cookie.name));
-    for (const cookie of String(( input.cookie as string | undefined) ?? "").split(";")) {
-        const [rawName, ...rawValue] = cookie.trim().split("=");
-        if (rawName !== options.cookie.name)
-            continue;
-        try {
-            return matchLocale(decodeURIComponent(rawValue.join("=")));
+    const header = String(input.cookie ?? "");
+    const name = options.cookie.name;
+    let start = 0;
+    while (start < header.length) {
+        const separator = header.indexOf(";", start);
+        const pair = header.slice(start, separator < 0 ? undefined : separator).trim();
+        const equals = pair.indexOf("=");
+        if ((equals < 0 ? pair : pair.slice(0, equals)) === name) {
+            try {
+                return matchLocale(decodeURIComponent(equals < 0 ? "" : pair.slice(equals + 1)));
+            } catch {
+                return undefined;
+            }
         }
-        catch {
-            return undefined;
-        }
+        if (separator < 0) break;
+        start = separator + 1;
     }
     return undefined;
 }

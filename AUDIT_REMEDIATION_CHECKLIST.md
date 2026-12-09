@@ -1350,6 +1350,9 @@ TypeScript, and application/bundler imports select their capabilities.
       and complete Vite 7/8 consumers cover the change; compressed bytes grow slightly, with
       fewer header operations. The generic server writer selects the sink before serializing,
       preserves the framework setter receiver, and evaluates request overrides once.
+      The explicit cookie resolver scans one pair at a time and decodes only the first matching
+      value. All 33 web tests pass. Local medians for 60,000 scans fell from 400 to 108 ms
+      with a 32-cookie prefix and from 12 to 6 ms when the selected cookie came first.
       Broader capability/platform pruning remains open.
       Verify tree-shaken page graphs for unused
       platform operations and libraries; exact delivery remains GEN-A9/MOD-A4.

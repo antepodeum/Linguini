@@ -374,3 +374,23 @@ test('cookie resolution accepts framework reads without re-parsing stale headers
   const failure=new Error('cookie getter');
   assert.throws(()=>web.resolveLocaleSync({getCookie(){throw failure;}}),error=>error===failure);
 });
+
+test('raw locale cookies preserve the first match and decode only its value', () => {
+  const web=createWebLocaleI18n({
+    ...runtime,
+    normalizeLocale(value) {
+      if (value === 'a=b;c') return 'fr';
+      if (value === '') return 'ar';
+    },
+  },{locale:{sources:[cookieLocale({name:'LANG'})]}},environment);
+  for (const [cookie,locale] of [
+    ['broken=%GG; LANGUAGE=en; LANG=a%3Db%3Bc; LANG=ar','fr'],
+    ['ignored=%GG; LANG=a=b%3Bc','fr'],
+    [' ;\tLANG=fr ; LANG=ar','fr'],
+    ['LANG=%GG; LANG=fr','en'],
+    ['LANG ; LANG=fr','ar'],
+    ['LANG=; LANG=fr','ar'],
+    ['LANG =fr; LANG=ar','ar'],
+    ['LANGUAGE=fr; lang=ar','en'],
+  ]) assert.equal(web.resolveLocaleSync({cookie}),locale,cookie);
+});
