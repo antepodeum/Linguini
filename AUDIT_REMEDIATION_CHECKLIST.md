@@ -2532,6 +2532,11 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       The emitter selects and deduplicates numeric helpers from the typed number plans.
       Each used digit alphabet is projected once. Isolated and shared generated-module tests
       verify the selected scale, scientific, precision, and padding helpers.
+      Compact short and long styles share one divisor function when their scale boundaries
+      agree. They keep separate display layouts and each call observes its own input.
+      Ordinary, physical, and standalone outputs execute both styles. One-file English
+      Vite 7/8 consumers save 53 raw bytes each and 18/38 Brotli bytes. German uses two
+      distinct scale functions and both complete consumers retain their measured sizes.
       Significant helpers now combine every caller's shape before omitting first-digit scans,
       unreachable integer rounding, or derived fraction-limit checks (GEN-A84). Mixed ordinary
       callers preserve the general path regardless of request order. All 800 ICU expectations

@@ -1,11 +1,11 @@
-{% if plan.compact.dividers %}  const divisor = {{ name }}Divisor(decimal.integer.length - 1);
+{% if plan.compact.dividers %}  const divisor = {{ compact_divisor }}(decimal.integer.length - 1);
   const scaled = divisor === 0 ? decimal : scaleCompactAmount(decimal, divisor);
 {% endif %}{% set amount = "scaled" if plan.compact.dividers else "decimal" %}  {{ "let" if plan.compact.dividers else "const" }} rounded = {{ amount }}.integer === "0"
     ? roundTo2SignificantDigits({{ amount }})
     : roundGeneratedFraction({{ amount }}, {{ amount }}.integer.length === 1 ? 1 : 0);
 {% if plan.compact.tiers %}  const magnitude = rounded.integer.length{% if plan.compact.dividers %} + divisor{% endif %} - 1;
 {% endif %}{% if plan.compact.dividers %}  if (rounded.integer.length > scaled.integer.length) {
-    const newDivisor = {{ name }}Divisor(magnitude);
+    const newDivisor = {{ compact_divisor }}(magnitude);
     if (newDivisor !== divisor) {
       const end = rounded.integer.length + divisor - newDivisor;
       rounded = {

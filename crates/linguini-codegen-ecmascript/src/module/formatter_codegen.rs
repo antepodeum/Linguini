@@ -47,6 +47,7 @@ pub(super) fn formatter_data_declaration(
     }));
     let mut output = crate::templates::render("formatters/types", context! { needs_number });
     let mut numeric_bindings: Vec<(CompiledNumber, String)> = Vec::new();
+    let mut compact_divisors = std::collections::BTreeMap::new();
     let mut date_bindings: Vec<(DateFormatterPlan, String)> = Vec::new();
     let mut date_helpers = DateHelperRequirements::default();
     let mut week_plans = Vec::new();
@@ -69,7 +70,12 @@ pub(super) fn formatter_data_declaration(
                     continue;
                 }
                 let number = compile_number(selected, &mut digit_bindings);
-                output.push_str(&number.render(&name, export_helpers));
+                let divisor = compact::reuse_divisor(
+                    number.model.compact.as_deref(),
+                    &mut compact_divisors,
+                    &name,
+                );
+                output.push_str(&number.render_using_divisor(&name, export_helpers, divisor));
                 numeric_bindings.push((number, name));
             }
             Formatter::Date(_) => {

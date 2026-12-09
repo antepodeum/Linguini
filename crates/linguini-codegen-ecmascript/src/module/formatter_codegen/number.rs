@@ -16,10 +16,20 @@ pub(super) struct CompiledNumber {
 }
 
 impl CompiledNumber {
+    #[cfg(test)]
     pub fn render(&self, name: &str, exported: bool) -> String {
+        self.render_using_divisor(name, exported, None)
+    }
+
+    pub fn render_using_divisor(
+        &self,
+        name: &str,
+        exported: bool,
+        shared_compact_divisor: Option<&str>,
+    ) -> String {
         crate::templates::render(
             "formatters/number",
-            context! { name, exported, plan => self.values },
+            context! { name, exported, shared_compact_divisor, plan => self.values },
         )
     }
 }

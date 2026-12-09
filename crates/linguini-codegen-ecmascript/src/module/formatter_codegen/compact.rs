@@ -1,20 +1,42 @@
 use linguini_cldr::CompactPattern;
 use linguini_codegen::{CompactDecimalPlan, NumberAffixPlan};
 use minijinja::{context, Value};
+use std::collections::btree_map::Entry;
+use std::collections::BTreeMap;
+
+fn divisor_changes(plan: &CompactDecimalPlan) -> impl Iterator<Item = (u8, u8)> + '_ {
+    let mut previous = 0;
+    plan.tiers.iter().filter_map(move |tier| {
+        let divisor = tier.divisor_exponent;
+        if divisor == previous {
+            return None;
+        }
+        previous = divisor;
+        Some((tier.magnitude, divisor))
+    })
+}
+
+pub(super) fn reuse_divisor<'a>(
+    plan: Option<&CompactDecimalPlan>,
+    bindings: &'a mut BTreeMap<Vec<(u8, u8)>, String>,
+    formatter: &str,
+) -> Option<&'a str> {
+    let dividers: Vec<_> = divisor_changes(plan?).collect();
+    if dividers.is_empty() {
+        return None;
+    }
+    match bindings.entry(dividers) {
+        Entry::Occupied(entry) => Some(entry.into_mut()),
+        Entry::Vacant(entry) => {
+            entry.insert(format!("{formatter}Divisor"));
+            None
+        }
+    }
+}
 
 pub(super) fn project(plan: &CompactDecimalPlan, decimal: &NumberAffixPlan) -> Value {
-    let mut previous = 0;
-    let dividers: Vec<_> = plan
-        .tiers
-        .iter()
-        .filter_map(|tier| {
-            let divisor = tier.divisor_exponent;
-            if divisor == previous {
-                return None;
-            }
-            previous = divisor;
-            Some(context! { magnitude => tier.magnitude, divisor })
-        })
+    let dividers: Vec<_> = divisor_changes(plan)
+        .map(|(magnitude, divisor)| context! { magnitude, divisor })
         .collect();
     let decimal = context! {
         prefix => &decimal.prefix, suffix => &decimal.suffix,

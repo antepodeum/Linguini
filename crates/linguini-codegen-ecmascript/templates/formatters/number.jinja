@@ -1,6 +1,7 @@
 {% set zero_integer = plan.scientific_integer_digits == 0 and plan.primary_group is none and plan.min_significant is none -%}
-{% if plan.compact and plan.compact.dividers %}/** @param {number} magnitude */
-function {{ name }}Divisor(magnitude) {
+{% set compact_divisor = shared_compact_divisor or name ~ "Divisor" -%}
+{% if plan.compact and plan.compact.dividers and not shared_compact_divisor %}/** @param {number} magnitude */
+function {{ compact_divisor }}(magnitude) {
 {% for divider in plan.compact.dividers|reverse %}  if (magnitude >= {{ divider.magnitude }}) return {{ divider.divisor }};
 {% endfor %}  return 0;
 }
