@@ -2568,11 +2568,17 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       ASCII digits in literals or textual names through the original field-only path. ASCII date output
       omits digit support, and getter observations plus Date/string/timestamp output remain covered.
       Remaining helper specialization and exact composed-page delivery stay open.
-- [-] OPT-A5 — Verify generated structure and executed semantics together: forbid generic static-
+- [x] OPT-A5 — Verify generated structure and executed semantics together: forbid generic static-
       parameter formatter forwarding and allocating dispatch tables, inspect/minify real page
       graphs, and execute numeric/date/CLDR, function/form, sparse fallback, and SSR/hydration corpora.
       Preserve all meaningful coverage while replacing snapshots of the superseded generated shape.
       Keep optimization and SSR acceptance open until production generation and real consumers pass.
+      The production graph checks all nine generated locale runtimes and 27 minified page/locale
+      payloads for compiled formatter and plural operations. It rejects the generic dispatch
+      helper in semantic modules and executes the Russian delivery function with a tracked
+      selector, covering direct control flow, lazy coercion, and the absence of branch closures.
+      The same site profile runs numeric/date, form, sparse-fallback and production delivery
+      tests, including twelve browser and live-SSR checks.
       Explicitly formatted call arguments and inline payloads now validate and execute instead
       of silently losing annotations. Ordinary/physical graph regressions cover nested number,
       currency/date, and formatter chains, named calls, eager input order/coercion/errors, and

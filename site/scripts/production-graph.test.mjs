@@ -85,6 +85,8 @@ assert.deepEqual(
 );
 const sourceIds = new Set(generatedManifest.sources.map((source) => source.id));
 const runtimeModuleIds = new Set();
+const retiredFormatter = /\b(?:formatGenerated(?:Number|Currency|Date)|pluralOperandMatches)\s*\(/;
+const hostFormatter = /Intl\.(?:DateTimeFormat|NumberFormat|PluralRules)\b/;
 for (const [locale, runtime] of Object.entries(generatedManifest.message_runtimes)) {
   assert.ok(Array.isArray(runtime.source_ids), `${locale} runtime source ids are missing`);
   assert.ok(
@@ -94,11 +96,9 @@ for (const [locale, runtime] of Object.entries(generatedManifest.message_runtime
   const moduleId = `src/lib/generated/linguini/${runtime.module}`;
   assert.equal(runtimeModuleIds.has(moduleId), false, `duplicate runtime module ${moduleId}`);
   runtimeModuleIds.add(moduleId);
-  assert.equal(
-    statSync(join(siteRoot, moduleId)).isFile(),
-    true,
-    `${locale} runtime module is missing`
-  );
+  const source = readFileSync(join(siteRoot, moduleId), 'utf8');
+  assert.doesNotMatch(source, retiredFormatter, `${locale} retained a generic formatter or predicate`);
+  assert.doesNotMatch(source, hostFormatter, `${locale} delegated a compiled operation to a host formatter`);
 }
 
 assert.ok(
@@ -108,6 +108,7 @@ assert.ok(
 const semanticKeys = new Set();
 const semanticModuleIds = new Set();
 const semanticBindings = new Set();
+let deliveryDispatchChecked = false;
 for (const semantic of generatedManifest.message_semantics) {
   const key = `${semantic.locale}\0${semantic.kind}\0${semantic.name}`;
   assert.equal(semanticKeys.has(key), false, `duplicate semantic descriptor ${key}`);
@@ -128,6 +129,7 @@ for (const semantic of generatedManifest.message_semantics) {
   assert.equal(statSync(modulePath).isFile(), true, `${key} semantic module is missing`);
   assert.equal(statSync(`${modulePath}.map`).isFile(), true, `${key} semantic map is missing`);
   const source = readFileSync(modulePath, 'utf8');
+  assert.doesNotMatch(source, /\bselectBranch\s*\(/, `${key} retained generic dispatch`);
   const exportedBinding = semantic.kind === 'enum'
     ? /@typedef \{[^\n]+\} ([A-Za-z_$][\w$]*) \*\//.exec(source)?.[1]
     : /export (?:const|function) ([A-Za-z_$][\w$]*)/.exec(source)?.[1];
@@ -136,9 +138,21 @@ for (const semantic of generatedManifest.message_semantics) {
     assert.match(source, /export \{\};/, `${key} must remain a type-only module`);
     assert.doesNotMatch(source, /export (?:const|function)/, `${key} emitted an enum runtime`);
   }
+  if (semantic.locale === 'ru' && semantic.kind === 'function' && semantic.name === 'main.Delivered') {
+    assert.match(source, /\b(?:if|switch)\s*\(/, 'delivery must use direct control flow');
+    assert.doesNotMatch(source, /=>|new Map\(|Object\.fromEntries\(/, 'delivery dispatch must not allocate branches');
+    const {[exportedBinding]: deliver} = await import(pathToFileURL(modulePath).href);
+    let reads = 0;
+    const gender = { toString() { reads++; return 'female'; } };
+    assert.equal(deliver(1, gender), 'Доставлена');
+    assert.equal(deliver(2, gender), 'Доставлено');
+    assert.equal(reads, 1, 'only the selected plural branch may read gender');
+    deliveryDispatchChecked = true;
+  }
   semanticBindings.add(exportedBinding);
 }
 assert.ok(semanticModuleIds.size > 0, 'no shared semantic modules were generated');
+assert.ok(deliveryDispatchChecked, 'the Russian delivery function is missing');
 
 // Static application references must stay exact. Locale loading is a separate
 // concern and must not turn an exact message access into an unresolved or
@@ -378,6 +392,8 @@ for (const [route,expected] of [['/chunk-lab',chunkLabExpectedMessages],['/',mai
     const source = readFileSync(join(clientOutputRoot,file),'utf8');
     assert.doesNotMatch(source, /(?:^|[;\n}])\s*import\b|main\.[a-z_]+/,
       `${route}/${locale} must be self-contained and omit canonical message paths`);
+    assert.doesNotMatch(source, hostFormatter,
+      `${route}/${locale} must use compiled formatter and plural operations`);
     const {messages} = await import(pathToFileURL(join(clientOutputRoot,file)).href);
     assert.deepEqual(Object.keys(messages).sort(), expected.map(name => String(messageIds.get(name))).sort(),
       `${route}/${locale} is not its exact surviving message closure`);
