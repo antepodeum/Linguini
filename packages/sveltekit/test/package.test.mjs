@@ -74,6 +74,8 @@ function checkKitControls(controls:ReturnType<typeof createControls<'en'|'fr'>>)
   void controls.setLocale('fr',{state:{}});
   // @ts-expect-error Unknown PageState properties are rejected.
   void controls.setLocale('fr',{state:{activeTab:'shop',extra:true}});
+  // @ts-expect-error Scroll policy stays a boolean after packaging.
+  void controls.setLocale('fr',{noScroll:'yes'});
   // @ts-expect-error Framework controls inherit the explicit SEO boundary.
   void (()=>controls.alternateLinks('/'));
   // @ts-expect-error Framework controls omit optional link-safety methods.

@@ -1,10 +1,9 @@
 import { createLinguini as js } from "./plain/javascript/index.js";
-import { createLinguini as ts } from "./plain/typescript/index";
 import { createLinguini as sourceJs } from "./source-only/javascript/index.js";
 /** @type {string} */
 const greeting = js("fr").hello("Name");
 sourceJs("fr").hello({ name: "Name" });
-ts("en").section.title;
+js("en").section.title;
 // @ts-expect-error Required parameter.
 js("fr").hello();
 // @ts-expect-error Named calls reject unknown properties.

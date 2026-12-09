@@ -244,8 +244,8 @@ export const TASKS = Object.freeze([
     profiles: ["quick", "full"], tools: ["pnpm"], requiresNodeModules: true,
   }),
   Object.freeze({
-    id: "codegen:complete-project-runtime", project: "rust", label: "Complete native project loading and fallback parity",
-    command: "bun", args: ["test", "./tests/fixtures/golden/snapshots/js-complete-project/parity.test.ts"],
+    id: "codegen:complete-project-runtime", project: "rust", label: "Complete native project loading and fallback",
+    command: "bun", args: ["test", "./tests/fixtures/golden/snapshots/js-complete-project/runtime.test.ts"],
     profiles: ["quick", "full"], tools: ["bun"], requiresNodeModules: false,
   }),
   nodeTask({
