@@ -4,6 +4,11 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Plural branch hovers
+
+Wildcard and `other` hovers now show integers that reach the branch under the same dispatch
+rules as the generated message. This also applies to plural selectors inside inline branch bodies.
+
 ## Lazy exports with nested imports
 
 Adapters using `deferredVariants` can now split a lazy module that itself imports another

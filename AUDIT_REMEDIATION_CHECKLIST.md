@@ -936,6 +936,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       forward enum and primitive aliases. Schema validation, IR reference checks, editor hovers,
       and CLI sampling/rendering share an iterative alias index. Each lookup reuses the terminal
       type. Diagnostics retain the path from the queried alias to its cycle. The CLI and editor
+      use the compiler's dispatch precedence for plural branch examples. Twelve editor cases
+      cover explicit categories, both fallbacks, and nested inline selectors.
+      The CLI and editor
       take typed primitive samples from
       the same catalogue, including date strings and numeric epochs. Locale hovers use the
       authored placeholder instead of reinterpreting a call or formatter. Ordinary JavaScript

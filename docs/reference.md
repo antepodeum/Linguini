@@ -910,6 +910,9 @@ delivery(fruit: Fruit, size: Size, count: Number)
 
 Schema hovers show the first example input used by `linguini generate` for each primitive
 type. Text and ISO date examples appear in quotes. Enum examples use the first declared variant.
+A plural branch hover lists up to twelve integers from 0 through 200 that select that branch
+in the document’s locale. For example, Russian `one` and `_` branches send `1` to `one`
+and `0`, `2`, and `5` to `_`. An explicit category takes precedence over either fallback.
 
 Generated parameterized messages have two equivalent call forms. The positional
 form preserves the schema parameter order. The named-object form uses the same

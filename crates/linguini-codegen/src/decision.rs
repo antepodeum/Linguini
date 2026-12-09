@@ -23,11 +23,12 @@ impl<Selector: Clone + PartialEq, Result: Clone + PartialEq> Decision<Selector, 
     /// The selector stays in the plan even when every branch has the same result:
     /// evaluating it may be observable or reject an invalid input.
     pub fn branch(selector: Selector, branches: Vec<(String, Self)>) -> Self {
-        let fallback = branches
-            .iter()
-            .find(|(key, _)| key == "_")
-            .or_else(|| branches.iter().find(|(key, _)| key == "other"))
-            .map(|(_, result)| result);
+        let fallback = linguini_core::select_dispatch_branch(None, |candidate| {
+            branches
+                .iter()
+                .find(|(key, _)| key == candidate)
+                .map(|(_, result)| result)
+        });
         let mut arms: Vec<DecisionArm<Selector, Result>> = Vec::new();
         for (key, result) in &branches {
             if key == "_" || Some(result) == fallback {

@@ -687,11 +687,9 @@ fn matching_function_branch<'a>(
     branches: &'a [IrFunctionBranch],
     key: &str,
 ) -> Option<&'a IrFunctionBranch> {
-    branches
-        .iter()
-        .find(|branch| branch.key == key)
-        .or_else(|| branches.iter().find(|branch| branch.key == "_"))
-        .or_else(|| branches.iter().find(|branch| branch.key == "other"))
+    linguini_core::select_dispatch_branch(Some(key), |candidate| {
+        branches.iter().find(|branch| branch.key == candidate)
+    })
 }
 
 fn dispatch_parameter_indices(
@@ -745,26 +743,16 @@ fn select_branch(
     } else {
         selector.to_owned()
     };
-    let branch = branches
-        .iter()
-        .copied()
-        .find(|branch| branch.keys.iter().any(|candidate| candidate == &key))
-        .or_else(|| {
-            branches
-                .iter()
-                .copied()
-                .find(|branch| branch.keys.iter().any(|candidate| candidate == "_"))
-        })
-        .or_else(|| {
-            branches
-                .iter()
-                .copied()
-                .find(|branch| branch.keys.iter().any(|candidate| candidate == "other"))
-        })
-        .ok_or_else(|| RenderError::MissingBranch {
-            owner: owner.to_owned(),
-            selector: key,
-        })?;
+    let branch = linguini_core::select_dispatch_branch(Some(&key), |candidate| {
+        branches
+            .iter()
+            .copied()
+            .find(|branch| branch.keys.iter().any(|key| key == candidate))
+    })
+    .ok_or_else(|| RenderError::MissingBranch {
+        owner: owner.to_owned(),
+        selector: key,
+    })?;
     renderer.render_text(&branch.value, context, inputs, depth + 1)
 }
 

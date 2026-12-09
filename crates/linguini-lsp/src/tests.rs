@@ -207,6 +207,53 @@ fn hover_on_inline_plural_branch_lists_locale_samples() {
 }
 
 #[test]
+fn plural_hover_samples_follow_explicit_keys_and_the_selected_fallback() {
+    for (body, key, label, expected) in [
+        (
+            "one => A\n  _ => B",
+            "_",
+            "fallback",
+            "0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12",
+        ),
+        (
+            "one => A\n  other => B",
+            "other",
+            "fallback",
+            "0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12",
+        ),
+        (
+            "one => A\n  other => B\n  _ => C",
+            "other",
+            "category `other`",
+            "no integer samples in 0..=200",
+        ),
+        (
+            "few => A\n  other => B\n  _ => C",
+            "_",
+            "fallback",
+            "0, 1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14",
+        ),
+    ] {
+        for source in [
+            format!("fn Count(Plural) {{\n  {body}\n}}\n"),
+            format!("items = {{fn(Plural(n)) {{\n  {body}\n}}}}\n"),
+            format!(
+                "items = {{fn(Gender(g)) {{\n  _ => {{fn(Plural(n)) {{\n  {body}\n}}}}\n}}}}\n"
+            ),
+        ] {
+            let offset = source.rfind(&format!("{key} =>")).unwrap();
+            let document = LinguiniDocument::new("file:///ru.lgl", "linguini-locale", source);
+            let hover = hover_at(&document, offset).expect("plural branch hover");
+            assert!(hover.contains(&format!("Locale `ru` {label}")), "{hover}");
+            assert!(
+                hover.contains(&format!("Sample numbers: {expected}")),
+                "{hover}"
+            );
+        }
+    }
+}
+
+#[test]
 fn hover_finds_inline_plural_inside_nested_function_dispatch() {
     let document = LinguiniDocument::new(
         "file:///ru.lgl",

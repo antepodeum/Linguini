@@ -153,6 +153,12 @@ fn expression_plural_branch_hover(
         ) {
             return Some(hover);
         }
+        if let Some(hover) = branches
+            .iter()
+            .find_map(|branch| function_branch_plural_hover(branch, offset, locale, rules))
+        {
+            return Some(hover);
+        }
         for input in inputs {
             let value = match input {
                 InlineFunctionInput::Binding { value, .. }
@@ -183,7 +189,8 @@ fn dispatch_plural_branch_hover(
         if dispatch_type == Some("Plural") && contains(branch.key.span, offset) {
             return Some(plural_samples_hover(
                 function_name,
-                &branch.key.value,
+                branch,
+                branches,
                 locale,
                 rules,
             ));
@@ -234,33 +241,47 @@ fn inline_dispatch_types(inputs: &[InlineFunctionInput]) -> Vec<Option<&str>> {
 
 fn plural_samples_hover(
     function_name: &str,
-    branch: &str,
+    branch: &FunctionBranch,
+    branches: &[FunctionBranch],
     locale: &str,
     rules: &linguini_cldr::CompiledPluralRules,
 ) -> String {
-    let category = if branch == "_" { "other" } else { branch };
-    let samples = plural_samples_for_category(rules, category);
-    let sample_text = if samples.is_empty() {
-        "no integer samples in 0..200".to_owned()
-    } else {
-        samples.join(", ")
+    let lookup = |key: &str| {
+        branches
+            .iter()
+            .find(|sibling| sibling.key.value == key)
+            .map(|sibling| sibling.key.span)
     };
-    format!(
-        "plural branch `{branch}` in `{function_name}`\n\nLocale `{locale}` category `{category}`\n\nSample numbers: {sample_text}"
-    )
-}
-
-fn plural_samples_for_category(
-    rules: &linguini_cldr::CompiledPluralRules,
-    category: &str,
-) -> Vec<String> {
-    (0..=200)
+    let selects_branch =
+        |key| linguini_core::select_dispatch_branch(key, lookup) == Some(branch.key.span);
+    let categories: Vec<_> = rules
+        .categories
+        .iter()
+        .map(|rule| rule.category)
+        .chain(std::iter::once("other"))
+        .filter(|category| selects_branch(Some(*category)))
+        .collect();
+    let samples: Vec<_> = (0..=200)
         .map(|number| number.to_string())
         .filter(|sample| {
             rules
                 .category_for(sample)
-                .is_ok_and(|candidate| candidate == category)
+                .is_ok_and(|category| categories.contains(&category))
         })
         .take(12)
-        .collect()
+        .collect();
+    let sample_text = if samples.is_empty() {
+        "no integer samples in 0..=200".to_owned()
+    } else {
+        samples.join(", ")
+    };
+    let key = &branch.key.value;
+    let label = if selects_branch(None) {
+        format!("Locale `{locale}` fallback")
+    } else {
+        format!("Locale `{locale}` category `{key}`")
+    };
+    format!(
+        "plural branch `{key}` in `{function_name}`\n\n{label}\n\nSample numbers: {sample_text}"
+    )
 }

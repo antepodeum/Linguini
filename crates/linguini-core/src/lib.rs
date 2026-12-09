@@ -13,6 +13,17 @@ pub use samples::PrimitiveExample;
 mod utc_offset;
 pub use utc_offset::UtcOffset;
 
+/// Select an explicit dispatch key first, then the wildcard, then the `other` fallback.
+/// Pass `None` to resolve only the fallback when compiling a dynamic selector.
+pub fn select_dispatch_branch<T>(
+    key: Option<&str>,
+    mut lookup: impl FnMut(&str) -> Option<T>,
+) -> Option<T> {
+    key.and_then(&mut lookup)
+        .or_else(|| lookup("_"))
+        .or_else(|| lookup("other"))
+}
+
 /// Shared formatter choices and validated open option values.
 pub mod formatting;
 

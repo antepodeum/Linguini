@@ -60,12 +60,9 @@ fn lower_function_dispatch<Selector: Clone + PartialEq, Result: Clone + PartialE
 ) -> Decision<Selector, Result> {
     let selector = selectors.get(depth).copied();
     if selector.is_none() {
-        if let Some(branch) = branches
-            .iter()
-            .find(|branch| branch.key == "undefined")
-            .or_else(|| branches.iter().find(|branch| branch.key == "_"))
-            .or_else(|| branches.iter().find(|branch| branch.key == "other"))
-        {
+        if let Some(branch) = linguini_core::select_dispatch_branch(Some("undefined"), |key| {
+            branches.iter().find(|branch| branch.key == key)
+        }) {
             return lower_function_value(
                 selectors,
                 &branch.value,
