@@ -80,3 +80,57 @@ console.log('ok');
     );
     assert_eq!(execute_project(&files, &script), "ok");
 }
+
+#[test]
+fn currency_names_keep_only_the_selected_names_and_project_rounded_digits() {
+    let schema_source =
+        "type Yen = Decimal @currency(code = JPY, display = name)\nroot(amount: Yen)\n";
+    let locale_source = "root = {amount}\n";
+    let schema = lower_schema(&parse_schema_in(schema_source, SourceId(1)).unwrap());
+    let locales = [EcmaLocaleModule {
+        locale: "ru".into(),
+        module: lower_locale(&parse_locale_in(locale_source, SourceId(2)).unwrap()),
+    }];
+    let project = ValidatedEcmaProject::try_new(&schema, &locales, &project_options("ru")).unwrap();
+    let sources = [
+        crate::EcmaSource::new(SourceId(1), "schema.lgs", schema_source),
+        crate::EcmaSource::new(SourceId(2), "ru.lgl", locale_source),
+    ];
+    let (files, physical) = root_project_artifacts("ru", &project, &sources);
+    for path in ["locales/ru/_runtime.js", "standalone.js"] {
+        let contents = &files
+            .iter()
+            .find(|file| file.path == path)
+            .unwrap()
+            .contents;
+        assert_eq!(contents.matches("parseGeneratedDecimal(value);").count(), 1);
+        assert!(contents.contains("rounded.integer.slice(-2)"));
+        assert!(contents.contains("японская иена"));
+        assert!(!contents.contains("Intl."));
+        assert!(!contents.contains("compactExponent"));
+        assert!(!contents.contains("visibleFractionDigits"));
+        assert!(!contents.contains("доллар США"));
+    }
+    let script = format!(
+        r#"
+import assert from 'node:assert/strict';
+const ordinary=await import('./locales/ru.js');
+const physical=await import({physical:?});
+const standalone=await import('./standalone.js');
+Intl.NumberFormat=class{{constructor(){{throw Error('no host formatter');}}}};
+for(const render of [ordinary.root, physical.message, standalone.message]) {{
+  assert.equal(render('0.5'),'1 японская иена');
+  assert.equal(render({{amount:'21.499'}}),'21 японская иена');
+  assert.equal(render(22n),'22 японские иены');
+  assert.equal(render('-24.5'),'-25 японских иен');
+  assert.equal(render(-0),'-0 японских иен');
+  let reads=0;
+  assert.equal(render({{[Symbol.toPrimitive](hint){{assert.equal(hint,'string');reads++;return '21.1';}}}}),'21 японская иена');
+  assert.equal(reads,1);
+  assert.throws(()=>render('bad currency amount'),RangeError);
+}}
+console.log('ok');
+"#
+    );
+    assert_eq!(execute_project(&files, &script), "ok");
+}

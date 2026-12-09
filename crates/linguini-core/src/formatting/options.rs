@@ -167,7 +167,7 @@ impl FormatterOption {
             Self::NumberStyle => "decimal, percent, permille, scientific, or engineering",
             Self::CurrencyCode => "a three-letter currency code",
             Self::Accounting => "`true` or `false`",
-            Self::CurrencyDisplay => "symbol, code, or narrowSymbol",
+            Self::CurrencyDisplay => "symbol, code, narrowSymbol, or name",
             Self::CurrencyUsage => "standard or cash",
             Self::DateStyle | Self::TimeStyle => "full, long, medium, or short",
             Self::Skeleton => "a nonempty sequence of ASCII field letters",

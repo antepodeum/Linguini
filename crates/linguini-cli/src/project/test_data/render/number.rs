@@ -110,10 +110,34 @@ pub(super) fn format_number_plan(
     } else {
         format!("{grouped}{}{}", plan.decimal_symbol, decimal.fraction)
     };
-    let (prefix, suffix) = if decimal.negative {
-        (&plan.affixes.negative_prefix, &plan.affixes.negative_suffix)
+    let affixes = if let Some(selection) = &plan.currency_affixes {
+        let operands = super::ExactPluralOperands::from_decimal_parts(
+            decimal.integer.clone(),
+            decimal.fraction.clone(),
+            0,
+        );
+        if selection
+            .guards
+            .iter()
+            .all(|guard| super::exact_plural_relation_matches(guard, &operands))
+        {
+            selection
+                .branches
+                .iter()
+                .find_map(|(rule, affix)| {
+                    super::exact_plural_rule_matches(rule, &operands).then_some(affix)
+                })
+                .unwrap_or(&plan.affixes)
+        } else {
+            &plan.affixes
+        }
     } else {
-        (&plan.affixes.prefix, &plan.affixes.suffix)
+        &plan.affixes
+    };
+    let (prefix, suffix) = if decimal.negative {
+        (&affixes.negative_prefix, &affixes.negative_suffix)
+    } else {
+        (&affixes.prefix, &affixes.suffix)
     };
     let digits = linguini_codegen::decimal_digit_symbols(plan.digits)
         .ok_or_else(|| missing_cldr_data("numeric symbols", locale))?;

@@ -1,3 +1,5 @@
-  {% if not assign %}const {% endif %}integerTail = decimalPosition <= 0 || decimalPosition - digitCount >= {{ width }} ? 0{{ "n" if width > 15 }}
+{% if rounded %}  const integerTail = {{ "BigInt" if width > 15 else "Number" }}(rounded.integer.slice(-{{ width }}));
+{% else %}  {% if not assign %}const {% endif %}integerTail = decimalPosition <= 0 || decimalPosition - digitCount >= {{ width }} ? 0{{ "n" if width > 15 }}
     : {{ "BigInt" if width > 15 else "Number" }}(digits.slice(Math.max(0, decimalPosition - {{ width }}), decimalPosition)
       + (decimalPosition > digitCount ? "0".repeat(decimalPosition - digitCount) : ""));
+{% endif -%}

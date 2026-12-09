@@ -4,6 +4,8 @@ use linguini_cldr::{Operand, PluralRules, Relation};
 use minijinja::context;
 
 mod operands;
+mod rounded;
+pub(crate) use rounded::rounded_affix_selection;
 pub(crate) mod predicate;
 
 /// Target representations selected from the complete classifier's comparison requirements.
@@ -124,33 +126,19 @@ fn generate_plural_plan(
     );
     let integer_tail_digits = requirements.integer_tail_digits();
     let numbers = NumericOperands::for_requirements(&requirements);
-    let integer_tail = integer_tail_digits.is_some();
     let native_integer_modulus =
         suffix_modulus.filter(|_| integer_tail_digits.is_some_and(|digits| digits <= 15));
     let native_fractional_other = integral_guard || no_visible_fraction;
     let mut defined_moduli = Vec::new();
-    let mut bindings = operands::Bindings::new(integer_tail_digits, numbers, no_visible_fraction);
+    let mut bindings =
+        operands::Bindings::new(integer_tail_digits, numbers, no_visible_fraction, false);
     let mut take_moduli = |requirements: &linguini_codegen::PluralRequirements| {
-        requirements
-            .moduli()
-            .iter()
-            .filter_map(|expression| {
-                let name = modulo_name(
-                    expression.operand,
-                    expression.modulo,
-                    numbers.tail_digits(expression.operand, integer_tail_digits),
-                )?;
-                if defined_moduli.contains(&name) {
-                    return None;
-                }
-                defined_moduli.push(name.clone());
-                Some(context! {
-                    name, binding => operand_binding(expression.operand, integer_tail),
-                    modulo => expression.modulo,
-                    bigint => numbers.bigint(expression.operand),
-                })
-            })
-            .collect::<Vec<_>>()
+        take_moduli(
+            requirements,
+            integer_tail_digits,
+            numbers,
+            &mut defined_moduli,
+        )
     };
     let guards = remaining_guards
         .iter()
@@ -199,6 +187,35 @@ fn generate_plural_plan(
             name => function_name, exported, categories, guards, fallback, constant_numeric_result, integral_guard, no_visible_fraction, native_integer_modulus, native_fractional_other, integer_input,
         },
     )
+}
+
+fn take_moduli(
+    requirements: &linguini_codegen::PluralRequirements,
+    integer_tail_digits: Option<usize>,
+    numbers: NumericOperands,
+    defined: &mut Vec<String>,
+) -> Vec<minijinja::Value> {
+    requirements
+        .moduli()
+        .iter()
+        .filter_map(|expression| {
+            let name = modulo_name(
+                expression.operand,
+                expression.modulo,
+                numbers.tail_digits(expression.operand, integer_tail_digits),
+            )?;
+            if defined.contains(&name) {
+                return None;
+            }
+            defined.push(name.clone());
+            Some(context! {
+                name,
+                binding => operand_binding(expression.operand, integer_tail_digits.is_some()),
+                modulo => expression.modulo,
+                bigint => numbers.bigint(expression.operand),
+            })
+        })
+        .collect()
 }
 
 fn relation_test(

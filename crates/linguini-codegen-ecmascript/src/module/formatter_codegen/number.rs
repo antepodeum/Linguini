@@ -70,7 +70,12 @@ pub(super) fn compile_number(
         )
     };
     let digit_helper = digit_bindings.binding(plan.digits);
+    let currency_affixes = plan
+        .currency_affixes
+        .as_deref()
+        .map(|selection| crate::plural::rounded_affix_selection(selection, &plan.affixes));
     let values = context! {
+        currency_affixes,
         output, prefix => &plan.affixes.prefix, suffix => &plan.affixes.suffix,
         negative_prefix => &plan.affixes.negative_prefix, negative_suffix => &plan.affixes.negative_suffix,
         min_integer => plan.min_integer_digits, min_fraction => plan.minimum_fraction_digits(),

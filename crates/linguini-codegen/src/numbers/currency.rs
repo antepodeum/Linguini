@@ -85,14 +85,19 @@ impl NumberFormatPlan {
         let currency = compiled_currency_formatting(locale)?;
         let fraction = compiled_currency_fraction(code)?;
         let symbol = match display {
-            CurrencyDisplay::Symbol => compiled_currency_symbol(locale, code).unwrap_or(code),
+            CurrencyDisplay::Symbol => Some(compiled_currency_symbol(locale, code).unwrap_or(code)),
             CurrencyDisplay::NarrowSymbol => {
-                compiled_currency_narrow_symbol(locale, code).unwrap_or(code)
+                Some(compiled_currency_narrow_symbol(locale, code).unwrap_or(code))
             }
-            CurrencyDisplay::Code => code,
+            CurrencyDisplay::Code => Some(code),
+            CurrencyDisplay::Name => None,
         };
-        let markers = CurrencyMarkers::new(locale, Some(symbol), Some(code));
-        let mut pattern = select_pattern(&currency, markers, accounting);
+        let markers = CurrencyMarkers::new(locale, symbol, Some(code));
+        let mut pattern = if display == CurrencyDisplay::Name {
+            numbers.decimal_pattern
+        } else {
+            select_pattern(&currency, markers, accounting)
+        };
         let (digits, rounding) = if cash {
             (fraction.cash_digits, fraction.cash_rounding)
         } else {
@@ -105,7 +110,11 @@ impl NumberFormatPlan {
             group_symbol: currency.group_symbol,
             ..numbers
         };
-        Self::compile(&pattern, markers, &numbers, Some(&rounding.to_string()))
+        let mut plan = Self::compile(&pattern, markers, &numbers, Some(&rounding.to_string()))?;
+        if display == CurrencyDisplay::Name {
+            plan.select_currency_names(locale, code)?;
+        }
+        Some(plan)
     }
 }
 

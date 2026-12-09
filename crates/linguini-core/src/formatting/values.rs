@@ -101,6 +101,8 @@ closed_values! {
         Code => ["code"],
         /// Narrow locale symbol with standard-symbol fallback.
         NarrowSymbol => ["narrowSymbol"],
+        /// Localized currency display name with cardinal inflection.
+        Name => ["name"],
     }
 }
 

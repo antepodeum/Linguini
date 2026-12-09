@@ -14,6 +14,7 @@ pub(super) struct Bindings {
     has_fraction: bool,
     integer_width: Option<usize>,
     no_visible_fraction: bool,
+    rounded: bool,
     numbers: NumericOperands,
 }
 
@@ -22,12 +23,14 @@ impl Bindings {
         integer_width: Option<usize>,
         numbers: NumericOperands,
         no_visible_fraction: bool,
+        rounded: bool,
     ) -> Self {
         Self {
             defined: BTreeSet::new(),
             has_fraction: false,
             integer_width,
             no_visible_fraction,
+            rounded,
             numbers,
         }
     }
@@ -59,7 +62,7 @@ impl Bindings {
                 HasFractionFromValue
             } else if available(TrimmedFraction) {
                 HasFractionFromTrimmed
-            } else if available(Fraction) {
+            } else if self.rounded || available(Fraction) {
                 HasFractionFromFraction
             } else {
                 HasFractionFromDigits
@@ -71,6 +74,10 @@ impl Bindings {
         let mut output = String::new();
         for fragment in needed {
             if self.defined.insert(fragment) {
+                if self.rounded && matches!(fragment, Digits | Integer | Fraction) {
+                    // The formatter already owns the rounded integer and displayed fraction.
+                    continue;
+                }
                 let values = match fragment {
                     IntegerTail if self.no_visible_fraction => {
                         use crate::templates::whole_tail;
@@ -83,11 +90,13 @@ impl Bindings {
                         continue;
                     }
                     IntegerTail => {
-                        context! { width => self.integer_width, assign => assign_tail }
+                        context! { width => self.integer_width, assign => assign_tail, rounded => self.rounded }
                     }
-                    IntegerValue => context! { use_number => self.numbers.integer },
+                    IntegerValue => {
+                        context! { use_number => self.numbers.integer, rounded => self.rounded }
+                    }
                     FractionTail => {
-                        context! { use_number => self.numbers.fraction, width => self.numbers.fraction_tail_digits }
+                        context! { use_number => self.numbers.fraction, width => self.numbers.fraction_tail_digits, rounded => self.rounded }
                     }
                     FractionValue | HasFractionFromValue => {
                         context! { use_number => self.numbers.fraction }

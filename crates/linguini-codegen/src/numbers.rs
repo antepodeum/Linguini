@@ -7,6 +7,8 @@ use linguini_core::formatting::NumberStyle;
 
 mod currency;
 use currency::CurrencyMarkers;
+mod currency_units;
+pub use currency_units::CurrencyAffixSelection;
 mod scientific;
 
 pub use scientific::NumberScientificPlan;
@@ -41,6 +43,8 @@ pub struct NumberGroupingPlan {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NumberFormatPlan {
     pub affixes: NumberAffixPlan,
+    /// Ordered affix choices after rounding a currency amount to its display precision.
+    pub currency_affixes: Option<Box<CurrencyAffixSelection>>,
     pub min_integer_digits: u8,
     pub min_fraction_digits: u8,
     pub max_fraction_digits: u8,
@@ -242,6 +246,7 @@ impl NumberFormatPlan {
                 negative_prefix,
                 negative_suffix,
             },
+            currency_affixes: None,
             min_integer_digits: scientific
                 .as_ref()
                 .map_or(positive.min_integer_digits, |plan| plan.integer_digits),

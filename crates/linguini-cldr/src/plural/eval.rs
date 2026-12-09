@@ -16,7 +16,8 @@ impl PluralRule {
 }
 
 impl Relation {
-    fn matches(&self, operands: &PluralOperands) -> bool {
+    /// Evaluate this relation with already projected operands.
+    pub fn matches(&self, operands: &PluralOperands) -> bool {
         let value = self.expression.evaluate(operands);
         match self.operator {
             RelationOperator::Equal => self.ranges.contains_integer(value),

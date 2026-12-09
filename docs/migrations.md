@@ -31,6 +31,12 @@ Editor completion includes these and the other standalone date skeletons.
 Use `@date(skeleton = g)` for the CLDR day count at local midnight. Add a fixed
 `time_zone` to change when the count advances, or repeat `g` to set the minimum digit width.
 
+## Currency display names
+
+Use `@currency(code = USD, display = name)` to print the localized currency name.
+Rebuild generated output to use the new display option. The name follows the rounded
+displayed value, so the pinned currency precision also determines its cardinal form.
+
 ## Web application base paths
 
 A web environment base of `//app///` now resolves to `/app` for locale resolution, links,

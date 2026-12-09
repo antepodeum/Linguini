@@ -202,6 +202,7 @@ fn environment() -> &'static EcmaTemplateEngine {
             "formatters/types",
             "formatter_call",
             "formatters/number",
+            "formatters/currency_unit",
             "formatters/number_fraction",
             "formatters/number_padding",
             "dispatch_function",

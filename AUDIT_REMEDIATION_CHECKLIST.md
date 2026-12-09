@@ -663,11 +663,20 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       scaling, and padding. Decimal/currency generation now honors localized numeric affixes
       and minimum grouping thresholds after rounding; native previews use the same thresholds.
       Five-sign narrow currency slots resolve from the locale and code before emission, including
-      mixed standard/narrow/ISO affixes and letter-boundary selection. Three-sign display names
-      still need plural-dependent lowering.
+      mixed standard/narrow/ISO affixes and letter-boundary selection.
       Pinned currency name and unit-layout records now compile into 259 shared name tables.
       Name and layout fallbacks resolve independently by locale and cardinal category.
       The offline regeneration check passes and previous CLDR records retain identical bytes.
+      `display = name` selects plural-dependent affixes from the rounded decimal digits.
+      Fixed visible precision folds constant predicates. Generated code projects just the
+      required operands and uses direct returns with the selected names. All 238 corpus
+      cases run through six native and generated source paths. One wide Russian amount is
+      checked against the exact pinned rule and retains ICU's different result in the fixture.
+      Strict checked JS and declaration-only TypeScript pass. All 1,137 workspace tests and
+      nine site gates pass, including the English and French SSR, hydration, and no-JS fixture.
+      The formatter fixture adds one used message to its existing locale file. The English
+      file grows by 43 Brotli bytes and the French file by 107 bytes.
+      Compact formats and remaining pattern combinations stay open.
       Currency separators also resolve pinned `currencyDecimal`/`currencyGroup` overrides during
       compilation, independently of ordinary number symbols. Generated/native comparisons cover
       Austrian German and Swiss French alongside the existing digit-system corpus.

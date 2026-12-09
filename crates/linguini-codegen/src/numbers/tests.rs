@@ -113,7 +113,7 @@ fn currency_displays_preserve_default_symbols_and_select_code_letter_boundaries(
         NumberFormatPlan::parse_currency_with_display("en", "USD", true, "code").unwrap();
     assert_eq!(accounting.affixes.negative_prefix, "(USD\u{a0}");
     assert_eq!(accounting.affixes.negative_suffix, ")");
-    for display in ["", "Code", "name", "NarrowSymbol"] {
+    for display in ["", "Code", "Name", "NarrowSymbol"] {
         assert!(
             NumberFormatPlan::parse_currency_with_display("en", "USD", false, display).is_none()
         );

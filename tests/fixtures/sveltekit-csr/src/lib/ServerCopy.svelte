@@ -14,6 +14,7 @@
 <p data-style-scientific>{l.main.scientific(1234.5)}</p>
 <p data-style-engineering>{l.main.engineering('12345.678')}</p>
 <p data-currency-code>{l.main.currency_code({value:'1.005'})}</p>
+<p data-currency-name>{l.main.currency_name({value:'1.005'})}|{l.main.currency_name('2.5')}</p>
 <p data-narrow-currency>{l.main.narrow_currency('1234.5')}</p>
 <p data-standard-currency>{l.main.standard_currency('1234.5')}</p>
 <p data-precise-stamp>{l.main.precise_stamp('2024-01-01T00:00:00.123Z')}</p>

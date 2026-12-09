@@ -694,8 +694,13 @@ surface. Current guarantees are:
   digits. CZK cash uses zero fraction digits. Omitted usage and `usage = standard` keep
   standard currency precision. Cash and standard requests share an implementation when their
   pinned precision and rounding are identical. Usage works through the same aliases, calls,
-  previews, and SSR paths; other usage values fail validation. Currency display-name/plural
-  forms are not exposed.
+  previews, and SSR paths; other usage values fail validation.
+  `display = name` uses the pinned currency name and its placement in the locale. The
+  cardinal form follows the rounded amount and its visible fraction digits. For example,
+  English formats `1` as `1.00 US dollars` for USD and `1 Japanese yen` for JPY.
+  A code with no localized name prints the code. This display uses the locale's ordinary
+  decimal sign and grouping pattern with currency separators and precision. It applies
+  cash rounding when requested.
 - `@date` accepts a valid `Date`, epoch-millisecond number, ISO `YYYY-MM-DD`, or
   ISO date-time string. Years may also use a sign followed by exactly six digits, such as
   `-000001` or `+010000`; `-000000` is invalid. The identified UTC instant must stay within

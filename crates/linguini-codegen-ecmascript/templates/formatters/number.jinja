@@ -39,9 +39,9 @@
 {% endif %}{% if plan.output.localize %}  const localized = {{ plan.output.formatted }}.replace(/\d/g, {{ plan.digit_helper }});
 {% endif %}{% if plan.exponent_digits is not none %}  const exponentDigits = String(Math.abs(exponent)){% if plan.exponent_digits > 1 %}.padStart({{ plan.exponent_digits }}, "0"){% endif %};
   const scientific = {{ plan.output.numeric }} + {{ plan.exponential_symbol|js }} + (exponent < 0 ? {{ plan.minus_sign|js }} : {{ plan.exponent_plus|js }}) + {% if not plan.output.localize %}exponentDigits{% else %}exponentDigits.replace(/\d/g, {{ plan.digit_helper }}){% endif %};
-{% endif %}{% if plan.output.has_prefix %}  const prefix = {% if plan.negative_prefix == plan.prefix %}{{ plan.prefix|js }}{% else %}decimal.negative ? {{ plan.negative_prefix|js }} : {{ plan.prefix|js }}{% endif %};
+{% endif %}{% if plan.currency_affixes %}{% include "formatters/currency_unit" %}{% else %}{% if plan.output.has_prefix %}  const prefix = {% if plan.negative_prefix == plan.prefix %}{{ plan.prefix|js }}{% else %}decimal.negative ? {{ plan.negative_prefix|js }} : {{ plan.prefix|js }}{% endif %};
 {% endif %}{% if plan.suffix == plan.negative_suffix %}{% if plan.suffix %}  const suffix = {{ plan.suffix|js }};
 {% endif %}{% else %}  const suffix = decimal.negative ? {{ plan.negative_suffix|js }} : {{ plan.suffix|js }};
 {% endif %}{% if plan.padding is not none %}{% include "formatters/number_padding" %}{% endif %}  return {{ plan.output.expression }};
-}
+{% endif %}}
 {{ "\n" -}}

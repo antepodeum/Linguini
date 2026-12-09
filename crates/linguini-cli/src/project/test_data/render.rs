@@ -840,15 +840,23 @@ impl ExactPluralOperands {
         ));
         let shifted_integer = normalize_decimal(&shifted_integer).to_owned();
         let shifted_fraction = fraction[consumed_fraction_digits..].to_owned();
-        let trimmed_fraction = shifted_fraction.trim_end_matches('0').to_owned();
-        Ok(Self {
-            integer: shifted_integer,
-            visible_fraction_digits: shifted_fraction.len().to_string(),
+        Ok(Self::from_decimal_parts(
+            shifted_integer,
+            shifted_fraction,
+            exponent,
+        ))
+    }
+
+    fn from_decimal_parts(integer: String, fraction: String, exponent: usize) -> Self {
+        let trimmed_fraction = fraction.trim_end_matches('0').to_owned();
+        Self {
+            integer,
+            visible_fraction_digits: fraction.len().to_string(),
             trimmed_visible_fraction_digits: trimmed_fraction.len().to_string(),
-            fraction: shifted_fraction,
+            fraction,
             trimmed_fraction,
             compact_exponent: exponent.to_string(),
-        })
+        }
     }
 
     fn operand(&self, operand: Operand) -> ExactPluralOperand<'_> {
@@ -1139,6 +1147,7 @@ fn increment_integer(integer: &mut String) {
 mod tests {
     mod currency_affixes;
     mod currency_display;
+    mod currency_names;
     mod currency_usage;
     mod date_corpus;
     mod date_defaults;
