@@ -760,6 +760,17 @@ fn plural_key(locale: &str, selector: &str) -> Result<String, RenderError> {
     if matches!(selector, "zero" | "one" | "two" | "few" | "many" | "other") {
         return Ok(selector.to_owned());
     }
+    // Byte length bounds the authored digits. Adding the exponent bounds the expanded digits.
+    // The exact parser handles wider operands, boundary spellings and ECMAScript whitespace.
+    if selector.len() <= MAX_DECIMAL_DIGITS && selector.is_ascii() {
+        if let Ok(operands) = linguini_cldr::PluralOperands::parse(selector) {
+            if operands.e <= (MAX_DECIMAL_DIGITS - selector.len()) as u64 {
+                let rules = linguini_cldr::compiled_plural_rules(locale)
+                    .ok_or_else(|| missing_cldr_data("plural rules", locale))?;
+                return Ok(rules.category_for_operands(&operands).to_owned());
+            }
+        }
+    }
     let rules =
         built_in_plural_rules(locale).ok_or_else(|| missing_cldr_data("plural rules", locale))?;
     let operands = ExactPluralOperands::parse(selector)?;
@@ -1821,6 +1832,12 @@ sample2 = {value @currency(code = "USD", accounting = "true")}
             let rules = built_in_plural_rules(locale).expect("plural rules");
             for sample in samples {
                 let expected = rules.category_for(sample).expect("canonical operands");
+                let wide = ExactPluralOperands::parse(sample).unwrap();
+                assert_eq!(
+                    exact_plural_category(&rules, &wide),
+                    expected,
+                    "{locale}/{sample}"
+                );
                 let actual = plural_key(locale, sample).expect("exact operands");
                 assert_eq!(actual, expected, "locale={locale}, sample={sample:?}");
             }

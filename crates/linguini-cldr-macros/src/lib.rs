@@ -151,9 +151,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "d64941457be7d66e62f20a2f1899d694bf9b266b6b6f49b807faedb250c6e80c";
+        "bd15a70e36b16c3f04e3522bb142784a725916bfc8d3388ed5c1ae38efb4ae32";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "63e93fda897472c67f61eab576d07d62e94b3af82865cb8a8c216833aa5341a9";
+        "fa825bd0747192b809bf9af55ff0bce5108eaadb2d1437758072c9088e074380";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {

@@ -4,8 +4,8 @@ use crate::formatting::{
 use crate::locale::{generate_locale_tables, LocaleCoverage};
 use crate::source_paths::CldrSource;
 use linguini_cldr::{
-    parse_plural_rule, Condition, Operand, OperandExpression, PluralRule, Range, RangeList,
-    Relation, RelationOperator,
+    parse_plural_rule, Condition, Operand, OperandExpression, PluralRule, RangeList, Relation,
+    RelationOperator,
 };
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
@@ -183,14 +183,6 @@ fn generate_plural_tables(source: &str) -> Result<(TokenStream, usize, usize), S
                 }
             }
 
-            fn integer_value(value: (f64, bool)) -> Option<u64> {
-                if value.1 && value.0 >= 0.0 {
-                    Some(value.0 as u64)
-                } else {
-                    None
-                }
-            }
-
             #(#category_tables)*
             #(#source_functions)*
             #(#predicate_functions)*
@@ -280,75 +272,55 @@ fn condition_match_tokens(condition: &Condition, operands: &proc_macro2::Ident) 
 }
 
 fn relation_match_tokens(relation: &Relation, operands: &proc_macro2::Ident) -> TokenStream {
-    let expression = operand_expression_value_tokens(&relation.expression, operands);
-    match relation.operator {
-        RelationOperator::Equal | RelationOperator::In => {
-            let ranges = integer_ranges_match_tokens(&relation.ranges.ranges);
-            quote! { integer_value(#expression).is_some_and(|value| #ranges) }
-        }
-        RelationOperator::NotEqual | RelationOperator::NotIn => {
-            let ranges = integer_ranges_match_tokens(&relation.ranges.ranges);
-            quote! { !integer_value(#expression).is_some_and(|value| #ranges) }
-        }
-        RelationOperator::Within => {
-            let ranges = float_ranges_match_tokens(&relation.ranges.ranges);
-            quote! { { let value = (#expression).0; value >= 0.0 && (#ranges) } }
-        }
-        RelationOperator::NotWithin => {
-            let ranges = float_ranges_match_tokens(&relation.ranges.ranges);
-            quote! { { let value = (#expression).0; !(value >= 0.0 && (#ranges)) } }
-        }
-    }
-}
-
-fn operand_expression_value_tokens(
-    expression: &OperandExpression,
-    operands: &proc_macro2::Ident,
-) -> TokenStream {
-    let operand = match expression.operand {
-        Operand::N => quote! {
-            (#operands.n.parse::<f64>().unwrap_or(#operands.i as f64), #operands.v == 0)
-        },
-        Operand::I => quote! { (#operands.i as f64, true) },
-        Operand::V => quote! { (#operands.v as f64, true) },
-        Operand::W => quote! { (#operands.w as f64, true) },
-        Operand::F => quote! { (#operands.f as f64, true) },
-        Operand::T => quote! { (#operands.t as f64, true) },
-        Operand::C => quote! { (#operands.c as f64, true) },
-        Operand::E => quote! { (#operands.e as f64, true) },
+    let expression = &relation.expression;
+    let field = match expression.operand {
+        Operand::N | Operand::I => quote! { #operands.i },
+        Operand::V => quote! { #operands.v },
+        Operand::W => quote! { #operands.w },
+        Operand::F => quote! { #operands.f },
+        Operand::T => quote! { #operands.t },
+        Operand::C => quote! { #operands.c },
+        Operand::E => quote! { #operands.e },
     };
-    expression.modulo.map_or(operand.clone(), |modulo| {
-        let modulo = proc_macro2::Literal::f64_unsuffixed(modulo as f64);
-        quote! { { let value = #operand; (value.0 % #modulo, value.1) } }
-    })
-}
-
-fn integer_ranges_match_tokens(ranges: &[Range]) -> TokenStream {
-    let ranges = ranges.iter().map(|range| {
+    let value = match expression.modulo {
+        Some(modulo) if modulo != 0 => quote! { #field % #modulo },
+        _ => field,
+    };
+    let decimal = expression.operand == Operand::N;
+    let within = matches!(
+        relation.operator,
+        RelationOperator::Within | RelationOperator::NotWithin
+    );
+    let ranges = relation.ranges.ranges.iter().map(|range| {
         let start = range.start;
         let end = range.end;
-        if start == end {
+        // A nonzero fractional part fits inside [start, end] only below its upper endpoint.
+        if decimal && within {
+            if start == end {
+                quote! { value == #end && #operands.f == 0 }
+            } else {
+                quote! { (#start..#end).contains(&value) || (value == #end && #operands.f == 0) }
+            }
+        } else if start == end {
             quote! { value == #start }
         } else {
             quote! { (#start..=#end).contains(&value) }
         }
     });
-    join_boolean_tokens(ranges, false)
-}
-
-fn float_ranges_match_tokens(ranges: &[Range]) -> TokenStream {
-    let ranges = ranges.iter().map(|range| {
-        let start_value = range.start;
-        let end_value = range.end;
-        let start = proc_macro2::Literal::f64_unsuffixed(start_value as f64);
-        let end = proc_macro2::Literal::f64_unsuffixed(end_value as f64);
-        if start_value == end_value {
-            quote! { value == #start }
-        } else {
-            quote! { (#start..=#end).contains(&value) }
+    let ranges = join_boolean_tokens(ranges, false);
+    let matches = if decimal && !within {
+        quote! { #operands.f == 0 && (#ranges) }
+    } else {
+        ranges
+    };
+    match relation.operator {
+        RelationOperator::Equal | RelationOperator::In | RelationOperator::Within => {
+            quote! { { let value = #value; #matches } }
         }
-    });
-    join_boolean_tokens(ranges, false)
+        RelationOperator::NotEqual | RelationOperator::NotIn | RelationOperator::NotWithin => {
+            quote! { { let value = #value; !(#matches) } }
+        }
+    }
 }
 
 fn join_boolean_tokens(

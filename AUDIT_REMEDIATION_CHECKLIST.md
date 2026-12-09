@@ -932,16 +932,17 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #302 — Surface incomplete discovery/read results.
 - [x] #303 — Reject unrelated nearest-config associations.
 - [x] #304 — Enforce document, project, file, recursion, and nesting limits.
-- [-] #305 — Share preview semantics with the production evaluator. Schema hovers resolve
+- [x] #305 — Share preview semantics with the production evaluator. Schema hovers resolve
       forward enum and primitive aliases. Schema validation, IR reference checks, editor hovers,
       and CLI sampling/rendering share an iterative alias index. Each lookup reuses the terminal
       type. Diagnostics retain the path from the queried alias to its cycle. The CLI and editor
       use the compiler's dispatch precedence for plural branch examples. Twelve editor cases
-      cover explicit categories, both fallbacks, and nested inline selectors.
-      The CLI and editor
-      take typed primitive samples from
-      the same catalogue, including date strings and numeric epochs. Locale hovers use the
-      authored placeholder instead of reinterpreting a call or formatter. Ordinary JavaScript
+      cover explicit categories, both fallbacks, and nested inline selectors. The editor and
+      native preview use the pinned compiled predicates for the full hover sample domain.
+      Differential coverage checks every integer from 0 through 200 plus exact fractions,
+      compact spellings, and integers through `u64::MAX` across over 200 locale records.
+      Schema hovers and the CLI take typed primitive samples from the same catalogue, including
+      date strings and numeric epochs. Locale hovers display the authored placeholder. Ordinary JavaScript
       Date objects now match native formatted epoch previews for six call paths across four
       locales and three host zones, including invalid instants and both TimeClip endpoints.
       Raw, unformatted Date-to-string coercion remains host-specific.
@@ -959,7 +960,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       increments retain integer arithmetic; larger ones use exact decimal remainder/addition
       with the shared compiled half-way threshold. Nineteen plans and 506 independent rational
       expectations execute in both native and generated output, including an 8,000-digit input.
-      Significant precision ignores inactive fraction quanta. Broader date-input parity remains open.
+      Significant precision ignores inactive fraction quanta.
       Numeric previews honor localized negative affixes, minimum grouping thresholds, and pinned currency
       symbols. Date-only previews now reuse production request/pattern/symbol/day-period/week
       plans for exact skeletons, time-only output, and composed styles. All source-selectable
@@ -971,9 +972,8 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       grouping, and negative zero. Affix-literal digits and mixed supplementary symbols have
       focused coverage. Explicitly formatted call arguments and inline payloads now retain their
       string results in previews; twelve native/generated comparisons across English/Russian
-      number, currency, and date requests cover the correction. The broader generated Date
-      input domain remains open. Native previews now prepare each locale through shared default/
-      inline lowering, removing their separate inline evaluator and default planner. Fourteen
+      number, currency, and date requests cover the correction. Native previews now prepare each
+      locale through shared default and inline lowering, removing their separate inline evaluator and default planner. Fourteen
       additional English/Russian comparisons preserve unformatted Number/currency-alias/Date
       function payloads, nested calls, schema defaults, inline bindings, and captured defaults;
       message and callable alias-cycle errors remain covered. Generated artifacts stay unchanged.

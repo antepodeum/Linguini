@@ -80,6 +80,48 @@ fn compiled_plural_rules_need_no_runtime_json() {
 }
 
 #[test]
+fn compiled_predicates_preserve_exact_plural_operands() {
+    let inputs = [
+        "0",
+        "1.0",
+        "2.00",
+        "1.001",
+        "0.001c3",
+        "1.00200c2",
+        "9007199254740991",
+        "9007199254740993",
+        "9007199254741021",
+        "18446744073709551615",
+        "18446744073709551615.1",
+        "1.18446744073709551615",
+    ]
+    .map(|input| PluralOperands::parse(input).unwrap());
+    let samples: Vec<_> = (0..=200)
+        .map(|integer| PluralOperands::parse(&integer.to_string()).unwrap())
+        .chain(inputs)
+        .collect();
+    let mut checked = std::collections::BTreeSet::new();
+    for locale in crate::locale_resolution_candidates() {
+        let Some(compiled) = compiled_plural_rules(locale) else {
+            continue;
+        };
+        if !checked.insert(compiled.locale) {
+            continue;
+        }
+        let rules = built_in_plural_rules(compiled.locale).unwrap();
+        for operands in &samples {
+            assert_eq!(
+                compiled.category_for_operands(operands),
+                rules.category_for_operands(operands),
+                "{} {operands:?}",
+                compiled.locale
+            );
+        }
+    }
+    assert!(checked.contains("ar") && checked.contains("ru") && checked.len() > 200);
+}
+
+#[test]
 fn explicit_categories_are_independent_of_other_category_order() {
     static CATEGORIES: &[CompiledPluralCategory] = &[
         CompiledPluralCategory {
@@ -125,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "d64941457be7d66e62f20a2f1899d694bf9b266b6b6f49b807faedb250c6e80c"
+        "bd15a70e36b16c3f04e3522bb142784a725916bfc8d3388ed5c1ae38efb4ae32"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);

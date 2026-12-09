@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Native plural classification
+
+Rebuild native tools that use `compiled_plural_rules`. Its predicates now keep exact integer
+remainders above 2⁵³. Rules on `n` see `1.0` as the integer one, while rules on `v` still see
+one visible fraction digit. For example, Arabic `2.00` selects `two`.
+
 ## Plural branch hovers
 
 Wildcard and `other` hovers now show integers that reach the branch under the same dispatch

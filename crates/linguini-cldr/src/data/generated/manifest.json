@@ -1,8 +1,8 @@
 {
   "artifact": {
-    "bytes": 19340091,
+    "bytes": 19305399,
     "path": "cldr_tables.rs",
-    "sha256": "d64941457be7d66e62f20a2f1899d694bf9b266b6b6f49b807faedb250c6e80c"
+    "sha256": "bd15a70e36b16c3f04e3522bb142784a725916bfc8d3388ed5c1ae38efb4ae32"
   },
   "coverage": {
     "calendar_locale_pairs": 3060,
