@@ -1,6 +1,7 @@
 //! Pinned calendar symbols and patterns; this runs only in the offline maintainer tool.
 
 use crate::source_paths::CldrSource;
+use linguini_cldr::DateAppendField;
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use serde_json::Value;
@@ -54,6 +55,7 @@ pub(crate) fn generate_calendar_tables(source: &CldrSource) -> Result<TokenStrea
                 .or_insert_with_key(|items| {
                     let id = format_ident!("CALENDAR_APPEND_ITEMS_{next_append}");
                     let entries = items.iter().map(|(field, pattern, name)| {
+                        let field = append_field_tokens(*field);
                         quote! { DateAppendItem { field: #field, pattern: #pattern, name: #name } }
                     });
                     definitions.push(quote! { static #id: &[DateAppendItem] = &[#(#entries),*]; });
@@ -129,26 +131,39 @@ pub(crate) fn generate_calendar_tables(source: &CldrSource) -> Result<TokenStrea
 fn date_append_items(
     items: &Value,
     fields: &Value,
-) -> Result<Vec<(String, String, String)>, String> {
+) -> Result<Vec<(DateAppendField, String, String)>, String> {
     items
         .as_object()
         .ok_or("missing date append items")?
         .iter()
-        .map(|(field, pattern)| {
-            let name_key = match field.as_str() {
-                "Day-Of-Week" => "weekday".to_owned(),
-                "Timezone" => "zone".to_owned(),
-                _ => field.to_ascii_lowercase(),
-            };
-            let name = fields[&name_key]["displayName"]
+        .map(|(field_name, pattern)| {
+            let field = DateAppendField::parse(field_name)
+                .ok_or_else(|| format!("unknown date append field: {field_name}"))?;
+            let name = fields[field.display_name_key()]["displayName"]
                 .as_str()
-                .ok_or_else(|| format!("missing date append field name: {field}"))?;
+                .ok_or_else(|| format!("missing date append field name: {field_name}"))?;
             let pattern = pattern
                 .as_str()
-                .ok_or_else(|| format!("invalid date append item: {field}"))?;
-            Ok((field.clone(), pattern.to_owned(), name.to_owned()))
+                .ok_or_else(|| format!("invalid date append item: {field_name}"))?;
+            Ok((field, pattern.to_owned(), name.to_owned()))
         })
         .collect()
+}
+
+fn append_field_tokens(field: DateAppendField) -> TokenStream {
+    match field {
+        DateAppendField::Day => quote!(DateAppendField::Day),
+        DateAppendField::DayOfWeek => quote!(DateAppendField::DayOfWeek),
+        DateAppendField::Era => quote!(DateAppendField::Era),
+        DateAppendField::Hour => quote!(DateAppendField::Hour),
+        DateAppendField::Minute => quote!(DateAppendField::Minute),
+        DateAppendField::Month => quote!(DateAppendField::Month),
+        DateAppendField::Quarter => quote!(DateAppendField::Quarter),
+        DateAppendField::Second => quote!(DateAppendField::Second),
+        DateAppendField::TimeZone => quote!(DateAppendField::TimeZone),
+        DateAppendField::Week => quote!(DateAppendField::Week),
+        DateAppendField::Year => quote!(DateAppendField::Year),
+    }
 }
 
 fn read_json(path: &Path) -> Result<Value, String> {
@@ -332,7 +347,9 @@ mod tests {
                     ("Week", "week"),
                     ("Year", "year"),
                 ] {
-                    let item = calendar.append_item(field).unwrap();
+                    let selected = DateAppendField::parse(field).unwrap();
+                    let item = calendar.append_item(selected).unwrap();
+                    assert_eq!(item.field, selected);
                     assert_eq!(
                         (Some(item.pattern), Some(item.name)),
                         (
@@ -342,7 +359,6 @@ mod tests {
                         "{locale}/{name}/{field}"
                     );
                 }
-                assert!(calendar.append_item("unknown").is_none());
                 pairs += 1;
             }
         }
@@ -357,7 +373,9 @@ mod tests {
             ("Timezone", "{0} {1}", "fuseau horaire"),
             ("Week", "{0} ({2}: {1})", "semaine"),
         ] {
-            let item = french.append_item(field).unwrap();
+            let item = french
+                .append_item(DateAppendField::parse(field).unwrap())
+                .unwrap();
             assert_eq!((item.pattern, item.name), (pattern, label));
         }
         let first = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
@@ -369,6 +387,10 @@ mod tests {
         for (items, fields) in [
             (json!({"Week":"{0} {1}"}), json!({})),
             (json!({"Week":12}), json!({"week":{"displayName":"week"}})),
+            (
+                json!({"unknown":"{0} {1}"}),
+                json!({"unknown":{"displayName":"unknown"}}),
+            ),
         ] {
             assert!(date_append_items(&items, &fields).is_err());
         }

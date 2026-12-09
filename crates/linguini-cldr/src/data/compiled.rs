@@ -2,10 +2,10 @@ use super::currency_units::CurrencyNameTable;
 use super::{
     CalendarFormatData, CompactCount, CompactNumberFormats, CompactPattern, CompactTier,
     CurrencyFormatData, CurrencyFractionData, CurrencyUnitCount, CurrencyUnitForms,
-    CurrencyUnitLayout, DateAppendItem, DateFormatData, DateSymbolWidths, DayPeriodRule,
-    FormatWidths, HourCycle, HourFormat, HourPeriod, HourPreferences, NumberAffix, NumberAffixPart,
-    NumberFormatData, NumberPattern, NumberPatternPart, PluralCategoryRule, PluralRules,
-    TimeZoneFormatData, WeekData,
+    CurrencyUnitLayout, DateAppendField, DateAppendItem, DateFormatData, DateSymbolWidths,
+    DayPeriodRule, FormatWidths, HourCycle, HourFormat, HourPeriod, HourPreferences, NumberAffix,
+    NumberAffixPart, NumberFormatData, NumberPattern, NumberPatternPart, PluralCategoryRule,
+    PluralRules, TimeZoneFormatData, WeekData,
 };
 use crate::plural::{
     CardinalCategory, Condition, Operand, OperandExpression, PluralOperands, PluralRule, Range,

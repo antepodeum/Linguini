@@ -1,6 +1,7 @@
 mod compact;
 mod compiled;
 mod currency_units;
+mod date_append;
 mod hour_preferences;
 
 use crate::plural::{PluralOperands, PluralRule};
@@ -23,6 +24,7 @@ pub(crate) use compiled::{
     GENERATED_NONLIKELY_SCRIPT_PARENT,
 };
 pub use currency_units::{CurrencyUnitCount, CurrencyUnitForms, CurrencyUnitLayout};
+pub use date_append::{DateAppendField, DateAppendItem};
 pub use hour_preferences::{HourCycle, HourFormat, HourPeriod, HourPreferences};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -118,14 +120,6 @@ pub struct DateFormatData {
     pub weekdays: DateSymbolWidths<7>,
 }
 
-/// A date-field append pattern and its locale's display label, consumed during compilation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct DateAppendItem {
-    pub field: &'static str,
-    pub pattern: &'static str,
-    pub name: &'static str,
-}
-
 /// Pinned CLDR calendar patterns and flattened symbol paths (for example,
 /// `months.stand-alone.wide.1`). Symbol paths retain CLDR context and width.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -144,7 +138,7 @@ pub struct CalendarFormatData {
 
 impl CalendarFormatData {
     /// Resolve a CLDR append field such as `Week` or `Month` before target emission.
-    pub fn append_item(&self, field: &str) -> Option<&'static DateAppendItem> {
+    pub fn append_item(&self, field: DateAppendField) -> Option<&'static DateAppendItem> {
         self.append_items.iter().find(|item| item.field == field)
     }
 

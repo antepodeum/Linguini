@@ -5,8 +5,9 @@
 //! https://www.unicode.org/reports/tr35/48/tr35-dates.html#Matching_Skeletons
 
 use linguini_cldr::CalendarFormatData;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
+mod append_field;
 mod composition;
 mod day_period;
 mod fraction;
@@ -80,6 +81,16 @@ impl Candidates {
 }
 
 fn component_pattern(
+    calendar: &CalendarFormatData,
+    skeleton: &str,
+) -> Result<String, MatchFailure> {
+    match direct_component_pattern(calendar, skeleton) {
+        Err(MatchFailure::Missing) => append_field::pattern(calendar, skeleton),
+        result => result,
+    }
+}
+
+fn direct_component_pattern(
     calendar: &CalendarFormatData,
     skeleton: &str,
 ) -> Result<String, MatchFailure> {
@@ -165,18 +176,28 @@ fn distance(requested: &Fields, candidate: &Fields) -> Option<usize> {
     if requested.len() != candidate.len() {
         return None;
     }
+    let mut matched = BTreeSet::new();
     requested
         .iter()
         .try_fold(0usize, |distance, (&symbol, &width)| {
-            let key = if matches!(symbol, 'e' | 'c') && width <= 2 {
+            let numeric_weekday = matches!(symbol, 'e' | 'c') && width <= 2;
+            let key = if numeric_weekday
+                || matches!(symbol, 'M' | 'L' | 'Q' | 'q' | 'h' | 'K' | 'H' | 'k')
+            {
                 source_field(symbol, candidate)?
             } else {
                 symbol
             };
             let &other = candidate.get(&key)?;
-            let numeric_weekday = matches!(symbol, 'e' | 'c') && width <= 2;
-            (numeric_weekday || width_class(symbol, width) == width_class(key, other))
-                .then_some(distance.saturating_add(width.abs_diff(other)))
+            // Same-symbol matches take priority over a contextual alias.
+            let alias_cost = if symbol != key && !numeric_weekday {
+                8 + usize::from(width != other)
+            } else {
+                0
+            };
+            (matched.insert(key)
+                && (numeric_weekday || width_class(symbol, width) == width_class(key, other)))
+            .then_some(distance.saturating_add(alias_cost + width.abs_diff(other)))
         })
 }
 
@@ -189,6 +210,8 @@ fn source_field(symbol: char, fields: &Fields) -> Option<char> {
         'M' | 'L' => &['M', 'L'],
         'Q' | 'q' => &['Q', 'q'],
         'E' | 'e' | 'c' => &['E', 'e', 'c'],
+        'h' | 'K' => &['h', 'K'],
+        'H' | 'k' => &['H', 'k'],
         _ => return None,
     };
     let mut found = aliases

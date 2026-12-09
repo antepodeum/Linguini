@@ -808,6 +808,11 @@ surface. Current guarantees are:
   and `18:30` in French. `Jm` uses that hour cycle without a day-period label, and `Cm`
   uses the locale's ordered clock formats, which can select a flexible period. Unicode
   `hc` and `rg` locale preferences apply when selecting the clock.
+  When a matching pattern lacks one requested field, such as the quarter in `yMdQ`,
+  compilation can attach that field using the calendar's localized append pattern. Week
+  numbers use the same locale and calendar week rules in these combined requests.
+  Month (`M`/`L`), quarter (`Q`/`q`), and same-cycle hour fields can match equivalent
+  fields in a pinned skeleton while keeping the selected pattern's widths and context.
   `skeleton = F` formats the ordinal occurrence of the weekday in its month, from 1 to 5:
   days 1–7 produce 1, days 8–14 produce 2, and so on. This single numeric field has an
   intrinsic layout when no exact pinned skeleton exists; exact entries retain precedence.

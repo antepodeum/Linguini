@@ -1,28 +1,34 @@
-//! Fill supported week-family fields using the selected CLDR append pattern and label.
+//! Compose selected calendar append patterns and field labels.
 
-use linguini_cldr::CalendarFormatData;
+use linguini_cldr::{CalendarFormatData, DateAppendField};
 
 pub(crate) fn week_pattern(calendar: &CalendarFormatData, skeleton: &str) -> Option<String> {
     let (field, base, extra) = match skeleton {
         "yw" => (
-            "Week",
+            DateAppendField::Week,
             super::skeleton::pattern(calendar, "y")?,
             "w".to_owned(),
         ),
         "MMMMW" => (
-            "Month",
+            DateAppendField::Month,
             "W".to_owned(),
             super::skeleton::pattern(calendar, "MMMM")?,
         ),
         _ => return None,
     };
+    compose(calendar, field, &base, &extra)
+}
+
+pub(super) fn compose(
+    calendar: &CalendarFormatData,
+    field: DateAppendField,
+    base: &str,
+    extra: &str,
+) -> Option<String> {
     let item = calendar.append_item(field)?;
     // Field display names are literal LDML text, including apostrophes and braces.
     let label = literal_pattern(item.name);
-    Some(super::compose_pattern(
-        item.pattern,
-        &[&base, &extra, &label],
-    ))
+    Some(super::compose_pattern(item.pattern, &[base, extra, &label]))
 }
 
 fn literal_pattern(value: &str) -> String {
@@ -64,7 +70,7 @@ mod tests {
             "W ('month': LLLL)"
         );
         calendar.append_items = &[linguini_cldr::DateAppendItem {
-            field: "Week",
+            field: DateAppendField::Week,
             pattern: "{1} / {2} / {0}",
             name: "week ' {1}",
         }];

@@ -42,6 +42,12 @@ clock layout.
 Use `@date(skeleton = jm)` for the locale's preferred clock, `Jm` to omit the period
 label, or `Cm` to allow a localized period such as “in the afternoon.”
 
+## Appended date fields
+
+Skeletons such as `yMdQ` and `yMdw` can add a quarter or week to the matched
+date layout. Rust callers of `CalendarFormatData::append_item` pass an enum
+variant such as `DateAppendField::Week`.
+
 ## Currency display names
 
 Use `@currency(code = USD, display = name)` to print the localized currency name.

@@ -1,7 +1,8 @@
 //! Resolve numeric week fields and plural-dependent Gregorian wording during compilation.
 
 use crate::{
-    DatePatternError, DatePatternPlan, DatePlanError, GregorianWeekYearPlan, IntegerPluralPlan,
+    DateFieldKind, DatePatternError, DatePatternPlan, DatePlanError, GregorianWeekYearPlan,
+    IntegerPluralPlan,
 };
 use linguini_cldr::{CalendarFormatData, PluralRules};
 use std::collections::BTreeMap;
@@ -12,7 +13,19 @@ pub enum WeekDateKind {
     Month,
 }
 
-/// Numeric `w`/`ww`/`W` or exact `yw`/`MMMMW` families, specialized to reachable week numbers.
+impl WeekDateKind {
+    fn domain(self, week: GregorianWeekYearPlan) -> (u64, u64) {
+        match self {
+            Self::Year => (1, 53),
+            Self::Month => (
+                u64::from(week.anchor_offset == 6),
+                u64::from((30 + week.anchor_offset) / 7 + 1),
+            ),
+        }
+    }
+}
+
+/// Numeric week fields or exact `yw`/`MMMMW` families, specialized to reachable week numbers.
 /// Patterns and predicates contain only live outcomes; backends need no CLDR pattern interpreter.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WeekDatePlan {
@@ -23,6 +36,21 @@ pub struct WeekDatePlan {
 }
 
 impl WeekDatePlan {
+    fn numeric(kind: WeekDateKind, week: GregorianWeekYearPlan, pattern: DatePatternPlan) -> Self {
+        let (minimum, maximum) = kind.domain(week);
+        Self {
+            kind,
+            week,
+            patterns: vec![pattern],
+            selection: IntegerPluralPlan {
+                minimum,
+                maximum,
+                branches: Vec::new(),
+                fallback: 0,
+            },
+        }
+    }
+
     /// Resolve category variants with `other` fallback, sharing semantically equal patterns.
     /// An incomplete or invalid family reports the unavailable `yw` request.
     pub fn new(
@@ -92,14 +120,6 @@ impl WeekDatePlan {
                 .find(|(candidate, _)| *candidate == name)
                 .map(|(_, pattern)| *pattern)
         };
-        let (minimum, maximum) = if kind == WeekDateKind::Year {
-            (1, 53)
-        } else {
-            (
-                u64::from(week.anchor_offset == 6),
-                u64::from((30 + week.anchor_offset) / 7 + 1),
-            )
-        };
         if numeric {
             let pattern = DatePatternPlan::for_week(
                 locale,
@@ -107,18 +127,9 @@ impl WeekDatePlan {
                 calendar,
                 utc_offset,
             )?;
-            return Ok(Self {
-                kind,
-                week,
-                patterns: vec![pattern],
-                selection: IntegerPluralPlan {
-                    minimum,
-                    maximum,
-                    branches: Vec::new(),
-                    fallback: 0,
-                },
-            });
+            return Ok(Self::numeric(kind, week, pattern));
         }
+        let (minimum, maximum) = kind.domain(week);
         let fallback = lookup(&format!("{skeleton}-count-other"))
             .or_else(|| lookup(skeleton))
             .map(str::to_owned)
@@ -218,19 +229,43 @@ pub fn week_date_request_plan(
         return Ok(None);
     };
     let skeleton = skeleton.as_str();
-    if !matches!(skeleton, "w" | "ww" | "W" | "yw" | "MMMMW") {
+    if !skeleton.contains(['w', 'W']) {
         return Ok(None);
     }
     let calendar = crate::date_request_calendar(locale, request)?;
-    let rules = linguini_cldr::built_in_plural_rules(locale);
-    WeekDatePlan::compile(
-        locale,
-        &calendar,
-        rules.as_ref(),
-        skeleton,
-        crate::date_pattern::request_offset(request)?,
-    )
-    .map(Some)
+    if matches!(skeleton, "w" | "ww" | "W" | "yw" | "MMMMW") {
+        let rules = linguini_cldr::built_in_plural_rules(locale);
+        return WeekDatePlan::compile(
+            locale,
+            &calendar,
+            rules.as_ref(),
+            skeleton,
+            options.time_zone,
+        )
+        .map(Some);
+    }
+    let missing = || DatePatternError::MissingSkeleton {
+        locale: locale.to_owned(),
+        calendar: calendar.calendar.to_owned(),
+        skeleton: skeleton.to_owned(),
+    };
+    let dates = linguini_cldr::compiled_date_formatting(locale).ok_or_else(missing)?;
+    let source = crate::date_pattern::pattern_for_calendar(&dates, request, &calendar, locale)?;
+    let pattern = DatePatternPlan::for_week(locale, &source, &calendar, options.time_zone)?;
+    let kind = match (
+        pattern.fields.contains(&DateFieldKind::WeekOfYear),
+        pattern.fields.contains(&DateFieldKind::WeekOfMonth),
+    ) {
+        (true, false) => WeekDateKind::Year,
+        (false, true) => WeekDateKind::Month,
+        (false, false) => return Ok(None),
+        (true, true) => return Err(missing().into()),
+    };
+    Ok(Some(WeekDatePlan::numeric(
+        kind,
+        pattern.week.expect("validated week rules"),
+        pattern,
+    )))
 }
 
 #[cfg(test)]

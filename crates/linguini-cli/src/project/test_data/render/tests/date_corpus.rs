@@ -38,6 +38,22 @@ mod ordinal_fixture {
     ));
 }
 
+#[test]
+fn appended_date_fields_share_native_and_generated_skeleton_patterns() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-appended-fields.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "yMdQ", "yMdQQQQ", "yMdw", "yMw", "Qd", "wEd", "yMdQHm", "Hs", "hs", "yLLL", "Ldd",
+            "Km", "km",
+        ],
+    );
+}
+
 pub(super) fn assert_date_formatter_corpus(corpus: &serde_json::Value, skeletons: &[&str]) {
     let records = corpus["cases"].as_array().unwrap();
     let empty = IrModule::default();

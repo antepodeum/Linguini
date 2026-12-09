@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "4d2bcda94aa4cce11235f9d1e756a96d55a86704225b6d51c695013a0e644316"
+        "ceea42f2545b42814163d402e2f6ab13447779b15d27162d2154ce950d7e0dda"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
