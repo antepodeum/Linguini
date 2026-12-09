@@ -1,10 +1,9 @@
 //! Resolve locale week preferences before any target code is generated.
 
-use super::{canonical_locale_id, language_likely_target, normalize_placeholder_subtags};
-use crate::data::{
-    generated_regular_week_region, generated_regular_week_subdivision_region,
-    generated_week_subdivision_region, WeekData,
+use super::{
+    canonical_locale_id, language_likely_target, normalize_placeholder_subtags, region_override,
 };
+use crate::data::{generated_week_subdivision_region, WeekData};
 
 pub(crate) fn resolve_week_data(
     locale: &str,
@@ -22,14 +21,7 @@ pub(crate) fn resolve_week_data_with_calendar(
     if locale.private_only {
         return None;
     }
-    let region_override = match locale.unicode_keyword("rg") {
-        Some([region]) => region
-            .strip_suffix("zzzz")
-            .map(str::to_ascii_uppercase)
-            .filter(|region| generated_regular_week_region(region))
-            .or_else(|| generated_regular_week_subdivision_region(region).map(str::to_owned)),
-        _ => None,
-    };
+    let region_override = region_override(&locale);
     let territory = region_override
         .as_deref()
         .or(locale.region.as_deref())

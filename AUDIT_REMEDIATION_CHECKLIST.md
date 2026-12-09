@@ -534,6 +534,10 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       pattern. The corpus contains 540 outcomes across five locales, including fraction
       precision and date-time composition. Of those, 66 apply pinned CLDR periods at
       displayed midnight/noon and retain the original ICU outcomes.
+      The offline CLDR compiler now records all 276 regional clock preferences with typed
+      hour cycles and ordered allowed formats. The hashed source profile includes `timeData`.
+      Locale lookup resolves region and hour-cycle overrides, and prior tables retain their
+      exact bytes. Offline regeneration and 91 CLDR and maintainer tests pass.
       Supplemental day-period lookup now uses structural language parents rather than main-locale
       overrides (GEN-A108). Traditional Chinese and Latin Serbian retain their language rules;
       generated Traditional Chinese executes night/morning/afternoon boundaries and the optional

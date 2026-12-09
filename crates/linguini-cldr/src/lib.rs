@@ -17,9 +17,11 @@ pub use data::{
     PluralRules, TimeZoneFormatData, WeekData, CLDR_DATA_MANIFEST_JSON,
 };
 pub use data::{CompactCount, CompactNumberFormats, CompactPattern, CompactTier};
+pub use data::{HourCycle, HourFormat, HourPeriod, HourPreferences};
 pub use locale::{
-    canonicalize_locale, locale_fallback_chain, locale_fallback_chain_for,
-    locale_resolution_candidates, maximize_locale, LocaleError, LocaleFallbackComponent,
+    canonicalize_locale, compiled_hour_preferences, locale_fallback_chain,
+    locale_fallback_chain_for, locale_resolution_candidates, maximize_locale, LocaleError,
+    LocaleFallbackComponent,
 };
 pub use project_locales::ProjectLocalePlan;
 

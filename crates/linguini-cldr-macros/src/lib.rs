@@ -5,6 +5,7 @@
 
 mod calendar;
 mod formatting;
+mod hour_preferences;
 mod locale;
 mod sha256;
 mod source;
@@ -62,7 +63,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "license": "Unicode-3.0"
         },
         "inputs": {
-            "profile": "linguini-cldr-v19",
+            "profile": "linguini-cldr-v20",
             "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
             "tree_sha256": source.source_tree_sha256(),
             "file_count": source.input_file_count(),
@@ -108,6 +109,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "currency_name_tables": generated.formatting.currency_name_tables,
             "compact_short_tables": generated.formatting.compact_short_tables,
             "compact_long_tables": generated.formatting.compact_long_tables,
+            "hour_preferences": generated.hour_preferences,
             "date_locales": generated.formatting.date_locales,
             "calendars": ["gregory", "buddhist", "roc", "japanese"],
             "calendar_locale_pairs": (source.locales().len() - 1) * calendar::CALENDARS.len(),
@@ -155,9 +157,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "13b0517826934d5c6bf6ce08387e725084cd854a1647bcd4d52983a6c47b5340";
+        "4d2bcda94aa4cce11235f9d1e756a96d55a86704225b6d51c695013a0e644316";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "33ea302d68abbb6a6062b59dfc5f42871fb6bb69d06f256ee4c8f7816325dab4";
+        "c6fd56f3c3c9be009dc2972cc28634aa166eeb5c3ed7c2a4ba00334587c3618e";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {
@@ -183,10 +185,10 @@ mod tests {
         );
         assert_eq!(
             manifest["inputs"]["tree_sha256"],
-            "e1b9e0f299954ef582e36791dc4b917706f545cf49832d471b2629804ebf35fa"
+            "7fd2f91f486392e39516428453fa56b53a661d53da2cda69f938711a012e5e21"
         );
-        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v19");
-        assert_eq!(manifest["inputs"]["file_count"], 6_929);
+        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v20");
+        assert_eq!(manifest["inputs"]["file_count"], 6_930);
         assert_eq!(manifest["coverage"]["source_locales"], 766);
         assert_eq!(manifest["coverage"]["regular_week_regions"], 257);
         assert_eq!(manifest["coverage"]["regular_week_subdivisions"], 5_027);
@@ -222,6 +224,7 @@ mod tests {
         assert_eq!(manifest["coverage"]["currency_name_tables"], 259);
         assert_eq!(manifest["coverage"]["compact_short_tables"], 128);
         assert_eq!(manifest["coverage"]["compact_long_tables"], 152);
+        assert_eq!(manifest["coverage"]["hour_preferences"], 276);
         assert_eq!(manifest["coverage"]["date_locales"], 765);
         assert_eq!(manifest["coverage"]["calendar_locale_pairs"], 3060);
         assert_eq!(manifest["coverage"]["text_direction_locales"], 764);

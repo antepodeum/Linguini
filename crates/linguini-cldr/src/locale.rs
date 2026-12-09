@@ -1,14 +1,16 @@
 use crate::data::{
     generated_extension_key_alias, generated_extension_type_alias, generated_language_alias,
-    generated_likely_subtag, generated_parent_locale, generated_script_alias,
-    generated_territory_alias, generated_variant_alias, GENERATED_LOCALE_CANDIDATES,
-    GENERATED_NONLIKELY_SCRIPT_PARENT,
+    generated_likely_subtag, generated_parent_locale, generated_regular_week_region,
+    generated_regular_week_subdivision_region, generated_script_alias, generated_territory_alias,
+    generated_variant_alias, GENERATED_LOCALE_CANDIDATES, GENERATED_NONLIKELY_SCRIPT_PARENT,
 };
 use std::collections::BTreeSet;
 use std::error::Error;
 use std::fmt;
 
+mod hour_preferences;
 mod week;
+pub use hour_preferences::compiled_hour_preferences;
 pub(crate) use week::{resolve_week_data, resolve_week_data_with_calendar};
 
 /// CLDR data component whose inheritance rules should be followed.
@@ -489,6 +491,17 @@ fn normalize_placeholder_subtags(locale: &mut LocaleId) {
     if locale.region.as_deref() == Some("ZZ") {
         locale.region = None;
     }
+}
+
+fn region_override(locale: &LocaleId) -> Option<String> {
+    let [region] = locale.unicode_keyword("rg")? else {
+        return None;
+    };
+    region
+        .strip_suffix("zzzz")
+        .map(str::to_ascii_uppercase)
+        .filter(|region| generated_regular_week_region(region))
+        .or_else(|| generated_regular_week_subdivision_region(region).map(str::to_owned))
 }
 
 fn likely_target(locale: &LocaleId) -> Option<LocaleId> {

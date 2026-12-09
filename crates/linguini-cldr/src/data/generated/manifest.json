@@ -1,8 +1,8 @@
 {
   "artifact": {
-    "bytes": 23383984,
+    "bytes": 23394061,
     "path": "cldr_tables.rs",
-    "sha256": "13b0517826934d5c6bf6ce08387e725084cd854a1647bcd4d52983a6c47b5340"
+    "sha256": "4d2bcda94aa4cce11235f9d1e756a96d55a86704225b6d51c695013a0e644316"
   },
   "coverage": {
     "calendar_locale_pairs": 3060,
@@ -40,6 +40,7 @@
     },
     "extension_key_aliases": 0,
     "extension_type_aliases": 343,
+    "hour_preferences": 276,
     "language_aliases": 500,
     "likely_subtags": 7788,
     "locale_candidates": 9082,
@@ -74,11 +75,11 @@
         "source": "https://github.com/unicode-org/cldr/blob/11299982335beb974c1c63c45265184e759c0f41/common/validity/subdivision.xml"
       }
     ],
-    "bytes": 173751596,
-    "file_count": 6929,
-    "profile": "linguini-cldr-v19",
+    "bytes": 173773802,
+    "file_count": 6930,
+    "profile": "linguini-cldr-v20",
     "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
-    "tree_sha256": "e1b9e0f299954ef582e36791dc4b917706f545cf49832d471b2629804ebf35fa"
+    "tree_sha256": "7fd2f91f486392e39516428453fa56b53a661d53da2cda69f938711a012e5e21"
   },
   "schema": 1,
   "source": {

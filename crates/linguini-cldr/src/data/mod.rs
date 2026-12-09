@@ -1,6 +1,7 @@
 mod compact;
 mod compiled;
 mod currency_units;
+mod hour_preferences;
 
 use crate::plural::{PluralOperands, PluralRule};
 pub use compact::{CompactCount, CompactNumberFormats, CompactPattern, CompactTier};
@@ -14,13 +15,15 @@ pub use compiled::{
     CompiledPluralCategory, CompiledPluralRules, CLDR_DATA_MANIFEST_JSON,
 };
 pub(crate) use compiled::{
-    generated_extension_key_alias, generated_extension_type_alias, generated_language_alias,
-    generated_likely_subtag, generated_parent_locale, generated_regular_week_region,
-    generated_regular_week_subdivision_region, generated_script_alias, generated_territory_alias,
-    generated_variant_alias, generated_week_subdivision_region, GENERATED_LOCALE_CANDIDATES,
+    generated_extension_key_alias, generated_extension_type_alias, generated_hour_preferences,
+    generated_language_alias, generated_likely_subtag, generated_parent_locale,
+    generated_regular_week_region, generated_regular_week_subdivision_region,
+    generated_script_alias, generated_territory_alias, generated_variant_alias,
+    generated_week_subdivision_region, GENERATED_LOCALE_CANDIDATES,
     GENERATED_NONLIKELY_SCRIPT_PARENT,
 };
 pub use currency_units::{CurrencyUnitCount, CurrencyUnitForms, CurrencyUnitLayout};
+pub use hour_preferences::{HourCycle, HourFormat, HourPeriod, HourPreferences};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PluralRules {

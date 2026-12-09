@@ -10,7 +10,7 @@ pub(crate) const SOURCE_REF: &str = "48.2.0";
 pub(crate) const SOURCE_COMMIT: &str = "bb334e8d6250c9363e957e131bf7e6d08ec72f91";
 pub(crate) const SOURCE_GIT_TREE: &str = "b297a9501ae136e59d006f0497204524a5478cc9";
 pub(crate) const SOURCE_TREE_SHA256: &str =
-    "e1b9e0f299954ef582e36791dc4b917706f545cf49832d471b2629804ebf35fa";
+    "7fd2f91f486392e39516428453fa56b53a661d53da2cda69f938711a012e5e21";
 pub(crate) const CLDR_VERSION: &str = "48.2.0";
 pub(crate) const UNICODE_VERSION: &str = "16.0.0";
 pub(crate) const EXPECTED_LOCALE_COUNT: usize = 766;
@@ -115,6 +115,7 @@ impl CldrSource {
         for name in [
             "dayPeriods",
             "weekData",
+            "timeData",
             "calendarData",
             "territoryContainment",
             "subdivisionContainment",
