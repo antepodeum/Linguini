@@ -1430,7 +1430,10 @@ TypeScript, and application/bundler imports select their capabilities.
       gates pass this follow-up; the frozen comparison implementations are unchanged.
 - [x] WEB-A13 — Import resolver implementations as explicit capabilities and keep metadata-only
       request hooks independent of message catalogs. Verify tree-shaken page graphs for unused
-      platform operations and libraries. Exact delivery remains under GEN-A9/MOD-A4.
+      platform operations and libraries. Known-locale browser routing omits request
+      selection and canonical redirects (GEN-A9). The live and prerendered variants
+      fixture each save 409 Brotli bytes across the same 18 initial JavaScript files.
+      Broader page delivery remains under MOD-A4.
       Generic message-enabled request preparation
       now skips raw Cookie reads when framework readers are present, and reads each distinct
       header bag at most once otherwise (GEN-A142). Explicit overrides and absent framework

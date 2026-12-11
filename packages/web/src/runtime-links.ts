@@ -1,4 +1,4 @@
-import type { LinguiniWebLocale } from "./types.js";
+import type { LinguiniWebRouting } from "./types.js";
 import { localizeLinkHref } from "./links.js";
 type LinkTraversal = {
     root: Element | undefined;
@@ -8,7 +8,7 @@ type LinkTraversal = {
 const MAX_PENDING_ROOTS = 128;
 const NODE_BUDGET = 256;
 
-export function startRuntimeLinkLocalization<LocaleName extends string>(web: LinguiniWebLocale<LocaleName>, getLocale: () => LocaleName): {
+export function startRuntimeLinkLocalization<LocaleName extends string>(web: LinguiniWebRouting<LocaleName>, getLocale: () => LocaleName): {
     refresh(): void;
     destroy(): void;
 } | undefined {
@@ -177,7 +177,7 @@ function nextTraversalElement(traversal: LinkTraversal): Element | undefined {
     return ( traversal.walker.nextNode() as Element | null) ?? undefined;
 }
 
-function localizeAnchorElement<LocaleName extends string>(web: LinguiniWebLocale<LocaleName>, locale: LocaleName, anchor: Element) {
+function localizeAnchorElement<LocaleName extends string>(web: LinguiniWebRouting<LocaleName>, locale: LocaleName, anchor: Element) {
     const href = anchor.getAttribute("href");
     if (!href)
         return;

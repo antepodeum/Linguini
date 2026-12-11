@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Routing with a known locale
+
+When the server supplies the locale, shared hooks and browser controls can use
+`createWebRouting(locale, policy, environment)`. Keep `locale.sources` and
+`createWebLocaleI18n` in the request handler. The existing resolver API still works
+with controls and links.
+
 ## Time zone identifiers
 
 Date skeletons now accept `V` for the short CLDR zone ID, `VV` for the configured

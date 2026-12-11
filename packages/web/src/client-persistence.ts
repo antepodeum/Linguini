@@ -1,6 +1,6 @@
 import { serializeLocaleCookie } from './cookie.js';
 import type { SetLocaleOptions } from './client.js';
-import type { LinguiniWebLocale } from './types.js';
+import type { LinguiniWebRouting } from './types.js';
 
 type SwitchOptions = Pick<SetLocaleOptions, 'cookie'>;
 type CookieOptions<Locale extends string> = {
@@ -15,7 +15,7 @@ export interface LocalePersistence<Locale extends string> {
 
 /** Persist locale changes with a browser cookie or an application callback. */
 export function browserCookiePersistence<Locale extends string>(
-  web: LinguiniWebLocale<Locale>,
+  web: LinguiniWebRouting<Locale>,
   options: CookieOptions<Locale> = {},
 ): Required<LocalePersistence<Locale>> {
   return {
@@ -35,7 +35,7 @@ export function browserCookiePersistence<Locale extends string>(
 
 /** Persist locale changes in browser storage when enabled by the application. */
 export function browserStoragePersistence<Locale extends string>(
-  web: LinguiniWebLocale<Locale>,
+  web: LinguiniWebRouting<Locale>,
 ): Required<Pick<LocalePersistence<Locale>, 'commit'>> {
   return {
     commit(locale) {
@@ -46,7 +46,7 @@ export function browserStoragePersistence<Locale extends string>(
 }
 
 export function defaultBrowserPersistence<Locale extends string>(
-  web: LinguiniWebLocale<Locale>,
+  web: LinguiniWebRouting<Locale>,
   options: CookieOptions<Locale>,
 ): LocalePersistence<Locale> {
   const cookie = browserCookiePersistence(web, options);

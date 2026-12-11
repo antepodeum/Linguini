@@ -1,8 +1,8 @@
-import type { LinguiniWebLocale } from './types.js';
+import type { LinguiniWebRouting } from './types.js';
 import { resolveCookieSecure } from './url.js';
 
 /** Serialize normalized application policy without depending on request or message adapters. */
-export function serializeLocaleCookie<Locale extends string>(web: LinguiniWebLocale<Locale>, locale: NoInfer<Locale>, input: Record<string, unknown> = {}): string {
+export function serializeLocaleCookie<Locale extends string>(web: LinguiniWebRouting<Locale>, locale: NoInfer<Locale>, input: Record<string, unknown> = {}): string {
     const cookie = web.options.cookie;
     const parts = [`${cookie.name}=${encodeURIComponent(locale)}`];
     parts.push(`Max-Age=${input.maxAge ?? cookie.maxAge}`);

@@ -1,9 +1,9 @@
-import type { AlternateLink, LinguiniWebLocale } from './types.js';
+import type { AlternateLink, LinguiniWebRouting } from './types.js';
 import { parseRuntimeUrl } from './url.js';
 
 /** Build alternate-language URLs only where the application requests them. */
 export function alternateLinks<Locale extends string>(
-    web: LinguiniWebLocale<Locale>,
+    web: LinguiniWebRouting<Locale>,
     url: string | URL,
     input: Record<string, unknown> = {},
 ): AlternateLink[] {

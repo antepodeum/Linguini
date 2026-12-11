@@ -41,18 +41,25 @@ export function localize(href,locale){return web.localizeHref(href,locale);}
   assert.equal(output.localize('https://example.test/en/cart?q=1#part','fr'),'https://example.test/fr/cart?q=1#part');
 });
 
-test('browser controls retain browser persistence without server cookie sinks', async context => {
+for (const factory of ['createWebRouting','createWebLocaleI18n']) {
+  test(`${factory} controls retain browser persistence without server cookie sinks`, context => verifyControls(context,factory));
+}
+
+async function verifyControls(context,factory) {
   const directory=fileURLToPath(new URL('../../web/dist/',import.meta.url));
   const chunk=await compileWebConsumer(context, `
-import {createWebLocaleI18n} from ${JSON.stringify(path.join(directory,'index.js'))};
+import {${factory}} from ${JSON.stringify(path.join(directory,'index.js'))};
 import {createLocaleControl} from ${JSON.stringify(path.join(directory,'client.js'))};
-const web=createWebLocaleI18n({baseLocale:'en',locales:['en','fr']},{routing:{localePrefix:'always'},cookie:{secure:true},locale:{switch:{writesPath:true,writesCookie:true,writesLocalStorage:true}}},{origin:'https://example.test'});
+const web=${factory}({baseLocale:'en',locales:['en','fr']},{routing:{localePrefix:'always'},cookie:{secure:true},locale:{switch:{writesPath:true,writesCookie:true,writesLocalStorage:true}}},{origin:'https://example.test'});
 export function controls(state,options){return createLocaleControl(web,state,options);}
 `);
   assert.match(chunk.code,/Max-Age=/);
   assert.doesNotMatch(chunk.code,/set-cookie|setLocaleCookie|hreflang/);
+  if (factory==='createWebRouting') {
+    assert.doesNotMatch(chunk.code,/resolveLocaleSync|getCanonicalRedirect|accept-language|local-storage|Duplicate locale source/);
+  }
   for (const [id,module] of Object.entries(chunk.modules)) {
-    if (/(?:server|alternate-links|links)\.js$/.test(id)) assert.equal(module.renderedLength,0,`unexpected browser dependency: ${id}`);
+    if (/(?:server|alternate-links|links)\.js$/.test(id) || (factory==='createWebRouting' && id.endsWith('/locale.js'))) assert.equal(module.renderedLength,0,`unexpected browser dependency: ${id}`);
   }
   const output=await import('data:text/javascript;base64,'+Buffer.from(chunk.code).toString('base64'));
   const descriptors=['window','document'].map(key=>[key,Object.getOwnPropertyDescriptor(globalThis,key)]);
@@ -79,7 +86,7 @@ export function controls(state,options){return createLocaleControl(web,state,opt
   assert.deepEqual(events[2],['storage','LINGUINI_LOCALE','fr']);
   assert.match(events[3][1],/^LINGUINI_LOCALE=fr;.*; Secure$/);
   assert.deepEqual(events[4],['navigate','https://example.test/fr/page']);
-});
+}
 
 test('metadata-only request hooks shake catalog barrels and unselected resolver modules', async context => {
   const root = await mkdtemp(path.join(tmpdir(),'linguini-metadata-graph-'));

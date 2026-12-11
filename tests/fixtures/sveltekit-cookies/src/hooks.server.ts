@@ -1,6 +1,13 @@
 import type {Handle} from '@sveltejs/kit';
 import {createHandle} from '@antepodeum/linguini-sveltekit/server';
-import {web} from '$lib/web.js';
+import {createWebLocaleI18n,pathLocale,cookieLocale} from '@antepodeum/linguini-web';
+import * as locale from '$lib/generated/linguini/locale.js';
+import {policy} from '$lib/web.js';
+
+const web=createWebLocaleI18n(locale,{
+  ...policy,
+  locale:{sources:[cookieLocale({name:'LANG',path:'/',httpOnly:true,secure:'auto',sameSite:'strict',maxAge:123}),pathLocale()]},
+});
 const options={switchRoute:{path:'/locale/{locale}'}};
 const localized=createHandle(web,options);
 const readOnly=createHandle(web,{...options,persistCookie:false});

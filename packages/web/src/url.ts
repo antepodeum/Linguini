@@ -1,4 +1,4 @@
-import type { LinguiniLocaleRuntime, LinguiniWebLocale } from "./types.js";
+import type { LinguiniLocaleRuntime, LinguiniWebRouting } from "./types.js";
 const FALLBACK_URL = "http://localhost";
 const INVALID_URL_MESSAGE = "Linguini: invalid URL";
 
@@ -43,7 +43,7 @@ export function ensureSlash(pathname: string): string {
     return value.startsWith("/") ? value : `/${value}`;
 }
 
-export function shouldPrefixLocale(options: LinguiniWebLocale<string>["options"], locale: string): boolean {
+export function shouldPrefixLocale(options: LinguiniWebRouting<string>["options"], locale: string): boolean {
     switch (options.routing.localePrefix) {
         case "always":
             return true;
@@ -55,7 +55,7 @@ export function shouldPrefixLocale(options: LinguiniWebLocale<string>["options"]
     }
 }
 
-export function resolveBaseUrl(options: LinguiniWebLocale<string>["options"], input: Record<string, unknown> = {}): URL {
+export function resolveBaseUrl(options: LinguiniWebRouting<string>["options"], input: Record<string, unknown> = {}): URL {
     const origin = parseUrl(input.origin ?? options.environment.origin ?? browserLocationHref() ?? FALLBACK_URL, FALLBACK_URL);
     const current = input.currentUrl ?? input.url;
     return current === undefined ? origin : parseUrl(current, origin);
@@ -75,7 +75,7 @@ export function resolveEnvironmentProtocol(origin: string | URL | undefined): st
     }
 }
 
-export function resolveCookieSecure(options: LinguiniWebLocale<string>["options"], input: Record<string, unknown>): boolean {
+export function resolveCookieSecure(options: LinguiniWebRouting<string>["options"], input: Record<string, unknown>): boolean {
     const override = input.secure;
     if (typeof override === "boolean")
         return override;
@@ -85,7 +85,7 @@ export function resolveCookieSecure(options: LinguiniWebLocale<string>["options"
     return resolveEnvironmentProtocol((input.origin as string | URL | undefined) ?? options.environment.origin) === "https:";
 }
 
-export function parseRuntimeUrl(url: string | URL, options: LinguiniWebLocale<string>["options"], input: Record<string, unknown> = {}): URL {
+export function parseRuntimeUrl(url: string | URL, options: LinguiniWebRouting<string>["options"], input: Record<string, unknown> = {}): URL {
     return parseUrl(url, resolveBaseUrl(options, input));
 }
 
@@ -114,7 +114,7 @@ export function browserLocationHref() {
 export function localizeParsedUrl<Locale extends string>(
     copy: URL,
     locale: Locale,
-    options: LinguiniWebLocale<Locale>["options"],
+    options: LinguiniWebRouting<Locale>["options"],
     runtime: Pick<LinguiniLocaleRuntime<Locale>, "locales">,
 ): URL {
     const path = stripBasePath(copy.pathname, options.environment.base);

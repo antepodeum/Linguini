@@ -38,7 +38,7 @@ test('published runtime packages preserve strict TypeScript, declarations/maps, 
   pnpm(['install','--prefer-offline','--ignore-scripts','--store-dir',store],consumer);
   writeFileSync(path.join(consumer,'tsconfig.json'),JSON.stringify({compilerOptions:{strict:true,allowJs:false,skipLibCheck:false,module:'NodeNext',moduleResolution:'NodeNext',target:'ES2022',outDir:'output',types:['node','@sveltejs/kit']},include:['consumer.ts']}));
   writeFileSync(path.join(consumer,'consumer.ts'),`
-import {createWebI18n,createWebLocaleI18n,pathLocale,cookieLocale,requestLanguage,serializeLocaleCookie,alternateLinks,createLocaleRequestContext,shouldLocalizeHref,shouldLocalizeLink,localizeHrefAttribute,localizeLinkHref} from '@antepodeum/linguini-web';
+import {createWebI18n,createWebRouting,createWebLocaleI18n,pathLocale,cookieLocale,requestLanguage,serializeLocaleCookie,alternateLinks,createLocaleRequestContext,shouldLocalizeHref,shouldLocalizeLink,localizeHrefAttribute,localizeLinkHref} from '@antepodeum/linguini-web';
 import {persistLocaleCookie,createLocaleSwitchHandler} from '@antepodeum/linguini-web/server';
 import {browserCookiePersistence,createLocaleControl,createLocaleControlWithNavigation,createLocaleControlWithTransports} from '@antepodeum/linguini-web/client';
 import type {createLinguiniRune,createLocaleState} from '@antepodeum/linguini-svelte';
@@ -51,7 +51,14 @@ const metadata={locales:['en','fr'] as const,baseLocale:'en' as const,
   get createLinguini():never {throw Error('metadata read a catalog factory');},
   get prepareLinguini():never {throw Error('metadata read message preparation');}};
 const web=createWebLocaleI18n(metadata,{locale:{sources:[pathLocale(),cookieLocale({name:'LANG'})]}});
-const alternates=alternateLinks(web,'/en/shop',{url:'https://example.test/en/shop'});
+const routing=createWebRouting(metadata,{routing:{localePrefix:'except-default'}});
+// @ts-expect-error Request locale sources need the resolving adapter.
+void (()=>createWebRouting(metadata,{locale:{sources:[pathLocale()]}}));
+// @ts-expect-error Routing does not resolve a request.
+void (()=>createHandle(routing));
+// @ts-expect-error The locale set is still finite.
+void (()=>routing.localizeHref('/','ar'));
+const alternates=alternateLinks(routing,'/en/shop',{url:'https://example.test/en/shop'});
 if (alternates[1].href!=='https://example.test/fr/shop') throw Error('alternate links failed');
 // @ts-expect-error SEO is an explicit helper, not a metadata method.
 void (()=>web.alternateLinks('/'));
@@ -61,6 +68,8 @@ const localeState={
   setCurrentLocale:(locale:'en'|'fr')=>locale,
 };
 const controls=createLocaleControl(web,localeState,{browser:false});
+void createLocaleControl(routing,localeState,{browser:false});
+void browserCookiePersistence(routing);
 const hostControls=createLocaleControlWithNavigation<'en'|'fr',{tab:'shop'|'account'}>(web,localeState,{
   browser:false,
   navigate(_href, options) {const tab:'shop'|'account'|undefined=options.state?.tab;void tab;},
@@ -159,6 +168,7 @@ void (()=>createHandle(web,{persistCookie:persistLocaleCookie}));
 // @ts-expect-error Configure a route instead of wiring an HTTP handler.
 void (()=>createHandle(web,{switchHandler:createLocaleSwitchHandler(web)}));
 const reroute:Reroute=createReroute(web);
+void createReroute(routing);
 const serverLoad:ServerLoad=createLoad();
 void serverLoad;
 // @ts-expect-error Kit hooks require the resolve callback.

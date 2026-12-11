@@ -1,4 +1,5 @@
 export type * from "./types.js";
+export { createWebRouting } from './routing.js';
 export { createWebLocaleI18n } from './locale.js';
 export { createWebI18n } from './messages.js';
 export { alternateLinks } from './alternate-links.js';

@@ -78,6 +78,20 @@ minifier-selected local name and has identical sizes. This supports the naming c
 a runtime speed or general application-size claim. Existing call observation tests also execute
 source message and parameter names resembling the compiler prefix.
 
+## Known-locale browser routing
+
+The site already selects a locale in the server hook. Moving its shared hooks and
+controls to `createWebRouting` removed the resolver loop, source validation and
+canonical redirects from the client. The routing chunk fell from 5,913 to 4,928 bytes
+(2,341 to 2,038 gzip, 2,096 to 1,813 Brotli). The production graph checks every client
+JavaScript file for request-only operations.
+
+On the separate `/variants` fixture, Chromium requested 18 initial JavaScript files
+both before and after the change. Summed per-file sizes fell from 101,466 to 100,080
+bytes (39,583 to 39,153 gzip, 35,681 to 35,272 Brotli). The live and prerendered runs
+agreed. This includes framework code. It measures the complete client transfer for
+that fixture, independent of the site's routing chunk measurement.
+
 ## Optional web link operations
 
 Link safety now has one shared TypeScript owner, selected through explicit helpers. Routing

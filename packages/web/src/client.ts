@@ -1,4 +1,4 @@
-import type { LinguiniWebLocale } from './types.js';
+import type { LinguiniWebRouting } from './types.js';
 import { defaultBrowserPersistence } from './client-persistence.js';
 import type { LocalePersistence } from './client-persistence.js';
 export { browserCookiePersistence, browserStoragePersistence } from './client-persistence.js';
@@ -32,7 +32,7 @@ export interface LocaleControlOptions<Locale extends string, NavigationState ext
   destroy?: () => void;
 }
 
-export function createLocaleControl<Locale extends string, NavigationState extends object = Record<string, unknown>>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: LocaleControlOptions<Locale, NavigationState> = {}) {
+export function createLocaleControl<Locale extends string, NavigationState extends object = Record<string, unknown>>(web: LinguiniWebRouting<Locale>, state: LocaleState<Locale>, options: LocaleControlOptions<Locale, NavigationState> = {}) {
   const browser = isBrowser(options);
   const persistence = browser ? defaultBrowserPersistence(web, options) : undefined;
   return localeControl(web, state, options, browser, persistence, navigateBrowser);
@@ -40,7 +40,7 @@ export function createLocaleControl<Locale extends string, NavigationState exten
 
 /** Create controls for a host that owns navigation. */
 export function createLocaleControlWithNavigation<Locale extends string, NavigationState extends object = Record<string, unknown>>(
-  web: LinguiniWebLocale<Locale>,
+  web: LinguiniWebRouting<Locale>,
   state: LocaleState<Locale>,
   options: LocaleControlOptions<Locale, NavigationState> & { navigate: Navigate<NavigationState> },
 ) {
@@ -51,7 +51,7 @@ export function createLocaleControlWithNavigation<Locale extends string, Navigat
 
 /** Create controls with the host's navigation and selected persistence operations. */
 export function createLocaleControlWithTransports<Locale extends string, NavigationState extends object = Record<string, unknown>>(
-  web: LinguiniWebLocale<Locale>,
+  web: LinguiniWebRouting<Locale>,
   state: LocaleState<Locale>,
   options: Omit<LocaleControlOptions<Locale, NavigationState>, 'persistLocale'> & {
     browser: boolean;
@@ -72,7 +72,7 @@ function navigateBrowser(href: string, replace: boolean) {
 }
 
 function localeControl<Locale extends string, NavigationState extends object>(
-  web: LinguiniWebLocale<Locale>,
+  web: LinguiniWebRouting<Locale>,
   state: LocaleState<Locale>,
   options: LocaleControlOptions<Locale, NavigationState>,
   browser: boolean,

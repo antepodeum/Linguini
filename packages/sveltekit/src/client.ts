@@ -9,7 +9,7 @@ export function navigate(href: string, options: Parameters<typeof goto>[1]): Pro
 }
 
 import { browser } from '$app/environment';
-import type { LinguiniWebLocale } from '@antepodeum/linguini-web';
+import type { LinguiniWebRouting } from '@antepodeum/linguini-web';
 import { createLocaleControlWithNavigation, createLocaleControlWithTransports } from '@antepodeum/linguini-web/client';
 import type { LocaleState, LocaleControlOptions, LocalePersistence, SetLocaleOptions } from '@antepodeum/linguini-web/client';
 
@@ -30,12 +30,12 @@ function kitControlOptions<Locale extends string>(options: ControlsOptions<Local
   };
 }
 
-export function createControls<Locale extends string>(web: LinguiniWebLocale<Locale>, state: LocaleState<Locale>, options: ControlsOptions<Locale> = {}) {
+export function createControls<Locale extends string>(web: LinguiniWebRouting<Locale>, state: LocaleState<Locale>, options: ControlsOptions<Locale> = {}) {
   return createLocaleControlWithNavigation<Locale, NavigationState>(web,state,kitControlOptions(options));
 }
 
 export function createControlsWithPersistence<Locale extends string>(
-  web: LinguiniWebLocale<Locale>,
+  web: LinguiniWebRouting<Locale>,
   state: LocaleState<Locale>,
   persistence?: LocalePersistence<Locale>,
   options: Omit<ControlsOptions<Locale>, 'persistLocale'> = {},

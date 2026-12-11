@@ -165,9 +165,9 @@ be removed from the client graph.
 // src/lib/linguini-web.ts
 import { base } from "$app/paths";
 import {
-  createWebLocaleI18n, pathLocale, cookieLocale, requestLanguage,
+  createWebRouting, createWebLocaleI18n, pathLocale, cookieLocale, requestLanguage,
 } from "@antepodeum/linguini-web";
-import type { LocaleResolver, LinguiniWebOptions } from "@antepodeum/linguini-web";
+import type { LinguiniWebRoutingOptions } from "@antepodeum/linguini-web";
 import * as locale from "$lib/generated/linguini/locale.js";
 
 const policy = {
@@ -176,16 +176,15 @@ const policy = {
   cookie: { name: "APP_LOCALE", path: "auto", maxAge: 365 * 24 * 60 * 60 },
   links: { mode: "manual" },
   routes: { exclude: ["/_app/**", "/favicon.ico"] },
-} satisfies LinguiniWebOptions;
+} satisfies LinguiniWebRoutingOptions;
 
-function createWeb(sources: readonly LocaleResolver[] = []) {
-  return createWebLocaleI18n(locale, {
-    ...policy, locale: { ...policy.locale, sources },
-  }, { base });
-}
-export const web = createWeb();
+export const web = createWebRouting(locale, policy, { base });
+
 export function createRequestWeb() {
-  return createWeb([pathLocale(), cookieLocale(), requestLanguage()]);
+  return createWebLocaleI18n(locale, {
+    ...policy,
+    locale: { ...policy.locale, sources: [pathLocale(), cookieLocale(), requestLanguage()] },
+  }, { base });
 }
 ```
 

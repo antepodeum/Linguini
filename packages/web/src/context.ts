@@ -1,7 +1,7 @@
-import type { LinguiniWebLocale, LinguiniLocaleRequestContext } from './types.js';
+import type { LinguiniWebRouting, LinguiniLocaleRequestContext } from './types.js';
 
 export function createLocaleRequestContext<Locale extends string>(
-  web: LinguiniWebLocale<Locale>,
+  web: LinguiniWebRouting<Locale>,
   locale: Locale,
   input: Record<string, unknown> = {},
 ): LinguiniLocaleRequestContext<Locale> {

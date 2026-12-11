@@ -1,7 +1,7 @@
 import type { Reroute } from '@sveltejs/kit';
-import type { LinguiniWebLocale } from '@antepodeum/linguini-web';
+import type { LinguiniWebRouting } from '@antepodeum/linguini-web';
 
-export function createReroute<Locale extends string>(web: LinguiniWebLocale<Locale>): Reroute {
+export function createReroute<Locale extends string>(web: LinguiniWebRouting<Locale>): Reroute {
   return ({url}) => {
     if (web.shouldExclude(url)) return undefined;
     const path = web.delocalizePathname(url.pathname);

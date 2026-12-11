@@ -229,6 +229,8 @@ test('CSR-disabled pages render localization without client payloads, and childr
           const delivered=[...new Set(scripts.filter(url=>url.endsWith('.js')))];
           const costs=await Promise.all(delivered.map(async url=>{
             const code=await readFile(join(outputRoot,new URL(url).pathname));
+            assert.doesNotMatch(code.toString(),/resolveLocaleSync|getCanonicalRedirect|Duplicate locale source:/,
+              `${url}: locale resolution belongs to the request hook`);
             return {raw:code.length,gzip:gzipSync(code).length,brotli:brotliCompressSync(code).length};
           }));
           context.diagnostic(JSON.stringify({page:'variants-initial-client',live,files:delivered.length,

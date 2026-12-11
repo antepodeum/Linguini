@@ -44,6 +44,11 @@ export interface LinguiniWebOptions {
   routes?: { exclude?: readonly (string | RegExp | ((url: URL) => boolean))[] };
 }
 
+/** URL routing for a locale supplied by the application or server. */
+export interface LinguiniWebRoutingOptions extends Omit<LinguiniWebOptions, 'locale'> {
+  locale?: { switch?: LocaleSwitchPlan; sources?: never };
+}
+
 export interface LinguiniWebEnvironment {
   base?: string;
   origin?: string | URL;
@@ -90,7 +95,7 @@ export interface LinguiniRequestContext<Locale extends string = string, Linguini
  * operations throw `TypeError("Linguini: invalid URL")` for malformed input; link-safety helpers
  * fail closed and preserve the original href instead.
  */
-export interface LinguiniWebLocale<Locale extends string = string> extends LinguiniLocaleRuntime<Locale> {
+export interface LinguiniWebRouting<Locale extends string = string> extends LinguiniLocaleRuntime<Locale> {
   options: {
     routing: { localePrefix: LocalePrefixMode; canonical: "redirect" | "preserve" };
     locale: { sources: readonly LocaleSource[]; switch: LocaleSwitchPlan };
@@ -102,16 +107,19 @@ export interface LinguiniWebLocale<Locale extends string = string> extends Lingu
     baseLocale: string;
   };
   matchLocale(locale: unknown): Locale | undefined;
-  resolveLocale(input?: Record<string, unknown>): Promise<Locale>;
-  resolveLocaleSync(input?: Record<string, unknown>): Locale;
   localizeUrl(url: string | URL, locale: Locale, input?: Record<string, unknown>): URL;
   localizeHref(href: string, locale: Locale, input?: Record<string, unknown>): string;
   delocalizeUrl(url: string | URL, input?: Record<string, unknown>): URL;
   delocalizePathname(pathname: string, input?: Record<string, unknown>): string;
   htmlAttrs(locale: Locale): { lang: Locale; dir: TextDirection };
   getTextDirection(locale: Locale): TextDirection;
-  getCanonicalRedirect(url: string | URL, locale: Locale, input?: Record<string, unknown>): string | undefined;
   shouldExclude(url: string | URL, input?: Record<string, unknown>): boolean;
+}
+
+export interface LinguiniWebLocale<Locale extends string = string> extends LinguiniWebRouting<Locale> {
+  resolveLocale(input?: Record<string, unknown>): Promise<Locale>;
+  resolveLocaleSync(input?: Record<string, unknown>): Locale;
+  getCanonicalRedirect(url: string | URL, locale: Locale, input?: Record<string, unknown>): string | undefined;
 }
 
 export interface LinguiniWeb<Locale extends string = string, Linguini = unknown> extends LinguiniWebLocale<Locale> {

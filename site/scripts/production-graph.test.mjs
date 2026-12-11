@@ -341,6 +341,10 @@ for (const root of [mainRouteNodeId]) {
 }
 
 const clientJavaScriptFiles = filesUnder(clientOutputRoot).filter(file => file.endsWith('.js'));
+for (const file of clientJavaScriptFiles) {
+  assert.doesNotMatch(readFileSync(file,'utf8'), /resolveLocaleSync|getCanonicalRedirect|Duplicate locale source:/,
+    `${file}: the server has already selected the locale and applied canonical redirects`);
+}
 const messagePayloadFiles = new Set(clientJavaScriptFiles.filter(file => file.replaceAll('\\','/').includes('/assets/linguini/')));
 const deferredPayloadFiles = [...messagePayloadFiles].filter(file => !localeChunkFiles.has(siteRelative(file).replace('.svelte-kit/output/client/','')));
 assert.equal(deferredPayloadFiles.length,effectiveLocales.size * 2,'parent and nested message sets each emit one file per locale');

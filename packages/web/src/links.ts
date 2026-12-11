@@ -1,9 +1,9 @@
-import type { LinguiniWebLocale, LinkLocalizationAttributes } from './types.js';
+import type { LinguiniWebRouting, LinkLocalizationAttributes } from './types.js';
 import { excludesBeforeLocalization } from './routes.js';
 import { resolveBaseUrl, parseUrl, isInternalHttpUrl, localizeParsedUrl } from './url.js';
 
 /** Check href safety and configured route exclusions without changing the href. */
-export function shouldLocalizeHref<Locale extends string>(web: LinguiniWebLocale<Locale>, href: string, input: Record<string, unknown> = {}): boolean {
+export function shouldLocalizeHref<Locale extends string>(web: LinguiniWebRouting<Locale>, href: string, input: Record<string, unknown> = {}): boolean {
     const normalized = web.options;
     if (normalized.links.mode === "manual")
         return false;
@@ -30,12 +30,12 @@ export function shouldLocalizeHref<Locale extends string>(web: LinguiniWebLocale
 }
 
 /** Localize a plain href through the same link-safety checks as attributed links. */
-export function localizeHrefAttribute<Locale extends string>(web: LinguiniWebLocale<Locale>, href: string, locale: NoInfer<Locale>, input: Record<string, unknown> = {}): string {
+export function localizeHrefAttribute<Locale extends string>(web: LinguiniWebRouting<Locale>, href: string, locale: NoInfer<Locale>, input: Record<string, unknown> = {}): string {
     return localizeLinkHref(web, href, locale, {}, input);
 }
 
 /** Validate attributes and localize from one URL/environment snapshot. */
-export function localizeLinkHref<Locale extends string>(web: LinguiniWebLocale<Locale>, href: string, locale: NoInfer<Locale>, attributes: LinkLocalizationAttributes = {}, input: Record<string, unknown> = {}): string {
+export function localizeLinkHref<Locale extends string>(web: LinguiniWebRouting<Locale>, href: string, locale: NoInfer<Locale>, attributes: LinkLocalizationAttributes = {}, input: Record<string, unknown> = {}): string {
     const normalized = web.options;
     if (normalized.links.mode === 'manual' || !localizableAttributes(attributes)) return href;
     const value = String(href ?? '').trim();
@@ -56,7 +56,7 @@ export function localizeLinkHref<Locale extends string>(web: LinguiniWebLocale<L
 }
 
 /** Check attributes before resolving the href or reading the URL environment. */
-export function shouldLocalizeLink<Locale extends string>(web: LinguiniWebLocale<Locale>, href: string, attributes: LinkLocalizationAttributes = {}, input: Record<string, unknown> = {}): boolean {
+export function shouldLocalizeLink<Locale extends string>(web: LinguiniWebRouting<Locale>, href: string, attributes: LinkLocalizationAttributes = {}, input: Record<string, unknown> = {}): boolean {
     return localizableAttributes(attributes) && shouldLocalizeHref(web, href, input);
 }
 

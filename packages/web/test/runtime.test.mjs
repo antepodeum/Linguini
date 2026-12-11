@@ -1,10 +1,33 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createWebLocaleI18n, createWebI18n, createLocaleRequestContext, pathLocale, cookieLocale, requestLanguage, localStorageLocale, serializeLocaleCookie, alternateLinks, shouldLocalizeHref, shouldLocalizeLink, localizeHrefAttribute, localizeLinkHref} from '../dist/index.js';
+import {createWebRouting, createWebLocaleI18n, createWebI18n, createLocaleRequestContext, pathLocale, cookieLocale, requestLanguage, localStorageLocale, serializeLocaleCookie, alternateLinks, shouldLocalizeHref, shouldLocalizeLink, localizeHrefAttribute, localizeLinkHref} from '../dist/index.js';
 import {createLocaleSwitchHandler, persistLocaleCookie} from '../dist/server.js';
 
 const runtime = {locales:['en','fr','ar'],baseLocale:'en',getTextDirection:locale => locale === 'ar' ? 'rtl' : 'ltr'};
 const environment = {base:'/app',origin:'https://example.test'};
+
+test('known-locale routing shares URL policy without request selection or redirects', () => {
+  const policy={routing:{localePrefix:'always'},routes:{exclude:['/private/**']},
+    locale:{switch:{writesCookie:true,writesPath:true,writesLocalStorage:false}}};
+  const routes=createWebRouting(runtime,policy,environment);
+  const full=createWebLocaleI18n(runtime,policy,environment);
+  assert.deepEqual(routes.options,full.options);
+  for(const key of ['resolveLocale','resolveLocaleSync','getCanonicalRedirect']) assert.equal(key in routes,false);
+  for(const locale of runtime.locales) {
+    assert.deepEqual(routes.htmlAttrs(locale),full.htmlAttrs(locale));
+    for(const path of ['/app/fr/cart?q=1#detail','/private/one','https://external.test/account']) {
+      assert.equal(routes.localizeHref(path,locale),full.localizeHref(path,locale));
+      assert.equal(routes.delocalizePathname(path),full.delocalizePathname(path));
+      assert.equal(routes.shouldExclude(path),full.shouldExclude(path));
+    }
+  }
+  assert.throws(()=>createWebRouting(runtime,{locale:{sources:[pathLocale()]}}),/createWebLocaleI18n/);
+  assert.throws(()=>createWebRouting(runtime,{cookie:{name:'bad name'}}),/cookie name/);
+  let reads=0;
+  const web=createWebLocaleI18n(runtime,{locale:{get sources(){reads++;return [pathLocale()];}}},environment);
+  assert.equal(web.resolveLocaleSync({url:'/app/fr/cart'}),'fr');
+  assert.equal(reads,1,'validate and use the same resolver list');
+});
 
 test('application origins validate at construction without changing per-request URL handling', () => {
   for (const origin of [undefined,'https://example.test','http://localhost:8080','https://example.test/base/',new URL('https://[::1]:443')]) {

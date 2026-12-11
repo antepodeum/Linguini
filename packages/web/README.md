@@ -5,7 +5,11 @@ The package is independent of native codegen and does not import a generated mes
 Applications configure resolver capabilities in their own modules and hooks. Source is maintained
 in TypeScript; npm contains compiled ESM JavaScript, declarations, and source maps.
 
-Routing/metadata objects hold normalized policy without cookie-writing methods. Import
+Use `createWebRouting(locale, policy)` for localized links and controls when the locale is
+already known. Use `createWebLocaleI18n` with `locale.sources` in the request handler to
+choose a locale and apply canonical redirects.
+
+Routing and metadata objects hold normalized policy. Import
 `serializeLocaleCookie` from the package for `serializeLocaleCookie(web, locale, input)`, or
 `persistLocaleCookie` from `@antepodeum/linguini-web/server` for
 `persistLocaleCookie(web, target, locale, input)`. Client controls and framework adapters compose

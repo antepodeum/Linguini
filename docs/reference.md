@@ -455,8 +455,9 @@ retain their schema documentation and source positions. The `@antepodeum/linguin
 copies and rebases declaration maps along with their `.d.ts` files without requiring `allowJs`.
 
 Web routing, locale-source capabilities, cookie/storage persistence, links, and request handling
-belong to the maintained TypeScript npm adapters. Applications configure `createWebLocaleI18n`
-and explicit resolver capabilities from `@antepodeum/linguini-web`; `createWebI18n` adds
+belong to the maintained TypeScript npm adapters. Use `createWebRouting` from `@antepodeum/linguini-web`
+for localized links, rerouting and controls when the locale is already known. Use
+`createWebLocaleI18n` with explicit resolvers for request handling. `createWebI18n` adds
 message-enabled request contexts. Browser controls and server switch handlers live in the
 package's client/server entries. Accept-Language preference selection shares normalized ranges
 and scalar winner state, preserving quality, specificity, exclusions, and configured locale order.
