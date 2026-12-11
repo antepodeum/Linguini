@@ -348,6 +348,7 @@ assert.ok(clientJavaScriptFiles.length <= effectiveLocales.size * 5 + 24,
   `client emitted ${clientJavaScriptFiles.length} JavaScript files for ${effectiveLocales.size} locales`);
 const clientText = clientJavaScriptFiles.filter(file => !messagePayloadFiles.has(file))
   .map(file => readFileSync(file,'utf8')).join('\n');
+assert.doesNotMatch(clientText,/\.covering\b/,'disjoint parent and child messages need no superset checks');
 assert.doesNotMatch(clientText, /createLinguiniProvider|localeLoaders|__linguini_loaders|does not export messages/);
 assert.equal(countMatches(clientText, /Invalid Linguini page payload/g), 1, 'the maintained page loader must be shared');
 assert.match(clientText, /import\(/);

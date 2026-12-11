@@ -7,8 +7,9 @@ export const CLIENT_LOAD = '\0linguini-kit-client-load.js';
 export const CLIENT_LOAD_MODEL = 'export function createClientLoad() {return async event => globalThis.__linguiniAnalysisLoad(event);}';
 
 /** Select optional navigation work after page demand is known, before tree shaking. */
-export function clientLoad(deferred:()=>Promise<boolean>): Plugin {
+export function clientLoad(deferred:()=>Promise<boolean>,coverage:()=>boolean = () => true): Plugin {
   let config: ResolvedConfig;
+  const capabilities = normalizePath(fileURLToPath(new URL('../deferred-capabilities.js',import.meta.url)));
   return {
     name:'linguini-sveltekit-client-load',enforce:'pre',apply:'build',
     configResolved(value) {config=value;},
@@ -17,6 +18,9 @@ export function clientLoad(deferred:()=>Promise<boolean>): Plugin {
       if (!config.build.ssr && source === '@antepodeum/linguini-sveltekit/load') return CLIENT_LOAD;
     },
     async load(id) {
+      if (id === capabilities && !config.build.ssr && !coverage()) {
+        return 'export const coverageEnabled = false;';
+      }
       if (id !== CLIENT_LOAD) return;
       const source = await deferred() ? '../deferred-load.js' : '../load.js';
       const file = normalizePath(fileURLToPath(new URL(source,import.meta.url)));

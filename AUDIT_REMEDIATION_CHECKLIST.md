@@ -3011,6 +3011,11 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       variants client retains 18 files and saves 94 raw, 40 gzip and 29 Brotli bytes.
       The reverse-order switch saves one 54-byte Brotli payload and its request. All 45
       production locale files retain their hashes.
+      Disjoint lazy payloads now omit the superset checks, pending joins and directory
+      metadata. Vite 5–8 verify both choices. The site's deferred chunk shrinks from
+      2,017 to 1,617 raw bytes and 856 to 741 Brotli bytes. All 45 locale files retain
+      their hashes. The 37 Kit tests and nine site gates pass, including the overlapping
+      actions on live and prerendered pages.
       Proven prepared pages sharing an additional-message caller now bypass preparation too
       (GEN-A143), while preserving one native lazy module across pages/locales. A neutral helper
       avoids importing another page's component. Separate source callers and uniform export

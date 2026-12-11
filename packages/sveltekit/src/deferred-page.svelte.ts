@@ -1,4 +1,5 @@
 import {page} from '$app/state';
+import {coverageEnabled} from './deferred-capabilities.js';
 import {getPageMessage,preparePageMessages} from './page.svelte.js';
 import type {PageMessages} from './message-payload.js';
 
@@ -34,8 +35,9 @@ export async function prepareDeferredCurrentPageMessages(locale: string): Promis
 async function prepareActive(previous:DeferredRequest,state:DeferredRequest,locale:string,request?:RequestContext): Promise<void> {
   let pending: Promise<void>[] | undefined;
   for (const [directory,entry] of previous.active) {
-    if (entry.covering?.some(key => previous.active.get(key)?.ready)) continue;
-    const target = previous === state ? entry : {ready:false as const,covering:entry.covering};
+    if (coverageEnabled && entry.covering?.some(key => previous.active.get(key)?.ready)) continue;
+    const target:DeferredDirectory = previous === state ? entry
+      : coverageEnabled ? {ready:false,covering:entry.covering} : {ready:false};
     const task = prepareDirectory(request,state,directory,target,locale);
     if (task) (pending ??= []).push(task);
   }
@@ -49,7 +51,7 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
   const route = page.route.id;
   const directory = route && Object.hasOwn(routes,route) ? routes[route] : undefined;
   if (!request || !route || !directory) throw abortedDeferred();
-  const covering = coverage && Object.hasOwn(coverage,route) ? coverage[route] : undefined;
+  const covering = coverageEnabled && coverage && Object.hasOwn(coverage,route) ? coverage[route] : undefined;
   let state = deferred.get(request);
   if (!state) {
     state = emptyRequest();
@@ -58,14 +60,14 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
   for (;;) {
     const locale = getLocale();
     if (state.active.get(directory)?.ready === locale) return;
-    if (covering) {
+    if (coverageEnabled && covering) {
       const covered = await preparePendingCoverage(state,covering,locale);
       if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
       if (getLocale() !== locale) continue;
       if (covered) return;
     }
     // A concurrent call can activate the directory while we wait for coverage.
-    const entry = state.active.get(directory) ?? {ready:false,covering};
+    const entry = state.active.get(directory) ?? (coverageEnabled ? {ready:false,covering} : {ready:false});
     await prepareDirectory(request,state,directory,entry,locale);
     if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
     if (getLocale() === locale) return;

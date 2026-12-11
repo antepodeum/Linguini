@@ -86,8 +86,9 @@ Locale changes prepare already activated
 closures before publication; navigating to another page starts with its own initial closure.
 Preparation code belongs to the owning page nodes or a shared runtime for callers used by
 several pages.
-The build also selects the root loader implementation: projects without additional lazy
-closures retain the base loader, without deferred callbacks or their conditional branches.
+The build selects the base loader when no action needs additional messages. If one action
+loads all the messages another action needs, the second action can reuse that file, even
+while it's loading. Builds with no such pairs omit the checks for shared messages.
 SSR always uses that base loader. Applications keep the same public `/load` import.
 
 Static callback reads such as `import('./action').then(module => module.render())` select only

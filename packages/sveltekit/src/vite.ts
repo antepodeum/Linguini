@@ -118,7 +118,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
     if (!owners.has(owner)) return 'export {};';
     return sharedRuntime ? `import ${JSON.stringify(SHARED_RUNTIME)};` : runtimeSource();
   },runtimeSource);
-  const loader = clientLoad(async () => (await demand).size > 0);
+  const loader = clientLoad(async () => (await demand).size > 0, () => !compilation || !!coverage);
   return [core,loader,entry,nodes,deferredImports(() => compilation,target => hosts.get(target) ?? '',() => pageRoots,() => coverage), {
     name: 'linguini-sveltekit-pages',
     configResolved(value) { config = value; },

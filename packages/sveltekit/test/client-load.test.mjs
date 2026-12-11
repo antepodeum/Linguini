@@ -9,6 +9,24 @@ import {createRequire} from 'node:module';
 import {clientEntry} from '../dist/build/client-entry.js';
 import {clientLoad,CLIENT_LOAD,CLIENT_LOAD_MODEL} from '../dist/build/client-load.js';
 
+test('disjoint deferred groups omit superset joins and directory metadata', async () => {
+  const source = fileURLToPath(new URL('../dist/deferred-page.svelte.js',import.meta.url));
+  for (const coverage of [false,true]) {
+    const result = await build({
+      configFile:false,logLevel:'silent',
+      plugins:[clientLoad(async () => true, () => coverage)],
+      build:{write:false,minify:false,target:'es2022',rollupOptions:{
+        input:source,external:['$app/state'],preserveEntrySignatures:'strict',
+      }},
+    });
+    const [chunk] = result.output.filter(item => item.type === 'chunk');
+    assert.match(chunk.code,/Linguini deferred import no longer belongs/);
+    for (const marker of ['covering','preparePendingCoverage']) {
+      assert.equal(chunk.code.includes(marker),coverage,marker);
+    }
+  }
+});
+
 test('build-selected loaders omit unused deferred work and preserve initial, enhanced, and server behavior', {timeout:30_000}, async context => {
   const root = await mkdtemp(path.join(tmpdir(),'linguini-kit-load-'));
   context.after(() => rm(root,{recursive:true,force:true}));
