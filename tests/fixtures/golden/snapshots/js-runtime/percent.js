@@ -5,11 +5,9 @@
  * @returns {string}
  */
 export function percent_en(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -28,11 +26,9 @@ export function percent_en(value) {
  * @returns {string}
  */
 export function percent_fr(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -51,11 +47,9 @@ export function percent_fr(value) {
  * @returns {string}
  */
 export function percent_ru(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -74,11 +68,9 @@ export function percent_ru(value) {
  * @returns {string}
  */
 export function percent_ar(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -97,11 +89,9 @@ export function percent_ar(value) {
  * @returns {string}
  */
 export function percent_ar_EG(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -121,11 +111,9 @@ export function percent_ar_EG(value) {
  * @returns {string}
  */
 export function percent_fa(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -145,11 +133,9 @@ export function percent_fa(value) {
  * @returns {string}
  */
 export function percent_sv(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -168,11 +154,9 @@ export function percent_sv(value) {
  * @returns {string}
  */
 export function percent_ee(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 5) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -191,11 +175,9 @@ export function percent_ee(value) {
  * @returns {string}
  */
 export function percent_es(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 4) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -214,11 +196,9 @@ export function percent_es(value) {
  * @returns {string}
  */
 export function percent_tr(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -236,11 +216,9 @@ export function percent_tr(value) {
  * @returns {string}
  */
 export function percent_hi(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const primaryStart = integer.length - 3;
     const firstGroup = primaryStart % 2 || 2;
@@ -260,11 +238,9 @@ export function percent_hi(value) {
  * @returns {string}
  */
 export function percent_ff_Adlm(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -284,11 +260,9 @@ export function percent_ff_Adlm(value) {
  * @returns {string}
  */
 export function percent_ccp(value) {
-  let decimal = parseGeneratedDecimal(value);
+  const decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-  decimal = scaleBy100(decimal);
-  const rounded = roundTo0FractionDigits(decimal);
-  let integer = rounded.integer;
+  let integer = scaleAndRoundBy100(decimal);
   if (integer.length > 3) {
     const firstGroup = integer.length % 3 || 3;
     let grouped = integer.slice(0, firstGroup);
@@ -353,27 +327,15 @@ function parseGeneratedDecimal(value) {
 
 /**
  * @param {__lgl_Decimal} decimal
- * @returns {__lgl_Decimal}
+ * @returns {string}
  */
-function scaleBy100(decimal) {
-  const source = `${decimal.integer}${decimal.fraction}`;
-  const decimalPosition = decimal.integer.length + 2;
-  if (source.length + 2 > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
-  const expanded = source.padEnd(decimalPosition, "0");
-  const integer = expanded.slice(0, decimalPosition).replace(/^0+(?=\d)/, "") || "0";
-  const fraction = expanded.slice(decimalPosition);
-  return { negative: decimal.negative, integer, fraction };
-}
-
-/**
- * @param {__lgl_Decimal} decimal
- * @returns {{ integer: string, fraction: string }}
- */
-function roundTo0FractionDigits(decimal) {
-  if (decimal.fraction.length <= 0) return decimal;
-  if (decimal.fraction[0] < "5") return { integer: decimal.integer, fraction: "" };
-  const digits = (BigInt(decimal.integer) + 1n).toString();
-  return { integer: digits, fraction: "" };
+function scaleAndRoundBy100(decimal) {
+  const { integer, fraction } = decimal;
+  if (integer.length + fraction.length + 2 > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
+  const shifted = fraction.slice(0, 2).padEnd(2, "0");
+  const scaled = integer === "0" ? String(Number(shifted)) : integer + shifted;
+  if (fraction.length <= 2 || fraction[2] < "5") return scaled;
+  return (BigInt(scaled) + 1n).toString();
 }
 
 /** @returns {never} */

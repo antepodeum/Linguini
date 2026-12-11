@@ -39,8 +39,8 @@ fn numeric_styles_share_canonical_requests_in_every_module_shape() {
             "engineeringWith3IntegerDigits",
             "scientificGeneratedDecimal",
             "parseGeneratedDecimal",
-            "scaleBy100",
-            "scaleBy1000",
+            "scaleAndRoundBy100",
+            "scaleAndRoundBy1000",
             "formatNumber_style_permille",
         ] {
             assert_eq!(

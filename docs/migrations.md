@@ -371,6 +371,9 @@ functions/forms, native previews, and SSR. Input is a ratio: English `0.125` pro
 Existing styles keep their output. The new style uses the locale's percent layout and precision,
 with exact scaling by 1000 and its pinned per-mille symbol.
 
+Regenerate percent and per-mille formatters to combine scaling and whole-number
+rounding in one step. The accepted inputs, digit limits and rounding rule are unchanged.
+
 Rust callers constructing `NumberFormatData` must initialize `percent_sign` and
 `per_mille_sign`. Exhaustive matches on `NumberAffixPart` must handle `PercentSymbol` and
 `PerMilleSymbol`, resolving them from that selected symbol context. Unquoted scaling marks

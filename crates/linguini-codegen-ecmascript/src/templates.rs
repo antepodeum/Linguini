@@ -62,6 +62,10 @@ template_macros!(signature, "types/signature", {
     callable_jsdoc(parameters: minijinja::Value),
 });
 
+template_macros!(integer, "formatters/number_integer", {
+    digits(source: &str, width: u8), optional(source: &str), scaled(helper: &str, width: u8),
+});
+
 template_macros!(fraction, "formatters/number_fraction", {
     unlimited(), fixed_significant(zero: &str, maximum: u16, engineering: bool),
     fixed_fraction(width: u8, pad: bool), trim(input: &str, reuse_input: bool),
@@ -78,6 +82,7 @@ template_macros!(whole_tail, "plural/operands/whole_integer_tail", {
 });
 
 template_macros!(rounding, "number_rounding", {
+    scale(factor: u16, shift: u8), scale_and_round(name: &str, shift: u8),
     unit(name: &str, width: u16, normalized: bool),
     multiple(name: &str, width: u8, increment: &str, half: &str, half_fraction: bool),
     significant(name: &str, digits: u16, integer_width: Option<u8>),
@@ -215,6 +220,7 @@ fn environment() -> &'static EcmaTemplateEngine {
             "formatters/compact_rounding",
             "formatters/compact_forms",
             "formatters/selected_affix",
+            "formatters/number_integer",
             "formatters/number_fraction",
             "formatters/number_padding",
             "dispatch_function",

@@ -168,6 +168,20 @@ impl NumberFormatPlan {
             })
     }
 
+    /// A scaled integer only needs the shifted digits and the first discarded digit.
+    /// Plural-sensitive affixes and mantissas still consume a complete rounded decimal.
+    pub fn rounds_scaled_integer(&self) -> bool {
+        matches!(self.scale, 100 | 1000)
+            && self.scientific.is_none()
+            && self.compact.is_none()
+            && self.currency_affixes.is_none()
+            && self.precision() == NumberPrecisionPlan::Fraction
+            && self.minimum_significant_digits().is_none()
+            && self.max_fraction_digits == 0
+            && self.rounding.fraction_digits == 0
+            && self.rounding.is_unit_increment()
+    }
+
     /// Whether a fixed-fraction pattern may omit its sole integer zero.
     pub fn can_omit_integer_zero(&self) -> bool {
         if let Some(scientific) = &self.scientific {

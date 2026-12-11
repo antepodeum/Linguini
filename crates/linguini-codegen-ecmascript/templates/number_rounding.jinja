@@ -1,3 +1,34 @@
+{# Only the two or three shifted digits can have leading zeros. #}
+{% macro shift_digits(shift) -%}
+  const { integer, fraction } = decimal;
+  if (integer.length + fraction.length + {{ shift }} > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
+  const shifted = fraction.slice(0, {{ shift }}).padEnd({{ shift }}, "0");
+  const scaled = integer === "0" ? String(Number(shifted)) : integer + shifted;
+{%- endmacro %}
+
+{% macro scale(factor, shift) -%}
+/**
+ * @param {__lgl_Decimal} decimal
+ * @returns {__lgl_Decimal}
+ */
+function scaleBy{{ factor }}(decimal) {
+  {{ shift_digits(shift) }}
+  return { negative: decimal.negative, integer: scaled, fraction: fraction.slice({{ shift }}) };
+}
+{%- endmacro %}
+
+{% macro scale_and_round(name, shift) -%}
+/**
+ * @param {__lgl_Decimal} decimal
+ * @returns {string}
+ */
+function {{ name }}(decimal) {
+  {{ shift_digits(shift) }}
+  if (fraction.length <= {{ shift }} || fraction[{{ shift }}] < "5") return scaled;
+  return (BigInt(scaled) + 1n).toString();
+}
+{%- endmacro %}
+
 {% macro header(name) -%}
 /**
  * @param {__lgl_Decimal} decimal

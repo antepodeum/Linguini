@@ -647,6 +647,8 @@ surface. Current guarantees are:
   `@number(style = permille)` uses the same locale layout and precision with the pinned
   per-mille symbol and scaling by 1000. English `0.125` becomes `125‰`; French uses `125 ‰`.
   Both styles round after exact decimal scaling, so `0.0005` becomes English `1‰`.
+  Whole-number patterns use the first discarded digit to decide whether to round up.
+  Integer digits stay exact even for ratios above JavaScript's safe integer range.
   The numeric expansion limit also applies after scaling. `style = decimal` is equivalent
   to plain `@number` and shares its generated formatter. `@number(style = scientific)`
   selects the locale's pinned standard scientific pattern; English `1234.5` becomes `1.2345E3`.

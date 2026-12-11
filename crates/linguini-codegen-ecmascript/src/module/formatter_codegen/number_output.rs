@@ -8,7 +8,23 @@ pub(super) fn layout(
     plan: &NumberFormatPlan,
     padding: Option<NumberPaddingPosition>,
     fixed_significant_zero: Option<&str>,
+    scaled_integer: Option<&str>,
 ) -> Value {
+    use crate::templates::integer;
+    let integer = if let Some(helper) = scaled_integer {
+        integer::scaled(helper, plan.min_integer_digits)
+    } else {
+        let source = if plan.precision() == NumberPrecisionPlan::Unlimited {
+            "mantissa"
+        } else {
+            "rounded"
+        };
+        if plan.can_omit_integer_zero() {
+            integer::optional(source)
+        } else {
+            integer::digits(source, plan.min_integer_digits)
+        }
+    };
     let fraction_empty = plan.precision() == NumberPrecisionPlan::Fraction
         && plan.max_fraction_digits == 0
         && plan.minimum_significant_digits().is_none();
@@ -46,7 +62,7 @@ pub(super) fn layout(
     };
     let values: Vec<_> = parts.into_iter().flatten().collect();
     context! {
-        fraction, rounding_input, inline_decimal, localize, formatted, numeric, has_prefix,
+        integer, fraction, rounding_input, inline_decimal, localize, formatted, numeric, has_prefix,
         significant_padding => plan.minimum_significant_digits().is_some() && fixed_significant_zero.is_none(),
         expression => crate::templates::ExpressionFragment::Concat.render(context! { values }),
     }

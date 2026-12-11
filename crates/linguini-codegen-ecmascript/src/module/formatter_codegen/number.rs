@@ -71,13 +71,10 @@ pub(super) fn compile_number(
             .iter()
             .find_map(|(_, affixes)| number_padding_context(&plan, affixes))
     });
-    let output = number_output::layout(
-        &plan,
-        padding.as_ref().map(|(position, _)| *position),
-        fixed_significant_zero.as_deref(),
-    );
-    let padding = padding.map(|(_, values)| values);
-    let rounding_helper = if rounding.is_unit_increment() {
+    let scaled_integer = plan.rounds_scaled_integer();
+    let rounding_helper = if scaled_integer {
+        format!("scaleAndRoundBy{}", plan.scale)
+    } else if rounding.is_unit_increment() {
         format!("roundTo{}FractionDigits", rounding.fraction_digits)
     } else {
         format!(
@@ -85,6 +82,13 @@ pub(super) fn compile_number(
             rounding.fraction_digits, rounding.increment
         )
     };
+    let output = number_output::layout(
+        &plan,
+        padding.as_ref().map(|(position, _)| *position),
+        fixed_significant_zero.as_deref(),
+        scaled_integer.then_some(rounding_helper.as_str()),
+    );
+    let padding = padding.map(|(_, values)| values);
     let digit_helper = digit_bindings.binding(plan.digits);
     let currency_affixes = plan.currency_affixes.as_deref().map(|selection| {
         let form = |affix: &NumberAffixPlan| {
@@ -107,14 +111,13 @@ pub(super) fn compile_number(
         currency_affixes, compact,
         output, prefix => &plan.affixes.prefix, suffix => &plan.affixes.suffix,
         negative_prefix => &plan.affixes.negative_prefix, negative_suffix => &plan.affixes.negative_suffix,
-        min_integer => plan.min_integer_digits, min_fraction => plan.minimum_fraction_digits(),
-        omit_integer_zero => plan.can_omit_integer_zero(),
+        min_fraction => plan.minimum_fraction_digits(),
         primary_group => grouping.map(|group| group.primary_size),
         grouping_threshold => grouping.map(|group| group.threshold), secondary_group => grouping.map(|group| group.secondary_size),
         decimal_symbol => plan.decimal_symbol, group_symbol => plan.group_symbol,
         decimal_separator_always => plan.decimal_separator_always,
         digit_helper,
-        scale => plan.scale, scale_shift => plan.scale_shift,
+        scaled_integer, scale => plan.scale,
         min_significant => plan.minimum_significant_digits(),
         max_significant => significant.map(|(_, maximum)| maximum),
         fixed_significant_zero,

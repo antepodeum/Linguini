@@ -3212,3 +3212,25 @@ chunk. Sizes are bytes before and after the change, with Node's default compress
 Across 24,031 inputs, the parser and both formatters returned identical results or
 matching error names and messages. The cases include signed zero, very long mantissas,
 invalid syntax, and exponents at and beyond the 8,192-digit limit.
+
+## Whole-number percent and per-mille output
+
+The integer path shifts just two or three fraction digits. It checks the next digit
+for a carry and returns the final integer string. This avoids an expanded copy of
+the input, a leading-zero regex, and the scaled and rounded decimal objects. A
+fractional pattern retains the unconsumed digits. Both paths enforce the previous
+expansion bound before shifting.
+
+An ES2022 consumer importing only the English percent formatter was built with
+minification on Node 24.13.1. The control used the fixture at `b799bf4`. For each
+build, 40,015 calls and failures agreed across integer, fractional, exponent,
+bigint, signed-zero, non-finite, invalid and boundary inputs. The independent
+integer-arithmetic tests also exercise both scales with fractional and integer output.
+
+| Vite | Raw bytes | gzip | Brotli | Integer ns/call | Mixed ns/call |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 7.3.3 | 1,388 → 1,201 | 717 → 667 | 673 → 612 | 212 → 146 | 335 → 316 |
+| 8.0.13 | 1,353 → 1,164 | 702 → 648 | 646 → 595 | 128 → 88 | 314 → 266 |
+
+Timings are local medians of eleven alternating 100,000-call batches. The byte counts
+apply to the isolated consumer. A page using other number styles can share helpers.

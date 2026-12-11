@@ -393,13 +393,11 @@ function parseGeneratedDecimal(value) {
  * @returns {__lgl_Decimal}
  */
 function scaleBy100(decimal) {
-  const source = `${decimal.integer}${decimal.fraction}`;
-  const decimalPosition = decimal.integer.length + 2;
-  if (source.length + 2 > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
-  const expanded = source.padEnd(decimalPosition, "0");
-  const integer = expanded.slice(0, decimalPosition).replace(/^0+(?=\d)/, "") || "0";
-  const fraction = expanded.slice(decimalPosition);
-  return { negative: decimal.negative, integer, fraction };
+  const { integer, fraction } = decimal;
+  if (integer.length + fraction.length + 2 > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
+  const shifted = fraction.slice(0, 2).padEnd(2, "0");
+  const scaled = integer === "0" ? String(Number(shifted)) : integer + shifted;
+  return { negative: decimal.negative, integer: scaled, fraction: fraction.slice(2) };
 }
 
 /**

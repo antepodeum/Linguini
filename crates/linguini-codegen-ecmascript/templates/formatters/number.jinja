@@ -11,9 +11,9 @@ function {{ compact_divisor }}(magnitude) {
  * @returns {string}
  */
 {% if exported %}export {% endif %}function {{ name }}(value) {
-  {% if plan.scale != 1 %}let{% else %}const{% endif %} decimal = parseGeneratedDecimal(value);
+  {% if plan.scale != 1 and not plan.scaled_integer %}let{% else %}const{% endif %} decimal = parseGeneratedDecimal(value);
   if (!decimal) return String(value);
-{% if plan.compact %}{% include "formatters/compact_rounding" %}{% else %}{% if plan.scale != 1 %}  decimal = scaleBy{{ plan.scale }}(decimal);
+{% if plan.compact %}{% include "formatters/compact_rounding" %}{% elif not plan.scaled_integer %}{% if plan.scale != 1 %}  decimal = scaleBy{{ plan.scale }}(decimal);
 {% endif %}{% if plan.exponent_digits is not none %}  const mantissa = {{ plan.scientific_helper }}(decimal);
   {{ "const" if plan.unlimited_precision else "let" }} exponent = mantissa.exponent;
 {% endif %}{% if not plan.unlimited_precision %}  {% if plan.exponent_digits is not none %}let{% else %}const{% endif %} rounded = {% if plan.max_significant is not none %}roundTo{{ plan.max_significant }}SignificantDigits({{ plan.output.rounding_input }}){% else %}{{ plan.rounding_helper }}({{ plan.output.rounding_input }}){% endif %};
@@ -27,7 +27,7 @@ function {{ compact_divisor }}(magnitude) {
 {% else %}    {% if plan.scientific_exponent_step == 1 %}exponent++{% else %}exponent += {{ plan.scientific_exponent_step }}{% endif %};
     rounded = {{ plan.rounding_helper }}(shiftScientificMantissa(mantissa, {{ plan.scientific_exponent_step }}));
 {% endif %}  }
-{% endif %}{% endif %}{% if not zero_integer %}  {% if plan.primary_group is not none %}let{% else %}const{% endif %} integer = {% if plan.omit_integer_zero %}rounded.integer === "0" ? "" : {% endif %}{{ "mantissa" if plan.unlimited_precision else "rounded" }}.integer{% if plan.min_integer > 1 %}.padStart({{ plan.min_integer }}, "0"){% endif %};
+{% endif %}{% endif %}{% if not zero_integer %}  {{ "let" if plan.primary_group is not none else "const" }} integer = {{ plan.output.integer }};
 {% endif -%}
 {% if plan.output.fraction is not none %}  {{ "let" if plan.output.significant_padding else "const" }} fraction = {{ plan.output.fraction }};
 {% if plan.output.significant_padding %}  fraction = padTo{{ plan.min_significant }}SignificantDigits(integer, fraction);

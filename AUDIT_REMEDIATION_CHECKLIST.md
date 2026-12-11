@@ -2476,6 +2476,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       ownership evidence. Feature breadth (#9/#158/#178), finer specialization (OPT-A2/A4/A7),
       and composed-page/SSR delivery retain their separate open criteria.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Whole-number percent and per-mille plans combine scaling and rounding without a
+      second decimal record. Mixed fractional and integer plans retain distinct helpers.
+      An English percent consumer saves 61/51 Brotli bytes on Vite 7/8 and matches
+      40,015 control outcomes per version.
       Rust selects the rounding helper body for unit increments, arbitrary decimal quanta, and
       significant-digit plans. Fixed scientific mantissas reuse the unit-rounding fragment.
       Rust orders numeric output from the typed CLDR padding position. Equal empty positive and

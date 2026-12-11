@@ -20,11 +20,23 @@ pub(super) fn number_helpers<'a>(plans: impl IntoIterator<Item = &'a CompiledNum
             .compact
             .as_ref()
             .is_some_and(|compact| compact.tiers.iter().any(|tier| tier.divisor_exponent != 0));
-        if plan.compact.is_none() && selected == NumberPrecisionPlan::Fraction {
+        let scaled_integer = plan.rounds_scaled_integer();
+        if plan.compact.is_none() && selected == NumberPrecisionPlan::Fraction && !scaled_integer {
             rounding.insert(number.rounding_helper.as_str(), &plan.rounding);
         }
         if plan.scale != 1 {
-            scale.insert(plan.scale, &number.values);
+            scale
+                .entry((plan.scale, scaled_integer))
+                .or_insert_with(|| {
+                    if scaled_integer {
+                        crate::templates::rounding::scale_and_round(
+                            &number.rounding_helper,
+                            plan.scale_shift,
+                        )
+                    } else {
+                        crate::templates::rounding::scale(plan.scale, plan.scale_shift)
+                    }
+                });
         }
         if let Some(name) = &number.scientific_helper {
             scientific.insert(name, &number.values);

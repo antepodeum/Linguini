@@ -1,0 +1,4 @@
+{% macro padding(width) %}{% if width > 1 %}.padStart({{ width }}, "0"){% endif %}{% endmacro %}
+{% macro digits(source, width) %}{{ source }}.integer{{ padding(width) }}{% endmacro %}
+{% macro optional(source) %}{{ source }}.integer === "0" ? "" : {{ source }}.integer{% endmacro %}
+{% macro scaled(helper, width) %}{{ helper }}(decimal){{ padding(width) }}{% endmacro %}
