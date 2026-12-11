@@ -1,5 +1,7 @@
 //! Pinned calendar symbols and patterns; this runs only in the offline maintainer tool.
 
+pub(crate) mod zones;
+
 use crate::source_paths::CldrSource;
 use linguini_cldr::DateAppendField;
 use proc_macro2::TokenStream;
@@ -278,27 +280,9 @@ pub(crate) fn generate_supplemental_tables(source: &CldrSource) -> Result<TokenS
         let (year, month, day) = (parts[0], parts[1] as u8, parts[2] as u8);
         quote! { (#id, #year, #month, #day) }
     });
-    let mut zones = Vec::new();
-    for locale in source.locales() {
-        let json = read_json(&source.dates_main().join(locale).join("timeZoneNames.json"))?;
-        let data = &json["main"][locale]["dates"]["timeZoneNames"];
-        let gmt = data["gmtFormat"].as_str().ok_or("missing gmtFormat")?;
-        let zero = data["gmtZeroFormat"]
-            .as_str()
-            .ok_or("missing gmtZeroFormat")?;
-        let hour = data["hourFormat"].as_str().ok_or("missing hourFormat")?;
-        let utc_name = |width: &str| match data["zone"]["Etc"]["UTC"][width]["standard"].as_str() {
-            Some(value) => quote! { Some(#value) },
-            None => quote! { None },
-        };
-        let utc_long = utc_name("long");
-        let utc_short = utc_name("short");
-        zones.push(quote! { #locale => Some(TimeZoneFormatData { gmt_format: #gmt, gmt_zero_format: #zero, hour_format: #hour, utc_standard_long: #utc_long, utc_standard_short: #utc_short }), });
-    }
     Ok(quote! {
         fn generated_day_period_rules(locale: &str) -> Option<&'static [DayPeriodRule]> { match locale { #(#period_arms)* _ => None } }
         fn generated_japanese_era_starts() -> &'static [(u16, i32, u8, u8)] { &[#(#starts),*] }
-        fn generated_time_zone_formatting(locale: &str) -> Option<TimeZoneFormatData> { match locale { #(#zones)* _ => None } }
     })
 }
 

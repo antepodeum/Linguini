@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "7d02fc2a836ba2c8c2e1f2bfa8a7f3d6750f81d7109395ab1550ff6aa73cd7e8"
+        "de30f19d51561b0fd54b6ef16ecf17f7b015b4e2793c391a3a6175f1bab519b1"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -176,6 +176,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     assert_eq!(manifest["coverage"]["extension_key_aliases"], 0);
     assert_eq!(manifest["coverage"]["extension_type_aliases"], 343);
     assert_eq!(manifest["coverage"]["time_zone_ids"], 601);
+    assert_eq!(manifest["coverage"]["time_zone_city_tables"], 192);
     assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
     assert_eq!(manifest["coverage"]["locale_candidates"], 9_082);
     assert_eq!(manifest["coverage"]["default_content_locales"], 355);
@@ -560,4 +561,27 @@ fn short_zone_ids_preserve_iana_spelling_and_aliases() {
     }
     assert_eq!(super::compiled_time_zone_id("America/New-York"), None);
     assert_eq!(super::compiled_time_zone_id("Unknown/Zone"), None);
+}
+
+#[test]
+fn zone_cities_share_aliases_and_preserve_localized_or_derived_names() {
+    for (locale, name, expected) in [
+        ("en", "US/Eastern", "New York"),
+        ("ru-RU", "America/New_York", "Нью-Йорк"),
+        ("en", "Asia/Calcutta", "Kolkata"),
+        ("fr", "Asia/Kolkata", "Calcutta"),
+        ("en", "Europe/Kiev", "Kyiv"),
+        ("ja", "Europe/Kyiv", "キーウ"),
+        ("en", "America/Argentina/Buenos_Aires", "Buenos Aires"),
+        ("zh-TW", "UTC", "未知城市"),
+        ("fr", "Etc/GMT+5", "lieu inconnu"),
+        ("en", "Etc/Unknown", "Unknown Location"),
+    ] {
+        assert_eq!(
+            super::compiled_time_zone_city(locale, name),
+            Some(expected),
+            "{locale} {name}"
+        );
+    }
+    assert_eq!(super::compiled_time_zone_city("en", "Unknown/Zone"), None);
 }

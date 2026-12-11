@@ -270,7 +270,18 @@ pub fn compiled_week_data_for_calendar(locale: &str, calendar: &str) -> Option<W
 
 /// The Unicode BCP 47 short ID of an IANA zone or alias in its database spelling.
 pub fn compiled_time_zone_id(name: &str) -> Option<&'static str> {
-    generated_time_zone_id(name)
+    generated_time_zone_id(name).map(|(id, _)| id)
+}
+
+/// Localized LDML exemplar city. Non-geographic zones use the locale’s unknown location.
+pub fn compiled_time_zone_city(locale: &str, name: &str) -> Option<&'static str> {
+    let (_, index) = generated_time_zone_id(name)?;
+    let (offsets, names) = resolve_locale_tag(
+        locale,
+        LocaleFallbackComponent::Main,
+        generated_time_zone_cities,
+    )?;
+    Some(super::indexed_name(names, offsets, index))
 }
 
 pub fn compiled_time_zone_formatting(locale: &str) -> Option<TimeZoneFormatData> {

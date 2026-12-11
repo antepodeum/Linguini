@@ -49,13 +49,7 @@ impl CurrencyNameTable {
                 std::cmp::Ordering::Less => start = middle + 1,
                 std::cmp::Ordering::Greater => end = middle,
                 std::cmp::Ordering::Equal => {
-                    let offset = |index: usize| {
-                        usize::from(u16::from_be_bytes([
-                            self.offsets[index * 2],
-                            self.offsets[index * 2 + 1],
-                        ]))
-                    };
-                    let entry = &self.names[offset(middle)..offset(middle + 1)];
+                    let entry = super::indexed_name(self.names, self.offsets, middle);
                     return Some((entry.as_bytes()[0], entry[1..].split_terminator('\0')));
                 }
             }

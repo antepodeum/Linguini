@@ -18,6 +18,7 @@ pub(crate) struct GeneratedTables {
     pub(crate) plural_categories: usize,
     pub(crate) locale: LocaleCoverage,
     pub(crate) formatting: FormattingCoverage,
+    pub(crate) zones: crate::calendar::zones::Coverage,
     pub(crate) week: crate::week::WeekCoverage,
     pub(crate) hour_preferences: usize,
 }
@@ -25,6 +26,7 @@ pub(crate) struct GeneratedTables {
 pub(crate) fn generate_compiled_tables(source: &CldrSource) -> Result<GeneratedTables, String> {
     let calendars = crate::calendar::generate_calendar_tables(source)?;
     let supplemental = crate::calendar::generate_supplemental_tables(source)?;
+    let (zone_tables, zones) = crate::calendar::zones::generate(source)?;
     let (week_tables, week) = crate::week::generate_week_tables(source)?;
     let (hour_tables, hour_preferences) =
         crate::hour_preferences::generate_hour_preferences(source)?;
@@ -60,6 +62,7 @@ pub(crate) fn generate_compiled_tables(source: &CldrSource) -> Result<GeneratedT
             #formatting_tables
             #calendars
             #supplemental
+            #zone_tables
             #week_tables
             #hour_tables
         },
@@ -67,6 +70,7 @@ pub(crate) fn generate_compiled_tables(source: &CldrSource) -> Result<GeneratedT
         plural_categories,
         locale,
         formatting,
+        zones,
         week,
         hour_preferences,
     })

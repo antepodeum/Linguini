@@ -5,6 +5,13 @@ mod date_append;
 mod hour_preferences;
 
 use crate::plural::{PluralOperands, PluralRule};
+
+/// The pinned currency and city tables store UTF-8 byte boundaries as big-endian u16s.
+fn indexed_name(names: &'static str, offsets: &[u8], index: usize) -> &'static str {
+    let offset = |i: usize| usize::from(u16::from_be_bytes([offsets[i * 2], offsets[i * 2 + 1]]));
+    &names[offset(index)..offset(index + 1)]
+}
+
 pub use compact::{
     CompactCount, CompactCurrencyLayout, CompactCurrencyPattern, CompactNumberFormats,
     CompactPattern, CompactTier,
@@ -15,9 +22,9 @@ pub use compiled::{
     compiled_currency_formatting, compiled_currency_fraction, compiled_currency_narrow_symbol,
     compiled_currency_symbol, compiled_currency_unit_forms, compiled_date_formatting,
     compiled_day_period_rules, compiled_number_formatting, compiled_plural_rules,
-    compiled_time_zone_formatting, compiled_time_zone_id, compiled_week_data,
-    compiled_week_data_for_calendar, japanese_era_starts, CompiledPluralCategory,
-    CompiledPluralRules, CLDR_DATA_MANIFEST_JSON,
+    compiled_time_zone_city, compiled_time_zone_formatting, compiled_time_zone_id,
+    compiled_week_data, compiled_week_data_for_calendar, japanese_era_starts,
+    CompiledPluralCategory, CompiledPluralRules, CLDR_DATA_MANIFEST_JSON,
 };
 pub(crate) use compiled::{
     generated_extension_key_alias, generated_extension_type_alias, generated_hour_preferences,
