@@ -128,8 +128,9 @@ action uses the current page's coverage. A partial overlap still requires its ow
 
 The adapter rejects message-bearing imports that the bundler inlines, ambiguous merged
 boundaries, and callers whose ownership or export selection cannot be identified in the final
-chunks. It also rejects splits that depend on a cycle or require different payloads for
-the same export selection on different parent paths.
+chunks. A lazy action can import a parent again if its first call has a known message set.
+The build rejects splits that require different payloads for the same export selection
+on independent paths.
 
 Finite dynamic message access requires an exact allow list. Unbounded access is diagnosed
 instead of widening a page to the whole catalog:

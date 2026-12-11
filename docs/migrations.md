@@ -27,6 +27,8 @@ Adapters using `deferredVariants` can split a lazy module that itself imports an
 module. Each child export selection now reuses the messages prepared by its own callers.
 When the remaining messages are identical, look up the shared child payload in `deferred`.
 When they differ, use `deferredVariants`. An empty selection needs no locale request.
+Circular imports follow the same rules. Prepare the payload before the first import
+and reuse it when the action calls back into its parent.
 
 ## Localized GMT skeletons
 

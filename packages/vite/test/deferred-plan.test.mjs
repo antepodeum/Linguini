@@ -22,6 +22,12 @@ test('prepared message facts intersect all parent paths and remain sound through
     assert.deepEqual(Object.fromEntries(plan.map(item => [item.id,item.available])),expected);
     assert.deepEqual(nodes,original,'planning must not mutate demand records');
   }
+  const cycle = [boundary('a',['one'],['b']),boundary('b',['one','two'],['a'])];
+  for (const [roots,partial] of [[['a'],false],[['a','b'],true]]) {
+    const [first] = withPreparedMessages({messages:[],deferred:roots},cycle);
+    assert.deepEqual(first.additional,['one'],'the cycle cannot supply its own first read');
+    assert.equal(first.partial,partial,'only an independent path through b can supply one first');
+  }
   assert.throws(() => withPreparedMessages({messages:[],deferred:[]},[
     boundary('a',['one'],['b']),boundary('b',['two'],['a']),
   ]),/cannot determine the parent paths/);

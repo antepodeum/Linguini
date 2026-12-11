@@ -2133,7 +2133,11 @@ and the composed payload/SSR requirements below.
       verify distinct parent messages with a shared child payload or an empty selection.
       Linked Kit execution with and without preloading checks the exact French and English
       requests, module identity and single initialization. All 45 site locale assets retain
-      their paths and bytes. Conflicting paths to one selection and cyclic splits remain guarded.
+      their paths and bytes.
+      Cyclic export selections now distinguish a return to a prepared parent from an
+      independent first import. Vite 5–8 verify the exact parent and child records. Linked
+      SvelteKit builds with preloading on and off return the same live binding with no
+      additional request on re-entry. Conflicting independent paths still fail closed.
       Conditional namespace keys select their finite alternatives together and check every
       possible method receiver. Both alternatives execute from one two-message payload.
       Narrowed namespace method calls also check the linked implementation for receiver reads.

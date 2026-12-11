@@ -42,12 +42,28 @@ export function withPreparedMessages(initial,boundaries) {
     }
   } while (changed);
   return boundaries.map(boundary => {
-    const {available,parents} = states.get(boundary.id);
+    const state = states.get(boundary.id);
+    const {available,parents} = state;
     const additional = boundary.messages.filter(name => !available.has(name));
-    const partial = additional.some(name => parents.some(parent =>
-      parent.available.has(name) || parent.boundary.messages.includes(name)));
+    const partial = parents.some(parent => additional.some(name =>
+      parent.available.has(name) || parent.boundary.messages.includes(name))
+      && canArriveFirst(parent,state,root));
     return {...boundary,available:[...available].sort(),additional,partial};
   });
+}
+
+// A back edge reached only through this selection cannot supply its first import.
+function canArriveFirst(parent,selection,root) {
+  const visited = new Set([selection]);
+  const pending = [parent];
+  while (pending.length) {
+    const current = pending.pop();
+    if (current === root) return true;
+    if (visited.has(current)) continue;
+    visited.add(current);
+    pending.push(...current.parents);
+  }
+  return false;
 }
 
 /** Each export selection has its own incoming calls, even when they share a module. */
@@ -101,13 +117,13 @@ function canSplit(variants,byVariant) {
     // A selected parent may only supply a descendant's read when every path to
     // that same selection covers it. Never credit a later import in a cycle.
     const pending = [...variant.deferred];
-    const visited = new Set();
+    const visited = new Set([variant.id]);
     while (pending.length) {
       const id = pending.pop();
       if (visited.has(id)) continue;
       visited.add(id);
       const child = byVariant.get(id);
-      if (variants.includes(child) || child.additional.some(name => variant.additional.includes(name))) return false;
+      if (child.additional.some(name => variant.additional.includes(name))) return false;
       pending.push(...child.deferred);
     }
   }

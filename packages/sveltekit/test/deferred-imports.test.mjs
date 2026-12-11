@@ -212,10 +212,11 @@ test('export variants prepare exact remaining payloads and preserve cached modul
       await verifyExportVariants(context,preload,prepared);
     }
     await verifyExportVariants(context,preload,['a','b'],true);
+    await verifyExportVariants(context,preload,['a','b'],true,true);
   }
 });
 
-async function verifyExportVariants(context,preload,prepared,splitParent=false) {
+async function verifyExportVariants(context,preload,prepared,splitParent=false,cycle=false) {
   const root=await mkdtemp(path.join(tmpdir(),'linguini-kit-parent-variants-'));
   context.after(()=>rm(root,{recursive:true,force:true}));
   context.after(()=>{delete globalThis.__linguiniVariantsTest;});
@@ -245,7 +246,10 @@ async function verifyExportVariants(context,preload,prepared,splitParent=false) 
   await writeFile(child,`import {message as a} from ${JSON.stringify(virtual('a'))}; import {message as b} from ${JSON.stringify(virtual('b'))}; import {message as c} from ${JSON.stringify(virtual('c'))};
     globalThis.__linguiniVariantsTest.events.push('child:'+c());
     let calls=0;
-    export const one=()=>a()+'/'+c()+':'+(++calls);
+    export function one(revisit){
+      ${cycle?"if(revisit) return import('./parent.js').then(({getOne})=>getOne());":""}
+      return a()+'/'+c()+':'+(++calls);
+    }
     export const two=()=>b()+'/'+c()+':'+(++calls);
     export {message as debug} from ${JSON.stringify(virtual('unused'))};`);
   const messages=new Map();
@@ -331,6 +335,7 @@ async function verifyExportVariants(context,preload,prepared,splitParent=false) 
   if(splitParent) {
     const one=await module.first();
     assert.equal(one(),'a:fr/c:fr:1');
+    if(cycle) assert.equal(await one(true),one,'a circular import returns the same live binding');
     assert.equal(state.requests.length,2);
     assert.deepEqual(Object.keys(state.messages.get('fr')),['0','2']);
     const two=await module.second();

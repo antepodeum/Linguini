@@ -404,10 +404,10 @@ async function verifyPreparedVariants(root,{build,pageMessagePlan,compilePageBun
     });
     if (coverage!=='parent') {
       await assert.rejects(run,/require different message sets; adapter must enable call-site preparation/);
-      if(coverage!=='partial') await assert.rejects(run(true),/parent paths supply different messages needed by a deferred call/);
-      continue;
+      if(coverage==='direct') await assert.rejects(run(true),/parent paths supply different messages needed by a deferred call/);
+      if(coverage!=='cycle') continue;
     }
-    const result=await run();
+    const result=await run(coverage==='cycle');
     const planned=plan.deferred.find(boundary=>boundary.id===child);
     assert.deepEqual(planned.available,['a','b','initial']);
     assert.deepEqual(planned.messages,extra?['a','b','c']:['a','b']);
@@ -416,7 +416,14 @@ async function verifyPreparedVariants(root,{build,pageMessagePlan,compilePageBun
     assert.equal(assets.size,extra?6:4,'one asset per actual initial/parent/additional closure and locale');
     if (!extra) assert.equal(receipt.deferred[child],undefined,'already prepared variants emit no extra payload');
     for (const locale of ['en','fr']) {
-      const payloads=[receipt.pages['/'][locale],receipt.deferred[parent]['/'][locale]];
+      const variants=receipt.deferredVariants?.[parent]?.['/'];
+      if(coverage==='cycle') {
+        assert.equal(variants.length,2);
+        assert.deepEqual(Object.keys(variants.find(item=>item.exports.length===1).payloads),[],
+          'returning to the parent via one needs no additional messages');
+      }
+      const initialParent=variants?.find(item=>item.exports.includes('render')).payloads ?? receipt.deferred[parent]['/'];
+      const payloads=[receipt.pages['/'][locale],initialParent[locale]];
       assert.deepEqual(payloads.map(payload=>payload.messages),[['initial'],['a','b']]);
       if (extra) {
         const additional=receipt.deferred[child]['/'][locale];
