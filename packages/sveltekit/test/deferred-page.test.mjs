@@ -226,6 +226,29 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   release();
   await frenchLoading;
 
+  // Loading the small action first must not force two requests on later locale changes.
+  newRequest();
+  const early = path.join(root,'early'), later = path.join(root,'later');
+  const covering = {'/lab':[routes(later)['/lab']]};
+  await payload(early,'fr','EARLY_FR');
+  await payload(later,'fr','LATER_FR');
+  await payload(later,'de','LATER_DE');
+  await payload(later,'en','LATER_EN');
+  await Promise.all([
+    module.prepareDeferredPageMessages(routes(early),getLocale,covering),
+    module.prepareDeferredPageMessages(routes(early),getLocale,covering),
+  ]);
+  assert.equal(control.reads.filter(tag=>tag==='early:fr').length,1,'concurrent calls must merge the subset only once');
+  const earlyBinding = module.getDeferredPageMessage(2,'fr');
+  await module.prepareDeferredPageMessages(routes(later),getLocale);
+  assert.equal(module.getDeferredPageMessage(2,'fr'),earlyBinding);
+  const beforeSwitch = control.events.length;
+  await module.prepareDeferredCurrentPageMessages('de');
+  assert.equal(module.getDeferredPageMessage(1,'de'),'LATER_DE');
+  module.page.data = await load({data:incoming,route:{id:'/lab'}});
+  assert.equal(module.getDeferredPageMessage(1,'en'),'LATER_EN');
+  assert.deepEqual(control.events.slice(beforeSwitch),['later:de','later:en']);
+
   // Failure of the superset must not reject a valid, smaller payload.
   newRequest();
   const failing = path.join(root,'failing-wide'), surviving = path.join(root,'surviving-subset');

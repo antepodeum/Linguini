@@ -5,6 +5,7 @@ import type {PageMessages} from './message-payload.js';
 interface RequestContext {locale:string}
 interface DeferredDirectory {
   ready:string|false;
+  covering?:readonly string[];
   pending?:{locale:string;promise:Promise<void>};
 }
 interface DeferredRequest {
@@ -25,10 +26,17 @@ function requestContext(): RequestContext | undefined {
 export async function prepareDeferredCurrentPageMessages(locale: string): Promise<void> {
   const request = requestContext();
   const state = request && deferred.get(request);
-  if (!request || !state) return;
+  if (state) await prepareActive(state,state,locale,request);
+}
+
+// A larger action may have become active after a smaller one. Only successful
+// loads establish coverage. An incoming navigation gets private readiness state.
+async function prepareActive(previous:DeferredRequest,state:DeferredRequest,locale:string,request?:RequestContext): Promise<void> {
   let pending: Promise<void>[] | undefined;
-  for (const [directory,entry] of state.active) {
-    const task = prepareDirectory(request,state,directory,entry,locale);
+  for (const [directory,entry] of previous.active) {
+    if (entry.covering?.some(key => previous.active.get(key)?.ready)) continue;
+    const target = previous === state ? entry : {ready:false as const,covering:entry.covering};
+    const task = prepareDirectory(request,state,directory,target,locale);
     if (task) (pending ??= []).push(task);
   }
   if (pending) await Promise.all(pending);
@@ -47,44 +55,43 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
     state = emptyRequest();
     deferred.set(request,state);
   }
-  const entry = state.active.get(directory) ?? {ready:false};
-  try {
-    for (;;) {
-      const locale = getLocale();
-      const ready = entry.ready === locale;
-      const covered = !ready && covering && await preparePendingCoverage(request,state,route,covering,locale);
+  for (;;) {
+    const locale = getLocale();
+    if (state.active.get(directory)?.ready === locale) return;
+    if (covering) {
+      const covered = await preparePendingCoverage(state,covering,locale);
       if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
-      if (covering && getLocale() !== locale) continue;
-      if (ready) return;
-      if (!covered) {
-        const task = prepareDirectory(request,state,directory,entry,locale);
-        if (task) await task;
-      }
-      if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
-      if (getLocale() === locale) return;
+      if (getLocale() !== locale) continue;
+      if (covered) return;
     }
-  } catch (error) {
-    if (entry.ready === false) state.active.delete(directory);
-    throw error;
+    // A concurrent call can activate the directory while we wait for coverage.
+    const entry = state.active.get(directory) ?? {ready:false,covering};
+    await prepareDirectory(request,state,directory,entry,locale);
+    if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
+    if (getLocale() === locale) return;
   }
 }
 
-function prepareDirectory(request: RequestContext,state: DeferredRequest,directory: string,entry: DeferredDirectory,locale: string): Promise<void> | undefined {
+function prepareDirectory(request: RequestContext | undefined,state: DeferredRequest,directory: string,entry: DeferredDirectory,locale: string): Promise<void> | undefined {
   if (entry.ready === locale) return;
   if (entry.pending?.locale === locale) return entry.pending.promise;
-  const promise = directoryMessages(directory,locale).then(messages => {
-    if (requestContext() === request) storeDirectory(state,directory,entry,locale,messages);
+  const promise = preparePageMessages({url:directory},locale).then(messages => {
+    if (request && requestContext() !== request) return;
+    storeDirectory(state,locale,messages);
+    entry.ready = locale;
   });
   const pending = {locale,promise};
   entry.pending = pending;
   state.active.set(directory,entry);
   return promise.finally(() => {
-    if (entry.pending === pending) entry.pending = undefined;
+    if (entry.pending !== pending) return;
+    entry.pending = undefined;
+    if (entry.ready === false) state.active.delete(directory);
   });
 }
 
 /** Join only a build-proven superset already loading in this request and locale. */
-async function preparePendingCoverage(request:RequestContext,state:DeferredRequest,route:string|null,covering:readonly string[],locale:string): Promise<boolean> {
+async function preparePendingCoverage(state:DeferredRequest,covering:readonly string[],locale:string): Promise<boolean> {
   for (const directory of covering) {
     const entry = state.active.get(directory);
     if (!entry) continue;
@@ -96,17 +103,12 @@ async function preparePendingCoverage(request:RequestContext,state:DeferredReque
       // An unrelated message in the larger payload must not prevent this subset's own load.
       continue;
     }
-    if (requestContext() !== request || page.route.id !== route) throw abortedDeferred();
     return true;
   }
   return false;
 }
 
-function directoryMessages(directory:string,locale:string): Promise<PageMessages> {
-  return preparePageMessages({url:directory + encodeURIComponent(locale) + '.js'},locale);
-}
-
-function storeDirectory(state:DeferredRequest,directory:string,entry:DeferredDirectory,locale:string,messages:PageMessages): void {
+function storeDirectory(state:DeferredRequest,locale:string,messages:PageMessages): void {
   let values = state.messages.get(locale);
   if (!values) {
     values = Object.create(null) as Record<string,unknown>;
@@ -116,8 +118,6 @@ function storeDirectory(state:DeferredRequest,directory:string,entry:DeferredDir
   for (const key of Object.keys(messages)) {
     if (!Object.hasOwn(values,key)) values[key] = source[key];
   }
-  entry.ready = locale;
-  state.active.set(directory,entry);
 }
 
 /** Prepare a fresh metadata identity before Kit publishes a reused page component. */
@@ -128,10 +128,7 @@ export async function prepareDeferredNavigation<Context extends RequestContext>(
   if (!previous?.active.size) return next;
   const state = emptyRequest();
   deferred.set(next,state);
-  await Promise.all([...previous.active.keys()].map(async directory => {
-    const messages = await directoryMessages(directory,incoming.locale);
-    storeDirectory(state,directory,{ready:false},incoming.locale,messages);
-  }));
+  await prepareActive(previous,state,incoming.locale);
   return next;
 }
 

@@ -2215,8 +2215,9 @@ and the composed payload/SSR requirements below.
       Server calls now read request-local locale metadata through Kit request events rather than
       component context. Concurrent built-server loads execute lazy values and named number
       functions in French/Russian/English; Chromium verifies matching hydration and no-JS HTML
-      without a deferred locale request. Async request access is verified on the Node platform;
-      other runtime capabilities remain part of the platform matrix. Deferred runtime tests cover
+      without a deferred locale request. Async request access also passes on Bun 1.3.9. The built server handled six concurrent
+      requests per route for the homepage, message lab and nested deferred loads across
+      English, French and Russian. Both tested hosts provide async request storage. Deferred runtime tests cover
       retries, overlapping locale changes, request replacement, and private incoming preparation.
       Concurrent nested server loads now read parent values, a named number formatter, and a new
       child message in French/Russian/English. Hydration preserves their server-rendered strings,
@@ -2997,6 +2998,13 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       site gates pass. All 45 locale files retain their bytes. The 18-file variants client
       changes by +56 raw, −2 gzip and −16 Brotli bytes. Partial overlaps, capability pruning,
       and global request/byte optimality remain open.
+      When a subset loads before its superset, locale changes and same-page navigation now
+      reload only the larger file. Two simultaneous cold subset calls merge their records once.
+      Both regressions reproduced before the change. Chromium checks both activation orders
+      on prerendered and live pages. All 36 Kit tests and nine site gates pass. The initial
+      variants client retains 18 files and saves 94 raw, 40 gzip and 29 Brotli bytes.
+      The reverse-order switch saves one 54-byte Brotli payload and its request. All 45
+      production locale files retain their hashes.
       Proven prepared pages sharing an additional-message caller now bypass preparation too
       (GEN-A143), while preserving one native lazy module across pages/locales. A neutral helper
       avoids importing another page's component. Separate source callers and uniform export

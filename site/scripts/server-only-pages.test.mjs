@@ -286,6 +286,21 @@ test('CSR-disabled pages render localization without client payloads, and childr
           await page.getByRole('button',{name:'Both',exact:true}).click();
           await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY/FR_NESTED:7'}).waitFor();
           assert.equal(scripts.length,french);
+
+          // Reverse the activation order in a fresh document. The next locale needs only Both.
+          scripts.length=0;
+          await page.goto(`${origin}/en/variants/`);
+          await page.getByRole('button',{name:'Two',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY:1'}).waitFor();
+          await page.getByRole('button',{name:'Both',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'EN_SERVER_ONLY/EN_NESTED:2'}).waitFor();
+          assert.deepEqual(messageRequests(),[initial,origin+'/'+variants.en,combinedUrl]);
+          scripts.length=0;
+          await page.getByRole('button',{name:'French',exact:true}).click();
+          await page.locator('h1').filter({hasText:'FR_CLIENT_PAGE'}).waitFor();
+          await page.getByRole('button',{name:'Two',exact:true}).click();
+          await page.locator('[data-variant]').filter({hasText:'FR_SERVER_ONLY:3'}).waitFor();
+          assert.deepEqual(messageRequests().sort(),[origin+'/'+payloads['/variants'].fr,origin+'/'+combined.fr].sort());
         } else assert.deepEqual(messageRequests(),[],'SSR variant data requires no browser localization payload');
         if(!javaScriptEnabled) {
           scripts.length=0;
