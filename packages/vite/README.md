@@ -96,7 +96,9 @@ otherwise incompatible export closures. An empty `payloads` record requires no p
 locale asset. These entries complement `deferred`; an opted-in adapter must handle both shapes.
 `analyzeDeferredImports(context,code)` returns literal import sources, JavaScript string offsets, and finite
 consumed export names for linking the exact selected record. An undefined `exports` value is
-opaque and must not select a union of variants. The analysis follows fulfilled namespaces through
+opaque and must not select a union of variants. For a direct `.then(chunk => chunk.namespace)`
+projection, `projectedExports` reports the names consumed from that namespace. Use this field only
+when the bundler places the target module behind a shared chunk export. The analysis follows fulfilled namespaces through
 Promise `.catch()`, `.finally()`, and `.then()` calls that omit the fulfillment handler. A local
 `const {title: label} = namespace` selects `title`. A computed key with literal alternatives,
 such as `namespace[short ? "title" : "description"]`, selects both exports. Preparation must precede the original native

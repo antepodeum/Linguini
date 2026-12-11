@@ -122,6 +122,18 @@ test('promise recovery forwards fulfilled namespace demand', () => {
   assert.equal(selected(load + ".unknown()"), undefined);
 });
 
+test('chunk projections preserve both chunk and module demand without following arbitrary callbacks',()=>{
+  const analyze = handler => analyzeDeferredImports({parse:parseAst},
+    `const {getOne:read}=await import('./parent.js').then(${handler});`)[0];
+  const projected = analyze('n=>n.p');
+  assert.deepEqual(projected.exports,['p']);
+  assert.deepEqual(projected.projectedExports,['getOne']);
+  for (const handler of ['n=>n[key]','n=>other.p','n=>n.p()','n=>{observe(n);return n.p}']) {
+    assert.equal(analyze(handler).projectedExports,undefined,handler);
+  }
+  assert.equal(analyzeDeferredImports({parse:parseAst},"export const load=()=>import('./parent.js').then(n=>n.p)")[0].projectedExports,undefined);
+});
+
 test('published deferred import analysis preserves positioned source and opaque demand',()=>{
   const source='/* 🍏 */ async function action(){const {one}=await import("./one.js");return import("./opaque.js");}';
   const imports=analyzeDeferredImports({parse:parseAst},source);

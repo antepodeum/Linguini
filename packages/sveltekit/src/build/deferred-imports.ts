@@ -65,7 +65,11 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
         const dependency = file && meta.chunks[file];
         const target = plannedChunkTarget(dependency||undefined,targetIds);
         if (target && targets.includes(target)) {
-          const selected=deferredCallPayloads(plan,target,expression.exports,roots.length?scopes:undefined);
+          // A shared Rollup chunk without a facade exposes the module as a namespace export.
+          const names = dependency && !dependency.facadeModuleId && dependency.isDynamicEntry
+            ? expression.projectedExports ?? expression.exports
+            : expression.exports;
+          const selected=deferredCallPayloads(plan,target,names,roots.length?scopes:undefined);
           const selectedRoutes=Object.entries(selected);
           const payloadRoutes=selectedRoutes.filter(([,locales])=>Object.keys(locales).length);
           if (roots.length && !scopes.size) throw new Error(`Linguini cannot identify the pages using deferred caller ${chunk.fileName}`);

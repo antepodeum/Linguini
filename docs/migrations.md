@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Deferred imports in shared Rollup chunks
+
+Update the Vite and SvelteKit adapters together. SvelteKit now uses the Vite analyzer's
+`projectedExports` to resolve nested imports when Rollup shares a chunk across consumers.
+Existing page imports need no changes.
+
 ## Native plural classification
 
 Rebuild native tools that use `compiled_plural_rules`. Its predicates now keep exact integer

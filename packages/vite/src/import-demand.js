@@ -1,5 +1,5 @@
 /** Infer statically consumed import exports without treating escaped namespaces as finite. */
-export function emittedImports(context,code) {
+export function emittedImports(context,code,includeProjections=false) {
   const pending = [{node:context.parse(code)}];
   const imports = [];
   while (pending.length) {
@@ -8,7 +8,9 @@ export function emittedImports(context,code) {
     if (node.type === 'ImportExpression') {
       const receivers = new Set();
       const names = consumedExports(node,ancestors,receivers);
-      imports.push({source:node.source,start:node.start,end:node.end,dynamic:true,exports:names,receivers:[...receivers].sort()});
+      const item = {source:node.source,start:node.start,end:node.end,dynamic:true,exports:names,receivers:[...receivers].sort()};
+      if (includeProjections) item.projectedExports = projectedExports(node,ancestors);
+      imports.push(item);
     }
     else if (['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type) && node.source) {
       imports.push({source:node.source,dynamic:false});
@@ -24,12 +26,29 @@ export function emittedImports(context,code) {
 
 /** Build-only import positions and finite export demand; undefined exports remain opaque. */
 export function analyzeDeferredImports(context,code) {
-  return emittedImports(context,code).filter(item=>item.dynamic&&typeof item.source.value==='string')
-    .map(({source,start,end,exports})=>{
+  return emittedImports(context,code,true).filter(item=>item.dynamic&&typeof item.source.value==='string')
+    .map(({source,start,end,exports,projectedExports})=>{
       if(typeof start!=='number'||typeof end!=='number') throw new TypeError('Linguini deferred import analysis requires positioned syntax nodes');
-      return {source:source.value,start,end,exports};
+      const item = {source:source.value,start,end,exports};
+      if (projectedExports) item.projectedExports = projectedExports;
+      return item;
     })
     .sort((left,right)=>left.start-right.start);
+}
+
+// Rollup can put a module namespace behind a single generated chunk export.
+// Keep the two selections separate so a normal user-authored .then still selects that export.
+function projectedExports(expression,ancestors) {
+  const member = ancestors?.node;
+  const call = ancestors?.parent?.node;
+  if (member?.type !== 'MemberExpression' || member.object !== expression || staticPropertyName(member) !== 'then'
+    || call?.type !== 'CallExpression' || call.callee !== member || call.arguments.length !== 1) return;
+  const [handler] = call.arguments;
+  if (handler.type !== 'ArrowFunctionExpression' || handler.async || handler.params.length !== 1
+    || handler.params[0].type !== 'Identifier' || handler.body.type !== 'MemberExpression'
+    || handler.body.object.type !== 'Identifier' || handler.body.object.name !== handler.params[0].name
+    || typeof staticPropertyName(handler.body) !== 'string') return;
+  return consumedExports(call,ancestors.parent.parent,new Set());
 }
 
 function consumedExports(expression,ancestors,receivers) {

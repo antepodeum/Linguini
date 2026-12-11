@@ -80,6 +80,8 @@ export interface LinguiniDeferredImport {
   readonly end: number;
   /** Undefined means the namespace escapes or its use is opaque. */
   readonly exports?: readonly string[];
+  /** Names consumed after a direct .then(chunk => chunk.namespace) projection. */
+  readonly projectedExports?: readonly string[];
 }
 export declare function analyzeDeferredImports(context: Pick<Rollup.PluginContext,'parse'>,code:string): LinguiniDeferredImport[];
 export interface LinguiniPageBundles {
