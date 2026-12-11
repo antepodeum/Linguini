@@ -7,6 +7,14 @@ fn named_zone_data_is_omitted_when_selected_fields_are_invariant() {
     let plan = DatePatternPlan::with_zone("en", "SSS", &calendar, zone, false).unwrap();
     assert!(plan.zone_offsets.is_none());
     assert_eq!(plan, DatePatternPlan::new("en", "SSS", &calendar).unwrap());
+    let ids = DatePatternPlan::with_zone("en", "'V:' V 'VV:' VV", &calendar, zone, false).unwrap();
+    assert!(ids.zone_offsets.is_none());
+    assert_eq!(
+        ids.parts,
+        [DateFormatPart::Literal(
+            "V: usnyc VV: America/New_York".into()
+        )]
+    );
 }
 
 #[test]

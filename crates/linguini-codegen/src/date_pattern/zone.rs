@@ -1,8 +1,83 @@
 //! Resolve LDML offset layouts into final literals at build time.
 
-use crate::DateFieldKind as Field;
+use crate::{DateFieldKind as Field, ZoneOffsetPlan};
+use linguini_core::formatting::DateZone;
+use linguini_core::UtcOffset;
 
 use super::{DatePatternError, DatePatternPart};
+
+/// Keep the selected identifier even if its offset reduces to a constant.
+pub(crate) struct ResolvedZone {
+    zone: DateZone,
+    pub(crate) utc_offset: UtcOffset,
+    pub(crate) offsets: Option<ZoneOffsetPlan>,
+}
+
+impl ResolvedZone {
+    pub(super) fn fixed(offset: UtcOffset) -> Self {
+        Self {
+            zone: DateZone::Fixed(offset),
+            utc_offset: offset,
+            offsets: None,
+        }
+    }
+
+    pub(crate) fn new(zone: DateZone) -> Result<Self, DatePatternError> {
+        let (utc_offset, zone_offsets) = match zone {
+            DateZone::Fixed(offset) => return Ok(Self::fixed(offset)),
+            DateZone::Named(id) => {
+                let plan = ZoneOffsetPlan::for_zone(id)
+                    .ok_or(DatePatternError::UnsupportedTimeZone { name: id.name() })?;
+                let fixed = (plan.changes.is_empty()
+                    && plan.recurring.is_none()
+                    && plan.initial_seconds % 60 == 0)
+                    .then(|| {
+                        i16::try_from(plan.initial_seconds / 60)
+                            .ok()
+                            .and_then(UtcOffset::from_minutes)
+                    })
+                    .flatten();
+                match fixed {
+                    Some(offset) => (offset, None),
+                    None => (UtcOffset::default(), Some(plan)),
+                }
+            }
+        };
+        Ok(Self {
+            zone,
+            utc_offset,
+            offsets: zone_offsets,
+        })
+    }
+
+    pub(super) fn identifier(&self, width: usize) -> Option<String> {
+        match (width, self.zone) {
+            (1, DateZone::Named(id)) => Some(
+                linguini_cldr::compiled_time_zone_id(id.name())
+                    .unwrap_or("unk")
+                    .to_owned(),
+            ),
+            (1, DateZone::Fixed(offset)) => {
+                Some(if offset.minutes() == 0 { "utc" } else { "unk" }.to_owned())
+            }
+            (2, DateZone::Named(id)) => Some(id.name().to_owned()),
+            (2, DateZone::Fixed(offset)) => {
+                let minutes = offset.minutes();
+                if minutes == 0 {
+                    return Some("UTC".to_owned());
+                }
+                let sign = if minutes < 0 { '-' } else { '+' };
+                let absolute = minutes.unsigned_abs();
+                Some(format!(
+                    "GMT{sign}{:02}:{:02}",
+                    absolute / 60,
+                    absolute % 60
+                ))
+            }
+            _ => None,
+        }
+    }
+}
 
 #[derive(Clone, Copy)]
 enum OffsetStyle {

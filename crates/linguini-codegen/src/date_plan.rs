@@ -225,38 +225,13 @@ impl DatePatternPlan {
         zone: DateZone,
         week_fields: bool,
     ) -> Result<Self, DatePlanError> {
-        let (utc_offset, zone_offsets) = match zone {
-            DateZone::Fixed(offset) => (offset, None),
-            DateZone::Named(id) => {
-                let plan = ZoneOffsetPlan::for_zone(id)
-                    .ok_or(DatePatternError::UnsupportedTimeZone { name: id.name() })?;
-                let fixed = (plan.changes.is_empty()
-                    && plan.recurring.is_none()
-                    && plan.initial_seconds % 60 == 0)
-                    .then(|| {
-                        i16::try_from(plan.initial_seconds / 60)
-                            .ok()
-                            .and_then(UtcOffset::from_minutes)
-                    })
-                    .flatten();
-                match fixed {
-                    Some(offset) => (offset, None),
-                    None => (UtcOffset::default(), Some(plan)),
-                }
-            }
-        };
+        let zone = crate::date_pattern::ResolvedZone::new(zone)?;
         let mut plan = Self::from_parts(
             locale,
-            crate::date_pattern::compile_pattern(
-                locale,
-                pattern,
-                week_fields,
-                utc_offset,
-                zone_offsets.as_ref(),
-            )?,
+            crate::date_pattern::compile_pattern(locale, pattern, week_fields, &zone)?,
             calendar,
-            utc_offset,
-            zone_offsets,
+            zone.utc_offset,
+            zone.offsets,
         )?;
         if plan.offset_fields() == DateOffsetFields::default()
             && !plan.fields.contains(&Field::JulianDay)

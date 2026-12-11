@@ -4,6 +4,11 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Time zone identifiers
+
+Date skeletons now accept `V` for the short CLDR zone ID and `VV` for the configured
+zone name. Use `HmVV` to show the zone name alongside a 24-hour clock.
+
 ## Deferred messages on locale changes
 
 SvelteKit now reloads a single covering payload even when the smaller action ran first.

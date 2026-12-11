@@ -732,7 +732,11 @@ surface. Current guarantees are:
   The ISO forms `Z`, `ZZ`, `ZZZ`, and `ZZZZZ` also work as standalone skeletons.
   Use `O` for a short localized GMT offset and `OOOO` or `ZZZZ` for the long form.
   In French, an offset of `-08:00` produces `UTC−8` or `UTC−08:00`, respectively.
-  A zone-only formatter validates the date input and returns the offset for that instant.
+  Use `V` for the short CLDR zone ID and `VV` for the configured name. For example,
+  `US/Eastern` and `America/New_York` both produce `usnyc` with `V`. With `VV`, each
+  retains its own spelling. UTC produces `utc` and `UTC`. A nonzero fixed offset such as
+  `+05:30` produces `unk` and `GMT+05:30`.
+  A zone-only formatter still validates the date input.
   In a clock such as `HmXXX`, the offset occupies the zone field of the matched CLDR pattern.
   At `+05:30`, 00:00 UTC becomes `05:30 [+05:30]` in `zh-TW`. The compiler compares
   matching clock fields in available formats and standard time styles. A tie between distinct

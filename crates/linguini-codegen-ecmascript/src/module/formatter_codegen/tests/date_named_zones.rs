@@ -1,6 +1,36 @@
 use super::*;
 
 #[test]
+fn zone_identifiers_are_literals_without_transition_lookups() {
+    let requests = ["V", "VV"].map(|skeleton| {
+        request(
+            IrFormatterKind::Date,
+            &[("skeleton", skeleton), ("time_zone", "US/Eastern")],
+        )
+    });
+    let source = formatter_data_declaration("en", &requests, true);
+    for unused in [
+        "transitionTime",
+        "unixSeconds",
+        "localTimestamp",
+        "getTimezoneOffset",
+        "Intl.",
+    ] {
+        assert!(!source.contains(unused), "{unused}");
+    }
+    let [short, long] = requests.each_ref().map(formatter_binding);
+    assert_eq!(
+        execute(&format!(
+            r#"
+{source}
+console.log([{short}(0), {long}(0)].join('|'));
+"#
+        )),
+        "usnyc|US/Eastern"
+    );
+}
+
+#[test]
 fn named_zone_lookups_are_shared_and_unused_lookups_are_eliminated() {
     let requests = [
         ("America/New_York", "Hm"),

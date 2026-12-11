@@ -17,6 +17,16 @@ fn clock_day_periods_share_native_and_generated_skeleton_patterns() {
 }
 
 #[test]
+fn zone_identifiers_match_icu_across_date_fields_and_source_paths() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-zone-identifiers.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(&corpus, &["V", "VV", "HmV", "HmVV", "yMdHmVV"]);
+}
+
+#[test]
 fn named_zones_match_icu_across_date_fields_and_source_paths() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

@@ -12,6 +12,7 @@ mod append;
 mod skeleton;
 pub(crate) use append::week_pattern as append_week_pattern;
 mod zone;
+pub(crate) use zone::ResolvedZone;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternPart {
@@ -214,7 +215,12 @@ pub fn compile_date_pattern(
     locale: &str,
     pattern: &str,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
-    compile_pattern(locale, pattern, false, UtcOffset::default(), None)
+    compile_pattern(
+        locale,
+        pattern,
+        false,
+        &ResolvedZone::fixed(UtcOffset::default()),
+    )
 }
 
 #[cfg(test)]
@@ -223,15 +229,14 @@ pub(crate) fn compile_week_pattern(
     pattern: &str,
     offset: linguini_core::UtcOffset,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
-    compile_pattern(locale, pattern, true, offset, None)
+    compile_pattern(locale, pattern, true, &ResolvedZone::fixed(offset))
 }
 
 pub(crate) fn compile_pattern(
     locale: &str,
     pattern: &str,
     week_fields: bool,
-    utc_offset: UtcOffset,
-    zone_offsets: Option<&crate::ZoneOffsetPlan>,
+    zone: &ResolvedZone,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
     let mut parts = Vec::new();
     let mut literal = String::new();
@@ -263,7 +268,12 @@ pub(crate) fn compile_pattern(
             width,
             offset,
         };
+        if symbol == 'V' {
+            literal.push_str(&zone.identifier(width).ok_or_else(unsupported)?);
+            continue;
+        }
         if matches!(symbol, 'z' | 'v' | 'O' | 'Z' | 'X' | 'x') {
+            let zone_offsets = zone.offsets.as_ref();
             let label =
                 |seconds| zone::literal(locale, symbol, width, seconds, zone_offsets.is_none());
             if let Some(zone_offsets) = zone_offsets {
@@ -284,7 +294,8 @@ pub(crate) fn compile_pattern(
                     parts.push(DatePatternPart::OffsetLiteral(labels.into_iter().collect()));
                 }
             } else {
-                let value = label(i32::from(utc_offset.minutes()) * 60)?.ok_or_else(unsupported)?;
+                let value =
+                    label(i32::from(zone.utc_offset.minutes()) * 60)?.ok_or_else(unsupported)?;
                 literal.push_str(&value);
             }
             continue;
@@ -339,7 +350,7 @@ pub(crate) fn compile_offset_pattern(
     pattern: &str,
     offset: linguini_core::UtcOffset,
 ) -> Result<Vec<DatePatternPart>, DatePatternError> {
-    compile_pattern(locale, pattern, false, offset, None)
+    compile_pattern(locale, pattern, false, &ResolvedZone::fixed(offset))
 }
 
 #[cfg(test)]

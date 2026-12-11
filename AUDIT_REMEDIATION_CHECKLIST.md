@@ -422,6 +422,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #157 — Support CLDR numbering systems beyond `latn`.
 - [-] #158 — Expand date/calendar/context/time-zone/skeleton support. Localized GMT skeletons
       select short or long offset literals for standalone, clock, and composed date/time requests.
+      The compiler resolves `V` and `VV` from 601 CLDR names and aliases. Identifier-only
+      requests omit transition tables. Native and generated output match 140 ICU samples
+      across seven zones, including both sides of the New York daylight-saving change.
       Source completion shares the planner’s standalone skeleton list. Exact Gregorian
       `availableFormats` IDs are resolved during Rust compilation, including schema defaults.
       Source validation rejects style conflicts; unsupported requests and fields fail before

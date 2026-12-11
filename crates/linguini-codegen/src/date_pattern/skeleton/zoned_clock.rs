@@ -15,7 +15,7 @@ impl ZonedClock {
     fn new(mut fields: Fields) -> Option<Self> {
         let (&zone, &width) = fields
             .iter()
-            .find(|(symbol, _)| matches!(symbol, 'v' | 'z' | 'X' | 'x' | 'Z' | 'O'))?;
+            .find(|(symbol, _)| matches!(symbol, 'V' | 'v' | 'z' | 'X' | 'x' | 'Z' | 'O'))?;
         fields.remove(&zone);
         if fields.is_empty()
             || !fields.iter().all(|(symbol, width)| match symbol {
@@ -57,8 +57,8 @@ impl ZonedClock {
         let requested = OFFSET
             + match (self.zone, self.width) {
                 ('X' | 'x', 1) | ('Z', 1..=3) => NARROW,
-                ('X' | 'x', 2 | 3) | ('Z', 5) | ('O', 1) => SHORT,
-                ('X' | 'x', 4 | 5) | ('Z' | 'O', 4) => LONG,
+                ('X' | 'x', 2 | 3) | ('Z', 5) | ('O' | 'V', 1) => SHORT,
+                ('X' | 'x', 4 | 5) | ('Z' | 'O', 4) | ('V', 2) => LONG,
                 _ => return None,
             };
         let available = match (candidate.zone, candidate.width) {
@@ -87,7 +87,7 @@ pub(super) fn pattern(
     calendar: &CalendarFormatData,
     skeleton: &str,
 ) -> Result<String, MatchFailure> {
-    if !skeleton.contains(['X', 'x', 'Z', 'O']) {
+    if !skeleton.contains(['X', 'x', 'Z', 'O', 'V']) {
         return Err(MatchFailure::Missing);
     }
     let requested = fields(skeleton)
@@ -137,9 +137,10 @@ mod tests {
         let pattern = |skeleton| super::super::pattern(&calendar, skeleton);
         assert_eq!(pattern("HmXX").as_deref(), Some("'exact' XX"));
         assert_eq!(pattern("HmXXX").as_deref(), Some("'v' XXX 'X''s' HH:mm"));
+        assert_eq!(pattern("HmVV").as_deref(), Some("'v' VV 'X''s' HH:mm"));
         for invalid in [
-            "HmXXXXXX", "HmXXXx", "HmXXXv", "HmOO", "HmOOO", "HmOOOOO", "HmOX", "HmV", "hmXXX",
-            "HHHmXXX", "HHmmmXX",
+            "HmXXXXXX", "HmXXXx", "HmXXXv", "HmOO", "HmOOO", "HmOOOOO", "HmOX", "HmVVVVV", "HmVZ",
+            "hmXXX", "HHHmXXX", "HHmmmXX",
         ] {
             assert_eq!(pattern(invalid), None, "{invalid}");
         }
