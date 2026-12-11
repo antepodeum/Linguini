@@ -284,6 +284,32 @@ pub fn compiled_time_zone_city(locale: &str, name: &str) -> Option<&'static str>
     Some(super::indexed_name(names, offsets, index))
 }
 
+struct ZoneRegions {
+    prefix: &'static str,
+    suffix: &'static str,
+    offsets: &'static [u8],
+    names: &'static str,
+}
+
+/// Generic LDML location label. Non-geographic zones require a localized GMT offset.
+pub fn compiled_time_zone_location(locale: &str, name: &str) -> Option<String> {
+    let (_, city) = generated_time_zone_id(name)?;
+    if city == 0 {
+        return None;
+    }
+    resolve_locale_tag(locale, LocaleFallbackComponent::Main, |tag| {
+        let region = generated_zone_regions(tag)?;
+        let place = match GENERATED_ZONE_TERRITORIES[city] {
+            Some(index) => super::indexed_name(region.names, region.offsets, index),
+            None => {
+                let (offsets, names) = generated_time_zone_cities(tag)?;
+                super::indexed_name(names, offsets, city)
+            }
+        };
+        Some([region.prefix, place, region.suffix].concat())
+    })
+}
+
 pub fn compiled_time_zone_formatting(locale: &str) -> Option<TimeZoneFormatData> {
     resolve_locale_tag(
         locale,

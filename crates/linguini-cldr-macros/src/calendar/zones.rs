@@ -1,5 +1,7 @@
 //! Compile localized zone labels once per unique locale table.
 
+mod regions;
+
 use super::{read_json, CldrSource};
 use proc_macro2::{Literal, TokenStream};
 use quote::quote;
@@ -9,6 +11,8 @@ use std::collections::BTreeMap;
 pub(crate) struct Coverage {
     pub(crate) ids: usize,
     pub(crate) city_tables: usize,
+    pub(crate) region_tables: usize,
+    pub(crate) primary_regions: usize,
 }
 
 struct ZoneIndex {
@@ -81,6 +85,12 @@ impl ZoneIndex {
 
 pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), String> {
     let index = ZoneIndex::new(source)?;
+    let regions = regions::Regions::new(source, &index)?;
+    let territory_slots = regions.by_city.iter().map(|slot| match slot {
+        Some(id) => quote! { Some(#id) },
+        None => quote! { None },
+    });
+    let mut territory_names = BTreeMap::<_, Vec<_>>::new();
     let ids = index.aliases.iter().map(|(name, (short, slot))| {
         quote! { #name => Some((#short,#slot)), }
     });
@@ -93,6 +103,16 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
             .cities(&data["zone"])
             .map_err(|error| format!("{locale}: {error}"))?;
         cities.entry(row).or_default().push(locale);
+        let (prefix, suffix) = data["regionFormat"]
+            .as_str()
+            .and_then(|pattern| pattern.split_once("{0}"))
+            .filter(|(_, suffix)| !suffix.contains("{0}"))
+            .ok_or_else(|| format!("{locale}: invalid zone region format"))?;
+        let names = regions.names(source, locale)?;
+        territory_names
+            .entry((prefix.to_owned(), suffix.to_owned(), names))
+            .or_default()
+            .push(locale);
         let gmt = data["gmtFormat"].as_str().ok_or("missing gmtFormat")?;
         let zero = data["gmtZeroFormat"]
             .as_str()
@@ -109,21 +129,25 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
     let coverage = Coverage {
         ids: index.aliases.len(),
         city_tables: cities.len(),
+        region_tables: territory_names.len(),
+        primary_regions: regions.territories.len(),
     };
     let mut city_arms = Vec::new();
     for (row, locales) in cities {
-        let mut names = String::new();
-        let mut offsets = vec![0, 0];
-        for city in row {
-            names.push_str(&city);
-            let end = u16::try_from(names.len()).map_err(|_| "city table exceeds u16 offsets")?;
-            offsets.extend_from_slice(&end.to_be_bytes());
-        }
-        let offsets = Literal::byte_string(&offsets);
+        let (offsets, names) = pack_names(row)?;
         city_arms.push(quote! { #(#locales)|* => Some((#offsets,#names)), });
+    }
+    let mut region_arms = Vec::new();
+    for ((prefix, suffix, row), locales) in territory_names {
+        let (offsets, names) = pack_names(row)?;
+        region_arms.push(quote! { #(#locales)|* => Some(ZoneRegions { prefix:#prefix, suffix:#suffix, offsets:#offsets, names:#names }), });
     }
     Ok((
         quote! {
+            const GENERATED_ZONE_TERRITORIES: &[Option<usize>] = &[#(#territory_slots),*];
+            fn generated_zone_regions(locale: &str) -> Option<ZoneRegions> {
+                match locale { #(#region_arms)* _ => None }
+            }
             fn generated_time_zone_id(name: &str) -> Option<(&'static str, usize)> {
                 match name { #(#ids)* _ => None }
             }
@@ -136,4 +160,16 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
         },
         coverage,
     ))
+}
+
+fn pack_names(row: Vec<String>) -> Result<(Literal, String), String> {
+    let mut names = String::new();
+    let mut offsets = vec![0, 0];
+    for name in row {
+        names.push_str(&name);
+        let end = u16::try_from(names.len()).map_err(|_| "zone table exceeds u16 offsets")?;
+        offsets.extend_from_slice(&end.to_be_bytes());
+    }
+    let offsets = Literal::byte_string(&offsets);
+    Ok((offsets, names))
 }

@@ -47,6 +47,45 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
         })).collect::<Vec<_>>(),
     });
 
+    let coverage = json!({
+        "source_locales": source.locales().len(),
+        "regular_week_regions": generated.week.regions,
+        "regular_week_subdivisions": generated.week.subdivisions,
+        "deprecated_week_subdivisions": generated.week.deprecated_subdivisions,
+        "unknown_week_subdivisions": generated.week.unknown_subdivisions,
+        "plural_locales": generated.plural_locales,
+        "plural_categories": generated.plural_categories,
+        "language_aliases": generated.locale.language_aliases,
+        "script_aliases": generated.locale.script_aliases,
+        "territory_aliases": generated.locale.territory_aliases,
+        "variant_aliases": generated.locale.variant_aliases,
+        "parent_locales": generated.locale.parent_locales,
+        "locale_rules": generated.locale.locale_rules,
+        "likely_subtags": generated.locale.likely_subtags,
+        "extension_key_aliases": generated.locale.extension_key_aliases,
+        "extension_type_aliases": generated.locale.extension_type_aliases,
+        "time_zone_ids": generated.zones.ids,
+        "time_zone_city_tables": generated.zones.city_tables,
+        "time_zone_region_tables": generated.zones.region_tables,
+        "time_zone_primary_regions": generated.zones.primary_regions,
+        "subdivision_aliases": generated.locale.subdivision_aliases,
+        "locale_candidates": generated.locale.locale_candidates,
+        "default_content_locales": generated.locale.default_content_locales,
+        "number_locales": generated.formatting.number_locales,
+        "numbering_systems": generated.formatting.numbering_systems,
+        "currency_locales": generated.formatting.currency_locales,
+        "currency_fraction_rules": generated.formatting.currency_fraction_rules,
+        "currency_name_tables": generated.formatting.currency_name_tables,
+        "compact_short_tables": generated.formatting.compact_short_tables,
+        "compact_currency_tables": generated.formatting.compact_currency_tables,
+        "compact_long_tables": generated.formatting.compact_long_tables,
+        "hour_preferences": generated.hour_preferences,
+        "date_locales": generated.formatting.date_locales,
+        "calendars": ["gregory", "buddhist", "roc", "japanese"],
+        "calendar_locale_pairs": (source.locales().len() - 1) * calendar::CALENDARS.len(),
+        "text_direction_locales": generated.formatting.text_direction_locales,
+        "excluded": excluded,
+    });
     let manifest = json!({
         "schema": 1,
         "generator": {
@@ -63,7 +102,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "license": "Unicode-3.0"
         },
         "inputs": {
-            "profile": "linguini-cldr-v23",
+            "profile": "linguini-cldr-v24",
             "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
             "tree_sha256": source.source_tree_sha256(),
             "file_count": source.input_file_count(),
@@ -82,43 +121,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "sha256": artifact_sha256,
             "bytes": artifact_bytes
         },
-        "coverage": {
-            "source_locales": source.locales().len(),
-            "regular_week_regions": generated.week.regions,
-            "regular_week_subdivisions": generated.week.subdivisions,
-            "deprecated_week_subdivisions": generated.week.deprecated_subdivisions,
-            "unknown_week_subdivisions": generated.week.unknown_subdivisions,
-            "plural_locales": generated.plural_locales,
-            "plural_categories": generated.plural_categories,
-            "language_aliases": generated.locale.language_aliases,
-            "script_aliases": generated.locale.script_aliases,
-            "territory_aliases": generated.locale.territory_aliases,
-            "variant_aliases": generated.locale.variant_aliases,
-            "parent_locales": generated.locale.parent_locales,
-            "locale_rules": generated.locale.locale_rules,
-            "likely_subtags": generated.locale.likely_subtags,
-            "extension_key_aliases": generated.locale.extension_key_aliases,
-            "extension_type_aliases": generated.locale.extension_type_aliases,
-            "time_zone_ids": generated.zones.ids,
-            "time_zone_city_tables": generated.zones.city_tables,
-            "subdivision_aliases": generated.locale.subdivision_aliases,
-            "locale_candidates": generated.locale.locale_candidates,
-            "default_content_locales": generated.locale.default_content_locales,
-            "number_locales": generated.formatting.number_locales,
-            "numbering_systems": generated.formatting.numbering_systems,
-            "currency_locales": generated.formatting.currency_locales,
-            "currency_fraction_rules": generated.formatting.currency_fraction_rules,
-            "currency_name_tables": generated.formatting.currency_name_tables,
-            "compact_short_tables": generated.formatting.compact_short_tables,
-            "compact_currency_tables": generated.formatting.compact_currency_tables,
-            "compact_long_tables": generated.formatting.compact_long_tables,
-            "hour_preferences": generated.hour_preferences,
-            "date_locales": generated.formatting.date_locales,
-            "calendars": ["gregory", "buddhist", "roc", "japanese"],
-            "calendar_locale_pairs": (source.locales().len() - 1) * calendar::CALENDARS.len(),
-            "text_direction_locales": generated.formatting.text_direction_locales,
-            "excluded": excluded,
-        }
+        "coverage": coverage
     });
     let mut manifest =
         serde_json::to_string_pretty(&manifest).map_err(|error| error.to_string())?;
@@ -160,9 +163,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "de30f19d51561b0fd54b6ef16ecf17f7b015b4e2793c391a3a6175f1bab519b1";
+        "031782de1837bd1d62d74654ca4fc4e646e4a24de346dcc1c614f8e55b7c6da9";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "b06cc627ea199ea44168b1254813e4880d1d0b3f908232eaac0ac699af688603";
+        "a38d94295e806f8fd0cae297d614ed29d597f5a32de276299c9088b61404e5f4";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {
@@ -188,10 +191,10 @@ mod tests {
         );
         assert_eq!(
             manifest["inputs"]["tree_sha256"],
-            "7fd2f91f486392e39516428453fa56b53a661d53da2cda69f938711a012e5e21"
+            "2c4dc956d2bcae19a78500d33519862dbf8ceffeb4343854d005136ac4c13621"
         );
-        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v23");
-        assert_eq!(manifest["inputs"]["file_count"], 6_930);
+        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v24");
+        assert_eq!(manifest["inputs"]["file_count"], 7_608);
         assert_eq!(manifest["coverage"]["source_locales"], 766);
         assert_eq!(manifest["coverage"]["regular_week_regions"], 257);
         assert_eq!(manifest["coverage"]["regular_week_subdivisions"], 5_027);
@@ -217,6 +220,8 @@ mod tests {
         assert_eq!(manifest["coverage"]["extension_type_aliases"], 343);
         assert_eq!(manifest["coverage"]["time_zone_ids"], 601);
         assert_eq!(manifest["coverage"]["time_zone_city_tables"], 192);
+        assert_eq!(manifest["coverage"]["time_zone_primary_regions"], 227);
+        assert_eq!(manifest["coverage"]["time_zone_region_tables"], 301);
         assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
         assert_eq!(manifest["coverage"]["locale_candidates"], 9_082);
         assert_eq!(manifest["coverage"]["default_content_locales"], 355);

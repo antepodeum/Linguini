@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "de30f19d51561b0fd54b6ef16ecf17f7b015b4e2793c391a3a6175f1bab519b1"
+        "031782de1837bd1d62d74654ca4fc4e646e4a24de346dcc1c614f8e55b7c6da9"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -177,6 +177,8 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     assert_eq!(manifest["coverage"]["extension_type_aliases"], 343);
     assert_eq!(manifest["coverage"]["time_zone_ids"], 601);
     assert_eq!(manifest["coverage"]["time_zone_city_tables"], 192);
+    assert_eq!(manifest["coverage"]["time_zone_primary_regions"], 227);
+    assert_eq!(manifest["coverage"]["time_zone_region_tables"], 301);
     assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
     assert_eq!(manifest["coverage"]["locale_candidates"], 9_082);
     assert_eq!(manifest["coverage"]["default_content_locales"], 355);
@@ -584,4 +586,28 @@ fn zone_cities_share_aliases_and_preserve_localized_or_derived_names() {
         );
     }
     assert_eq!(super::compiled_time_zone_city("en", "Unknown/Zone"), None);
+}
+
+#[test]
+fn generic_zone_locations_select_primary_regions_or_cities() {
+    for (locale, name, expected) in [
+        ("en", "Europe/Paris", "France Time"),
+        ("fr", "Asia/Calcutta", "heure : Inde"),
+        ("en", "Europe/Berlin", "Germany Time"),
+        ("en", "Europe/Busingen", "Büsingen Time"),
+        ("en", "Europe/London", "UK Time"),
+        ("en", "Europe/Kyiv", "Ukraine Time"),
+        ("ru", "US/Eastern", "Нью-Йорк"),
+        ("en", "Antarctica/Troll", "Troll Station Time"),
+        ("en", "America/Argentina/Buenos_Aires", "Buenos Aires Time"),
+    ] {
+        assert_eq!(
+            super::compiled_time_zone_location(locale, name).as_deref(),
+            Some(expected),
+            "{locale} {name}"
+        );
+    }
+    for name in ["UTC", "Etc/GMT+5", "Unknown/Zone"] {
+        assert_eq!(super::compiled_time_zone_location("en", name), None);
+    }
 }

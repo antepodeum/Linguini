@@ -1,6 +1,6 @@
 use crate::sha256::{hex, Sha256};
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -10,7 +10,7 @@ pub(crate) const SOURCE_REF: &str = "48.2.0";
 pub(crate) const SOURCE_COMMIT: &str = "bb334e8d6250c9363e957e131bf7e6d08ec72f91";
 pub(crate) const SOURCE_GIT_TREE: &str = "b297a9501ae136e59d006f0497204524a5478cc9";
 pub(crate) const SOURCE_TREE_SHA256: &str =
-    "7fd2f91f486392e39516428453fa56b53a661d53da2cda69f938711a012e5e21";
+    "2c4dc956d2bcae19a78500d33519862dbf8ceffeb4343854d005136ac4c13621";
 pub(crate) const CLDR_VERSION: &str = "48.2.0";
 pub(crate) const UNICODE_VERSION: &str = "16.0.0";
 pub(crate) const EXPECTED_LOCALE_COUNT: usize = 766;
@@ -27,7 +27,9 @@ const NUMBERING_SYSTEMS_RELATIVE_PATH: &str =
 const LAYOUT_MAIN_RELATIVE_PATH: &str = "cldr-json/cldr-misc-full/main";
 const NUMBERS_MAIN_RELATIVE_PATH: &str = "cldr-json/cldr-numbers-full/main";
 const DATES_MAIN_RELATIVE_PATH: &str = "cldr-json/cldr-dates-full/main";
-const PACKAGE_RELATIVE_PATHS: [&str; 8] = [
+const NAMES_MAIN_RELATIVE_PATH: &str = "cldr-json/cldr-localenames-full/main";
+const PACKAGE_RELATIVE_PATHS: [&str; 9] = [
+    "cldr-json/cldr-localenames-full/package.json",
     "cldr-json/cldr-bcp47/package.json",
     "cldr-json/cldr-core/package.json",
     "cldr-json/cldr-numbers-full/package.json",
@@ -51,6 +53,7 @@ pub(crate) struct CldrSource {
     layout_main: PathBuf,
     numbers_main: PathBuf,
     dates_main: PathBuf,
+    territory_names: BTreeMap<String, PathBuf>,
     locales: Vec<String>,
     input_files: Vec<PathBuf>,
     source_tree_sha256: String,
@@ -103,7 +106,22 @@ impl CldrSource {
         }
         let locales: Vec<_> = number_locales.into_iter().collect();
 
-        let mut input_files = Vec::with_capacity(25 + locales.len() * 3);
+        let names_main = checked_dir(&root, NAMES_MAIN_RELATIVE_PATH)?;
+        let mut territory_names = BTreeMap::new();
+        let mut input_files = Vec::with_capacity(30 + locales.len() * 10);
+        for locale in &locales {
+            let path = format!("{NAMES_MAIN_RELATIVE_PATH}/{locale}/territories.json");
+            if names_main
+                .join(locale)
+                .join("territories.json")
+                .try_exists()
+                .map_err(|error| format!("{path}: {error}"))?
+            {
+                let file = checked_file(&root, &path)?;
+                input_files.push(file.clone());
+                territory_names.insert(locale.clone(), file);
+            }
+        }
         input_files.push(aliases.clone());
         input_files.push(parent_locales.clone());
         input_files.push(likely_subtags.clone());
@@ -113,6 +131,8 @@ impl CldrSource {
         input_files.push(currency_data.clone());
         input_files.push(numbering_systems.clone());
         for name in [
+            "primaryZones",
+            "windowsZones",
             "dayPeriods",
             "weekData",
             "timeData",
@@ -182,6 +202,7 @@ impl CldrSource {
             layout_main,
             numbers_main,
             dates_main,
+            territory_names,
             locales,
             input_files,
             source_tree_sha256,
@@ -230,6 +251,10 @@ impl CldrSource {
 
     pub(crate) fn dates_main(&self) -> &Path {
         &self.dates_main
+    }
+
+    pub(crate) fn territory_names(&self, locale: &str) -> Option<&Path> {
+        self.territory_names.get(locale).map(PathBuf::as_path)
     }
 
     pub(crate) fn calendar_path(&self, locale: &str, calendar: &str) -> PathBuf {
