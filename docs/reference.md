@@ -747,6 +747,11 @@ surface. Current guarantees are:
   At `+05:30`, 00:00 UTC becomes `05:30 [+05:30]` in `zh-TW`. The compiler compares
   matching clock fields in available formats and standard time styles. A tie between distinct
   layouts remains an unsupported skeleton.
+  Use `z`, `zz`, or `zzz` for the short specific zone format and `zzzz` for the long one.
+  The generic widths are `v` and `vvvv`. At `+05:30`, Japanese `Hmszzzz` gives
+  `5時30分00秒 GMT+05:30`, while `Hmsvvvv` gives `5:30:00 GMT+05:30`.
+  You can also show the minute (`m`), second (`s`), or both without the hour.
+  For example, English `msXXX` gives `30:00 +05:30` at the same instant.
   The offset selects output fields; it does not change how input strings identify an instant.
   Date-only and zone-less inputs still identify UTC instants. `"+00:00"` and `"-00:00"` share
   default UTC output. Calendar dates, eras, week numbering, and day periods use the selected

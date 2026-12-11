@@ -1,14 +1,15 @@
-//! Match ISO and localized GMT offsets against the pinned available formats and standard clock styles.
+//! Match zone fields against the pinned available formats and standard clock styles.
 //! The zone and numeric width distances follow ICU DateTimePatternGenerator.
 //! https://github.com/unicode-org/icu/blob/release-78.1/icu4c/source/i18n/dtptngen.cpp
 
 use super::{fields, rewrite_fields, visit_fields, Candidates, Fields, MatchFailure};
-use linguini_cldr::CalendarFormatData;
+use linguini_cldr::{CalendarFormatData, DateAppendField};
 
 struct ZonedClock {
     clock: Fields,
     zone: char,
     width: usize,
+    subtype: usize,
 }
 
 impl ZonedClock {
@@ -26,15 +27,22 @@ impl ZonedClock {
         {
             return None;
         }
-        if (fields.contains_key(&'h') || fields.contains_key(&'K'))
-            && !fields.keys().any(|key| matches!(key, 'a' | 'b' | 'B'))
-        {
+        // The matched locale pattern supplies the actual 12- or 24-hour field.
+        for (alias, canonical) in [('K', 'h'), ('k', 'H')] {
+            if let Some(width) = fields.remove(&alias) {
+                if fields.insert(canonical, width).is_some() {
+                    return None;
+                }
+            }
+        }
+        if fields.contains_key(&'h') && !fields.keys().any(|key| matches!(key, 'a' | 'b' | 'B')) {
             fields.insert('a', 1);
         }
         Some(Self {
             clock: fields,
             zone,
             width,
+            subtype: Self::zone_subtype(zone, width)?,
         })
     }
 
@@ -46,7 +54,7 @@ impl ZonedClock {
         Self::new(clock)
     }
 
-    fn distance(&self, candidate: &Self) -> Option<usize> {
+    fn zone_subtype(symbol: char, width: usize) -> Option<usize> {
         // ICU DateTimePatternGenerator zone subtypes. Zone families are spaced by 16,
         // with width offsets 1 (narrow), 3 (short), and 4 (long).
         const OFFSET: usize = 16;
@@ -54,33 +62,33 @@ impl ZonedClock {
         const NARROW: usize = 1;
         const SHORT: usize = 3;
         const LONG: usize = 4;
-        let requested = OFFSET
-            + match (self.zone, self.width) {
-                ('X' | 'x', 1) | ('Z', 1..=3) => NARROW,
-                ('X' | 'x', 2 | 3) | ('Z', 5) | ('O' | 'V', 1) => SHORT,
-                ('X' | 'x', 4 | 5) | ('Z' | 'O', 4) | ('V', 2) => LONG,
-                ('V', 3 | 4) => LONG + self.width - 2,
-                _ => return None,
-            };
-        let available = match (candidate.zone, candidate.width) {
+        Some(match (symbol, width) {
             ('z', 1..=3) => SHORT,
             ('z', 4) => LONG,
             ('v', 1) => GENERIC + SHORT,
             ('v', 4) => GENERIC + LONG,
+            ('X' | 'x', 1) | ('Z', 1..=3) => OFFSET + NARROW,
+            ('X' | 'x', 2 | 3) | ('Z', 5) | ('O' | 'V', 1) => OFFSET + SHORT,
+            ('X' | 'x', 4 | 5) | ('Z' | 'O', 4) | ('V', 2) => OFFSET + LONG,
+            ('V', 3 | 4) => OFFSET + LONG + width - 2,
             _ => return None,
-        };
-        if self.clock.len() != candidate.clock.len() {
+        })
+    }
+
+    fn distance(&self, candidate: &Self) -> Option<usize> {
+        if !matches!(candidate.zone, 'z' | 'v') || self.clock.len() != candidate.clock.len() {
             return None;
         }
-        self.clock
-            .iter()
-            .try_fold(requested.abs_diff(available), |cost, (symbol, width)| {
+        self.clock.iter().try_fold(
+            self.subtype.abs_diff(candidate.subtype),
+            |cost, (symbol, width)| {
                 let other = *candidate.clock.get(symbol)?;
                 if matches!(symbol, 'a' | 'b' | 'B') && *width != other {
                     return None;
                 }
                 Some(cost + width.abs_diff(other))
-            })
+            },
+        )
     }
 }
 
@@ -88,7 +96,7 @@ pub(super) fn pattern(
     calendar: &CalendarFormatData,
     skeleton: &str,
 ) -> Result<String, MatchFailure> {
-    if !skeleton.contains(['X', 'x', 'Z', 'O', 'V']) {
+    if !skeleton.contains(['X', 'x', 'Z', 'O', 'V', 'v', 'z']) {
         return Err(MatchFailure::Missing);
     }
     let requested = fields(skeleton)
@@ -126,7 +134,17 @@ pub(super) fn pattern(
             consider(clock, pattern);
         }
     }
-    candidates.finish()
+    match candidates.finish() {
+        // Minute and second layouts have no hour style to supply a zone slot.
+        Err(MatchFailure::Missing) if requested.clock.keys().all(|c| matches!(c, 'm' | 's')) => {
+            let base: String = skeleton.chars().filter(|&c| c != requested.zone).collect();
+            let clock = super::direct_component_pattern(calendar, &base)?;
+            let zone = requested.zone.to_string().repeat(requested.width);
+            super::super::append::compose(calendar, DateAppendField::TimeZone, &clock, &zone)
+                .ok_or(MatchFailure::Missing)
+        }
+        result => result,
+    }
 }
 
 #[cfg(test)]
@@ -141,9 +159,12 @@ mod tests {
         assert_eq!(pattern("HmVV").as_deref(), Some("'v' VV 'X''s' HH:mm"));
         assert_eq!(pattern("HmVVV").as_deref(), Some("'v' VVV 'X''s' HH:mm"));
         assert_eq!(pattern("HmVVVV").as_deref(), Some("'v' VVVV 'X''s' HH:mm"));
+        assert_eq!(pattern("Hmzz").as_deref(), Some("'v' zz 'X''s' HH:mm"));
+        assert_eq!(pattern("Hmvvvv").as_deref(), Some("'v' vvvv 'X''s' HH:mm"));
         for invalid in [
+            "Hmvv", "Hmvvv", "Hmzzzzz", "Hmzzv", "msvv", "mszzzzz", "mOX", "mmmX", "sssO",
             "HmXXXXXX", "HmXXXx", "HmXXXv", "HmOO", "HmOOO", "HmOOOOO", "HmOX", "HmVVVVV", "HmVZ",
-            "hmXXX", "HHHmXXX", "HHmmmXX",
+            "hmXXX", "HHHmXXX", "HHmmmXX", "kHmXXX", "Khmz",
         ] {
             assert_eq!(pattern(invalid), None, "{invalid}");
         }

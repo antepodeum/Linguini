@@ -250,6 +250,7 @@ impl DateSkeleton {
         "ZZZZZ",
         "g",
         "ggggggggg",
+        "m",
         "q",
         "qq",
         "qqq",
@@ -257,13 +258,20 @@ impl DateSkeleton {
         "qqqqq",
         "r",
         "rrrr",
+        "s",
         "u",
         "uuuu",
+        "v",
+        "vvvv",
         "x",
         "xx",
         "xxx",
         "xxxx",
         "xxxxx",
+        "z",
+        "zz",
+        "zzz",
+        "zzzz",
     ];
 
     /// Whether a standalone request is available without a localized layout.

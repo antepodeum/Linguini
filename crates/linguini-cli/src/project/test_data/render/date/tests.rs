@@ -102,6 +102,24 @@ fn date_samples_use_selected_requests_and_preserve_input_validation() {
             vec![("skeleton", "HmO"), ("time_zone", "+05:30")],
             "٠٥:٣٠ غرينتش+٥:٣٠",
         ),
+        (
+            "zh",
+            "1970-01-01T00:00:00.123Z",
+            vec![("skeleton", "msSSSXXX"), ("time_zone", "+05:30")],
+            "+05:3030:00.123",
+        ),
+        (
+            "ja",
+            "1970-01-01",
+            vec![("skeleton", "Hmszzzz"), ("time_zone", "+05:30")],
+            "5時30分00秒 GMT+05:30",
+        ),
+        (
+            "en",
+            "1970-01-01",
+            vec![("skeleton", "vvvv"), ("time_zone", "+05:30")],
+            "GMT+05:30",
+        ),
         ("gd", "0000-01-01", vec![("skeleton", "yMMM")], "Faoi -1"),
         (
             "en",

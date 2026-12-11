@@ -101,6 +101,10 @@ fn direct_component_pattern(
     {
         return Ok((*pattern).to_owned());
     }
+    // A lone minute or second uses the unpadded field even for a two-letter request.
+    if matches!(skeleton, "mm" | "ss") {
+        return direct_component_pattern(calendar, &skeleton[..1]);
+    }
     // These standalone fields need no locale-dependent layout.
     if linguini_core::formatting::DateSkeleton::is_standalone(skeleton) {
         return Ok(skeleton.to_owned());

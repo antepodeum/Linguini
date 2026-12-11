@@ -9,6 +9,8 @@ editor boundaries to update this file, public documentation, and executable test
 Date skeletons now accept `V` for the short CLDR zone ID, `VV` for the configured
 zone name, `VVV` for the localized city, and `VVVV` for a location label such as
 `Germany Time`. Use `HmVVV` to show the city alongside a 24-hour clock.
+Standalone and clock skeletons also accept `z` through `zzzz`, `v`, and `vvvv`.
+Minute and second skeletons such as `msXXX` can include a zone without adding an hour.
 
 ## Deferred messages on locale changes
 

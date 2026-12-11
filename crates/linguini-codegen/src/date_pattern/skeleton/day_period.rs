@@ -34,6 +34,7 @@ pub(super) fn pattern(
                     | 'S'
                     | 'z'
                     | 'v'
+                    | 'V'
                     | 'O'
                     | 'X'
                     | 'x'
