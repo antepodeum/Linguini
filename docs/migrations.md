@@ -384,10 +384,9 @@ function signatures and fallback policy are unchanged.
 
 ## Reusing active deferred message sets
 
-Rebuild SvelteKit output to reuse a completed active larger message set when a later action
-needs a subset in the same request and locale. This optimization currently applies to builds
-with one page owning additional payloads; other pages may use the same caller with fully
-prepared messages. Other graphs retain their existing preparation behavior. No application or
+Rebuild the SvelteKit adapter and application together. The adapter now checks larger
+message sets separately for each page, including actions shared by multiple pages.
+The internal loader receives candidate directories keyed by route. No application
 configuration changes are required.
 
 ## Call-site-selected deferred messages

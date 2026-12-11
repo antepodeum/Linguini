@@ -278,8 +278,8 @@ async function verifyExportVariants(context,preload,prepared,splitParent=false) 
     coverage=planDeferredCoverage(plan);
     return `export const __linguiniLocale=()=>globalThis.__linguiniVariantsTest.locale;
       const pending=new Map(),ready=new Set();
-      export function __linguiniCovered(routes,directories,locale){
-        return Object.hasOwn(routes,'/owner')&&directories.some(directory=>ready.has(directory+locale+'.js'));
+      export function __linguiniCovered(lists,locale){
+        return lists['/owner']?.some(directory=>ready.has(directory+locale+'.js'));
       }
       export async function __linguiniPrepare(routes,getLocale){
         const locale=getLocale(),href=routes['/owner']+locale+'.js';
@@ -299,7 +299,8 @@ async function verifyExportVariants(context,preload,prepared,splitParent=false) 
   });
   assert.deepEqual(Object.keys(plan.pages),[],'no initial message demand means no initial locale payload');
   assert.equal(Boolean(coverage),prepared.length===1);
-  assert.equal(planDeferredCoverage({...plan,deferred:{...plan.deferred,extra:{'/other':{en:{file:'assets/other/en.js',messages:['a']}}}}}),undefined,'shared-page builds retain their ownership guard');
+  const sharedCoverage=planDeferredCoverage({...plan,deferred:{...plan.deferred,extra:{'/other':{en:{file:'assets/other/en.js',messages:['a']}}}}});
+  assert.deepEqual(sharedCoverage,coverage,'an unrelated page neither supplies nor disables coverage');
   const needed={one:['a','c'].filter(name=>!prepared.includes(name)),two:['b','c'].filter(name=>!prepared.includes(name))};
   const payload=(name,locale)=>{
     const variants=plan.deferredVariants?.[child]?.['/owner'];
@@ -467,3 +468,54 @@ async function verifyPreparedShared(context,shared) {
   assert.equal(state.requests.length,1,'a different prepared page locale needs no additional payload');
   assert.equal(state.evaluations,1);
 }
+
+test('shared lazy actions use only the covering directories of their active page',async context=>{
+  const root=await mkdtemp(path.join(tmpdir(),'linguini-shared-coverage-'));
+  context.after(()=>rm(root,{recursive:true,force:true}));
+  context.after(()=>{delete globalThis.__linguiniSharedCoverage;});
+  const directory=path.join(root,'generated/client-optimized');
+  await mkdir(directory,{recursive:true});
+  await writeFile(path.join(root,'package.json'),'{"type":"module"}');
+  const file=name=>path.join(directory,name+'.js');
+  await writeFile(file('app'),"export const routes=[()=>import('./one.js'),()=>import('./two.js')];");
+  for (const route of ['one','two']) await writeFile(file(route),"export * from './shared.js';");
+  await writeFile(file('shared'),`
+    export const wide=()=>import('./wide.js');
+    export const small=()=>import('./small.js');
+    export const other=()=>import('./other.js');`);
+  for (const name of ['small','wide','other']) await writeFile(file(name),`export const name='${name}';`);
+  const payload=(name,...messages)=>({fr:{file:`assets/messages/${name}/fr.js`,messages}});
+  const pages=['one','two'].map(name=>({id:'/'+name,entries:[file(name)]}));
+  const plan={pages:{},deferred:{
+    [file('wide')]:{'/one':payload('wide-one','a','b'),'/two':payload('wide-two','b','c')},
+    [file('small')]:{'/one':payload('a','a'),'/two':payload('c','c')},
+    [file('other')]:{'/one':payload('b','b'),'/two':payload('a','a')},
+  }};
+  const coverage=planDeferredCoverage(plan);
+  assert.deepEqual([...coverage.keys()],['/one','/two']);
+  const result=await build({configFile:false,root,logLevel:'silent',plugins:[
+    clientEntry(async()=>`export const __linguiniLocale=()=>'fr';
+      export function __linguiniCovered(lists){
+        const {route,ready}=globalThis.__linguiniSharedCoverage;
+        return lists[route]?.some(directory=>ready.has(directory));
+      }
+      export async function __linguiniPrepare(routes,getLocale,lists){
+        const {route,ready,requests}=globalThis.__linguiniSharedCoverage;
+        const directory=routes[route];
+        requests.push([new URL(directory).pathname.split('/').at(-2),lists?.[route]?.length]);
+        ready.add(directory);
+      }`),
+    deferredImports(()=>plan,undefined,()=>pages,()=>coverage),
+  ],build:{write:true,minify:true,manifest:true,modulePreload:false,
+    rollupOptions:{input:{app:file('app'),one:file('one'),two:file('two')},preserveEntrySignatures:'strict'}}});
+  for (const route of ['one','two']) {
+    const state={route:'/'+route,ready:new Set(),requests:[]};
+    globalThis.__linguiniSharedCoverage=state;
+    const entry=result.output.find(item=>item.type==='chunk'&&item.facadeModuleId===file(route));
+    const actions=await import(pathToFileURL(path.join(root,'dist',entry.fileName)).href);
+    assert.equal((await actions.wide()).name,'wide');
+    assert.equal((await actions.small()).name,'small');
+    assert.equal((await actions.other()).name,'other');
+    assert.deepEqual(state.requests,route==='one'?[['wide-one',undefined]]:[['wide-two',undefined],['a',undefined]]);
+  }
+});

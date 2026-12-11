@@ -121,11 +121,10 @@ Each page must have a proven import boundary. Calls covered by their current pag
 use the native import without extra preparation; shared preparation does not import another
 page's component. Separate page callers retain their own preparation behavior.
 
-With one page owning additional payloads, a completed active larger set also covers later
-subset actions in the same request and locale. Those actions skip another payload request and
-preparation. Pending loads and payloads cached by another request do not establish coverage.
-Several pages owning additional payloads and partially overlapping sets retain independent
-preparation.
+If an action needs a subset of a larger payload already loaded for the current page,
+request and locale, it can run immediately. If that larger payload is still loading,
+the action waits and fetches its own file only if the larger load fails. A shared
+action uses the current page's coverage. A partial overlap still requires its own file.
 
 The adapter rejects message-bearing imports that the bundler inlines, ambiguous merged
 boundaries, and callers whose ownership or export selection cannot be identified in the final

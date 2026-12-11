@@ -67,36 +67,40 @@ interface DeferredGroup {
   messages: Set<string>;
 }
 
-export interface DeferredCoverage {
-  readonly route: string;
-  readonly coveringPayloads: ReadonlyMap<string, readonly LocalePayloads[]>;
-}
+type PayloadCoverage = ReadonlyMap<string, readonly LocalePayloads[]>;
+export type DeferredCoverage = ReadonlyMap<string, PayloadCoverage>;
 
-/** Compute known subset coverage once for a plan with one owning page. */
+/** A payload can cover a later action only on a route where both are reachable. */
 export function planDeferredCoverage(plan: LinguiniPageBundles): DeferredCoverage | undefined {
-  let owner: string | undefined;
-  const groups = new Map<string, DeferredGroup>();
+  const routes = new Map<string, Map<string,DeferredGroup>>();
   for (const [route,payloads] of deferredPagePayloads(plan)) {
     const payload = Object.values(payloads)[0];
     if (!payload) continue;
-    if (owner !== undefined && owner !== route) return;
-    owner = route;
+    let groups = routes.get(route);
+    if (!groups) routes.set(route,groups = new Map());
     if (!groups.has(payload.file)) {
       groups.set(payload.file, {file:payload.file, payloads, messages:new Set(payload.messages)});
     }
   }
-  if (owner === undefined) return;
+  const coverage = new Map<string,PayloadCoverage>();
+  for (const [route,groups] of routes) {
+    const matches = coveringPayloads(groups);
+    if (matches.size) coverage.set(route,matches);
+  }
+  return coverage.size ? coverage : undefined;
+}
 
-  const coveringPayloads = new Map<string, LocalePayloads[]>();
+function coveringPayloads(groups: ReadonlyMap<string,DeferredGroup>): PayloadCoverage {
+  const result = new Map<string,LocalePayloads[]>();
   for (const required of groups.values()) {
     for (const candidate of groups.values()) {
       if (candidate.messages.size <= required.messages.size || !covers(candidate.messages, required.messages)) continue;
-      const matches = coveringPayloads.get(required.file);
+      const matches = result.get(required.file);
       if (matches) matches.push(candidate.payloads);
-      else coveringPayloads.set(required.file, [candidate.payloads]);
+      else result.set(required.file, [candidate.payloads]);
     }
   }
-  if (coveringPayloads.size) return {route:owner, coveringPayloads};
+  return result;
 }
 
 function covers(candidate: ReadonlySet<string>, required: ReadonlySet<string>): boolean {

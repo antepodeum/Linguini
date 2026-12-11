@@ -34,11 +34,14 @@ export async function prepareDeferredCurrentPageMessages(locale: string): Promis
   if (pending) await Promise.all(pending);
 }
 
-export async function prepareDeferredPageMessages(routes: Readonly<Record<string,string>>,getLocale: () => string,covering?:readonly string[]): Promise<void> {
+type Coverage = Readonly<Record<string,readonly string[]>>;
+
+export async function prepareDeferredPageMessages(routes: Readonly<Record<string,string>>,getLocale: () => string,coverage?:Coverage): Promise<void> {
   const request = requestContext();
   const route = page.route.id;
   const directory = route && Object.hasOwn(routes,route) ? routes[route] : undefined;
-  if (!request || !directory) throw abortedDeferred();
+  if (!request || !route || !directory) throw abortedDeferred();
+  const covering = coverage && Object.hasOwn(coverage,route) ? coverage[route] : undefined;
   let state = deferred.get(request);
   if (!state) {
     state = emptyRequest();
@@ -146,12 +149,13 @@ export function getDeferredPageMessage(canonical: number,locale: string): unknow
 }
 
 /** A completed, active superset also prepares its subsets for the same request and locale. */
-export function hasDeferredPageCoverage(routes:Readonly<Record<string,string>>,directories:readonly string[],locale:string): boolean {
+export function hasDeferredPageCoverage(coverage:Coverage,locale:string): boolean {
   const route=page.route.id;
-  if (!route || !Object.hasOwn(routes,route)) return false;
+  if (!route || !Object.hasOwn(coverage,route)) return false;
   const request=requestContext();
   const state=request&&deferred.get(request);
   if (!state) return false;
+  const directories=coverage[route];
   for (let index=0;index<directories.length;index++) {
     if (state.active.get(directories[index])?.ready === locale) return true;
   }

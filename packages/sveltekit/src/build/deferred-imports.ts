@@ -87,20 +87,16 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
           }
           const original = code.slice(expression.start,expression.end);
           let replacement=`${prepare}(${descriptor},${locale}).then(() => ${original})`;
-          if (coveragePlan && payloadRoutes.length===1) {
-            const [route,locales]=payloadRoutes[0];
-            const file=Object.values(locales)[0]?.file;
-            const covering=file && route===coveragePlan.route && coveragePlan.coveringPayloads.get(file);
-            const candidates=covering ? covering.map(payloads=>directoryBinding(payloads,route)) : [];
-            if (candidates.length) {
-              const key=candidates.join(',');
+          if (coveragePlan) {
+            const key = coverageSource(coveragePlan,payloadRoutes,directoryBinding);
+            if (key) {
               let list=coverageLists.get(key);
               if (!list) {
                 list=allocate('__linguiniCoverage' + coverageLists.size);
                 coverageLists.set(key,list);
-                declarations.push(`const ${list}=[${key}];`);
+                declarations.push(`const ${list}=${key};`);
               }
-              replacement=`(${covered}(${descriptor},${list},${locale}())?${original}:${prepare}(${descriptor},${locale},${list}).then(() => ${original}))`;
+              replacement=`(${covered}(${list},${locale}())?${original}:${prepare}(${descriptor},${locale},${list}).then(() => ${original}))`;
               usesCoverage=true;
             }
           }
@@ -137,6 +133,23 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       }
     },
   };
+}
+
+/** Only link covering directories belonging to the selected routes and exports. */
+function coverageSource(
+  plan: DeferredCoverage,
+  routes: [string,Record<string,{file:string}>][],
+  directory: (locales:Record<string,{file:string}>,route:string) => string,
+): string | undefined {
+  const lists: string[] = [];
+  for (const [route,locales] of routes) {
+    const file = Object.values(locales)[0]?.file;
+    const matches = file && plan.get(route)?.get(file);
+    if (!matches) continue;
+    const candidates = matches.map(payloads => directory(payloads,route)).sort();
+    lists.push(`${JSON.stringify(route)}:[${candidates.join(',')}]`);
+  }
+  if (lists.length) return `{${lists.join(',')}}`;
 }
 
 function allocator(code:string): (prefix:string)=>string {

@@ -88,7 +88,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
         for (const message of Object.values(locales)[0]?.messages ?? []) messages.add(message);
       }
       preparedRoutes = sharedPreparedRoutes(context,pages,compilation);
-      if (owners.size === 1) coverage = planDeferredCoverage(compilation);
+      coverage = planDeferredCoverage(compilation);
       sharedRuntime = owners.size>1 || (owners.size>0 && preparedRoutes);
       const host = sharedRuntime ? SHARED_RUNTIME : [...owners][0];
       if (host) for (const target of deferredTargets(compilation)) hosts.set(target,host);

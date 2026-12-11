@@ -2977,8 +2977,13 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       request under a held superset response. The tested page retains 18 initial JavaScript files;
       summed per-file raw/gzip/Brotli grows by 451/177/158 bytes while the concurrent subset saves
       one 50/70/54-byte locale file and its request. This is a request-count improvement, not a
-      total-byte reduction. Shared ownership, partial overlaps, capability pruning, and global
-      request/byte optimality remain open.
+      total-byte reduction.
+      Multiple owning pages now retain independent superset coverage. A linked shared
+      caller executes three actions with one locale request on one page and two on the
+      other, where the third action needs a missing record. The 36 Kit tests and nine
+      site gates pass. All 45 locale files retain their bytes. The 18-file variants client
+      changes by +56 raw, −2 gzip and −16 Brotli bytes. Partial overlaps, capability pruning,
+      and global request/byte optimality remain open.
       Proven prepared pages sharing an additional-message caller now bypass preparation too
       (GEN-A143), while preserving one native lazy module across pages/locales. A neutral helper
       avoids importing another page's component. Separate source callers and uniform export

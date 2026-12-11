@@ -72,13 +72,14 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   const two = module.prepareDeferredPageMessages(routes(first),getLocale);
   await evaluating;
   const firstDirectory=pathToFileURL(first+path.sep).href;
-  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'fr'),false,'pending payloads cannot cover another action');
+  assert.equal(module.hasDeferredPageCoverage({'/lab':[firstDirectory]},'fr'),false,'pending payloads cannot cover another action');
   assert.throws(() => module.getDeferredPageMessage(1,'fr'),/not prepared/);
   release();
   await Promise.all([one,two]);
-  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'fr'),true);
-  assert.equal(module.hasDeferredPageCoverage({'/other':firstDirectory},[firstDirectory],'fr'),false);
-  assert.equal(module.hasDeferredPageCoverage(routes(first),[],'fr'),false);
+  assert.equal(module.hasDeferredPageCoverage({'/lab':[firstDirectory]},'fr'),true);
+  assert.equal(module.hasDeferredPageCoverage({'/other':[firstDirectory]},'fr'),false);
+  assert.equal(module.hasDeferredPageCoverage({'/lab':[]},'fr'),false);
+  assert.equal(module.hasDeferredPageCoverage(Object.create({'/lab':[firstDirectory]}),'fr'),false);
   assert.equal(control.events.filter(tag => tag === firstTag).length,1);
   assert.equal(module.getDeferredPageMessage(0,'fr'),'INITIAL');
   assert.equal(module.getDeferredPageMessage(1,'fr'),'FIRST_FR');
@@ -89,8 +90,8 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   assert.deepEqual(control.reads,['first:fr'],'a ready payload must not merge its messages again');
   await module.prepareDeferredCurrentPageMessages('en');
   locale = 'en';
-  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'en'),true);
-  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'fr'),false,'readiness is locale-specific');
+  assert.equal(module.hasDeferredPageCoverage({'/lab':[firstDirectory]},'en'),true);
+  assert.equal(module.hasDeferredPageCoverage({'/lab':[firstDirectory]},'fr'),false,'readiness is locale-specific');
   assert.equal(module.getDeferredPageMessage(1,'en'),'FIRST_EN');
   assert.deepEqual(control.events,['first:fr','first:en']);
 
@@ -130,7 +131,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   assert.deepEqual(control.events,['first:fr','first:en','first:de']);
 
   newRequest();
-  assert.equal(module.hasDeferredPageCoverage(routes(first),[firstDirectory],'fr'),false,'cached files from another request do not activate its messages');
+  assert.equal(module.hasDeferredPageCoverage({'/lab':[firstDirectory]},'fr'),false,'cached files from another request do not activate its messages');
   const old = path.join(root,'old');
   const oldTag = await payload(old,'fr','OLD_REQUEST');
   control.gates.set(oldTag,new Promise(resolve => {release=resolve;}));
@@ -145,7 +146,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
 
   const retry = path.join(root,'retry');
   await assert.rejects(module.prepareDeferredPageMessages(routes(retry),getLocale),/Cannot find module/);
-  assert.equal(module.hasDeferredPageCoverage(routes(retry),[pathToFileURL(retry+path.sep).href],'fr'),false,'failed loads cannot cover an action');
+  assert.equal(module.hasDeferredPageCoverage({'/lab':[pathToFileURL(retry+path.sep).href]},'fr'),false,'failed loads cannot cover an action');
   await module.prepareDeferredCurrentPageMessages('en');
   await payload(retry,'fr','RETRIED');
   await module.prepareDeferredPageMessages(routes(retry),getLocale);
@@ -161,7 +162,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   const wideStarted = started(wideTag);
   const wideLoad = module.prepareDeferredPageMessages(routes(wide),getLocale);
   await wideStarted;
-  const subsetLoad = module.prepareDeferredPageMessages(routes(subset),getLocale,[wideDirectory]);
+  const subsetLoad = module.prepareDeferredPageMessages(routes(subset),getLocale,{'/lab':[wideDirectory],'/other':[]});
   let subsetReady = false;
   subsetLoad.then(() => {subsetReady=true;});
   await new Promise(resolve => setImmediate(resolve));
@@ -183,7 +184,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   const pendingStarted = started(pendingTag);
   const pendingLoad = module.prepareDeferredPageMessages(routes(pendingWide),getLocale);
   await pendingStarted;
-  const readySubset = module.prepareDeferredPageMessages(routes(subset),getLocale,[routes(pendingWide)['/lab']]);
+  const readySubset = module.prepareDeferredPageMessages(routes(subset),getLocale,{'/lab':[routes(pendingWide)['/lab']]});
   let reused = false;
   readySubset.then(() => {reused=true;});
   await new Promise(resolve => setImmediate(resolve));
@@ -201,7 +202,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
     const interruptedLoad = module.prepareDeferredPageMessages(routes(interrupted),getLocale);
     const wideAborted = assert.rejects(interruptedLoad,{name:'AbortError'});
     await interruptedStarted;
-    const waiting = module.prepareDeferredPageMessages(routes(unused),getLocale,[pathToFileURL(interrupted+path.sep).href]);
+    const waiting = module.prepareDeferredPageMessages(routes(unused),getLocale,{'/lab':[pathToFileURL(interrupted+path.sep).href]});
     const subsetAborted = assert.rejects(waiting,{name:'AbortError'});
     if(change==='request') newRequest(); else module.page.route={id:'/other'};
     release();
@@ -220,7 +221,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   const frenchLoading = module.prepareDeferredPageMessages(routes(frenchWide),getLocale);
   await frenchStarted;
   locale='en';
-  await module.prepareDeferredPageMessages(routes(englishSubset),getLocale,[pathToFileURL(frenchWide+path.sep).href]);
+  await module.prepareDeferredPageMessages(routes(englishSubset),getLocale,{'/lab':[pathToFileURL(frenchWide+path.sep).href]});
   assert.equal(module.getDeferredPageMessage(1,'en'),'ENGLISH_SUBSET','a different locale cannot cover the required payload');
   release();
   await frenchLoading;
@@ -237,7 +238,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   const failureLoad = module.prepareDeferredPageMessages(routes(failing),getLocale);
   const expectedFailure = assert.rejects(failureLoad,/unused wide message/);
   await failureStarted;
-  const survivingLoad = module.prepareDeferredPageMessages(routes(surviving),getLocale,[pathToFileURL(failing+path.sep).href]);
+  const survivingLoad = module.prepareDeferredPageMessages(routes(surviving),getLocale,{'/lab':[pathToFileURL(failing+path.sep).href]});
   release();
   await Promise.all([expectedFailure,survivingLoad]);
   assert.equal(module.getDeferredPageMessage(1,'fr'),'SUBSET_SURVIVES');
