@@ -576,7 +576,10 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       label differs. The compiler plan also matches every bundled zone at all historical
       transition boundaries, both TimeClip endpoints, and 400 years of recurring boundaries.
       Generated lookup functions are shared by equal zone plans and omitted for invariant
-      fields. Strict checked JavaScript and named-zone editor completion pass. Localized
+      fields. Whole-hour transition tables use hour indices when smaller. The four-formatter
+      Vite 8 consumer shrinks from 8,001 to 7,440 raw bytes and 2,669 to 2,543 Brotli bytes.
+      The two unaligned tables retain their bytes. Strict checked JavaScript and named-zone
+      editor completion pass. Localized
       named-zone display names, further calendars, and general missing-field matching remain
       open. The supported worded week families are covered by GEN-A159.
       Source `calendar = "iso8601"` now compiles selected week rules while reusing Gregorian

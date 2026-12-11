@@ -15,6 +15,7 @@ fn named_zone_lookups_are_shared_and_unused_lookups_are_eliminated() {
     });
     let source = formatter_data_declaration("en", &requests, true);
     assert_eq!(source.matches("const unixSeconds").count(), 1);
+    assert!(source.contains("const transitionTime = timestamp / 3600000"));
     assert!(!source.contains("getTimezoneOffset"));
     assert!(!source.contains("Intl."));
     assert_eq!(source.matches("const localTimestamp").count(), 2);

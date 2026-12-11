@@ -33,25 +33,45 @@ fn render_offset_lookup(name: &str, plan: &ZoneOffsetPlan) -> String {
         };
         context! {
             first => rule.first_second, wraps_year => rule.daylight_wraps_year,
+            first_milliseconds => rule.first_second.map(|seconds| seconds * 1000),
             standard => rule.standard_seconds, daylight => rule.daylight_seconds,
             start => transition(rule.start), end => transition(rule.end),
         }
     });
-    let changes = plan
-        .changes
-        .iter()
-        .map(|change| {
+    let render = |unit| {
+        let changes = plan
+            .changes
+            .iter()
+            .map(|change| {
+                context! { time => change.unix_seconds / unit, offset => change.offset_seconds }
+            })
+            .collect::<Vec<_>>();
+        crate::templates::render(
+            "formatters/date_zone",
             context! {
-                time => change.unix_seconds, offset => change.offset_seconds,
-            }
-        })
-        .collect::<Vec<_>>();
-    crate::templates::render(
-        "formatters/date_zone",
-        context! {
-            name, recurring, changes, initial => plan.initial_seconds,
-        },
-    )
+                name, recurring => &recurring, changes, initial => plan.initial_seconds,
+                scaled_history => unit != 1, history_unit_ms => unit * 1000,
+            },
+        )
+    };
+    let seconds = render(1);
+    if plan.changes.len() <= 2 {
+        return seconds;
+    }
+    // Choose the largest unit that preserves every historical cutover exactly.
+    let Some(unit) = [86_400, 3600, 1800, 900, 60].into_iter().find(|&unit| {
+        plan.changes
+            .iter()
+            .all(|change| change.unix_seconds % unit == 0)
+    }) else {
+        return seconds;
+    };
+    let scaled = render(unit);
+    if scaled.len() < seconds.len() {
+        scaled
+    } else {
+        seconds
+    }
 }
 
 pub(super) fn literal(labels: &[(i32, String)]) -> String {

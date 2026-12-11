@@ -21,16 +21,18 @@
 {% endif %} * @returns {number}
  */
 function {{ name }}(timestamp{% if recurring %}, date{% endif %}) {
-  const unixSeconds = timestamp / 1000;
-{% if recurring %}{% if recurring.first is none %}{{ recurrence(recurring, '  ') }}
-{% else %}  if (unixSeconds >= {{ recurring.first }}) {
-{{ recurrence(recurring, '    ') }}
+{% if not scaled_history %}  const unixSeconds = timestamp / 1000;
+{% endif %}{% if recurring %}{% if recurring.first is none %}{{ recurrence(recurring, '  ') }}
+{% else %}  if ({% if scaled_history %}timestamp >= {{ recurring.first_milliseconds }}{% else %}unixSeconds >= {{ recurring.first }}{% endif %}) {
+{% if scaled_history %}    const unixSeconds = timestamp / 1000;
+{% endif %}{{ recurrence(recurring, '    ') }}
   }
-{% endif %}{% endif %}{% if not recurring or recurring.first is not none %}{% if changes|length > 2 %}  let lower = 0;
+{% endif %}{% endif %}{% if not recurring or recurring.first is not none %}{% if changes|length > 2 %}{% if scaled_history %}  const transitionTime = timestamp / {{ history_unit_ms }};
+{% endif %}  let lower = 0;
   let upper = {{ changes|length }};
   while (lower < upper) {
     const middle = (lower + upper) >>> 1;
-    if (unixSeconds < {{ name }}_transitions[middle * 2 + 1]) upper = middle;
+    if ({{ 'transitionTime' if scaled_history else 'unixSeconds' }} < {{ name }}_transitions[middle * 2 + 1]) upper = middle;
     else lower = middle + 1;
   }
   return {{ name }}_transitions[lower * 2];
