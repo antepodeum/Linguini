@@ -17,9 +17,10 @@ rules as the generated message. This also applies to plural selectors inside inl
 
 ## Lazy exports with nested imports
 
-Adapters using `deferredVariants` can now split a lazy module that itself imports another
-module. The child can reuse messages common to the parent exports that actually import it
-and load its own additional messages. The build reports an error if its required messages depend on which parent export ran.
+Adapters using `deferredVariants` can split a lazy module that itself imports another
+module. Each child export selection now reuses the messages prepared by its own callers.
+When the remaining messages are identical, look up the shared child payload in `deferred`.
+When they differ, use `deferredVariants`. An empty selection needs no locale request.
 
 ## Localized GMT skeletons
 
@@ -395,7 +396,8 @@ Rebuild with the updated SvelteKit adapter to support finite action imports from
 module with different remaining message sets. Each call prepares its selected closure; calls
 whose messages are guaranteed by their page/parent imports emit no additional locale asset. Native imports, module
 initialization, shared state, and source maps are preserved. No TOML or runtime-policy changes
-are required. Unequal parent guarantees and opaque emitted export use remain diagnosed.
+are required. Splits with conflicting paths to the same selection or opaque emitted export
+use remain diagnosed.
 
 Custom framework adapters keep the existing rejection unless they opt in with
 `compilePageBundles(context,pages,{deferredVariants:true})` and consume the optional

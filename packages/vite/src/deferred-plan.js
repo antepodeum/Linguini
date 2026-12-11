@@ -1,7 +1,7 @@
 /** Messages prepared on every import path to a boundary, including cycles. */
-export function withPreparedMessages(initial,boundaries,demands) {
+export function withPreparedMessages(initial,boundaries) {
   const all = new Set([...initial.messages,...boundaries.flatMap(boundary => boundary.messages)]);
-  const root = {parent:{available:new Set()},messages:initial.messages};
+  const root = {available:new Set(),boundary:initial};
   const states = new Map(boundaries.map(boundary => [boundary.id,{
     boundary,parents:[],available:new Set(all),
   }]));
@@ -10,13 +10,7 @@ export function withPreparedMessages(initial,boundaries,demands) {
     for (const id of state.boundary.deferred) {
       const child = states.get(id);
       if (!child) continue;
-      const variants = demands?.get(state.boundary.id);
-      // An export that cannot import this child is not an incoming path.
-      const reaching = variants?.filter(variant => variant.deferred.includes(id));
-      const messages = reaching
-        ? reaching[0].messages.filter(name => reaching.every(variant => variant.messages.includes(name)))
-        : state.boundary.messages;
-      child.parents.push({parent:state,messages});
+      child.parents.push(state);
     }
   }
   const reachable = new Set();
@@ -35,16 +29,87 @@ export function withPreparedMessages(initial,boundaries,demands) {
     changed = false;
     for (const state of states.values()) {
       const [first,...rest] = state.parents;
-      let available = new Set([...first.parent.available,...first.messages]);
-      for (const edge of rest) {
-        const supplied = new Set([...edge.parent.available,...edge.messages]);
-        available = new Set([...available].filter(name => supplied.has(name)));
+      const available = new Set([...first.available,...first.boundary.messages]);
+      for (const parent of rest) {
+        for (const name of available) {
+          if (!parent.available.has(name) && !parent.boundary.messages.includes(name)) available.delete(name);
+        }
       }
-      if (available.size !== state.available.size || [...available].some(name => !state.available.has(name))) {
+      if (available.size !== state.available.size) {
         state.available = available;
         changed = true;
       }
     }
   } while (changed);
-  return boundaries.map(boundary => ({...boundary,available:[...states.get(boundary.id).available].sort()}));
+  return boundaries.map(boundary => {
+    const {available,parents} = states.get(boundary.id);
+    const additional = boundary.messages.filter(name => !available.has(name));
+    const partial = additional.some(name => parents.some(parent =>
+      parent.available.has(name) || parent.boundary.messages.includes(name)));
+    return {...boundary,available:[...available].sort(),additional,partial};
+  });
+}
+
+/** Each export selection has its own incoming calls, even when they share a module. */
+export function planDeferredVariants(initial,boundaries,demands,allowVariants) {
+  const selections = new Map();
+  for (const [id,variants] of demands) {
+    selections.set(id,new Map(variants.map(variant => [JSON.stringify(variant.exports),variant])));
+  }
+  function targets(calls) {
+    const children = new Set();
+    for (const call of calls) {
+      const choices = selections.get(call.id);
+      if (!choices) continue;
+      const key = call.exports && JSON.stringify([...new Set(call.exports)].sort());
+      const selected = key && choices.get(key);
+      // A projection lost during bundling cannot establish a stronger guarantee.
+      if (selected) children.add(selected);
+      else for (const variant of choices.values()) children.add(variant);
+    }
+    return [...children];
+  }
+  const graph = [...demands.values()].flat().map(variant => ({
+    id:variant,messages:variant.messages,deferred:targets(variant.calls),
+  }));
+  const root = {messages:initial.messages,deferred:targets(initial.calls)};
+  const states = withPreparedMessages(root,graph);
+  const byVariant = new Map(states.map(state => [state.id,state]));
+
+  return boundaries.map(boundary => {
+    const variants = demands.get(boundary.id).map(variant => byVariant.get(variant));
+    const available = variants[0].available.filter(name => variants.every(item => item.available.includes(name)));
+    const additional = variants[0].additional;
+    if (variants.every(item => item.additional.length === additional.length
+      && item.additional.every((name,index) => name === additional[index]))) {
+      return {...boundary,available,additional};
+    }
+    if (!allowVariants) {
+      throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; adapter must enable call-site preparation`);
+    }
+    if (!canSplit(variants,byVariant)) {
+      throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; parent paths supply different messages needed by a deferred call`);
+    }
+    const messageVariants = variants.map(item => ({exports:item.id.exports,additional:item.additional}));
+    return {...boundary,available,messageVariants};
+  });
+}
+
+function canSplit(variants,byVariant) {
+  for (const variant of variants) {
+    if (variant.partial) return false;
+    // A selected parent may only supply a descendant's read when every path to
+    // that same selection covers it. Never credit a later import in a cycle.
+    const pending = [...variant.deferred];
+    const visited = new Set();
+    while (pending.length) {
+      const id = pending.pop();
+      if (visited.has(id)) continue;
+      visited.add(id);
+      const child = byVariant.get(id);
+      if (variants.includes(child) || child.additional.some(name => variant.additional.includes(name))) return false;
+      pending.push(...child.deferred);
+    }
+  }
+  return true;
 }

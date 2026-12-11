@@ -1,6 +1,6 @@
 import path from "node:path";
 import { build, version as viteVersion } from "vite";
-import {withPreparedMessages} from './deferred-plan.js';
+import {planDeferredVariants} from './deferred-plan.js';
 import {emittedImports} from './import-demand.js';
 import {assertIndependentReceivers} from './receiver-demand.js';
 import {analysisImports} from './preload-analysis.js';
@@ -39,7 +39,7 @@ export async function pageMessagePlan(context,entries,config) {
     const variants = [];
     for (const variant of boundary.variants) {
       const usage = await analyzePage(context,[{id:boundary.id,exports:variant.names.map(name => [name])}],config,false,variant.receivers);
-      variants.push({exports:variant.names,messages:usage.messages,deferred:usage.deferred});
+      variants.push({exports:variant.names,messages:usage.messages,calls:usage.calls});
       for (const name of usage.messages) messages.add(name);
       for (const id of usage.deferred) children.add(id);
     }
@@ -51,65 +51,8 @@ export async function pageMessagePlan(context,entries,config) {
   if (unmapped.length) {
     throw new Error(`Linguini cannot determine deferred boundaries for ${unmapped.join(', ')}`);
   }
-  const prepared = withPreparedMessages(initial,deferred,demands);
-  const byId = new Map(prepared.map(boundary => [boundary.id,boundary]));
-  for (const boundary of prepared) {
-    // Export variants may read different messages already guaranteed by every
-    // parent path. Only their remaining payload demand must agree.
-    const available = new Set(boundary.available);
-    let expected;
-    let differs = false;
-    for (const {messages} of demands.get(boundary.id)) {
-      const additional = JSON.stringify(messages.filter(name => !available.has(name)));
-      if (expected !== undefined && expected !== additional) {
-        differs = true;
-      }
-      expected = additional;
-    }
-    if (differs) {
-      if (!config.deferredVariants) {
-        throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; adapter must enable call-site preparation`);
-      }
-      if (!canSplitBoundary(boundary,demands,initial,byId)) {
-        throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; parent paths supply different messages needed by a deferred call`);
-      }
-      boundary.messageVariants = demands.get(boundary.id).map(({exports,messages}) => ({exports,messages}));
-    }
-  }
+  const prepared = planDeferredVariants(initial,deferred,demands,config.deferredVariants);
   return {messages:initial.messages,deferred:prepared};
-}
-
-/** Splitting must preserve the prepared messages used to compile every downstream payload. */
-function canSplitBoundary(boundary,demands,initial,byId) {
-  const available = new Set(boundary.available);
-  const needed = new Set(boundary.messages.filter(name => !available.has(name)));
-  const supplied = messages => messages.some(name => needed.has(name));
-  if (initial.deferred.includes(boundary.id) && supplied(initial.messages)) return false;
-  for (const parent of byId.values()) {
-    if (!parent.deferred.includes(boundary.id)) continue;
-    if (supplied(parent.available) || demands.get(parent.id).some(variant =>
-      variant.deferred.includes(boundary.id) && supplied(variant.messages))) return false;
-  }
-  if (!boundary.deferred.length) return true;
-
-  // A conditional parent read is reusable wherever all paths to the reader supply it.
-  // Follow only the outgoing imports of exports that actually prepared this message.
-  const variants = demands.get(boundary.id);
-  for (const name of needed) {
-    const providers = variants.filter(variant => variant.messages.includes(name));
-    if (providers.length === variants.length) continue;
-    const pending = providers.flatMap(variant => variant.deferred);
-    const visited = new Set();
-    while (pending.length) {
-      const id = pending.pop();
-      const child = byId.get(id);
-      if (!child || visited.has(id)) continue;
-      if (child.messages.includes(name) && !child.available.includes(name)) return false;
-      visited.add(id);
-      pending.push(...child.deferred);
-    }
-  }
-  return true;
 }
 
 async function analyzePage(context, entries, config, followDeferred, receivers) {
@@ -199,6 +142,7 @@ async function analyzePage(context, entries, config, followDeferred, receivers) 
   });
   const used = new Set();
   const deferred = new Set();
+  const calls = [];
   const chunks = new Map((Array.isArray(result) ? result : [result]).flatMap(bundle => bundle.output)
     .filter(chunk => chunk.type === 'chunk').map(chunk => [chunk.fileName,chunk]));
   if (receivers?.size) {
@@ -214,7 +158,9 @@ async function analyzePage(context, entries, config, followDeferred, receivers) 
       if (!imported.dynamic && source.startsWith(MESSAGE)) {
         used.add(Buffer.from(source.slice(MESSAGE.length),"hex").toString("utf8"));
       } else if (imported.dynamic && source.startsWith(DEFERRED)) {
-        deferred.add(Buffer.from(source.slice(DEFERRED.length),'base64url').toString('utf8'));
+        const id = Buffer.from(source.slice(DEFERRED.length),'base64url').toString('utf8');
+        deferred.add(id);
+        calls.push({id,exports:imported.exports});
       } else if (imported.dynamic && followDeferred) {
         const target = chunks.get(path.posix.normalize(path.posix.join(path.posix.dirname(chunk.fileName),source)));
         if (!target) continue;
@@ -244,7 +190,7 @@ async function analyzePage(context, entries, config, followDeferred, receivers) 
       }
     }
   }
-  return {messages:[...used].sort(),deferred:[...deferred].sort(),
+  return {messages:[...used].sort(),deferred:[...deferred].sort(),calls,
     boundaries:[...boundaries.values()].sort((left,right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)};
 }
 

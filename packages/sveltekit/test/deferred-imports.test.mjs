@@ -207,12 +207,15 @@ test('export variants prepare exact remaining payloads and preserve cached modul
   const documentDescriptor=Object.getOwnPropertyDescriptor(globalThis,'document');
   Object.defineProperty(globalThis,'document',{configurable:true,value:{getElementsByTagName:()=>[],querySelector:()=>null,createElement:()=>({}),head:{appendChild(){}}}});
   context.after(()=>{if(documentDescriptor)Object.defineProperty(globalThis,'document',documentDescriptor);else delete globalThis.document;});
-  for(const preload of [false,true]) for(const prepared of [['a','b'],['a'],[],['a','c']]) {
-    await verifyExportVariants(context,preload,prepared);
+  for(const preload of [false,true]) {
+    for(const prepared of [['a','b'],['a'],[],['a','c']]) {
+      await verifyExportVariants(context,preload,prepared);
+    }
+    await verifyExportVariants(context,preload,['a','b'],true);
   }
 });
 
-async function verifyExportVariants(context,preload,prepared) {
+async function verifyExportVariants(context,preload,prepared,splitParent=false) {
   const root=await mkdtemp(path.join(tmpdir(),'linguini-kit-parent-variants-'));
   context.after(()=>rm(root,{recursive:true,force:true}));
   context.after(()=>{delete globalThis.__linguiniVariantsTest;});
@@ -225,10 +228,16 @@ async function verifyExportVariants(context,preload,prepared) {
   const child=path.join(directory,'child.js');
   const virtual=name=>'virtual:linguini/message/'+Buffer.from(name).toString('hex');
   await writeFile(application,"export const route=()=>import('./owner.js');");
-  await writeFile(owner,"export async function parent(){const {render,getOne,getTwo}=await import('./parent.js');return {render,getOne,getTwo};}");
+  await writeFile(owner,splitParent
+    ? `export async function first(){const {getOne}=await import('./parent.js');return getOne();}
+       export async function second(){const {getTwo}=await import('./parent.js');return getTwo();}`
+    : "export async function parent(){const {render,getOne,getTwo}=await import('./parent.js');return {render,getOne,getTwo};}");
   const parentImports=prepared.map(name=>`import {message as ${name}} from ${JSON.stringify(virtual(name))};`).join('\n');
   const parentValue=prepared.length?prepared.map(name=>`${name}()`).join('+"/"+'):'""';
-  await writeFile(parent,`${parentImports}
+  await writeFile(parent,splitParent ? `${parentImports}
+    export async function getOne(){a();const {one}=await import('./child.js');return one;}
+    export async function getTwo(){b();const {two}=await import('./child.js');return two;}`
+    : `${parentImports}
     globalThis.__linguiniVariantsTest.events.push('parent:'+(${parentValue}));
     export const render=()=>${parentValue};
     export async function getOne(){const {one}=await import('./child.js');return one;}
@@ -297,14 +306,19 @@ async function verifyExportVariants(context,preload,prepared) {
     return variants?variants.find(variant=>variant.exports[0]===name).payloads[locale]:plan.deferred[child]?.['/owner'][locale];
   };
   for(const locale of ['fr','en']) {
-    if(prepared.length) assert.deepEqual(plan.deferred[parent]['/owner'][locale].messages,prepared);
+    if(splitParent) {
+      const variants=plan.deferredVariants[parent]['/owner'];
+      assert.deepEqual(variants.find(item=>item.exports[0]==='getOne').payloads[locale].messages,['a']);
+      assert.deepEqual(variants.find(item=>item.exports[0]==='getTwo').payloads[locale].messages,['b']);
+    } else if(prepared.length) assert.deepEqual(plan.deferred[parent]['/owner'][locale].messages,prepared);
     else assert.equal(plan.deferred[parent],undefined,'transit parent emits no empty payload');
     for(const name of ['one','two']) {
       if(needed[name].length) assert.deepEqual(payload(name,locale).messages,needed[name]);
       else assert.equal(payload(name,locale),undefined,'an already prepared call emits no additional asset');
     }
   }
-  const groups=new Set([prepared,...Object.values(needed)].filter(names=>names.length).map(names=>JSON.stringify(names)));
+  const parents=splitParent?prepared.map(name=>[name]):[prepared];
+  const groups=new Set([...parents,...Object.values(needed)].filter(names=>names.length).map(names=>JSON.stringify(names)));
   assert.equal(result.output.filter(item=>item.type==='asset'&&/^assets\/linguini\/.*\.js$/.test(item.fileName)).length,groups.size*2);
   for(const chunk of result.output.filter(item=>item.type==='chunk'))assert.doesNotMatch(chunk.code,/FORBIDDEN_FACADE|FORBIDDEN_PAYLOAD/);
   const state={locale:'fr',events:[],requests:[],messages:new Map()};
@@ -313,6 +327,23 @@ async function verifyExportVariants(context,preload,prepared) {
   const module=await import(pathToFileURL(path.join(root,'dist',entry.fileName)).href);
   assert.deepEqual(state.requests,[]);
   assert.deepEqual(state.events,[]);
+  if(splitParent) {
+    const one=await module.first();
+    assert.equal(one(),'a:fr/c:fr:1');
+    assert.equal(state.requests.length,2);
+    assert.deepEqual(Object.keys(state.messages.get('fr')),['0','2']);
+    const two=await module.second();
+    assert.equal(two(),'b:fr/c:fr:2');
+    assert.equal(await module.first(),one);
+    assert.equal(state.requests.length,3,'both selections share just the child payload');
+    state.locale='en';
+    assert.equal(await module.second(),two);
+    assert.equal(two(),'b:en/c:en:3');
+    assert.deepEqual(Object.keys(state.messages.get('en')),['1','2']);
+    assert.equal(state.requests.length,5);
+    assert.deepEqual(state.events,['child:c:fr']);
+    return;
+  }
   const first=await module.parent();
   assert.equal(first.render(),prepared.map(name=>name+':fr').join('/'));
   assert.deepEqual(state.events,['parent:'+prepared.map(name=>name+':fr').join('/')]);

@@ -90,12 +90,12 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
       export async function two(){const {two}=await import('./leaf-lazy.js');return two();}`);
     const nested=initializer && !initialA;
     if(nested) await writeFile(child,childSource('init'));
-    const variant=(name,message,importsChild)=>importsChild
+    const variant=(name,message,importsChild,childExport)=>importsChild
       ? `import {message as ${message}} from ${JSON.stringify(virtual(message))};
-         export async function ${name}(){const {render}=await import('./leaf-detail.js');return ${message}()+render();}`
+         export async function ${name}(){const {${childExport}}=await import('./leaf-detail.js');return ${message}()+${childExport}();}`
       : `export {message as ${name}} from ${JSON.stringify(virtual(message))};`;
-    const source=(one,two)=>`${variant('one','a',one)}
-      ${variant('two','b',two)}
+    const source=(one,two,first='render',second='render')=>`${variant('one','a',one,first)}
+      ${variant('two','b',two,second)}
       export {message as debug} from ${JSON.stringify(virtual('unused'))};
       ${initializer?'import {message as init} from '+JSON.stringify(virtual('init'))+';globalThis.leafInitialization=init();':''}`;
     await writeFile(target,source(nested,nested));
@@ -153,6 +153,31 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
       await writeFile(target,source(true,false));
       await run();
       assert.deepEqual(receipt.deferred[child]['/'].fr.messages,['b','detail']);
+      // Each parent prepares a different message, and each selects its own child export.
+      await writeFile(target,source(true,true,'first','second'));
+      for (const shared of [true,false]) {
+        await writeFile(child,`import {message as a} from ${JSON.stringify(virtual('a'))};
+          import {message as b} from ${JSON.stringify(virtual('b'))};
+          import {message as detail} from ${JSON.stringify(virtual('detail'))};
+          export const first=()=>a()+detail();
+          export const second=()=>b()${shared?'+detail()':''};`);
+        const linked=await run();
+        const assets=new Map(linked.output.filter(item=>item.type==='asset').map(asset=>[asset.fileName,asset.source]));
+        assert.equal(assets.size,8,'only the initial, two parent and detail payloads per locale');
+        const choices=receipt.deferredVariants[child]?.['/'];
+        if(shared) assert.equal(choices,undefined);
+        else {
+          assert.equal(receipt.deferred[child],undefined);
+          assert.deepEqual(Object.keys(choices.find(item=>item.exports[0]==='second').payloads),[]);
+        }
+        for(const locale of ['en','fr']) {
+          const payload=shared?receipt.deferred[child]['/'][locale]:choices.find(item=>item.exports[0]==='first').payloads[locale];
+          assert.deepEqual(payload.messages,['detail']);
+          const module=await import('data:text/javascript;base64,'+Buffer.from(assets.get(payload.file)).toString('base64'));
+          assert.deepEqual(Object.keys(module.messages),[String(names.indexOf('detail'))]);
+          assert.equal(module.messages[names.indexOf('detail')](),'detail:'+locale);
+        }
+      }
     }
   }
 }

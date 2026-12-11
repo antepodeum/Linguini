@@ -102,10 +102,13 @@ Promise `.catch()`, `.finally()`, and `.then()` calls that omit the fulfillment 
 such as `namespace[short ? "title" : "description"]`, selects both exports. Preparation must precede the original native
 import, preserving module identity and initialization. When calling `ns.render()` on a lazy
 namespace, reference sibling exports by their local names inside `render`. A narrowed build
-rejects methods whose implementation can read the namespace through `this`. A lazy export can import a child with its own message set.
-Splitting requires equal parent guarantees for the selected messages. Descendants can reuse common
-parent messages. If only one export imports a child, that child can also reuse messages prepared
-by that export. An overlap is ambiguous when some paths to the reader supply it and others do not.
+rejects methods whose implementation can read the namespace through `this`.
+
+Nested imports reuse the messages guaranteed on every path to the selected child exports.
+For example, if one parent prepares a title and imports `showTitle`, and another prepares
+a price and imports `showPrice`, both child exports can share a payload containing just
+their common label. When the same selection needs different payloads on different paths,
+the adapter cannot distinguish them by export name alone.
 
 The optional `pageMessages.resolve(canonical)` asynchronously selects the client getter module
 and export for a message. SSR retains direct compiled message bindings. Build-only integration

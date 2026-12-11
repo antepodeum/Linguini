@@ -59,13 +59,13 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
         const routes = deferredVariants[boundary.id] ??= Object.create(null);
         routes[page.id] = [];
         for (const variant of boundary.messageVariants) {
-          const names = variant.messages.filter(name => !boundary.available.includes(name));
+          const names = variant.additional;
           routes[page.id].push({exports:variant.exports,payloads:names.length
             ? await compile(names,`${page.id} deferred ${boundary.id}`) : Object.create(null)});
         }
         continue;
       }
-      const names = boundary.messages.filter(name => !boundary.available.includes(name));
+      const names = boundary.additional;
       if (!names.length) continue;
       const entries = deferred[boundary.id] ??= Object.create(null);
       entries[page.id] = await compile(names,`${page.id} deferred ${boundary.id}`);

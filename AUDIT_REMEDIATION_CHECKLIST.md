@@ -2120,6 +2120,11 @@ and the composed payload/SSR requirements below.
       are independent of downstream reads. Each child inherits the messages supplied by every
       parent export that can reach it. A message supplied only by a non-calling export remains
       in the child payload.
+      Nested imports now track incoming paths per child export selection. Vite 5–8 builds
+      verify distinct parent messages with a shared child payload or an empty selection.
+      Linked Kit execution with and without preloading checks the exact French and English
+      requests, module identity and single initialization. All 45 site locale assets retain
+      their paths and bytes. Conflicting paths to one selection and cyclic splits remain guarded.
       Conditional namespace keys select their finite alternatives together and check every
       possible method receiver. Both alternatives execute from one two-message payload.
       Narrowed namespace method calls also check the linked implementation for receiver reads.

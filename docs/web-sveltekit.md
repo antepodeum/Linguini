@@ -104,18 +104,17 @@ by the initial page or every parent import are omitted from the child's payload.
 path to that child retains the messages it needs independently. The build intersects all parent
 paths, including cycles; transit-only modules emit no empty locale files. Owning-page discovery
 follows planned application imports without traversing the framework's global route loaders.
-Different exports of a lazy module may use different messages already supplied on every parent
-path. An empty remaining set emits no additional payload, and equal remaining sets share one
-payload per locale. A direct path cannot borrow preparation
-from another caller.
+The build tracks incoming paths separately for each selection of child exports. For example,
+if one action prepares a title before importing `showTitle` and another prepares a price
+before importing `showPrice`, neither child needs to fetch that message again. An empty
+remaining set emits no additional payload, and equal remaining sets share one payload per locale.
 The browser prepares only activated closures during subsequent locale changes. Nested values
 and named function calls also work in server loads without browser payload preparation.
 
-A leaf lazy module can expose actions with different remaining message sets. Finite destructured
+A lazy module can expose actions with different remaining message sets. Finite destructured
 `await import()` calls select their own additional payload during the build. Calls already
-covered by their page and parent imports need no extra locale file. The native module cache and shared function state remain intact
-across these calls and locale changes. Splitting requires the same relevant parent guarantees;
-opaque emitted namespace consumption cannot select between distinct payloads.
+covered by their page and parent imports need no extra locale file. The native module cache
+and shared function state remain intact across these calls and locale changes.
 
 A shared caller can use a page's initial messages and load additional messages on another page.
 Each page must have a proven import boundary. Calls covered by their current page and parents
@@ -128,11 +127,10 @@ preparation. Pending loads and payloads cached by another request do not establi
 Several pages owning additional payloads and partially overlapping sets retain independent
 preparation.
 
-The adapter currently rejects message-bearing imports that the bundler inlines, shared callers
-whose source or final-chunk ownership cannot be proven, ambiguous merged boundaries, and distinct
-export demands requiring nested imports or different parent guarantees. It also rejects boundaries
-or call-site export sets it cannot identify in the final chunks. These errors prevent a fallback to extra messages; those import shapes and the complete
-framework/configuration matrix remain remediation work.
+The adapter rejects message-bearing imports that the bundler inlines, ambiguous merged
+boundaries, and callers whose ownership or export selection cannot be identified in the final
+chunks. It also rejects splits that depend on a cycle or require different payloads for
+the same export selection on different parent paths.
 
 Finite dynamic message access requires an exact allow list. Unbounded access is diagnosed
 instead of widening a page to the whole catalog:
