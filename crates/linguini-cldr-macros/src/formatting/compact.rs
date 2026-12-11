@@ -1,3 +1,5 @@
+mod currency;
+
 use super::{
     compile_affix, find_number_skeleton, parse_number_pattern, split_number_subpatterns,
     CompiledAffix, NumberAffixSymbols, NumberPatternPart,
@@ -24,18 +26,19 @@ enum Pattern {
 }
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
-struct Tier {
+struct Tier<P> {
     magnitude: u8,
     divisor_exponent: u8,
-    forms: Vec<(CompactCount, Pattern)>,
+    forms: Vec<(CompactCount, P)>,
 }
 
-type CompactTables = BTreeMap<Vec<Tier>, Vec<String>>;
+type CompactTables<P = Pattern> = BTreeMap<Vec<Tier<P>>, Vec<String>>;
 
 #[derive(Default)]
 pub(super) struct CompactFormats {
     short: CompactTables,
     long: CompactTables,
+    currency: CompactTables<currency::CurrencyPattern>,
 }
 
 impl CompactFormats {
@@ -54,20 +57,31 @@ impl CompactFormats {
             let patterns = formats[style]["decimalFormat"]
                 .as_object()
                 .ok_or_else(|| format!("missing {style} compact decimal patterns"))?;
-            let tiers = parse_tiers(patterns, &symbols)
-                .map_err(|error| format!("{style} compact decimal: {error}"))?;
+            let tiers = parse_tiers(patterns.keys().map(String::as_str), |key| {
+                let value = patterns[key]
+                    .as_str()
+                    .ok_or("compact pattern is not a string")?;
+                parse_pattern(value, &symbols)
+            })
+            .map_err(|error| format!("{style} compact decimal: {error}"))?;
             tables.entry(tiers).or_default().push(locale.to_owned());
         }
+        let tiers = currency::tiers(numbers, numbering_system, &symbols)?;
+        self.currency
+            .entry(tiers)
+            .or_default()
+            .push(locale.to_owned());
         Ok(())
     }
 
-    pub(super) fn table_counts(&self) -> (usize, usize) {
-        (self.short.len(), self.long.len())
+    pub(super) fn table_counts(&self) -> (usize, usize, usize) {
+        (self.short.len(), self.long.len(), self.currency.len())
     }
 
     pub(super) fn generate(self) -> TokenStream {
-        let short = table_tokens(&self.short);
-        let long = table_tokens(&self.long);
+        let short = table_tokens(&self.short, decimal_tokens);
+        let long = table_tokens(&self.long, decimal_tokens);
+        let currency = table_tokens(&self.currency, currency::tokens);
         quote! {
             fn generated_compact_short(locale: &str) -> Option<&'static [CompactTier]> {
                 match locale { #(#short)* _ => None }
@@ -75,16 +89,19 @@ impl CompactFormats {
             fn generated_compact_long(locale: &str) -> Option<&'static [CompactTier]> {
                 match locale { #(#long)* _ => None }
             }
+            fn generated_compact_currency(locale: &str) -> Option<&'static [CompactTier<CompactCurrencyPattern>]> {
+                match locale { #(#currency)* _ => None }
+            }
         }
     }
 }
 
-fn parse_tiers(
-    patterns: &serde_json::Map<String, Value>,
-    symbols: &NumberAffixSymbols,
-) -> Result<Vec<Tier>, String> {
-    let mut tiers = BTreeMap::<u8, (Option<u8>, Vec<(CompactCount, Pattern)>)>::new();
-    for (key, value) in patterns {
+fn parse_tiers<'a, P>(
+    keys: impl Iterator<Item = &'a str>,
+    parse: impl Fn(&str) -> Result<(Option<u8>, P), String>,
+) -> Result<Vec<Tier<P>>, String> {
+    let mut tiers = BTreeMap::<u8, (Option<u8>, Vec<(CompactCount, P)>)>::new();
+    for key in keys {
         let (power, count) = key
             .split_once("-count-")
             .ok_or_else(|| format!("invalid compact format key `{key}`"))?;
@@ -101,8 +118,7 @@ fn parse_tiers(
                     .ok_or_else(|| format!("unsupported compact count `{count}`"))?,
             )
         };
-        let value = value.as_str().ok_or("compact pattern is not a string")?;
-        let (width, pattern) = parse_pattern(value, symbols)?;
+        let (width, pattern) = parse(key)?;
         let (divisor, forms) = tiers.entry(magnitude).or_default();
         if let Some(width) = width {
             let exponent = magnitude
@@ -182,6 +198,11 @@ fn parse_pattern(
 }
 
 fn compact_affixes(part: NumberPatternPart, width: u8) -> Result<(String, String), String> {
+    validate_shape(&part, width)?;
+    Ok((literal_affix(part.prefix)?, literal_affix(part.suffix)?))
+}
+
+fn validate_shape(part: &NumberPatternPart, width: u8) -> Result<(), String> {
     if part.min_integer_digits != width
         || width == 0
         || part.max_integer_digits.is_some()
@@ -196,7 +217,7 @@ fn compact_affixes(part: NumberPatternPart, width: u8) -> Result<(String, String
     {
         return Err("unsupported numeric operations in compact pattern".to_owned());
     }
-    Ok((literal_affix(part.prefix)?, literal_affix(part.suffix)?))
+    Ok(())
 }
 
 fn literal_affix(parts: CompiledAffix) -> Result<String, String> {
@@ -209,7 +230,7 @@ fn literal_affix(parts: CompiledAffix) -> Result<String, String> {
         .collect()
 }
 
-fn table_tokens(tables: &CompactTables) -> Vec<TokenStream> {
+fn table_tokens<P>(tables: &CompactTables<P>, emit: fn(&P) -> TokenStream) -> Vec<TokenStream> {
     tables.iter().map(|(tiers, locales)| {
         let tiers = tiers.iter().map(|Tier { magnitude, divisor_exponent, forms }| {
             let forms = forms.iter().map(|(count, pattern)| {
@@ -220,19 +241,28 @@ fn table_tokens(tables: &CompactTables) -> Vec<TokenStream> {
                         quote! { CompactCount::Cardinal(CardinalCategory::#variant) }
                     }
                 };
-                let pattern = match pattern {
-                    Pattern::Decimal => quote! { CompactPattern::Decimal },
-                    Pattern::Literal { positive, negative } => {
-                        quote! { CompactPattern::Literal { positive: #positive, negative: #negative } }
-                    }
-                    Pattern::Scaled { prefix, suffix, negative_prefix, negative_suffix } => {
-                        quote! { CompactPattern::Scaled { prefix: #prefix, suffix: #suffix, negative_prefix: #negative_prefix, negative_suffix: #negative_suffix } }
-                    }
-                };
+                let pattern = emit(pattern);
                 quote! { (#count, #pattern) }
             });
             quote! { CompactTier { magnitude: #magnitude, divisor_exponent: #divisor_exponent, forms: &[#(#forms),*] } }
         });
         quote! { #(#locales)|* => Some(&[#(#tiers),*]), }
     }).collect()
+}
+
+fn decimal_tokens(pattern: &Pattern) -> TokenStream {
+    match pattern {
+        Pattern::Decimal => quote! { CompactPattern::Decimal },
+        Pattern::Literal { positive, negative } => {
+            quote! { CompactPattern::Literal { positive: #positive, negative: #negative } }
+        }
+        Pattern::Scaled {
+            prefix,
+            suffix,
+            negative_prefix,
+            negative_suffix,
+        } => {
+            quote! { CompactPattern::Scaled { prefix: #prefix, suffix: #suffix, negative_prefix: #negative_prefix, negative_suffix: #negative_suffix } }
+        }
+    }
 }

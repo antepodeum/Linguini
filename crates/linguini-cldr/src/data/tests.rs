@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "ceea42f2545b42814163d402e2f6ab13447779b15d27162d2154ce950d7e0dda"
+        "33be127d5e332147c51e9ac5b13e114157d044647b0c85e34e3b63ad500450c6"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -506,4 +506,40 @@ fn currency_completion_catalogue_reuses_pinned_symbols() {
         assert!(codes.contains(&code));
         assert!(super::compiled_currency_symbol("en", code).is_some());
     }
+}
+
+#[test]
+fn short_currency_layouts_preserve_alternates_and_explicit_sign_positions() {
+    use super::{compiled_compact_currency_formats as formats, CompactCurrencyPattern::*};
+    let english = formats("en-US").unwrap();
+    let Scaled {
+        base,
+        alpha: Some(alpha),
+    } = english[0].forms[0].1
+    else {
+        panic!()
+    };
+    assert_eq!(base.prefix, NumberAffix::CurrencySymbol);
+    assert_eq!(
+        alpha.prefix,
+        NumberAffix::Parts(&[
+            NumberAffixPart::CurrencySymbol,
+            NumberAffixPart::Literal("\u{a0}")
+        ])
+    );
+    assert_eq!(formats("ja").unwrap()[0].forms[0].1, Standard);
+    let Scaled { base, .. } = formats("sw-CD").unwrap()[0].forms[0].1 else {
+        panic!()
+    };
+    assert_eq!(
+        base.negative.unwrap().0,
+        NumberAffix::Parts(&[
+            NumberAffixPart::CurrencySymbol,
+            NumberAffixPart::Literal("\u{a0}elfu\u{a0}-")
+        ])
+    );
+    let Scaled { base, .. } = formats("ar-EG").unwrap()[0].forms[0].1 else {
+        panic!()
+    };
+    assert_eq!(base.prefix, NumberAffix::Literal("\u{200f}"));
 }

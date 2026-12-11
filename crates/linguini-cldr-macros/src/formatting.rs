@@ -21,6 +21,7 @@ pub(crate) struct FormattingCoverage {
     pub(crate) currency_name_tables: usize,
     pub(crate) compact_short_tables: usize,
     pub(crate) compact_long_tables: usize,
+    pub(crate) compact_currency_tables: usize,
     pub(crate) date_locales: usize,
     pub(crate) text_direction_exclusions: Vec<String>,
     pub(crate) date_exclusions: Vec<String>,
@@ -163,7 +164,8 @@ pub(crate) fn generate_formatting_tables(
     });
     let currency_name_tables = currency_units.name_table_count();
     let currency_units = currency_units.generate()?;
-    let (compact_short_tables, compact_long_tables) = compact_formats.table_counts();
+    let (compact_short_tables, compact_long_tables, compact_currency_tables) =
+        compact_formats.table_counts();
     let compact_formats = compact_formats.generate();
 
     let coverage = FormattingCoverage {
@@ -175,6 +177,7 @@ pub(crate) fn generate_formatting_tables(
         currency_name_tables,
         compact_short_tables,
         compact_long_tables,
+        compact_currency_tables,
         date_locales: date_arms.len(),
         text_direction_exclusions: Vec::new(),
         date_exclusions,

@@ -1,11 +1,11 @@
 use super::currency_units::CurrencyNameTable;
 use super::{
-    CalendarFormatData, CompactCount, CompactNumberFormats, CompactPattern, CompactTier,
-    CurrencyFormatData, CurrencyFractionData, CurrencyUnitCount, CurrencyUnitForms,
-    CurrencyUnitLayout, DateAppendField, DateAppendItem, DateFormatData, DateSymbolWidths,
-    DayPeriodRule, FormatWidths, HourCycle, HourFormat, HourPeriod, HourPreferences, NumberAffix,
-    NumberAffixPart, NumberFormatData, NumberPattern, NumberPatternPart, PluralCategoryRule,
-    PluralRules, TimeZoneFormatData, WeekData,
+    CalendarFormatData, CompactCount, CompactCurrencyLayout, CompactCurrencyPattern,
+    CompactNumberFormats, CompactPattern, CompactTier, CurrencyFormatData, CurrencyFractionData,
+    CurrencyUnitCount, CurrencyUnitForms, CurrencyUnitLayout, DateAppendField, DateAppendItem,
+    DateFormatData, DateSymbolWidths, DayPeriodRule, FormatWidths, HourCycle, HourFormat,
+    HourPeriod, HourPreferences, NumberAffix, NumberAffixPart, NumberFormatData, NumberPattern,
+    NumberPatternPart, PluralCategoryRule, PluralRules, TimeZoneFormatData, WeekData,
 };
 use crate::plural::{
     CardinalCategory, Condition, Operand, OperandExpression, PluralOperands, PluralRule, Range,
@@ -108,6 +108,17 @@ pub fn compiled_compact_number_formats(locale: &str) -> Option<CompactNumberForm
             long: generated_compact_long(tag)?,
         })
     })
+}
+
+/// Short currency patterns with their locale-specific currency slots and alternate layouts.
+pub fn compiled_compact_currency_formats(
+    locale: &str,
+) -> Option<&'static [CompactTier<CompactCurrencyPattern>]> {
+    resolve_locale_tag(
+        locale,
+        LocaleFallbackComponent::Main,
+        generated_compact_currency,
+    )
 }
 
 pub fn compiled_currency_formatting(locale: &str) -> Option<CurrencyFormatData> {

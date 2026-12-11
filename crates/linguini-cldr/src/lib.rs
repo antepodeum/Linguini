@@ -5,18 +5,22 @@ mod project_locales;
 
 pub use data::{
     built_in_plural_rules, built_in_text_direction, compiled_calendar_formatting,
-    compiled_compact_number_formats, compiled_currency_codes, compiled_currency_formatting,
-    compiled_currency_fraction, compiled_currency_narrow_symbol, compiled_currency_symbol,
-    compiled_currency_unit_forms, compiled_date_formatting, compiled_day_period_rules,
-    compiled_number_formatting, compiled_plural_rules, compiled_time_zone_formatting,
-    compiled_week_data, compiled_week_data_for_calendar, japanese_era_starts, CalendarFormatData,
-    CompiledPluralCategory, CompiledPluralRules, CurrencyFormatData, CurrencyFractionData,
-    CurrencyUnitCount, CurrencyUnitForms, CurrencyUnitLayout, DateAppendItem, DateFormatData,
-    DateSymbolWidths, DayPeriodRule, FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData,
-    NumberPadding, NumberPaddingPosition, NumberPattern, NumberPatternPart, PluralCategoryRule,
-    PluralRules, TimeZoneFormatData, WeekData, CLDR_DATA_MANIFEST_JSON,
+    compiled_compact_currency_formats, compiled_compact_number_formats, compiled_currency_codes,
+    compiled_currency_formatting, compiled_currency_fraction, compiled_currency_narrow_symbol,
+    compiled_currency_symbol, compiled_currency_unit_forms, compiled_date_formatting,
+    compiled_day_period_rules, compiled_number_formatting, compiled_plural_rules,
+    compiled_time_zone_formatting, compiled_week_data, compiled_week_data_for_calendar,
+    japanese_era_starts, CalendarFormatData, CompiledPluralCategory, CompiledPluralRules,
+    CurrencyFormatData, CurrencyFractionData, CurrencyUnitCount, CurrencyUnitForms,
+    CurrencyUnitLayout, DateAppendItem, DateFormatData, DateSymbolWidths, DayPeriodRule,
+    FormatWidths, NumberAffix, NumberAffixPart, NumberFormatData, NumberPadding,
+    NumberPaddingPosition, NumberPattern, NumberPatternPart, PluralCategoryRule, PluralRules,
+    TimeZoneFormatData, WeekData, CLDR_DATA_MANIFEST_JSON,
 };
-pub use data::{CompactCount, CompactNumberFormats, CompactPattern, CompactTier};
+pub use data::{
+    CompactCount, CompactCurrencyLayout, CompactCurrencyPattern, CompactNumberFormats,
+    CompactPattern, CompactTier,
+};
 pub use data::{DateAppendField, HourCycle, HourFormat, HourPeriod, HourPreferences};
 pub use locale::{
     canonicalize_locale, compiled_hour_preferences, locale_fallback_chain,

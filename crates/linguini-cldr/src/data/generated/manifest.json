@@ -1,8 +1,8 @@
 {
   "artifact": {
-    "bytes": 23442161,
+    "bytes": 24787907,
     "path": "cldr_tables.rs",
-    "sha256": "ceea42f2545b42814163d402e2f6ab13447779b15d27162d2154ce950d7e0dda"
+    "sha256": "33be127d5e332147c51e9ac5b13e114157d044647b0c85e34e3b63ad500450c6"
   },
   "coverage": {
     "calendar_locale_pairs": 3060,
@@ -12,6 +12,7 @@
       "roc",
       "japanese"
     ],
+    "compact_currency_tables": 137,
     "compact_long_tables": 152,
     "compact_short_tables": 128,
     "currency_fraction_rules": 75,
@@ -77,7 +78,7 @@
     ],
     "bytes": 173773802,
     "file_count": 6930,
-    "profile": "linguini-cldr-v20",
+    "profile": "linguini-cldr-v21",
     "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
     "tree_sha256": "7fd2f91f486392e39516428453fa56b53a661d53da2cda69f938711a012e5e21"
   },

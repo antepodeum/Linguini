@@ -1,5 +1,6 @@
-//! Compiler-owned compact decimal patterns with validated affixes.
+//! Compiler-owned compact patterns with validated affixes.
 
+use super::NumberAffix;
 use crate::plural::CardinalCategory;
 
 /// Compact affix selection by exact value or named cardinal category.
@@ -30,11 +31,11 @@ pub enum CompactPattern {
 
 /// Patterns and divisor selected by a base-ten magnitude, such as six for millions.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct CompactTier {
+pub struct CompactTier<P: 'static = CompactPattern> {
     pub magnitude: u8,
     /// Power of ten used to scale the amount. Zero retains the original scale.
     pub divisor_exponent: u8,
-    pub forms: &'static [(CompactCount, CompactPattern)],
+    pub forms: &'static [(CompactCount, P)],
 }
 
 /// The two compact decimal displays provided by the locale.
@@ -42,4 +43,23 @@ pub struct CompactTier {
 pub struct CompactNumberFormats {
     pub short: &'static [CompactTier],
     pub long: &'static [CompactTier],
+}
+
+/// A short currency layout with currency slots resolved by the selected display policy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct CompactCurrencyLayout<A = NumberAffix> {
+    pub prefix: A,
+    pub suffix: A,
+    /// Explicit negative affixes override the implicit localized minus sign.
+    pub negative: Option<(A, A)>,
+}
+
+/// A compact currency magnitude can explicitly fall back to ordinary currency formatting.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CompactCurrencyPattern<A = NumberAffix> {
+    Standard,
+    Scaled {
+        base: CompactCurrencyLayout<A>,
+        alpha: Option<CompactCurrencyLayout<A>>,
+    },
 }
