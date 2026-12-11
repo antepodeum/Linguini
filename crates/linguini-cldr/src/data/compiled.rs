@@ -268,6 +268,11 @@ pub fn compiled_week_data_for_calendar(locale: &str, calendar: &str) -> Option<W
     crate::locale::resolve_week_data_with_calendar(locale, Some(calendar), generated_week_data)
 }
 
+/// The Unicode BCP 47 short ID of an IANA zone or alias in its database spelling.
+pub fn compiled_time_zone_id(name: &str) -> Option<&'static str> {
+    generated_time_zone_id(name)
+}
+
 pub fn compiled_time_zone_formatting(locale: &str) -> Option<TimeZoneFormatData> {
     resolve_locale_tag(
         locale,

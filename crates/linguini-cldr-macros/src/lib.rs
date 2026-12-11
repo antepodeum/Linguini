@@ -63,7 +63,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "license": "Unicode-3.0"
         },
         "inputs": {
-            "profile": "linguini-cldr-v21",
+            "profile": "linguini-cldr-v22",
             "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
             "tree_sha256": source.source_tree_sha256(),
             "file_count": source.input_file_count(),
@@ -99,6 +99,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "likely_subtags": generated.locale.likely_subtags,
             "extension_key_aliases": generated.locale.extension_key_aliases,
             "extension_type_aliases": generated.locale.extension_type_aliases,
+            "time_zone_ids": generated.locale.time_zone_ids,
             "subdivision_aliases": generated.locale.subdivision_aliases,
             "locale_candidates": generated.locale.locale_candidates,
             "default_content_locales": generated.locale.default_content_locales,
@@ -158,9 +159,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "33be127d5e332147c51e9ac5b13e114157d044647b0c85e34e3b63ad500450c6";
+        "7d02fc2a836ba2c8c2e1f2bfa8a7f3d6750f81d7109395ab1550ff6aa73cd7e8";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "d117ba657b92bbca65ec9189d5a14581cf7ba8766b4094226192080338a5b88d";
+        "76547c0c543b75e2f29d111d37af9fd33f0db9c38d176c292a3ebbaad57fd874";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {
@@ -188,7 +189,7 @@ mod tests {
             manifest["inputs"]["tree_sha256"],
             "7fd2f91f486392e39516428453fa56b53a661d53da2cda69f938711a012e5e21"
         );
-        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v21");
+        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v22");
         assert_eq!(manifest["inputs"]["file_count"], 6_930);
         assert_eq!(manifest["coverage"]["source_locales"], 766);
         assert_eq!(manifest["coverage"]["regular_week_regions"], 257);
@@ -213,6 +214,7 @@ mod tests {
         assert_eq!(manifest["coverage"]["likely_subtags"], 7_788);
         assert_eq!(manifest["coverage"]["extension_key_aliases"], 0);
         assert_eq!(manifest["coverage"]["extension_type_aliases"], 343);
+        assert_eq!(manifest["coverage"]["time_zone_ids"], 601);
         assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
         assert_eq!(manifest["coverage"]["locale_candidates"], 9_082);
         assert_eq!(manifest["coverage"]["default_content_locales"], 355);

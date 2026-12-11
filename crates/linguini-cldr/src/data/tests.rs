@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "33be127d5e332147c51e9ac5b13e114157d044647b0c85e34e3b63ad500450c6"
+        "7d02fc2a836ba2c8c2e1f2bfa8a7f3d6750f81d7109395ab1550ff6aa73cd7e8"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -175,6 +175,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     assert_eq!(manifest["coverage"]["likely_subtags"], 7_788);
     assert_eq!(manifest["coverage"]["extension_key_aliases"], 0);
     assert_eq!(manifest["coverage"]["extension_type_aliases"], 343);
+    assert_eq!(manifest["coverage"]["time_zone_ids"], 601);
     assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
     assert_eq!(manifest["coverage"]["locale_candidates"], 9_082);
     assert_eq!(manifest["coverage"]["default_content_locales"], 355);
@@ -542,4 +543,21 @@ fn short_currency_layouts_preserve_alternates_and_explicit_sign_positions() {
         panic!()
     };
     assert_eq!(base.prefix, NumberAffix::Literal("\u{200f}"));
+}
+
+#[test]
+fn short_zone_ids_preserve_iana_spelling_and_aliases() {
+    for (name, expected) in [
+        ("America/New_York", "usnyc"),
+        ("US/Eastern", "usnyc"),
+        ("Asia/Calcutta", "inccu"),
+        ("Asia/Kolkata", "inccu"),
+        ("Etc/GMT+5", "utcw05"),
+        ("UTC", "utc"),
+        ("Etc/UTC", "utc"),
+    ] {
+        assert_eq!(super::compiled_time_zone_id(name), Some(expected), "{name}");
+    }
+    assert_eq!(super::compiled_time_zone_id("America/New-York"), None);
+    assert_eq!(super::compiled_time_zone_id("Unknown/Zone"), None);
 }

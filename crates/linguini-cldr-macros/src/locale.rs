@@ -19,6 +19,7 @@ pub(crate) struct LocaleCoverage {
     pub(crate) likely_subtags: usize,
     pub(crate) extension_key_aliases: usize,
     pub(crate) extension_type_aliases: usize,
+    pub(crate) time_zone_ids: usize,
     pub(crate) subdivision_aliases: usize,
     pub(crate) locale_candidates: usize,
     pub(crate) default_content_locales: usize,
@@ -74,6 +75,7 @@ pub(crate) fn generate_locale_tables(
         likely_subtags_path,
     )?;
     let (extension_key_aliases, mut extension_type_aliases) = extension_alias_entries(bcp47_path)?;
+    let zone_ids = time_zone_ids(&bcp47_path.join("timezone.json"))?;
     let subdivision_aliases = alias_entries(aliases, "subdivisionAlias", true, aliases_path)?;
     extension_type_aliases.extend(subdivision_extension_aliases(&subdivision_aliases)?);
     extension_type_aliases.sort();
@@ -119,6 +121,7 @@ pub(crate) fn generate_locale_tables(
         tuple2_lookup("generated_extension_key_alias", &extension_key_aliases);
     let extension_type_alias_table =
         tuple3_lookup("generated_extension_type_alias", &extension_type_aliases);
+    let zone_id_table = string_lookup("generated_time_zone_id", &zone_ids);
     let locale_candidate_values = locale_candidates.iter();
     let locale_candidate_table = quote! {
         pub(crate) const GENERATED_LOCALE_CANDIDATES: &[&str] = &[
@@ -139,6 +142,7 @@ pub(crate) fn generate_locale_tables(
         likely_subtags: likely_subtags.len(),
         extension_key_aliases: extension_key_aliases.len(),
         extension_type_aliases: extension_type_aliases.len(),
+        time_zone_ids: zone_ids.len(),
         subdivision_aliases: subdivision_aliases.len(),
         locale_candidates: locale_candidates.len(),
         default_content_locales: default_content.len(),
@@ -155,6 +159,7 @@ pub(crate) fn generate_locale_tables(
             #likely_subtag_table
             #extension_key_alias_table
             #extension_type_alias_table
+            #zone_id_table
             #locale_candidate_table
         },
         coverage,
@@ -190,6 +195,32 @@ fn subdivision_extension_aliases(
         }
     }
     Ok(types)
+}
+
+// Zone IDs contain slashes and underscores that cannot survive locale subtag normalization.
+fn time_zone_ids(path: &Path) -> Result<Vec<(String, String)>, String> {
+    let source = read_json(path)?;
+    let zones = object_at(&source, "/keyword/u/tz", path)?;
+    let mut ids = BTreeMap::new();
+    for (short, record) in zones {
+        if short.starts_with('_') || record.get("_deprecated") == Some(&Value::Bool(true)) {
+            continue;
+        }
+        let aliases = record
+            .get("_alias")
+            .and_then(Value::as_str)
+            .filter(|value| !value.trim().is_empty())
+            .ok_or_else(|| format!("{}: missing aliases for zone {short}", path.display()))?;
+        if !valid_extension_type(short) || short.contains('-') {
+            return Err(format!("{}: invalid short zone ID {short}", path.display()));
+        }
+        for name in aliases.split_whitespace() {
+            if ids.insert(name.to_owned(), short.clone()).is_some() {
+                return Err(format!("{}: duplicate time zone {name}", path.display()));
+            }
+        }
+    }
+    Ok(ids.into_iter().collect())
 }
 
 fn extension_alias_entries(
