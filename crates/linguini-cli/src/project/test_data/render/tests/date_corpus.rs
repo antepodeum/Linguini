@@ -26,7 +26,17 @@ fn zone_identifiers_match_icu_across_date_fields_and_source_paths() {
     assert_date_formatter_corpus(
         &corpus,
         &[
-            "V", "VV", "VVV", "HmV", "HmVV", "HmVVV", "yMdHmVV", "yMdHmVVV",
+            "V",
+            "VV",
+            "VVV",
+            "HmV",
+            "HmVV",
+            "HmVVV",
+            "yMdHmVV",
+            "yMdHmVVV",
+            "VVVV",
+            "HmVVVV",
+            "yMdHmVVVV",
         ],
     );
 }

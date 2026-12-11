@@ -7,16 +7,41 @@ fn named_zone_data_is_omitted_when_selected_fields_are_invariant() {
     let plan = DatePatternPlan::with_zone("en", "SSS", &calendar, zone, false).unwrap();
     assert!(plan.zone_offsets.is_none());
     assert_eq!(plan, DatePatternPlan::new("en", "SSS", &calendar).unwrap());
-    let ids =
-        DatePatternPlan::with_zone("en", "'V:' V 'VV:' VV 'VVV:' VVV", &calendar, zone, false)
-            .unwrap();
+    let ids = DatePatternPlan::with_zone(
+        "en",
+        "'V:' V 'VV:' VV 'VVV:' VVV 'VVVV:' VVVV",
+        &calendar,
+        zone,
+        false,
+    )
+    .unwrap();
     assert!(ids.zone_offsets.is_none());
     assert_eq!(
         ids.parts,
         [DateFormatPart::Literal(
-            "V: usnyc VV: America/New_York VVV: New York".into()
+            "V: usnyc VV: America/New_York VVV: New York VVVV: New York Time".into()
         )]
     );
+}
+
+#[test]
+fn generic_locations_use_pinned_short_territories_and_gmt_zero_labels() {
+    let calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
+    for (name, expected) in [
+        ("UTC", "GMT"),
+        ("Etc/GMT", "GMT"),
+        ("Europe/London", "UK Time"),
+        ("Asia/Hong_Kong", "Hong Kong Time"),
+    ] {
+        let zone = DateZone::parse(name).unwrap();
+        let plan = DatePatternPlan::with_zone("en", "VVVV", &calendar, zone, false).unwrap();
+        assert_eq!(
+            plan.parts,
+            [DateFormatPart::Literal(expected.into())],
+            "{name}"
+        );
+        assert!(plan.zone_offsets.is_none());
+    }
 }
 
 #[test]

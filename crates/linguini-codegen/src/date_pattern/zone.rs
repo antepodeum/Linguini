@@ -81,6 +81,9 @@ impl ResolvedZone {
                 };
                 linguini_cldr::compiled_time_zone_city(locale, name).map(str::to_owned)
             }
+            (4, DateZone::Named(id)) => {
+                linguini_cldr::compiled_time_zone_location(locale, id.name())
+            }
             _ => None,
         }
     }

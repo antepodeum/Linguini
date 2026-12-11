@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn zone_identifiers_are_literals_without_transition_lookups() {
-    let requests = ["V", "VV", "VVV"].map(|skeleton| {
+    let requests = ["V", "VV", "VVV", "VVVV"].map(|skeleton| {
         request(
             IrFormatterKind::Date,
             &[("skeleton", skeleton), ("time_zone", "US/Eastern")],
@@ -20,15 +20,15 @@ fn zone_identifiers_are_literals_without_transition_lookups() {
     ] {
         assert!(!source.contains(unused), "{unused}");
     }
-    let [short, long, city] = requests.each_ref().map(formatter_binding);
+    let [short, long, city, location] = requests.each_ref().map(formatter_binding);
     assert_eq!(
         execute(&format!(
             r#"
 {source}
-console.log([{short}(0), {long}(0), {city}(0)].join('|'));
+console.log([{short}(0), {long}(0), {city}(0), {location}(0)].join('|'));
 "#
         )),
-        "usnyc|US/Eastern|New York"
+        "usnyc|US/Eastern|New York|New York Time"
     );
 }
 

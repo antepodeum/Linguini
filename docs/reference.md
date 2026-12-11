@@ -739,6 +739,10 @@ surface. Current guarantees are:
   Use `VVV` for the localized city. For example, `US/Eastern` produces `New York` in
   English and `Нью-Йорк` in Russian. UTC and fixed offsets have no city and use the
   locale's unknown-location label. A zone-only formatter still validates the date input.
+  Use `VVVV` for a generic location label. A territory's only or primary zone uses the
+  territory name, preferring its short form when available. Other geographic zones use
+  the city. In English, `Europe/Berlin` produces `Germany Time` and `America/New_York`
+  produces `New York Time`. Non-geographic zones use the long localized GMT offset.
   In a clock such as `HmXXX`, the offset occupies the zone field of the matched CLDR pattern.
   At `+05:30`, 00:00 UTC becomes `05:30 [+05:30]` in `zh-TW`. The compiler compares
   matching clock fields in available formats and standard time styles. A tie between distinct

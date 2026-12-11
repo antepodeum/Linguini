@@ -268,10 +268,19 @@ pub(crate) fn compile_pattern(
             width,
             offset,
         };
-        if symbol == 'V' {
-            literal.push_str(&zone.location_label(locale, width).ok_or_else(unsupported)?);
-            continue;
-        }
+        let symbol = if symbol == 'V' {
+            if let Some(label) = zone.location_label(locale, width) {
+                literal.push_str(&label);
+                continue;
+            }
+            // Generic location names fall back to the long localized GMT form.
+            if width != 4 {
+                return Err(unsupported());
+            }
+            'O'
+        } else {
+            symbol
+        };
         if matches!(symbol, 'z' | 'v' | 'O' | 'Z' | 'X' | 'x') {
             let zone_offsets = zone.offsets.as_ref();
             let label =

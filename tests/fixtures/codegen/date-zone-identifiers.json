@@ -1994,6 +1994,614 @@
           "expected": "Дюмон-д’Юрвиль"
         }
       ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Germany Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "heure : Allemagne"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "德國時間"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Германия"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "HmVVVV"
+      },
+      "icu_pattern": "HH:mm VVVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "07:59 Germany Time"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "08:00 Germany Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "HmVVVV"
+      },
+      "icu_pattern": "HH:mm VVVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "07:59 heure : Allemagne"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "08:00 heure : Allemagne"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "HmVVVV"
+      },
+      "icu_pattern": "HH:mm [VVVV]",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "07:59 [德國時間]"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "08:00 [德國時間]"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "yMdHmVVVV"
+      },
+      "icu_pattern": "M/d/y, HH:mm VVVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "3/10/2024, 07:59 Germany Time"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "3/10/2024, 08:00 Germany Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "yMdHmVVVV"
+      },
+      "icu_pattern": "dd/MM/y HH:mm VVVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "10/03/2024 07:59 heure : Allemagne"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "10/03/2024 08:00 heure : Allemagne"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "yMdHmVVVV"
+      },
+      "icu_pattern": "y/M/d HH:mm [VVVV]",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "2024/3/10 07:59 [德國時間]"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "2024/3/10 08:00 [德國時間]"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Busingen",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Büsingen Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Europe/Busingen",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "heure : Büsingen"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Europe/Busingen",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "布辛根時間"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Europe/Busingen",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Бюзинген-на-Верхнем-Рейне"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Asia/Shanghai",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "China Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Asia/Shanghai",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "heure : Chine"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Asia/Shanghai",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "中國時間"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Asia/Shanghai",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Китай"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Paris",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "France Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Europe/Paris",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "heure : France"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Europe/Paris",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "法國時間"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Europe/Paris",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Франция"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "New York Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "heure : New York"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "紐約時間"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Нью-Йорк"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "GMT+05:30"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "UTC+05:30"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "GMT+05:30"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "GMT+05:30"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "HmVVVV"
+      },
+      "icu_pattern": "HH:mm VVVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "12:29 GMT+05:30"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "12:30 GMT+05:30"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "HmVVVV"
+      },
+      "icu_pattern": "HH:mm VVVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "12:29 UTC+05:30"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "12:30 UTC+05:30"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "HmVVVV"
+      },
+      "icu_pattern": "HH:mm [VVVV]",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "12:29 [GMT+05:30]"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "12:30 [GMT+05:30]"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "yMdHmVVVV"
+      },
+      "icu_pattern": "M/d/y, HH:mm VVVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "3/10/2024, 12:29 GMT+05:30"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "3/10/2024, 12:30 GMT+05:30"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "yMdHmVVVV"
+      },
+      "icu_pattern": "dd/MM/y HH:mm VVVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "10/03/2024 12:29 UTC+05:30"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "10/03/2024 12:30 UTC+05:30"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "yMdHmVVVV"
+      },
+      "icu_pattern": "y/M/d HH:mm [VVVV]",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "2024/3/10 12:29 [GMT+05:30]"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "2024/3/10 12:30 [GMT+05:30]"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Etc/GMT+5",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "GMT-05:00"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Etc/GMT+5",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "UTC−05:00"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Etc/GMT+5",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "GMT-05:00"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Etc/GMT+5",
+        "skeleton": "VVVV"
+      },
+      "icu_pattern": "VVVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "GMT-05:00"
+        }
+      ]
     }
   ]
 }

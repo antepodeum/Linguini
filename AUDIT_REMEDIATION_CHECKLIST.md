@@ -428,6 +428,10 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       The `VVV` field resolves aliases and localized cities to literals, including the
       unknown-location fallback for non-geographic zones. An additional 56 ICU samples
       cover four locales, eight zone choices, and standalone and combined patterns.
+      Generic location labels (`VVVV`) select the primary territory, city, or localized
+      GMT fallback during compilation. Native previews and generated modules match another
+      52 ICU samples. Separate tests check the pinned short territory names and GMT-zero
+      labels where ICU 78.3 chooses another form.
       Source completion shares the planner’s standalone skeleton list. Exact Gregorian
       `availableFormats` IDs are resolved during Rust compilation, including schema defaults.
       Source validation rejects style conflicts; unsupported requests and fields fail before
