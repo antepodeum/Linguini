@@ -268,7 +268,11 @@ fn physical_form_attributes_can_reference_other_attributes_in_their_own_module()
     for artifact in project.semantic_artifacts().unwrap() {
         let compiled =
             crate::compile_bundler_semantic_module(&project, &artifact, &sources).unwrap();
-        assert!(compiled.code.contains("__lgl_attr_label[other].label"));
+        assert!(compiled.code.contains("__lgl_attr_copy[other].label"));
+        assert!(compiled
+            .code
+            .contains("export { __lgl_attr_copy as __lgl_attr_label };"));
+        assert_eq!(compiled.code.matches("apple:").count(), 1);
         assert!(!compiled.code.contains("import * as __lgl_form_Fruit"));
         files.push(EcmaGeneratedFile {
             path: artifact.module_path,

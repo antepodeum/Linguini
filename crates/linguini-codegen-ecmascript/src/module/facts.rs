@@ -1,6 +1,6 @@
 //! Expression facts and physical form exports selected before syntax emission.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use linguini_codegen::{independent_form_attribute_names, StringResultFacts};
 use linguini_ir::{IrExpression, IrExpressionKind, IrModule};
@@ -17,6 +17,7 @@ pub(super) struct ExpressionFacts {
     bundler: bool,
     independent_forms: BTreeSet<String>,
     local_form: Option<String>,
+    pub(super) local_aliases: BTreeMap<String, String>,
     functions: BTreeSet<String>,
     variables: BTreeSet<String>,
     reserved: BTreeSet<String>,
@@ -48,6 +49,7 @@ impl ExpressionFacts {
             bundler: false,
             independent_forms: BTreeSet::new(),
             local_form: None,
+            local_aliases: BTreeMap::new(),
             functions,
             variables: module
                 .variables()
@@ -123,20 +125,31 @@ impl ExpressionFacts {
         }
     }
 
+    pub(super) fn local_table<'a>(&'a self, attribute: &'a str) -> &'a str {
+        self.local_aliases
+            .get(attribute)
+            .map_or(attribute, String::as_str)
+    }
+
     pub(super) fn form_lookup(&self, name: &str, path: &[String]) -> String {
         let binding = form_binding_name(name);
         if !self.bundler {
             return binding;
         }
+        let local = self.local_form.as_deref() == Some(name);
         let export = if self.independent_form(name) {
-            form_attribute_binding_name(
-                path.first()
-                    .expect("independent forms require an attribute"),
-            )
+            let attribute = path
+                .first()
+                .expect("independent forms require an attribute");
+            form_attribute_binding_name(if local {
+                self.local_table(attribute)
+            } else {
+                attribute
+            })
         } else {
             FORM_VALUE_BINDING.to_owned()
         };
-        if self.local_form.as_deref() == Some(name) {
+        if local {
             export
         } else {
             format!("{binding}{}", property_access(&export))

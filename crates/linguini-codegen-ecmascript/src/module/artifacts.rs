@@ -314,7 +314,7 @@ pub(super) fn message_artifacts(
                     project,
                     locale,
                     message,
-                    &semantic_artifacts,
+                    semantic_artifacts,
                     |artifact| {
                         super::semantic::relative_import(&module_path, &artifact.module_path)
                     },

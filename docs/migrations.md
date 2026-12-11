@@ -1061,14 +1061,13 @@ closures also contain projected forms and source identities from the retained co
 
 Public message signatures, property lookup/coercion, callable rows, and eager initializers retain
 their behavior. Current form snapshots omit unused fields; historical comparison oracles remain
-unchanged. Physical form modules now export independent attribute tables separately, so pages
-using different attributes retain their own closures. Callable/eager forms remain whole.
+unchanged. Rebuild to share variant rows across pure attributes used by the same messages
+in a locale. Each attribute keeps its named export. Callable and eager forms remain whole.
 
 Backend integrators should render semantic edges with `EcmaSemanticImport::ecmascript_bindings()`.
 For form artifacts, `binding` denotes the consumer-local namespace; value functions/variables
 retain named imports and locale enums remain type-only. No artifact struct fields or manifest
-versions change. Ordinary and standalone form lookup shapes remain unchanged. This does not
-complete mixed-table initialization or optional request/runtime-overhead remediation.
+versions change. Ordinary and standalone form lookup shapes remain unchanged.
 
 ## Native numeric preview plans
 

@@ -12,30 +12,34 @@ use linguini_ir::{
 use super::names::{private_value_name, property_access, property_key, string_literal};
 use super::{render_jsdoc_type, EcmaOptions, TypeModel};
 
-pub(super) fn form_object(
+pub(super) fn form_object<'a>(
     schema: &IrModule,
-    entries: &[IrFormEntry],
+    entries: impl IntoIterator<Item = &'a IrFormEntry>,
     options: &EcmaOptions,
     facts: &ExpressionFacts,
 ) -> String {
-    let fields = entries
-        .iter()
-        .filter_map(|entry| match entry {
+    let mut fields = Vec::new();
+    let mut branches = Vec::new();
+    let mut needs_descriptors = false;
+    for entry in entries {
+        match entry {
             IrFormEntry::Attribute {
                 name,
                 parameters,
                 value,
-            } => Some(minijinja::context! { key => property_key(name), value => attribute_expression(schema, value, parameters, options, facts) }),
-            IrFormEntry::Branch(_) => None,
-        })
-        .collect::<Vec<_>>();
-    let branches = entries
-        .iter()
-        .filter_map(|entry| match entry {
-            IrFormEntry::Attribute { .. } => None,
-            IrFormEntry::Branch(branch) => Some(branch.clone()),
-        })
-        .collect::<Vec<_>>();
+            } => {
+                needs_descriptors |= matches!(
+                    name.as_str(),
+                    "name" | "length" | "caller" | "arguments" | "__proto__"
+                );
+                fields.push(minijinja::context! {
+                    key => property_key(name),
+                    value => attribute_expression(schema, value, parameters, options, facts)
+                });
+            }
+            IrFormEntry::Branch(branch) => branches.push(branch.clone()),
+        }
+    }
 
     if branches.is_empty() {
         return ExpressionFragment::Object.render(minijinja::context! { fields });
@@ -54,10 +58,7 @@ pub(super) fn form_object(
         return dispatcher;
     }
     // Assigning to function properties such as name or length requires descriptors.
-    if entries.iter().any(|entry| {
-        matches!(entry, IrFormEntry::Attribute { name, .. }
-        if matches!(name.as_str(), "name" | "length" | "caller" | "arguments" | "__proto__"))
-    }) {
+    if needs_descriptors {
         return ExpressionFragment::DefineProperties
             .render(minijinja::context! { fields, dispatcher });
     }

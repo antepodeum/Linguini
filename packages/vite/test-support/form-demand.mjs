@@ -24,6 +24,7 @@ type Item = Fruit
 gender(fruit: Item)
 nom(fruit: Fruit, count: Number)
 copy(fruit: Fruit)
+pair(fruit: Fruit)
 callable(value: Callable, count: Number)
 eager(value: Eager)
 `);
@@ -33,6 +34,8 @@ fn Echo(value: String) { _ => {value} }
 impl Fruit {
   apple {
     Gender = neuter
+    label = RED_LABEL
+    color = RED_COLOR
     emoji = UNUSED_EMOJI
     form nom(Plural) { one => apple
       _ => apples }
@@ -41,6 +44,8 @@ impl Fruit {
   }
   pear {
     Gender = female
+    label = GREEN_LABEL
+    color = GREEN_COLOR
     emoji = UNUSED_EMOJI
     form nom(Plural) { one => pear
       _ => pears }
@@ -59,10 +64,11 @@ impl Eager { entry { label = {Echo(marker)} } }
 gender = {fruit.Gender}
 nom = {fruit.nom(count)}
 copy = {fruit.copy(fruit)}
+pair = {fruit.label}:{fruit.color}
 callable = {value(count)}:{value.label}
 eager = {value.label}
 `);
-    await writeFile(path.join(root, 'locales/main/fr.lgl'), 'gender = FR:{fruit.Gender}\n');
+    await writeFile(path.join(root, 'locales/main/fr.lgl'), 'gender = FR:{fruit.Gender}:{fruit.label}\n');
     await writeFile(path.join(root, 'linguini.toml'), `
 [project]
 name = "form-demand"
@@ -79,7 +85,7 @@ locale_loading = "dynamic"
 `);
     const selections = [
       ['gender',['main.gender']], ['nom',['main.nom']], ['copy',['main.copy']],
-      ['callable',['main.callable']], ['eager',['main.eager']],
+      ['callable',['main.callable']], ['eager',['main.eager']], ['pair',['main.pair']],
       ['mixed',['main.gender','main.nom']]
     ];
     const pages = [];
@@ -94,7 +100,7 @@ locale_loading = "dynamic"
     assert.equal(await readFile(path.join(root, 'generated/bundler/manifest.json'), 'utf8'), first);
     const native = JSON.parse(first);
     const names = Object.keys(native.messages).sort();
-    assert.deepEqual(names, ['main.callable','main.copy','main.eager','main.gender','main.nom']);
+    assert.deepEqual(names, ['main.callable','main.copy','main.eager','main.gender','main.nom','main.pair']);
     const messages = new Map(Object.entries(native.messages).map(([name,value]) => [name, {
       locales:new Map(Object.entries(value.locales).map(([locale,leaf]) => [locale, {...leaf,module:path.resolve(root,'generated',leaf.module)}]))
     }]));
@@ -115,7 +121,7 @@ locale_loading = "dynamic"
     });
     assert.deepEqual(Object.keys(receipt.deferred), []);
     const assets = result.output.filter(item => item.type === 'asset');
-    assert.equal(assets.length, 12, 'one self-contained payload per page and locale');
+    assert.equal(assets.length, 14, 'one self-contained payload per page and locale');
     for (const [page,selected] of selections) {
       for (const locale of ['en','fr']) {
         const ref = receipt.pages['/' + page][locale];
@@ -123,6 +129,13 @@ locale_loading = "dynamic"
         assert.ok(asset, JSON.stringify(ref));
         const code = String(asset.source);
         assert.doesNotMatch(code, /UNUSED_EMOJI|UNUSED_GEN|\bimport\b/);
+        if (page !== 'pair') {
+          assert.doesNotMatch(code, /RED_COLOR|GREEN_COLOR/);
+          if (locale !== 'fr' || !selected.includes('main.gender')) assert.doesNotMatch(code, /RED_LABEL|GREEN_LABEL/);
+        } else {
+          assert.doesNotMatch(code, /neuter|female|FR:|apples|pears|8192|BigInt|plural/);
+          assert.equal(code.match(/\bapple\s*:/g)?.length, locale === 'en' ? 1 : 2);
+        }
         if (page !== 'eager') assert.doesNotMatch(code, /EAGER_VALUE/);
         if (page !== 'callable') assert.doesNotMatch(code, /CALLABLE|MANY/);
         if (page === 'gender' || page === 'copy') assert.doesNotMatch(code, /apples|pears|8192|BigInt|plural/);
@@ -133,8 +146,12 @@ locale_loading = "dynamic"
         assert.deepEqual(Object.keys(payload.messages), selected.map(name => String(names.indexOf(name))));
         const message = name => payload.messages[names.indexOf('main.' + name)];
         if (message('gender')) {
-          assert.equal(message('gender')('apple'), locale === 'fr' ? 'FR:neuter' : 'neuter');
-          assert.equal(message('gender')({fruit:'pear'}), locale === 'fr' ? 'FR:female' : 'female');
+          assert.equal(message('gender')('apple'), locale === 'fr' ? 'FR:neuter:RED_LABEL' : 'neuter');
+          assert.equal(message('gender')({fruit:'pear'}), locale === 'fr' ? 'FR:female:GREEN_LABEL' : 'female');
+        }
+        if (message('pair')) {
+          assert.equal(message('pair')('apple'), 'RED_LABEL:RED_COLOR');
+          assert.equal(message('pair')({fruit:'pear'}), 'GREEN_LABEL:GREEN_COLOR');
         }
         if (message('nom')) assert.equal(message('nom')({fruit:'apple',count:2}), 'apples');
         if (message('copy')) assert.equal(message('copy')('pear'), 'female');

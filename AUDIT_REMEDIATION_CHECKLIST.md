@@ -2945,8 +2945,11 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       Vite 7/8 contracts execute six page shapes and two locales, including self-attribute calls,
       opaque callable/eager forms, sparse message fallback, and strict JS/TS consumers. Gender-only
       pages save 370/363 Brotli bytes; mixed pages add 3/6 bytes and their table/row literals grow
-      from three to six (GEN-A40). Callable/eager forms and mixed-table coalescing remain
-      conservative/open, alongside the broader page-delivery and allocation criteria below.
+      from three to six (GEN-A40). Pure attributes with identical transitive message consumers
+      now share rows per locale. The two-attribute English fixture drops from six object
+      literals to three and saves 6–8 Brotli bytes on Vite 5–8. A separate French label
+      consumer excludes color. Independently selected attributes on mixed pages and observable
+      callable/eager initialization still need separate consideration.
       The [cost audit](docs/generated-code-cost-audit.md) records category-name versus numeric
       classifier measurements and GEN-A15–A20. Numeric literals alone show no useful memory gain
       in that local experiment. Compile selector outcomes from the actual branches, merge equivalent

@@ -163,3 +163,38 @@ pub fn independent_form_attribute_names(form: &IrForm) -> Option<BTreeSet<&str>>
         .collect::<BTreeSet<_>>();
     (!names.is_empty()).then_some(names)
 }
+
+/// Tracks which message roots reach each pure attribute of one resolved form.
+#[derive(Default)]
+pub struct FormAttributeDemand {
+    consumers: BTreeMap<String, Vec<usize>>,
+}
+
+impl FormAttributeDemand {
+    /// Record the form projection from one message's transitive dependency closure.
+    pub fn record(&mut self, root: usize, projection: &IrForm) {
+        if let Some(names) = independent_form_attribute_names(projection) {
+            for name in names {
+                self.consumers
+                    .entry(name.to_owned())
+                    .or_default()
+                    .push(root);
+            }
+        }
+    }
+
+    /// Attributes with identical consumers can share rows under the first attribute's name.
+    /// Unobserved and independently reachable attributes keep their own storage.
+    pub fn shared_rows(self) -> BTreeMap<String, String> {
+        let mut owners = BTreeMap::new();
+        let mut aliases = BTreeMap::new();
+        for (name, roots) in self.consumers {
+            if let Some(owner) = owners.get(&roots) {
+                aliases.insert(name, String::clone(owner));
+            } else {
+                owners.insert(roots, name);
+            }
+        }
+        aliases
+    }
+}

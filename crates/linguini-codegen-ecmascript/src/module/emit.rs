@@ -199,20 +199,14 @@ pub(super) fn emit_forms(
                 .variants
                 .iter()
                 .map(|variant| {
-                    let selected = attribute.map(|attribute| {
-                        variant
-                            .entries
-                            .iter()
-                            .filter(|entry| match entry {
-                                linguini_ir::IrFormEntry::Attribute { name, .. } => {
-                                    name == attribute
-                                }
-                                linguini_ir::IrFormEntry::Branch(_) => false,
-                            })
-                            .cloned()
-                            .collect::<Vec<_>>()
+                    let entries = variant.entries.iter().filter(|entry| {
+                        attribute.is_none_or(|table| match entry {
+                            linguini_ir::IrFormEntry::Attribute { name, .. } => {
+                                facts.local_table(name) == table
+                            }
+                            linguini_ir::IrFormEntry::Branch(_) => false,
+                        })
                     });
-                    let entries = selected.as_deref().unwrap_or(&variant.entries);
                     let key = property_key(&variant.name);
                     let value = form_object(schema, entries, options, facts);
                     minijinja::context! { key, value }
@@ -227,10 +221,20 @@ pub(super) fn emit_forms(
             for attribute in linguini_codegen::independent_form_attribute_names(form)
                 .expect("planned independent form")
             {
+                if facts.local_aliases.contains_key(attribute) {
+                    continue;
+                }
                 emit_table(
                     super::names::form_attribute_binding_name(attribute),
                     Some(attribute),
                 );
+            }
+            for (attribute, table) in &facts.local_aliases {
+                ValueExport {
+                    name: super::names::form_attribute_binding_name(attribute),
+                    binding: super::names::form_attribute_binding_name(table),
+                }
+                .append_alias(output, false);
             }
         } else {
             emit_table(facts.form_export_binding(&form.name), None);

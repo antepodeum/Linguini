@@ -379,6 +379,7 @@ pub struct ValidatedEcmaProject<'a> {
     schema: &'a SchemaIr,
     locales: Vec<EcmaLocaleModule>,
     options: EcmaProjectOptions,
+    semantic_plan: std::sync::OnceLock<Result<semantic::SemanticPlan, EcmaCodegenError>>,
 }
 
 impl<'a> ValidatedEcmaProject<'a> {
@@ -462,6 +463,7 @@ impl<'a> ValidatedEcmaProject<'a> {
             schema,
             locales,
             options: options.clone(),
+            semantic_plan: Default::default(),
         })
     }
 
@@ -507,7 +509,7 @@ impl<'a> ValidatedEcmaProject<'a> {
 
     /// Enumerates deterministic one-binding semantic leaves required by selected messages.
     pub fn semantic_artifacts(&self) -> Result<Vec<EcmaSemanticArtifact>, EcmaCodegenError> {
-        semantic::semantic_artifacts(self)
+        Ok(semantic::semantic_artifacts(self)?.to_vec())
     }
 
     /// Locale identities whose fallback-composed modules passed project validation.

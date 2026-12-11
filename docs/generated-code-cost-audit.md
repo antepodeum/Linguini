@@ -317,6 +317,24 @@ speed or allocation claim. The physical per-page follow-up below addresses indep
 attributes shared across the project. Callable/eager forms remain conservative.
 
 
+## Form attributes with identical consumers
+
+The compiler groups pure attributes by their transitive message consumers in each resolved
+locale. In the native form fixture, English reads `label` and `color` together. French also
+reads `label` in its gender message. The English pair now uses one table and two variant rows,
+down from two tables and four rows. The French gender page still excludes both color strings.
+
+| Complete pair payload | Minified bytes before → after | Brotli bytes before → after |
+| --- | ---: | ---: |
+| English, Vite 5.4.21, 6.4.6 and 7.3.3 | 653 → 634 | 358 → 352 |
+| English, Vite 8.0.13 | 634 → 615 | 343 → 335 |
+| French, Vite 5.4.21, 6.4.6 and 7.3.3 | 653 → 653 | 358 → 358 |
+| French, Vite 8.0.13 | 634 → 634 | 343 → 343 |
+
+These are counts of emitted object literals and bytes in complete page assets. They do
+not measure retained heap or call latency. The earlier mixed gender/nominative example
+below has separate consumers for each attribute.
+
 ## Independent attributes in composed pages
 
 Physical form modules now emit independent attribute tables as separate named exports, imported

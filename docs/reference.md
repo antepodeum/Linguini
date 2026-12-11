@@ -1599,10 +1599,11 @@ and retained locale globals. This is automatic; `tree_shaking` controls message 
 Reading `fruit.Gender` alone therefore does not require the unused `nom`/`gen` functions or
 their plural classifier, including when another page uses those attributes.
 Variant lookup and row objects remain intact; callable rows and eager initializers are preserved.
-Physical form modules expose independent attributes as separate ESM exports, allowing each page
-to retain its own tables and dependencies. Named/positional calls, aliases, and SSR keep their
-existing contracts. Callable/eager forms remain whole; mixed-table initialization and other
-request/runtime overhead remain under remediation.
+Physical form modules expose named attributes as separate ESM exports. Attributes used by
+exactly the same messages share one set of variant rows. The compiler checks each locale
+separately, including dependencies reached through functions and fallback translations.
+If a French message uses only `fruit.label`, its page can omit `fruit.color` even when
+English messages always use the two together.
 
 Message argument keys are initialized once per module. Ordinary message functions read
 positional arguments directly and reuse the validated named record, avoiding rest/result-array

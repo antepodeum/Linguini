@@ -81,9 +81,27 @@ pub struct CompiledEcmaSemanticModule {
     pub source_map: String,
 }
 
-pub(super) fn semantic_artifacts(
-    project: &ValidatedEcmaProject<'_>,
-) -> Result<Vec<EcmaSemanticArtifact>, EcmaCodegenError> {
+#[derive(Debug)]
+pub(super) struct SemanticPlan {
+    artifacts: Vec<EcmaSemanticArtifact>,
+    form_aliases: BTreeMap<(String, String), BTreeMap<String, String>>,
+}
+
+fn plan<'a>(project: &'a ValidatedEcmaProject<'_>) -> Result<&'a SemanticPlan, EcmaCodegenError> {
+    project
+        .semantic_plan
+        .get_or_init(|| build_plan(project))
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
+pub(super) fn semantic_artifacts<'a>(
+    project: &'a ValidatedEcmaProject<'_>,
+) -> Result<&'a [EcmaSemanticArtifact], EcmaCodegenError> {
+    Ok(&plan(project)?.artifacts)
+}
+
+fn build_plan(project: &ValidatedEcmaProject<'_>) -> Result<SemanticPlan, EcmaCodegenError> {
     let selected_messages =
         if project.options.tree_shaking && !project.options.included_messages.is_empty() {
             super::visible_schema(
@@ -102,8 +120,10 @@ pub(super) fn semantic_artifacts(
         .map(|message| message.name.as_str())
         .collect::<BTreeSet<_>>();
     let mut required = BTreeSet::new();
+    let mut form_aliases = BTreeMap::new();
     for locale in &project.locales {
-        for message in &message_names {
+        let mut demands = BTreeMap::new();
+        for (root, message) in message_names.iter().enumerate() {
             let closure = project.message_dependency_closure(&locale.locale, message)?;
             for item in closure.locale_module().enums() {
                 required.insert((
@@ -120,6 +140,10 @@ pub(super) fn semantic_artifacts(
                 ));
             }
             for item in closure.locale_module().forms() {
+                demands
+                    .entry(item.name.clone())
+                    .or_insert_with(linguini_codegen::FormAttributeDemand::default)
+                    .record(root, item);
                 required.insert((
                     locale.locale.clone(),
                     EcmaSemanticSymbolKind::LocaleForm,
@@ -132,6 +156,12 @@ pub(super) fn semantic_artifacts(
                     EcmaSemanticSymbolKind::LocaleFunction,
                     item.name.clone(),
                 ));
+            }
+        }
+        for (form, demand) in demands {
+            let aliases = demand.shared_rows();
+            if !aliases.is_empty() {
+                form_aliases.insert((locale.locale.clone(), form), aliases);
             }
         }
     }
@@ -195,7 +225,10 @@ pub(super) fn semantic_artifacts(
         });
     }
     validate_cycles(&artifacts)?;
-    Ok(artifacts)
+    Ok(SemanticPlan {
+        artifacts,
+        form_aliases,
+    })
 }
 
 /// Compiles one semantic artifact into a source-mapped JavaScript ESM bundler leaf.
@@ -213,11 +246,6 @@ pub fn compile_bundler_semantic_module(
         })?
         .module;
     let options = project_locale_options(&artifact.locale, &project.options);
-    let facts = super::facts::ExpressionFacts::for_bundler_module(
-        project.schema,
-        locale,
-        (artifact.kind == EcmaSemanticSymbolKind::LocaleForm).then_some(artifact.name.as_str()),
-    );
     let one = one_symbol_module(locale, artifact.kind, &artifact.name);
     if !module_has_symbol(&one, artifact.kind) {
         return Err(EcmaCodegenError::UnknownSemanticArtifact {
@@ -225,6 +253,19 @@ pub fn compile_bundler_semantic_module(
             kind: artifact.kind.as_str().to_owned(),
             name: artifact.name.clone(),
         });
+    }
+    let mut facts = super::facts::ExpressionFacts::for_bundler_module(
+        project.schema,
+        locale,
+        (artifact.kind == EcmaSemanticSymbolKind::LocaleForm).then_some(artifact.name.as_str()),
+    );
+    if artifact.kind == EcmaSemanticSymbolKind::LocaleForm {
+        if let Some(aliases) = plan(project)?
+            .form_aliases
+            .get(&(artifact.locale.clone(), artifact.name.clone()))
+        {
+            facts.local_aliases.clone_from(aliases);
+        }
     }
     let mut imports = artifact
         .imports
@@ -338,7 +379,7 @@ pub(super) fn message_imports_from_shared(
         .or_else(|| (shared_import_path == "shared").then_some("."))
         .or_else(|| (shared_import_path == "shared.js").then_some("."))
         .unwrap_or(shared_import_path);
-    message_imports_with_artifacts(project, locale, message, &artifacts, |artifact| {
+    message_imports_with_artifacts(project, locale, message, artifacts, |artifact| {
         let path = format!(
             "{}/{}",
             root.trim_end_matches('/'),
