@@ -2220,7 +2220,10 @@ and the composed payload/SSR requirements below.
       functions in French/Russian/English; Chromium verifies matching hydration and no-JS HTML
       without a deferred locale request. Async request access also passes on Bun 1.3.9. The built server handled six concurrent
       requests per route for the homepage, message lab and nested deferred loads across
-      English, French and Russian. Both tested hosts provide async request storage. Deferred runtime tests cover
+      English, French and Russian. A separate process denies Kit's async storage import and
+      verifies the built server's synchronous request handling on twelve concurrent homepage
+      and message-lab requests with the same assertions, including finite calls and fallback.
+      Access after an await still requires async storage or an explicit locale. Deferred runtime tests cover
       retries, overlapping locale changes, request replacement, and private incoming preparation.
       Concurrent nested server loads now read parent values, a named number formatter, and a new
       child message in French/Russian/English. Hydration preserves their server-rendered strings,
