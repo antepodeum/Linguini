@@ -12,6 +12,7 @@ zone name. Use `HmVV` to show the zone name alongside a 24-hour clock.
 ## Deferred messages on locale changes
 
 SvelteKit now reloads a single covering payload even when the smaller action ran first.
+A failed locale change leaves any pending action in the current locale active.
 Rebuild with the updated adapter to omit coverage checks when no lazy action covers
 another on the same page. Applications using the built-in page loader need no changes.
 

@@ -2225,6 +2225,9 @@ and the composed payload/SSR requirements below.
       and message-lab requests with the same assertions, including finite calls and fallback.
       Access after an await still requires async storage or an explicit locale. Deferred runtime tests cover
       retries, overlapping locale changes, request replacement, and private incoming preparation.
+      Each pending directory load now belongs to its locale. A failed switch previously
+      dropped the original action from the next switch. Vite 5–8 verify recovery and
+      one merge for concurrent calls interrupted by a second locale load.
       Concurrent nested server loads now read parent values, a named number formatter, and a new
       child message in French/Russian/English. Hydration preserves their server-rendered strings,
       and neither script-enabled nor no-JS rendering requests a deferred locale file for that data.

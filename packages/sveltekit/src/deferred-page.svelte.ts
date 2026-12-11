@@ -7,7 +7,7 @@ interface RequestContext {locale:string}
 interface DeferredDirectory {
   ready:string|false;
   covering?:readonly string[];
-  pending?:{locale:string;promise:Promise<void>};
+  pending?:Map<string,Promise<void>>;
 }
 interface DeferredRequest {
   active:Map<string,DeferredDirectory>;
@@ -76,20 +76,23 @@ export async function prepareDeferredPageMessages(routes: Readonly<Record<string
 
 function prepareDirectory(request: RequestContext | undefined,state: DeferredRequest,directory: string,entry: DeferredDirectory,locale: string): Promise<void> | undefined {
   if (entry.ready === locale) return;
-  if (entry.pending?.locale === locale) return entry.pending.promise;
+  // A switch and a cold action can load the same directory in different locales.
+  const pending = entry.pending ??= new Map<string,Promise<void>>();
+  const loading = pending.get(locale);
+  if (loading) return loading;
   const promise = preparePageMessages({url:directory},locale).then(messages => {
     if (request && requestContext() !== request) return;
     storeDirectory(state,locale,messages);
     entry.ready = locale;
-  });
-  const pending = {locale,promise};
-  entry.pending = pending;
-  state.active.set(directory,entry);
-  return promise.finally(() => {
-    if (entry.pending !== pending) return;
+  }).finally(() => {
+    pending.delete(locale);
+    if (pending.size) return;
     entry.pending = undefined;
     if (entry.ready === false) state.active.delete(directory);
   });
+  pending.set(locale,promise);
+  state.active.set(directory,entry);
+  return promise;
 }
 
 /** Join only a build-proven superset already loading in this request and locale. */
@@ -98,9 +101,10 @@ async function preparePendingCoverage(state:DeferredRequest,covering:readonly st
     const entry = state.active.get(directory);
     if (!entry) continue;
     if (entry.ready === locale) return true;
-    if (entry.pending?.locale !== locale) continue;
+    const loading = entry.pending?.get(locale);
+    if (!loading) continue;
     try {
-      await entry.pending.promise;
+      await loading;
     } catch {
       // An unrelated message in the larger payload must not prevent this subset's own load.
       continue;

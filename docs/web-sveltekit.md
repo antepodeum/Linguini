@@ -82,8 +82,9 @@ function makes its export demand opaque. Calling the dynamic import prepares the
 file before evaluating the module, preserving native namespace identity and live exports.
 No additional locale file is requested before the action. Repeated actions on the same page
 reuse its prepared messages. Other pages using the same closure reuse the browser cache.
-Locale changes prepare already activated
-closures before publication; navigating to another page starts with its own initial closure.
+Locale changes prepare active messages before switching. If a switch fails while an action
+is loading, that action can still finish in the current locale. Navigating to another page
+starts with its own initial messages.
 Preparation code belongs to the owning page nodes or a shared runtime for callers used by
 several pages.
 The build selects the base loader when no action needs additional messages. If one action

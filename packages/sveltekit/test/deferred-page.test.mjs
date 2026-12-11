@@ -280,6 +280,38 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   await changed;
   assert.equal(module.getDeferredPageMessage(1,'en'),'CHANGING_EN');
 
+  // A failed switch must not discard a cold action still loading in the current locale.
+  newRequest();
+  const interrupted = path.join(root,'interrupted');
+  const interruptedTag = await payload(interrupted,'fr','INTERRUPTED_FR');
+  await payload(interrupted,'de','INTERRUPTED_DE');
+  control.gates.set(interruptedTag,new Promise(resolve => {release=resolve;}));
+  const interruptedStarted = started(interruptedTag);
+  const original = module.prepareDeferredPageMessages(routes(interrupted),getLocale);
+  await interruptedStarted;
+  await assert.rejects(module.prepareDeferredCurrentPageMessages('en'),{code:'ERR_MODULE_NOT_FOUND'});
+  release();
+  await original;
+  assert.equal(module.getDeferredPageMessage(1,'fr'),'INTERRUPTED_FR');
+  await module.prepareDeferredCurrentPageMessages('de');
+  assert.equal(module.getDeferredPageMessage(1,'de'),'INTERRUPTED_DE');
+
+  newRequest();
+  const overlapping = path.join(root,'overlapping');
+  const slowTag = await payload(overlapping,'fr','OVERLAPPING_FR');
+  await payload(overlapping,'en','OVERLAPPING_EN');
+  control.gates.set(slowTag,new Promise(resolve => {release=resolve;}));
+  const slowStarted = started(slowTag);
+  const slow = module.prepareDeferredPageMessages(routes(overlapping),getLocale);
+  await slowStarted;
+  await module.prepareDeferredCurrentPageMessages('en');
+  const joined = module.prepareDeferredPageMessages(routes(overlapping),getLocale);
+  release();
+  await Promise.all([slow,joined]);
+  assert.equal(control.reads.filter(tag=>tag===slowTag).length,1,'an intervening switch must not hide a pending action');
+  assert.equal(module.getDeferredPageMessage(1,'en'),'OVERLAPPING_EN');
+  assert.equal(module.getDeferredPageMessage(1,'fr'),'OVERLAPPING_FR');
+
   newRequest();
   const loader = path.join(root,'loader');
   await payload(loader,'fr','LOADER_FR');
