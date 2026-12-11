@@ -8,35 +8,16 @@ import {promisify} from 'node:util';
 import {gzipSync,brotliCompressSync} from 'node:zlib';
 import {chromium} from 'playwright';
 import {parseAst} from 'vite';
+import {expectedCopy,evaluateCopy} from './server-copy.mjs';
 import {serve,createSsrServer} from './browser-host.mjs';
 
 const run=promisify(execFile);
 const repository=fileURLToPath(new URL('../../',import.meta.url));
-const formattedText=locale=>({
-  'local-weekday':locale==='fr'?'01':'2',
-  'style-permille':locale==='fr'?'125\u00a0‰':'125‰',
-  'offset-stamp':locale==='fr'?'01/01/2024 05:15:56,12300':'01/01/2024, 05:15:56.12300',
-  'cash-currency':locale==='fr'?'1,50\u00a0DKK':'DKK\u00a01.50',
-  'iso-stamp':locale==='fr'?'semaine 53 de 2020':'week 53 of 2020',
-  'japanese-before':'31 Heisei',
-  'japanese-stamp':'1 Reiwa',
-  'roc-stamp':locale==='fr'?"1 RdC":"1 Minguo",
-  'buddhist-stamp':locale==='fr'?"01/01/2567 EB":"01/01/2567 BE",
-  'style-percent':locale==='fr'?'13\u00a0%':'13%',
-  'style-scientific':locale==='fr'?'1,2345E3':'1.2345E3',
-  'style-engineering':locale==='fr'?'12,345678E3':'12.345678E3',
-  'currency-code':locale==='fr'?'1,01\u00a0USD':'USD\u00a01.01',
-  'currency-name':locale==='fr'?'1,01 dollar des États-Unis|2,50 dollars des États-Unis':'1.01 US dollars|2.50 US dollars',
-  'compact-amount':locale==='fr'?'mille|1,3 millier':'1 thousand|1.3 thousand',
-  'compact-currency':locale==='fr'?'1\u00a0k\u00a0$US|-1,3\u00a0k\u00a0$US':'$1K|-$1.3K',
-  'preferred-time':locale==='fr'?'18:30':'6:30\u202fPM',
-  'narrow-currency':locale==='fr'?'1\u202f234,50\u00a0$':'$1,234.50',
-  'standard-currency':locale==='fr'?'1\u202f234,50\u00a0$US':'$1,234.50',
-  'precise-stamp':locale==='fr'?'01/01/2024 00:00:00,12300':'01/01/2024, 00:00:00.12300',
-  'fallback-stamp':'EN_FALLBACK '+(locale==='fr'?'01/01/2024 00:00:00,12300':'01/01/2024, 00:00:00.12300'),
-});
 async function assertFormattedPage(page,locale) {
-  for(const [field,value] of Object.entries(formattedText(locale))) assert.equal(await page.locator(`[data-${field}]`).textContent(),value);
+  for (const [field,value] of Object.entries(expectedCopy(locale))) {
+    const selector=field==='title'?'h1':`[data-${field}]`;
+    assert.equal(await page.locator(selector).textContent(),value,selector);
+  }
 }
 
 test('CSR-disabled pages render localization without client payloads, and children can re-enable hydration', {timeout:60_000}, async context => {
@@ -68,9 +49,10 @@ test('CSR-disabled pages render localization without client payloads, and childr
   const initialFiles=new Set(Object.values(payloads).flatMap(locales=>Object.values(locales)));
   const additionalFiles=(await readdir(outputRoot,{recursive:true})).map(file=>file.replaceAll('\\','/'))
     .filter(file=>file.includes('/assets/linguini/')&&file.endsWith('.js')&&!initialFiles.has(file));
-  const titleId=Object.keys(native.messages).sort().indexOf('main.title');
+  const entries=Object.keys(native.messages).sort();
+  const titleId=entries.indexOf('main.title');
   assert.notEqual(titleId,-1);
-  const nestedId=Object.keys(native.messages).sort().indexOf('main.nested.label');
+  const nestedId=entries.indexOf('main.nested.label');
   assert.notEqual(nestedId,-1);
   const variants={};
   const combined={};
@@ -122,8 +104,11 @@ test('CSR-disabled pages render localization without client payloads, and childr
       assert.ok(html.includes(prefix+'_CLIENT_PAGE'));
       assert.doesNotMatch(html,/SERVER_ONLY|EN_NESTED|FR_NESTED/);
     } else {
-      for(const value of [prefix+'_SERVER_ONLY',prefix+'_NESTED',prefix+'_INLINE_MANY',locale==='fr'?'DIRECT_POMMES':'DIRECT_APPLES',locale==='fr'?'Bonjour Ada':'Hello Ada',locale==='fr'?'plusieurs pommes':'many apples',locale==='fr'?'02/01/2024':'01/02/2024']) assert.ok(html.includes(value),value);
-      for(const [field,value] of Object.entries(formattedText(locale))) assert.ok(html.includes(value),JSON.stringify({locale,route,field,value,rendered:html.match(new RegExp(`data-${field}[^>]*>(.*?)</p>`))?.[1]}));
+      for (const [field,value] of Object.entries(expectedCopy(locale))) {
+        const tag=field==='title'?'h1':`data-${field}`;
+        const text=html.match(new RegExp(`<[^>]*\\b${tag}\\b[^>]*>([^<]*)<`))?.[1];
+        assert.equal(text,value,`${route}/${locale} ${field}`);
+      }
       if(route!=='formatters') assert.doesNotMatch(html,/<script\b|modulepreload|\/assets\/linguini\//);
     }
   };
@@ -146,6 +131,15 @@ test('CSR-disabled pages render localization without client payloads, and childr
     const formatterPayload=await import(pathToFileURL(formatterFile).href);
     assert.equal(Object.keys(formatterPayload.messages).length,28);
     assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,25);
+    const {main}=await import(pathToFileURL(join(generated,'locales',locale,'main.js')).href);
+    assert.deepEqual(evaluateCopy(main),expectedCopy(locale));
+    const pageMain={nested:{}};
+    for (const [id,message] of Object.entries(formatterPayload.messages)) {
+      const [,name,child]=entries[id].split('.');
+      if (child) pageMain[name][child]=message;
+      else pageMain[name]=message;
+    }
+    assert.deepEqual(evaluateCopy(pageMain),expectedCopy(locale));
     const formatterCode=await readFile(formatterFile,'utf8');
     context.diagnostic(JSON.stringify({page:'formatters',locale,raw:Buffer.byteLength(formatterCode),gzip:gzipSync(formatterCode).length,brotli:brotliCompressSync(formatterCode).length}));
     assert.doesNotMatch(formatterCode,/CLIENT_PAGE|DO_NOT_SHIP|Intl\.|availableFormats|import\(/);
@@ -191,6 +185,7 @@ test('CSR-disabled pages render localization without client payloads, and childr
         const page=await session.newPage();
         const errors=[];const scripts=[];
         page.on('pageerror',error=>errors.push(error.message));
+        page.on('console',message=>{if (/hydration_/i.test(message.text())) errors.push(message.text());});
         page.on('request',request=>{if(request.resourceType()==='script'||request.url().includes('/assets/linguini/'))scripts.push(request.url());});
         for(const route of ['server-only','explicit-off']) {
           await page.goto(`${origin}/fr/${route}/`);

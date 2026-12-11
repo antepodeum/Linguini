@@ -2161,7 +2161,7 @@ and the composed payload/SSR requirements below.
       full-page transition to disabled CSR fetches none. Cold/warm native metadata, all 133
       analyzer tests, scoped Clippy, and the existing live-SSR browser control pass. The fixture
       is part of the existing browser CI gate; broader exact-delivery criteria remain open.
-- [-] MOD-A5 — Support SSR for every message form listed in ESM-A3, including finite dynamic
+- [x] MOD-A5 — Support SSR for every message form listed in ESM-A3, including finite dynamic
       references and sparse fallback. Resolve each request's messages/locale on the server without
       browser APIs or client-only preparation; isolate concurrent requests and prove matching
       hydration text. Preserve preload-before-switch, loader cleanup on navigation, HMR, source
@@ -2174,37 +2174,38 @@ and the composed payload/SSR requirements below.
       functions (GEN-A41). Alias and named/inline receiver scopes, explicit plural inputs, bad
       arity/types, incomplete variant implementations, and named-function precedence are covered.
       Native check/build, executed named/positional calls, previews, and failed-build output
-      preservation verify the actual CLI path. Broader SSR and delivery criteria remain open.
+      preservation verify the actual CLI path. Exact delivery is tracked in MOD-A4.
       Classified `Plural` results also forward into plural function/form parameters instead of
       failing IR validation after a successful analyzer check (GEN-A43). Native check/build/preview
       and ordinary/physical English/Russian execution cover named/forwarded/inline functions,
       named/unnamed forms, and positional/named calls. Negative tests keep categories distinct
       from numeric parameters/intrinsic inputs and retain previous output on failed builds.
-      This is a focused semantic correction; the full framework/SSR matrix remains open.
       Callable rows also support attributes named `name`, `length`, `caller`, `arguments`,
       and `__proto__` without cold-module errors or prototype mutation (GEN-A96). Static
       field-name demand selects one direct property-definition call only for affected rows.
       Native check/build/preview, ordinary/physical/standalone execution, initializer order
       and error identity, independent-name controls, strict JS/TS consumers, and complete
       Vite 7/8 bundles pass. Existing ordinary-field output and observation tests remain intact.
-      Broader callable-attribute pruning and the framework/SSR matrix remain open.
       The real Kit CSR fixture also renders percent/scientific styles, currency code display,
       schema-aliased fractional date/time skeletons, and a base-only formatted message in English
       and French. Eight prerendered pages and eight concurrent live responses, both locales' hydration and no-JS views, and
       cold/warm native manifests pass. Fallback text keeps request-locale formatting. The composed
-      page loads one exact thirteen-message payload (ten functions, three values), excludes inactive
+      page loads one exact 28-message payload (25 functions, three values), excludes inactive
       messages/catalogs and runtime CLDR lookup, and makes no localization request without JS.
-      The two-message control and CSR-disabled zero-script pages retain their assertions. This
-      extends the framework matrix without closing the remaining policy/HMR/platform criteria.
+      The two-message control and CSR-disabled zero-script pages retain their assertions.
+      The generated locale and the exact page payload execute directly in Node. The same
+      29 expected text fields are checked in English and French in prerenders, concurrent
+      live HTML, and Chromium with scripting off and after hydration and interaction. This
+      covers layout and nested values, positional and named calls, direct and named forms,
+      local and inline plurals, formatter calls, and formatted fallback.
       The built SvelteKit server now renders concurrent French/Russian/English requests with values,
       recursive namespaces, named/positional calls, forms/plurals, and number/currency/date formatters.
       Chromium verifies French hydration text and locale switching. The production message lab
       executes finite computed values, captured computed functions, named calls, and base-only
       message fallback in concurrent French/Russian/English SSR and French/English hydration.
-      Its exact five-message closure is checked across all nine locales, without an extra base
+      Its exact six-message closure is checked across all nine locales, without an extra base
       payload. Live SSR preloads through HTTP Link hints; Chromium verifies preparation before
-      framework entry execution and no message requests with scripting disabled. The full
-      sparse-fallback and framework/configuration matrices remain open. Composed-page hydration
+      framework entry execution and no message requests with scripting disabled. Composed-page hydration
       and cross-page/cross-locale navigation execute in Chromium. Live SSR also covers the
       trailing-slash redirect-loop fix; prerendering alone did not expose that failure.
       Client controls now invalidate superseded, request-replaced, and disposed changes across
@@ -2237,7 +2238,10 @@ and the composed payload/SSR requirements below.
       bodies without output mutation. LSP diagnostics agree, and non-String payloads retain no
       misleading `fn_without_strings` warning. Native Vue/React SSR consumers use a String helper;
       the real site's Date helper retains its existing exact payload and nine-locale SSR/browser
-      checks. This receipt does not close the remaining delivery/SSR acceptance above.
+      checks. The adapter suites exercise typed consumers, request-local cookies and redirects,
+      loader disposal, selective HMR, and source maps. All 64 Svelte, 37 Kit, 53 web,
+      23 Vite, and 13 browser/SSR tests pass. Exact delivery for additional lazy import
+      shapes remains under MOD-A4.
 - [x] MOD-A6 — Prove that Vite core can be reused outside Svelte/SvelteKit with framework-neutral
       JS/TS consumers and representative Vue/React integration boundaries. Add only the adapters
       needed for these boundaries; do not implement unrelated backends or speculative frameworks.

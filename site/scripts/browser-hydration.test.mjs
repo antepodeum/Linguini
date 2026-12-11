@@ -9,6 +9,16 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
 
+async function assertMessageLab(page,locale,native) {
+  const section = name => page.getByRole('region',{name}).locator('p').allTextContents();
+  assert.deepEqual(await section('Computed message values'),[native.hero.title,native.hero.tagline]);
+  assert.deepEqual(await section('Computed message functions'),[
+    native.playground.number_format(1299.5),native.playground.currency_format(1299.5),native.playground.number_format({value:1299.5}),
+  ]);
+  assert.equal(await page.locator('[data-fallback]').textContent(),'Base-only message fallback');
+  assert.equal(await page.locator('[data-skeleton]').textContent(),locale === 'fr' ? '2 janv. 2024' : 'Jan 2, 2024');
+}
+
 test('built homepage SSR runs outside the source project working directory', async context => {
   const cwd=await mkdtemp(join(tmpdir(),'linguini-ssr-cwd-'));
   context.after(()=>rm(cwd,{recursive:true,force:true}));
@@ -101,12 +111,7 @@ test('French prerender hydrates its selected locale and loads only its page payl
     const native = (await import(`../src/lib/generated/linguini/locales/${locale}/main.js`)).main;
     await navigate(`/${locale}/message-lab/`,native.hero.tagline);
     await page.getByRole('heading',{name:'Message lab',exact:true}).waitFor();
-    const formatting = page.getByRole('region',{name:'Computed message functions'});
-    assert.deepEqual(await formatting.locator('p').allTextContents(),[
-      native.playground.number_format(1299.5),native.playground.currency_format(1299.5),native.playground.number_format({value:1299.5}),
-    ]);
-    assert.equal(await page.locator('[data-fallback]').textContent(),'Base-only message fallback');
-    assert.equal(await page.locator('[data-skeleton]').textContent(),locale === 'fr' ? '2 janv. 2024' : 'Jan 2, 2024');
+    await assertMessageLab(page,locale,native);
   }
   assert.deepEqual(requestedPayloads(), [payload('fr'),payload('en'),payload('ru','/'),payload('ru'),payload('fr','/message-lab'),payload('en','/message-lab')]);
   assert.deepEqual(errors, []);
@@ -118,8 +123,7 @@ test('French prerender hydrates its selected locale and loads only its page payl
   await staticPage.goto(origin + '/fr/chunk-lab/');
   assert.equal(await staticPage.locator('main p').nth(1).textContent(), fr);
   await staticPage.goto(origin + '/fr/message-lab/');
-  assert.equal(await staticPage.locator('[data-fallback]').textContent(),'Base-only message fallback');
-  assert.equal(await staticPage.locator('[data-skeleton]').textContent(),'2 janv. 2024');
+  await assertMessageLab(staticPage,'fr',(await import('../src/lib/generated/linguini/locales/fr/main.js')).main);
   assert.deepEqual(staticRequests.filter(file => files.has(file)), []);
 });
 
@@ -144,12 +148,8 @@ test('live SSR preloads one selected payload through headers and scripting-disab
     await page.goto(origin + '/fr/message-lab/',{waitUntil:'networkidle',timeout:5000}).catch(error => {
       throw new Error(`${error.message}; scripting=${enabled}; requests=${JSON.stringify(requests)}; errors=${JSON.stringify(errors)}`,{cause:error});
     });
-    assert.equal(await page.locator('[data-fallback]').textContent(),'Base-only message fallback');
-    assert.equal(await page.locator('[data-skeleton]').textContent(),'2 janv. 2024');
     const native = (await import('../src/lib/generated/linguini/locales/fr/main.js')).main;
-    assert.deepEqual(await page.getByRole('region',{name:'Computed message functions'}).locator('p').allTextContents(),[
-      native.playground.number_format(1299.5),native.playground.currency_format(1299.5),native.playground.number_format({value:1299.5}),
-    ]);
+    await assertMessageLab(page,'fr',native);
     assert.deepEqual(requests.filter(file => files.has(file)),enabled ? [selected] : []);
     assert.deepEqual(errors,[]);
     await session.close();
