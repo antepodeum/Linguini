@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {mkdir, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
+import {SourceMap} from 'node:module';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
@@ -9,7 +10,7 @@ import {promisify} from 'node:util';
 const run = promisify(execFile);
 
 /** The same native form graph must shake correctly on every supported Vite backend. */
-export async function verifyFormDemand({build, compilePageBundles, compiler, typecheck}) {
+export async function verifyFormDemand({build, linguini, compiler, typecheck}) {
   const root = await mkdtemp(path.join(tmpdir(), 'linguini-form-demand-'));
   try {
     await mkdir(path.join(root, 'schema'));
@@ -86,7 +87,7 @@ locale_loading = "dynamic"
     const selections = [
       ['gender',['main.gender']], ['nom',['main.nom']], ['copy',['main.copy']],
       ['callable',['main.callable']], ['eager',['main.eager']], ['pair',['main.pair']],
-      ['mixed',['main.gender','main.nom']]
+      ['mixed',['main.gender','main.nom']], ['combined',['main.copy','main.pair']]
     ];
     const pages = [];
     for (const [name,names] of selections) {
@@ -101,40 +102,63 @@ locale_loading = "dynamic"
     const native = JSON.parse(first);
     const names = Object.keys(native.messages).sort();
     assert.deepEqual(names, ['main.callable','main.copy','main.eager','main.gender','main.nom','main.pair']);
-    const messages = new Map(Object.entries(native.messages).map(([name,value]) => [name, {
-      locales:new Map(Object.entries(value.locales).map(([locale,leaf]) => [locale, {...leaf,module:path.resolve(root,'generated',leaf.module)}]))
-    }]));
+    const formsByLocale = native.message_semantics.filter(item => item.kind === 'form' && item.name === 'main.Fruit');
+    assert.equal(Object.keys(native.form_tables).length, 2);
+    assert.deepEqual(formsByLocale.map(item => item.locale), ['en','fr']);
+    for (const {locale,module} of formsByLocale) {
+      const tables = native.form_tables[module];
+      assert.deepEqual(tables.__lgl_attr_Gender, ['main.copy','main.gender']);
+      assert.deepEqual(tables.__lgl_attr_color, ['main.pair']);
+      assert.deepEqual(tables.__lgl_attr_label, locale === 'en' ? undefined : ['main.gender','main.pair']);
+    }
+    const integration = linguini({root,buildOnStart:false});
     let receipt;
     const result = await build({
       root, configFile:false, logLevel:'silent',
       plugins:[{
         name:'native-form-demand',
+        enforce:'pre',
         resolveId(id) { if (id.startsWith('virtual:linguini/message/')) return '\0' + id; },
         load(id) { if (id.startsWith('\0virtual:linguini/message/')) return 'export function message() { return globalThis.unknown(); }'; },
         async generateBundle() {
-          receipt = await compilePageBundles(this,pages,{
-            messages,baseLocale:'en',effectiveLocales:['en','fr']
-          },{root,build:{target:'es2022',minify:true,sourcemap:false,outDir:'dist',assetsDir:'assets'}});
+          receipt = await integration.api.compilePageBundles(this,pages);
         }
-      }],
-      build:{write:false,rollupOptions:{input:pages.flatMap(page => page.entries),preserveEntrySignatures:'strict'}}
+      },integration],
+      build:{write:false,target:'es2022',minify:true,sourcemap:'hidden',rollupOptions:{input:pages.flatMap(page => page.entries),preserveEntrySignatures:'strict'}}
     });
     assert.deepEqual(Object.keys(receipt.deferred), []);
-    const assets = result.output.filter(item => item.type === 'asset');
-    assert.equal(assets.length, 14, 'one self-contained payload per page and locale');
+    const assets = result.output.filter(item => item.type === 'asset' && item.fileName.endsWith('.js'));
+    assert.equal(assets.length, 16, 'one self-contained payload per page and locale');
     for (const [page,selected] of selections) {
       for (const locale of ['en','fr']) {
         const ref = receipt.pages['/' + page][locale];
         const asset = assets.find(item => item.fileName === ref.file);
         assert.ok(asset, JSON.stringify(ref));
         const code = String(asset.source);
+        const map = JSON.parse(result.output.find(item => item.fileName === ref.file + '.map').source);
+        if (page === 'mixed' || page === 'pair') {
+          const mappings = new SourceMap(map);
+          for (const word of page === 'mixed' ? ['neuter','apples'] : ['GREEN_LABEL','RED_COLOR']) {
+            const offset = code.indexOf(word);
+            assert.ok(offset > 0);
+            const lines = code.slice(0,offset).split('\n');
+            const entry = mappings.findEntry(lines.length - 1, lines.at(-1).length);
+            const original = map.sourcesContent[map.sources.indexOf(entry.originalSource)];
+            assert.ok(original?.split('\n')[entry.originalLine].includes(word), JSON.stringify({word,entry}));
+          }
+        }
         assert.doesNotMatch(code, /UNUSED_EMOJI|UNUSED_GEN|\bimport\b/);
-        if (page !== 'pair') {
+        if (!selected.includes('main.pair')) {
           assert.doesNotMatch(code, /RED_COLOR|GREEN_COLOR/);
           if (locale !== 'fr' || !selected.includes('main.gender')) assert.doesNotMatch(code, /RED_LABEL|GREEN_LABEL/);
-        } else {
+        } else if (page === 'pair') {
           assert.doesNotMatch(code, /neuter|female|FR:|apples|pears|8192|BigInt|plural/);
-          assert.equal(code.match(/\bapple\s*:/g)?.length, locale === 'en' ? 1 : 2);
+        } else {
+          assert.doesNotMatch(code, /FR:|apples|pears|8192|BigInt|plural/);
+        }
+        if (['mixed','pair','copy','gender','nom','combined'].includes(page)) {
+          assert.equal(code.match(/\bapple\s*:/g)?.length, 1, `${page}/${locale}: ${code}`);
+          assert.equal(code.match(/\bpear\s*:/g)?.length, 1);
         }
         if (page !== 'eager') assert.doesNotMatch(code, /EAGER_VALUE/);
         if (page !== 'callable') assert.doesNotMatch(code, /CALLABLE|MANY/);

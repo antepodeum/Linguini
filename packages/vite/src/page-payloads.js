@@ -4,6 +4,7 @@ import { build, version as viteVersion } from "vite";
 
 import { toVitePath } from "./paths.js";
 import { pagePluralPlugin } from "./plural-payloads.js";
+import { pageFormPlugin } from "./form-payloads.js";
 
 const singleChunk = Number(viteVersion.split(".")[0]) >= 8
   ? { codeSplitting: false }
@@ -103,7 +104,7 @@ async function compileClosure(context,names,manifest,config,label) {
       configFile: false,
       root: config.root,
       logLevel: "silent",
-      plugins: [pagePluralPlugin(manifest,names,locale), {
+      plugins: [pagePluralPlugin(manifest,names,locale), pageFormPlugin(manifest,names,locale), {
         name: "linguini-page-payload",
         resolveId(id) { if (id === ENTRY) return id; },
         load(id) { if (id === ENTRY) return source; }

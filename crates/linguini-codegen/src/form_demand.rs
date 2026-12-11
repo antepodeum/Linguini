@@ -183,9 +183,8 @@ impl FormAttributeDemand {
         }
     }
 
-    /// Attributes with identical consumers can share rows under the first attribute's name.
-    /// Unobserved and independently reachable attributes keep their own storage.
-    pub fn shared_rows(self) -> BTreeMap<String, String> {
+    /// Assign one table to each set of attributes with identical consumers.
+    pub fn tables(self) -> FormTablePlan {
         let mut owners = BTreeMap::new();
         let mut aliases = BTreeMap::new();
         for (name, roots) in self.consumers {
@@ -195,6 +194,20 @@ impl FormAttributeDemand {
                 owners.insert(roots, name);
             }
         }
-        aliases
+        FormTablePlan {
+            aliases,
+            consumers: owners
+                .into_iter()
+                .map(|(roots, name)| (name, roots))
+                .collect(),
+        }
     }
+}
+
+/// Storage and usage of the independently selectable attributes of one form.
+pub struct FormTablePlan {
+    /// Attribute to the first attribute sharing its rows.
+    pub aliases: BTreeMap<String, String>,
+    /// Table owner to the message roots that reach it.
+    pub consumers: BTreeMap<String, Vec<usize>>,
 }

@@ -11,6 +11,7 @@ import { frameworkAdapter,validatePageRuntime } from "./framework.js";
 import { compilePagePayloads, compilePageBundles, pageMessageIndex } from "./page-payloads.js";
 import { toVitePath, scopedPhysicalModuleId, resolvePayloadDependency } from "./paths.js";
 import { validatePluralRuntimes } from "./plural-payloads.js";
+import { validateFormTables } from "./form-payloads.js";
 export {analyzeDeferredImports} from './import-demand.js';
 
 const DEFAULT_SCHEMA_DIR = DEFAULT_PATHS.schema;
@@ -813,6 +814,10 @@ function validateManifest(raw, layout, manifestPath, adapter) {
     resolvePath: (value, field) => resolveGeneratedPath(layout.generatedRoot, value, field),
     context,
   });
+  const formTables = validateFormTables(raw.form_tables, {
+    messages, semantics: messageSemantics, context,
+    resolvePath: (value, field) => resolveGeneratedPath(layout.generatedRoot, value, field)
+  });
   if (!isRecord(raw.applications)) {
     throw new Error(`${context}.applications must be an object`);
   }
@@ -852,6 +857,7 @@ function validateManifest(raw, layout, manifestPath, adapter) {
     sourceIdsByFile,
     messageRuntimes,
     pluralRuntimes,
+    formTables,
     messageSemantics,
     messages,
     applicationsByFile,
@@ -1475,6 +1481,8 @@ function manifestDelta(previous, next, changedFile) {
       !previousDescriptor ||
       !nextDescriptor ||
       previousDescriptor.module !== nextDescriptor.module ||
+      JSON.stringify(previous.formTables?.get(previousDescriptor.module)) !==
+        JSON.stringify(next.formTables?.get(nextDescriptor.module)) ||
       !sameNumberArray(previousDescriptor.sourceIds, nextDescriptor.sourceIds);
     const sourceChanged = [previousDescriptor, nextDescriptor].some((descriptor) =>
       descriptor?.sourceIds.some((sourceId) => changedSourceIds.has(sourceId))

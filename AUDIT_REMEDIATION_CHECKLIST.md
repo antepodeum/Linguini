@@ -2948,8 +2948,11 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       from three to six (GEN-A40). Pure attributes with identical transitive message consumers
       now share rows per locale. The two-attribute English fixture drops from six object
       literals to three and saves 6–8 Brotli bytes on Vite 5–8. A separate French label
-      consumer excludes color. Independently selected attributes on mixed pages and observable
-      callable/eager initialization still need separate consideration.
+      consumer excludes color. Vite now combines independently selected pure attributes per
+      page and locale, including self-references and sparse fallback. Sixteen native payloads
+      run on Vite 5–8 with one table per selected form and source mappings for moved fields.
+      The French four-table case saves 57 minified bytes and 25/23 Brotli bytes on Vite 7/8.
+      Callable and eager forms preserve their observable initialization.
       The [cost audit](docs/generated-code-cost-audit.md) records category-name versus numeric
       classifier measurements and GEN-A15–A20. Numeric literals alone show no useful memory gain
       in that local experiment. Compile selector outcomes from the actual branches, merge equivalent

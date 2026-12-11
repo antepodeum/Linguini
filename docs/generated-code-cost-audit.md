@@ -335,6 +335,27 @@ These are counts of emitted object literals and bytes in complete page assets. T
 not measure retained heap or call latency. The earlier mixed gender/nominative example
 below has separate consumers for each attribute.
 
+## Sharing rows across messages on one page
+
+The optional `form_tables` manifest entry identifies the messages that use each pure
+table. Vite resolves those roots against the page locale and fallback, then combines
+the selected fields before minification. Existing namespace imports use ESM aliases.
+Source map lookups for moved translations point back to the original form fields.
+
+The same native project was built with and without that entry, keeping plural specialization
+and hidden source maps enabled in both runs. Each cell gives minified / Brotli bytes.
+
+| Page and locale | Vite 7.3.3 before | After | Vite 8.0.13 before | After |
+| --- | ---: | ---: | ---: | ---: |
+| Gender, English | 568 / 329 | 568 / 329 | 550 / 312 | 550 / 312 |
+| Gender and nominative, English | 1,471 / 711 | 1,452 / 703 | 1,435 / 681 | 1,416 / 671 |
+| Gender and nominative, French | 1,538 / 742 | 1,500 / 721 | 1,502 / 717 | 1,464 / 698 |
+| Self-reference and pair, French | 906 / 424 | 849 / 399 | 884 / 416 | 827 / 393 |
+
+The French self-reference and pair page drops from four tables with eight rows to one
+table with two rows. All sixteen page/locale assets execute on Vite 5–8. The pages
+that use one attribute retain no extra strings or plural helpers.
+
 ## Independent attributes in composed pages
 
 Physical form modules now emit independent attribute tables as separate named exports, imported
@@ -372,9 +393,9 @@ bytes to the gender consumer. Named exports remove that dependency on both backe
 
 Splitting adds 3/6 Brotli bytes to the mixed English page and increases its table/variant-row
 object literals from three to six; it does not duplicate form functions. These are module
-initialization structures, with no new lookup helper or per-render allocation. Coalescing tables
-for composed uses remains open, as do eager/callable projection, repeated normalization, and
-broader request overhead. No application speed or measured heap-allocation gain is claimed.
+initialization structures, with no new lookup helper or per-render allocation. The subsequent
+page optimization above removes those extra literals for independently selectable tables.
+Eager and callable rows preserve their observable initialization behavior.
 Property-read side-effect assumptions remain at backend defaults; the
 [Rollup option documentation](https://rollupjs.org/configuration-options/#treeshake-propertyreadsideeffects)
 explains why disabling them can remove getters and invalid-access errors.

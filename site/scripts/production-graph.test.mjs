@@ -25,7 +25,7 @@ await verifyPluralDemand({
 });
 await verifyDeferredDemand({build,pageMessagePlan,compilePageBundles});
 await verifyFormDemand({
-  build,compilePageBundles,
+  build,linguini,
   compiler:join(siteRoot,'../target/debug',process.platform === 'win32' ? 'linguini.exe' : 'linguini'),
   typecheck:config => execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),'--project',config],{stdio:'inherit'})
 });

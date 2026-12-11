@@ -13,7 +13,8 @@ use crate::ecmascript::{
 use super::emit::{self, emit_forms, emit_local_functions, emit_variables};
 use super::formatters::{formatter_helper_names, plural_required};
 use super::names::{
-    form_binding_name, javascript_import_path, private_value_name, safe_type_identifier,
+    form_attribute_binding_name, form_binding_name, javascript_import_path, private_value_name,
+    safe_type_identifier,
 };
 use super::{project_locale_options, EcmaCodegenError, EcmaModuleKind, ValidatedEcmaProject};
 
@@ -81,10 +82,21 @@ pub struct CompiledEcmaSemanticModule {
     pub source_map: String,
 }
 
+type FormConsumers = BTreeMap<String, BTreeMap<String, Vec<String>>>;
+
 #[derive(Debug)]
 pub(super) struct SemanticPlan {
     artifacts: Vec<EcmaSemanticArtifact>,
     form_aliases: BTreeMap<(String, String), BTreeMap<String, String>>,
+    form_tables: FormConsumers,
+}
+
+impl ValidatedEcmaProject<'_> {
+    /// Physical form modules with independently selectable tables, keyed by output path.
+    /// Each export lists the message roots that transitively use that table in its locale.
+    pub fn form_table_consumers(&self) -> Result<&FormConsumers, EcmaCodegenError> {
+        Ok(&plan(self)?.form_tables)
+    }
 }
 
 fn plan<'a>(project: &'a ValidatedEcmaProject<'_>) -> Result<&'a SemanticPlan, EcmaCodegenError> {
@@ -114,13 +126,15 @@ fn build_plan(project: &ValidatedEcmaProject<'_>) -> Result<SemanticPlan, EcmaCo
         } else {
             project.schema.as_module().clone()
         };
-    let message_names = selected_messages
+    let mut message_names = selected_messages
         .messages()
         .iter()
         .map(|message| message.name.as_str())
-        .collect::<BTreeSet<_>>();
+        .collect::<Vec<_>>();
+    message_names.sort_unstable();
     let mut required = BTreeSet::new();
     let mut form_aliases = BTreeMap::new();
+    let mut form_tables = BTreeMap::new();
     for locale in &project.locales {
         let mut demands = BTreeMap::new();
         for (root, message) in message_names.iter().enumerate() {
@@ -159,7 +173,28 @@ fn build_plan(project: &ValidatedEcmaProject<'_>) -> Result<SemanticPlan, EcmaCo
             }
         }
         for (form, demand) in demands {
-            let aliases = demand.shared_rows();
+            let linguini_codegen::FormTablePlan {
+                aliases,
+                consumers: groups,
+            } = demand.tables();
+            if groups.len() > 1 {
+                let path = semantic_module_path(
+                    &locale.locale,
+                    EcmaSemanticSymbolKind::LocaleForm,
+                    &form,
+                )?;
+                let tables = groups
+                    .into_iter()
+                    .map(|(owner, roots)| {
+                        let consumers = roots
+                            .iter()
+                            .map(|&index| message_names[index].to_owned())
+                            .collect();
+                        (form_attribute_binding_name(&owner), consumers)
+                    })
+                    .collect();
+                form_tables.insert(path, tables);
+            }
             if !aliases.is_empty() {
                 form_aliases.insert((locale.locale.clone(), form), aliases);
             }
@@ -228,6 +263,7 @@ fn build_plan(project: &ValidatedEcmaProject<'_>) -> Result<SemanticPlan, EcmaCo
     Ok(SemanticPlan {
         artifacts,
         form_aliases,
+        form_tables,
     })
 }
 

@@ -1063,6 +1063,8 @@ Public message signatures, property lookup/coercion, callable rows, and eager in
 their behavior. Current form snapshots omit unused fields; historical comparison oracles remain
 unchanged. Rebuild to share variant rows across pure attributes used by the same messages
 in a locale. Each attribute keeps its named export. Callable and eager forms remain whole.
+Update the Vite adapter and rebuild to share those rows across independently selected
+messages on a page. Older manifests without `form_tables` retain separate tables.
 
 Backend integrators should render semantic edges with `EcmaSemanticImport::ecmascript_bindings()`.
 For form artifacts, `binding` denotes the consumer-local namespace; value functions/variables

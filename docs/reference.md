@@ -1604,6 +1604,8 @@ exactly the same messages share one set of variant rows. The compiler checks eac
 separately, including dependencies reached through functions and fallback translations.
 If a French message uses only `fruit.label`, its page can omit `fruit.color` even when
 English messages always use the two together.
+When a page needs several independent attributes of the same form, the Vite adapter
+combines just those attributes into one row per variant in that page's locale payload.
 
 Message argument keys are initialized once per module. Ordinary message functions read
 positional arguments directly and reuse the validated named record, avoiding rest/result-array

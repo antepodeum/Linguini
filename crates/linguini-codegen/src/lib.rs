@@ -53,7 +53,7 @@ pub use direct_dependencies::{
     direct_message_dependencies, direct_symbol_dependencies, SemanticSymbolKind,
 };
 pub use dispatch::{form_dispatch_plan, function_dispatch_plan};
-pub use form_demand::{independent_form_attribute_names, FormAttributeDemand};
+pub use form_demand::{independent_form_attribute_names, FormAttributeDemand, FormTablePlan};
 pub use linguini_core::UtcOffset;
 pub use requirements::{
     expression_has_string_result, formatter_requirements, module_uses_inline_functions,

@@ -236,6 +236,10 @@ impl<'project, 'schema> VitePlan<'project, 'schema> {
                 "message_semantics".to_owned(),
                 serde_json::Value::Array(message_semantics),
             );
+            let form_tables = self.project.form_table_consumers()?;
+            if !form_tables.is_empty() {
+                manifest.insert("form_tables".to_owned(), serde_json::json!(form_tables));
+            }
             manifest.insert(
                 "runtime_helpers".to_owned(),
                 serde_json::json!(application_plan.runtime_helpers),
