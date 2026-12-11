@@ -1330,6 +1330,670 @@
           "expected": "2024/3/10 02:00 [Etc/GMT+5]"
         }
       ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "UTC",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Unknown Location"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "UTC",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "lieu inconnu"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "UTC",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "未知城市"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "UTC",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Неизвестный город"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Unknown Location"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "lieu inconnu"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "未知城市"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Неизвестный город"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "HmVVV"
+      },
+      "icu_pattern": "HH:mm VVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "12:29 Unknown Location"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "12:30 Unknown Location"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "HmVVV"
+      },
+      "icu_pattern": "HH:mm VVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "12:29 lieu inconnu"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "12:30 lieu inconnu"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "HmVVV"
+      },
+      "icu_pattern": "HH:mm [VVV]",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "12:29 [未知城市]"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "12:30 [未知城市]"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "yMdHmVVV"
+      },
+      "icu_pattern": "M/d/y, HH:mm VVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "3/10/2024, 12:29 Unknown Location"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "3/10/2024, 12:30 Unknown Location"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "yMdHmVVV"
+      },
+      "icu_pattern": "dd/MM/y HH:mm VVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "10/03/2024 12:29 lieu inconnu"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "10/03/2024 12:30 lieu inconnu"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "+05:30",
+        "skeleton": "yMdHmVVV"
+      },
+      "icu_pattern": "y/M/d HH:mm [VVV]",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "2024/3/10 12:29 [未知城市]"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "2024/3/10 12:30 [未知城市]"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Etc/GMT+5",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Unknown Location"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Etc/GMT+5",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "lieu inconnu"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Etc/GMT+5",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "未知城市"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Etc/GMT+5",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Неизвестный город"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "New York"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "New York"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "紐約"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Нью-Йорк"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "HmVVV"
+      },
+      "icu_pattern": "HH:mm VVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "01:59 New York"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00 New York"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "HmVVV"
+      },
+      "icu_pattern": "HH:mm VVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "01:59 New York"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00 New York"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "HmVVV"
+      },
+      "icu_pattern": "HH:mm [VVV]",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "01:59 [紐約]"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00 [紐約]"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "yMdHmVVV"
+      },
+      "icu_pattern": "M/d/y, HH:mm VVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "3/10/2024, 01:59 New York"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "3/10/2024, 03:00 New York"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "yMdHmVVV"
+      },
+      "icu_pattern": "dd/MM/y HH:mm VVV",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "10/03/2024 01:59 New York"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "10/03/2024 03:00 New York"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "yMdHmVVV"
+      },
+      "icu_pattern": "y/M/d HH:mm [VVV]",
+      "samples": [
+        {
+          "input": 1710053999000,
+          "expected": "2024/3/10 01:59 [紐約]"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "2024/3/10 03:00 [紐約]"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Kolkata"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Calcutta"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "加爾各答"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Калькутта"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Kyiv",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Kyiv"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Europe/Kyiv",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Kiev"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Europe/Kyiv",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "基輔"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Europe/Kyiv",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Киев"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Argentina/Buenos_Aires",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Buenos Aires"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/Argentina/Buenos_Aires",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Buenos Aires"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "America/Argentina/Buenos_Aires",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "布宜諾斯艾利斯"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "America/Argentina/Buenos_Aires",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Буэнос-Айрес"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Antarctica/DumontDUrville",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Dumont d’Urville Station"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Antarctica/DumontDUrville",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Dumont-d’Urville"
+        }
+      ]
+    },
+    {
+      "locale": "zh-TW",
+      "arguments": {
+        "time_zone": "Antarctica/DumontDUrville",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "杜蒙杜比爾"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "arguments": {
+        "time_zone": "Antarctica/DumontDUrville",
+        "skeleton": "VVV"
+      },
+      "icu_pattern": "VVV",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Дюмон-д’Юрвиль"
+        }
+      ]
     }
   ]
 }

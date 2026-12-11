@@ -59,6 +59,7 @@ impl ZonedClock {
                 ('X' | 'x', 1) | ('Z', 1..=3) => NARROW,
                 ('X' | 'x', 2 | 3) | ('Z', 5) | ('O' | 'V', 1) => SHORT,
                 ('X' | 'x', 4 | 5) | ('Z' | 'O', 4) | ('V', 2) => LONG,
+                ('V', 3) => LONG + 1,
                 _ => return None,
             };
         let available = match (candidate.zone, candidate.width) {
@@ -138,6 +139,7 @@ mod tests {
         assert_eq!(pattern("HmXX").as_deref(), Some("'exact' XX"));
         assert_eq!(pattern("HmXXX").as_deref(), Some("'v' XXX 'X''s' HH:mm"));
         assert_eq!(pattern("HmVV").as_deref(), Some("'v' VV 'X''s' HH:mm"));
+        assert_eq!(pattern("HmVVV").as_deref(), Some("'v' VVV 'X''s' HH:mm"));
         for invalid in [
             "HmXXXXXX", "HmXXXx", "HmXXXv", "HmOO", "HmOOO", "HmOOOOO", "HmOX", "HmVVVVV", "HmVZ",
             "hmXXX", "HHHmXXX", "HHmmmXX",

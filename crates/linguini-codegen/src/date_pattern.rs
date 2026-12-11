@@ -269,7 +269,7 @@ pub(crate) fn compile_pattern(
             offset,
         };
         if symbol == 'V' {
-            literal.push_str(&zone.identifier(width).ok_or_else(unsupported)?);
+            literal.push_str(&zone.location_label(locale, width).ok_or_else(unsupported)?);
             continue;
         }
         if matches!(symbol, 'z' | 'v' | 'O' | 'Z' | 'X' | 'x') {

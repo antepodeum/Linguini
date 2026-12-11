@@ -6,8 +6,9 @@ editor boundaries to update this file, public documentation, and executable test
 
 ## Time zone identifiers
 
-Date skeletons now accept `V` for the short CLDR zone ID and `VV` for the configured
-zone name. Use `HmVV` to show the zone name alongside a 24-hour clock.
+Date skeletons now accept `V` for the short CLDR zone ID, `VV` for the configured
+zone name, and `VVV` for the localized city. Use `HmVVV` to show the city alongside
+a 24-hour clock.
 
 ## Deferred messages on locale changes
 

@@ -236,6 +236,7 @@ impl DateSkeleton {
         "QQQQQ",
         "V",
         "VV",
+        "VVV",
         "X",
         "XX",
         "XXX",

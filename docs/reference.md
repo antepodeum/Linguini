@@ -570,7 +570,7 @@ Pinned `availableFormats` IDs such as `yMMMd` and `Hm` are selectable with `skel
 Unambiguous same-field width adjustment, date/time composition, and fractional seconds
 resolve during generation; emitted formatters contain the selected operations and literals.
 `calendar` selects Gregorian (default), Buddhist, ROC, or Japanese patterns and era arithmetic.
-General closest-match synthesis, further calendars, and selectable zones remain under remediation.
+The `time_zone` option accepts UTC, fixed offsets, and IANA zone names.
 See the formatter options below for matching rules and limits.
 Numeric grouping uses a direct string loop compiled for the selected primary/secondary widths,
 with separate output for equal widths and no group array, reversal, or join. Executed cases cover
@@ -736,7 +736,9 @@ surface. Current guarantees are:
   `US/Eastern` and `America/New_York` both produce `usnyc` with `V`. With `VV`, each
   retains its own spelling. UTC produces `utc` and `UTC`. A nonzero fixed offset such as
   `+05:30` produces `unk` and `GMT+05:30`.
-  A zone-only formatter still validates the date input.
+  Use `VVV` for the localized city. For example, `US/Eastern` produces `New York` in
+  English and `Нью-Йорк` in Russian. UTC and fixed offsets have no city and use the
+  locale's unknown-location label. A zone-only formatter still validates the date input.
   In a clock such as `HmXXX`, the offset occupies the zone field of the matched CLDR pattern.
   At `+05:30`, 00:00 UTC becomes `05:30 [+05:30]` in `zh-TW`. The compiler compares
   matching clock fields in available formats and standard time styles. A tie between distinct
@@ -786,7 +788,7 @@ surface. Current guarantees are:
   is compiled into comparisons; generated code does not parse calendar data or use host `Intl`.
   Rendering uses pinned selected-calendar patterns plus
   context/width-specific month, weekday, and quarter names, eras, and localized fixed/flexible
-  day periods. Time fields use the selected fixed offset; default UTC zone-bearing widths use
+  day periods. Time fields use the selected zone's offset at the input instant. Default UTC zone-bearing widths use
   pinned localized UTC names, falling back to the localized GMT-zero label when the selected name is absent.
   These labels are compiled literals. Code generation and native previews share a build-time
   `DatePatternPlan` for selected fields/symbols, equal day-period plans, and safe digit substitution.
@@ -906,8 +908,7 @@ surface. Current guarantees are:
   and preserves the effective minimum-days rule. Thus `2021-01-03` is week 1 of 2021 in
   `en-GB-u-fw-sun`, versus week 53 of 2020 in `en-GB`. These preferences become constants
   during compilation; generated JavaScript carries no validity tables or locale parser.
-  Selectable time zones, further calendars, general closest-match
-  skeletons, and other missing-field synthesis remain under remediation. Native `generate` date samples include
+  Native `generate` date samples include
   `YYYY-MM-DD` at UTC midnight, a zone-less noon, and a date-time with an explicit offset.
   They reuse the same request, pattern, symbol, day-period, and week-rule planners. The preview
   parser normalizes explicit offsets to UTC, preserves millisecond precision, and handles

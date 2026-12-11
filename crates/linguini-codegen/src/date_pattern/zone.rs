@@ -50,7 +50,7 @@ impl ResolvedZone {
         })
     }
 
-    pub(super) fn identifier(&self, width: usize) -> Option<String> {
+    pub(super) fn location_label(&self, locale: &str, width: usize) -> Option<String> {
         match (width, self.zone) {
             (1, DateZone::Named(id)) => Some(
                 linguini_cldr::compiled_time_zone_id(id.name())
@@ -73,6 +73,13 @@ impl ResolvedZone {
                     absolute / 60,
                     absolute % 60
                 ))
+            }
+            (3, zone) => {
+                let name = match zone {
+                    DateZone::Named(id) => id.name(),
+                    DateZone::Fixed(_) => "Etc/Unknown",
+                };
+                linguini_cldr::compiled_time_zone_city(locale, name).map(str::to_owned)
             }
             _ => None,
         }

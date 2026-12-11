@@ -425,6 +425,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       The compiler resolves `V` and `VV` from 601 CLDR names and aliases. Identifier-only
       requests omit transition tables. Native and generated output match 140 ICU samples
       across seven zones, including both sides of the New York daylight-saving change.
+      The `VVV` field resolves aliases and localized cities to literals, including the
+      unknown-location fallback for non-geographic zones. An additional 56 ICU samples
+      cover four locales, eight zone choices, and standalone and combined patterns.
       Source completion shares the planner’s standalone skeleton list. Exact Gregorian
       `availableFormats` IDs are resolved during Rust compilation, including schema defaults.
       Source validation rejects style conflicts; unsupported requests and fields fail before
