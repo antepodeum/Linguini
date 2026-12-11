@@ -214,6 +214,7 @@ test('export variants prepare exact remaining payloads and preserve cached modul
     await verifyExportVariants(context,preload,['a','b'],{splitParent:true});
     await verifyExportVariants(context,preload,['a','b'],{splitParent:true,cycle:true});
     await verifyExportVariants(context,preload,['a','b','c'],{direct:true});
+    await verifyExportVariants(context,preload,['a','b'],{direct:true});
   }
 });
 
@@ -280,7 +281,7 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     },
   },clientEntry(async compiler=>{
     plan=await compilePageBundles(compiler,pages,{messages,baseLocale:'en',effectiveLocales:['en','fr']},
-      {root,deferredVariants:true,build:{target:'es2022',minify:true,assetsDir:'assets'}});
+      {root,deferredVariants:true,deferredRemainders:true,build:{target:'es2022',minify:true,assetsDir:'assets'}});
     coverage=planDeferredCoverage(plan);
     return `export const __linguiniLocale=()=>globalThis.__linguiniVariantsTest.locale;
       const pending=new Map(),ready=new Set();
@@ -364,12 +365,22 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
   assert.equal(await first.getOne(),one,'repeated imports retain the native binding');
   if(direct) {
     assert.equal(await module.direct(),one);
-    assert.equal(state.requests.length,1,'a prepared parent covers the complete child selection');
+    const complete=prepared.includes('c');
+    const requests=[plan.deferred[parent]['/owner'].fr];
+    if(!complete) {
+      const [alternative]=plan.deferredRemainders['/owner'];
+      assert.deepEqual(alternative.remaining.fr.messages,['c']);
+      assert.equal(alternative.remaining.fr.file,payload('two','fr').file);
+      requests.push(alternative.remaining.fr);
+    }
+    assert.deepEqual(state.requests,requests.map(record=>pathToFileURL(path.join(root,'dist',record.file)).href),
+      'the child only requests the records missing from its parent');
     state.locale='en';
     assert.equal(await module.direct(),one);
     assert.equal(one(),'a:en/c:en:3');
     assert.deepEqual(Object.keys(state.messages.get('en')),['0','2']);
-    assert.equal(state.requests.length,2,'a direct path fetches just the selected child');
+    assert.equal(state.requests.length,requests.length+1,'a direct path fetches just the selected child');
+    assert.equal(state.requests.at(-1),pathToFileURL(path.join(root,'dist',payload('one','en').file)).href);
     return;
   }
   state.locale='en';

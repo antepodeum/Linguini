@@ -51,7 +51,7 @@ export async function pageMessagePlan(context,entries,config) {
   if (unmapped.length) {
     throw new Error(`Linguini cannot determine deferred boundaries for ${unmapped.join(', ')}`);
   }
-  const prepared = planDeferredVariants(initial,deferred,demands,config.deferredVariants);
+  const prepared = planDeferredVariants(initial,deferred,demands,config);
   return {messages:initial.messages,deferred:prepared};
 }
 

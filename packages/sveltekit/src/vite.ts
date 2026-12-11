@@ -72,7 +72,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
       }
       const pages = clientPages(context);
       pageRoots = pages;
-      compilation = await core.api.compilePageBundles(context,pages,{assetsDir:path.posix.dirname(pattern),deferredVariants:true});
+      compilation = await core.api.compilePageBundles(context,pages,{assetsDir:path.posix.dirname(pattern),deferredVariants:true,deferredRemainders:true});
       const messages = new Set<string>();
       const nodes = new Map(pages.map(page => {
         const leaf = page.entries.at(-1);

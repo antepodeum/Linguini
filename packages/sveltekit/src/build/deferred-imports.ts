@@ -4,8 +4,8 @@ import type {LinguiniPageBundles,LinguiniPage} from '@antepodeum/linguini-vite';
 import {analyzeDeferredImports} from '@antepodeum/linguini-vite';
 import type {Plugin,Rollup} from 'vite';
 import {CLIENT_ENTRY} from './client-entry.js';
-import {deferredCallPayloads,deferredTargets} from './deferred-payloads.js';
-import type {DeferredCoverage} from './deferred-payloads.js';
+import {deferredCallPayloads,deferredTargets,remainingPayloads} from './deferred-payloads.js';
+import type {DeferredCoverage,LocalePayloads} from './deferred-payloads.js';
 
 export const PREPARE_EXPORT = '__linguiniPrepare';
 export const LOCALE_EXPORT = '__linguiniLocale';
@@ -54,6 +54,29 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
         }
         return binding;
       }
+      function binding(bindings:Map<string,string>,prefix:string,source:string): string {
+        let name=bindings.get(source);
+        if (!name) {
+          name=allocate(prefix+bindings.size);
+          bindings.set(source,name);
+          declarations.push(`const ${name}=${source};`);
+        }
+        return name;
+      }
+      function descriptor(routes:[string,LocalePayloads][]): string {
+        const entries=routes.map(([route,locales]) =>
+          `${JSON.stringify(route)}:${Object.keys(locales).length?directoryBinding(locales,route):'false'}`);
+        return binding(descriptors,'__linguiniBoundary',`{${entries.join(',')}}`);
+      }
+      function list(source:string): string {
+        usesCoverage=true;
+        return binding(coverageLists,'__linguiniCoverage',source);
+      }
+      function preparation(boundary:string,routes:[string,LocalePayloads][]) {
+        const key=coveragePlan && coverageSource(coveragePlan,routes,directoryBinding);
+        const covering=key && list(key);
+        return {covering,call:`${prepare}(${boundary},${locale}${covering?','+covering:''})`};
+      }
       const roots = pages();
       const scopes = pageScopes(roots,chunk.fileName,meta.chunks,plan.deferredImports);
       let changed = false;
@@ -79,34 +102,23 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
           if (selectedRoutes.length && !payloadRoutes.length) continue;
           const entry = Object.values(meta.chunks).find(item => item.facadeModuleId === host(target));
           if (!entry) throw new Error(`Missing SvelteKit preparation owner for ${target}`);
-          const routes = selectedRoutes.map(([route,locales]) => {
-            return `${JSON.stringify(route)}:${Object.keys(locales).length?directoryBinding(locales,route):'false'}`;
-          });
-          const source = routes.join(',');
-          let descriptor = descriptors.get(source);
-          if (!descriptor) {
-            descriptor = allocate('__linguiniBoundary' + descriptors.size);
-            descriptors.set(source,descriptor);
-            declarations.push(`const ${descriptor}={${source}};`);
-          }
+          const boundary=descriptor(selectedRoutes);
           const original = code.slice(expression.start,expression.end);
-          let replacement=`${prepare}(${descriptor},${locale}).then(() => ${original})`;
-          if (coveragePlan) {
-            const key = coverageSource(coveragePlan,payloadRoutes,directoryBinding);
-            if (key) {
-              let list=coverageLists.get(key);
-              if (!list) {
-                list=allocate('__linguiniCoverage' + coverageLists.size);
-                coverageLists.set(key,list);
-                declarations.push(`const ${list}=${key};`);
-              }
-              replacement=`(${covered}(${list},${locale}())?${original}:${prepare}(${descriptor},${locale},${list}).then(() => ${original}))`;
-              usesCoverage=true;
-            }
+          const full=preparation(boundary,payloadRoutes);
+          let load=full.call;
+          // Select a smaller precompiled closure only after a supplying parent
+          // has finished in the current request, route and locale.
+          for (const {route,parent,remaining} of remainingPayloads(plan,payloadRoutes)) {
+            const suppliers=list(`{${JSON.stringify(route)}:[${directoryBinding(parent,route)}]}`);
+            const smaller:[string,LocalePayloads][]=[[route,remaining]];
+            const {call}=preparation(descriptor(smaller),smaller);
+            load=`(${covered}(${suppliers},${locale}())?${call}:${load})`;
           }
+          let replacement=`${load}.then(() => ${original})`;
+          if (full.covering) replacement=`(${covered}(${full.covering},${locale}())?${original}:${replacement})`;
           if(payloadRoutes.length!==selectedRoutes.length) {
             if(!entry.exports.includes(PREPARED_EXPORT)) throw new Error(`Linguini cannot determine shared deferred caller ownership before chunking: ${target}`);
-            replacement=`(${prepared}(${descriptor})?${original}:${replacement})`;
+            replacement=`(${prepared}(${boundary})?${original}:${replacement})`;
             usesPrepared=true;
           }
           magic.overwrite(expression.start,expression.end,replacement);

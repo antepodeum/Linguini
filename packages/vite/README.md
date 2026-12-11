@@ -109,8 +109,13 @@ rejects methods whose implementation can read the namespace through `this`.
 Nested imports reuse the messages guaranteed on every path to the selected child exports.
 For example, if one parent prepares a title and imports `showTitle`, and another prepares
 a price and imports `showPrice`, both child exports can share a payload containing just
-their common label. When the same selection needs different payloads on different paths,
-the adapter cannot distinguish them by export name alone.
+their common label.
+
+For a child reachable both directly and through a parent, adapters can also pass
+`{deferredRemainders:true}`. Each `deferredRemainders[page]` entry contains three
+locale maps. Match the selected child payload against `full`. If `parent` has finished
+loading for this page, request, and locale, prepare `remaining` instead. A pending or
+failed parent cannot supply those messages. Equal sets share a file.
 
 The optional `pageMessages.resolve(canonical)` asynchronously selects the client getter module
 and export for a message. SSR retains direct compiled message bindings. Build-only integration

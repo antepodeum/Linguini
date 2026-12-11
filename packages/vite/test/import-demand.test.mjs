@@ -140,7 +140,9 @@ test('published deferred import analysis preserves positioned source and opaque 
   assert.deepEqual(imports.map(({source,exports})=>[source,exports]),[['./one.js',['one']],['./opaque.js',undefined]]);
   assert.deepEqual(imports.map(({start,end})=>source.slice(start,end)),['import("./one.js")','import("./opaque.js")']);
   assert.throws(()=>analyzeDeferredImports({parse:()=>({type:'Program',body:[{type:'ImportExpression',source:{type:'Literal',value:'./one.js'}}]})},source),/positioned syntax nodes/);
-  for(const deferredVariants of ['true',1,null]) assert.throws(()=>linguini().api.compilePageBundles({},[],{deferredVariants}),/must be a boolean/);
+  for(const setting of ['deferredVariants','deferredRemainders']) {
+    for(const value of ['true',1,null]) assert.throws(()=>linguini().api.compilePageBundles({},[],{[setting]:value}),/must be a boolean/);
+  }
 });
 
 test('linked namespace methods must have a receiver-independent implementation', () => {

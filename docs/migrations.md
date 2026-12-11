@@ -44,6 +44,9 @@ Circular imports follow the same rules. Prepare the payload before the first imp
 and reuse it when the action calls back into its parent.
 For a child export reachable both directly and through a covering parent, keep
 the child's payload for the direct path. SvelteKit skips it when the parent is ready.
+Update the Vite and SvelteKit packages together to reuse a partially prepared parent.
+Custom adapters can opt in with `deferredRemainders: true` and select the smaller
+payload only after the parent has loaded for the current page, request, and locale.
 
 ## Localized GMT skeletons
 

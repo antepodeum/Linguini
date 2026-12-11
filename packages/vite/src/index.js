@@ -280,12 +280,15 @@ export function linguini(options = {}) {
         });
       },
       compilePageBundles(context,pages,output = {}) {
-        const {deferredVariants,...buildOutput} = output;
+        const {deferredVariants,deferredRemainders,...buildOutput} = output;
         if (deferredVariants !== undefined && typeof deferredVariants !== 'boolean') {
           throw new TypeError('Linguini deferredVariants must be a boolean');
         }
+        if (deferredRemainders !== undefined && typeof deferredRemainders !== 'boolean') {
+          throw new TypeError('Linguini deferredRemainders must be a boolean');
+        }
         return compilePageBundles(context,pages,bundlerManifest,{
-          ...viteConfig,deferredVariants,analysisModule:adapter.pageMessages?.analysisModule,build:{...viteConfig.build,...buildOutput}
+          ...viteConfig,deferredVariants,deferredRemainders,analysisModule:adapter.pageMessages?.analysisModule,build:{...viteConfig.build,...buildOutput}
         });
       }
     },

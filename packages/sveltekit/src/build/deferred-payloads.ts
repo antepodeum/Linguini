@@ -1,6 +1,6 @@
 import type {LinguiniPageBundles,LinguiniPagePayload} from '@antepodeum/linguini-vite';
 
-type LocalePayloads = Record<string,LinguiniPagePayload>;
+export type LocalePayloads = Record<string,LinguiniPagePayload>;
 const selectionKey=(exports:readonly string[])=>JSON.stringify([...new Set(exports)].sort());
 
 export function deferredTargets(plan:LinguiniPageBundles): string[] {
@@ -9,6 +9,9 @@ export function deferredTargets(plan:LinguiniPageBundles): string[] {
 
 export function* deferredPagePayloads(plan:LinguiniPageBundles): Generator<[string,LocalePayloads]> {
   for(const routes of Object.values(plan.deferred)) yield* Object.entries(routes);
+  for(const [route,choices] of Object.entries(plan.deferredRemainders??{})) {
+    for(const choice of choices) yield [route,choice.remaining];
+  }
   for(const routes of Object.values(plan.deferredVariants??{})) {
     for(const [route,variants] of Object.entries(routes)) {
       for(const variant of variants) yield [route,variant.payloads];
@@ -35,6 +38,19 @@ export function deferredCallPayloads(plan:LinguiniPageBundles,target:string,expo
     if(targets.includes(target)&&!Object.hasOwn(result,route)) result[route]=Object.create(null);
   }
   return result;
+}
+
+/** The linker wraps each choice around the previous one, so the smallest wins. */
+export function* remainingPayloads(plan:LinguiniPageBundles,routes:[string,LocalePayloads][]) {
+  if (!plan.deferredRemainders) return;
+  for (const [route,payloads] of routes) {
+    const choices=plan.deferredRemainders[route];
+    if (!choices) continue;
+    const file=Object.values(payloads)[0].file;
+    const matches=choices.filter(choice=>Object.values(choice.full)[0].file===file);
+    matches.sort((a,b)=>Object.values(b.remaining)[0].messages.length-Object.values(a.remaining)[0].messages.length);
+    for (const {parent,remaining} of matches) yield {route,parent,remaining};
+  }
 }
 
 /** Mixed callers need a neutral preparation owner and an initial-payload fast path. */

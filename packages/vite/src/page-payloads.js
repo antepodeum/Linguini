@@ -39,6 +39,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
   const deferred = Object.create(null);
   const deferredVariants = Object.create(null);
   const deferredImports = Object.create(null);
+  const deferredRemainders = Object.create(null);
   const cache = new Map();
   async function compile(names,label) {
     const key = JSON.stringify(names);
@@ -54,7 +55,17 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
       throw new Error(`Linguini cannot yet prepare deferred messages ${missing.join(', ')} for page ${page.id}`);
     }
     if (usage.messages.length) initial[page.id] = await compile(usage.messages,page.id);
+    const seen = new Set();
     for (const boundary of usage.deferred) {
+      for (const {full,parent,remaining} of boundary.remainders ?? []) {
+        const key = JSON.stringify([full,parent]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const label = `${page.id} deferred ${boundary.id}`;
+        (deferredRemainders[page.id] ??= []).push({
+          full:await compile(full,label),parent:await compile(parent,label),remaining:await compile(remaining,label),
+        });
+      }
       if (boundary.messageVariants) {
         const routes = deferredVariants[boundary.id] ??= Object.create(null);
         routes[page.id] = [];
@@ -72,6 +83,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     }
   }
   return {pages:initial,deferred,...(Object.keys(deferredVariants).length ? {deferredVariants} : {}),
+    ...(Object.keys(deferredRemainders).length ? {deferredRemainders} : {}),
     deferredImports,localeModule:manifest.localeHelper && toVitePath(manifest.localeHelper.file)};
 }
 

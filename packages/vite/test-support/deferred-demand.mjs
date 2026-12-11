@@ -100,12 +100,12 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
       ${initializer?'import {message as init} from '+JSON.stringify(virtual('init'))+';globalThis.leafInitialization=init();':''}`;
     await writeFile(target,source(nested,nested));
     let receipt,plan;
-    const run=(enabled=true)=>build({configFile:false,root,logLevel:'silent',plugins:[{
+    const run=(enabled=true,deferredRemainders=false)=>build({configFile:false,root,logLevel:'silent',plugins:[{
       name:'leaf-variant-demand',
       resolveId(id){if(id.startsWith('virtual:'))return '\0'+id;},
       load(id){if(id.startsWith('\0virtual:'))return 'export function message(){return globalThis.message();}';},
       async generateBundle(){
-        const config={root,deferredVariants:enabled,build:{target:'es2022',minify:true,assetsDir:'assets'}};
+        const config={root,deferredVariants:enabled,deferredRemainders,build:{target:'es2022',minify:true,assetsDir:'assets'}};
         plan=await pageMessagePlan(this,[entry],config);
         receipt=await compilePageBundles(this,[{id:'/',entries:[entry]}],
           {messages,baseLocale:'en',effectiveLocales:['en','fr']},config);
@@ -145,6 +145,19 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
       // The descendant may also be reached without the export that supplied b.
       await writeFile(child,childSource('b'));
       await assert.rejects(run(),/parent paths supply different messages/);
+      const partial=await run(true,true);
+      const [choice]=receipt.deferredRemainders['/'];
+      assert.equal(receipt.deferredRemainders['/'].length,1);
+      const residualAssets=new Map(partial.output.filter(item=>item.type==='asset').map(item=>[item.fileName,item.source]));
+      for(const locale of ['en','fr']) {
+        assert.deepEqual(choice.parent[locale].messages,['b','init']);
+        assert.deepEqual(choice.full[locale].messages,['b','detail']);
+        assert.deepEqual(choice.remaining[locale].messages,['detail']);
+        const code=residualAssets.get(choice.remaining[locale].file);
+        const smaller=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+        assert.deepEqual(Object.keys(smaller.messages),[String(names.indexOf('detail'))]);
+        assert.equal(smaller.messages[names.indexOf('detail')](),'detail:'+locale);
+      }
       // Only two supplies b. Giving it the sole import makes b guaranteed at the child.
       await writeFile(target,source(false,true));
       await run();

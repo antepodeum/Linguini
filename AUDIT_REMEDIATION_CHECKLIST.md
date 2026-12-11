@@ -2122,7 +2122,9 @@ and the composed payload/SSR requirements below.
       fallback. A direct path to the same child export can now coexist with a covering
       parent. Vite 5–8 verify the direct path's exact records and a single request on the
       parent path, with and without preloading. The planner follows transit modules to
-      the supplying payload. Partial parent overlaps remain guarded. A linked two-locale
+      the supplying payload. A partially covering parent now selects a precompiled
+      remainder in Kit. Vite 5–8 verify that the nested call loads only the missing
+      record and a direct call in another locale loads the full selection. A linked two-locale
       owning-page program verifies prepare-before-initialization,
       one shared additional payload, repeated-import caching, native binding identity, and
       shared module state across locale changes. Existing ownership guards remain intact.

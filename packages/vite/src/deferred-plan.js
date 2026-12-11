@@ -45,15 +45,16 @@ export function withPreparedMessages(initial,boundaries) {
     const state = states.get(boundary.id);
     const {available} = state;
     const additional = boundary.messages.filter(name => !available.has(name));
-    const partial = hasPartialParent(state,additional,root);
-    return {...boundary,available:[...available].sort(),additional,partial};
+    const partialParents = partialSuppliers(state,additional,root);
+    return {...boundary,available:[...available].sort(),additional,partialParents};
   });
 }
 
 // Coverage is per payload. Follow transit modules back to the directory that
 // actually supplies the records, stopping at a complete covering payload.
-function hasPartialParent(selection,required,root) {
-  if (required.length < 2) return false;
+function partialSuppliers(selection,required,root) {
+  const suppliers = [];
+  if (required.length < 2) return suppliers;
   const visited = new Set([selection,root]);
   const pending = [...selection.parents];
   while (pending.length) {
@@ -62,12 +63,14 @@ function hasPartialParent(selection,required,root) {
     visited.add(parent);
     const supplies = name => !parent.available.has(name) && parent.boundary.messages.includes(name);
     if (required.some(supplies)) {
-      if (!required.every(supplies) && canArriveFirst(parent,selection,root)) return true;
-      continue;
+      if (required.every(supplies)) continue;
+      if (canArriveFirst(parent,selection,root)) {
+        suppliers.push(parent.boundary.messages.filter(supplies));
+      }
     }
     pending.push(...parent.parents);
   }
-  return false;
+  return suppliers;
 }
 
 // A back edge reached only through this selection cannot supply its first import.
@@ -85,7 +88,7 @@ function canArriveFirst(parent,selection,root) {
 }
 
 /** Each export selection has its own incoming calls, even when they share a module. */
-export function planDeferredVariants(initial,boundaries,demands,allowVariants) {
+export function planDeferredVariants(initial,boundaries,demands,{deferredVariants,deferredRemainders}) {
   const selections = new Map();
   for (const [id,variants] of demands) {
     selections.set(id,new Map(variants.map(variant => [JSON.stringify(variant.exports),variant])));
@@ -114,24 +117,28 @@ export function planDeferredVariants(initial,boundaries,demands,allowVariants) {
     const variants = demands.get(boundary.id).map(variant => byVariant.get(variant));
     const available = variants[0].available.filter(name => variants.every(item => item.available.includes(name)));
     const additional = variants[0].additional;
+    const remainders = deferredRemainders ? variants.flatMap(item => item.partialParents.map(parent => ({
+      parent, full:item.additional, remaining:item.additional.filter(name => !parent.includes(name)),
+    }))) : [];
+    const planned = remainders.length ? {...boundary,remainders} : boundary;
     if (variants.every(item => item.additional.length === additional.length
       && item.additional.every((name,index) => name === additional[index]))) {
-      return {...boundary,available,additional};
+      return {...planned,available,additional};
     }
-    if (!allowVariants) {
+    if (!deferredVariants) {
       throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; adapter must enable call-site preparation`);
     }
-    if (!canSplit(variants,byVariant)) {
+    if (!deferredRemainders && !canSplit(variants,byVariant)) {
       throw new Error(`Linguini deferred imports of ${boundary.id} require different message sets; parent paths supply different messages needed by a deferred call`);
     }
     const messageVariants = variants.map(item => ({exports:item.id.exports,additional:item.additional}));
-    return {...boundary,available,messageVariants};
+    return {...planned,available,messageVariants};
   });
 }
 
 function canSplit(variants,byVariant) {
   for (const variant of variants) {
-    if (variant.partial) return false;
+    if (variant.partialParents.length) return false;
     // The adapter can skip a whole covered payload, but cannot remove
     // individual records from it at runtime.
     const pending = [...variant.deferred];
