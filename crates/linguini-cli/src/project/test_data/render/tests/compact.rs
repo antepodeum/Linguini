@@ -7,9 +7,46 @@ fn compact_decimal_patterns_match_the_icu_corpus() {
         "/../../tests/fixtures/codegen/compact-decimal.json"
     )))
     .unwrap();
+    check_compact(
+        &corpus,
+        &[
+            ("short", "@number(style = compactShort)"),
+            ("long", "@number(style = compactLong)"),
+        ],
+    );
+}
+
+#[test]
+fn compact_currency_patterns_match_the_icu_corpus() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/compact-currency.json"
+    )))
+    .unwrap();
+    check_compact(
+        &corpus,
+        &[
+            ("symbol", "@currency(code = USD, style = compactShort)"),
+            (
+                "code",
+                "@currency(code = USD, display = code, style = compactShort)",
+            ),
+            (
+                "narrow",
+                "@currency(code = CAD, display = narrowSymbol, style = compactShort)",
+            ),
+            ("yen", "@currency(code = JPY, style = compactShort)"),
+            (
+                "accounting",
+                "@currency(code = USD, accounting = true, style = compactShort)",
+            ),
+        ],
+    );
+}
+
+fn check_compact(corpus: &serde_json::Value, styles: &[(&str, &str)]) {
     let mut differences = Vec::new();
-    for (style, option) in [("short", "compactShort"), ("long", "compactLong")] {
-        let annotation = format!("@number(style = {option})");
+    for &(style, annotation) in styles {
         let schema_source = format!(
             "type Compact = Decimal {annotation}\ntype Alias = Compact\n\
              sample0(value: Alias)\nsample1(value: Decimal)\nsample2(value: Decimal)\n"
@@ -19,7 +56,7 @@ fn compact_decimal_patterns_match_the_icu_corpus() {
             "sample0 = {value}\nsample1 = {Echo(value $FORMAT)}\n",
             "sample2 = {fn(copy: value $FORMAT) { _ => {copy} }}\n",
         )
-        .replace("$FORMAT", &annotation);
+        .replace("$FORMAT", annotation);
         let schema = lower_schema(&parse_schema(&schema_source).unwrap());
         let module = lower_locale(&parse_locale(&locale_source).unwrap());
         let mut locales = Vec::new();
@@ -53,6 +90,7 @@ fn compact_decimal_patterns_match_the_icu_corpus() {
                 }
             }
         }
+        assert!(!cases.is_empty(), "missing samples for {style}");
         if differences.is_empty() {
             parity::assert_generated_samples(&schema_source, &locale_source, &locales, &cases);
         }

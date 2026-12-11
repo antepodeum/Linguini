@@ -133,11 +133,11 @@ console.log('ok');
 fn compact_styles_share_equal_scale_boundaries_in_every_module_shape() {
     let schema_source = "root(value: Decimal)\n";
     let locale_source =
-        "root = {value @number(style = compactShort)}|{value @number(style = compactLong)}\n";
+        "root = {value @number(style = compactShort)}|{value @number(style = compactLong)}|{value @currency(code = USD, style = compactShort)}\n";
     let schema = lower_schema(&parse_schema_in(schema_source, SourceId(1)).unwrap());
     for (locale, divisor_count, expected) in [
-        ("en", 1, "1.3K|1.3 thousand"),
-        ("de", 2, "1250|1,3 Tausend"),
+        ("en", 1, "1.3K|1.3 thousand|$1.3K"),
+        ("de", 2, "1250|1,3 Tausend|1250\u{a0}$"),
     ] {
         let locales = [EcmaLocaleModule {
             locale: locale.into(),
@@ -159,6 +159,14 @@ fn compact_styles_share_equal_scale_boundaries_in_every_module_shape() {
                 .find(|file| file.path == path)
                 .unwrap()
                 .contents;
+            for absent in [
+                "alphaNextToNumber",
+                "¤",
+                "currencyFormats",
+                "Intl.NumberFormat",
+            ] {
+                assert!(!source.contains(absent), "{path}/{absent}");
+            }
             assert_eq!(
                 source
                     .lines()
@@ -179,7 +187,7 @@ Intl.NumberFormat=class{{constructor(){{throw Error('no host formatter');}}}};
 for(const root of [ordinary.root,physical.message,standalone.message]) {{
  let reads=0;
  assert.equal(root({{toString(){{reads++;return '1250'}}}}),{expected:?});
- assert.equal(reads,2);
+ assert.equal(reads,3);
 }}
 console.log('ok');
 "#

@@ -79,6 +79,13 @@ Use `@currency(code = USD, display = name)` to print the localized currency name
 Rebuild generated output to use the new display option. The name follows the rounded
 displayed value, so the pinned currency precision also determines its cardinal form.
 
+## Compact currency notation
+
+Use `@currency(code = USD, style = compactShort)` for amounts such as `$1.3K`.
+Existing annotations retain standard currency precision. Rust callers constructing
+`CurrencyOptions` must add `style: CurrencyStyle::Standard` to retain that behavior.
+Consumers of `CompactTierPlan` now match `CompactForm` for resolved affixes.
+
 ## Compact decimal notation
 
 Use `@number(style = compactShort)` for amounts such as `1.3K` or

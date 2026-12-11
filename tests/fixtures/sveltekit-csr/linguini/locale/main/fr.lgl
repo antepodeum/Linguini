@@ -24,6 +24,7 @@ engineering = {value @number(style = "engineering")}
 currency_code = {value @currency(code = "USD", display = "code")}
 currency_name = {value @currency(code = USD, display = name)}
 compact_amount = {value @number(style = compactLong)}
+compact_currency = {value @currency(code = USD, style = compactShort)}
 preferred_time = {value @date(skeleton = jm)}
 narrow_currency = {value @currency(code = "CAD", display = "narrowSymbol")}
 standard_currency = {value @currency(code = "USD")}

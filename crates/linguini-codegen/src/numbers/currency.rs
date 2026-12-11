@@ -1,15 +1,17 @@
 //! Currency-specific CLDR selection shared by every backend and native preview.
 
 use linguini_cldr::{
-    compiled_currency_formatting, compiled_currency_fraction, compiled_currency_narrow_symbol,
-    compiled_currency_symbol, compiled_number_formatting, CurrencyFormatData, NumberAffix,
-    NumberAffixPart, NumberPattern,
+    compiled_compact_currency_formats, compiled_currency_formatting, compiled_currency_fraction,
+    compiled_currency_narrow_symbol, compiled_currency_symbol, compiled_number_formatting,
+    CompactCurrencyPattern, CurrencyFormatData, NumberAffix, NumberAffixPart, NumberPattern,
 };
 use unicode_general_category::{get_general_category, GeneralCategory};
 
-use super::NumberFormatPlan;
+use super::{CompactDecimalPlan, CompactForm, NumberAffixPlan, NumberFormatPlan};
 
-use linguini_core::formatting::{CurrencyCode, CurrencyDisplay, CurrencyOptions, CurrencyUsage};
+use linguini_core::formatting::{
+    CurrencyCode, CurrencyDisplay, CurrencyOptions, CurrencyStyle, CurrencyUsage,
+};
 
 #[derive(Clone, Copy)]
 pub(super) struct CurrencyMarkers<'a> {
@@ -64,6 +66,7 @@ impl NumberFormatPlan {
                 accounting,
                 display: CurrencyDisplay::parse(display)?,
                 usage: CurrencyUsage::parse(usage)?,
+                style: CurrencyStyle::Standard,
             },
         )
     }
@@ -75,6 +78,7 @@ impl NumberFormatPlan {
             accounting,
             display,
             usage,
+            style,
         } = *options;
         let cash = match usage {
             CurrencyUsage::Standard => false,
@@ -83,7 +87,6 @@ impl NumberFormatPlan {
         let code = code.as_str();
         let numbers = compiled_number_formatting(locale)?;
         let currency = compiled_currency_formatting(locale)?;
-        let fraction = compiled_currency_fraction(code)?;
         let symbol = match display {
             CurrencyDisplay::Symbol => Some(compiled_currency_symbol(locale, code).unwrap_or(code)),
             CurrencyDisplay::NarrowSymbol => {
@@ -98,24 +101,69 @@ impl NumberFormatPlan {
         } else {
             select_pattern(&currency, markers, accounting)
         };
-        let (digits, rounding) = if cash {
-            (fraction.cash_digits, fraction.cash_rounding)
-        } else {
-            (fraction.digits, fraction.rounding)
-        };
-        pattern.positive.min_fraction_digits = digits;
-        pattern.positive.max_fraction_digits = digits;
         let numbers = linguini_cldr::NumberFormatData {
             decimal_symbol: currency.decimal_symbol,
             group_symbol: currency.group_symbol,
             ..numbers
         };
+        let (digits, rounding) = match style {
+            CurrencyStyle::CompactShort => {
+                if cash || display == CurrencyDisplay::Name {
+                    return None;
+                }
+                // Compact amounts have variable precision even for zero-minor-unit currencies.
+                pattern.positive.min_fraction_digits = 0;
+                pattern.positive.max_fraction_digits = 1;
+                let mut plan = Self::compile(&pattern, markers, &numbers, None)?;
+                plan.set_compact(compact_currency(locale, markers, &numbers)?);
+                return Some(plan);
+            }
+            CurrencyStyle::Standard => {
+                let fraction = compiled_currency_fraction(code)?;
+                if cash {
+                    (fraction.cash_digits, fraction.cash_rounding)
+                } else {
+                    (fraction.digits, fraction.rounding)
+                }
+            }
+        };
+        pattern.positive.min_fraction_digits = digits;
+        pattern.positive.max_fraction_digits = digits;
         let mut plan = Self::compile(&pattern, markers, &numbers, Some(&rounding.to_string()))?;
         if display == CurrencyDisplay::Name {
             plan.select_currency_names(locale, code)?;
         }
         Some(plan)
     }
+}
+
+fn compact_currency(
+    locale: &str,
+    markers: CurrencyMarkers<'_>,
+    numbers: &linguini_cldr::NumberFormatData,
+) -> Option<CompactDecimalPlan> {
+    let tiers = compiled_compact_currency_formats(locale)?;
+    CompactDecimalPlan::compile(locale, tiers, |pattern| {
+        let CompactCurrencyPattern::Scaled { base, alpha } = pattern else {
+            return Some(CompactForm::Standard);
+        };
+        let selected = alpha
+            .filter(|_| {
+                // Only a slot directly bordering the digits needs letter spacing.
+                (base.prefix == NumberAffix::CurrencySymbol
+                    && currency_boundary_is_letter(base.prefix, markers, true))
+                    || (base.suffix == NumberAffix::CurrencySymbol
+                        && currency_boundary_is_letter(base.suffix, markers, false))
+            })
+            .unwrap_or(base);
+        Some(CompactForm::Scaled(NumberAffixPlan::resolve(
+            selected.prefix,
+            selected.suffix,
+            selected.negative,
+            markers,
+            numbers,
+        )?))
+    })
 }
 
 fn select_pattern(

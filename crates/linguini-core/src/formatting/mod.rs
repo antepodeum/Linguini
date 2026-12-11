@@ -9,8 +9,8 @@ pub use options::{
 };
 
 pub use values::{
-    CurrencyCode, CurrencyDisplay, CurrencyUsage, DateCalendar, DateSkeleton, DateStyle,
-    InvalidFormatValue, NumberStyle,
+    CurrencyCode, CurrencyDisplay, CurrencyStyle, CurrencyUsage, DateCalendar, DateSkeleton,
+    DateStyle, InvalidFormatValue, NumberStyle,
 };
 pub use zone::{DateZone, IanaZone};
 

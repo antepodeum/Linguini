@@ -1,5 +1,4 @@
-use linguini_cldr::CompactPattern;
-use linguini_codegen::{CompactDecimalPlan, NumberAffixPlan};
+use linguini_codegen::{CompactDecimalPlan, CompactForm, NumberAffixPlan};
 use minijinja::{context, Value};
 use std::collections::btree_map::Entry;
 use std::collections::BTreeMap;
@@ -38,23 +37,17 @@ pub(super) fn project(plan: &CompactDecimalPlan, decimal: &NumberAffixPlan) -> V
     let dividers: Vec<_> = divisor_changes(plan)
         .map(|(magnitude, divisor)| context! { magnitude, divisor })
         .collect();
-    let decimal = context! {
-        prefix => &decimal.prefix, suffix => &decimal.suffix,
-        negative_prefix => &decimal.negative_prefix, negative_suffix => &decimal.negative_suffix,
+    let affixes = |form: &NumberAffixPlan| {
+        context! {
+            prefix => &form.prefix, suffix => &form.suffix,
+            negative_prefix => &form.negative_prefix, negative_suffix => &form.negative_suffix,
+        }
     };
-    let pattern = |form: &CompactPattern| match *form {
-        CompactPattern::Decimal => decimal.clone(),
-        CompactPattern::Literal { positive, negative } => {
-            context! { literal => positive, negative }
-        }
-        CompactPattern::Scaled {
-            prefix,
-            suffix,
-            negative_prefix,
-            negative_suffix,
-        } => {
-            context! { prefix, suffix, negative_prefix, negative_suffix }
-        }
+    let decimal = affixes(decimal);
+    let pattern = |form: &CompactForm| match form {
+        CompactForm::Standard => decimal.clone(),
+        CompactForm::Literal { positive, negative } => context! { literal => positive, negative },
+        CompactForm::Scaled(form) => affixes(form),
     };
     let tiers: Vec<_> = plan
         .tiers

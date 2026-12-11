@@ -5,8 +5,7 @@ use super::{
 use crate::project::test_data::render::{
     exact_plural_relation_matches, exact_plural_rule_matches, ExactPluralOperands,
 };
-use linguini_cldr::CompactPattern;
-use linguini_codegen::{CompactDecimalPlan, CompactTierPlan, NumberFormatPlan};
+use linguini_codegen::{CompactDecimalPlan, CompactForm, CompactTierPlan, NumberFormatPlan};
 
 pub(super) fn format(
     decimal: DecimalParts,
@@ -45,37 +44,22 @@ pub(super) fn format(
     rounded
         .fraction
         .truncate(rounded.fraction.trim_end_matches('0').len());
-    let pattern = tier.map_or(CompactPattern::Decimal, |tier| select(tier, &rounded));
-    let negative = rounded.negative;
-    let (prefix, suffix) = match pattern {
-        CompactPattern::Literal {
-            positive,
-            negative: negative_word,
-        } => {
-            return Ok(if negative { negative_word } else { positive }.to_owned());
-        }
-        CompactPattern::Scaled {
-            prefix,
-            suffix,
-            negative_prefix,
-            negative_suffix,
-        } => {
-            if negative {
-                (negative_prefix, negative_suffix)
+    let affixes = match tier.map_or(&CompactForm::Standard, |tier| select(tier, &rounded)) {
+        CompactForm::Literal { positive, negative } => {
+            return Ok(if rounded.negative {
+                *negative
             } else {
-                (prefix, suffix)
+                *positive
             }
+            .to_owned());
         }
-        CompactPattern::Decimal => {
-            if negative {
-                (
-                    plan.affixes.negative_prefix.as_str(),
-                    plan.affixes.negative_suffix.as_str(),
-                )
-            } else {
-                (plan.affixes.prefix.as_str(), plan.affixes.suffix.as_str())
-            }
-        }
+        CompactForm::Scaled(form) => form,
+        CompactForm::Standard => &plan.affixes,
+    };
+    let (prefix, suffix) = if rounded.negative {
+        (&affixes.negative_prefix, &affixes.negative_suffix)
+    } else {
+        (&affixes.prefix, &affixes.suffix)
     };
     let digits = linguini_codegen::decimal_digit_symbols(plan.digits)
         .ok_or_else(|| missing_cldr_data("numeric symbols", locale))?;
@@ -83,9 +67,9 @@ pub(super) fn format(
     Ok(format!("{prefix}{numeric}{suffix}"))
 }
 
-fn select(tier: &CompactTierPlan, rounded: &DecimalParts) -> CompactPattern {
+fn select<'a>(tier: &'a CompactTierPlan, rounded: &DecimalParts) -> &'a CompactForm {
     if !rounded.negative && rounded.integer == "1" && rounded.fraction.is_empty() {
-        if let Some(exact_one) = tier.exact_one {
+        if let Some(exact_one) = &tier.exact_one {
             return exact_one;
         }
     }
@@ -101,11 +85,11 @@ fn select(tier: &CompactTierPlan, rounded: &DecimalParts) -> CompactPattern {
             .all(|guard| exact_plural_relation_matches(guard, &operands))
         {
             if let Some(pattern) = plural.branches.iter().find_map(|(rule, pattern)| {
-                exact_plural_rule_matches(rule, &operands).then_some(*pattern)
+                exact_plural_rule_matches(rule, &operands).then_some(pattern)
             }) {
                 return pattern;
             }
         }
     }
-    tier.fallback
+    &tier.fallback
 }

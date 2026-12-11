@@ -721,7 +721,15 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       Checked JavaScript and strict TypeScript declarations pass. The English and French
       SSR fixture adds one used compact message to each page's existing locale file,
       costing 335 and 421 Brotli bytes respectively. Prerender, live SSR, hydration, and
-      no-JavaScript rendering pass. Compact currency and other pattern combinations remain open.
+      no-JavaScript rendering pass.
+      Compact currency now uses 137 validated short tables, including the same locale's Latin
+      layout for 27 locales whose default numbering system lacks one. Symbols, codes, narrow
+      symbols, and negative patterns resolve before emission. The 520-case corpus covers three native
+      and three generated paths. Ten unscaled Kabyle results follow the pinned letter-boundary
+      pattern and retain ICU's differing suffix for comparison. The additional SSR message uses
+      the existing locale payload (+61 English and +31 French Brotli bytes). All nine site gates
+      pass and the 45 production locale assets are byte-identical. Three-sign currency name
+      slots and further pattern combinations remain open.
       Currency separators also resolve pinned `currencyDecimal`/`currencyGroup` overrides during
       compilation, independently of ordinary number symbols. Generated/native comparisons cover
       Austrian German and Swiss French alongside the existing digit-system corpus.

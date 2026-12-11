@@ -111,6 +111,17 @@ closed_values! {
 }
 
 closed_values! {
+    /// Currency notation and scaling.
+    pub enum CurrencyStyle {
+        /// Full amount using the currency's own precision.
+        #[default]
+        Standard => ["standard"],
+        /// Locale-specific currency abbreviations and compact rounding.
+        CompactShort => ["compactShort"],
+    }
+}
+
+closed_values! {
     /// Currency precision and rounding policy.
     pub enum CurrencyUsage {
         /// Standard currency precision.

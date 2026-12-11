@@ -739,6 +739,8 @@ fn numeric_styles_are_static_validated_options_on_aliases_and_nested_inputs() {
         "{value @number(style = \"scientific\")}",
         "{value @number(style = \"engineering\")}",
         "{value @number(style = compactShort)}",
+        "{value @currency(code = USD, style = compactShort)}",
+        "{Echo(value @currency(code = EUR, style = standard))}",
         "{Echo(value @number(style = compactLong))}",
         "{Echo(value @number(style = \"engineering\"))}",
         "{Echo(value @number(style = \"percent\"))}",
@@ -747,6 +749,18 @@ fn numeric_styles_are_static_validated_options_on_aliases_and_nested_inputs() {
         validate_ir(&schema, &locale(body)).unwrap();
     }
     for (body, code) in [
+        (
+            "{value @currency(code = EUR, style = compactLong)}",
+            "IR031",
+        ),
+        (
+            "{value @currency(code = EUR, style = compactShort, usage = cash)}",
+            "IR031",
+        ),
+        (
+            "{value @currency(code = EUR, style = compactShort, display = name)}",
+            "IR031",
+        ),
         ("{value @number(style = \"Engineering\")}", "IR031"),
         ("{value @number(style = \"Percent\")}", "IR031"),
         ("{Echo(value @number(style = \"\"))}", "IR031"),

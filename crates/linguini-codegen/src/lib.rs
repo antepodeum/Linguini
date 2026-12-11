@@ -73,8 +73,8 @@ pub use inline::lower_inline_functions;
 pub use integer_plurals::{IntegerPluralBranch, IntegerPluralPlan};
 pub use locales::{compose_locale_modules, ProjectLocalePlan};
 pub use numbers::{
-    CompactDecimalPlan, CompactTierPlan, CurrencyAffixSelection, NumberAffixPlan, NumberFormatPlan,
-    NumberGroupingPlan, NumberPrecisionPlan, NumberScientificPlan,
+    CompactDecimalPlan, CompactForm, CompactTierPlan, CurrencyAffixSelection, NumberAffixPlan,
+    NumberFormatPlan, NumberGroupingPlan, NumberPrecisionPlan, NumberScientificPlan,
 };
 pub use plurals::DecimalPluralBranches;
 

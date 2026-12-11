@@ -33,6 +33,7 @@ IrModule {
                                 ),
                                 accounting: false,
                                 display: Symbol,
+                                style: Standard,
                                 usage: Standard,
                             },
                         ),

@@ -690,6 +690,12 @@ surface. Current guarantees are:
   the shared `NumberFormatPlan` for affixes, grouping thresholds, fraction precision, and
   rounding increments, including the effective supplemental currency override. Invalid or
   unsupported internal plan shapes fail explicitly.
+  `@currency(code = USD, style = compactShort)` uses the locale's short currency patterns.
+  English `1250` becomes `$1.3K` and `999.5` rounds up to `$1K`. Compact rounding also
+  applies below the first abbreviation, where the ordinary or accounting layout still
+  determines sign placement. The abbreviated amounts use their own sign and spacing rules.
+  Choose `display = symbol`, `narrowSymbol`, or `code`. Use the default `style = standard`
+  for localized names or cash rounding.
   Static `usage = cash` selects the currency's pinned cash fraction digits and rounding
   increment. For example, English `@currency(code = CHF, usage = cash)` rounds `1.025`
   to `CHF 1.05`; code-display DKK rounds `1.25` to `DKK 1.50`, retaining its two fraction

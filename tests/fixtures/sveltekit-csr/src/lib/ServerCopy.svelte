@@ -16,6 +16,7 @@
 <p data-currency-code>{l.main.currency_code({value:'1.005'})}</p>
 <p data-currency-name>{l.main.currency_name({value:'1.005'})}|{l.main.currency_name('2.5')}</p>
 <p data-compact-amount>{l.main.compact_amount('999.5')}|{l.main.compact_amount({value:'1250'})}</p>
+<p data-compact-currency>{l.main.compact_currency('999.5')}|{l.main.compact_currency({value:'-1250'})}</p>
 <p data-preferred-time>{l.main.preferred_time('2024-01-02T18:30:00Z')}</p>
 <p data-narrow-currency>{l.main.narrow_currency('1234.5')}</p>
 <p data-standard-currency>{l.main.standard_currency('1234.5')}</p>

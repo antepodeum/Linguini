@@ -6,7 +6,7 @@ use crate::NumberRoundingPlan;
 use linguini_core::formatting::NumberStyle;
 
 mod compact;
-pub use compact::{CompactDecimalPlan, CompactTierPlan};
+pub use compact::{CompactDecimalPlan, CompactForm, CompactTierPlan};
 mod currency;
 use currency::CurrencyMarkers;
 mod currency_units;
@@ -73,12 +73,16 @@ impl NumberFormatPlan {
         let numbers = linguini_cldr::compiled_number_formatting(locale)?;
         let mut plan = Self::number_for_data(numbers, style)?;
         if matches!(style, NumberStyle::CompactShort | NumberStyle::CompactLong) {
-            plan.compact = Some(Box::new(CompactDecimalPlan::for_locale(locale, style)?));
-            if let Some(group) = &mut plan.grouping {
-                group.threshold = group.threshold.max(u16::from(group.primary_size) + 1);
-            }
+            plan.set_compact(CompactDecimalPlan::for_locale(locale, style)?);
         }
         Some(plan)
+    }
+
+    fn set_compact(&mut self, compact: CompactDecimalPlan) {
+        self.compact = Some(Box::new(compact));
+        if let Some(group) = &mut self.grouping {
+            group.threshold = group.threshold.max(u16::from(group.primary_size) + 1);
+        }
     }
 
     /// Parse an external style spelling before constructing a typed plan.
@@ -217,17 +221,16 @@ impl NumberFormatPlan {
         rounding: Option<&str>,
     ) -> Option<Self> {
         let positive = &pattern.positive;
-        let affix = |value| resolve_affix(value, currency, numbers);
-        let prefix = affix(positive.prefix)?;
-        let suffix = affix(positive.suffix)?;
-        let negative_prefix = pattern.negative.as_ref().map_or_else(
-            || Some(format!("{}{prefix}", numbers.minus_sign)),
-            |negative| affix(negative.prefix),
+        let affixes = NumberAffixPlan::resolve(
+            positive.prefix,
+            positive.suffix,
+            pattern
+                .negative
+                .as_ref()
+                .map(|part| (part.prefix, part.suffix)),
+            currency,
+            numbers,
         )?;
-        let negative_suffix = pattern
-            .negative
-            .as_ref()
-            .map_or_else(|| Some(suffix.clone()), |negative| affix(negative.suffix))?;
         let grouping = match positive.primary_group_size {
             Some(primary) => {
                 let secondary = positive.secondary_group_size.unwrap_or(primary);
@@ -254,12 +257,7 @@ impl NumberFormatPlan {
         )?;
         let scientific = NumberScientificPlan::for_pattern(positive, numbers, &rounding);
         Some(Self {
-            affixes: NumberAffixPlan {
-                prefix,
-                suffix,
-                negative_prefix,
-                negative_suffix,
-            },
+            affixes,
             currency_affixes: None,
             compact: None,
             min_integer_digits: scientific
@@ -279,6 +277,30 @@ impl NumberFormatPlan {
             rounding,
             scientific,
             padding: positive.padding,
+        })
+    }
+}
+
+impl NumberAffixPlan {
+    fn resolve(
+        prefix: NumberAffix,
+        suffix: NumberAffix,
+        negative: Option<(NumberAffix, NumberAffix)>,
+        currency: CurrencyMarkers<'_>,
+        numbers: &NumberFormatData,
+    ) -> Option<Self> {
+        let affix = |value| resolve_affix(value, currency, numbers);
+        let prefix = affix(prefix)?;
+        let suffix = affix(suffix)?;
+        let (negative_prefix, negative_suffix) = match negative {
+            Some((before, after)) => (affix(before)?, affix(after)?),
+            None => (format!("{}{prefix}", numbers.minus_sign), suffix.clone()),
+        };
+        Some(Self {
+            prefix,
+            suffix,
+            negative_prefix,
+            negative_suffix,
         })
     }
 }

@@ -54,6 +54,7 @@ fn formatter_completion_uses_shared_domains_in_schema_and_locale_sources() {
     for (name, values) in [
         ("display", FormatterOption::CurrencyDisplay.values()),
         ("usage", FormatterOption::CurrencyUsage.values()),
+        ("style", FormatterOption::CurrencyStyle.values()),
         ("accounting", FormatterOption::Accounting.values()),
     ] {
         let items = complete(

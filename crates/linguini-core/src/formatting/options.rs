@@ -1,8 +1,8 @@
 //! Semantic options and the single source-language parsing boundary.
 
 use super::{
-    CurrencyCode, CurrencyDisplay, CurrencyUsage, DateCalendar, DateSkeleton, DateStyle, DateZone,
-    IanaZone, NumberStyle,
+    CurrencyCode, CurrencyDisplay, CurrencyStyle, CurrencyUsage, DateCalendar, DateSkeleton,
+    DateStyle, DateZone, IanaZone, NumberStyle,
 };
 use crate::FormatterKind;
 use std::collections::BTreeSet;
@@ -34,6 +34,8 @@ pub struct CurrencyOptions {
     pub accounting: bool,
     /// Currency marker policy.
     pub display: CurrencyDisplay,
+    /// Currency notation and scaling.
+    pub style: CurrencyStyle,
     /// Currency rounding policy.
     pub usage: CurrencyUsage,
 }
@@ -88,6 +90,8 @@ pub enum FormatterOption {
     Accounting,
     /// Currency symbol/code selection.
     CurrencyDisplay,
+    /// Currency notation.
+    CurrencyStyle,
     /// Standard/cash rounding.
     CurrencyUsage,
     /// Date width.
@@ -112,6 +116,7 @@ impl FormatterOption {
                 Self::Accounting,
                 Self::CurrencyDisplay,
                 Self::CurrencyUsage,
+                Self::CurrencyStyle,
             ],
             FormatterKind::Date => &[
                 Self::DateStyle,
@@ -135,7 +140,7 @@ impl FormatterOption {
     /// Source spelling used in diagnostics, completion, and serialization.
     pub const fn name(self) -> &'static str {
         match self {
-            Self::NumberStyle | Self::DateStyle => "style",
+            Self::NumberStyle | Self::CurrencyStyle | Self::DateStyle => "style",
             Self::CurrencyCode => "code",
             Self::Accounting => "accounting",
             Self::CurrencyDisplay => "display",
@@ -153,6 +158,7 @@ impl FormatterOption {
             Self::NumberStyle => NumberStyle::spellings(),
             Self::CurrencyDisplay => CurrencyDisplay::spellings(),
             Self::CurrencyUsage => CurrencyUsage::spellings(),
+            Self::CurrencyStyle => CurrencyStyle::spellings(),
             Self::DateStyle | Self::TimeStyle => DateStyle::spellings(),
             Self::Calendar => DateCalendar::spellings(),
             Self::Accounting => &["true", "false"],
@@ -171,6 +177,7 @@ impl FormatterOption {
             Self::Accounting => "`true` or `false`",
             Self::CurrencyDisplay => "symbol, code, narrowSymbol, or name",
             Self::CurrencyUsage => "standard or cash",
+            Self::CurrencyStyle => "standard or compactShort",
             Self::DateStyle | Self::TimeStyle => "full, long, medium, or short",
             Self::Skeleton => "a nonempty sequence of ASCII field letters",
             Self::Calendar => "gregory, gregorian, iso8601, buddhist, roc, or japanese",
@@ -217,6 +224,7 @@ impl Formatter {
         let mut code = None;
         let mut accounting = false;
         let mut display = CurrencyDisplay::default();
+        let mut currency_style = CurrencyStyle::default();
         let mut usage = CurrencyUsage::default();
         let mut date = DateOptions::default();
         let (mut style, mut time_style, mut skeleton) = (None, None, None);
@@ -261,6 +269,9 @@ impl Formatter {
                 },
                 FormatterOption::CurrencyDisplay => CurrencyDisplay::parse(value)
                     .map(|value| display = value)
+                    .is_some(),
+                FormatterOption::CurrencyStyle => CurrencyStyle::parse(value)
+                    .map(|value| currency_style = value)
                     .is_some(),
                 FormatterOption::CurrencyUsage => CurrencyUsage::parse(value)
                     .map(|value| usage = value)
@@ -307,6 +318,22 @@ impl Formatter {
                 None,
             );
         }
+        if currency_style == CurrencyStyle::CompactShort {
+            if usage == CurrencyUsage::Cash {
+                error(
+                    "IR031",
+                    "compact currency cannot be combined with `usage = cash`".into(),
+                    None,
+                );
+            }
+            if display == CurrencyDisplay::Name {
+                error(
+                    "IR031",
+                    "compact currency requires a symbol, narrow symbol, or code".into(),
+                    None,
+                );
+            }
+        }
         if kind == &FormatterKind::Currency && !names.contains("code") {
             error(
                 "IR031",
@@ -329,6 +356,7 @@ impl Formatter {
             FormatterKind::Currency => Self::Currency(CurrencyOptions {
                 code: code.expect("required validated code"),
                 accounting,
+                style: currency_style,
                 display,
                 usage,
             }),
@@ -364,6 +392,9 @@ impl Formatter {
                 }
                 if options.display != CurrencyDisplay::Symbol {
                     add("display", options.display.as_str());
+                }
+                if options.style != CurrencyStyle::Standard {
+                    add("style", options.style.as_str());
                 }
                 if options.usage != CurrencyUsage::Standard {
                     add("usage", options.usage.as_str());
