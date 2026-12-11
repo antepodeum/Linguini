@@ -2112,8 +2112,11 @@ and the composed payload/SSR requirements below.
       Export-variant compatibility also uses those guaranteed-parent facts. Different already
       prepared reads can share one remaining closure, or emit no extra file when none remains.
       Shared Vite 7/8 execution checks exact initial/parent/additional record sets and sparse
-      fallback; partial parents, independent direct paths, and cyclic self-justification still
-      fail. A linked two-locale owning-page program verifies prepare-before-initialization,
+      fallback. A direct path to the same child export can now coexist with a covering
+      parent. Vite 5–8 verify the direct path's exact records and a single request on the
+      parent path, with and without preloading. The planner follows transit modules to
+      the supplying payload. Partial parent overlaps remain guarded. A linked two-locale
+      owning-page program verifies prepare-before-initialization,
       one shared additional payload, repeated-import caching, native binding identity, and
       shared module state across locale changes. Existing ownership guards remain intact.
       Full Vite/Kit suites, thirteen focused Node 20 tests, and ten documentation/package/site

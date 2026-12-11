@@ -404,7 +404,17 @@ async function verifyPreparedVariants(root,{build,pageMessagePlan,compilePageBun
     });
     if (coverage!=='parent') {
       await assert.rejects(run,/require different message sets; adapter must enable call-site preparation/);
-      if(coverage==='direct') await assert.rejects(run(true),/parent paths supply different messages needed by a deferred call/);
+      if(coverage==='direct' && extra) await assert.rejects(run(true),/parent paths supply different messages needed by a deferred call/);
+      if(coverage==='direct' && !extra) {
+        const result=await run(true);
+        const choices=receipt.deferredVariants[child]['/'];
+        assert.deepEqual(Object.keys(choices.find(item=>item.exports[0]==='one').payloads),[]);
+        for(const locale of ['en','fr']) {
+          assert.deepEqual(receipt.deferred[parent]['/'][locale].messages,['a','b']);
+          assert.deepEqual(choices.find(item=>item.exports[0]==='two').payloads[locale].messages,['b']);
+        }
+        assert.equal(result.output.filter(item=>item.type==='asset').length,6);
+      }
       if(coverage!=='cycle') continue;
     }
     const result=await run(coverage==='cycle');

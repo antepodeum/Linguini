@@ -41,6 +41,8 @@ When the remaining messages are identical, look up the shared child payload in `
 When they differ, use `deferredVariants`. An empty selection needs no locale request.
 Circular imports follow the same rules. Prepare the payload before the first import
 and reuse it when the action calls back into its parent.
+For a child export reachable both directly and through a covering parent, keep
+the child's payload for the direct path. SvelteKit skips it when the parent is ready.
 
 ## Localized GMT skeletons
 

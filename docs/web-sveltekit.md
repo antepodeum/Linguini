@@ -130,11 +130,15 @@ action uses the current page's coverage. If you open the smaller action first an
 the larger one, the next locale change loads only the larger file for those actions.
 A partial overlap still requires its own file.
 
+An action can also import the same child export directly or through a parent. If the
+parent loads all the child's messages in one file, the nested call reuses it. Going
+straight to the child fetches only the child's messages.
+
 The adapter rejects message-bearing imports that the bundler inlines, ambiguous merged
 boundaries, and callers whose ownership or export selection cannot be identified in the final
 chunks. A lazy action can import a parent again if its first call has a known message set.
-The build rejects splits that require different payloads for the same export selection
-on independent paths.
+The build rejects export splits where an independent parent supplies only part of
+the same selection's remaining payload.
 
 Finite dynamic message access requires an exact allow list. Unbounded access is diagnosed
 instead of widening a page to the whole catalog:

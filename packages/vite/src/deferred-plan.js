@@ -43,13 +43,31 @@ export function withPreparedMessages(initial,boundaries) {
   } while (changed);
   return boundaries.map(boundary => {
     const state = states.get(boundary.id);
-    const {available,parents} = state;
+    const {available} = state;
     const additional = boundary.messages.filter(name => !available.has(name));
-    const partial = parents.some(parent => additional.some(name =>
-      parent.available.has(name) || parent.boundary.messages.includes(name))
-      && canArriveFirst(parent,state,root));
+    const partial = hasPartialParent(state,additional,root);
     return {...boundary,available:[...available].sort(),additional,partial};
   });
+}
+
+// Coverage is per payload. Follow transit modules back to the directory that
+// actually supplies the records, stopping at a complete covering payload.
+function hasPartialParent(selection,required,root) {
+  if (required.length < 2) return false;
+  const visited = new Set([selection,root]);
+  const pending = [...selection.parents];
+  while (pending.length) {
+    const parent = pending.pop();
+    if (visited.has(parent)) continue;
+    visited.add(parent);
+    const supplies = name => !parent.available.has(name) && parent.boundary.messages.includes(name);
+    if (required.some(supplies)) {
+      if (!required.every(supplies) && canArriveFirst(parent,selection,root)) return true;
+      continue;
+    }
+    pending.push(...parent.parents);
+  }
+  return false;
 }
 
 // A back edge reached only through this selection cannot supply its first import.
@@ -114,8 +132,8 @@ export function planDeferredVariants(initial,boundaries,demands,allowVariants) {
 function canSplit(variants,byVariant) {
   for (const variant of variants) {
     if (variant.partial) return false;
-    // A selected parent may only supply a descendant's read when every path to
-    // that same selection covers it. Never credit a later import in a cycle.
+    // The adapter can skip a whole covered payload, but cannot remove
+    // individual records from it at runtime.
     const pending = [...variant.deferred];
     const visited = new Set([variant.id]);
     while (pending.length) {
@@ -123,7 +141,8 @@ function canSplit(variants,byVariant) {
       if (visited.has(id)) continue;
       visited.add(id);
       const child = byVariant.get(id);
-      if (child.additional.some(name => variant.additional.includes(name))) return false;
+      const supplied = name => variant.additional.includes(name);
+      if (child.additional.some(supplied) && !child.additional.every(supplied)) return false;
       pending.push(...child.deferred);
     }
   }

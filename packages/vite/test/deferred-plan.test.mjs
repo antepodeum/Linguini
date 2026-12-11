@@ -22,11 +22,22 @@ test('prepared message facts intersect all parent paths and remain sound through
     assert.deepEqual(Object.fromEntries(plan.map(item => [item.id,item.available])),expected);
     assert.deepEqual(nodes,original,'planning must not mutate demand records');
   }
-  const cycle = [boundary('a',['one'],['b']),boundary('b',['one','two'],['a'])];
+  const cycle = [boundary('a',['one','extra'],['b']),boundary('b',['one','two'],['a'])];
   for (const [roots,partial] of [[['a'],false],[['a','b'],true]]) {
     const [first] = withPreparedMessages({messages:[],deferred:roots},cycle);
-    assert.deepEqual(first.additional,['one'],'the cycle cannot supply its own first read');
+    assert.deepEqual(first.additional,['one','extra'],'the cycle cannot supply its own first read');
     assert.equal(first.partial,partial,'only an independent path through b can supply one first');
+  }
+  const [covered]=withPreparedMessages({messages:[],deferred:['a','b']},[
+    boundary('a',['one'],['b']),boundary('b',['one','two'],['a']),
+  ]);
+  assert.deepEqual(covered.additional,['one'],'the independent direct import still needs one');
+  assert.equal(covered.partial,false,'the other entry supplies a complete covering payload');
+  for (const [messages,partial] of [[['one','two','three'],false],[['one'],true]]) {
+    const [leaf]=withPreparedMessages({messages:[],deferred:['leaf','parent']},[
+      boundary('leaf',['one','two']),boundary('transit',[],['leaf']),boundary('parent',messages,['transit']),
+    ]);
+    assert.equal(leaf.partial,partial,'a transit module must preserve the actual supplying payload');
   }
   assert.throws(() => withPreparedMessages({messages:[],deferred:[]},[
     boundary('a',['one'],['b']),boundary('b',['two'],['a']),
