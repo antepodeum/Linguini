@@ -546,11 +546,12 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       The English and French SSR fixture adds one message to its existing selected-locale
       file and passes the nine production site gates.
       Skeleton matching now supports contextual month/quarter and same-cycle hour aliases.
-      A missing field can use a typed calendar append pattern and label. Appended numeric
+      Missing fields use typed calendar append patterns and labels. Appended numeric
       weeks reuse the existing numeric week formatter and emit no cardinal dispatch.
-      The 390-case corpus covers six locales and six source paths. Three Russian alias
-      cases retain the pinned month width and record ICU's original output. All other
-      CLDR labels and patterns remain byte-identical after typing the append field tags.
+      The 450-case corpus covers six locales and six source paths. Three Russian alias
+      cases retain the pinned month width and record ICU's original output. For 60 combined
+      quarter/week cases ICU's best match drops one field. The corpus preserves those patterns
+      and checks both fields against ICU formatting with the explicit combined pattern.
       Supplemental day-period lookup now uses structural language parents rather than main-locale
       overrides (GEN-A108). Traditional Chinese and Latin Serbian retain their language rules;
       generated Traditional Chinese executes night/morning/afternoon boundaries and the optional

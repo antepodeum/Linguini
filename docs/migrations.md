@@ -45,7 +45,8 @@ label, or `Cm` to allow a localized period such as “in the afternoon.”
 ## Appended date fields
 
 Skeletons such as `yMdQ` and `yMdw` can add a quarter or week to the matched
-date layout. Rust callers of `CalendarFormatData::append_item` pass an enum
+date layout. Use `yMdQw` to include both, or `yMdQQQQwHm` for the full quarter name,
+week number and time. Rust callers of `CalendarFormatData::append_item` pass an enum
 variant such as `DateAppendField::Week`.
 
 ## Named date time zones

@@ -58,8 +58,21 @@ fn appended_date_fields_share_native_and_generated_skeleton_patterns() {
     assert_date_formatter_corpus(
         &corpus,
         &[
-            "yMdQ", "yMdQQQQ", "yMdw", "yMw", "Qd", "wEd", "yMdQHm", "Hs", "hs", "yLLL", "Ldd",
-            "Km", "km",
+            "yMdQ",
+            "yMdQQQQ",
+            "yMdw",
+            "yMw",
+            "Qd",
+            "wEd",
+            "yMdQHm",
+            "Hs",
+            "hs",
+            "yLLL",
+            "Ldd",
+            "Km",
+            "km",
+            "yMdQw",
+            "yMdQQQQwHm",
         ],
     );
 }

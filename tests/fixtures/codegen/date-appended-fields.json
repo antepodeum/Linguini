@@ -1,6 +1,7 @@
 {
   "oracle": "ICU 78.3 DateTimePatternGenerator, Gregorian UTC",
   "pinned_pattern_adjustment": "The Russian Md pattern preserves the pinned two-digit month under the Ldd alias. Original ICU results are retained on three samples.",
+  "multi_field_oracle": "Where ICU best match omits the week or quarter, SimpleDateFormat renders the explicit pattern composed from both individual matches.",
   "cases": [
     {"locale": "en", "skeleton": "yMdQ", "icu_pattern": "M/d/y ('quarter': Q)", "samples": [
       {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "1/1/2021 (quarter: 1)"},
@@ -547,6 +548,90 @@
       {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "١٢:٠٠"},
       {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "٢٣:٥٩"},
       {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "١٤:٥٥"}
+    ]},
+    {"locale": "en", "skeleton": "yMdQw", "icu_pattern": "M/d/y ('quarter': Q)", "explicit_pattern": "M/d/y ('quarter': Q) ('week': w)", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "1/1/2021 (quarter: 1) (week: 1)"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "2/29/2024 (quarter: 1) (week: 9)"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "6/30/2024 (quarter: 2) (week: 27)"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "10/13/2024 (quarter: 4) (week: 42)"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "12/31/2024 (quarter: 4) (week: 1)"}
+    ]},
+    {"locale": "en", "skeleton": "yMdQQQQwHm", "icu_pattern": "M/d/y ('week': w), HH:mm", "explicit_pattern": "M/d/y ('quarter': QQQQ) ('week': w), HH:mm", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "1/1/2021 (quarter: 1st quarter) (week: 1), 00:00"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "2/29/2024 (quarter: 1st quarter) (week: 9), 10:13"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "6/30/2024 (quarter: 2nd quarter) (week: 27), 12:00"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "10/13/2024 (quarter: 4th quarter) (week: 42), 23:59"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "12/31/2024 (quarter: 4th quarter) (week: 1), 14:55"}
+    ]},
+    {"locale": "fr", "skeleton": "yMdQw", "icu_pattern": "dd/MM/y ('trimestre': Q)", "explicit_pattern": "dd/MM/y ('trimestre': Q) ('semaine': w)", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "01/01/2021 (trimestre: 1) (semaine: 53)"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "29/02/2024 (trimestre: 1) (semaine: 9)"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "30/06/2024 (trimestre: 2) (semaine: 26)"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "13/10/2024 (trimestre: 4) (semaine: 41)"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "31/12/2024 (trimestre: 4) (semaine: 1)"}
+    ]},
+    {"locale": "fr", "skeleton": "yMdQQQQwHm", "icu_pattern": "dd/MM/y ('semaine': w) HH:mm", "explicit_pattern": "dd/MM/y ('trimestre': QQQQ) ('semaine': w) HH:mm", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "01/01/2021 (trimestre: 1er trimestre) (semaine: 53) 00:00"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "29/02/2024 (trimestre: 1er trimestre) (semaine: 9) 10:13"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "30/06/2024 (trimestre: 2e trimestre) (semaine: 26) 12:00"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "13/10/2024 (trimestre: 4e trimestre) (semaine: 41) 23:59"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "31/12/2024 (trimestre: 4e trimestre) (semaine: 1) 14:55"}
+    ]},
+    {"locale": "ja", "skeleton": "yMdQw", "icu_pattern": "y/M/d ('四半期': Q)", "explicit_pattern": "y/M/d ('四半期': Q) ('週': w)", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "2021/1/1 (四半期: 1) (週: 1)"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "2024/2/29 (四半期: 1) (週: 9)"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "2024/6/30 (四半期: 2) (週: 27)"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "2024/10/13 (四半期: 4) (週: 42)"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "2024/12/31 (四半期: 4) (週: 1)"}
+    ]},
+    {"locale": "ja", "skeleton": "yMdQQQQwHm", "icu_pattern": "y/M/d ('週': w) H:mm", "explicit_pattern": "y/M/d ('四半期': QQQQ) ('週': w) H:mm", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "2021/1/1 (四半期: 第1四半期) (週: 1) 0:00"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "2024/2/29 (四半期: 第1四半期) (週: 9) 10:13"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "2024/6/30 (四半期: 第2四半期) (週: 27) 12:00"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "2024/10/13 (四半期: 第4四半期) (週: 42) 23:59"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "2024/12/31 (四半期: 第4四半期) (週: 1) 14:55"}
+    ]},
+    {"locale": "hi", "skeleton": "yMdQw", "icu_pattern": "d/M/y ('तिमाही': Q)", "explicit_pattern": "d/M/y ('तिमाही': Q) ('सप्ताह': w)", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "1/1/2021 (तिमाही: 1) (सप्ताह: 1)"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "29/2/2024 (तिमाही: 1) (सप्ताह: 9)"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "30/6/2024 (तिमाही: 2) (सप्ताह: 27)"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "13/10/2024 (तिमाही: 4) (सप्ताह: 42)"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "31/12/2024 (तिमाही: 4) (सप्ताह: 1)"}
+    ]},
+    {"locale": "hi", "skeleton": "yMdQQQQwHm", "icu_pattern": "d/M/y ('सप्ताह': w), HH:mm", "explicit_pattern": "d/M/y ('तिमाही': QQQQ) ('सप्ताह': w), HH:mm", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "1/1/2021 (तिमाही: पहली तिमाही) (सप्ताह: 1), 00:00"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "29/2/2024 (तिमाही: पहली तिमाही) (सप्ताह: 9), 10:13"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "30/6/2024 (तिमाही: दूसरी तिमाही) (सप्ताह: 27), 12:00"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "13/10/2024 (तिमाही: चौथी तिमाही) (सप्ताह: 42), 23:59"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "31/12/2024 (तिमाही: चौथी तिमाही) (सप्ताह: 1), 14:55"}
+    ]},
+    {"locale": "ru", "skeleton": "yMdQw", "icu_pattern": "dd.MM.y ('квартал': Q)", "explicit_pattern": "dd.MM.y ('квартал': Q) ('неделя': w)", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "01.01.2021 (квартал: 1) (неделя: 53)"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "29.02.2024 (квартал: 1) (неделя: 9)"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "30.06.2024 (квартал: 2) (неделя: 26)"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "13.10.2024 (квартал: 4) (неделя: 41)"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "31.12.2024 (квартал: 4) (неделя: 1)"}
+    ]},
+    {"locale": "ru", "skeleton": "yMdQQQQwHm", "icu_pattern": "dd.MM.y ('неделя': w), HH:mm", "explicit_pattern": "dd.MM.y ('квартал': QQQQ) ('неделя': w), HH:mm", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "01.01.2021 (квартал: 1-й квартал) (неделя: 53), 00:00"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "29.02.2024 (квартал: 1-й квартал) (неделя: 9), 10:13"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "30.06.2024 (квартал: 2-й квартал) (неделя: 26), 12:00"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "13.10.2024 (квартал: 4-й квартал) (неделя: 41), 23:59"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "31.12.2024 (квартал: 4-й квартал) (неделя: 1), 14:55"}
+    ]},
+    {"locale": "ar-EG", "skeleton": "yMdQw", "icu_pattern": "d‏/M‏/y ('ربع السنة': Q)", "explicit_pattern": "d‏/M‏/y ('ربع السنة': Q) ('الأسبوع': w)", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "١‏/١‏/٢٠٢١ (ربع السنة: ١) (الأسبوع: ١)"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "٢٩‏/٢‏/٢٠٢٤ (ربع السنة: ١) (الأسبوع: ٩)"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "٣٠‏/٦‏/٢٠٢٤ (ربع السنة: ٢) (الأسبوع: ٢٧)"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "١٣‏/١٠‏/٢٠٢٤ (ربع السنة: ٤) (الأسبوع: ٤٢)"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "٣١‏/١٢‏/٢٠٢٤ (ربع السنة: ٤) (الأسبوع: ١)"}
+    ]},
+    {"locale": "ar-EG", "skeleton": "yMdQQQQwHm", "icu_pattern": "d‏/M‏/y ('الأسبوع': w)، HH:mm", "explicit_pattern": "d‏/M‏/y ('ربع السنة': QQQQ) ('الأسبوع': w)، HH:mm", "samples": [
+      {"input": 1609459200000, "iso": "2021-01-01T00:00:00Z", "expected": "١‏/١‏/٢٠٢١ (ربع السنة: الربع الأول) (الأسبوع: ١)، ٠٠:٠٠"},
+      {"input": 1709201639000, "iso": "2024-02-29T10:13:59Z", "expected": "٢٩‏/٢‏/٢٠٢٤ (ربع السنة: الربع الأول) (الأسبوع: ٩)، ١٠:١٣"},
+      {"input": 1719748801000, "iso": "2024-06-30T12:00:01Z", "expected": "٣٠‏/٦‏/٢٠٢٤ (ربع السنة: الربع الثاني) (الأسبوع: ٢٧)، ١٢:٠٠"},
+      {"input": 1728863968000, "iso": "2024-10-13T23:59:28Z", "expected": "١٣‏/١٠‏/٢٠٢٤ (ربع السنة: الربع الرابع) (الأسبوع: ٤٢)، ٢٣:٥٩"},
+      {"input": 1735656900000, "iso": "2024-12-31T14:55:00Z", "expected": "٣١‏/١٢‏/٢٠٢٤ (ربع السنة: الربع الرابع) (الأسبوع: ١)، ١٤:٥٥"}
     ]}
   ]
 }
