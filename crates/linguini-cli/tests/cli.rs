@@ -1505,6 +1505,25 @@ for (const locale of ['en','ru']) {
   await prepareLinguini(locale);
   const path=manifest.messages['main.summary'].locales[locale].module;
   const physical=(await import('./generated/'+path)).message;
+  for (const message of [createLinguini(locale).main.summary,physical]) {
+    const original = RegExp.prototype.exec;
+    let parses = 0;
+    RegExp.prototype.exec = function (text) {
+      if (text === '000001') parses++;
+      return original.call(this,text);
+    };
+    try {
+      assert.equal(message('apple','000001'),'one|one|ONE|ONE_NOM|one');
+      assert.equal(parses,1);
+      assert.equal(message({fruit:'apple',count:'000001'}),'one|one|ONE|ONE_NOM|one');
+      assert.equal(parses,2);
+    } finally { RegExp.prototype.exec = original; }
+    let reads = 0;
+    const varying = {toString() { return String(++reads); }};
+    assert.equal(message('apple',varying),locale === 'en'
+      ? 'one|other|OTHER|OTHER_NOM|other' : 'one|few|OTHER|OTHER_NOM|many');
+    assert.equal(reads,5);
+  }
   for (const count of [1,2,1.5]) {
     const category=count===1?'one':locale==='ru'&&count===2?'few':'other';
     const expected=[category,category,count===1?'ONE':'OTHER',count===1?'ONE_NOM':'OTHER_NOM',category].join('|');

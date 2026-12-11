@@ -274,6 +274,48 @@ fn is_plural_intrinsic_call(expression: &IrExpression) -> bool {
         && is_plural_intrinsic(&expression.path[0])
 }
 
+/// A direct argument read, with no property access, nested call, or formatting.
+pub fn direct_plural_input(expression: &IrExpression) -> Option<&str> {
+    let [argument] = expression.arguments.as_slice() else {
+        return None;
+    };
+    let [name] = argument.path.as_slice() else {
+        return None;
+    };
+    (is_plural_intrinsic_call(expression)
+        && argument.kind == IrExpressionKind::Reference
+        && argument.formatters.is_empty())
+    .then_some(name)
+}
+
+/// Collect repeated classifications within one straight-line text expression.
+/// The backend must still preserve observable conversions of non-primitive inputs.
+pub fn repeated_plural_inputs(text: &IrText) -> BTreeSet<&str> {
+    fn visit<'a>(
+        expression: &'a IrExpression,
+        seen: &mut BTreeSet<&'a str>,
+        repeated: &mut BTreeSet<&'a str>,
+    ) {
+        if let Some(name) = direct_plural_input(expression) {
+            if !seen.insert(name) {
+                repeated.insert(name);
+            }
+        } else {
+            for argument in &expression.arguments {
+                visit(argument, seen, repeated);
+            }
+        }
+    }
+    let mut seen = BTreeSet::new();
+    let mut repeated = BTreeSet::new();
+    for part in &text.parts {
+        if let IrTextPart::Placeholder(expression) = part {
+            visit(expression, &mut seen, &mut repeated);
+        }
+    }
+    repeated
+}
+
 fn expression_type(
     expression: &IrExpression,
     context: &BTreeMap<String, String>,

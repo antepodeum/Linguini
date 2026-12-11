@@ -100,7 +100,7 @@ fn expression_names(expression: &IrExpression, used: &mut BTreeSet<String>) {
     }
 }
 
-fn text_names(text: &linguini_ir::IrText, used: &mut BTreeSet<String>) {
+pub(super) fn text_names(text: &linguini_ir::IrText, used: &mut BTreeSet<String>) {
     for part in &text.parts {
         if let IrTextPart::Placeholder(expression) = part {
             expression_names(expression, used);

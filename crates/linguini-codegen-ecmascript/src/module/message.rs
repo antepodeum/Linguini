@@ -361,7 +361,7 @@ fn emit_message_module(
             output.push_str(&crate::templates::render(
                 "module/constant",
                 minijinja::context! {
-                    exported => true, name => "message", value => body,
+                    exported => true, name => "message", value => body.expression,
                     callable => emission == MessageModuleEmission::Standalone, blank_line => false,
                 },
             ));
@@ -372,7 +372,7 @@ fn emit_message_module(
                 "module/message",
                 minijinja::context! {
                     name => "message", parameters => "",
-                    normalization => call_signature.direct_bindings_statement(), body, blank_line => false,
+                    normalization => body.bindings(call_signature.direct_bindings_statement()), body => body.expression, blank_line => false,
                 },
             ));
         }

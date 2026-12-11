@@ -56,9 +56,9 @@ pub use dispatch::{form_dispatch_plan, function_dispatch_plan};
 pub use form_demand::{independent_form_attribute_names, FormAttributeDemand, FormTablePlan};
 pub use linguini_core::UtcOffset;
 pub use requirements::{
-    expression_has_string_result, formatter_requirements, module_uses_inline_functions,
-    plural_category_demand, plural_required, FormatterRequirements, PluralCategoryDemand,
-    StringResultFacts,
+    direct_plural_input, expression_has_string_result, formatter_requirements,
+    module_uses_inline_functions, plural_category_demand, plural_required, repeated_plural_inputs,
+    FormatterRequirements, PluralCategoryDemand, StringResultFacts,
 };
 pub use types::{expression_value_type, resolve_type_name, TypeModel};
 pub use week_date::{week_date_request_plan, WeekDateKind, WeekDatePlan};

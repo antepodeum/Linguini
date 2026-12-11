@@ -2,6 +2,41 @@ use super::*;
 use crate::test_runtime::root_project_files;
 
 #[test]
+fn repeated_plural_calls_keep_evaluation_order_and_per_argument_identity() {
+    let (files, physical) = root_project_files(
+        "ru",
+        "root(left_category: String, left: Number, right: Number)\n",
+        concat!(
+            "let right_is_primitive = suffix\n",
+            "fn Echo(value: Plural) { _ => {value} }\n",
+            "root = {left_category}|{Plural(left)}|{Echo(Plural(right))}|",
+            "{Plural(left)}|{Plural(right)}|{right_is_primitive}\n",
+        ),
+    );
+    let script = format!(
+        r#"
+import assert from 'node:assert/strict';
+const ordinary = (await import('./locales/ru.js')).root;
+const physical = (await import({physical:?})).message;
+const standalone = (await import('./standalone.js')).message;
+for (const render of [ordinary, physical, standalone]) {{
+  assert.equal(render('test', '21', 32n), 'test|one|few|one|few|suffix');
+  assert.equal(render({{left_category:'next', left:'1.0', right:'many'}}), 'next|other|many|other|many|suffix');
+  const expected = new Error('first coercion');
+  assert.throws(() => render({{toString() {{ throw expected; }}}}, 'invalid', 2), e => e === expected);
+  const order = [];
+  const left = Object.assign(() => {{}}, {{toString() {{ order.push('left'); return '1'; }}}});
+  const right = {{toString() {{ order.push('right'); if (order.length === 4) throw expected; return '2'; }}}};
+  assert.throws(() => render('test', left, right), e => e === expected);
+  assert.deepEqual(order,['left','right','left','right']);
+}}
+console.log('verified');
+"#
+    );
+    assert_eq!(execute_project(&files, &script), "verified");
+}
+
+#[test]
 fn standalone_plural_closures_share_demand_and_preserve_full_module_observations() {
     for locale in ["ru", "en", "ja", "da", "lt", "lv", "mk", "sr", "is"] {
         for (body, root, reduced) in [

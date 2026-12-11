@@ -2849,6 +2849,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      Explicit `Plural(count)` uses of a primitive message parameter share the first result.
+      The five-use forwarding fixture parses once per call, preserves five observable object
+      conversions, and adds 18–23 Brotli bytes on Vite 7/8. Separate implicit selectors inside
+      different callees still normalize independently.
       Ordinary decimals skip concatenation and splitting. The two-formatter Russian consumer
       saves 51 and 54 Brotli bytes on Vite 7 and 8. All 72,093 parser and formatter
       comparisons preserve results and errors, including the expansion limits.

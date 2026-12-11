@@ -381,7 +381,7 @@ fn emit_message_function(
         emit_docs(&signature.docs, "", output);
         output.push_str(&crate::templates::render(
             "module/constant",
-            minijinja::context! { exported => export.is_direct(), name, value => body, blank_line => export.is_direct() },
+            minijinja::context! { exported => export.is_direct(), name, value => body.expression, blank_line => export.is_direct() },
         ));
     } else {
         {
@@ -392,7 +392,7 @@ fn emit_message_function(
             minijinja::context! {
                 name, exported => export.is_direct(), blank_line => export.is_direct(),
                 parameters => "",
-                normalization => call_signature.direct_bindings_statement(), body,
+                normalization => body.bindings(call_signature.direct_bindings_statement()), body => body.expression,
             },
         ));
     }
@@ -460,23 +460,24 @@ fn group_property_value(
     facts: &ExpressionFacts,
 ) -> String {
     let call_signature = implementation_signature(signature, options, facts);
+    let body = message_body(
+        schema,
+        signature,
+        implementation,
+        options,
+        facts,
+        &call_signature,
+    );
     if !call_signature.is_parameterized() {
-        message_body(
-            schema,
-            signature,
-            implementation,
-            options,
-            facts,
-            &call_signature,
-        )
+        body.expression
     } else {
         crate::templates::render(
             "module/message_property",
             minijinja::context! {
                 callable_type => call_signature.javascript_callable_type(),
                 parameters => call_signature.implementation_rest_params(),
-                normalization => call_signature.normalized_bindings_statement(),
-                body => message_body(schema, signature, implementation, options, facts, &call_signature),
+                normalization => body.bindings(call_signature.normalized_bindings_statement()),
+                body => body.expression,
             },
         )
         .trim_end()
@@ -493,15 +494,31 @@ pub(crate) fn implementation_signature(
         .avoid_reserved_bindings(facts.reserved_bindings(), &options.plural_function)
 }
 
-pub(crate) fn message_body(
+#[derive(Default)]
+pub(super) struct MessageBody {
+    declarations: String,
+    pub(super) expression: String,
+}
+
+impl MessageBody {
+    pub(super) fn bindings(&self, mut parameters: String) -> String {
+        if !self.declarations.is_empty() {
+            parameters.push('\n');
+            parameters.push_str(&self.declarations);
+        }
+        parameters
+    }
+}
+
+pub(super) fn message_body(
     schema: &IrModule,
     signature: &IrMessage,
     implementation: &IrMessage,
     options: &EcmaOptions,
     facts: &ExpressionFacts,
     call_signature: &MessageCallSignature,
-) -> String {
-    let context = ExpressionScope::new(
+) -> MessageBody {
+    let mut context = ExpressionScope::new(
         signature
             .parameters
             .iter()
@@ -515,13 +532,22 @@ pub(crate) fn message_body(
             }),
     );
     let default_formatters = parameter_formatters(schema, signature);
-    implementation
-        .body
-        .as_ref()
-        .map(|body| {
-            text_expression_with_context(body, &context, &default_formatters, options, facts)
-        })
-        .unwrap_or_else(|| "\"\"".to_owned())
+    let Some(body) = &implementation.body else {
+        return MessageBody {
+            expression: super::names::string_literal(""),
+            ..Default::default()
+        };
+    };
+    MessageBody {
+        declarations: context.plan_plural_bindings(body, &options.plural_function),
+        expression: text_expression_with_context(
+            body,
+            &context,
+            &default_formatters,
+            options,
+            facts,
+        ),
+    }
 }
 
 fn message_implementation<'a>(module: &'a IrModule, name: &str) -> Option<&'a IrMessage> {

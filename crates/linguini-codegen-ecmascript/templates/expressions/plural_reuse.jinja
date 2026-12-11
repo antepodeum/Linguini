@@ -1,0 +1,7 @@
+{% macro bindings(parameter, reusable, category) -%}
+const {{ reusable }} = typeof {{ parameter }} !== "object" && typeof {{ parameter }} !== "function";
+let {{ category }};
+{%- endmacro %}
+
+{% macro first(category, call) %}({{ category }} = {{ call }}){% endmacro %}
+{% macro later(reusable, category, call) %}({{ reusable }} ? {{ category }} : {{ call }}){% endmacro %}

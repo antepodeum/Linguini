@@ -68,6 +68,11 @@ template_macros!(fraction, "formatters/number_fraction", {
     trim_after(minimum: u8, input: &str, reuse_input: bool),
 });
 
+template_macros!(plural_reuse, "expressions/plural_reuse", {
+    bindings(parameter: &str, reusable: &str, category: &str),
+    first(category: &str, call: &str), later(reusable: &str, category: &str, call: &str),
+});
+
 template_macros!(whole_tail, "plural/operands/whole_integer_tail", {
     one(assign: bool), two(assign: bool), many(assign: bool, width: usize),
 });
@@ -172,6 +177,7 @@ fn environment() -> &'static EcmaTemplateEngine {
     ENVIRONMENT.get_or_init(|| {
         let sources = templates![
             "module/edge",
+            "expressions/plural_reuse",
             "types/host",
             "types/documentation",
             "types/object",

@@ -420,6 +420,28 @@ GEN-A11 and GEN-A10 findings. Repeated date getters cannot be blindly cached: th
 coercer returns a supplied `Date` object, so overridden getters can be observable. Raw input
 coercion and validation also remain necessary; they are not runtime parsing of CLDR patterns.
 
+## Repeated explicit plural calls
+
+The forwarding fixture passes the same `Plural(count)` to two functions, two forms,
+and an inline binding. The generated message classifies `"000001"` once per call.
+Objects whose coercion returns successive values still produce five separate results.
+The first conversion remains after any earlier argument evaluation or property access.
+
+The comparison uses identical physical consumers with and without the local category
+binding. Seven alternating 50,000-call batches after warmup measured the median time
+for the complete message with `"234.00"`. Times are local to this run.
+
+| Consumer | Brotli bytes before → after | Microseconds per call before → after |
+| --- | ---: | ---: |
+| English, Vite 7.3.3 | 695 → 718 | 2.311 → 0.612 |
+| English, Vite 8.0.13 | 675 → 695 | 2.567 → 0.642 |
+| Russian, Vite 7.3.3 | 748 → 770 | 1.194 → 0.336 |
+| Russian, Vite 8.0.13 | 732 → 750 | 1.331 → 0.340 |
+
+The extra bytes preserve coercion of caller objects and functions. Single uses emit
+no guard or temporary. Independent implicit selectors in different callees are outside
+this measurement.
+
 ## Compiled Gregorian week wording
 
 The canonical `yw` request resolves CLDR's count-specific patterns during generation. Its numeric

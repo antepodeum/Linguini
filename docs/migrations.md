@@ -1018,6 +1018,10 @@ forwarding through named functions, and captured inline values. Classified value
 from `Number`/`Decimal`; numeric parameters and the numeric-only `Plural(...)` intrinsic still
 reject them. No syntax, runtime representation, or public message signature changes are required.
 
+Regenerate messages that use `Plural(count)` several times to reuse the category of a
+primitive argument within that call. The first conversion still happens at its original
+position. Objects and functions are converted separately at each use.
+
 ## Function-call and parameter scope
 
 Regenerate output when using the backend API with unqualified named functions whose names also

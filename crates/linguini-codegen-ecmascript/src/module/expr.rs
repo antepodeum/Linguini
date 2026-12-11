@@ -277,7 +277,8 @@ fn unformatted_expression_value(
         .iter()
         .map(|argument| expression_value(argument, context, options, facts))
         .collect::<Vec<_>>();
-    ExpressionFragment::Call.render(minijinja::context! { path, arguments })
+    let call = ExpressionFragment::Call.render(minijinja::context! { path, arguments });
+    context.plural_call(expression, call)
 }
 
 pub(super) fn function_dispatch_body(
