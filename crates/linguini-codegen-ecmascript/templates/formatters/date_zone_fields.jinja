@@ -1,4 +1,6 @@
-  const offsetSeconds = {{ zone.binding }}(timestamp{% if zone.needs_year %}, date{% endif %});
+{% if zone.cutoff is defined %}  const offsetSeconds = timestamp < {{ zone.cutoff }} ? {{ zone.before }} : {{ zone.after }};
+{% else %}  const offsetSeconds = {{ zone.binding }}(timestamp{% if zone.needs_year %}, date{% endif %});
+{% endif -%}
 {% if clock.offset.day or clock.offset.hours or clock.offset.minute or clock.offset.second or clock.julian_day %}  const localTimestamp = timestamp + offsetSeconds * 1000;
   const localDay = Math.floor(localTimestamp / 86400000);
 {% endif %}{% if clock.offset.hours or clock.offset.minute or clock.offset.second %}  const localTime = localTimestamp - localDay * 86400000;

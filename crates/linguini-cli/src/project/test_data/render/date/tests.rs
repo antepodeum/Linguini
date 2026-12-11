@@ -73,6 +73,24 @@ fn date_samples_use_selected_requests_and_preserve_input_validation() {
         ),
         ("en", "1970-01-01", vec![("skeleton", "XXX")], "Z"),
         (
+            "en",
+            "1883-11-18T16:59:59.999Z",
+            vec![("skeleton", "ms"), ("time_zone", "America/New_York")],
+            "03:57",
+        ),
+        (
+            "en",
+            "1883-11-18T17:00:00Z",
+            vec![("skeleton", "ms"), ("time_zone", "America/New_York")],
+            "00:00",
+        ),
+        (
+            "en",
+            "2024-07-04T00:00:00Z",
+            vec![("skeleton", "ms"), ("time_zone", "Australia/Lord_Howe")],
+            "30:00",
+        ),
+        (
             "ar-EG",
             "1970-01-01",
             vec![("skeleton", "x"), ("time_zone", "-08:00")],

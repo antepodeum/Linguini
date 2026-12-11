@@ -8,6 +8,16 @@ pub(super) fn share_offset_binding(
     formatter: &str,
     shared: &mut Vec<(ZoneOffsetPlan, String)>,
 ) -> (Value, String) {
+    if let (None, [change]) = (plan.recurring, plan.changes.as_slice()) {
+        return (
+            context! {
+                cutoff => change.unix_seconds * 1000,
+                before => plan.initial_seconds,
+                after => change.offset_seconds,
+            },
+            String::new(),
+        );
+    }
     let (binding, source) =
         if let Some((_, name)) = shared.iter().find(|(existing, _)| existing == plan) {
             (name.clone(), String::new())

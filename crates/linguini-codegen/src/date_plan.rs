@@ -98,7 +98,7 @@ pub struct DatePatternPlan {
     /// Offset needed by retained fields; zero when those fields are offset-independent.
     /// Zone labels have already become literal parts.
     pub utc_offset: linguini_core::UtcOffset,
-    /// The selected historical/recurring offset program, if any retained part uses it.
+    /// Effective offsets for the retained fields. Partial clocks can omit whole hours or minutes.
     pub zone_offsets: Option<ZoneOffsetPlan>,
     /// Selected week rules, present only for `Y`, `w`, or `W` fields.
     pub week: Option<crate::GregorianWeekYearPlan>,
@@ -233,17 +233,33 @@ impl DatePatternPlan {
             zone.utc_offset,
             zone.offsets,
         )?;
-        if plan.offset_fields() == DateOffsetFields::default()
-            && !plan.fields.contains(&Field::JulianDay)
-            && !plan
+        plan.specialize_offsets();
+        Ok(plan)
+    }
+
+    fn specialize_offsets(&mut self) {
+        if self.fields.contains(&Field::JulianDay)
+            || self
                 .parts
                 .iter()
                 .any(|part| matches!(part, DateFormatPart::OffsetLiteral(_)))
         {
-            plan.utc_offset = UtcOffset::default();
-            plan.zone_offsets = None;
+            return;
         }
-        Ok(plan)
+        let fields = self.offset_fields();
+        if fields == DateOffsetFields::default() {
+            self.utc_offset = UtcOffset::default();
+            self.zone_offsets = None;
+        } else if !fields.civil && !fields.weekday && !fields.hour {
+            let Some(zone) = &mut self.zone_offsets else {
+                return;
+            };
+            zone.retain_clock_remainder(if fields.minute { 3600 } else { 60 });
+            if let Some(offset) = zone.fixed_offset() {
+                self.utc_offset = offset;
+                self.zone_offsets = None;
+            }
+        }
     }
 
     /// Whether retained clock/day-period fields need the hour before offset carry.

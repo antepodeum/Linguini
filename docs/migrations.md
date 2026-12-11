@@ -18,6 +18,9 @@ zone name, `VVV` for the localized city, and `VVVV` for a location label such as
 `Germany Time`. Use `HmVVV` to show the city alongside a 24-hour clock.
 Standalone and clock skeletons also accept `z` through `zzzz`, `v`, and `vvvv`.
 Minute and second skeletons such as `msXXX` can include a zone without adding an hour.
+Rust consumers of `DatePatternPlan` should use `ZoneOffsetPlan::for_zone` for the
+full UTC offset. A partial clock's plan now retains only the offset components
+that affect its fields.
 
 ## Deferred messages on locale changes
 

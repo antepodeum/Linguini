@@ -3234,3 +3234,23 @@ integer-arithmetic tests also exercise both scales with fractional and integer o
 
 Timings are local medians of eleven alternating 100,000-call batches. The byte counts
 apply to the isolated consumer. A page using other number styles can share helpers.
+
+## Partial clocks in named zones
+
+The compiler reduces offsets modulo one hour for minute displays and modulo one
+minute for seconds alone. New York needs just the 1883 local mean time cutover.
+Lord Howe still needs its recurring half-hour change. Adding an offset label
+keeps New York's complete history.
+
+| Consumer | Vite 7.3.3 Brotli bytes | Vite 8.0.13 Brotli bytes |
+| --- | ---: | ---: |
+| New York, `s` | 1,425 → 669 | 1,379 → 635 |
+| New York, `ms` | 1,469 → 711 | 1,422 → 679 |
+| London, `ms` | 1,562 → 709 | 1,524 → 681 |
+| Lord Howe, `ms` | 1,188 → 1,136 | 1,137 → 1,099 |
+| New York, `msXXX` | 1,488 → 1,488 | 1,441 → 1,441 |
+
+Each build bundled nine individual message entry points for seven zones. All
+18,126 results per Vite version matched the previous implementation, including
+both TimeClip limits. The shared planner also checks each historical boundary and
+400 years of future rule boundaries against the pinned time-zone database.

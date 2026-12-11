@@ -28,16 +28,7 @@ impl ResolvedZone {
             DateZone::Named(id) => {
                 let plan = ZoneOffsetPlan::for_zone(id)
                     .ok_or(DatePatternError::UnsupportedTimeZone { name: id.name() })?;
-                let fixed = (plan.changes.is_empty()
-                    && plan.recurring.is_none()
-                    && plan.initial_seconds % 60 == 0)
-                    .then(|| {
-                        i16::try_from(plan.initial_seconds / 60)
-                            .ok()
-                            .and_then(UtcOffset::from_minutes)
-                    })
-                    .flatten();
-                match fixed {
+                match plan.fixed_offset() {
                     Some(offset) => (offset, None),
                     None => (UtcOffset::default(), Some(plan)),
                 }

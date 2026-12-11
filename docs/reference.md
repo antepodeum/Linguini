@@ -755,6 +755,8 @@ surface. Current guarantees are:
   `5時30分00秒 GMT+05:30`, while `Hmsvvvv` gives `5:30:00 GMT+05:30`.
   You can also show the minute (`m`), second (`s`), or both without the hour.
   For example, English `msXXX` gives `30:00 +05:30` at the same instant.
+  For `ms` alone, the compiler drops whole-hour time changes. Half-hour changes
+  such as daylight saving on Lord Howe Island still affect the displayed minute.
   The offset selects output fields; it does not change how input strings identify an instant.
   Date-only and zone-less inputs still identify UTC instants. `"+00:00"` and `"-00:00"` share
   default UTC output. Calendar dates, eras, week numbering, and day periods use the selected

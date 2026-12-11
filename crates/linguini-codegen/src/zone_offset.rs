@@ -1,6 +1,7 @@
 //! Reduce a pinned IANA zone to seconds of offset, keeping only changes that affect fields.
 
 use linguini_core::formatting::IanaZone;
+use linguini_core::UtcOffset;
 use tz::timezone::{AlternateTime, RuleDay, TransitionRule};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -172,6 +173,38 @@ impl ZoneOffsetPlan {
         }
     }
 
+    pub(crate) fn fixed_offset(&self) -> Option<UtcOffset> {
+        if !self.changes.is_empty() || self.recurring.is_some() || self.initial_seconds % 60 != 0 {
+            return None;
+        }
+        UtcOffset::from_minutes(i16::try_from(self.initial_seconds / 60).ok()?)
+    }
+
+    /// Full hours cannot affect a minute display, nor full minutes a second display.
+    /// Transition instants have already been converted to UTC and stay unchanged.
+    pub(crate) fn retain_clock_remainder(&mut self, period: i32) {
+        self.initial_seconds = self.initial_seconds.rem_euclid(period);
+        let mut previous = self.initial_seconds;
+        self.changes.retain_mut(|change| {
+            change.offset_seconds = change.offset_seconds.rem_euclid(period);
+            let distinct = change.offset_seconds != previous;
+            previous = change.offset_seconds;
+            distinct
+        });
+        if let Some(mut rule) = self.recurring.take() {
+            rule.standard_seconds = rule.standard_seconds.rem_euclid(period);
+            rule.daylight_seconds = rule.daylight_seconds.rem_euclid(period);
+            if rule.standard_seconds != rule.daylight_seconds {
+                self.recurring = Some(rule);
+            } else if let Some(first) = rule.first_second {
+                self.add_change(first, rule.standard_seconds);
+            } else {
+                self.initial_seconds = rule.standard_seconds;
+                self.changes.clear();
+            }
+        }
+    }
+
     pub fn offsets(&self) -> impl Iterator<Item = i32> + '_ {
         std::iter::once(self.initial_seconds)
             .chain(self.changes.iter().map(|change| change.offset_seconds))
@@ -215,13 +248,33 @@ mod tests {
             let source = tzdb_data::find_tz(name.as_bytes()).unwrap();
             let plan = ZoneOffsetPlan::for_zone(id).unwrap_or_else(|| panic!("{name}"));
             assert!(plan.offsets().all(|offset| offset.abs() < 86_400), "{name}");
+            let clocks = [60, 3600].map(|period| {
+                let mut clock = plan.clone();
+                clock.retain_clock_remainder(period);
+                let mut previous = clock.initial_seconds;
+                for change in &clock.changes {
+                    assert_ne!(previous, change.offset_seconds, "{name} mod {period}");
+                    previous = change.offset_seconds;
+                }
+                if let Some(rule) = clock.recurring {
+                    assert_ne!(
+                        rule.standard_seconds, rule.daylight_seconds,
+                        "{name} mod {period}"
+                    );
+                }
+                (period, clock)
+            });
             let compare = |seconds| {
                 let year = tz::UtcDateTime::from_timespec(seconds, 0).unwrap().year();
-                assert_eq!(
-                    plan.offset_at(seconds, year),
-                    source.find_local_time_type(seconds).unwrap().ut_offset(),
-                    "{name} @ {seconds}"
-                );
+                let offset = source.find_local_time_type(seconds).unwrap().ut_offset();
+                assert_eq!(plan.offset_at(seconds, year), offset, "{name} @ {seconds}");
+                for (period, clock) in &clocks {
+                    assert_eq!(
+                        clock.offset_at(seconds, year),
+                        offset.rem_euclid(*period),
+                        "{name} @ {seconds} mod {period}"
+                    );
+                }
             };
             for seconds in [-8_640_000_000_000, 0, 8_640_000_000_000] {
                 compare(seconds);

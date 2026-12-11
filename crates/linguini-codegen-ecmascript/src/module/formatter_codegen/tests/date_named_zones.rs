@@ -33,6 +33,54 @@ console.log([{short}(0), {long}(0), {city}(0), {location}(0)].join('|'));
 }
 
 #[test]
+fn partial_clocks_keep_only_observable_offset_changes() {
+    let clock = |zone, skeleton| {
+        request(
+            IrFormatterKind::Date,
+            &[("skeleton", skeleton), ("time_zone", zone)],
+        )
+    };
+    let requests = ["s", "ms"].map(|skeleton| clock("America/New_York", skeleton));
+    let source = formatter_data_declaration("en", &requests, true);
+    for unused in [
+        "_transitions",
+        "getUTCFullYear",
+        "unixSeconds",
+        "startAnchor",
+    ] {
+        assert!(!source.contains(unused), "{unused}");
+    }
+    let [second, clock_ms] = requests.each_ref().map(formatter_binding);
+    assert_eq!(
+        execute(&format!(
+            r#"
+{source}
+console.log([-2717650800001, -2717650800000, 1710054000000]
+  .map(time => [{second}(time), {clock_ms}(time)].join('/')).join('|'));
+"#
+        )),
+        "57/03:57|0/00:00|0/00:00"
+    );
+
+    let requests = [
+        clock("Australia/Lord_Howe", "ms"),
+        clock("America/New_York", "msXXX"),
+    ];
+    let source = formatter_data_declaration("en", &requests, true);
+    let [island, labeled] = requests.each_ref().map(formatter_binding);
+    assert_eq!(
+        execute(&format!(
+            r#"
+{source}
+console.log([{island}(1710054000000), {island}(1720054000000),
+  {labeled}(-2717650800001), {labeled}(-2717650800000), {labeled}(1710054000000)].join('|'));
+"#
+        )),
+        "00:00|16:40|03:57 -04:56|00:00 -05:00|00:00 -04:00"
+    );
+}
+
+#[test]
 fn named_zone_lookups_are_shared_and_unused_lookups_are_eliminated() {
     let requests = [
         ("America/New_York", "Hm"),
