@@ -163,3 +163,34 @@ console.log('ok');
         assert_eq!(execute(&script), "ok", "{case}");
     }
 }
+
+mod name_slots {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/currency-name-slots.rs"
+    ));
+}
+
+#[test]
+fn currency_name_slots_emit_only_selected_names_and_padding() {
+    let mut bindings = DigitBindings::default();
+    let mut plans = Vec::new();
+    let mut source = String::new();
+    let mut checks = String::from("import assert from 'node:assert/strict';\n");
+    for (index, (model, samples)) in name_slots::cases().into_iter().enumerate() {
+        let name = format!("named{index}");
+        let plan = compile_number(model, &mut bindings);
+        source.push_str(&plan.render(&name, false));
+        plans.push(plan);
+        for &(input, expected) in samples {
+            checks.push_str(&format!("assert.equal({name}({input:?}), {expected:?});\n"));
+        }
+    }
+    source.push_str(&number_helpers(&plans));
+    for absent in ["¤", "Intl.", "pluralOperands", "CurrencyName"] {
+        assert!(!source.contains(absent), "{absent}");
+    }
+    source.push_str(&checks);
+    source.push_str("console.log('ok');\n");
+    assert_eq!(execute(&source), "ok");
+}

@@ -1,21 +1,12 @@
 //! Lower decisions directly from formatter-owned decimal digits.
 
 use super::{operands::Bindings, predicate, relation_test, take_moduli, NumericOperands};
-use linguini_codegen::{
-    CurrencyAffixSelection, DecimalPluralBranches, NumberAffixPlan, PluralRequirements,
-};
+use linguini_codegen::{DecimalPluralBranches, PluralRequirements};
 use minijinja::{context, Value};
-
-pub(crate) fn rounded_affix_selection(
-    selection: &CurrencyAffixSelection,
-    fallback: &NumberAffixPlan,
-) -> Value {
-    let (guards, branches) = rounded_selection(selection, affix_context);
-    context! { guards, branches, fallback => affix_context(fallback) }
-}
 
 pub(crate) fn rounded_selection<T>(
     selection: &DecimalPluralBranches<T>,
+    source: super::OperandSource,
     context_for: impl Fn(&T) -> Value,
 ) -> (Vec<Value>, Vec<Value>) {
     let all = PluralRequirements::for_relations(selection.guards.iter().chain(
@@ -27,7 +18,7 @@ pub(crate) fn rounded_selection<T>(
     ));
     let tail_digits = all.integer_tail_digits();
     let numbers = NumericOperands::for_requirements(&all);
-    let mut bindings = Bindings::new(tail_digits, numbers, false, true);
+    let mut bindings = Bindings::new(tail_digits, numbers, false, source);
     let mut defined_moduli = Vec::new();
     let mut project = |requirements: PluralRequirements| {
         let operands = bindings.emit(&requirements, false);
@@ -59,11 +50,4 @@ pub(crate) fn rounded_selection<T>(
         })
         .collect();
     (guards, branches)
-}
-
-fn affix_context(affix: &NumberAffixPlan) -> Value {
-    context! {
-        prefix => &affix.prefix, negative_prefix => &affix.negative_prefix,
-        suffix => &affix.suffix, negative_suffix => &affix.negative_suffix,
-    }
 }

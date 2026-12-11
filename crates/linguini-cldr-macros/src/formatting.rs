@@ -1461,6 +1461,7 @@ mod tests {
                     NumberAffixPart::PerMilleSymbol => NumberAffixPart::PerMilleSymbol,
                     NumberAffixPart::CurrencySymbol => NumberAffixPart::CurrencySymbol,
                     NumberAffixPart::CurrencyCode => NumberAffixPart::CurrencyCode,
+                    NumberAffixPart::CurrencyName => NumberAffixPart::CurrencyName,
                     NumberAffixPart::NarrowCurrencySymbol => NumberAffixPart::NarrowCurrencySymbol,
                 })
                 .collect(),
@@ -1831,7 +1832,7 @@ mod tests {
 
     #[test]
     fn currency_affix_parts_preserve_literal_and_marker_order() {
-        use linguini_cldr::NumberAffixPart::{CurrencySymbol, Literal};
+        use linguini_cldr::NumberAffixPart::{CurrencyName, CurrencySymbol, Literal};
         for (source, expected) in [
             ("'¤'¤0", vec![Literal("¤".to_owned()), CurrencySymbol]),
             ("¤'¤'0", vec![CurrencySymbol, Literal("¤".to_owned())]),
@@ -1841,6 +1842,11 @@ mod tests {
                 vec![CurrencySymbol, Literal("x".to_owned()), CurrencySymbol],
             ),
             ("'¤¤¤¤¤'0", vec![Literal("¤¤¤¤¤".to_owned())]),
+            ("'¤¤¤'¤¤¤0", vec![Literal("¤¤¤".to_owned()), CurrencyName]),
+            (
+                "¤¤¤'/'¤0",
+                vec![CurrencyName, Literal("/".to_owned()), CurrencySymbol],
+            ),
         ] {
             assert_eq!(
                 parse_number_pattern(source).unwrap().positive.prefix,
@@ -1852,7 +1858,7 @@ mod tests {
 
     #[test]
     fn unsupported_currency_display_widths_fail_instead_of_repeating_symbols() {
-        for width in [3, 4, 6, 7] {
+        for width in [4, 6, 7] {
             let marker = "¤".repeat(width);
             for source in [format!("{marker}0"), format!("0{marker}")] {
                 let error = parse_number_pattern(&source).err().unwrap();

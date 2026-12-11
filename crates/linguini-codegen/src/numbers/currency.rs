@@ -15,7 +15,8 @@ use linguini_core::formatting::{
 
 #[derive(Clone, Copy)]
 pub(super) struct CurrencyMarkers<'a> {
-    locale: &'a str,
+    pub(super) locale: &'a str,
+    pub(super) name: Option<&'a str>,
     pub(super) symbol: &'a str,
     pub(super) code: Option<&'a str>,
 }
@@ -24,6 +25,7 @@ impl<'a> CurrencyMarkers<'a> {
     pub(super) fn new(locale: &'a str, symbol: Option<&'a str>, code: Option<&'a str>) -> Self {
         Self {
             locale,
+            name: None,
             symbol: symbol.unwrap_or("¤"),
             code,
         }
@@ -205,6 +207,7 @@ fn currency_boundary_is_letter(
         | NumberAffixPart::PercentSymbol
         | NumberAffixPart::PerMilleSymbol => None,
         NumberAffixPart::CurrencySymbol => Some(letter_boundary(markers.symbol)),
+        NumberAffixPart::CurrencyName => markers.name.map(letter_boundary),
         NumberAffixPart::NarrowCurrencySymbol => markers.narrow().map(letter_boundary),
         // Resolved ISO currency codes consist of three ASCII letters.
         NumberAffixPart::CurrencyCode => Some(true),

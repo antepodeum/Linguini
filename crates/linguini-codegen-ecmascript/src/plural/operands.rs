@@ -9,6 +9,13 @@ use minijinja::context;
 use super::NumericOperands;
 use crate::templates::PluralOperandFragment as Fragment;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum OperandSource {
+    Parsed,
+    Rounded,
+    Scientific,
+}
+
 pub(super) struct Bindings {
     defined: BTreeSet<Fragment>,
     has_fraction: bool,
@@ -23,14 +30,19 @@ impl Bindings {
         integer_width: Option<usize>,
         numbers: NumericOperands,
         no_visible_fraction: bool,
-        rounded: bool,
+        source: OperandSource,
     ) -> Self {
         Self {
-            defined: BTreeSet::new(),
+            // Scientific formatters supply the displayed mantissa digits and decimal position.
+            defined: if source == OperandSource::Scientific {
+                BTreeSet::from([Fragment::Digits])
+            } else {
+                BTreeSet::new()
+            },
             has_fraction: false,
             integer_width,
             no_visible_fraction,
-            rounded,
+            rounded: source == OperandSource::Rounded,
             numbers,
         }
     }

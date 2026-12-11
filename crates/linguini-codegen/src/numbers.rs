@@ -221,16 +221,8 @@ impl NumberFormatPlan {
         rounding: Option<&str>,
     ) -> Option<Self> {
         let positive = &pattern.positive;
-        let affixes = NumberAffixPlan::resolve(
-            positive.prefix,
-            positive.suffix,
-            pattern
-                .negative
-                .as_ref()
-                .map(|part| (part.prefix, part.suffix)),
-            currency,
-            numbers,
-        )?;
+        let (affixes, currency_affixes) =
+            currency_units::pattern_affixes(pattern, currency, numbers)?;
         let grouping = match positive.primary_group_size {
             Some(primary) => {
                 let secondary = positive.secondary_group_size.unwrap_or(primary);
@@ -258,7 +250,7 @@ impl NumberFormatPlan {
         let scientific = NumberScientificPlan::for_pattern(positive, numbers, &rounding);
         Some(Self {
             affixes,
-            currency_affixes: None,
+            currency_affixes,
             compact: None,
             min_integer_digits: scientific
                 .as_ref()
@@ -322,6 +314,7 @@ fn resolve_affix(
                 NumberAffixPart::PerMilleSymbol => Some(numbers.per_mille_sign),
                 NumberAffixPart::CurrencySymbol => Some(currency.symbol),
                 NumberAffixPart::CurrencyCode => currency.code,
+                NumberAffixPart::CurrencyName => currency.name,
                 NumberAffixPart::NarrowCurrencySymbol => currency.narrow(),
             })
             .collect(),

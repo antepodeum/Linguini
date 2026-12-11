@@ -75,3 +75,19 @@ fn currency_previews_use_the_complete_pinned_letter_boundary_pattern() {
         );
     }
 }
+
+mod name_slots {
+    include!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/currency-name-slots.rs"
+    ));
+}
+
+#[test]
+fn currency_name_slots_use_the_rounded_visible_amount_and_selected_padding() {
+    for (plan, samples) in name_slots::cases() {
+        for &(input, expected) in samples {
+            assert_eq!(format_number_plan(input, &plan, "en").unwrap(), expected);
+        }
+    }
+}

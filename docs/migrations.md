@@ -79,6 +79,12 @@ Use `@currency(code = USD, display = name)` to print the localized currency name
 Rebuild generated output to use the new display option. The name follows the rounded
 displayed value, so the pinned currency precision also determines its cardinal form.
 
+## Native currency name slots
+
+Handle `NumberAffixPart::CurrencyName` in exhaustive matches. Use
+`NumberFormatPlan::new_with_currency_code` for patterns containing `¤¤¤`. The plan keeps
+the pattern's punctuation, word order, and explicit negative form.
+
 ## Compact currency notation
 
 Use `@currency(code = USD, style = compactShort)` for amounts such as `$1.3K`.

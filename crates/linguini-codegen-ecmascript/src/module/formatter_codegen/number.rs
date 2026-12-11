@@ -2,7 +2,7 @@
 
 use super::{number_output, DigitBindings};
 use linguini_cldr::NumberPaddingPosition;
-use linguini_codegen::{NumberFormatPlan, NumberPrecisionPlan};
+use linguini_codegen::{NumberAffixPlan, NumberFormatPlan, NumberPrecisionPlan};
 use minijinja::{context, Value};
 
 #[derive(Clone)]
@@ -64,7 +64,13 @@ pub(super) fn compile_number(
                 && plan.minimum_significant_digits() == Some(*minimum)
         })
         .map(|(_, maximum)| "0".repeat(usize::from(maximum) - 1));
-    let padding = number_padding_context(&plan);
+    let padding = number_padding_context(&plan, &plan.affixes).or_else(|| {
+        plan.currency_affixes
+            .as_ref()?
+            .branches
+            .iter()
+            .find_map(|(_, affixes)| number_padding_context(&plan, affixes))
+    });
     let output = number_output::layout(
         &plan,
         padding.as_ref().map(|(position, _)| *position),
@@ -80,10 +86,19 @@ pub(super) fn compile_number(
         )
     };
     let digit_helper = digit_bindings.binding(plan.digits);
-    let currency_affixes = plan
-        .currency_affixes
-        .as_deref()
-        .map(|selection| crate::plural::rounded_affix_selection(selection, &plan.affixes));
+    let currency_affixes = plan.currency_affixes.as_deref().map(|selection| {
+        let form = |affix: &NumberAffixPlan| {
+            let padding = number_padding_context(&plan, affix).map(|(_, values)| values);
+            affix_context(affix, padding)
+        };
+        let source = if scientific.is_some() {
+            crate::plural::OperandSource::Scientific
+        } else {
+            crate::plural::OperandSource::Rounded
+        };
+        let (guards, branches) = crate::plural::rounded_selection(selection, source, form);
+        context! { guards, branches, fallback => form(&plan.affixes) }
+    });
     let compact = plan
         .compact
         .as_deref()
@@ -126,7 +141,18 @@ pub(super) fn compile_number(
     }
 }
 
-fn number_padding_context(plan: &NumberFormatPlan) -> Option<(NumberPaddingPosition, Value)> {
+pub(super) fn affix_context(affix: &NumberAffixPlan, padding: Option<Value>) -> Value {
+    context! {
+        prefix => &affix.prefix, negative_prefix => &affix.negative_prefix,
+        suffix => &affix.suffix, negative_suffix => &affix.negative_suffix,
+        padding,
+    }
+}
+
+fn number_padding_context(
+    plan: &NumberFormatPlan,
+    affixes: &NumberAffixPlan,
+) -> Option<(NumberPaddingPosition, Value)> {
     let padding = plan.padding.as_ref()?;
     let exponent_sign_width = plan.scientific.as_ref().and_then(|scientific| {
         let positive = scientific.positive_sign.chars().count();
@@ -145,9 +171,8 @@ fn number_padding_context(plan: &NumberFormatPlan) -> Option<(NumberPaddingPosit
         usize::from(padding.width)
             .saturating_sub(prefix.chars().count() + suffix.chars().count() + scientific_width)
     };
-    let positive_width = available_width(&plan.affixes.prefix, &plan.affixes.suffix);
-    let negative_width =
-        available_width(&plan.affixes.negative_prefix, &plan.affixes.negative_suffix);
+    let positive_width = available_width(&affixes.prefix, &affixes.suffix);
+    let negative_width = available_width(&affixes.negative_prefix, &affixes.negative_suffix);
     if positive_width == 0 && negative_width == 0 {
         return None;
     }
@@ -158,6 +183,10 @@ fn number_padding_context(plan: &NumberFormatPlan) -> Option<(NumberPaddingPosit
         padding.position,
         context! {
             character => padding.character.to_string(), positive_width, negative_width, exponent_sign_width,
+            before_prefix => padding.position == NumberPaddingPosition::BeforePrefix,
+            after_prefix => padding.position == NumberPaddingPosition::AfterPrefix,
+            before_suffix => padding.position == NumberPaddingPosition::BeforeSuffix,
+            after_suffix => padding.position == NumberPaddingPosition::AfterSuffix,
             decimal_surrogates => surrogates(plan.decimal_symbol), group_surrogates => surrogates(plan.group_symbol),
         },
     ))

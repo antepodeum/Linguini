@@ -208,6 +208,34 @@ fn currency_code_slots_require_context_and_preserve_symbol_resolution() {
 }
 
 #[test]
+fn currency_name_slots_require_a_code_and_fold_constant_visible_precision() {
+    let numbers = compiled_number_formatting("en").unwrap();
+    let mut pattern = numbers.decimal_pattern;
+    pattern.positive.suffix = NumberAffix::Parts(&[
+        NumberAffixPart::Literal(" / "),
+        NumberAffixPart::CurrencyName,
+    ]);
+    assert!(NumberFormatPlan::new(&pattern, Some("$"), &numbers, None).is_none());
+    let compile = |pattern: &NumberPattern, code: &str| {
+        NumberFormatPlan::new_with_currency_code(pattern, Some("$"), code, &numbers, None).unwrap()
+    };
+    let unknown = compile(&pattern, "ZZZ");
+    assert_eq!(unknown.affixes.suffix, " / ZZZ");
+    assert!(unknown.currency_affixes.is_none());
+    let variable = compile(&pattern, "USD");
+    assert_eq!(variable.affixes.suffix, " / US dollars");
+    assert_eq!(
+        variable.currency_affixes.unwrap().branches[0].1.suffix,
+        " / US dollar"
+    );
+    pattern.positive.min_fraction_digits = 2;
+    pattern.positive.max_fraction_digits = 2;
+    let fixed = compile(&pattern, "USD");
+    assert_eq!(fixed.affixes.suffix, " / US dollars");
+    assert!(fixed.currency_affixes.is_none());
+}
+
+#[test]
 fn selected_pattern_compiles_affixes_grouping_quantum_scientific_symbols_and_padding() {
     let mut numbers = compiled_number_formatting("fa").unwrap();
     numbers.minimum_grouping_digits = 2;
@@ -365,6 +393,20 @@ fn all_reachable_pinned_number_percent_and_currency_patterns_have_shared_plans()
                 );
             }
         }
+        let options = linguini_core::formatting::CurrencyOptions {
+            code: linguini_core::formatting::CurrencyCode::parse("USD").unwrap(),
+            accounting: false,
+            display: linguini_core::formatting::CurrencyDisplay::Code,
+            style: linguini_core::formatting::CurrencyStyle::CompactShort,
+            usage: linguini_core::formatting::CurrencyUsage::Standard,
+        };
+        assert!(
+            NumberFormatPlan::currency(locale, &options)
+                .unwrap()
+                .compact
+                .is_some(),
+            "{locale}"
+        );
         let currency = compiled_currency_formatting(locale).unwrap();
         let symbols = NumberFormatData {
             decimal_symbol: currency.decimal_symbol,

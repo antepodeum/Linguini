@@ -5,7 +5,8 @@ use minijinja::context;
 
 mod operands;
 mod rounded;
-pub(crate) use rounded::{rounded_affix_selection, rounded_selection};
+pub(crate) use operands::OperandSource;
+pub(crate) use rounded::rounded_selection;
 pub(crate) mod predicate;
 
 /// Target representations selected from the complete classifier's comparison requirements.
@@ -130,8 +131,12 @@ fn generate_plural_plan(
         suffix_modulus.filter(|_| integer_tail_digits.is_some_and(|digits| digits <= 15));
     let native_fractional_other = integral_guard || no_visible_fraction;
     let mut defined_moduli = Vec::new();
-    let mut bindings =
-        operands::Bindings::new(integer_tail_digits, numbers, no_visible_fraction, false);
+    let mut bindings = operands::Bindings::new(
+        integer_tail_digits,
+        numbers,
+        no_visible_fraction,
+        OperandSource::Parsed,
+    );
     let mut take_moduli = |requirements: &linguini_codegen::PluralRequirements| {
         take_moduli(
             requirements,

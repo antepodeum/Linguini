@@ -64,6 +64,7 @@ pub(super) fn compile_affix(
                     let part = match width {
                         1 => NumberAffixPart::CurrencySymbol,
                         2 => NumberAffixPart::CurrencyCode,
+                        3 => NumberAffixPart::CurrencyName,
                         5 => NumberAffixPart::NarrowCurrencySymbol,
                         _ => {
                             return Err(format!(
@@ -113,6 +114,7 @@ pub(super) fn affix_tokens(parts: &[NumberAffixPart<String>]) -> TokenStream {
                 NumberAffixPart::PercentSymbol => quote! { NumberAffixPart::PercentSymbol },
                 NumberAffixPart::PerMilleSymbol => quote! { NumberAffixPart::PerMilleSymbol },
                 NumberAffixPart::CurrencySymbol => quote! { NumberAffixPart::CurrencySymbol },
+                NumberAffixPart::CurrencyName => quote! { NumberAffixPart::CurrencyName },
                 NumberAffixPart::NarrowCurrencySymbol => {
                     quote! { NumberAffixPart::NarrowCurrencySymbol }
                 }

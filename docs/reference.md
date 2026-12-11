@@ -709,6 +709,9 @@ surface. Current guarantees are:
   A code with no localized name prints the code. This display uses the locale's ordinary
   decimal sign and grouping pattern with currency separators and precision. It applies
   cash rounding when requested.
+  In a native CLDR pattern, `¤¤¤` places the localized name directly in the pattern.
+  With USD in English, `0 ¤¤¤` yields `1 US dollar` for `1`, while `0.00 ¤¤¤` yields
+  `1.00 US dollars`. Quoted currency signs remain literal.
 - `@date` accepts a valid `Date`, epoch-millisecond number, ISO `YYYY-MM-DD`, or
   ISO date-time string. Years may also use a sign followed by exactly six digits, such as
   `-000001` or `+010000`; `-000000` is invalid. The identified UTC instant must stay within

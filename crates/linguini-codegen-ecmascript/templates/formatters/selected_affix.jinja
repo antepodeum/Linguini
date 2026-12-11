@@ -1,10 +1,23 @@
 {% macro affix(positive, negative) -%}
 {% if positive == negative %}{{ positive|js }}{% else %}(decimal.negative ? {{ negative|js }} : {{ positive|js }}){% endif %}
 {%- endmacro -%}
-{% macro amount(form, output, decimal_symbol) -%}
+{% from "formatters/number_padding" import padding -%}
+{% macro amount(form, plan) -%}
 {% if form.literal is defined %}{{ affix(form.literal, form.negative) }}{% else -%}
+{% set pad = form.padding -%}
+{% if pad and pad.before_prefix %}{{ padding(plan, pad) }} + {% endif -%}
 {% if form.prefix or form.negative_prefix %}{{ affix(form.prefix, form.negative_prefix) }} + {% endif -%}
-{{ output.numeric }}{% if output.inline_decimal %} + {{ decimal_symbol|js }}{% endif -%}
+{% if pad and pad.after_prefix %}{{ padding(plan, pad) }} + {% endif -%}
+{{ "scientific" if plan.exponent_digits is not none else plan.output.numeric }}{% if plan.output.inline_decimal %} + {{ plan.decimal_symbol|js }}{% endif -%}
+{% if pad and pad.before_suffix %} + {{ padding(plan, pad) }}{% endif -%}
 {% if form.suffix or form.negative_suffix %} + {{ affix(form.suffix, form.negative_suffix) }}{% endif %}
+{%- if pad and pad.after_suffix %} + {{ padding(plan, pad) }}{% endif -%}
 {%- endif %}
+{%- endmacro -%}
+{% from "plural/moduli" import moduli -%}
+{% macro select_amount(tier, plan) -%}
+{% if tier.exact is defined and tier.exact %}  if (!decimal.negative && rounded.integer === "1" && fraction === "") return {{ amount(tier.exact, plan) }};
+{% endif %}{% for guard in tier.guards %}{{ guard.operands }}{{ moduli(guard.moduli) }}  if ({{ guard.test }}) return {{ amount(tier.fallback, plan) }};
+{% endfor %}{% for branch in tier.branches %}{{ branch.operands }}{{ moduli(branch.moduli) }}  if ({{ branch.test }}) return {{ amount(branch.affix, plan) }};
+{% endfor %}  return {{ amount(tier.fallback, plan) }};
 {%- endmacro -%}

@@ -217,6 +217,8 @@ pub enum NumberAffixPart<Text = &'static str> {
     PerMilleSymbol,
     CurrencySymbol,
     CurrencyCode,
+    /// The three-sign LDML slot selects the name for the rounded cardinal amount.
+    CurrencyName,
     /// The five-sign LDML slot selects the locale's narrow currency symbol.
     NarrowCurrencySymbol,
 }

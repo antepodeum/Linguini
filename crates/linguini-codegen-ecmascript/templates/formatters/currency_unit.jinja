@@ -1,6 +1,12 @@
-{% from "plural/moduli" import moduli -%}
-{% from "formatters/selected_affix" import amount -%}
-{% set choice = plan.currency_affixes -%}
-{% for guard in choice.guards %}{{ guard.operands }}{{ moduli(guard.moduli) }}  if ({{ guard.test }}) return {{ amount(choice.fallback, plan.output, plan.decimal_symbol) }};
-{% endfor %}{% for branch in choice.branches %}{{ branch.operands }}{{ moduli(branch.moduli) }}  if ({{ branch.test }}) return {{ amount(branch.affix, plan.output, plan.decimal_symbol) }};
-{% endfor %}  return {{ amount(choice.fallback, plan.output, plan.decimal_symbol) }};
+{% from "formatters/selected_affix" import select_amount -%}
+{% if plan.exponent_digits is not none -%}
+{% set mantissa = "mantissa" if plan.unlimited_precision else "rounded" %}
+  const digits = {{ mantissa }}.integer{% if plan.output.fraction is not none %} + fraction{% endif %};
+  const digitCount = digits.length;
+  const decimalPosition = {{ mantissa }}.integer.length + exponent;
+  {
+{{ select_amount(plan.currency_affixes, plan)|indent(2, true) }}
+  }
+{% else -%}
+{{ select_amount(plan.currency_affixes, plan) }}
+{% endif -%}

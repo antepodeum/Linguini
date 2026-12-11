@@ -693,7 +693,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       78 numbering systems and 3,060 locale/calendar pairs across Gregorian, Buddhist, ROC, and
       Japanese calendars, with contextual symbols, eras, skeletons, day periods, and week rules.
 - [x] #177 — Parse text-direction JSON structurally.
-- [-] #178 — Complete CLDR number-pattern semantics. The typed model covers quoted affixes,
+- [x] #178 — Complete CLDR number-pattern semantics. The typed model covers quoted affixes,
       group widths, fixed/significant digits, rounding increments, exponent widths/sign flags,
       scaling, and padding. Decimal/currency generation now honors localized numeric affixes
       and minimum grouping thresholds after rounding; native previews use the same thresholds.
@@ -728,15 +728,23 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       and three generated paths. Ten unscaled Kabyle results follow the pinned letter-boundary
       pattern and retain ICU's differing suffix for comparison. The additional SSR message uses
       the existing locale payload (+61 English and +31 French Brotli bytes). All nine site gates
-      pass and the 45 production locale assets are byte-identical. Three-sign currency name
-      slots and further pattern combinations remain open.
+      pass and the 45 production locale assets are byte-identical.
+      The parser now distinguishes all four defined currency widths (symbol, code, name,
+      narrow symbol) from quoted signs. Reserved widths fail validation. The shared planner
+      resolves three-sign names from rounded visible digits and folds constant choices.
+      Thirty shared native and ECMAScript examples cover mixed affixes, explicit negatives,
+      variable precision, all four padding positions, and scientific exponents. For example,
+      ICU 78.3 gives `1,00E1 доллара США` and `1,01E2 доллар США`. The latter selects the form
+      for 101. All 44 currency tests and the offline CLDR comparison pass. The reachable-locale
+      sweep includes compact currency. Strict checked JS and declarations pass for eight locales.
+      The pattern coverage here follows the pinned CLDR profile. Compact currency accepts
+      symbols and codes with standard usage. Names and cash rounding require standard notation.
       Currency separators also resolve pinned `currencyDecimal`/`currencyGroup` overrides during
       compilation, independently of ordinary number symbols. Generated/native comparisons cover
       Austrian German and Swiss French alongside the existing digit-system corpus.
       Internal scientific lowering also compiles localized exponent separators and signs,
       preserving bidirectional marks and literal digits within those symbols. Standard scientific
-      and engineering notation are now source-selectable (GEN-A92/A127); other unimplemented
-      styles retain their #9/#178/OPT-A2 scope and must preserve OPT-A1's compilation boundary.
+      and engineering notation are now source-selectable (GEN-A92/A127).
       Per-mille is now source-selectable through the same numeric plan (GEN-A147). Compiler
       affixes retain distinct unquoted scaling slots; selected percent layout/precision resolves
       its pinned per-mille symbol and scale 1000 without replacing quoted text. All 766 numeric
@@ -744,23 +752,20 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       native source paths, every module shape, strict declaration/JSDoc consumers, and actual
       prerender/live SSR/hydration/no-JS checks pass. Twenty-four pre-existing complete style
       consumers retain their hashes; eight new per-mille consumers use one import-free chunk.
-      Other styles and the broader pattern semantics remain open.
       Offline numeric-pattern parsing now honors padding escape characters, restricts padding
       to the four component boundaries, and treats rounding digits 1–9 as mandatory digits
       (GEN-A65). It reuses the shared padding model. All 24 maintainer, 60 common planner, and
       202 emitter tests pass; 96 generated padding cases execute on Node 20/24. Pinned CLDR
-      artifacts reproduce byte for byte. Clippy and Rust 1.87 pass; broader pattern semantics
-      remain open.
+      artifacts reproduce byte for byte. Clippy and Rust 1.87 pass.
       Significant precision now excludes grouping placeholders before the first `@` (GEN-A68).
       Offline validation rejects malformed fixed/significant digit order, empty integer groups,
       grouped scientific mantissas, and unsupported mixed significant/fixed decimal syntax.
       A 1,092-skeleton grammar corpus matches independent ICU 78.3 acceptance/precision checks;
       all 27 maintainer tests pass and pinned artifacts reproduce byte for byte. No generated
       application code, declaration, or map changes. Workspace Clippy and Rust 1.87 pass; the
-      full profile passes its other 70 gates. Other pattern semantics remain open.
+      full profile passes its other 70 gates.
       Suffix plus signs and empty trailing negative subpatterns now compile correctly (GEN-A69).
-      Affix metacharacters require quoting; unsupported leading decimal/grouping forms fail
-      rather than becoming literal prefixes. Existing Cyrillic padding expectations retain
+      Affix metacharacters require quoting. Existing Cyrillic padding expectations retain
       valid quoted punctuation, and padding rejection checks require their specific error.
       All 30 maintainer tests and workspace Clippy pass; pinned data reproduces byte for byte.
       Fixed scientific widths, engineering exponent groups, inferred/explicit significant
@@ -783,28 +788,26 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       distinct typed slots and resolve from explicit code context in the shared planner
       (GEN-A88). Mixed symbol/code boundaries use the marker nearest the number; missing code
       context fails before emission. The affix corpus now covers 17 patterns and 34 independent
-      ICU outcomes across parsing, planning, native previews, and generated execution. Other
-      currency display widths and additional source-selectable styles retain their open scope.
+      ICU outcomes across parsing, planning, native previews, and generated execution.
       Source-selectable percent formatting now uses those shared compiled plans (GEN-A91).
       Static `@number(style = "percent")` works in aliases, annotations, nested calls, inline
       inputs/defaults, callable forms, previews, and SSR. Explicit decimal shares the default
       request. Thirteen locales have 234 independent ICU results, with 1,872 native/generated
       source comparisons and separate ordinary/physical/standalone execution. Unused runtime
       styles and an unused Date alias are absent; complete Vite 7/8 consumers retain one chunk.
-      Other numeric styles and currency widths remain open.
       Standard scientific style is now source-selectable through the same planner (GEN-A92).
       Profile v13 adds 766 compiled scientific patterns; removing those fields exactly restores
       the previous artifact. Pinned brackets and Lao/Sinhala exponent omission are preserved.
       Seventeen locales have 340 independent ICU arithmetic/layout results, with full Unicode
       exponent digits; shared percent/scientific source harnesses execute 4,592 comparisons.
       Existing goldens retain their bytes, selected helper/digit demand is verified, and complete
-      Vite 7/8 formatter consumers remain single chunks. Additional styles/currency widths stay open.
+      Vite 7/8 formatter consumers remain single chunks.
       Source currency annotations now select ISO-code display too (GEN-A93), using shared
       whole-pattern letter-boundary selection and precision. Explicit symbol display shares
       the default request. Eighty-eight plans have 704 independent ICU results; native previews,
       1,408 source comparisons, and ordinary/physical/standalone modules preserve semantics.
       Selected precision/digit helpers share owners; complete Vite 7/8 consumers exclude other
-      currencies/digit systems in one chunk. Other displays/cash choices remain open.
+      currencies/digit systems in one chunk.
       Decimal-separator visibility now belongs to the shared CLDR pattern/number plan (GEN-A70).
       Native fraction previews and generated fixed/significant/scientific formatters preserve it;
       templates fold the choice into selected concatenation without a runtime flag or parser.
@@ -822,7 +825,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       across raw-pattern parsing, planning, native preview, and generated execution, matching
       twenty independent ICU 78.3 outcomes. All 6,876 typed affixes flatten to the exact previous
       compiler artifact. Current pinned literals contain no currency marks, preserving existing
-      substitutions. GEN-A88 adds ISO-code slots; other display widths remain unsupported. Rust prefix
+      substitutions. GEN-A88 adds ISO-code slots. Rust prefix
       and suffix fields now require typed affixes; migration notes document that source break.
       All 71 local full-profile gates pass. Separate Node 20/24, Rust 1.87 native/WASM,
       and eight byte-identical native Vite 7/8 consumers verify the changed boundary.
@@ -837,22 +840,20 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       unaffected programs retain exact bytes. New optional static-reference fields require the
       documented Rust struct-literal migration. All 71 local full-profile gates, Rust 1.87
       native/WASM, strict JS 5.8/5.9, dependency policy, and offline reproducibility checks pass.
-      All 45 production locale payloads retain exact paths and bytes. Broader marker-width/
-      engineering work stays open.
+      All 45 production locale payloads retain exact paths and bytes.
       Optional integer zero rendering now follows the shared numeric plan (GEN-A73): `#.0`
       renders `.5` after rounding while required integers/fractions, significant/scientific
       controls, signed zero, and carry retain their rules. A shared 15-pattern corpus covers
       180 independent ICU 78.3 outcomes with the existing half-up rounding contract; native
-      previews retain explicit percent/padding rejection. Node 20/24, strict JS 5.8/5.9/6,
+      previews now apply the same scale and padding plans. Node 20/24, strict JS 5.8/5.9/6,
       workspace Clippy, Rust 1.87 native/WASM, and 223 patch API checks pass. Sixteen complete
       Vite 7/8 consumers retain exact bytes; only selected optional-integer plans gain a zero
-      comparison. Broader pattern semantics and final integration criteria remain open.
+      comparison.
       Static cash usage now selects pinned currency precision/rounding in the shared plan
       (GEN-A117); equivalent cash/default requests share implementations. The 128-plan corpus
       checks 1,792 ICU outcomes with pinned fraction bounds and preserves 168 raw DKK precision
       differences. Native/source paths add 2,380 comparisons, with ordinary/physical/standalone,
       checked JS/TS, and real SSR/hydration coverage. Existing goldens remain unchanged.
-      Other currency displays and broader number-pattern semantics remain open.
 
 - [x] #179 — Validate model limits before narrowing integer casts.
 - [x] #180 — Share the runtime plural grammar. Generated Rust predicates and TypeScript predicates

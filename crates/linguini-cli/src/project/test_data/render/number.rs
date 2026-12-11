@@ -105,11 +105,14 @@ pub(super) fn format_number_plan(
     }
 
     let affixes = if let Some(selection) = &plan.currency_affixes {
-        let operands = super::ExactPluralOperands::from_decimal_parts(
-            decimal.integer.clone(),
-            decimal.fraction.clone(),
-            0,
-        );
+        // Preserve the displayed zeros when moving the decimal point back for plural rules.
+        let amount = if exponent == 0 {
+            decimal.clone()
+        } else {
+            shift_visible_decimal(&decimal, exponent)
+        };
+        let operands =
+            super::ExactPluralOperands::from_decimal_parts(amount.integer, amount.fraction, 0);
         if selection
             .guards
             .iter()
@@ -200,6 +203,14 @@ fn magnitude(decimal: &DecimalParts) -> Option<i32> {
 }
 
 fn shift_decimal(decimal: &DecimalParts, shift: i32) -> DecimalParts {
+    let mut shifted = shift_visible_decimal(decimal, shift);
+    shifted
+        .fraction
+        .truncate(shifted.fraction.trim_end_matches('0').len());
+    shifted
+}
+
+fn shift_visible_decimal(decimal: &DecimalParts, shift: i32) -> DecimalParts {
     let source = format!("{}{}", decimal.integer, decimal.fraction);
     let position = decimal.integer.len() as i32 + shift;
     let (integer, fraction) = if position <= 0 {
@@ -225,7 +236,7 @@ fn shift_decimal(decimal: &DecimalParts, shift: i32) -> DecimalParts {
                 integer.to_owned()
             }
         },
-        fraction: fraction.trim_end_matches('0').to_owned(),
+        fraction,
     }
 }
 

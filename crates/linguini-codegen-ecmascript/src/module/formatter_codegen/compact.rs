@@ -37,12 +37,7 @@ pub(super) fn project(plan: &CompactDecimalPlan, decimal: &NumberAffixPlan) -> V
     let dividers: Vec<_> = divisor_changes(plan)
         .map(|(magnitude, divisor)| context! { magnitude, divisor })
         .collect();
-    let affixes = |form: &NumberAffixPlan| {
-        context! {
-            prefix => &form.prefix, suffix => &form.suffix,
-            negative_prefix => &form.negative_prefix, negative_suffix => &form.negative_suffix,
-        }
-    };
+    let affixes = |form: &NumberAffixPlan| super::number::affix_context(form, None);
     let decimal = affixes(decimal);
     let pattern = |form: &CompactForm| match form {
         CompactForm::Standard => decimal.clone(),
@@ -56,7 +51,13 @@ pub(super) fn project(plan: &CompactDecimalPlan, decimal: &NumberAffixPlan) -> V
             let (guards, branches) = tier
                 .plural
                 .as_ref()
-                .map(|plural| crate::plural::rounded_selection(plural, pattern))
+                .map(|plural| {
+                    crate::plural::rounded_selection(
+                        plural,
+                        crate::plural::OperandSource::Rounded,
+                        pattern,
+                    )
+                })
                 .unwrap_or_default();
             context! {
                 magnitude => tier.magnitude, exact => tier.exact_one.as_ref().map(pattern),
