@@ -3118,3 +3118,22 @@ The input grammar now captures only the integer, fractional digits, and exponent
 parser bounds the exponent text before numeric conversion and checks the length of the
 expanded decimal before allocating digits. The expanded length also bounds the original
 mantissa. Native integer and fractional fast paths keep their existing category selection.
+
+## Decimal input parsing
+
+Ordinary decimal strings now keep their integer and fraction captures. Only an exponent
+requires moving the decimal point. The parser bounds both sides before padding and walks
+backward once over trailing fractional zeros. The Russian formatter fixture shrank from
+6,880 to 6,515 source bytes.
+
+The ES2022 consumer exports the number and USD currency formatters in one import-free
+chunk. Sizes are bytes before and after the change, with Node's default compression.
+
+| Vite | Minified | gzip | Brotli |
+| --- | ---: | ---: | ---: |
+| 7.3.3 | 2,006 → 1,905 | 878 → 824 | 800 → 749 |
+| 8.0.13 | 1,943 → 1,834 | 848 → 792 | 760 → 706 |
+
+Across 24,031 inputs, the parser and both formatters returned identical results or
+matching error names and messages. The cases include signed zero, very long mantissas,
+invalid syntax, and exponents at and beyond the 8,192-digit limit.

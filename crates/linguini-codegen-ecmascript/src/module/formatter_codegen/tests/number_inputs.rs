@@ -50,6 +50,21 @@ for(const value of [NaN,Infinity,-Infinity]) {{
   assert.equal(formatCurrency_code_USD(value),String(value));
 }}
 for(const value of [huge+'9','-'+huge+'9','1e8192','--1','++1','-+1','+-1']) assert.throws(()=>formatNumber(value),RangeError);
+for(const value of ['.', 'e2', '+.e2', '.1e-8192', '1e-8193', '1e'+huge, '1e-'+huge,
+                    '1e'+'0'.repeat(8193),huge+'.0e-1']) assert.throws(()=>parseGeneratedDecimal(value),RangeError);
+for(const [value,integer,fraction] of [
+  ['1e-8192','0','0'.repeat(8191)+'1'],
+  ['.1e8192','1'+'0'.repeat(8191),''],
+  ['1e'+'0'.repeat(8192),'1',''],
+  ['.00000010','0','0000001'],
+  ['0.'+'0'.repeat(8190)+'1','0','0'.repeat(8190)+'1'],
+  ['000.0000','0',''],['.5e+2','50',''],['00120.e-3','0','12'],
+]) assert.deepEqual(parseGeneratedDecimal(value),{{negative:false,integer,fraction}});
+const slice=String.prototype.slice;
+String.prototype.slice=function(){{throw Error('plain decimal rebuilt its digits');}};
+try {{
+  assert.deepEqual(parseGeneratedDecimal('001.2501'),{{negative:false,integer:'1',fraction:'2501'}});
+}} finally {{String.prototype.slice=slice;}}
 const hints=[];
 const object={{[Symbol.toPrimitive](hint){{hints.push(hint);return '1234.5';}}}};
 assert.equal(formatNumber(object),'1,234.5');

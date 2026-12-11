@@ -48,47 +48,29 @@ function parseGeneratedDecimal(value) {
     return { negative: hasSign || (value === 0 && Object.is(value, -0)), integer, fraction: "" };
   }
   const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(source);
-  if (!match || (match[2] === "" && (match[3] ?? "") === "")) throwInvalidNumber();
+  if (!match) throwInvalidNumber();
+  let integer = match[2];
+  let fraction = match[3] ?? "";
+  const length = integer.length + fraction.length;
+  if (!length || length > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
 
-  const whole = match[2];
-  const fractional = match[3] ?? "";
-  const exponent = Number(match[4] ?? "0");
-  if (
-    !Number.isSafeInteger(exponent) ||
-    Math.abs(exponent) > MAX_GENERATED_DECIMAL_DIGITS ||
-    (match[4]?.length ?? 0) > MAX_GENERATED_DECIMAL_DIGITS ||
-    whole.length + fractional.length > MAX_GENERATED_DECIMAL_DIGITS
-  ) {
-    throwInvalidNumber();
+  const exponent = match[4];
+  if (exponent) {
+    if (exponent.length > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
+    const position = integer.length + Number(exponent);
+    const fractionLength = length - position;
+    if (Math.max(position, fractionLength) > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
+    const digits = integer + fraction;
+    const split = Math.max(0, position);
+    integer = digits.slice(0, split).padEnd(split, "0");
+    fraction = digits.slice(split).padStart(fractionLength, "0");
   }
-
-  const digits = `${whole}${fractional}` || "0";
-  const decimalPosition = whole.length + exponent;
-  const expandedLength = decimalPosition <= 0
-    ? -decimalPosition + digits.length
-    : Math.max(decimalPosition, digits.length);
-  if (expandedLength > MAX_GENERATED_DECIMAL_DIGITS) throwInvalidNumber();
-
-  /** @type {string} */
-  let integer;
-  /** @type {string} */
-  let fraction;
-  if (decimalPosition <= 0) {
-    integer = "0";
-    fraction = `${"0".repeat(-decimalPosition)}${digits}`;
-  } else if (decimalPosition >= digits.length) {
-    integer = `${digits}${"0".repeat(decimalPosition - digits.length)}`;
-    fraction = "";
-  } else {
-    integer = digits.slice(0, decimalPosition);
-    fraction = digits.slice(decimalPosition);
-  }
-  integer = integer.replace(/^0+(?=\d)/, "");
-  fraction = fraction.replace(/0+$/, "");
+  let end = fraction.length;
+  while (end && fraction[end - 1] === "0") end--;
   return {
     negative: match[1] === "-",
-    integer,
-    fraction,
+    integer: integer.replace(/^0+/, "") || "0",
+    fraction: end === fraction.length ? fraction : fraction.slice(0, end),
   };
 }
 

@@ -2840,6 +2840,9 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       and exact page delivery retain their separate OPT-A1–A5/A7–A8 criteria.
 
 - [-] OPT-A7 — Audit internal representations and allocation costs from current generator output.
+      Ordinary decimals skip concatenation and splitting. The two-formatter Russian consumer
+      saves 51 and 54 Brotli bytes on Vite 7 and 8. All 72,093 parser and formatter
+      comparisons preserve results and errors, including the expansion limits.
       A shared `v = 0` guard compares the decimal point with the last input digit before
       reading the integer suffix. The Russian classifier reads at most two suffix digits and
       needs no padding. Its standalone fixture shrank from 2,219 to 2,013 bytes (718 to 664
