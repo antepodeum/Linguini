@@ -43,3 +43,21 @@ test('prepared message facts intersect all parent paths and remain sound through
     boundary('a',['one'],['b']),boundary('b',['two'],['a']),
   ]),/cannot determine the parent paths/);
 });
+
+test('partial suppliers narrow a child across a chain, without combining independent branches', () => {
+  const initial={messages:[],deferred:['parent','child']};
+  const child={id:'child',messages:['a','b','c','d'],deferred:[]};
+  const earlier={id:'parent',messages:['a'],deferred:['transit']};
+  const transit={id:'transit',messages:[],deferred:['middle']};
+  const middle={id:'middle',messages:['b'],deferred:['last']};
+  const last={id:'last',messages:['c'],deferred:['child']};
+  const [chained]=withPreparedMessages(initial,[child,earlier,transit,middle,last],true);
+  assert.deepEqual(chained.remainders.filter(edge=>edge.full!==chained.additional),[
+    {full:['a','b','d'],parent:['b'],remaining:['a','d']},
+    {full:['a','d'],parent:['a'],remaining:['d']},
+  ]);
+  const [separate]=withPreparedMessages({...initial,deferred:['parent','middle','last','child']},
+    [child,...[earlier,middle,last].map(item=>({...item,deferred:['child']}))],true);
+  assert.equal(separate.remainders.length,3);
+  assert.ok(separate.remainders.every(edge=>edge.remaining.length===3));
+});

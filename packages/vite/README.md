@@ -115,7 +115,11 @@ For a child reachable both directly and through a parent, adapters can also pass
 `{deferredRemainders:true}`. Each `deferredRemainders[page]` entry contains three
 locale maps. Match the selected child payload against `full`. If `parent` has finished
 loading for this page, request, and locale, prepare `remaining` instead. A pending or
-failed parent cannot supply those messages. Equal sets share a file.
+failed parent cannot supply those messages. Equal sets share a file. For nested imports,
+`remaining` can match the `full` map of another entry. Follow those matches before
+fetching a file, checking each supplier in the same page, request, and locale. For
+example, if two parents have already supplied `a` and `b`, a child that uses `a`,
+`b`, and `c` needs only `c`. A direct import still needs all three.
 
 The optional `pageMessages.resolve(canonical)` asynchronously selects the client getter module
 and export for a message. SSR retains direct compiled message bindings. Build-only integration

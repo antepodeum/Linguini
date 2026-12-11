@@ -106,13 +106,15 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
           const original = code.slice(expression.start,expression.end);
           const full=preparation(boundary,payloadRoutes);
           let load=full.call;
-          // Select a smaller precompiled closure only after a supplying parent
-          // has finished in the current request, route and locale.
-          for (const {route,parent,remaining} of remainingPayloads(plan,payloadRoutes)) {
-            const suppliers=list(`{${JSON.stringify(route)}:[${directoryBinding(parent,route)}]}`);
+          // Each contributing directory must be ready in this request, route and locale.
+          for (const {route,parents,remaining} of remainingPayloads(plan,payloadRoutes)) {
+            const ready=parents.map(parent=>{
+              const supplier=list(`{${JSON.stringify(route)}:[${directoryBinding(parent,route)}]}`);
+              return `${covered}(${supplier},${locale}())`;
+            }).join('&&');
             const smaller:[string,LocalePayloads][]=[[route,remaining]];
             const {call}=preparation(descriptor(smaller),smaller);
-            load=`(${covered}(${suppliers},${locale}())?${call}:${load})`;
+            load=`(${ready}?${call}:${load})`;
           }
           let replacement=`${load}.then(() => ${original})`;
           if (full.covering) replacement=`(${covered}(${full.covering},${locale}())?${original}:${replacement})`;

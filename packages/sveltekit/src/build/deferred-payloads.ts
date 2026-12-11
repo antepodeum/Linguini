@@ -46,10 +46,24 @@ export function* remainingPayloads(plan:LinguiniPageBundles,routes:[string,Local
   for (const [route,payloads] of routes) {
     const choices=plan.deferredRemainders[route];
     if (!choices) continue;
-    const file=Object.values(payloads)[0].file;
-    const matches=choices.filter(choice=>Object.values(choice.full)[0].file===file);
+    const pending: {remaining:LocalePayloads;parents:LocalePayloads[]}[]=[{remaining:payloads,parents:[]}];
+    const seen=new Set<string>();
+    for (const current of pending) {
+      const full=Object.values(current.remaining)[0];
+      for (const choice of choices) {
+        if (Object.values(choice.full)[0].file!==full.file) continue;
+        const next=Object.values(choice.remaining)[0];
+        if (next.messages.length>=full.messages.length) throw new Error('Invalid deferred remainder for '+route);
+        const parents=[...current.parents,choice.parent];
+        const key=JSON.stringify([next.file,parents.map(parent=>Object.values(parent)[0].file).sort()]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        pending.push({remaining:choice.remaining,parents});
+      }
+    }
+    const matches=pending.slice(1);
     matches.sort((a,b)=>Object.values(b.remaining)[0].messages.length-Object.values(a.remaining)[0].messages.length);
-    for (const {parent,remaining} of matches) yield {route,parent,remaining};
+    for (const {parents,remaining} of matches) yield {route,parents,remaining};
   }
 }
 

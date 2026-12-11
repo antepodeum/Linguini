@@ -215,10 +215,11 @@ test('export variants prepare exact remaining payloads and preserve cached modul
     await verifyExportVariants(context,preload,['a','b'],{splitParent:true,cycle:true});
     await verifyExportVariants(context,preload,['a','b','c'],{direct:true});
     await verifyExportVariants(context,preload,['a','b'],{direct:true});
+    await verifyExportVariants(context,preload,['a','b'],{direct:true,chain:true});
   }
 });
 
-async function verifyExportVariants(context,preload,prepared,{splitParent=false,cycle=false,direct=false}={}) {
+async function verifyExportVariants(context,preload,prepared,{splitParent=false,cycle=false,direct=false,chain=false}={}) {
   const root=await mkdtemp(path.join(tmpdir(),'linguini-kit-parent-variants-'));
   context.after(()=>rm(root,{recursive:true,force:true}));
   context.after(()=>{delete globalThis.__linguiniVariantsTest;});
@@ -231,13 +232,18 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
   const child=path.join(directory,'child.js');
   const virtual=name=>'virtual:linguini/message/'+Buffer.from(name).toString('hex');
   await writeFile(application,"export const route=()=>import('./owner.js');");
+  const outer=path.join(directory,'outer.js');
+  const loadParent="const {render,getOne,getTwo}=await import('./parent.js');return {render,getOne,getTwo};";
+  if(chain) await writeFile(outer,`import {message as b} from ${JSON.stringify(virtual('b'))};
+    export async function open(){b();${loadParent}}`);
   await writeFile(owner,splitParent
     ? `export async function first(){const {getOne}=await import('./parent.js');return getOne();}
        export async function second(){const {getTwo}=await import('./parent.js');return getTwo();}`
-    : `export async function parent(){const {render,getOne,getTwo}=await import('./parent.js');return {render,getOne,getTwo};}
+    : `export async function parent(){${chain?"const {open}=await import('./outer.js');return open();":loadParent}}
        ${direct?"export async function direct(){const {one}=await import('./child.js');return one;}":''}`);
-  const parentImports=prepared.map(name=>`import {message as ${name}} from ${JSON.stringify(virtual(name))};`).join('\n');
-  const parentValue=prepared.length?prepared.map(name=>`${name}()`).join('+"/"+'):'""';
+  const local=chain?['a']:prepared;
+  const parentImports=local.map(name=>`import {message as ${name}} from ${JSON.stringify(virtual(name))};`).join('\n');
+  const parentValue=local.length?local.map(name=>`${name}()`).join('+"/"+'):'""';
   await writeFile(parent,splitParent ? `${parentImports}
     export async function getOne(){a();const {one}=await import('./child.js');return one;}
     export async function getTwo(){b();const {two}=await import('./child.js');return two;}`
@@ -251,6 +257,7 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     let calls=0;
     export function one(revisit){
       ${cycle?"if(revisit) return import('./parent.js').then(({getOne})=>getOne());":""}
+      ${chain?'b();':''}
       return a()+'/'+c()+':'+(++calls);
     }
     export const two=()=>b()+'/'+c()+':'+(++calls);
@@ -308,7 +315,7 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
   assert.equal(Boolean(coverage),direct||prepared.length===1);
   const sharedCoverage=planDeferredCoverage({...plan,deferred:{...plan.deferred,extra:{'/other':{en:{file:'assets/other/en.js',messages:['a']}}}}});
   assert.deepEqual(sharedCoverage,coverage,'an unrelated page neither supplies nor disables coverage');
-  const needed={one:['a','c'].filter(name=>direct||!prepared.includes(name)),two:['b','c'].filter(name=>!prepared.includes(name))};
+  const needed={one:chain?['a','b','c']:['a','c'].filter(name=>direct||!prepared.includes(name)),two:['b','c'].filter(name=>!prepared.includes(name))};
   const payload=(name,locale)=>{
     const variants=plan.deferredVariants?.[child]?.['/owner'];
     return variants?variants.find(variant=>variant.exports[0]===name).payloads[locale]:plan.deferred[child]?.['/owner'][locale];
@@ -318,15 +325,16 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
       const variants=plan.deferredVariants[parent]['/owner'];
       assert.deepEqual(variants.find(item=>item.exports[0]==='getOne').payloads[locale].messages,['a']);
       assert.deepEqual(variants.find(item=>item.exports[0]==='getTwo').payloads[locale].messages,['b']);
-    } else if(prepared.length) assert.deepEqual(plan.deferred[parent]['/owner'][locale].messages,prepared);
+    } else if(local.length) assert.deepEqual(plan.deferred[parent]['/owner'][locale].messages,local);
     else assert.equal(plan.deferred[parent],undefined,'transit parent emits no empty payload');
+    if(chain) assert.deepEqual(plan.deferred[outer]['/owner'][locale].messages,['b']);
     for(const name of ['one','two']) {
       if(needed[name].length) assert.deepEqual(payload(name,locale).messages,needed[name]);
       else assert.equal(payload(name,locale),undefined,'an already prepared call emits no additional asset');
     }
   }
-  const parents=splitParent?prepared.map(name=>[name]):[prepared];
-  const groups=new Set([...parents,...Object.values(needed)].filter(names=>names.length).map(names=>JSON.stringify(names)));
+  const parents=splitParent||chain?prepared.map(name=>[name]):[prepared];
+  const groups=new Set([...parents,...Object.values(needed),...(chain?[['a','c'],['b','c']]:[])].filter(names=>names.length).map(names=>JSON.stringify(names)));
   assert.equal(result.output.filter(item=>item.type==='asset'&&/^assets\/linguini\/.*\.js$/.test(item.fileName)).length,groups.size*2);
   for(const chunk of result.output.filter(item=>item.type==='chunk'))assert.doesNotMatch(chunk.code,/FORBIDDEN_FACADE|FORBIDDEN_PAYLOAD/);
   const state={locale:'fr',events:[],requests:[],messages:new Map()};
@@ -354,8 +362,8 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     return;
   }
   const first=await module.parent();
-  assert.equal(first.render(),prepared.map(name=>name+':fr').join('/'));
-  assert.deepEqual(state.events,['parent:'+prepared.map(name=>name+':fr').join('/')]);
+  assert.equal(first.render(),local.map(name=>name+':fr').join('/'));
+  assert.deepEqual(state.events,['parent:'+local.map(name=>name+':fr').join('/')]);
   assert.equal(Boolean(state.messages.get('fr')?.[ids.get('c')]),prepared.includes('c'),'parent preparation retains only its exact message set');
   let one,two;
   const order=prepared.length===1?['two','one']:['one','two'];
@@ -366,9 +374,9 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
   if(direct) {
     assert.equal(await module.direct(),one);
     const complete=prepared.includes('c');
-    const requests=[plan.deferred[parent]['/owner'].fr];
+    const requests=(chain?[outer,parent]:[parent]).map(id=>plan.deferred[id]['/owner'].fr);
     if(!complete) {
-      const [alternative]=plan.deferredRemainders['/owner'];
+      const alternative=plan.deferredRemainders['/owner'].find(choice=>choice.remaining.fr.messages.length===1);
       assert.deepEqual(alternative.remaining.fr.messages,['c']);
       assert.equal(alternative.remaining.fr.file,payload('two','fr').file);
       requests.push(alternative.remaining.fr);
@@ -378,7 +386,7 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     state.locale='en';
     assert.equal(await module.direct(),one);
     assert.equal(one(),'a:en/c:en:3');
-    assert.deepEqual(Object.keys(state.messages.get('en')),['0','2']);
+    assert.deepEqual(Object.keys(state.messages.get('en')),chain?['0','1','2']:['0','2']);
     assert.equal(state.requests.length,requests.length+1,'a direct path fetches just the selected child');
     assert.equal(state.requests.at(-1),pathToFileURL(path.join(root,'dist',payload('one','en').file)).href);
     return;
@@ -390,7 +398,7 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
   assert.equal(Boolean(state.messages.get('en')?.[ids.get('c')]),prepared.includes('c'));
   assert.equal(await next.getOne(),one);
   assert.equal(one(),'a:en/c:en:3','export variants retain shared module state after locale changes');
-  assert.deepEqual(state.events,['parent:'+prepared.map(name=>name+':fr').join('/'),'child:c:fr'],'module initialization runs once');
+  assert.deepEqual(state.events,['parent:'+local.map(name=>name+':fr').join('/'),'child:c:fr'],'module initialization runs once');
   const expected=[];
   for(const locale of ['fr','en']) {
     const selected=prepared.length?[plan.deferred[parent]['/owner'][locale]]:[];

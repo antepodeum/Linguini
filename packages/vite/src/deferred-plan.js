@@ -1,5 +1,5 @@
 /** Messages prepared on every import path to a boundary, including cycles. */
-export function withPreparedMessages(initial,boundaries) {
+export function withPreparedMessages(initial,boundaries,includeRemainders=false) {
   const all = new Set([...initial.messages,...boundaries.flatMap(boundary => boundary.messages)]);
   const root = {available:new Set(),boundary:initial};
   const states = new Map(boundaries.map(boundary => [boundary.id,{
@@ -45,15 +45,20 @@ export function withPreparedMessages(initial,boundaries) {
     const state = states.get(boundary.id);
     const {available} = state;
     const additional = boundary.messages.filter(name => !available.has(name));
-    const partialParents = partialSuppliers(state,additional,root);
-    return {...boundary,available:[...available].sort(),additional,partialParents};
+    const suppliers = partialSuppliers(state,additional,root);
+    const partialParents = [...suppliers.values()];
+    const result = {...boundary,available:[...available].sort(),additional,partialParents};
+    if (includeRemainders && partialParents.length) {
+      result.remainders = planRemainders(state,additional,root,suppliers);
+    }
+    return result;
   });
 }
 
 // Coverage is per payload. Follow transit modules back to the directory that
 // actually supplies the records, stopping at a complete covering payload.
 function partialSuppliers(selection,required,root) {
-  const suppliers = [];
+  const suppliers = new Map();
   if (required.length < 2) return suppliers;
   const visited = new Set([selection,root]);
   const pending = [...selection.parents];
@@ -65,12 +70,42 @@ function partialSuppliers(selection,required,root) {
     if (required.some(supplies)) {
       if (required.every(supplies)) continue;
       if (canArriveFirst(parent,selection,root)) {
-        suppliers.push(parent.boundary.messages.filter(supplies));
+        suppliers.set(parent,parent.boundary.messages.filter(supplies));
       }
     }
     pending.push(...parent.parents);
   }
   return suppliers;
+}
+
+// A remainder can itself be narrowed by an earlier import on the same path.
+// Walk only actual ancestors, merging transit paths with equal outstanding demand.
+function planRemainders(selection,required,root,suppliers) {
+  const edges = [...suppliers.values()].map(parent => ({
+    full:required,parent,remaining:required.filter(name => !parent.includes(name)),
+  }));
+  if (required.length < 3 || suppliers.size < 2) return edges;
+
+  const visited = new Map();
+  const pending = selection.parents.map(parent => ({parent,full:required}));
+  while (pending.length) {
+    const {parent,full} = pending.pop();
+    if (parent === root || parent === selection) continue;
+    let seen = visited.get(parent);
+    if (!seen) visited.set(parent,seen = new Set());
+    const key = JSON.stringify(full);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const names = suppliers.get(parent);
+    const remaining = names ? full.filter(name => !names.includes(name)) : full;
+    if (full !== required && remaining.length && remaining.length < full.length) {
+      edges.push({full,parent:names,remaining});
+    }
+    if (remaining.length > 1) {
+      for (const earlier of parent.parents) pending.push({parent:earlier,full:remaining});
+    }
+  }
+  return edges;
 }
 
 // A back edge reached only through this selection cannot supply its first import.
@@ -110,16 +145,14 @@ export function planDeferredVariants(initial,boundaries,demands,{deferredVariant
     id:variant,messages:variant.messages,deferred:targets(variant.calls),
   }));
   const root = {messages:initial.messages,deferred:targets(initial.calls)};
-  const states = withPreparedMessages(root,graph);
+  const states = withPreparedMessages(root,graph,deferredRemainders);
   const byVariant = new Map(states.map(state => [state.id,state]));
 
   return boundaries.map(boundary => {
     const variants = demands.get(boundary.id).map(variant => byVariant.get(variant));
     const available = variants[0].available.filter(name => variants.every(item => item.available.includes(name)));
     const additional = variants[0].additional;
-    const remainders = deferredRemainders ? variants.flatMap(item => item.partialParents.map(parent => ({
-      parent, full:item.additional, remaining:item.additional.filter(name => !parent.includes(name)),
-    }))) : [];
+    const remainders = variants.flatMap(item => item.remainders ?? []);
     const planned = remainders.length ? {...boundary,remainders} : boundary;
     if (variants.every(item => item.additional.length === additional.length
       && item.additional.every((name,index) => name === additional[index]))) {
