@@ -11,6 +11,12 @@ When the server supplies the locale, shared hooks and browser controls can use
 `createWebLocaleI18n` in the request handler. The existing resolver API still works
 with controls and links.
 
+## Exact locale checks
+
+The generated `isLocale` guard can now read the exported `locales` tuple directly.
+If JavaScript code sorts or modifies that list, make a copy first with `[...locales]`.
+The TypeScript declaration already marks it as read-only.
+
 ## Weekday skeletons
 
 `EE` now consistently requests an abbreviated weekday, including in locales where

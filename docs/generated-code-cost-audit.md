@@ -78,6 +78,25 @@ minifier-selected local name and has identical sizes. This supports the naming c
 a runtime speed or general application-size claim. Existing call observation tests also execute
 source message and parameter names resembling the compiler prefix.
 
+## Exact locale checks
+
+The generated guard compares one or two configured spellings directly. Larger sets
+reuse the read-only locale tuple. A single text direction becomes a literal.
+Mixed directions still resolve aliases before falling back to the base locale.
+
+Each row measures a separate minified ES2022 consumer of the site's nine-locale
+module, in Brotli bytes. The control used the earlier normalization-based guard.
+
+| Exports | Vite 7.3.3 before / after | Vite 8.0.13 before / after |
+| --- | ---: | ---: |
+| `isLocale` | 677 / 102 | 685 / 99 |
+| `getTextDirection` | 721 / 58 | 706 / 58 |
+| All locale exports | 792 / 770 | 792 / 779 |
+
+Both bundles agreed on the declared locales, their uppercase spellings, all keys in
+the control resolution table, unknown names, and non-string values. The full site
+also uses normalization for routing, so the isolated savings do not add up on a page.
+
 ## Known-locale browser routing
 
 The site already selects a locale in the server hook. Moving its shared hooks and

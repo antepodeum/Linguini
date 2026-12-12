@@ -138,6 +138,9 @@ an exact configured identity. For example, a project declaring `ar` normalizes `
 `ar-001` to `ar`; neither regional tag passes `isLocale` unless explicitly declared. Normalize
 external values before using them as a typed `Locale`. This is a finite pinned lookup, not a
 matcher for every possible BCP 47 extension or undeclared private-use tag.
+Importing only `isLocale` lets bundlers drop the alias table. Projects with one text
+direction also get a constant `getTextDirection`. Treat the exported `locales` tuple
+and `localeDirections` as read-only.
 The existing `linguini_codegen::ProjectLocalePlan` type remains a forwarding facade with the
 same methods. CLDR owns the implementation, allowing source tools to reuse it independently of
 code generation.

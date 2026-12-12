@@ -150,6 +150,38 @@ console.log('ok');
     }
 
     #[test]
+    fn identity_checks_avoid_alias_lookup_but_mixed_directions_still_resolve_aliases() {
+        let locales = ["en", "ar", "fr"].map(|locale| EcmaLocaleModule {
+            locale: locale.into(),
+            module: Default::default(),
+        });
+        let options = EcmaProjectOptions {
+            base_locale: Some("en".to_owned()),
+            ..Default::default()
+        };
+        let schema = Default::default();
+        let project = ValidatedEcmaProject::try_new(&schema, &locales, &options).unwrap();
+        let files = generate_project_files(&project).unwrap();
+        let script = r#"
+import assert from 'node:assert/strict';
+import {isLocale, getTextDirection} from './locale.js';
+const lower = String.prototype.toLowerCase;
+try {
+  String.prototype.toLowerCase = () => { throw new Error('unexpected alias resolution'); };
+  for (const tag of ['en', 'ar', 'fr']) assert.equal(isLocale(tag), true);
+  for (const input of ['EN', 'ar-EG', 'eng', null, Symbol(), {}]) assert.equal(isLocale(input), false);
+} finally {
+  String.prototype.toLowerCase = lower;
+}
+assert.equal(getTextDirection('ar-EG'), 'rtl');
+assert.equal(getTextDirection('fr'), 'ltr');
+assert.equal(getTextDirection('unknown'), 'ltr');
+console.log('ok');
+"#;
+        assert_eq!(crate::test_runtime::execute_project(&files, script), "ok");
+    }
+
+    #[test]
     fn project_artifacts_share_target_aware_entry_emission() {
         let schema_text = "hello(name: String)\n";
         let english_text = "hello = Hello {name}\n";

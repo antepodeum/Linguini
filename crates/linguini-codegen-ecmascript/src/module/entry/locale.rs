@@ -10,17 +10,25 @@ fn metadata(locales: &[EcmaLocaleModule], base_locale: Option<&str>) -> Value {
     let base_locale =
         base_locale.expect("validated ECMAScript projects have an explicit base locale");
     debug_assert!(locales.iter().any(|entry| entry.locale == base_locale));
+    let mut direction = None;
+    let mut uniform = true;
     let entries: Vec<_> = locales
         .iter()
         .map(|entry| {
+            let current = locale_direction(&entry.locale);
+            uniform &= *direction.get_or_insert(current) == current;
             context! {
                 literal => string_literal(&entry.locale),
                 property => property_key(&entry.locale),
-                direction => locale_direction(&entry.locale),
+                direction => current,
             }
         })
         .collect();
-    context! { locales => entries, base_locale => string_literal(base_locale) }
+    context! {
+        locales => entries, base_locale => string_literal(base_locale),
+        direct_check => locales.len() <= 2,
+        uniform_direction => direction.filter(|_| uniform),
+    }
 }
 
 pub(super) fn render(locales: &[EcmaLocaleModule], base_locale: Option<&str>) -> String {

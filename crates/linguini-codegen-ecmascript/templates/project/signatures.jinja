@@ -12,4 +12,4 @@
 {% macro configure() -%}{{ syntax.function('configureLinguini', 'options', syntax.configuration(language_choice), 'Linguini') }}{%- endmacro %}
 {% macro is_locale() -%}{{ syntax.function('isLocale', 'locale', 'unknown', 'locale is Locale') }}{%- endmacro %}
 {% macro normalize() -%}{{ syntax.function('normalizeLocale', 'locale', 'unknown', 'Locale | undefined') }}{%- endmacro %}
-{% macro direction() -%}{{ syntax.function('getTextDirection', 'locale', 'Locale', 'TextDirection') }}{%- endmacro %}
+{% macro direction(parameter='locale') -%}{{ syntax.function('getTextDirection', parameter, 'Locale', 'TextDirection') }}{%- endmacro %}

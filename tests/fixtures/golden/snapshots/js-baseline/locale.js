@@ -26,7 +26,7 @@ const localeResolution = /** @type {Readonly<Record<string, Locale>>} */ (/** @t
  * @returns {locale is Locale}
  */
 export function isLocale(locale) {
-  return typeof locale === "string" && normalizeLocale(locale) === locale;
+  return locale === "ru";
 }
 
 /**
@@ -39,9 +39,9 @@ export function normalizeLocale(locale) {
 }
 
 /**
- * @param {Locale} locale
+ * @param {Locale} _locale
  * @returns {TextDirection}
  */
-export function getTextDirection(locale) {
-  return localeDirections[normalizeLocale(locale) ?? baseLocale];
+export function getTextDirection(_locale) {
+  return "ltr";
 }

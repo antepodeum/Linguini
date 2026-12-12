@@ -15,14 +15,16 @@ const localeResolution = /** @type {Readonly<Record<string, Locale>>} */ (/** @t
 {% endfor %}}));
 
 {{ signatures.is_locale() }}
-  return typeof locale === "string" && normalizeLocale(locale) === locale;
-}
+{% if direct_check %}  return {% for entry in locales %}{% if not loop.first %} || {% endif %}locale === {{ entry.literal }}{% endfor %};
+{% else %}  return /** @type {readonly unknown[]} */ (locales).includes(locale);
+{% endif %}}
 
 {{ signatures.normalize() }}
   if (typeof locale !== "string") return undefined;
   return localeResolution[locale.toLowerCase()];
 }
 
-{{ signatures.direction() }}
-  return localeDirections[normalizeLocale(locale) ?? baseLocale];
-}
+{{ signatures.direction('_locale' if uniform_direction else 'locale') }}
+{% if uniform_direction %}  return "{{ uniform_direction }}";
+{% else %}  return localeDirections[normalizeLocale(locale) ?? baseLocale];
+{% endif %}}
