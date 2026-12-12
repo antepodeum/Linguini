@@ -67,7 +67,10 @@ fields become selected localized name/GMT-zero literals or the specified ISO-zer
 adjacent literals merge. Unsupported fields and unclosed quotes return structured errors with
 UTF-8 byte offsets. Generated formatters receive no raw pattern or zone-name catalog.
 For named zones, `compiled_time_zone_names` resolves locale data and metazone periods.
-The shared planner reduces these to literals, offset choices, or `ZoneNameInterval`
+`TimeZoneNames::comparison_zone` selects the locale's regional reference zone when
+it differs from the requested zone. `partial_location` qualifies the generic name
+with the country's name or the exemplar city in the locale's preferred order.
+The shared planner reduces names to literals, offset choices, or `ZoneNameInterval`
 values when the same offset has different names over time.
 See [UTS #35 v48.2 day-period rules](https://www.unicode.org/reports/tr35/tr35-78/tr35-dates.html#Day_Period_Rules).
 

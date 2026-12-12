@@ -493,6 +493,25 @@ fn normalize_placeholder_subtags(locale: &mut LocaleId) {
     }
 }
 
+/// Clock and zone preferences use the requested region before likely subtags.
+fn regional_locale(locale: &str) -> Option<LocaleId> {
+    let mut locale = canonical_locale_id(locale).ok()?;
+    if locale.private_only {
+        return None;
+    }
+    normalize_placeholder_subtags(&mut locale);
+    if let Some(region) = region_override(&locale) {
+        locale.region = Some(region);
+    } else if locale.region.is_none() {
+        locale.region = language_likely_target(&locale).and_then(|likely| likely.region);
+    }
+    Some(locale)
+}
+
+pub(crate) fn zone_region(locale: &str) -> Option<String> {
+    regional_locale(locale)?.region
+}
+
 fn region_override(locale: &LocaleId) -> Option<String> {
     let [region] = locale.unicode_keyword("rg")? else {
         return None;

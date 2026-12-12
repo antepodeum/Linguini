@@ -91,7 +91,7 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
     let regions = regions::Regions::new(source, &index)?;
     let mut metazones = metazones::Metazones::new(source, &index)?;
     let territory_slots = regions.by_city.iter().map(|slot| match slot {
-        Some(id) => quote! { Some(#id) },
+        Some((id, primary)) => quote! { Some((#id, #primary)) },
         None => quote! { None },
     });
     let mut territory_names = BTreeMap::<_, Vec<_>>::new();
@@ -113,9 +113,13 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
             .and_then(|pattern| pattern.split_once("{0}"))
             .filter(|(_, suffix)| !suffix.contains("{0}"))
             .ok_or_else(|| format!("{locale}: invalid zone region format"))?;
+        let fallback = data["fallbackFormat"]
+            .as_str()
+            .and_then(regions::FallbackFormat::parse)
+            .ok_or_else(|| format!("{locale}: invalid zone fallback format"))?;
         let names = regions.names(source, locale)?;
         territory_names
-            .entry((prefix.to_owned(), suffix.to_owned(), names))
+            .entry((prefix.to_owned(), suffix.to_owned(), fallback, names))
             .or_default()
             .push(locale);
         let gmt = data["gmtFormat"].as_str().ok_or("missing gmtFormat")?;
@@ -135,7 +139,12 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
         ids: index.aliases.len(),
         city_tables: cities.len(),
         region_tables: territory_names.len(),
-        primary_regions: regions.territories.len(),
+        primary_regions: regions
+            .by_city
+            .iter()
+            .flatten()
+            .filter(|(_, primary)| *primary)
+            .count(),
         metazone_periods: metazones.period_count,
         name_tables: metazones.table_count(),
     };
@@ -146,14 +155,25 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
         city_arms.push(quote! { #(#locales)|* => Some((#offsets,#names)), });
     }
     let mut region_arms = Vec::new();
-    for ((prefix, suffix, row), locales) in territory_names {
-        let (offsets, names) = pack_names(row)?;
-        region_arms.push(quote! { #(#locales)|* => Some(ZoneRegions { prefix:#prefix, suffix:#suffix, offsets:#offsets, names:#names }), });
+    for ((prefix, suffix, fallback, row), locales) in territory_names {
+        let (offsets, names) = pack_names(row.names)?;
+        let short = row
+            .short
+            .iter()
+            .map(|(slot, name)| quote! { (#slot, #name) });
+        let literals = fallback.literals;
+        let place_first = fallback.place_first;
+        region_arms.push(quote! { #(#locales)|* => Some(ZoneRegions {
+            prefix:#prefix, suffix:#suffix, offsets:#offsets, names:#names,
+            short: &[#(#short),*], fallback: [#(#literals),*], place_first: #place_first
+        }), });
     }
+    let codes = &regions.territories;
     Ok((
         quote! {
             #metazone_data
-            const GENERATED_ZONE_TERRITORIES: &[Option<usize>] = &[#(#territory_slots),*];
+            const GENERATED_ZONE_COUNTRIES: &[&str] = &[#(#codes),*];
+            const GENERATED_ZONE_TERRITORIES: &[Option<(usize, bool)>] = &[#(#territory_slots),*];
             fn generated_zone_regions(locale: &str) -> Option<ZoneRegions> {
                 match locale { #(#region_arms)* _ => None }
             }

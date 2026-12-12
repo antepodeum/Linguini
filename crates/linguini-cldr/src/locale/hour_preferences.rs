@@ -1,25 +1,11 @@
-use super::{
-    canonical_locale_id, language_likely_target, normalize_placeholder_subtags, region_override,
-};
+use super::regional_locale;
 use crate::data::{generated_hour_preferences, HourCycle, HourPreferences};
 
 /// Resolves pinned clock preferences for the locale's language and region.
 /// A valid `hc` keyword overrides the preferred hour cycle.
 pub fn compiled_hour_preferences(locale: &str) -> Option<HourPreferences> {
-    let mut locale = canonical_locale_id(locale).ok()?;
-    if locale.private_only {
-        return None;
-    }
-    normalize_placeholder_subtags(&mut locale);
-    let explicit = region_override(&locale);
-    let region = explicit.as_deref().or(locale.region.as_deref());
-    let likely = region
-        .is_none()
-        .then(|| language_likely_target(&locale))
-        .flatten();
-    let region = region
-        .or_else(|| likely.as_ref()?.region.as_deref())
-        .unwrap_or("001");
+    let locale = regional_locale(locale)?;
+    let region = locale.region.as_deref().unwrap_or("001");
     let key = format!("{}-{region}", locale.language);
     let mut preference = generated_hour_preferences(&key)
         .or_else(|| generated_hour_preferences(region))

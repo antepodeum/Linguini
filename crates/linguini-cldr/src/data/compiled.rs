@@ -290,11 +290,15 @@ pub fn compiled_time_zone_city(locale: &str, name: &str) -> Option<&'static str>
     Some(super::indexed_name(names, offsets, index))
 }
 
+#[derive(Clone, Copy)]
 struct ZoneRegions {
     prefix: &'static str,
     suffix: &'static str,
     offsets: &'static [u8],
     names: &'static str,
+    short: &'static [(usize, &'static str)],
+    fallback: [&'static str; 3],
+    place_first: bool,
 }
 
 /// Generic LDML location label. Non-geographic zones require a localized GMT offset.
@@ -306,8 +310,13 @@ pub fn compiled_time_zone_location(locale: &str, name: &str) -> Option<String> {
     resolve_locale_tag(locale, LocaleFallbackComponent::Main, |tag| {
         let region = generated_zone_regions(tag)?;
         let place = match GENERATED_ZONE_TERRITORIES[city] {
-            Some(index) => super::indexed_name(region.names, region.offsets, index),
-            None => {
+            Some((index, true)) => region
+                .short
+                .iter()
+                .find(|(slot, _)| *slot == index)
+                .map(|&(_, name)| name)
+                .unwrap_or_else(|| super::indexed_name(region.names, region.offsets, index)),
+            _ => {
                 let (offsets, names) = generated_time_zone_cities(tag)?;
                 super::indexed_name(names, offsets, city)
             }

@@ -1,7 +1,9 @@
 //! Locale-resolved CLDR names and their UTC periods of applicability.
 
 use super::{
-    generated_metazones, generated_time_zone_id, generated_zone_names, resolve_locale_tag,
+    generated_metazones, generated_reference_zone, generated_time_zone_cities,
+    generated_time_zone_id, generated_zone_names, generated_zone_regions, resolve_locale_tag,
+    GENERATED_ZONE_COUNTRIES, GENERATED_ZONE_TERRITORIES,
 };
 use crate::LocaleFallbackComponent;
 
@@ -51,9 +53,44 @@ pub struct TimeZoneNames {
     table: ZoneNameTable,
     periods: &'static [MetazonePeriod],
     location: Option<usize>,
+    id: &'static str,
+    target: Option<[u8; 2]>,
+    city: &'static str,
+    country: Option<(&'static str, &'static str)>,
+    fallback: [&'static str; 3],
+    place_first: bool,
 }
 
 impl TimeZoneNames {
+    /// The reference zone for this locale, unless the requested zone is itself the reference.
+    pub fn comparison_zone(&self, period: MetazonePeriod) -> Option<&'static str> {
+        let zone = self
+            .target
+            .as_ref()
+            .and_then(|code| generated_reference_zone(period.slot, std::str::from_utf8(code).ok()?))
+            .unwrap_or(period.reference_zone);
+        (generated_time_zone_id(zone)?.0 != self.id).then_some(zone)
+    }
+
+    /// Qualify a metazone name when local clocks disagree at the same wall time.
+    pub fn partial_location(&self, period: MetazonePeriod, name: &str) -> String {
+        let place = self
+            .country
+            .and_then(|(code, country)| {
+                let zone =
+                    generated_reference_zone(period.slot, code).unwrap_or(period.reference_zone);
+                (generated_time_zone_id(zone)?.0 == self.id).then_some(country)
+            })
+            .unwrap_or(self.city);
+        let [before, middle, after] = self.fallback;
+        let (first, last) = if self.place_first {
+            (place, name)
+        } else {
+            (name, place)
+        };
+        [before, first, middle, last, after].concat()
+    }
+
     pub fn periods(&self) -> &'static [MetazonePeriod] {
         self.periods
     }
@@ -99,7 +136,24 @@ impl TimeZoneNames {
 /// Resolve the requested zone and locale once before compiling its labels.
 pub fn compiled_time_zone_names(locale: &str, name: &str) -> Option<TimeZoneNames> {
     let (id, city) = generated_time_zone_id(name)?;
-    let table = resolve_locale_tag(locale, LocaleFallbackComponent::Main, generated_zone_names)?;
+    let (table, regions, city_name) =
+        resolve_locale_tag(locale, LocaleFallbackComponent::Main, |tag| {
+            let (offsets, cities) = generated_time_zone_cities(tag)?;
+            Some((
+                generated_zone_names(tag)?,
+                generated_zone_regions(tag)?,
+                super::super::indexed_name(cities, offsets, city),
+            ))
+        })?;
+    // Reference territories include regions without a distinct IANA location (e.g. XK).
+    let target =
+        crate::locale::zone_region(locale).and_then(|code| code.as_bytes().try_into().ok());
+    let country = GENERATED_ZONE_TERRITORIES[city].map(|(slot, _)| {
+        (
+            GENERATED_ZONE_COUNTRIES[slot],
+            super::super::indexed_name(regions.names, regions.offsets, slot),
+        )
+    });
     let location = table
         .overrides
         .iter()
@@ -109,5 +163,11 @@ pub fn compiled_time_zone_names(locale: &str, name: &str) -> Option<TimeZoneName
         table,
         periods: generated_metazones(id),
         location,
+        id,
+        target,
+        city: city_name,
+        country,
+        fallback: regions.fallback,
+        place_first: regions.place_first,
     })
 }

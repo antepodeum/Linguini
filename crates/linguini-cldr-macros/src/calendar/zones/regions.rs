@@ -1,12 +1,13 @@
 //! Map geographic zones to the territory or city used in a generic location label.
 
 use super::{read_json, CldrSource, ZoneIndex};
-use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Regions {
     pub territories: Vec<String>,
-    pub by_city: Vec<Option<usize>>,
+    // All geographic zones need a territory for partial location names.
+    // Only primary and single-zone territories use it for the VVVV label.
+    pub by_city: Vec<Option<(usize, bool)>>,
 }
 
 impl Regions {
@@ -46,17 +47,20 @@ impl Regions {
         let mut territories = Vec::new();
         for (region, cities) in members {
             let selected = if let Some(name) = primary.get(region) {
-                city(name.as_str().ok_or("invalid primary zone")?)?
+                Some(city(name.as_str().ok_or("invalid primary zone")?)?)
             } else if cities.len() == 1 {
-                *cities.first().unwrap()
+                cities.first().copied()
             } else {
-                continue;
+                None
             };
-            if selected == 0
-                || !cities.contains(&selected)
-                || by_city[selected].replace(territories.len()).is_some()
-            {
+            if selected.is_some_and(|id| !cities.contains(&id)) {
                 return Err(format!("invalid primary zone for {region}"));
+            }
+            for id in cities {
+                let slot = (territories.len(), selected == Some(id));
+                if id == 0 || by_city[id].replace(slot).is_some() {
+                    return Err(format!("invalid zone territory for {region}"));
+                }
             }
             territories.push(region.to_owned());
         }
@@ -66,7 +70,7 @@ impl Regions {
         })
     }
 
-    pub fn names(&self, source: &CldrSource, locale: &str) -> Result<Vec<String>, String> {
+    pub fn names(&self, source: &CldrSource, locale: &str) -> Result<RegionNames, String> {
         let data = source.territory_names(locale).map(read_json).transpose()?;
         let names = match &data {
             Some(data) => Some(
@@ -76,20 +80,50 @@ impl Regions {
             ),
             None => None,
         };
-        Ok(self
-            .territories
-            .iter()
-            .map(|region| {
-                names
-                    .and_then(|table| {
-                        table
-                            .get(&format!("{region}-alt-short"))
-                            .or_else(|| table.get(region))
-                    })
-                    .and_then(Value::as_str)
-                    .unwrap_or(region)
-                    .to_owned()
-            })
-            .collect())
+        let mut row = RegionNames::default();
+        for region in &self.territories {
+            let lookup = |key: &str| names?.get(key)?.as_str();
+            let name = lookup(region).unwrap_or(region);
+            if let Some(short) = lookup(&format!("{region}-alt-short")).filter(|&s| s != name) {
+                row.short.push((row.names.len(), short.to_owned()));
+            }
+            row.names.push(name.to_owned());
+        }
+        Ok(row)
+    }
+}
+
+#[derive(Default, Eq, PartialEq, Ord, PartialOrd)]
+pub(super) struct RegionNames {
+    pub names: Vec<String>,
+    pub short: Vec<(usize, String)>,
+}
+
+/// Split both arguments once so localized names can never be interpreted as patterns.
+#[derive(Eq, PartialEq, Ord, PartialOrd)]
+pub(super) struct FallbackFormat {
+    pub place_first: bool,
+    pub literals: [String; 3],
+}
+
+impl FallbackFormat {
+    pub fn parse(pattern: &str) -> Option<Self> {
+        let (prefix, rest) = pattern.split_once('{')?;
+        let (first, rest) = rest.split_once('}')?;
+        let (between, rest) = rest.split_once('{')?;
+        let (second, suffix) = rest.split_once('}')?;
+        let place_first = match (first, second) {
+            ("0", "1") => true,
+            ("1", "0") => false,
+            _ => return None,
+        };
+        let literals = [prefix, between, suffix];
+        if literals.iter().any(|part| part.contains(['{', '}'])) {
+            return None;
+        }
+        Some(Self {
+            place_first,
+            literals: literals.map(str::to_owned),
+        })
     }
 }

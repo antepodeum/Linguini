@@ -1,8 +1,8 @@
 {
   "artifact": {
-    "bytes": 31806893,
+    "bytes": 32038930,
     "path": "cldr_tables.rs",
-    "sha256": "0ec3fd66b8c618c993c3f4e0443385b7da67209e1513741409e81c2fde185519"
+    "sha256": "c7d59bf5e021892eddd5db790254a2e421e2f54688bf12035dec473facfa7a8f"
   },
   "coverage": {
     "calendar_locale_pairs": 3060,
@@ -63,7 +63,7 @@
     "time_zone_metazone_periods": 681,
     "time_zone_name_tables": 243,
     "time_zone_primary_regions": 227,
-    "time_zone_region_tables": 301,
+    "time_zone_region_tables": 308,
     "unknown_week_subdivisions": 257,
     "variant_aliases": 2
   },
@@ -84,7 +84,7 @@
     ],
     "bytes": 180372664,
     "file_count": 7609,
-    "profile": "linguini-cldr-v25",
+    "profile": "linguini-cldr-v26",
     "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
     "tree_sha256": "71b3c02b7e1fd03990380e3be20bfdeaf58614aa47c6993c5a8896dc9ad719fc"
   },

@@ -104,7 +104,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "license": "Unicode-3.0"
         },
         "inputs": {
-            "profile": "linguini-cldr-v25",
+            "profile": "linguini-cldr-v26",
             "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
             "tree_sha256": source.source_tree_sha256(),
             "file_count": source.input_file_count(),
@@ -165,9 +165,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "0ec3fd66b8c618c993c3f4e0443385b7da67209e1513741409e81c2fde185519";
+        "c7d59bf5e021892eddd5db790254a2e421e2f54688bf12035dec473facfa7a8f";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "164608364ba00b9a3b24683a81fd0faf75c24bde5168317bc0d10d818fad40f4";
+        "f0731c314c5e4b4fceeba4deca1e44b4ba9a4bd4bef955c35b3da03f2a634608";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {
@@ -195,7 +195,7 @@ mod tests {
             manifest["inputs"]["tree_sha256"],
             "71b3c02b7e1fd03990380e3be20bfdeaf58614aa47c6993c5a8896dc9ad719fc"
         );
-        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v25");
+        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v26");
         assert_eq!(manifest["inputs"]["file_count"], 7_609);
         assert_eq!(manifest["coverage"]["source_locales"], 766);
         assert_eq!(manifest["coverage"]["regular_week_regions"], 257);
@@ -225,7 +225,7 @@ mod tests {
         assert_eq!(manifest["coverage"]["time_zone_ids"], 601);
         assert_eq!(manifest["coverage"]["time_zone_city_tables"], 192);
         assert_eq!(manifest["coverage"]["time_zone_primary_regions"], 227);
-        assert_eq!(manifest["coverage"]["time_zone_region_tables"], 301);
+        assert_eq!(manifest["coverage"]["time_zone_region_tables"], 308);
         assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
         assert_eq!(manifest["coverage"]["locale_candidates"], 9_082);
         assert_eq!(manifest["coverage"]["default_content_locales"], 355);

@@ -33,6 +33,7 @@ impl Names {
 pub(super) struct Metazones {
     keys: Vec<String>,
     periods: Vec<TokenStream>,
+    regional: Vec<TokenStream>,
     pub period_count: usize,
     tables: BTreeMap<Names, Vec<String>>,
 }
@@ -42,23 +43,32 @@ impl Metazones {
         let json = read_json(&source.supplemental_path("metaZones"))?;
         let data = &json["supplemental"]["metaZones"];
         let mut references = BTreeMap::new();
+        let mut regional = BTreeMap::new();
         for entry in data["metazones"]
             .as_array()
             .ok_or("missing metazone mappings")?
         {
             let map = &entry["mapZone"];
-            if map["_territory"] == "001" {
-                let id = map["_other"].as_str().ok_or("missing metazone ID")?;
-                let zone = map["_type"].as_str().ok_or("missing reference zone")?;
-                if !index.aliases.contains_key(zone) || references.insert(id, zone).is_some() {
-                    return Err(format!("invalid reference zone {zone} for {id}"));
+            let territory = map["_territory"].as_str().ok_or("missing territory")?;
+            let id = map["_other"].as_str().ok_or("missing metazone ID")?;
+            let zone = map["_type"].as_str().ok_or("missing reference zone")?;
+            let duplicate = if territory == "001" {
+                references.insert(id, zone)
+            } else {
+                if territory.len() != 2 || !territory.bytes().all(|b| b.is_ascii_uppercase()) {
+                    return Err(format!("invalid metazone territory {territory}"));
                 }
+                regional.insert((id, territory), zone)
+            };
+            if !index.aliases.contains_key(zone) || duplicate.is_some() {
+                return Err(format!("invalid reference zone {zone} for {id}"));
             }
         }
         let mut slots = BTreeMap::new();
         let mut result = Self {
             keys: Vec::new(),
             periods: Vec::new(),
+            regional: Vec::new(),
             period_count: 0,
             tables: BTreeMap::new(),
         };
@@ -108,6 +118,14 @@ impl Metazones {
             result.period_count += periods.len();
             result.periods.push(quote! { #id => &[#(#periods),*], });
         }
+        for ((key, region), zone) in regional {
+            let slot = slots
+                .get(key)
+                .ok_or_else(|| format!("unknown metazone {key}"))?;
+            result
+                .regional
+                .push(quote! { (#slot, #region) => Some(#zone), });
+        }
         Ok(result)
     }
 
@@ -141,6 +159,7 @@ impl Metazones {
 
     pub fn render(self) -> Result<TokenStream, String> {
         let periods = self.periods;
+        let regional = self.regional;
         let mut tables = Vec::new();
         for (row, locales) in self.tables {
             let (offsets, names) = pack_names(row.values)?;
@@ -153,6 +172,9 @@ impl Metazones {
             }), });
         }
         Ok(quote! {
+            fn generated_reference_zone(slot: usize, region: &str) -> Option<&'static str> {
+                match (slot, region) { #(#regional)* _ => None }
+            }
             fn generated_metazones(id: &str) -> &'static [MetazonePeriod] {
                 match id { #(#periods)* _ => &[] }
             }

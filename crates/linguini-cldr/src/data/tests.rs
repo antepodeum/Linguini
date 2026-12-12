@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "0ec3fd66b8c618c993c3f4e0443385b7da67209e1513741409e81c2fde185519"
+        "c7d59bf5e021892eddd5db790254a2e421e2f54688bf12035dec473facfa7a8f"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -178,7 +178,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     assert_eq!(manifest["coverage"]["time_zone_ids"], 601);
     assert_eq!(manifest["coverage"]["time_zone_city_tables"], 192);
     assert_eq!(manifest["coverage"]["time_zone_primary_regions"], 227);
-    assert_eq!(manifest["coverage"]["time_zone_region_tables"], 301);
+    assert_eq!(manifest["coverage"]["time_zone_region_tables"], 308);
     assert_eq!(manifest["coverage"]["time_zone_metazone_periods"], 681);
     assert_eq!(manifest["coverage"]["time_zone_name_tables"], 243);
     assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
@@ -644,4 +644,49 @@ fn zone_names_follow_metazone_boundaries_and_seasonal_overrides() {
         Some("EDT")
     );
     assert!(compiled_time_zone_names("en", "Unknown/Zone").is_none());
+}
+
+#[test]
+fn generic_zone_comparisons_select_region_aliases_and_partial_location_patterns() {
+    use super::compiled_time_zone_names;
+    for (locale, zone, reference, expected) in [
+        (
+            "en",
+            "America/Tijuana",
+            Some("America/Los_Angeles"),
+            "X (Mexico)",
+        ),
+        (
+            "en-CA",
+            "Mexico/BajaNorte",
+            Some("America/Vancouver"),
+            "X (Mexico)",
+        ),
+        ("en-MX", "America/Tijuana", None, "X (Mexico)"),
+        ("en-u-rg-cazzzz", "America/Vancouver", None, "X (Canada)"),
+        (
+            "en",
+            "America/Detroit",
+            Some("America/New_York"),
+            "X (Detroit)",
+        ),
+        ("de", "Europe/Berlin", None, "X (Deutschland)"),
+        (
+            "en-XK",
+            "Europe/Berlin",
+            Some("Europe/Belgrade"),
+            "X (Germany)",
+        ),
+        ("lv", "Europe/Berlin", Some("Europe/Paris"), "Vācija (X)"),
+        ("ja", "Europe/Berlin", Some("Europe/Paris"), "X（ドイツ）"),
+    ] {
+        let names = compiled_time_zone_names(locale, zone).unwrap();
+        let period = names.period_at(1_730_000_000).unwrap();
+        assert_eq!(names.comparison_zone(period), reference, "{locale} {zone}");
+        assert_eq!(
+            names.partial_location(period, "X"),
+            expected,
+            "{locale} {zone}"
+        );
+    }
 }
