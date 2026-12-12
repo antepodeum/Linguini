@@ -112,6 +112,10 @@ label, or `Cm` to allow a localized period such as “in the afternoon.”
 
 ## Appended date fields
 
+Year-and-quarter requests such as `yQ` and `yQQ` now use the locale's quarter layout
+instead of appending a separate labeled field. Lowercase `q` selects standalone names.
+Update snapshots that depend on the previous wording.
+
 Skeletons such as `yMdQ` and `yMdw` can add a quarter or week to the matched
 date layout. Use `yMdQw` to include both, or `yMdQQQQwHm` for the full quarter name,
 week number and time. Rust callers of `CalendarFormatData::append_item` pass an enum

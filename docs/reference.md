@@ -879,7 +879,10 @@ surface. Current guarantees are:
   For example, `yMdQw` formats January 1, 2021 as `1/1/2021 (quarter: 1) (week: 1)`
   in English. Week numbers follow the selected locale and calendar's week rules.
   Month (`M`/`L`), quarter (`Q`/`q`), and same-cycle hour fields can match equivalent
-  fields in a pinned skeleton while keeping the selected pattern's widths and context.
+  fields in a pinned skeleton. A matching numeric or textual layout takes priority.
+  When only the other kind exists, the selected pattern keeps its numeric or textual
+  representation. For example, `yQQ` renders the first quarter of 2021 as `Q1 2021`
+  in English and `2021年第01季度` in Chinese. Use `q` for standalone quarter names.
   `skeleton = F` formats the ordinal occurrence of the weekday in its month, from 1 to 5:
   days 1–7 produce 1, days 8–14 produce 2, and so on. This single numeric field has an
   intrinsic layout when no exact pinned skeleton exists; exact entries retain precedence.

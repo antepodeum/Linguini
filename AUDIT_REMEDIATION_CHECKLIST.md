@@ -426,6 +426,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       zones and explicit week years match 278 ICU outcomes in native previews and six source
       paths. Calendar and week-year width tests preserve the other fields and literals
       across 765 Gregorian locale records.
+      Month and quarter matches prefer the requested numeric or textual representation
+      before comparing widths. Year-and-quarter layouts preserve localized literals,
+      numeric padding and standalone names in 320 ICU comparisons across four calendars.
       Localized GMT skeletons select short or long offset literals for standalone, clock,
       and composed date/time requests.
       The shared matcher accepts specific and generic zone widths, preserves locale clock

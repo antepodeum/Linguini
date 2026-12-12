@@ -1,6 +1,21 @@
 use super::*;
 
 #[test]
+fn closest_quarter_layouts_match_icu_across_contexts_and_calendars() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-quarter-layouts.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "yQ", "yQQ", "yq", "yqq", "yqqq", "yqqqq", "yyyyQQ", "YQ", "YYQQ", "yQHm", "yQQHm",
+        ],
+    );
+}
+
+#[test]
 fn calendar_components_use_locale_layouts_and_requested_field_semantics() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

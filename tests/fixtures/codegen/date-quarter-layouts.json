@@ -1,0 +1,485 @@
+{
+  "oracle": "ICU 78.3, tests/support/date-skeleton-oracle.cpp",
+  "cases": [
+    {"locale": "en", "arguments": {"skeleton": "yQ"}, "icu_pattern": "QQQ y", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2021"},
+      {"input": 1617235200000, "expected": "Q2 2021"},
+      {"input": 1625097600000, "expected": "Q3 2021"},
+      {"input": 1633046400000, "expected": "Q4 2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "QQQ y", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2021"},
+      {"input": 1617235200000, "expected": "Q2 2021"},
+      {"input": 1625097600000, "expected": "Q3 2021"},
+      {"input": 1633046400000, "expected": "Q4 2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2021"},
+      {"input": 1617235200000, "expected": "Q2 2021"},
+      {"input": 1625097600000, "expected": "Q3 2021"},
+      {"input": 1633046400000, "expected": "Q4 2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yqq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2021"},
+      {"input": 1617235200000, "expected": "Q2 2021"},
+      {"input": 1625097600000, "expected": "Q3 2021"},
+      {"input": 1633046400000, "expected": "Q4 2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2021"},
+      {"input": 1617235200000, "expected": "Q2 2021"},
+      {"input": 1625097600000, "expected": "Q3 2021"},
+      {"input": 1633046400000, "expected": "Q4 2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "qqqq y", "samples": [
+      {"input": 1609459200000, "expected": "1st quarter 2021"},
+      {"input": 1617235200000, "expected": "2nd quarter 2021"},
+      {"input": 1625097600000, "expected": "3rd quarter 2021"},
+      {"input": 1633046400000, "expected": "4th quarter 2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "QQQ yyyy", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2021"},
+      {"input": 1617235200000, "expected": "Q2 2021"},
+      {"input": 1625097600000, "expected": "Q3 2021"},
+      {"input": 1633046400000, "expected": "Q4 2021"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "yQ"}, "icu_pattern": "y年第Q季度", "samples": [
+      {"input": 1609459200000, "expected": "2021年第1季度"},
+      {"input": 1617235200000, "expected": "2021年第2季度"},
+      {"input": 1625097600000, "expected": "2021年第3季度"},
+      {"input": 1633046400000, "expected": "2021年第4季度"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "y年第QQ季度", "samples": [
+      {"input": 1609459200000, "expected": "2021年第01季度"},
+      {"input": 1617235200000, "expected": "2021年第02季度"},
+      {"input": 1625097600000, "expected": "2021年第03季度"},
+      {"input": 1633046400000, "expected": "2021年第04季度"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "yq"}, "icu_pattern": "y年第q季度", "samples": [
+      {"input": 1609459200000, "expected": "2021年第1季度"},
+      {"input": 1617235200000, "expected": "2021年第2季度"},
+      {"input": 1625097600000, "expected": "2021年第3季度"},
+      {"input": 1633046400000, "expected": "2021年第4季度"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "yqq"}, "icu_pattern": "y年第qq季度", "samples": [
+      {"input": 1609459200000, "expected": "2021年第01季度"},
+      {"input": 1617235200000, "expected": "2021年第02季度"},
+      {"input": 1625097600000, "expected": "2021年第03季度"},
+      {"input": 1633046400000, "expected": "2021年第04季度"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "y年第q季度", "samples": [
+      {"input": 1609459200000, "expected": "2021年第1季度"},
+      {"input": 1617235200000, "expected": "2021年第2季度"},
+      {"input": 1625097600000, "expected": "2021年第3季度"},
+      {"input": 1633046400000, "expected": "2021年第4季度"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "y年第q季度", "samples": [
+      {"input": 1609459200000, "expected": "2021年第1季度"},
+      {"input": 1617235200000, "expected": "2021年第2季度"},
+      {"input": 1625097600000, "expected": "2021年第3季度"},
+      {"input": 1633046400000, "expected": "2021年第4季度"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "yyyy年第QQ季度", "samples": [
+      {"input": 1609459200000, "expected": "2021年第01季度"},
+      {"input": 1617235200000, "expected": "2021年第02季度"},
+      {"input": 1625097600000, "expected": "2021年第03季度"},
+      {"input": 1633046400000, "expected": "2021年第04季度"}
+    ]},
+    {"locale": "sq", "arguments": {"skeleton": "yQ"}, "icu_pattern": "QQQ, y", "samples": [
+      {"input": 1609459200000, "expected": "tremujori I, 2021"},
+      {"input": 1617235200000, "expected": "tremujori II, 2021"},
+      {"input": 1625097600000, "expected": "tremujori III, 2021"},
+      {"input": 1633046400000, "expected": "tremujori IV, 2021"}
+    ]},
+    {"locale": "sq", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "QQQ, y", "samples": [
+      {"input": 1609459200000, "expected": "tremujori I, 2021"},
+      {"input": 1617235200000, "expected": "tremujori II, 2021"},
+      {"input": 1625097600000, "expected": "tremujori III, 2021"},
+      {"input": 1633046400000, "expected": "tremujori IV, 2021"}
+    ]},
+    {"locale": "sq", "arguments": {"skeleton": "yq"}, "icu_pattern": "qqq, y", "samples": [
+      {"input": 1609459200000, "expected": "Tremujori I, 2021"},
+      {"input": 1617235200000, "expected": "Tremujori II, 2021"},
+      {"input": 1625097600000, "expected": "Tremujori III, 2021"},
+      {"input": 1633046400000, "expected": "Tremujori IV, 2021"}
+    ]},
+    {"locale": "sq", "arguments": {"skeleton": "yqq"}, "icu_pattern": "qqq, y", "samples": [
+      {"input": 1609459200000, "expected": "Tremujori I, 2021"},
+      {"input": 1617235200000, "expected": "Tremujori II, 2021"},
+      {"input": 1625097600000, "expected": "Tremujori III, 2021"},
+      {"input": 1633046400000, "expected": "Tremujori IV, 2021"}
+    ]},
+    {"locale": "sq", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "qqq, y", "samples": [
+      {"input": 1609459200000, "expected": "Tremujori I, 2021"},
+      {"input": 1617235200000, "expected": "Tremujori II, 2021"},
+      {"input": 1625097600000, "expected": "Tremujori III, 2021"},
+      {"input": 1633046400000, "expected": "Tremujori IV, 2021"}
+    ]},
+    {"locale": "sq", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "qqqq, y", "samples": [
+      {"input": 1609459200000, "expected": "Tremujori i 1-rë, 2021"},
+      {"input": 1617235200000, "expected": "Tremujori i 2-të, 2021"},
+      {"input": 1625097600000, "expected": "Tremujori i 3-të, 2021"},
+      {"input": 1633046400000, "expected": "Tremujori i 4-t, 2021"}
+    ]},
+    {"locale": "sq", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "QQQ, yyyy", "samples": [
+      {"input": 1609459200000, "expected": "tremujori I, 2021"},
+      {"input": 1617235200000, "expected": "tremujori II, 2021"},
+      {"input": 1625097600000, "expected": "tremujori III, 2021"},
+      {"input": 1633046400000, "expected": "tremujori IV, 2021"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yQ"}, "icu_pattern": "y/QQQ", "samples": [
+      {"input": 1609459200000, "expected": "2021/Q1"},
+      {"input": 1617235200000, "expected": "2021/Q2"},
+      {"input": 1625097600000, "expected": "2021/Q3"},
+      {"input": 1633046400000, "expected": "2021/Q4"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "y/QQQ", "samples": [
+      {"input": 1609459200000, "expected": "2021/Q1"},
+      {"input": 1617235200000, "expected": "2021/Q2"},
+      {"input": 1625097600000, "expected": "2021/Q3"},
+      {"input": 1633046400000, "expected": "2021/Q4"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yq"}, "icu_pattern": "y/qqq", "samples": [
+      {"input": 1609459200000, "expected": "2021/Q1"},
+      {"input": 1617235200000, "expected": "2021/Q2"},
+      {"input": 1625097600000, "expected": "2021/Q3"},
+      {"input": 1633046400000, "expected": "2021/Q4"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yqq"}, "icu_pattern": "y/qqq", "samples": [
+      {"input": 1609459200000, "expected": "2021/Q1"},
+      {"input": 1617235200000, "expected": "2021/Q2"},
+      {"input": 1625097600000, "expected": "2021/Q3"},
+      {"input": 1633046400000, "expected": "2021/Q4"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "y年qqq", "samples": [
+      {"input": 1609459200000, "expected": "2021年Q1"},
+      {"input": 1617235200000, "expected": "2021年Q2"},
+      {"input": 1625097600000, "expected": "2021年Q3"},
+      {"input": 1633046400000, "expected": "2021年Q4"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "y年qqqq", "samples": [
+      {"input": 1609459200000, "expected": "2021年第1四半期"},
+      {"input": 1617235200000, "expected": "2021年第2四半期"},
+      {"input": 1625097600000, "expected": "2021年第3四半期"},
+      {"input": 1633046400000, "expected": "2021年第4四半期"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "yyyy/QQQ", "samples": [
+      {"input": 1609459200000, "expected": "2021/Q1"},
+      {"input": 1617235200000, "expected": "2021/Q2"},
+      {"input": 1625097600000, "expected": "2021/Q3"},
+      {"input": 1633046400000, "expected": "2021/Q4"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yQ"}, "icu_pattern": "QQQ y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "QQQ y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yqq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "qqqq y", "samples": [
+      {"input": 1609459200000, "expected": "1er trimestre 2021"},
+      {"input": 1617235200000, "expected": "2e trimestre 2021"},
+      {"input": 1625097600000, "expected": "3e trimestre 2021"},
+      {"input": 1633046400000, "expected": "4e trimestre 2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "QQQ yyyy", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "fa", "arguments": {"skeleton": "yQ"}, "icu_pattern": "QQQQ y", "samples": [
+      {"input": 1609459200000, "expected": "سه‌ماههٔ اول ۲۰۲۱"},
+      {"input": 1617235200000, "expected": "سه‌ماههٔ دوم ۲۰۲۱"},
+      {"input": 1625097600000, "expected": "سه‌ماههٔ سوم ۲۰۲۱"},
+      {"input": 1633046400000, "expected": "سه‌ماههٔ چهارم ۲۰۲۱"}
+    ]},
+    {"locale": "fa", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "QQQQ y", "samples": [
+      {"input": 1609459200000, "expected": "سه‌ماههٔ اول ۲۰۲۱"},
+      {"input": 1617235200000, "expected": "سه‌ماههٔ دوم ۲۰۲۱"},
+      {"input": 1625097600000, "expected": "سه‌ماههٔ سوم ۲۰۲۱"},
+      {"input": 1633046400000, "expected": "سه‌ماههٔ چهارم ۲۰۲۱"}
+    ]},
+    {"locale": "fa", "arguments": {"skeleton": "yq"}, "icu_pattern": "qqqq y", "samples": [
+      {"input": 1609459200000, "expected": "سه‌ماههٔ اول ۲۰۲۱"},
+      {"input": 1617235200000, "expected": "سه‌ماههٔ دوم ۲۰۲۱"},
+      {"input": 1625097600000, "expected": "سه‌ماههٔ سوم ۲۰۲۱"},
+      {"input": 1633046400000, "expected": "سه‌ماههٔ چهارم ۲۰۲۱"}
+    ]},
+    {"locale": "fa", "arguments": {"skeleton": "yqq"}, "icu_pattern": "qqqq y", "samples": [
+      {"input": 1609459200000, "expected": "سه‌ماههٔ اول ۲۰۲۱"},
+      {"input": 1617235200000, "expected": "سه‌ماههٔ دوم ۲۰۲۱"},
+      {"input": 1625097600000, "expected": "سه‌ماههٔ سوم ۲۰۲۱"},
+      {"input": 1633046400000, "expected": "سه‌ماههٔ چهارم ۲۰۲۱"}
+    ]},
+    {"locale": "fa", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "س‌م۱ ۲۰۲۱"},
+      {"input": 1617235200000, "expected": "س‌م۲ ۲۰۲۱"},
+      {"input": 1625097600000, "expected": "س‌م۳ ۲۰۲۱"},
+      {"input": 1633046400000, "expected": "س‌م۴ ۲۰۲۱"}
+    ]},
+    {"locale": "fa", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "qqqq y", "samples": [
+      {"input": 1609459200000, "expected": "سه‌ماههٔ اول ۲۰۲۱"},
+      {"input": 1617235200000, "expected": "سه‌ماههٔ دوم ۲۰۲۱"},
+      {"input": 1625097600000, "expected": "سه‌ماههٔ سوم ۲۰۲۱"},
+      {"input": 1633046400000, "expected": "سه‌ماههٔ چهارم ۲۰۲۱"}
+    ]},
+    {"locale": "fa", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "QQQQ yyyy", "samples": [
+      {"input": 1609459200000, "expected": "سه‌ماههٔ اول ۲۰۲۱"},
+      {"input": 1617235200000, "expected": "سه‌ماههٔ دوم ۲۰۲۱"},
+      {"input": 1625097600000, "expected": "سه‌ماههٔ سوم ۲۰۲۱"},
+      {"input": 1633046400000, "expected": "سه‌ماههٔ چهارم ۲۰۲۱"}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yQ"}, "icu_pattern": "QQQ y 'г'.", "samples": [
+      {"input": 1609459200000, "expected": "1-й кв. 2021 г."},
+      {"input": 1617235200000, "expected": "2-й кв. 2021 г."},
+      {"input": 1625097600000, "expected": "3-й кв. 2021 г."},
+      {"input": 1633046400000, "expected": "4-й кв. 2021 г."}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "QQQ y 'г'.", "samples": [
+      {"input": 1609459200000, "expected": "1-й кв. 2021 г."},
+      {"input": 1617235200000, "expected": "2-й кв. 2021 г."},
+      {"input": 1625097600000, "expected": "3-й кв. 2021 г."},
+      {"input": 1633046400000, "expected": "4-й кв. 2021 г."}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yq"}, "icu_pattern": "qqq y 'г'.", "samples": [
+      {"input": 1609459200000, "expected": "1-й кв. 2021 г."},
+      {"input": 1617235200000, "expected": "2-й кв. 2021 г."},
+      {"input": 1625097600000, "expected": "3-й кв. 2021 г."},
+      {"input": 1633046400000, "expected": "4-й кв. 2021 г."}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yqq"}, "icu_pattern": "qqq y 'г'.", "samples": [
+      {"input": 1609459200000, "expected": "1-й кв. 2021 г."},
+      {"input": 1617235200000, "expected": "2-й кв. 2021 г."},
+      {"input": 1625097600000, "expected": "3-й кв. 2021 г."},
+      {"input": 1633046400000, "expected": "4-й кв. 2021 г."}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "qqq y 'г'.", "samples": [
+      {"input": 1609459200000, "expected": "1-й кв. 2021 г."},
+      {"input": 1617235200000, "expected": "2-й кв. 2021 г."},
+      {"input": 1625097600000, "expected": "3-й кв. 2021 г."},
+      {"input": 1633046400000, "expected": "4-й кв. 2021 г."}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "qqqq y 'г'.", "samples": [
+      {"input": 1609459200000, "expected": "1-й квартал 2021 г."},
+      {"input": 1617235200000, "expected": "2-й квартал 2021 г."},
+      {"input": 1625097600000, "expected": "3-й квартал 2021 г."},
+      {"input": 1633046400000, "expected": "4-й квартал 2021 г."}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "QQQ yyyy 'г'.", "samples": [
+      {"input": 1609459200000, "expected": "1-й кв. 2021 г."},
+      {"input": 1617235200000, "expected": "2-й кв. 2021 г."},
+      {"input": 1625097600000, "expected": "3-й кв. 2021 г."},
+      {"input": 1633046400000, "expected": "4-й кв. 2021 г."}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yQ"}, "icu_pattern": "QQQ y", "samples": [
+      {"input": 1609459200000, "expected": "الربع الأول ٢٠٢١"},
+      {"input": 1617235200000, "expected": "الربع الثاني ٢٠٢١"},
+      {"input": 1625097600000, "expected": "الربع الثالث ٢٠٢١"},
+      {"input": 1633046400000, "expected": "الربع الرابع ٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "QQQ y", "samples": [
+      {"input": 1609459200000, "expected": "الربع الأول ٢٠٢١"},
+      {"input": 1617235200000, "expected": "الربع الثاني ٢٠٢١"},
+      {"input": 1625097600000, "expected": "الربع الثالث ٢٠٢١"},
+      {"input": 1633046400000, "expected": "الربع الرابع ٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "الربع الأول ٢٠٢١"},
+      {"input": 1617235200000, "expected": "الربع الثاني ٢٠٢١"},
+      {"input": 1625097600000, "expected": "الربع الثالث ٢٠٢١"},
+      {"input": 1633046400000, "expected": "الربع الرابع ٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yqq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "الربع الأول ٢٠٢١"},
+      {"input": 1617235200000, "expected": "الربع الثاني ٢٠٢١"},
+      {"input": 1625097600000, "expected": "الربع الثالث ٢٠٢١"},
+      {"input": 1633046400000, "expected": "الربع الرابع ٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "الربع الأول ٢٠٢١"},
+      {"input": 1617235200000, "expected": "الربع الثاني ٢٠٢١"},
+      {"input": 1625097600000, "expected": "الربع الثالث ٢٠٢١"},
+      {"input": 1633046400000, "expected": "الربع الرابع ٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "qqqq y", "samples": [
+      {"input": 1609459200000, "expected": "الربع الأول ٢٠٢١"},
+      {"input": 1617235200000, "expected": "الربع الثاني ٢٠٢١"},
+      {"input": 1625097600000, "expected": "الربع الثالث ٢٠٢١"},
+      {"input": 1633046400000, "expected": "الربع الرابع ٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "QQQ yyyy", "samples": [
+      {"input": 1609459200000, "expected": "الربع الأول ٢٠٢١"},
+      {"input": 1617235200000, "expected": "الربع الثاني ٢٠٢١"},
+      {"input": 1625097600000, "expected": "الربع الثالث ٢٠٢١"},
+      {"input": 1633046400000, "expected": "الربع الرابع ٢٠٢١"}
+    ]},
+    {"locale": "ko", "arguments": {"skeleton": "yQ"}, "icu_pattern": "y년 QQQ", "samples": [
+      {"input": 1609459200000, "expected": "2021년 1분기"},
+      {"input": 1617235200000, "expected": "2021년 2분기"},
+      {"input": 1625097600000, "expected": "2021년 3분기"},
+      {"input": 1633046400000, "expected": "2021년 4분기"}
+    ]},
+    {"locale": "ko", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "y년 QQQ", "samples": [
+      {"input": 1609459200000, "expected": "2021년 1분기"},
+      {"input": 1617235200000, "expected": "2021년 2분기"},
+      {"input": 1625097600000, "expected": "2021년 3분기"},
+      {"input": 1633046400000, "expected": "2021년 4분기"}
+    ]},
+    {"locale": "ko", "arguments": {"skeleton": "yq"}, "icu_pattern": "y년 qqq", "samples": [
+      {"input": 1609459200000, "expected": "2021년 1분기"},
+      {"input": 1617235200000, "expected": "2021년 2분기"},
+      {"input": 1625097600000, "expected": "2021년 3분기"},
+      {"input": 1633046400000, "expected": "2021년 4분기"}
+    ]},
+    {"locale": "ko", "arguments": {"skeleton": "yqq"}, "icu_pattern": "y년 qqq", "samples": [
+      {"input": 1609459200000, "expected": "2021년 1분기"},
+      {"input": 1617235200000, "expected": "2021년 2분기"},
+      {"input": 1625097600000, "expected": "2021년 3분기"},
+      {"input": 1633046400000, "expected": "2021년 4분기"}
+    ]},
+    {"locale": "ko", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "y년 qqq", "samples": [
+      {"input": 1609459200000, "expected": "2021년 1분기"},
+      {"input": 1617235200000, "expected": "2021년 2분기"},
+      {"input": 1625097600000, "expected": "2021년 3분기"},
+      {"input": 1633046400000, "expected": "2021년 4분기"}
+    ]},
+    {"locale": "ko", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "y년 qqqq", "samples": [
+      {"input": 1609459200000, "expected": "2021년 제 1/4분기"},
+      {"input": 1617235200000, "expected": "2021년 제 2/4분기"},
+      {"input": 1625097600000, "expected": "2021년 제 3/4분기"},
+      {"input": 1633046400000, "expected": "2021년 제 4/4분기"}
+    ]},
+    {"locale": "ko", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "yyyy년 QQQ", "samples": [
+      {"input": 1609459200000, "expected": "2021년 1분기"},
+      {"input": 1617235200000, "expected": "2021년 2분기"},
+      {"input": 1625097600000, "expected": "2021년 3분기"},
+      {"input": 1633046400000, "expected": "2021년 4분기"}
+    ]},
+    {"locale": "es", "arguments": {"skeleton": "yQ"}, "icu_pattern": "QQQ y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "es", "arguments": {"skeleton": "yQQ"}, "icu_pattern": "QQQ y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "es", "arguments": {"skeleton": "yq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "es", "arguments": {"skeleton": "yqq"}, "icu_pattern": "qqq y", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "es", "arguments": {"skeleton": "yqqq"}, "icu_pattern": "qqq 'de' y", "samples": [
+      {"input": 1609459200000, "expected": "T1 de 2021"},
+      {"input": 1617235200000, "expected": "T2 de 2021"},
+      {"input": 1625097600000, "expected": "T3 de 2021"},
+      {"input": 1633046400000, "expected": "T4 de 2021"}
+    ]},
+    {"locale": "es", "arguments": {"skeleton": "yqqqq"}, "icu_pattern": "qqqq 'de' y", "samples": [
+      {"input": 1609459200000, "expected": "1.er trimestre de 2021"},
+      {"input": 1617235200000, "expected": "2.º trimestre de 2021"},
+      {"input": 1625097600000, "expected": "3.er trimestre de 2021"},
+      {"input": 1633046400000, "expected": "4.º trimestre de 2021"}
+    ]},
+    {"locale": "es", "arguments": {"skeleton": "yyyyQQ"}, "icu_pattern": "QQQ yyyy", "samples": [
+      {"input": 1609459200000, "expected": "T1 2021"},
+      {"input": 1617235200000, "expected": "T2 2021"},
+      {"input": 1625097600000, "expected": "T3 2021"},
+      {"input": 1633046400000, "expected": "T4 2021"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "YQ"}, "icu_pattern": "QQQ Y", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2020"},
+      {"input": 1617235200000, "expected": "Q2 2021"},
+      {"input": 1625097600000, "expected": "Q3 2021"},
+      {"input": 1633046400000, "expected": "Q4 2021"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "YYQQ"}, "icu_pattern": "QQQ YY", "samples": [
+      {"input": 1609459200000, "expected": "Q1 20"},
+      {"input": 1617235200000, "expected": "Q2 21"},
+      {"input": 1625097600000, "expected": "Q3 21"},
+      {"input": 1633046400000, "expected": "Q4 21"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yQHm"}, "icu_pattern": "QQQ y, HH:mm", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2021, 00:00"},
+      {"input": 1617235200000, "expected": "Q2 2021, 00:00"},
+      {"input": 1625097600000, "expected": "Q3 2021, 00:00"},
+      {"input": 1633046400000, "expected": "Q4 2021, 00:00"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "yQQHm"}, "icu_pattern": "y年第QQ季度 HH:mm", "samples": [
+      {"input": 1609459200000, "expected": "2021年第01季度 00:00"},
+      {"input": 1617235200000, "expected": "2021年第02季度 00:00"},
+      {"input": 1625097600000, "expected": "2021年第03季度 00:00"},
+      {"input": 1633046400000, "expected": "2021年第04季度 00:00"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yQ", "calendar": "buddhist"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2564 BE"},
+      {"input": 1617235200000, "expected": "Q2 2564 BE"},
+      {"input": 1625097600000, "expected": "Q3 2564 BE"},
+      {"input": 1633046400000, "expected": "Q4 2564 BE"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yQQ", "calendar": "buddhist"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 1609459200000, "expected": "Q1 2564 BE"},
+      {"input": 1617235200000, "expected": "Q2 2564 BE"},
+      {"input": 1625097600000, "expected": "Q3 2564 BE"},
+      {"input": 1633046400000, "expected": "Q4 2564 BE"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yQ", "calendar": "roc"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 1609459200000, "expected": "Q1 110 Minguo"},
+      {"input": 1617235200000, "expected": "Q2 110 Minguo"},
+      {"input": 1625097600000, "expected": "Q3 110 Minguo"},
+      {"input": 1633046400000, "expected": "Q4 110 Minguo"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yQQ", "calendar": "roc"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 1609459200000, "expected": "Q1 110 Minguo"},
+      {"input": 1617235200000, "expected": "Q2 110 Minguo"},
+      {"input": 1625097600000, "expected": "Q3 110 Minguo"},
+      {"input": 1633046400000, "expected": "Q4 110 Minguo"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yQ", "calendar": "japanese"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 1609459200000, "expected": "Q1 3 Reiwa"},
+      {"input": 1617235200000, "expected": "Q2 3 Reiwa"},
+      {"input": 1625097600000, "expected": "Q3 3 Reiwa"},
+      {"input": 1633046400000, "expected": "Q4 3 Reiwa"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yQQ", "calendar": "japanese"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 1609459200000, "expected": "Q1 3 Reiwa"},
+      {"input": 1617235200000, "expected": "Q2 3 Reiwa"},
+      {"input": 1625097600000, "expected": "Q3 3 Reiwa"},
+      {"input": 1633046400000, "expected": "Q4 3 Reiwa"}
+    ]}
+  ]
+}

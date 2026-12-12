@@ -41,13 +41,13 @@ enum MatchFailure {
 }
 
 #[derive(Default)]
-struct Candidates {
-    best: Option<(usize, String)>,
+struct Candidates<Cost> {
+    best: Option<(Cost, String)>,
     ambiguous: bool,
 }
 
-impl Candidates {
-    fn consider(&mut self, cost: usize, adjust: impl FnOnce() -> Option<String>) {
+impl<Cost: Ord> Candidates<Cost> {
+    fn consider(&mut self, cost: Cost, adjust: impl FnOnce() -> Option<String>) {
         if self
             .best
             .as_ref()
@@ -176,34 +176,70 @@ fn width_class(symbol: char, width: usize) -> WidthClass {
     }
 }
 
-fn distance(requested: &Fields, candidate: &Fields) -> Option<usize> {
+// Compare representation first. Even a very long requested year cannot make
+// a textual month beat a numeric one when the request specifies a number.
+#[derive(Default, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct Distance {
+    class_changes: usize,
+    width_cost: usize,
+}
+
+// Compare different quarter contexts using ICU DateTimePatternGenerator's
+// subtypes. Standalone text is closer to a wide formatting pattern than an
+// abbreviated one. Within a context we retain the pinned nearest-width policy.
+// https://github.com/unicode-org/icu/blob/release-78.3/icu4c/source/i18n/dtptngen.cpp#L147
+fn quarter_subtype(symbol: char, width: usize) -> Option<i32> {
+    const NUMERIC: i32 = 0x100;
+    const TEXT: i32 = -0x100;
+    let context = if symbol == 'q' { 16 } else { 0 };
+    Some(match width {
+        1 | 2 => NUMERIC + context + width as i32,
+        3 => TEXT - context - 3,
+        4 => TEXT - context - 4,
+        5 => TEXT - context - 1,
+        _ => return None,
+    })
+}
+
+fn distance(requested: &Fields, candidate: &Fields) -> Option<Distance> {
     if requested.len() != candidate.len() {
         return None;
     }
     let mut matched = BTreeSet::new();
-    requested
-        .iter()
-        .try_fold(0usize, |distance, (&symbol, &width)| {
-            let numeric_weekday = matches!(symbol, 'e' | 'c') && width <= 2;
-            let key = if matches!(
-                symbol,
-                'Y' | 'E' | 'e' | 'c' | 'M' | 'L' | 'Q' | 'q' | 'h' | 'K' | 'H' | 'k'
-            ) {
-                source_field(symbol, candidate)?
-            } else {
-                symbol
-            };
-            let &other = candidate.get(&key)?;
+    let mut distance = Distance::default();
+    for (&symbol, &width) in requested {
+        // A week year may use a calendar year layout. The reverse would
+        // change an ordinary date around New Year.
+        let key = if symbol == 'y' {
+            symbol
+        } else {
+            source_field(symbol, candidate)?
+        };
+        let &other = candidate.get(&key)?;
+        if !matched.insert(key) {
+            return None;
+        }
+        let numeric_weekday = matches!(symbol, 'e' | 'c') && width <= 2;
+        let classes = (width_class(symbol, width), width_class(key, other));
+        match classes {
+            (left, right) if left == right || numeric_weekday => {}
+            (WidthClass::Numeric, WidthClass::Text) | (WidthClass::Text, WidthClass::Numeric)
+                if matches!(symbol, 'M' | 'L' | 'Q' | 'q') =>
+            {
+                distance.class_changes += 1
+            }
+            _ => return None,
+        }
+        distance.width_cost += if symbol == key || numeric_weekday {
+            width.abs_diff(other)
+        } else if matches!(symbol, 'Q' | 'q') {
+            quarter_subtype(symbol, width)?.abs_diff(quarter_subtype(key, other)?) as usize
+        } else {
             // Same-symbol matches take priority over a contextual alias.
-            let alias_cost = if symbol != key && !numeric_weekday {
-                8 + usize::from(width != other)
-            } else {
-                0
-            };
-            (matched.insert(key)
-                && (numeric_weekday || width_class(symbol, width) == width_class(key, other)))
-            .then_some(distance.saturating_add(alias_cost + width.abs_diff(other)))
-        })
+            8 + usize::from(width != other) + width.abs_diff(other)
+        };
+    }
+    Some(distance)
 }
 
 fn source_field(symbol: char, fields: &Fields) -> Option<char> {
@@ -227,7 +263,7 @@ fn source_field(symbol: char, fields: &Fields) -> Option<char> {
     found.next().is_none().then_some(first)
 }
 
-/// Preserve the pinned pattern's quoting, literal bytes, field order, and field kinds.
+/// Preserve the pinned pattern's quoting, literal bytes, field order and numeric/text layout.
 /// Matching skeleton widths and locale clock widths retain their pattern overrides.
 fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<String> {
     rewrite_fields(pattern, |output, mut symbol, mut width| {
@@ -246,7 +282,7 @@ fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<Strin
                         symbol = 'e';
                     }
                 } else if desired != original
-                    && width_class(symbol, width) == width_class(key, original)
+                    && width_class(symbol, width) == width_class(requested_key, desired)
                 {
                     // E and EE abbreviate a name. The same widths on e/c mean a number.
                     width = if requested_key == 'E' && matches!(symbol, 'e' | 'c') {
@@ -254,6 +290,9 @@ fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<Strin
                     } else {
                         desired
                     };
+                }
+                if matches!(requested_key, 'Q' | 'q') && requested_key != key {
+                    symbol = requested_key;
                 }
             }
         }
@@ -348,10 +387,32 @@ mod tests {
         for invalid in ["", "yMdy", "yM-d", "yМd"] {
             assert!(fields(invalid).is_none());
         }
-        assert!(distance(&fields("yMd").unwrap(), &fields("yMMMd").unwrap()).is_none());
+        assert_eq!(
+            distance(&fields("yMd").unwrap(), &fields("yMMMd").unwrap())
+                .unwrap()
+                .class_changes,
+            1
+        );
         assert!(distance(&fields("yMdH").unwrap(), &fields("yMd").unwrap()).is_none());
         assert!(distance(&fields("cccc").unwrap(), &fields("ee").unwrap()).is_none());
         assert!(distance(&fields("eeeeeee").unwrap(), &fields("E").unwrap()).is_none());
+    }
+
+    #[test]
+    fn closest_layout_preserves_numeric_and_text_fields_and_prefers_same_class() {
+        let mut calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
+        calendar.skeletons = &[("yQQQ", "QQQ y"), ("yQQQQ", "y QQQQ"), ("yMMMd", "d MMM y")];
+        assert_eq!(pattern(&calendar, "yQ").as_deref(), Some("QQQ y"));
+        assert_eq!(pattern(&calendar, "yyyyqq").as_deref(), Some("qqq yyyy"));
+        assert_eq!(pattern(&calendar, "yQQQQQ").as_deref(), Some("y QQQQQ"));
+        assert_eq!(pattern(&calendar, "yqqq").as_deref(), Some("y qqq"));
+        assert_eq!(pattern(&calendar, "yMMd").as_deref(), Some("d MMM y"));
+        assert!(pattern(&calendar, "yQQQQQQ").is_none());
+        calendar.skeletons = &[("yQQQ", "y年第Q季度"), ("yMd", "M/d/y")];
+        assert_eq!(pattern(&calendar, "yQQ").as_deref(), Some("y年第QQ季度"));
+        assert_eq!(pattern(&calendar, "yMMMMd").as_deref(), Some("M/d/y"));
+        calendar.skeletons = &[("yQQQ", "QQQ y"), ("yq", "y/q")];
+        assert_eq!(pattern(&calendar, "yQQ").as_deref(), Some("y/QQ"));
     }
 
     #[test]
