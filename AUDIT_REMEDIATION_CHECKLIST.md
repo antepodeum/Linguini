@@ -2158,8 +2158,10 @@ and the composed payload/SSR requirements below.
       The same Vite 5–8 builds cover a parent that itself loaded only a remainder.
       Kit checks the omitted record keys across completed payloads for this request,
       route, and locale. Pending loads and stale requests cannot establish readiness.
-      A linked two-locale
-      owning-page program verifies prepare-before-initialization,
+      Two exports of one lazy module can share initialization messages. Vite 5–8
+      builds verify both action orders with and without preloading. The first call
+      loads two records and the next loads only its own record. Repetition adds no request.
+      A linked two-locale owning-page program verifies prepare-before-initialization,
       one shared additional payload, repeated-import caching, native binding identity, and
       shared module state across locale changes. Existing ownership guards remain intact.
       Full Vite/Kit suites, thirteen focused Node 20 tests, and ten documentation/package/site

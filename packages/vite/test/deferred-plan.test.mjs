@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {withPreparedMessages} from '../src/deferred-plan.js';
+import {planDeferredVariants,withPreparedMessages} from '../src/deferred-plan.js';
 
 test('prepared message facts intersect all parent paths and remain sound through cycles and empty transit modules', () => {
   const boundary = (id,messages,deferred=[]) => ({id,messages,deferred});
@@ -60,4 +60,24 @@ test('partial suppliers narrow a child across a chain, without combining indepen
     [child,...[earlier,middle,last].map(item=>({...item,deferred:['child']}))],true);
   assert.equal(separate.remainders.length,3);
   assert.ok(separate.remainders.every(edge=>edge.remaining.length===3));
+});
+
+test('lazy exports sharing one initializer reuse one difference per distinct selection', () => {
+  const variants = ['a','b','c','a'].map((name,index) => ({
+    exports:['action'+index],messages:[name,'shared'],calls:[],
+  }));
+  variants.push({exports:['unrelated'],messages:['x','y'],calls:[]},
+    {exports:['subset'],messages:['shared'],calls:[]});
+  const plan = deferredRemainders => planDeferredVariants(
+    {messages:[],calls:variants.map(({exports}) => ({id:'lazy',exports}))},
+    [{id:'lazy'}],new Map([['lazy',variants]]),{deferredVariants:true,deferredRemainders},
+  )[0];
+  assert.equal(plan(false).remainders,undefined);
+  const {remainders,messageVariants} = plan(true);
+  assert.deepEqual(messageVariants.map(item=>item.additional),variants.map(item=>item.messages));
+  assert.deepEqual(remainders.map(item=>item.remaining.join()).sort(),['a','b','c']);
+  for (const {full,parent,remaining} of remainders) {
+    assert.deepEqual(full,[...remaining,'shared']);
+    assert.deepEqual(full.filter(name=>parent.includes(name)),['shared']);
+  }
 });

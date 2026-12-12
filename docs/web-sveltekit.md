@@ -118,6 +118,10 @@ A lazy module can expose actions with different remaining message sets. Finite d
 covered by their page and parent imports need no extra locale file. The native module cache
 and shared function state remain intact across these calls and locale changes.
 
+If two exports of the same lazy module share a label and each needs its own text,
+whichever action runs first loads the label and its text together. Once that load
+completes, the other action fetches just its own text for the same page and locale.
+
 A shared caller can use a page's initial messages and load additional messages on another page.
 Each page must have a proven import boundary. Calls covered by their current page and parents
 use the native import without extra preparation; shared preparation does not import another

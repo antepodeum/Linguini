@@ -320,8 +320,9 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
       export function __linguiniCovered(lists,locale){
         return lists['/owner']?.some(directory=>ready.has(directory+locale+'.js'));
       }
-      export async function __linguiniPrepare(routes,getLocale){
+      export async function __linguiniPrepare(routes,getLocale,covering){
         const locale=getLocale(),href=routes['/owner']+locale+'.js';
+        if(covering && __linguiniCovered(covering,locale))return;
         if(!pending.has(href)){
           const state=globalThis.__linguiniVariantsTest;
           state.requests.push(href);
@@ -337,7 +338,8 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
       rollupOptions:{input:{app:application,owner},preserveEntrySignatures:'strict'}},
   });
   assert.deepEqual(Object.keys(plan.pages),[],'no initial message demand means no initial locale payload');
-  assert.equal(Boolean(coverage),direct||prepared.length===1);
+  const overlap=!prepared.length;
+  assert.equal(Boolean(coverage),direct||prepared.length===1||overlap);
   const sharedCoverage=planDeferredCoverage({...plan,deferred:{...plan.deferred,extra:{'/other':{en:{file:'assets/other/en.js',messages:['a']}}}}});
   assert.deepEqual(sharedCoverage,coverage,'an unrelated page neither supplies nor disables coverage');
   const needed={one:chain?['a','b','c']:['a','c'].filter(name=>direct||!prepared.includes(name)),two:['b','c'].filter(name=>!prepared.includes(name))};
@@ -359,7 +361,7 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     }
   }
   const parents=splitParent||chain?prepared.map(name=>[name]):[prepared];
-  const alternatives=splitSupplier?[['a','b'],['a','c']]:chain?[['a','c'],['b','c']]:[];
+  const alternatives=splitSupplier?[['a','b'],['a','c']]:chain?[['a','c'],['b','c']]:overlap?[['a'],['b']]:[];
   const groups=new Set([...parents,...Object.values(needed),...alternatives].filter(names=>names.length).map(names=>JSON.stringify(names)));
   assert.equal(result.output.filter(item=>item.type==='asset'&&/^assets\/linguini\/.*\.js$/.test(item.fileName)).length,groups.size*2);
   for(const chunk of result.output.filter(item=>item.type==='chunk'))assert.doesNotMatch(chunk.code,/FORBIDDEN_FACADE|FORBIDDEN_PAYLOAD/);
@@ -427,16 +429,24 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
   assert.equal(next.render,first.render);
   assert.equal(next.render(),prepared.map(name=>name+':en').join('/'));
   assert.equal(Boolean(state.messages.get('en')?.[ids.get('c')]),prepared.includes('c'));
+  if(overlap) assert.equal(await next.getTwo(),two);
   assert.equal(await next.getOne(),one);
   assert.equal(one(),'a:en/c:en:3','export variants retain shared module state after locale changes');
+  if(overlap) assert.equal(two(),'b:en/c:en:4');
   assert.deepEqual(state.events,['parent:'+local.map(name=>name+':fr').join('/'),'child:c:fr'],'module initialization runs once');
   const expected=[];
   for(const locale of ['fr','en']) {
     const selected=prepared.length?[plan.deferred[parent]['/owner'][locale]]:[];
     const covered=new Set(prepared);
-    for(const name of locale==='fr'?order:['one']) {
+    for(const name of locale==='fr'?order:overlap?['two','one']:['one']) {
       if(needed[name].every(message=>covered.has(message)))continue;
-      selected.push(payload(name,locale));
+      const full=payload(name,locale);
+      if(overlap&&covered.has('c')) {
+        const choice=plan.deferredRemainders['/owner'].find(choice=>choice.full[locale].file===full.file);
+        assert.deepEqual(choice.supplied,[ids.get('c')]);
+        assert.deepEqual(choice.remaining[locale].messages,[name==='one'?'a':'b']);
+        selected.push(choice.remaining[locale]);
+      } else selected.push(full);
       for(const message of needed[name])covered.add(message);
     }
     for(const value of selected) {

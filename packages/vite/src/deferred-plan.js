@@ -153,6 +153,7 @@ export function planDeferredVariants(initial,boundaries,demands,{deferredVariant
     const available = variants[0].available.filter(name => variants.every(item => item.available.includes(name)));
     const additional = variants[0].additional;
     const remainders = variants.flatMap(item => item.remainders ?? []);
+    if (deferredRemainders && variants.length > 1) addSiblingRemainders(remainders,variants);
     const planned = remainders.length ? {...boundary,remainders} : boundary;
     if (variants.every(item => item.additional.length === additional.length
       && item.additional.every((name,index) => name === additional[index]))) {
@@ -167,6 +168,32 @@ export function planDeferredVariants(initial,boundaries,demands,{deferredVariant
     const messageVariants = variants.map(item => ({exports:item.id.exports,additional:item.additional}));
     return {...planned,available,messageVariants};
   });
+}
+
+// Two exports of one lazy module can share initialization or a helper. Either
+// export can run first. Keep each cold load intact and compile only distinct
+// differences for later calls, without enumerating combinations of siblings.
+function addSiblingRemainders(edges,variants) {
+  const groups = new Map();
+  for (const {additional} of variants) {
+    if (additional.length > 1) groups.set(JSON.stringify(additional),additional);
+  }
+  if (groups.size < 2) return;
+  const seen = new Set(edges.map(({full,remaining}) => JSON.stringify([full,remaining])));
+  for (const parent of groups.values()) {
+    const supplied = new Set(parent);
+    for (const full of groups.values()) {
+      if (parent === full) continue;
+      const remaining = full.filter(name => !supplied.has(name));
+      const shared = full.length - remaining.length;
+      // Disjoint and nested sets already use independent or covering payloads.
+      if (!shared || !remaining.length || shared === parent.length) continue;
+      const key = JSON.stringify([full,remaining]);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      edges.push({full,parent,remaining});
+    }
+  }
 }
 
 function canSplit(variants,byVariant) {

@@ -117,10 +117,10 @@ For example, if one parent prepares a title and imports `showTitle`, and another
 a price and imports `showPrice`, both child exports can share a payload containing just
 their common label.
 
-For a child reachable both directly and through a parent, adapters can also pass
-`{deferredRemainders:true}`. Match the selected child payload against the `full`
-locale map in `deferredRemainders[page]`. Each entry lists the numeric message keys
-that `parent` supplies to the child in `supplied`. If every key is ready for this
+Pass `{deferredRemainders:true}` to reuse messages from a parent or another
+export of the same lazy module. Match the selected payload against the `full`
+locale map in `deferredRemainders[page]`. Each entry lists the numeric keys in
+`supplied` and one possible source in `parent`. If every key is ready for this
 page, request, and locale, load `remaining`. Keys may come from several completed
 payloads. Pending and failed loads do not count.
 

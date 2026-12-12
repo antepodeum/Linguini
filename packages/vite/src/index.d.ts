@@ -77,6 +77,7 @@ export interface LinguiniDeferredRemainder {
   /** Numeric keys in full that are absent from remaining, in payload order. */
   readonly supplied: readonly number[];
   readonly full: Record<string,LinguiniPagePayload>;
+  /** One source of the supplied keys, including another export of the same lazy module. */
   readonly parent: Record<string,LinguiniPagePayload>;
   readonly remaining: Record<string,LinguiniPagePayload>;
 }
@@ -99,7 +100,7 @@ export interface LinguiniPageBundles {
   readonly deferred: Record<string,Record<string,Record<string,LinguiniPagePayload>>>;
   /** Opt-in, call-site-selected export payloads; an empty payload map needs no preparation. */
   readonly deferredVariants?: Record<string,Record<string,readonly LinguiniDeferredVariant[]>>;
-  /** A ready parent lets the adapter load just the missing child records on this route. */
+  /** Completed payloads let the adapter load just the missing records on this route. */
   readonly deferredRemainders?: Record<string,readonly LinguiniDeferredRemainder[]>;
   /** Build-only message-bearing lazy targets per page, including transit-only modules. */
   readonly deferredImports?: Record<string,readonly string[]>;

@@ -146,10 +146,27 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
       await writeFile(child,childSource('b'));
       await assert.rejects(run(),/parent paths supply different messages/);
       const partial=await run(true,true);
-      const [choice]=receipt.deferredRemainders['/'];
-      assert.equal(receipt.deferredRemainders['/'].length,1);
+      const choices=receipt.deferredRemainders['/'];
+      assert.equal(choices.length,3,'one parent difference and both orders of the shared initializer');
+      const choice=choices.find(item=>item.supplied.includes(names.indexOf('b')));
       assert.deepEqual(choice.supplied,[names.indexOf('b')],'the parent-only init record is not a child prerequisite');
       const residualAssets=new Map(partial.output.filter(item=>item.type==='asset').map(item=>[item.fileName,item.source]));
+      for (const item of choices.filter(item=>item!==choice)) {
+        assert.deepEqual(item.supplied,[names.indexOf('init')]);
+        const [name]=item.full.en.messages;
+        const other=name==='a'?'b':'a';
+        assert.deepEqual(item.full.en.messages,[name,'init']);
+        assert.deepEqual(item.parent.en.messages,[other,'init']);
+        for(const locale of ['en','fr']) {
+          const payload=item.remaining[locale];
+          assert.deepEqual(payload.messages,[name]);
+          const code=residualAssets.get(payload.file);
+          assert.doesNotMatch(code,/init:|unused|\bimport\b/);
+          const module=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+          assert.deepEqual(Object.keys(module.messages),[String(names.indexOf(name))]);
+          assert.equal(module.messages[names.indexOf(name)](),name+':'+(name==='b'?'en':locale));
+        }
+      }
       for(const locale of ['en','fr']) {
         assert.deepEqual(choice.parent[locale].messages,['b','init']);
         assert.deepEqual(choice.full[locale].messages,['b','detail']);

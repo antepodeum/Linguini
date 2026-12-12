@@ -82,6 +82,8 @@ For nested imports a remainder can itself be narrowed by another ready parent.
 Each entry's `supplied` array lists the numeric record keys omitted from `remaining`.
 Check those keys against completed loads for the current page, request, and locale
 to reuse a parent that was itself split across multiple files. SvelteKit does this automatically.
+The `parent` field can also identify another export selection of the same lazy module.
+Use the supplied keys to check availability even when the two imports have the same target.
 
 ## Localized GMT skeletons
 
