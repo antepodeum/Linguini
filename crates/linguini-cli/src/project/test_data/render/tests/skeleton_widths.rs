@@ -11,6 +11,29 @@ fn date_skeleton_widths_preserve_icu_results_and_source_formatter_paths() {
 }
 
 #[test]
+fn weekday_names_keep_the_locales_pattern_context() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-weekday-names.json"
+    )))
+    .unwrap();
+    date_corpus::assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "EE",
+            "eee",
+            "eeee",
+            "ccccc",
+            "cccccc",
+            "yMdeeee",
+            "yMdcccc",
+            "cccMMMd",
+            "yMMMdccccHm",
+        ],
+    );
+}
+
+#[test]
 fn date_time_composition_preserves_icu_results_and_source_formatter_paths() {
     let mut corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

@@ -1,0 +1,950 @@
+{
+  "oracle": "ICU 78.3, tests/support/date-skeleton-oracle.cpp, combined with pinned CLDR dateTimeFormats",
+  "cases": [
+    {
+      "locale": "en",
+      "skeleton": "EE",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Mon"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "Sun"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "skeleton": "eee",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Mon"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "Sun"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "skeleton": "eeee",
+      "icu_pattern": "cccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Monday"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "Sunday"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "skeleton": "ccccc",
+      "icu_pattern": "ccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "M"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "S"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "skeleton": "cccccc",
+      "icu_pattern": "cccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Mo"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "Su"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "skeleton": "yMdeeee",
+      "icu_pattern": "EEEE, M/d/y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Monday, 1/1/2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "Sunday, 1/7/2024"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "skeleton": "yMdcccc",
+      "icu_pattern": "EEEE, M/d/y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Monday, 1/1/2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "Sunday, 1/7/2024"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "skeleton": "cccMMMd",
+      "icu_pattern": "EEE, MMM d",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Mon, Jan 1"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "Sun, Jan 7"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "skeleton": "yMMMdccccHm",
+      "icu_pattern": "EEEE, MMM d, y, HH:mm",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Monday, Jan 1, 2024, 00:00"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "Sunday, Jan 7, 2024, 00:00"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "EE",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "пн"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "вс"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "eee",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "пн"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "вс"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "eeee",
+      "icu_pattern": "cccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "понедельник"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "воскресенье"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "ccccc",
+      "icu_pattern": "ccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "П"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "В"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "cccccc",
+      "icu_pattern": "cccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "пн"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "вс"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "yMdeeee",
+      "icu_pattern": "cccc, dd.MM.y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "понедельник, 01.01.2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "воскресенье, 07.01.2024"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "yMdcccc",
+      "icu_pattern": "cccc, dd.MM.y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "понедельник, 01.01.2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "воскресенье, 07.01.2024"
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "cccMMMd",
+      "icu_pattern": "ccc, d MMM",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "пн, 1 янв."
+        },
+        {
+          "input": 1704585600000,
+          "expected": "вс, 7 янв."
+        }
+      ]
+    },
+    {
+      "locale": "ru",
+      "skeleton": "yMMMdccccHm",
+      "icu_pattern": "EEEE, d MMM y 'г'., HH:mm",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "понедельник, 1 янв. 2024 г., 00:00"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "воскресенье, 7 янв. 2024 г., 00:00"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "EE",
+      "icu_pattern": "EEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "lun."
+        },
+        {
+          "input": 1704585600000,
+          "expected": "dim."
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "eee",
+      "icu_pattern": "EEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "lun."
+        },
+        {
+          "input": 1704585600000,
+          "expected": "dim."
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "eeee",
+      "icu_pattern": "EEEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "lundi"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "dimanche"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "ccccc",
+      "icu_pattern": "EEEEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "L"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "D"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "cccccc",
+      "icu_pattern": "EEEEEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "lu"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "di"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "yMdeeee",
+      "icu_pattern": "EEEE dd/MM/y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "lundi 01/01/2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "dimanche 07/01/2024"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "yMdcccc",
+      "icu_pattern": "EEEE dd/MM/y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "lundi 01/01/2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "dimanche 07/01/2024"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "cccMMMd",
+      "icu_pattern": "EEE d MMM",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "lun. 1 janv."
+        },
+        {
+          "input": 1704585600000,
+          "expected": "dim. 7 janv."
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "skeleton": "yMMMdccccHm",
+      "icu_pattern": "EEEE d MMM y, HH:mm",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "lundi 1 janv. 2024, 00:00"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "dimanche 7 janv. 2024, 00:00"
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "EE",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "ma"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "su"
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "eee",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "ma"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "su"
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "eeee",
+      "icu_pattern": "cccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "maanantai"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "sunnuntai"
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "ccccc",
+      "icu_pattern": "ccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "M"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "S"
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "cccccc",
+      "icu_pattern": "cccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "ma"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "su"
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "yMdeeee",
+      "icu_pattern": "EEEE d.M.y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "maanantaina 1.1.2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "sunnuntaina 7.1.2024"
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "yMdcccc",
+      "icu_pattern": "EEEE d.M.y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "maanantaina 1.1.2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "sunnuntaina 7.1.2024"
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "cccMMMd",
+      "icu_pattern": "ccc d.M.",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "ma 1.1."
+        },
+        {
+          "input": 1704585600000,
+          "expected": "su 7.1."
+        }
+      ]
+    },
+    {
+      "locale": "fi",
+      "skeleton": "yMMMdccccHm",
+      "icu_pattern": "cccc d. MMM y H.mm",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "maanantai 1. tammi 2024 0.00"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "sunnuntai 7. tammi 2024 0.00"
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "EE",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "pon."
+        },
+        {
+          "input": 1704585600000,
+          "expected": "niedz."
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "eee",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "pon."
+        },
+        {
+          "input": 1704585600000,
+          "expected": "niedz."
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "eeee",
+      "icu_pattern": "cccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "poniedziałek"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "niedziela"
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "ccccc",
+      "icu_pattern": "ccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "P"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "N"
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "cccccc",
+      "icu_pattern": "cccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "pon"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "nie"
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "yMdeeee",
+      "icu_pattern": "EEEE, d.MM.y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "poniedziałek, 1.01.2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "niedziela, 7.01.2024"
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "yMdcccc",
+      "icu_pattern": "EEEE, d.MM.y",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "poniedziałek, 1.01.2024"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "niedziela, 7.01.2024"
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "cccMMMd",
+      "icu_pattern": "EEE, d MMM",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "pon., 1 sty"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "niedz., 7 sty"
+        }
+      ]
+    },
+    {
+      "locale": "pl",
+      "skeleton": "yMMMdccccHm",
+      "icu_pattern": "EEEE, d MMM y, HH:mm",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "poniedziałek, 1 sty 2024, 00:00"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "niedziela, 7 sty 2024, 00:00"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "EE",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "月"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "日"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "eee",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "月"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "日"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "eeee",
+      "icu_pattern": "cccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "月曜日"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "日曜日"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "ccccc",
+      "icu_pattern": "ccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "月"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "日"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "cccccc",
+      "icu_pattern": "cccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "月"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "日"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "yMdeeee",
+      "icu_pattern": "y/M/dEEEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "2024/1/1月曜日"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "2024/1/7日曜日"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "yMdcccc",
+      "icu_pattern": "y/M/dEEEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "2024/1/1月曜日"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "2024/1/7日曜日"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "cccMMMd",
+      "icu_pattern": "M月d日EEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "1月1日月"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "1月7日日"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "skeleton": "yMMMdccccHm",
+      "icu_pattern": "y年M月d日EEEE H:mm",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "2024年1月1日月曜日 0:00"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "2024年1月7日日曜日 0:00"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "EE",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "周一"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "周日"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "eee",
+      "icu_pattern": "ccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "周一"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "周日"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "eeee",
+      "icu_pattern": "cccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "星期一"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "星期日"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "ccccc",
+      "icu_pattern": "ccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "一"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "日"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "cccccc",
+      "icu_pattern": "cccccc",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "周一"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "周日"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "yMdeeee",
+      "icu_pattern": "y年M月d日EEEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "2024年1月1日星期一"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "2024年1月7日星期日"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "yMdcccc",
+      "icu_pattern": "y年M月d日EEEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "2024年1月1日星期一"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "2024年1月7日星期日"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "cccMMMd",
+      "icu_pattern": "M月d日EEE",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "1月1日周一"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "1月7日周日"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "skeleton": "yMMMdccccHm",
+      "icu_pattern": "y年M月d日EEEE HH:mm",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "2024年1月1日星期一 00:00"
+        },
+        {
+          "input": 1704585600000,
+          "expected": "2024年1月7日星期日 00:00"
+        }
+      ]
+    }
+  ]
+}

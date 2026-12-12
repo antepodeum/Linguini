@@ -11,6 +11,12 @@ When the server supplies the locale, shared hooks and browser controls can use
 `createWebLocaleI18n` in the request handler. The existing resolver API still works
 with controls and links.
 
+## Weekday skeletons
+
+`EE` now consistently requests an abbreviated weekday, including in locales where
+it previously produced a number. Use `e` or `ee` for a local weekday number. Named
+`e` and `c` widths such as `eeee` and `cccc` can also match a locale's `E` pattern.
+
 ## Time zone identifiers
 
 Date skeletons now accept `V` for the short CLDR zone ID, `VV` for the configured

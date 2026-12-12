@@ -218,6 +218,12 @@ impl DateSkeleton {
     /// Common clock skeletons whose hour cycle is selected from the locale's preferences.
     pub const LOCALE_CLOCKS: &'static [&'static str] = &["j", "jm", "J", "Jm", "C", "Cm"];
 
+    /// Local weekday widths resolved against the calendar's weekday pattern.
+    pub const WEEKDAYS: &'static [&'static str] = &[
+        "E", "EE", "EEE", "EEEE", "EEEEE", "EEEEEE", "e", "ee", "eee", "eeee", "eeeee", "eeeeee",
+        "c", "cc", "ccc", "cccc", "ccccc", "cccccc",
+    ];
+
     /// Single-field skeletons that can be compiled without a locale-specific layout.
     /// Their output still uses the selected calendar, locale symbols, and time zone.
     pub const STANDALONE: &'static [&'static str] = &[

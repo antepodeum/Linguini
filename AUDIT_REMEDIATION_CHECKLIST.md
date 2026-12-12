@@ -430,6 +430,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       daylight status changes at a constant offset. The native preview and six source
       paths match 221 ICU outcomes. Generic names that require only a date cutoff
       omit the offset table. Cross-location disambiguation remains open.
+      Textual weekday aliases follow the selected pattern's grammatical context.
+      Editor completion covers all 18 weekday widths. Native previews and six source
+      paths match 126 ICU outcomes in seven locales using pinned date/time joins.
       The compiler resolves `V` and `VV` from 601 CLDR names and aliases. Identifier-only
       requests omit transition tables. Native and generated output match 140 ICU samples
       across seven zones, including both sides of the New York daylight-saving change.

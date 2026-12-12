@@ -787,6 +787,10 @@ surface. Current guarantees are:
   `MMMMW`, including patterns such as Scottish Gaelic `yMMM` that contain `Y`. For example,
   English `@date(calendar = iso8601, skeleton = yw)` formats 2021-01-01 as
   `week 53 of 2020`. Calendar selection does not request an ISO machine-readable date string.
+  For weekday names, `E`, `EE`, and `EEE` request an abbreviation. Four letters request the
+  full name, five the narrow form, and six the short form. Starting at three letters,
+  `e` and `c` use the same widths. The matched locale pattern chooses the grammatical
+  form, so a weekday on its own can differ from the same weekday in a date.
   Numeric local weekday skeletons `e`, `ee`, `c`, and `cc` resolve the locale's pinned weekday
   pattern at build time. Its first weekday is numbered 1; valid `fw`/`rg` preferences and ISO
   rules apply. Selected format fields `e`/`ee` use one/two digits; stand-alone `c`/`cc` both use

@@ -185,9 +185,10 @@ fn distance(requested: &Fields, candidate: &Fields) -> Option<usize> {
         .iter()
         .try_fold(0usize, |distance, (&symbol, &width)| {
             let numeric_weekday = matches!(symbol, 'e' | 'c') && width <= 2;
-            let key = if numeric_weekday
-                || matches!(symbol, 'M' | 'L' | 'Q' | 'q' | 'h' | 'K' | 'H' | 'k')
-            {
+            let key = if matches!(
+                symbol,
+                'E' | 'e' | 'c' | 'M' | 'L' | 'Q' | 'q' | 'h' | 'K' | 'H' | 'k'
+            ) {
                 source_field(symbol, candidate)?
             } else {
                 symbol
@@ -243,7 +244,12 @@ fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<Strin
                 } else if desired != original
                     && width_class(symbol, width) == width_class(key, original)
                 {
-                    width = desired;
+                    // E and EE abbreviate a name. The same widths on e/c mean a number.
+                    width = if requested_key == 'E' && matches!(symbol, 'e' | 'c') {
+                        desired.max(3)
+                    } else {
+                        desired
+                    };
                 }
             }
         }
@@ -312,6 +318,10 @@ mod tests {
             ("E", "ee", "ccc", "cc"),
             ("E", "ee", "EEE", "ee"),
             ("E", "cc", "EEE", "ee"),
+            ("E", "EE", "ccc", "ccc"),
+            ("E", "eeee", "ccc", "cccc"),
+            ("E", "cccc", "EEE", "EEEE"),
+            ("yMEd", "yMdeeee", "ccc, dd.MM.y", "cccc, dd.MM.y"),
             ("yMEd", "yMMddee", "EEE, d/M/y", "ee, dd/MM/y"),
             (
                 "yMd",
@@ -336,6 +346,8 @@ mod tests {
         }
         assert!(distance(&fields("yMd").unwrap(), &fields("yMMMd").unwrap()).is_none());
         assert!(distance(&fields("yMdH").unwrap(), &fields("yMd").unwrap()).is_none());
+        assert!(distance(&fields("cccc").unwrap(), &fields("ee").unwrap()).is_none());
+        assert!(distance(&fields("eeeeeee").unwrap(), &fields("E").unwrap()).is_none());
     }
 
     #[test]
