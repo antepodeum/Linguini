@@ -34,8 +34,9 @@ jobs:
           cache-dependency-path: editors/vscode/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: editors/vscode
-      - run: pnpm exec playwright install --with-deps chromium
-        working-directory: editors/vscode
+      - uses: ./.github/actions/setup-chromium
+        with:
+          directory: editors/vscode
       - run: pnpm test && pnpm test:wasm
         working-directory: editors/vscode
       - name: Verify WASM target with strict Clippy
@@ -166,10 +167,18 @@ jobs:
           LINGUINI_VSIX_OUT_DIR: ../../release
           LINGUINI_SERVER_BINARY: ../../${{ matrix.binary }}
         run: pnpm run package:vsix
-      - name: Install Linux Extension Host dependencies
+      - name: Check Linux Extension Host dependencies
         if: runner.os == 'Linux'
-        working-directory: editors/vscode
-        run: pnpm exec playwright install-deps chromium firefox
+        run: |
+          packages=(xvfb xauth libgtk-3-0t64 libnss3 libasound2t64 libgbm1)
+          for package in "${packages[@]}"; do
+            if [[ $(dpkg-query -W -f='${db:Status-Status}' "$package" 2>/dev/null) != installed ]]; then
+              ubuntu=(-o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=-)
+              sudo apt-get "${ubuntu[@]}" update
+              sudo apt-get "${ubuntu[@]}" install -y --no-install-recommends "${packages[@]}"
+              break
+            fi
+          done
       - name: Verify installed native VSIX on Linux
         if: runner.os == 'Linux'
         working-directory: editors/vscode

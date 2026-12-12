@@ -401,12 +401,9 @@ jobs:
         working-directory: site
         run: pnpm build:generated
       - name: Install Chromium for hydration tests
-        working-directory: site
-        run: |
-          pnpm exec playwright install --only-shell chromium
-          if ! node --input-type=module -e 'import {chromium} from "playwright"; await (await chromium.launch()).close()'; then
-            pnpm exec playwright install-deps chromium
-          fi
+        uses: ./.github/actions/setup-chromium
+        with:
+          directory: site
       - name: Verify production hydration and SSR
         working-directory: site
         run: pnpm test:browser

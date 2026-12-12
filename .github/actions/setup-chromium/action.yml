@@ -1,0 +1,20 @@
+name: Set up headless Chromium
+description: Install the project's Playwright browser and verify that it starts
+inputs:
+  directory:
+    description: Project with Playwright installed
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ inputs.directory }}
+      run: |
+        pnpm exec playwright install --only-shell chromium
+        probe_chromium() {
+          node --input-type=module -e 'import { chromium } from "playwright"; await (await chromium.launch()).close()'
+        }
+        if ! probe_chromium; then
+          pnpm exec playwright install-deps chromium
+          probe_chromium
+        fi
