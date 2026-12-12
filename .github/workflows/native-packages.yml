@@ -155,10 +155,17 @@ jobs:
       - name: Test extension
         working-directory: editors/vscode
         run: pnpm test
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
-        with:
+      - name: Download shared WASM runtime
+        id: download_wasm
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with: &wasm-runtime
           name: wasm-lsp-runtime
           path: editors/vscode/dist/wasm
+      - name: Retry shared WASM download
+        if: steps.download_wasm.outcome == 'failure'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
+        with: *wasm-runtime
       - name: Package platform VSIX
         working-directory: editors/vscode
         env:
