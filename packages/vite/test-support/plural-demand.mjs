@@ -38,6 +38,7 @@ one(value: Number)
 forwarded(value: Number)
 inline(value: Number)
 exposed(value: Number)
+repeated(value: Number)
 few(value: Number)
 equal(value: Number)
 category(value: Number)
@@ -87,6 +88,7 @@ inline = {fn(Plural(value)) {
  _ => INLINE_REST
 }}
 exposed = {Echo(Plural(value))}
+repeated = {One(value)}|{Few(value)}|{One(value)}
 few = {Few(value)}
 equal = {Equal(value)}
 category = {Plural(value)}
@@ -103,6 +105,7 @@ unused = UNUSED_MESSAGE
       ["one",["one","number"]],
       ["selectors",["forwarded","inline"]],
       ["observable",["forwarded","exposed"]],
+      ["repeated",["repeated"]],
       ["mixed",["one","few","named","direct"]],
       ["equal",["equal"]],
       ["public",["one","category"]],
@@ -224,6 +227,25 @@ unused = UNUSED_MESSAGE
             return {result,hints};
           };
           assert.deepEqual(trace(fn),trace(ordinary),"coercion hints and counts must agree");
+          if (name === "main.repeated") {
+            const one = locale === "fr" ? "ONE_FALLBACK" : "ONE_SELECTED";
+            assert.equal(fn("000021"),one + "|FEW_FALLBACK|" + one);
+            assert.deepEqual(trace(fn).hints,["string","string","string"]);
+            let parses = 0;
+            const exec = RegExp.prototype.exec;
+            let result;
+            try {
+              RegExp.prototype.exec = function (source) {
+                if (source === "000001") parses++;
+                return exec.call(this,source);
+              };
+              result = fn("000001");
+            } finally {
+              RegExp.prototype.exec = exec;
+            }
+            assert.equal(result,"ONE_SELECTED|FEW_FALLBACK|ONE_SELECTED");
+            assert.equal(parses,1,"all three private selectors share one decimal parse");
+          }
           if (name !== "main.literal") {
             const named = name === "main.named" ? {fruit:"apple",value:"21"} :
               name === "main.direct" ? {fruit:"entry",value:"21"} : {value:"21"};

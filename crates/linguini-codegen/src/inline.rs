@@ -1,5 +1,7 @@
 //! Lift expression-local dispatch into static functions with explicit captures.
 
+mod plural_selectors;
+
 use crate::parameter_formatters;
 use linguini_ir::{
     is_plural_intrinsic, IrExpression, IrExpressionKind, IrFormEntry, IrFunction, IrFunctionBranch,
@@ -16,6 +18,7 @@ type Defaults = BTreeMap<String, Vec<linguini_ir::IrFormatter>>;
 /// idempotent and runs after semantic validation, before dependency slicing and rendering.
 pub fn lower_inline_functions(schema: &IrModule, module: &IrModule) -> IrModule {
     let mut lower = Lowering {
+        classified: plural_selectors::selected(module),
         functions: Vec::new(),
         origins: Vec::new(),
         owner: String::new(),
@@ -69,6 +72,9 @@ pub fn lower_inline_functions(schema: &IrModule, module: &IrModule) -> IrModule 
     }
     for item in module.functions() {
         let mut item = item.clone();
+        if lower.classified.contains(item.name.as_str()) {
+            item.parameters[0].ty = "String".to_owned();
+        }
         lower.owner.clone_from(&item.name);
         let context = item
             .parameters
@@ -94,13 +100,14 @@ pub fn lower_inline_functions(schema: &IrModule, module: &IrModule) -> IrModule 
         .expect("inline lowering reserves unique function names")
 }
 
-struct Lowering {
+struct Lowering<'a> {
+    classified: BTreeSet<&'a str>,
     functions: Vec<IrFunction>,
     origins: Vec<IrOrigin>,
     owner: String,
     names: BTreeSet<String>,
 }
-impl Lowering {
+impl Lowering<'_> {
     fn text(&mut self, text: &mut IrText, context: &Types, defaults: &Defaults) {
         for part in &mut text.parts {
             if let IrTextPart::Placeholder(expression) = part {
@@ -120,6 +127,9 @@ impl Lowering {
     fn expression(&mut self, expression: &mut IrExpression, context: &Types, defaults: &Defaults) {
         for argument in &mut expression.arguments {
             self.expression(argument, context, defaults);
+        }
+        if !self.classified.is_empty() && expression.kind == IrExpressionKind::Call {
+            plural_selectors::classify(&self.classified, expression);
         }
         let IrExpressionKind::InlineFunction { inputs, branches } = &mut expression.kind else {
             return;
@@ -312,77 +322,4 @@ fn free_expression_names(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use linguini_ir::{lower_locale, lower_schema};
-    use linguini_syntax::{parse_locale_in, parse_schema, SourceId};
-
-    #[test]
-    fn lifting_preserves_captures_defaults_source_identity_and_input_order() {
-        let schema = lower_schema(&parse_schema("type Price = Decimal @currency(code = \"EUR\")\nsummary(price: Price, label: String)\n").expect("schema"));
-        let locale = lower_locale(&parse_locale_in("summary = {fn(Plural(price), copy: label) { one => {copy}: {price} _ => {fn(alias: price) { _ => {alias} }} }}\n", SourceId(19)).expect("locale"));
-        let lowered = lower_inline_functions(&schema, &locale);
-        assert!(!crate::module_uses_inline_functions(&lowered));
-        assert_eq!(lower_inline_functions(&schema, &lowered), lowered);
-        assert_eq!(lowered.functions().len(), 2);
-        let body = lowered.messages()[0].body.as_ref().expect("body");
-        let IrTextPart::Placeholder(call) = &body.parts[0] else {
-            panic!("inline call");
-        };
-        assert_eq!(call.kind, IrExpressionKind::Call);
-        assert_eq!(
-            call.arguments
-                .iter()
-                .map(|argument| argument.path.join("."))
-                .collect::<Vec<_>>(),
-            vec!["Plural", "label", "price"]
-        );
-        let helper = lowered
-            .functions()
-            .iter()
-            .find(|function| function.name == call.path[0])
-            .expect("outer function");
-        assert_eq!(
-            helper
-                .parameters
-                .iter()
-                .map(|parameter| (parameter.name.as_deref(), parameter.ty.as_str()))
-                .collect::<Vec<_>>(),
-            vec![
-                (None, "String"),
-                (Some("copy"), "String"),
-                (Some("price"), "Price")
-            ]
-        );
-        assert_eq!(
-            crate::formatter_requests(&schema, &lowered),
-            crate::formatter_requests(&schema, &locale)
-        );
-        for function in lowered.functions() {
-            let origin = lowered
-                .origins()
-                .iter()
-                .find(|origin| {
-                    origin.kind == IrSymbolKind::Function && origin.name == function.name
-                })
-                .expect("generated source identity");
-            assert_eq!(origin.span.source, SourceId(19));
-        }
-        let closure = crate::message_dependency_closure(&schema, "en", &lowered, "summary")
-            .expect("dependency closure");
-        assert_eq!(closure.locale_module().functions().len(), 2);
-        assert!(closure.source_ids().contains(&SourceId(19)));
-    }
-
-    #[test]
-    fn lifted_names_do_not_shadow_source_bindings_or_existing_functions() {
-        let schema =
-            lower_schema(&parse_schema("summary(summary_inline: String)\n").expect("schema"));
-        let locale = lower_locale(&parse_locale_in("fn summary_inline(value: String) { _ => {value} }\nfn summary_inline2(value: String) { _ => {value} }\nsummary = {fn(copy: summary_inline) { _ => {copy} }}\n", SourceId(20)).expect("locale"));
-        let lowered = lower_inline_functions(&schema, &locale);
-        assert_eq!(
-            lowered.functions().last().expect("helper").name,
-            "summary_inline3"
-        );
-    }
-}
+mod tests;

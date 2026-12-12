@@ -472,8 +472,13 @@ for the complete message with `"234.00"`. Times are local to this run.
 | Russian, Vite 8.0.13 | 732 → 750 | 1.331 → 0.340 |
 
 The extra bytes preserve coercion of caller objects and functions. Single uses emit
-no guard or temporary. Independent implicit selectors in different callees are outside
-this measurement.
+no guard or temporary.
+
+The separate `repeated` page in the Vite plural-demand fixture calls
+`{One(value)}|{Few(value)}|{One(value)}`. The two private functions take a single
+unnamed plural selector. Moving classification to the caller reduces three decimal
+parses to one for `"000001"` and preserves all three object conversions. The Russian
+page grows from 705 to 727 Brotli bytes on Vite 5–7 and from 688 to 714 on Vite 8.
 
 ## Compiled Gregorian week wording
 

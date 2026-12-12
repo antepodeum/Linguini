@@ -276,44 +276,60 @@ fn is_plural_intrinsic_call(expression: &IrExpression) -> bool {
 
 /// A direct argument read, with no property access, nested call, or formatting.
 pub fn direct_plural_input(expression: &IrExpression) -> Option<&str> {
+    if !is_plural_intrinsic_call(expression) {
+        return None;
+    }
+    direct_input(expression)
+}
+
+pub(crate) fn direct_input(expression: &IrExpression) -> Option<&str> {
     let [argument] = expression.arguments.as_slice() else {
         return None;
     };
     let [name] = argument.path.as_slice() else {
         return None;
     };
-    (is_plural_intrinsic_call(expression)
-        && argument.kind == IrExpressionKind::Reference
-        && argument.formatters.is_empty())
-    .then_some(name)
+    (argument.kind == IrExpressionKind::Reference && argument.formatters.is_empty()).then_some(name)
 }
 
 /// Collect repeated classifications within one straight-line text expression.
 /// The backend must still preserve observable conversions of non-primitive inputs.
 pub fn repeated_plural_inputs(text: &IrText) -> BTreeSet<&str> {
-    fn visit<'a>(
-        expression: &'a IrExpression,
-        seen: &mut BTreeSet<&'a str>,
-        repeated: &mut BTreeSet<&'a str>,
-    ) {
+    let mut seen = BTreeSet::new();
+    let mut repeated = BTreeSet::new();
+    visit_eager_calls(text, |expression| {
         if let Some(name) = direct_plural_input(expression) {
             if !seen.insert(name) {
                 repeated.insert(name);
             }
-        } else {
-            for argument in &expression.arguments {
-                visit(argument, seen, repeated);
+        }
+    });
+    repeated
+}
+
+/// Inline inputs run in the caller, but branch bodies have their own scope.
+pub(crate) fn visit_eager_calls<'a>(text: &'a IrText, mut call: impl FnMut(&'a IrExpression)) {
+    fn visit<'a>(expression: &'a IrExpression, call: &mut impl FnMut(&'a IrExpression)) {
+        for argument in &expression.arguments {
+            visit(argument, call);
+        }
+        match &expression.kind {
+            IrExpressionKind::Reference => {}
+            IrExpressionKind::Call => call(expression),
+            IrExpressionKind::InlineFunction { inputs, .. } => {
+                for input in inputs {
+                    let (IrInlineFunctionInput::Selector { value, .. }
+                    | IrInlineFunctionInput::Binding { value, .. }) = input;
+                    visit(value, call);
+                }
             }
         }
     }
-    let mut seen = BTreeSet::new();
-    let mut repeated = BTreeSet::new();
     for part in &text.parts {
         if let IrTextPart::Placeholder(expression) = part {
-            visit(expression, &mut seen, &mut repeated);
+            visit(expression, &mut call);
         }
     }
-    repeated
 }
 
 fn expression_type(

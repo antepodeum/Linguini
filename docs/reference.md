@@ -1518,8 +1518,9 @@ has type `Plural`, write it directly; inline dispatch still accepts either a
 numeric operand or a pre-classified plural category.
 
 Repeated `Plural(count)` expressions in the same message share one classification of
-a numeric string, number, or bigint. The result is local to the current call. Passing
-`count` separately to a display formatter still uses the original value.
+a numeric string, number, or bigint. This also applies to `{One(count)}|{Few(count)}`
+when both functions take a single unnamed `Plural` selector. The result is local to
+the current call. Passing `count` to a display formatter still uses the original value.
 
 Bindings can hold call results, for example
 `fn(gender, Plural(count), greet: Greeting(gender, count))`. Binding names are
