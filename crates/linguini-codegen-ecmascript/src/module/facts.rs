@@ -14,6 +14,7 @@ const FORM_VALUE_BINDING: &str = "__lgl_value";
 #[derive(Default)]
 pub(super) struct ExpressionFacts {
     strings: StringResultFacts,
+    pub(super) selectors: BTreeMap<String, linguini_codegen::SelectorReuse>,
     bundler: bool,
     independent_forms: BTreeSet<String>,
     local_form: Option<String>,
@@ -46,6 +47,7 @@ impl ExpressionFacts {
             .collect();
         Self {
             strings: StringResultFacts::for_module(module),
+            selectors: linguini_codegen::SelectorReuse::for_module(schema, module),
             bundler: false,
             independent_forms: BTreeSet::new(),
             local_form: None,

@@ -539,7 +539,7 @@ pub(super) fn message_body(
         };
     };
     MessageBody {
-        declarations: context.plan_plural_bindings(body, &options.plural_function),
+        declarations: context.plan_plural_bindings(&implementation.name, body, options, facts),
         expression: text_expression_with_context(
             body,
             &context,

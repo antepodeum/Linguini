@@ -5,3 +5,8 @@ let {{ category }};
 
 {% macro first(category, call) %}({{ category }} = {{ call }}){% endmacro %}
 {% macro later(reusable, category, call) %}({{ reusable }} ? {{ category }} : {{ call }}){% endmacro %}
+
+{% macro read(name, expression) %}const {{ name }} = {{ expression }};{% endmacro %}
+{% macro selector(name, parameter, classifier) -%}
+const {{ name }} = typeof {{ parameter }} === "object" || typeof {{ parameter }} === "function" ? {{ parameter }} : {{ classifier }}({{ parameter }});
+{%- endmacro %}

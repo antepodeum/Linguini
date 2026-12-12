@@ -58,7 +58,7 @@ pub use linguini_core::UtcOffset;
 pub use requirements::{
     direct_plural_input, expression_has_string_result, formatter_requirements,
     module_uses_inline_functions, plural_category_demand, plural_required, repeated_plural_inputs,
-    FormatterRequirements, PluralCategoryDemand, StringResultFacts,
+    FormatterRequirements, PluralCategoryDemand, SelectorReuse, StringResultFacts,
 };
 pub use types::{expression_value_type, resolve_type_name, TypeModel};
 pub use week_date::{week_date_request_plan, WeekDateKind, WeekDatePlan};

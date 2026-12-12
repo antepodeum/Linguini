@@ -100,9 +100,13 @@ pub(super) fn locale_globals_module(
     let shared_import_path = javascript_import_path("../../shared");
     let mut imports = shared_imports(&globals_schema, &globals, &shared_import_path);
     let runtime_import_path = javascript_import_path("./_runtime");
-    if let Some(runtime_import) =
-        locale_runtime_import(&globals_schema, &globals, options, &runtime_import_path)
-    {
+    if let Some(runtime_import) = locale_runtime_import(
+        &globals_schema,
+        &globals,
+        options,
+        &runtime_import_path,
+        false,
+    ) {
         imports.push(runtime_import);
     }
 

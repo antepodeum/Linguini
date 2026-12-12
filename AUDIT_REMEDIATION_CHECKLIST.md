@@ -2911,7 +2911,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       conversions, and adds 18–23 Brotli bytes on Vite 7/8. Calls to separate functions
       with a single unnamed plural selector also share classification. Three calls parse
       once for a numeric string and preserve three object conversions, adding 22–26
-      Brotli bytes on Vite 5–8. Multi-argument dispatch and callable forms remain open.
+      Brotli bytes on Vite 5–8. The delivery fixture now parses a numeric string
+      once across two multi-argument functions and a callable form. Vite 7/8 add
+      21/24 Brotli bytes. Lazy branches retain their conversion order for objects.
+      Callees still check for preclassified inputs.
       Ordinary decimals skip concatenation and splitting. The two-formatter Russian consumer
       saves 51 and 54 Brotli bytes on Vite 7 and 8. All 72,093 parser and formatter
       comparisons preserve results and errors, including the expansion limits.

@@ -173,20 +173,25 @@ pub(super) fn text_expression_with_context(
     facts: &ExpressionFacts,
 ) -> String {
     let mut parts = Vec::new();
-    let mut input = text.parts.iter().peekable();
-    while let Some(part) = input.next() {
+    let mut input = text.parts.iter().enumerate().peekable();
+    while let Some((index, part)) = input.next() {
         let value = match part {
             IrTextPart::Text(raw) => {
                 let mut literal = std::borrow::Cow::Borrowed(raw.as_str());
-                while let Some(IrTextPart::Text(next)) = input.peek() {
+                while let Some((_, IrTextPart::Text(next))) = input.peek() {
                     literal.to_mut().push_str(next);
                     input.next();
                 }
                 string_literal(&literal)
             }
-            IrTextPart::Placeholder(expression) => {
-                expression_string(expression, context, default_formatters, options, facts)
-            }
+            IrTextPart::Placeholder(expression) => expression_string(
+                expression,
+                context,
+                default_formatters,
+                options,
+                facts,
+                context.arguments.get(&index),
+            ),
         };
         parts.push(value);
     }
@@ -203,8 +208,9 @@ fn expression_string(
     default_formatters: &BTreeMap<String, Vec<IrFormatter>>,
     options: &EcmaOptions,
     facts: &ExpressionFacts,
+    bindings: Option<&BTreeMap<usize, String>>,
 ) -> String {
-    let value = unformatted_expression_value(expression, context, options, facts);
+    let value = unformatted_expression_value(expression, context, options, facts, bindings);
     let formatters =
         if expression.formatters.is_empty() && expression.kind == IrExpressionKind::Reference {
             expression
@@ -230,7 +236,7 @@ pub(super) fn expression_value(
     options: &EcmaOptions,
     facts: &ExpressionFacts,
 ) -> String {
-    let value = unformatted_expression_value(expression, context, options, facts);
+    let value = unformatted_expression_value(expression, context, options, facts, None);
     apply_formatters(value, &expression.formatters).0
 }
 
@@ -239,6 +245,7 @@ fn unformatted_expression_value(
     context: &ExpressionScope,
     options: &EcmaOptions,
     facts: &ExpressionFacts,
+    bindings: Option<&BTreeMap<usize, String>>,
 ) -> String {
     assert!(
         !matches!(expression.kind, IrExpressionKind::InlineFunction { .. }),
@@ -275,7 +282,13 @@ fn unformatted_expression_value(
     let arguments = expression
         .arguments
         .iter()
-        .map(|argument| expression_value(argument, context, options, facts))
+        .enumerate()
+        .map(|(index, argument)| {
+            bindings
+                .and_then(|args| args.get(&index))
+                .cloned()
+                .unwrap_or_else(|| expression_value(argument, context, options, facts))
+        })
         .collect::<Vec<_>>();
     let call = ExpressionFragment::Call.render(minijinja::context! { path, arguments });
     context.plural_call(expression, call)
@@ -386,20 +399,21 @@ mod tests {
             let formatter = IrFormatter::new(kind, arguments);
             let mut value = expression(IrExpressionKind::Reference, &["value"]);
             let defaults = BTreeMap::from([("value".to_owned(), vec![formatter.clone()])]);
-            assert_eq!(
-                expression_string(&value, &context, &defaults, &options, &Default::default()),
-                expected
-            );
+            let render = |value: &IrExpression| {
+                expression_string(
+                    value,
+                    &context,
+                    &defaults,
+                    &options,
+                    &Default::default(),
+                    None,
+                )
+            };
+            assert_eq!(render(&value), expected);
             value.formatters = vec![unknown.clone()];
-            assert_eq!(
-                expression_string(&value, &context, &defaults, &options, &Default::default()),
-                "String(value)"
-            );
+            assert_eq!(render(&value), "String(value)");
             value.formatters = vec![unknown.clone(), formatter, unknown.clone()];
-            assert_eq!(
-                expression_string(&value, &context, &defaults, &options, &Default::default()),
-                expected
-            );
+            assert_eq!(render(&value), expected);
         }
     }
 

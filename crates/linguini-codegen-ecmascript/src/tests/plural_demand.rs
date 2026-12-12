@@ -2,6 +2,53 @@ use super::*;
 use crate::test_runtime::root_project_files;
 
 #[test]
+fn delivery_shares_decimal_parsing_without_reordering_dispatch_or_form_reads() {
+    let (files, physical) = crate::test_runtime::message_project_files(
+        "ru",
+        "delivery",
+        include_str!("../../../../tests/fixtures/golden/schema/shop.lgs"),
+        include_str!("../../../../tests/fixtures/golden/locale/ru.lgl"),
+    );
+    let script = r#"
+import assert from 'node:assert/strict';
+const ordinary = (await import('./locales/ru.js')).delivery;
+const physical = (await import(PHYSICAL)).message;
+const standalone = (await import('./standalone.js')).message;
+for (const render of [ordinary, physical, standalone]) {
+  const exec = RegExp.prototype.exec;
+  let parses = 0;
+  let result;
+  try {
+    RegExp.prototype.exec = function (source) {
+      if (source === '000021') parses++;
+      return exec.call(this, source);
+    };
+    result = render({fruit:'pear', size:'small', count:'000021'});
+  } finally { RegExp.prototype.exec = exec; }
+  assert.equal(result,'Доставлена маленькая груша');
+  assert.equal(parses,1);
+  assert.equal(render('apple','big',22n),'Доставлены больших яблока');
+  assert.equal(render('orange','big','1.0'),'Доставлены больших апельсинов');
+  const log = [];
+  const fruit = {toString() {log.push('fruit'); return 'pear';}};
+  const count = {toString() {log.push('count'); return values.shift();}};
+  const values = ['1','2','5'];
+  assert.equal(render(fruit,'small',count),'Доставлена маленьких груш');
+  assert.deepEqual(log,['fruit','count','fruit','count','fruit','count']);
+  log.length = 0;
+  values.push('1','2');
+  assert.equal(render(fruit,'unmatched',count),'Доставлена обычные груши');
+  assert.deepEqual(log,['fruit','count','fruit','fruit','count']);
+  const failure = new Error('key');
+  assert.throws(() => render({toString(){throw failure;}},'big','bad'), e => e === failure);
+}
+console.log('verified');
+"#
+    .replace("PHYSICAL", &format!("{physical:?}"));
+    assert_eq!(execute_project(&files, &script), "verified");
+}
+
+#[test]
 fn repeated_plural_calls_keep_evaluation_order_and_per_argument_identity() {
     let (files, physical) = root_project_files(
         "ru",

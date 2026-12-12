@@ -80,6 +80,7 @@ export function message() {
   const value = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
   const item = /** @type {Item} */ (__lgl_named_args ? __lgl_named_args.item : arguments[1]);
   const choice = /** @type {Choice} */ (__lgl_named_args ? __lgl_named_args.choice : arguments[2]);
-  return Label(value) + "|" + Nested(value, choice) + "|" + __lgl_form_Item[item].label(value);
+  const valueSelector = typeof value === "object" || typeof value === "function" ? value : pluralRu(value);
+  return Label(valueSelector) + "|" + Nested(valueSelector, choice) + "|" + __lgl_form_Item[item].label(valueSelector);
 }
 //# sourceMappingURL=standalone.js.map

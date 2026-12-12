@@ -383,7 +383,8 @@ fn emit_message_module(
         );
     }
 
-    let uses_plural = plural_required(schema, locale);
+    let uses_plural =
+        facts.selectors.contains_key(closure.message()) || plural_required(schema, locale);
     let uses_named_message_args = schema
         .messages()
         .iter()

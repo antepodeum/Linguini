@@ -9,7 +9,9 @@ use linguini_ir::{
 };
 
 mod plural_demand;
+mod selector_reuse;
 pub use plural_demand::{plural_category_demand, PluralCategoryDemand};
+pub use selector_reuse::SelectorReuse;
 
 /// String-valued operations in validated IR. Named/inline functions and callable form
 /// branches return text; the plural intrinsic returns a category string. Raw references
@@ -286,10 +288,7 @@ pub(crate) fn direct_input(expression: &IrExpression) -> Option<&str> {
     let [argument] = expression.arguments.as_slice() else {
         return None;
     };
-    let [name] = argument.path.as_slice() else {
-        return None;
-    };
-    (argument.kind == IrExpressionKind::Reference && argument.formatters.is_empty()).then_some(name)
+    selector_reuse::direct_name(argument)
 }
 
 /// Collect repeated classifications within one straight-line text expression.

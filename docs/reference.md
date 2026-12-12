@@ -1521,6 +1521,9 @@ Repeated `Plural(count)` expressions in the same message share one classificatio
 a numeric string, number, or bigint. This also applies to `{One(count)}|{Few(count)}`
 when both functions take a single unnamed `Plural` selector. The result is local to
 the current call. Passing `count` to a display formatter still uses the original value.
+If the first call dispatches immediately on `count`, later unnamed selectors can
+reuse its category, including callable form attributes. Property arguments are read
+in source order. Named payloads continue to receive the original argument.
 
 Bindings can hold call results, for example
 `fn(gender, Plural(count), greet: Greeting(gender, count))`. Binding names are

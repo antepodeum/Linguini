@@ -68,6 +68,19 @@ pub(super) fn form_parameter_name(
     }
 }
 
+/// Preserve the source path in temporaries used to stage property reads.
+pub(super) fn property_binding_name(path: &[String], used: &mut BTreeSet<String>) -> String {
+    let mut base = path[0].clone();
+    for property in &path[1..] {
+        let mut chars = property.chars();
+        if let Some(first) = chars.next() {
+            base.extend(first.to_uppercase());
+            base.push_str(chars.as_str());
+        }
+    }
+    allocate_parameter_name(&safe_identifier(&base), used)
+}
+
 pub(super) fn allocate_parameter_name(base: &str, used: &mut BTreeSet<String>) -> String {
     let mut name = base.to_owned();
     let mut suffix = 2;

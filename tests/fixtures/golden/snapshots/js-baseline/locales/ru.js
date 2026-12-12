@@ -1,6 +1,6 @@
 import { email_input } from "./ru/email_input.js";
 import { namedMessageArgs } from "../shared.js";
-import { formatCurrency_code_RUB, formatDate_style_short, formatNumber } from "./ru/_runtime.js";
+import { formatCurrency_code_RUB, formatDate_style_short, formatNumber, pluralRu } from "./ru/_runtime.js";
 import { cart_label, __lgl_form_Fruit, Delivered, SizeAdj } from "./ru/_globals.js";
 
 /** @typedef {import("../shared.js").Fruit} Fruit */
@@ -35,7 +35,9 @@ export function delivery() {
   const fruit = /** @type {Fruit} */ (__lgl_named_args ? __lgl_named_args.fruit : arguments[0]);
   const size = /** @type {Size} */ (__lgl_named_args ? __lgl_named_args.size : arguments[1]);
   const count = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.count : arguments[2]);
-  return Delivered(count, __lgl_form_Fruit[fruit].Gender) + " " + SizeAdj(size, count, __lgl_form_Fruit[fruit].Gender) + " " + __lgl_form_Fruit[fruit].nom(count);
+  const fruitGender = __lgl_form_Fruit[fruit].Gender;
+  const countSelector = typeof count === "object" || typeof count === "function" ? count : pluralRu(count);
+  return Delivered(countSelector, fruitGender) + " " + SizeAdj(size, countSelector, __lgl_form_Fruit[fruit].Gender) + " " + __lgl_form_Fruit[fruit].nom(countSelector);
 }
 
 /**

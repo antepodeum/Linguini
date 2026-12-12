@@ -710,6 +710,9 @@ can now omit the other numeric categories. Public category strings are unchanged
 Rebuild private functions and their callers together. A function taking one unnamed
 `Plural` selector can now receive a category computed by its caller, allowing multiple
 selectors to reuse a single classification of the same message parameter.
+Regeneration can also move an initial plural conversion into the message that calls
+a multi-argument function and a form. Rebuild the message with its locale runtime to
+pick up the additional classifier import.
 
 New native Vite artifacts also carry compiler-owned category demand and reachable classifier
 variants. Rebuild generated output to enable selection of one shared classifier per page/locale

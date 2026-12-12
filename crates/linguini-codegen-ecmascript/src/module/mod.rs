@@ -878,8 +878,12 @@ pub(super) fn locale_runtime_import(
     locale: &IrModule,
     options: &EcmaOptions,
     runtime_import_path: &str,
+    shared_selector: bool,
 ) -> Option<EcmaImport> {
-    let helpers = runtime_helper_names(schema, locale, options);
+    let mut helpers = runtime_helper_names(schema, locale, options);
+    if shared_selector && !helpers.contains(&options.plural_function) {
+        helpers.push(options.plural_function.clone());
+    }
     (!helpers.is_empty()).then(|| {
         EcmaImport::named(
             runtime_import_path,

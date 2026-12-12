@@ -480,6 +480,20 @@ unnamed plural selector. Moving classification to the caller reduces three decim
 parses to one for `"000001"` and preserves all three object conversions. The Russian
 page grows from 705 to 727 Brotli bytes on Vite 5–7 and from 688 to 714 on Vite 8.
 
+The Russian `delivery` fixture shares a category across `Delivered`, `SizeAdj` and
+`fruit.nom`. The first property lookup precedes conversion. A changing object still
+converts three times, or twice if the size branch skips its selector. String inputs
+such as `"000021"` now parse once. Callees still check for a preclassified value.
+
+For the delivery-only consumer, twelve alternating 70,000-call batches per input
+gave the following medians after discarding the first three batches. Times are
+microseconds per call on the local machine. Ordinary number timings were close.
+
+| Consumer | Brotli bytes | `"000021"` | `21n` | `21` | `2.1` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Vite 7.3.3 | 975 → 996 | 0.419 → 0.220 | 0.629 → 0.330 | 0.082 → 0.075 | 0.155 → 0.158 |
+| Vite 8.0.13 | 947 → 971 | 0.437 → 0.216 | 0.562 → 0.262 | 0.091 → 0.074 | 0.124 → 0.125 |
+
 ## Compiled Gregorian week wording
 
 The canonical `yw` request resolves CLDR's count-specific patterns during generation. Its numeric

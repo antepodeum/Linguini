@@ -54,6 +54,15 @@ pub(crate) fn root_project_files(
     schema_source: &str,
     locale_source: &str,
 ) -> (Vec<EcmaGeneratedFile>, String) {
+    message_project_files(locale_name, "root", schema_source, locale_source)
+}
+
+pub(crate) fn message_project_files(
+    locale_name: &str,
+    message: &str,
+    schema_source: &str,
+    locale_source: &str,
+) -> (Vec<EcmaGeneratedFile>, String) {
     let schema = lower_schema(&parse_schema_in(schema_source, SourceId(1)).unwrap());
     let locales = [EcmaLocaleModule {
         locale: locale_name.into(),
@@ -72,12 +81,21 @@ pub(crate) fn root_project_files(
         crate::EcmaSource::new(SourceId(1), "schema.lgs", schema_source),
         crate::EcmaSource::new(SourceId(2), format!("{locale_name}.lgl"), locale_source),
     ];
-    root_project_artifacts(locale_name, &project, &sources)
+    message_project_artifacts(locale_name, message, &project, &sources)
 }
 
 /// Compile one validated root-message project in all executable module shapes.
 pub(crate) fn root_project_artifacts(
     locale_name: &str,
+    project: &ValidatedEcmaProject<'_>,
+    sources: &[crate::EcmaSource],
+) -> (Vec<EcmaGeneratedFile>, String) {
+    message_project_artifacts(locale_name, "root", project, sources)
+}
+
+fn message_project_artifacts(
+    locale_name: &str,
+    message: &str,
     project: &ValidatedEcmaProject<'_>,
     sources: &[crate::EcmaSource],
 ) -> (Vec<EcmaGeneratedFile>, String) {
@@ -89,7 +107,12 @@ pub(crate) fn root_project_artifacts(
             contents: compiled.code,
         });
     }
-    let artifact = project.message_artifacts().unwrap().remove(0);
+    let artifact = project
+        .message_artifacts()
+        .unwrap()
+        .into_iter()
+        .find(|item| item.locale == locale_name && item.message == message)
+        .unwrap();
     let physical =
         crate::compile_bundler_message_artifact_module(project, &artifact, sources).unwrap();
     files.push(EcmaGeneratedFile {
@@ -99,7 +122,7 @@ pub(crate) fn root_project_artifacts(
     let standalone = crate::compile_message_module(
         project,
         locale_name,
-        "root",
+        message,
         "standalone.js",
         "./shared.js",
         sources,

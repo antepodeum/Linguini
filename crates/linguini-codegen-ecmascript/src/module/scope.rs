@@ -15,6 +15,7 @@ pub(super) struct ExpressionScope {
     types: BTreeMap<String, String>,
     bindings: BTreeMap<String, String>,
     plurals: BTreeMap<String, PluralBinding>,
+    pub(super) arguments: BTreeMap<usize, BTreeMap<usize, String>>,
 }
 
 struct PluralBinding {
@@ -46,15 +47,50 @@ impl ExpressionScope {
         self.types.get(name)
     }
 
-    pub(super) fn plan_plural_bindings(&mut self, text: &IrText, classifier: &str) -> String {
+    pub(super) fn plan_plural_bindings(
+        &mut self,
+        message: &str,
+        text: &IrText,
+        options: &super::EcmaOptions,
+        facts: &super::facts::ExpressionFacts,
+    ) -> String {
+        let classifier = &options.plural_function;
         let inputs = linguini_codegen::repeated_plural_inputs(text);
-        if inputs.is_empty() {
+        let plan = facts.selectors.get(message);
+        if inputs.is_empty() && plan.is_none() {
             return String::new();
         }
         let mut used = self.bindings.values().cloned().collect();
         text_names(text, &mut used);
         used.insert(classifier.to_owned());
+        used.extend(facts.reserved_bindings().iter().cloned());
         let mut declarations = Vec::new();
+        if let Some(plan) = plan {
+            let (part, _) = plan.positions()[0];
+            let linguini_ir::IrTextPart::Placeholder(call) = &text.parts[part] else {
+                unreachable!("only a call can dispatch on a selector")
+            };
+            // Read properties before the first conversion. A later call can still
+            // observe a different key or throw, so only substitute this call's reads.
+            for (index, argument) in call.arguments.iter().enumerate().skip(1) {
+                if argument.path.len() < 2 {
+                    continue;
+                }
+                let name = super::names::property_binding_name(&argument.path, &mut used);
+                let value = super::expr::expression_value(argument, self, options, facts);
+                declarations.push(plural_reuse::read(&name, &value));
+                self.arguments.entry(part).or_default().insert(index, name);
+            }
+            let input = self.binding(plan.input());
+            let selector = allocate_parameter_name(&format!("{input}Selector"), &mut used);
+            declarations.push(plural_reuse::selector(&selector, &input, classifier));
+            for &(part, index) in plan.positions() {
+                self.arguments
+                    .entry(part)
+                    .or_default()
+                    .insert(index, selector.clone());
+            }
+        }
         for name in inputs {
             let Some(parameter) = self.bindings.get(name) else {
                 continue;

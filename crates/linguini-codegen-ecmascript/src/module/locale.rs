@@ -163,6 +163,11 @@ pub(super) fn locale_module(request: LocaleModuleRequest<'_>) -> EcmaModule {
         request.locale,
         request.options,
         &runtime_import_path,
+        request
+            .locale
+            .messages()
+            .iter()
+            .any(|message| facts.selectors.contains_key(&message.name)),
     ) {
         imports.push(runtime_import);
     }

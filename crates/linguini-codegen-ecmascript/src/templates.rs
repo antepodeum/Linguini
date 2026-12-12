@@ -73,6 +73,7 @@ template_macros!(fraction, "formatters/number_fraction", {
 });
 
 template_macros!(plural_reuse, "expressions/plural_reuse", {
+    read(name: &str, expression: &str), selector(name: &str, parameter: &str, classifier: &str),
     bindings(parameter: &str, reusable: &str, category: &str),
     first(category: &str, call: &str), later(reusable: &str, category: &str, call: &str),
 });
