@@ -10,6 +10,7 @@ import type {DeferredCoverage,LocalePayloads} from './deferred-payloads.js';
 export const PREPARE_EXPORT = '__linguiniPrepare';
 export const LOCALE_EXPORT = '__linguiniLocale';
 export const COVERAGE_EXPORT = '__linguiniCovered';
+export const RECORDS_EXPORT = '__linguiniRecords';
 export const PREPARED_EXPORT = '__linguiniPrepared';
 
 /** Lower after shaking, preserving the host's namespace consumption and native live bindings. */
@@ -35,9 +36,11 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       const prepare = allocate('__linguiniPrepareBoundary');
       const locale = allocate('__linguiniBoundaryLocale');
       const covered = allocate('__linguiniCoveredBoundary');
+      const records = allocate('__linguiniBoundaryRecords');
       const prepared = allocate('__linguiniPreparedBoundary');
       const magic = new MagicString(code);
       const imports = new Set<string>();
+      const helpers = new Map([[PREPARE_EXPORT,prepare],[LOCALE_EXPORT,locale]]);
       const declarations: string[] = [];
       const directories = new Map<string,string>();
       const descriptors = new Map<string,string>();
@@ -69,7 +72,7 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
         return binding(descriptors,'__linguiniBoundary',`{${entries.join(',')}}`);
       }
       function list(source:string): string {
-        usesCoverage=true;
+        helpers.set(COVERAGE_EXPORT,covered);
         return binding(coverageLists,'__linguiniCoverage',source);
       }
       function preparation(boundary:string,routes:[string,LocalePayloads][]) {
@@ -81,8 +84,6 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       const scopes = pageScopes(roots,chunk.fileName,meta.chunks,plan.deferredImports);
       let changed = false;
       const coveragePlan = coverage();
-      let usesCoverage = false;
-      let usesPrepared = false;
       for (const expression of analyzeDeferredImports(this,code).reverse()) {
         const file = path.posix.normalize(path.posix.join(path.posix.dirname(chunk.fileName),expression.source));
         const dependency = file && meta.chunks[file];
@@ -106,12 +107,10 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
           const original = code.slice(expression.start,expression.end);
           const full=preparation(boundary,payloadRoutes);
           let load=full.call;
-          // Each contributing directory must be ready in this request, route and locale.
-          for (const {route,parents,remaining} of remainingPayloads(plan,payloadRoutes)) {
-            const ready=parents.map(parent=>{
-              const supplier=list(`{${JSON.stringify(route)}:[${directoryBinding(parent,route)}]}`);
-              return `${covered}(${supplier},${locale}())`;
-            }).join('&&');
+          for (const {route,supplied,remaining} of remainingPayloads(plan,payloadRoutes)) {
+            helpers.set(RECORDS_EXPORT,records);
+            const keys=binding(coverageLists,'__linguiniKeys',JSON.stringify(supplied));
+            const ready=`${records}(${JSON.stringify(route)},${locale}(),${keys})`;
             const smaller:[string,LocalePayloads][]=[[route,remaining]];
             const {call}=preparation(descriptor(smaller),smaller);
             load=`(${ready}?${call}:${load})`;
@@ -121,7 +120,7 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
           if(payloadRoutes.length!==selectedRoutes.length) {
             if(!entry.exports.includes(PREPARED_EXPORT)) throw new Error(`Linguini cannot determine shared deferred caller ownership before chunking: ${target}`);
             replacement=`(${prepared}(${boundary})?${original}:${replacement})`;
-            usesPrepared=true;
+            helpers.set(PREPARED_EXPORT,prepared);
           }
           magic.overwrite(expression.start,expression.end,replacement);
           imports.add(entry.fileName);
@@ -132,14 +131,15 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       if (!changed) return;
       if (imports.size !== 1) throw new Error('Linguini deferred callers require one preparation owner');
       const [file] = imports;
-      magic.prepend(`import {${PREPARE_EXPORT} as ${prepare},${LOCALE_EXPORT} as ${locale}${usesCoverage?`,${COVERAGE_EXPORT} as ${covered}`:''}${usesPrepared?`,${PREPARED_EXPORT} as ${prepared}`:''}} from ${JSON.stringify(relative(chunk.fileName,file))};\n${declarations.join('\n')}\n`);
+      const bindings=[...helpers].map(([name,local])=>`${name} as ${local}`).join(',');
+      magic.prepend(`import {${bindings}} from ${JSON.stringify(relative(chunk.fileName,file))};\n${declarations.join('\n')}\n`);
       // Rollup supports mutable import metadata; Rolldown's render metadata is read-only.
       const metadata = chunk as typeof chunk & {importedBindings?:Record<string,string[]>};
       if (metadata.importedBindings && Object.getOwnPropertyDescriptor(chunk,'imports')?.writable
         && Object.getOwnPropertyDescriptor(chunk,'importedBindings')?.writable) {
         chunk.imports = [...new Set([...chunk.imports,file])];
         metadata.importedBindings = {...metadata.importedBindings,[file]:[...new Set([
-          ...(metadata.importedBindings[file] ?? []),PREPARE_EXPORT,LOCALE_EXPORT,...(usesCoverage?[COVERAGE_EXPORT]:[]),...(usesPrepared?[PREPARED_EXPORT]:[]),
+          ...(metadata.importedBindings[file] ?? []),...helpers.keys(),
         ])]};
       }
       return {code:magic.toString(),map:magic.generateMap({hires:true})};

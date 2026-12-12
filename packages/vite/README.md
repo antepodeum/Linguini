@@ -112,14 +112,16 @@ a price and imports `showPrice`, both child exports can share a payload containi
 their common label.
 
 For a child reachable both directly and through a parent, adapters can also pass
-`{deferredRemainders:true}`. Each `deferredRemainders[page]` entry contains three
-locale maps. Match the selected child payload against `full`. If `parent` has finished
-loading for this page, request, and locale, prepare `remaining` instead. A pending or
-failed parent cannot supply those messages. Equal sets share a file. For nested imports,
-`remaining` can match the `full` map of another entry. Follow those matches before
-fetching a file, checking each supplier in the same page, request, and locale. For
-example, if two parents have already supplied `a` and `b`, a child that uses `a`,
-`b`, and `c` needs only `c`. A direct import still needs all three.
+`{deferredRemainders:true}`. Match the selected child payload against the `full`
+locale map in `deferredRemainders[page]`. Each entry lists the numeric message keys
+that `parent` supplies to the child in `supplied`. If every key is ready for this
+page, request, and locale, load `remaining`. Keys may come from several completed
+payloads. Pending and failed loads do not count.
+
+For nested imports, `remaining` can match another entry's `full`. Follow those
+matches before fetching a file. For example, if one action loaded `a` and the
+next needed both `a` and `b`, it loaded only `b`. A child using `a`, `b`, and
+`c` now needs only `c`. A cold direct import still needs all three.
 
 The optional `pageMessages.resolve(canonical)` asynchronously selects the client getter module
 and export for a message. SSR retains direct compiled message bindings. Build-only integration

@@ -216,10 +216,11 @@ test('export variants prepare exact remaining payloads and preserve cached modul
     await verifyExportVariants(context,preload,['a','b','c'],{direct:true});
     await verifyExportVariants(context,preload,['a','b'],{direct:true});
     await verifyExportVariants(context,preload,['a','b'],{direct:true,chain:true});
+    await verifyExportVariants(context,preload,['a','b'],{direct:true,chain:true,splitSupplier:true});
   }
 });
 
-async function verifyExportVariants(context,preload,prepared,{splitParent=false,cycle=false,direct=false,chain=false}={}) {
+async function verifyExportVariants(context,preload,prepared,{splitParent=false,cycle=false,direct=false,chain=false,splitSupplier=false}={}) {
   const root=await mkdtemp(path.join(tmpdir(),'linguini-kit-parent-variants-'));
   context.after(()=>rm(root,{recursive:true,force:true}));
   context.after(()=>{delete globalThis.__linguiniVariantsTest;});
@@ -240,8 +241,9 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     ? `export async function first(){const {getOne}=await import('./parent.js');return getOne();}
        export async function second(){const {getTwo}=await import('./parent.js');return getTwo();}`
     : `export async function parent(){${chain?"const {open}=await import('./outer.js');return open();":loadParent}}
+       ${splitSupplier?`export async function middle(){${loadParent}}`:''}
        ${direct?"export async function direct(){const {one}=await import('./child.js');return one;}":''}`);
-  const local=chain?['a']:prepared;
+  const local=chain&&!splitSupplier?['a']:prepared;
   const parentImports=local.map(name=>`import {message as ${name}} from ${JSON.stringify(virtual(name))};`).join('\n');
   const parentValue=local.length?local.map(name=>`${name}()`).join('+"/"+'):'""';
   await writeFile(parent,splitParent ? `${parentImports}
@@ -292,6 +294,10 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     coverage=planDeferredCoverage(plan);
     return `export const __linguiniLocale=()=>globalThis.__linguiniVariantsTest.locale;
       const pending=new Map(),ready=new Set();
+      export function __linguiniRecords(route,locale,keys){
+        const messages=globalThis.__linguiniVariantsTest.messages.get(locale);
+        return route==='/owner'&&messages&&keys.every(key=>Object.hasOwn(messages,key));
+      }
       export function __linguiniCovered(lists,locale){
         return lists['/owner']?.some(directory=>ready.has(directory+locale+'.js'));
       }
@@ -334,7 +340,8 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     }
   }
   const parents=splitParent||chain?prepared.map(name=>[name]):[prepared];
-  const groups=new Set([...parents,...Object.values(needed),...(chain?[['a','c'],['b','c']]:[])].filter(names=>names.length).map(names=>JSON.stringify(names)));
+  const alternatives=splitSupplier?[['a','b'],['a','c']]:chain?[['a','c'],['b','c']]:[];
+  const groups=new Set([...parents,...Object.values(needed),...alternatives].filter(names=>names.length).map(names=>JSON.stringify(names)));
   assert.equal(result.output.filter(item=>item.type==='asset'&&/^assets\/linguini\/.*\.js$/.test(item.fileName)).length,groups.size*2);
   for(const chunk of result.output.filter(item=>item.type==='chunk'))assert.doesNotMatch(chunk.code,/FORBIDDEN_FACADE|FORBIDDEN_PAYLOAD/);
   const state={locale:'fr',events:[],requests:[],messages:new Map()};
@@ -375,8 +382,13 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
     assert.equal(await module.direct(),one);
     const complete=prepared.includes('c');
     const requests=(chain?[outer,parent]:[parent]).map(id=>plan.deferred[id]['/owner'].fr);
+    if(splitSupplier) {
+      const partial=plan.deferredRemainders['/owner'].find(choice=>choice.full.fr.file===requests[1].file);
+      assert.deepEqual(partial.remaining.fr.messages,['a']);
+      requests[1]=partial.remaining.fr;
+    }
     if(!complete) {
-      const alternative=plan.deferredRemainders['/owner'].find(choice=>choice.remaining.fr.messages.length===1);
+      const alternative=plan.deferredRemainders['/owner'].find(choice=>choice.remaining.fr.file===payload('two','fr').file);
       assert.deepEqual(alternative.remaining.fr.messages,['c']);
       assert.equal(alternative.remaining.fr.file,payload('two','fr').file);
       requests.push(alternative.remaining.fr);

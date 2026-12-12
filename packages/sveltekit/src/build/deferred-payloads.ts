@@ -46,7 +46,7 @@ export function* remainingPayloads(plan:LinguiniPageBundles,routes:[string,Local
   for (const [route,payloads] of routes) {
     const choices=plan.deferredRemainders[route];
     if (!choices) continue;
-    const pending: {remaining:LocalePayloads;parents:LocalePayloads[]}[]=[{remaining:payloads,parents:[]}];
+    const pending: {remaining:LocalePayloads;supplied:number[]}[]=[{remaining:payloads,supplied:[]}];
     const seen=new Set<string>();
     for (const current of pending) {
       const full=Object.values(current.remaining)[0];
@@ -54,16 +54,19 @@ export function* remainingPayloads(plan:LinguiniPageBundles,routes:[string,Local
         if (Object.values(choice.full)[0].file!==full.file) continue;
         const next=Object.values(choice.remaining)[0];
         if (next.messages.length>=full.messages.length) throw new Error('Invalid deferred remainder for '+route);
-        const parents=[...current.parents,choice.parent];
-        const key=JSON.stringify([next.file,parents.map(parent=>Object.values(parent)[0].file).sort()]);
-        if (seen.has(key)) continue;
-        seen.add(key);
-        pending.push({remaining:choice.remaining,parents});
+        // The same remainder always omits the same records, independent of
+        // which combination of ancestor payloads supplied them.
+        if (seen.has(next.file)) continue;
+        if (!choice.supplied || choice.supplied.length!==full.messages.length-next.messages.length) {
+          throw new Error('Missing deferred record keys for '+route+'; update @antepodeum/linguini-vite');
+        }
+        seen.add(next.file);
+        pending.push({remaining:choice.remaining,supplied:[...current.supplied,...choice.supplied]});
       }
     }
     const matches=pending.slice(1);
     matches.sort((a,b)=>Object.values(b.remaining)[0].messages.length-Object.values(a.remaining)[0].messages.length);
-    for (const {parents,remaining} of matches) yield {route,parents,remaining};
+    for (const {supplied,remaining} of matches) yield {route,supplied,remaining};
   }
 }
 

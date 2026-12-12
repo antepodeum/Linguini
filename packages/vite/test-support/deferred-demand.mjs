@@ -148,6 +148,7 @@ async function verifyLeafVariants(root,{build,pageMessagePlan,compilePageBundles
       const partial=await run(true,true);
       const [choice]=receipt.deferredRemainders['/'];
       assert.equal(receipt.deferredRemainders['/'].length,1);
+      assert.deepEqual(choice.supplied,[names.indexOf('b')],'the parent-only init record is not a child prerequisite');
       const residualAssets=new Map(partial.output.filter(item=>item.type==='asset').map(item=>[item.fileName,item.source]));
       for(const locale of ['en','fr']) {
         assert.deepEqual(choice.parent[locale].messages,['b','init']);

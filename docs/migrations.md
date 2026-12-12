@@ -79,7 +79,9 @@ Update the Vite and SvelteKit packages together to reuse a partially prepared pa
 Custom adapters can opt in with `deferredRemainders: true` and select the smaller
 payload only after the parent has loaded for the current page, request, and locale.
 For nested imports a remainder can itself be narrowed by another ready parent.
-Check the matching entries before starting the request. SvelteKit does this automatically.
+Each entry's `supplied` array lists the numeric record keys omitted from `remaining`.
+Check those keys against completed loads for the current page, request, and locale
+to reuse a parent that was itself split across multiple files. SvelteKit does this automatically.
 
 ## Localized GMT skeletons
 

@@ -74,6 +74,8 @@ export interface LinguiniDeferredVariant {
   readonly payloads: Record<string,LinguiniPagePayload>;
 }
 export interface LinguiniDeferredRemainder {
+  /** Numeric keys in full that are absent from remaining, in payload order. */
+  readonly supplied: readonly number[];
   readonly full: Record<string,LinguiniPagePayload>;
   readonly parent: Record<string,LinguiniPagePayload>;
   readonly remaining: Record<string,LinguiniPagePayload>;

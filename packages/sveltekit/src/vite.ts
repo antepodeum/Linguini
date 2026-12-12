@@ -7,7 +7,7 @@ import type { LinguiniViteOptions,LinguiniPageBundles,LinguiniPage } from '@ante
 import type { Plugin, ResolvedConfig } from 'vite';
 import { clientPages } from './build/routes.js';
 import {clientEntry} from './build/client-entry.js';
-import {deferredImports,PREPARE_EXPORT,LOCALE_EXPORT,COVERAGE_EXPORT,PREPARED_EXPORT} from './build/deferred-imports.js';
+import {deferredImports,PREPARE_EXPORT,LOCALE_EXPORT,COVERAGE_EXPORT,RECORDS_EXPORT,PREPARED_EXPORT} from './build/deferred-imports.js';
 import {clientNodes,isNodeCapability,SHARED_RUNTIME} from './build/client-nodes.js';
 import {clientLoad,CLIENT_LOAD,CLIENT_LOAD_MODEL} from './build/client-load.js';
 import {pageManifestSource} from './build/page-manifest.js';
@@ -110,6 +110,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
         'registerPagePreparation(prepareDeferredNavigation);',
         `export {prepareDeferredPageMessages as ${PREPARE_EXPORT},getCurrentLocale as ${LOCALE_EXPORT}};`,
         ...(coverage ? [`export {hasDeferredPageCoverage as ${COVERAGE_EXPORT}} from "@antepodeum/linguini-sveltekit/internal/deferred";`] : []),
+        ...(compilation.deferredRemainders ? [`export {hasDeferredPageRecords as ${RECORDS_EXPORT}} from "@antepodeum/linguini-sveltekit/internal/deferred";`] : []),
         ...(preparedRoutes ? [`export {hasPreparedDeferredPage as ${PREPARED_EXPORT}} from "@antepodeum/linguini-sveltekit/internal/deferred";`] : []),
     ].join('\n');
   }

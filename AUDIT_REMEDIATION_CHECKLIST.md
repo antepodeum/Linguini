@@ -2142,7 +2142,11 @@ and the composed payload/SSR requirements below.
       remainder in Kit. Vite 5–8 verify that the nested call loads only the missing
       record and a direct call in another locale loads the full selection. Linked Vite 5–8
       builds also cover two successive suppliers. With preloading enabled and disabled,
-      the child loads just the third record while the direct path loads all three. A linked two-locale
+      the child loads just the third record while the direct path loads all three.
+      The same Vite 5–8 builds cover a parent that itself loaded only a remainder.
+      Kit checks the omitted record keys across completed payloads for this request,
+      route, and locale. Pending loads and stale requests cannot establish readiness.
+      A linked two-locale
       owning-page program verifies prepare-before-initialization,
       one shared additional payload, repeated-import caching, native binding identity, and
       shared module state across locale changes. Existing ownership guards remain intact.

@@ -151,6 +151,16 @@ export function getDeferredPageMessage(canonical: number,locale: string): unknow
   return getPageMessage(canonical,locale);
 }
 
+/** A supplier can itself be split across multiple completed payloads. */
+export function hasDeferredPageRecords(route:string,locale:string,keys:readonly number[]): boolean {
+  if (page.route.id !== route) return false;
+  const request = requestContext();
+  const records = request && deferred.get(request)?.messages.get(locale);
+  if (!records) return false;
+  for (const key of keys) if (!Object.hasOwn(records,key)) return false;
+  return true;
+}
+
 /** A completed, active superset also prepares its subsets for the same request and locale. */
 export function hasDeferredPageCoverage(coverage:Coverage,locale:string): boolean {
   const route=page.route.id;

@@ -73,10 +73,15 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   await evaluating;
   const firstDirectory=pathToFileURL(first+path.sep).href;
   assert.equal(module.hasDeferredPageCoverage({'/lab':[firstDirectory]},'fr'),false,'pending payloads cannot cover another action');
+  assert.equal(module.hasDeferredPageRecords('/lab','fr',[1]),false);
   assert.throws(() => module.getDeferredPageMessage(1,'fr'),/not prepared/);
   release();
   await Promise.all([one,two]);
   assert.equal(module.hasDeferredPageCoverage({'/lab':[firstDirectory]},'fr'),true);
+  assert.equal(module.hasDeferredPageRecords('/lab','fr',[1,2]),true);
+  assert.equal(module.hasDeferredPageRecords('/lab','fr',[1,3]),false);
+  assert.equal(module.hasDeferredPageRecords('/other','fr',[1]),false);
+  assert.equal(module.hasDeferredPageRecords('/lab','en',[1]),false);
   assert.equal(module.hasDeferredPageCoverage({'/other':[firstDirectory]},'fr'),false);
   assert.equal(module.hasDeferredPageCoverage({'/lab':[]},'fr'),false);
   assert.equal(module.hasDeferredPageCoverage(Object.create({'/lab':[firstDirectory]}),'fr'),false);
@@ -102,6 +107,7 @@ test('deferred records deduplicate preparation, follow locale changes, and stay 
   assert.notEqual(prepared.linguini,incoming.linguini,'every publication needs a fresh identity, even for cached input data');
   assert.equal(module.getDeferredPageMessage(1,'fr'),'FIRST_FR','preparation must leave the current page unchanged');
   module.page.data = prepared;
+  assert.equal(module.hasDeferredPageRecords('/lab','fr',[1]),false,'a new request cannot reuse old readiness');
   assert.equal(module.getDeferredPageMessage(1,'en'),'FIRST_EN');
   await module.prepareDeferredCurrentPageMessages('fr');
   assert.equal(module.getDeferredPageMessage(2,'fr'),captured);

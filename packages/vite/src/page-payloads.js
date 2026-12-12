@@ -65,6 +65,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
         const label = `${page.id} deferred ${boundary.id}`;
         (deferredRemainders[page.id] ??= []).push({
           full:await compile(full,label),parent:await compile(parent,label),remaining:await compile(remaining,label),
+          supplied:full.filter(name=>!remaining.includes(name)).map(name=>pageMessageIndex(manifest,name)),
         });
       }
       if (boundary.messageVariants) {
