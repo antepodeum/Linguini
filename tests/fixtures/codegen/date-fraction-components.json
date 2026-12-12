@@ -1,0 +1,473 @@
+{
+  "oracle": "ICU 78.3, tests/support/date-skeleton-oracle.cpp",
+  "cases": [
+    {
+      "locale": "en",
+      "arguments": {
+        "skeleton": "S"
+      },
+      "icu_pattern": "S",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "9"
+        },
+        {
+          "input": 0,
+          "expected": "0"
+        },
+        {
+          "input": 1007,
+          "expected": "0"
+        },
+        {
+          "input": 1234,
+          "expected": "2"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "6"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "skeleton": "SS"
+      },
+      "icu_pattern": "SS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "99"
+        },
+        {
+          "input": 0,
+          "expected": "00"
+        },
+        {
+          "input": 1007,
+          "expected": "00"
+        },
+        {
+          "input": 1234,
+          "expected": "23"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "68"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "skeleton": "SSS"
+      },
+      "icu_pattern": "SSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "999"
+        },
+        {
+          "input": 0,
+          "expected": "000"
+        },
+        {
+          "input": 1007,
+          "expected": "007"
+        },
+        {
+          "input": 1234,
+          "expected": "234"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "689"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "skeleton": "SSSSS"
+      },
+      "icu_pattern": "SSSSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "99900"
+        },
+        {
+          "input": 0,
+          "expected": "00000"
+        },
+        {
+          "input": 1007,
+          "expected": "00700"
+        },
+        {
+          "input": 1234,
+          "expected": "23400"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "68900"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "skeleton": "mSSS"
+      },
+      "icu_pattern": "mm:ss.SSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "59:59.999"
+        },
+        {
+          "input": 0,
+          "expected": "00:00.000"
+        },
+        {
+          "input": 1007,
+          "expected": "00:01.007"
+        },
+        {
+          "input": 1234,
+          "expected": "00:01.234"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "10:12.689"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "skeleton": "HmSSS"
+      },
+      "icu_pattern": "HH:mm:ss.SSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "23:59:59.999"
+        },
+        {
+          "input": 0,
+          "expected": "00:00:00.000"
+        },
+        {
+          "input": 1007,
+          "expected": "00:00:01.007"
+        },
+        {
+          "input": 1234,
+          "expected": "00:00:01.234"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "13:10:12.689"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "skeleton": "jmSSS"
+      },
+      "icu_pattern": "h:mm:ss.SSS a",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "11:59:59.999 PM"
+        },
+        {
+          "input": 0,
+          "expected": "12:00:00.000 AM"
+        },
+        {
+          "input": 1007,
+          "expected": "12:00:01.007 AM"
+        },
+        {
+          "input": 1234,
+          "expected": "12:00:01.234 AM"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "1:10:12.689 PM"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "skeleton": "yMdSSS"
+      },
+      "icu_pattern": "M/d/y, SSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "12/31/1969, 999"
+        },
+        {
+          "input": 0,
+          "expected": "1/1/1970, 000"
+        },
+        {
+          "input": 1007,
+          "expected": "1/1/1970, 007"
+        },
+        {
+          "input": 1234,
+          "expected": "1/1/1970, 234"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "7/7/2024, 689"
+        }
+      ]
+    },
+    {
+      "locale": "de",
+      "arguments": {
+        "skeleton": "HmSS"
+      },
+      "icu_pattern": "HH:mm:ss,SS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "23:59:59,99"
+        },
+        {
+          "input": 0,
+          "expected": "00:00:00,00"
+        },
+        {
+          "input": 1007,
+          "expected": "00:00:01,00"
+        },
+        {
+          "input": 1234,
+          "expected": "00:00:01,23"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "13:10:12,68"
+        }
+      ]
+    },
+    {
+      "locale": "de",
+      "arguments": {
+        "skeleton": "hmSSS"
+      },
+      "icu_pattern": "h:mm:ss,SSS a",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "11:59:59,999 PM"
+        },
+        {
+          "input": 0,
+          "expected": "12:00:00,000 AM"
+        },
+        {
+          "input": 1007,
+          "expected": "12:00:01,007 AM"
+        },
+        {
+          "input": 1234,
+          "expected": "12:00:01,234 AM"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "1:10:12,689 PM"
+        }
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {
+        "skeleton": "SSS"
+      },
+      "icu_pattern": "SSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "٩٩٩"
+        },
+        {
+          "input": 0,
+          "expected": "٠٠٠"
+        },
+        {
+          "input": 1007,
+          "expected": "٠٠٧"
+        },
+        {
+          "input": 1234,
+          "expected": "٢٣٤"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "٦٨٩"
+        }
+      ]
+    },
+    {
+      "locale": "ar-EG",
+      "arguments": {
+        "skeleton": "mSSS"
+      },
+      "icu_pattern": "mm:ss٫SSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "٥٩:٥٩٫٩٩٩"
+        },
+        {
+          "input": 0,
+          "expected": "٠٠:٠٠٫٠٠٠"
+        },
+        {
+          "input": 1007,
+          "expected": "٠٠:٠١٫٠٠٧"
+        },
+        {
+          "input": 1234,
+          "expected": "٠٠:٠١٫٢٣٤"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "١٠:١٢٫٦٨٩"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "arguments": {
+        "skeleton": "SSSXXX",
+        "time_zone": "Asia/Shanghai"
+      },
+      "icu_pattern": "XXXSSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "+08:00999"
+        },
+        {
+          "input": 0,
+          "expected": "+08:00000"
+        },
+        {
+          "input": 1007,
+          "expected": "+08:00007"
+        },
+        {
+          "input": 1234,
+          "expected": "+08:00234"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "+08:00689"
+        }
+      ]
+    },
+    {
+      "locale": "zh",
+      "arguments": {
+        "skeleton": "HmSSSXXX",
+        "time_zone": "Asia/Shanghai"
+      },
+      "icu_pattern": "XXXHH:mm:ss.SSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "+08:0007:59:59.999"
+        },
+        {
+          "input": 0,
+          "expected": "+08:0008:00:00.000"
+        },
+        {
+          "input": 1007,
+          "expected": "+08:0008:00:01.007"
+        },
+        {
+          "input": 1234,
+          "expected": "+08:0008:00:01.234"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "+08:0021:10:12.689"
+        }
+      ]
+    },
+    {
+      "locale": "fa",
+      "arguments": {
+        "skeleton": "SSSXXX",
+        "time_zone": "America/New_York"
+      },
+      "icu_pattern": "SSS (XXX)",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "۹۹۹ (-05:00)"
+        },
+        {
+          "input": 0,
+          "expected": "۰۰۰ (-05:00)"
+        },
+        {
+          "input": 1007,
+          "expected": "۰۰۷ (-05:00)"
+        },
+        {
+          "input": 1234,
+          "expected": "۲۳۴ (-05:00)"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "۶۸۹ (-04:00)"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "arguments": {
+        "skeleton": "SSS",
+        "time_zone": "America/New_York"
+      },
+      "icu_pattern": "SSS",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "999"
+        },
+        {
+          "input": 0,
+          "expected": "000"
+        },
+        {
+          "input": 1007,
+          "expected": "007"
+        },
+        {
+          "input": 1234,
+          "expected": "234"
+        },
+        {
+          "input": 1720357812689,
+          "expected": "689"
+        }
+      ]
+    }
+  ]
+}

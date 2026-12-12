@@ -433,6 +433,8 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       time and retain only observable label changes. A further 180 ICU cases cover
       regional preferences, repeated and skipped hours, and future rules. A 400-year
       check covers recurring qualifiers in Berlin, Detroit, and Hobart.
+      Standalone fractions, zone placement, and implied seconds for minutes with
+      fractions match 80 ICU cases in native previews and six generated source paths.
       Textual weekday aliases follow the selected pattern's grammatical context.
       Editor completion covers all 18 weekday widths. Native previews and six source
       paths match 126 ICU outcomes in seven locales using pinned date/time joins.

@@ -856,7 +856,10 @@ surface. Current guarantees are:
   `yyyyMMddHHmmssSSSSS`, can use a pinned seconds pattern without a fractional field.
   Compilation adds the locale's decimal separator and requested fraction width immediately
   after seconds. Fraction output truncates milliseconds below three digits and pads with zeros
-  above three digits. A fractional field without seconds does not enable this matching rule.
+  above three digits. A standalone fraction such as `SSS` displays just the digits,
+  even with a named time zone. Add a zone field such as `XXX` to display the offset.
+  Minutes and fractions together imply seconds, so `HmSSS` uses the same clock
+  layout as `HmsSSS` unless the locale supplies a more specific pattern.
   Clock skeletons such as `ahm`, `bhm`, and `Bhm` choose AM/PM, fixed day periods,
   or flexible day periods respectively. When a 12-hour clock pattern has an implicit AM/PM
   field, compilation can substitute the requested period at the same position. An explicit

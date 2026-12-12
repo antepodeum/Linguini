@@ -21,6 +21,7 @@ impl ZonedClock {
         if fields.is_empty()
             || !fields.iter().all(|(symbol, width)| match symbol {
                 'H' | 'h' | 'k' | 'K' | 'm' | 's' => *width <= 2,
+                'S' => fields.len() == 1,
                 'a' | 'b' | 'B' => *width <= 5,
                 _ => false,
             })
@@ -135,8 +136,10 @@ pub(super) fn pattern(
         }
     }
     match candidates.finish() {
-        // Minute and second layouts have no hour style to supply a zone slot.
-        Err(MatchFailure::Missing) if requested.clock.keys().all(|c| matches!(c, 'm' | 's')) => {
+        // Partial clocks have no hour style to supply a zone slot.
+        Err(MatchFailure::Missing)
+            if requested.clock.keys().all(|c| matches!(c, 'm' | 's' | 'S')) =>
+        {
             let base: String = skeleton.chars().filter(|&c| c != requested.zone).collect();
             let clock = super::direct_component_pattern(calendar, &base)?;
             let zone = requested.zone.to_string().repeat(requested.width);

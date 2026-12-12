@@ -767,16 +767,15 @@ when there is no complete matching record. Compilation joins those patterns with
 short/medium/long/full date-time composition, selected from the requested month/weekday fields.
 Narrow months use the short composition. Existing complete matches retain precedence, including
 locale overrides; conflicting matches still fail. This adds no runtime lookup or CLDR parsing.
-Numeric/text conversion, cross-field substitution, appending other missing fields, further calendars,
-and selectable time zones remain unsupported.
 
 Fractional-second skeletons such as `HmsSSS` and `yyyyMMddHHmmssSSSSS` can also match a
 seconds pattern. Regeneration inserts the pinned locale's decimal separator and requested
 fraction width during compilation. Fractions truncate or zero-pad the existing millisecond
 precision; exact/complete records and existing styles retain precedence. Short zero suffixes
 are compiled as literals; signatures, supplied-Date getter/coercion behavior, and output are unchanged.
-No runtime CLDR parser
-or pattern lookup is added. Requests with fractions but no seconds still require a complete match.
+Standalone fractions such as `SSS` now display just the fractional digits. If minutes
+and fractions are both present, regeneration supplies the seconds field when missing.
+For example, `HmSSS` can now select a locale's `Hms` pattern.
 
 ## Default date request reuse
 

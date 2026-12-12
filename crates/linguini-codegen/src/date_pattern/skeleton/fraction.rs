@@ -11,7 +11,12 @@ pub(super) fn pattern(
     let fields = super::fields(skeleton).ok_or(MatchFailure::Missing)?;
     let &width = fields.get(&'S').ok_or(MatchFailure::Missing)?;
     if !fields.contains_key(&'s') {
-        return Err(MatchFailure::Missing);
+        // Minutes and fractions together imply seconds. Match again with
+        // seconds present so a pinned fractional layout still takes priority.
+        let minute = skeleton.rfind('m').ok_or(MatchFailure::Missing)?;
+        let mut clock = skeleton.to_owned();
+        clock.insert(minute + 1, 's');
+        return super::component_pattern(calendar, &clock);
     }
     let base: String = skeleton.chars().filter(|&field| field != 'S').collect();
     let pattern = super::component_pattern(calendar, &base)?;
@@ -55,6 +60,7 @@ mod tests {
     fn fractions_keep_seconds_width_quotes_and_locale_decimal_literals() {
         for (locale, requested, expected) in [
             ("en", "HHmmssSSS", "H:mm:ss.SSS"),
+            ("en", "HHmmSSS", "H:mm:ss.SSS"),
             ("ru", "HmsS", "H:mm:ss,S"),
             ("ar-EG", "HmsSSSSS", "H:mm:ss٫SSSSS"),
         ] {
@@ -95,13 +101,24 @@ mod tests {
     fn fractions_preserve_complete_precedence_and_do_not_hide_ambiguous_matches() {
         let mut calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
         calendar.skeletons = &[("Hms", "HH:mm:ss"), ("HmsSSS", "'exact' HH:mm:ss.SSS")];
-        assert_eq!(
-            super::super::pattern(&calendar, "HmsSSS").as_deref(),
-            Some("'exact' HH:mm:ss.SSS")
-        );
+        for requested in ["HmsSSS", "HmSSS"] {
+            assert_eq!(
+                super::super::pattern(&calendar, requested).as_deref(),
+                Some("'exact' HH:mm:ss.SSS")
+            );
+        }
         calendar.skeletons = &[("Hms", "H:mm:ss"), ("HHmms", "HH mm ss")];
         assert!(super::super::pattern(&calendar, "HHmsSSS").is_none());
-        for invalid in ["HmSSS", "SSS", "HmsPS", "HmsSSsS"] {
+        assert!(super::super::pattern(&calendar, "HHmSSS").is_none());
+        assert_eq!(
+            super::super::pattern(&calendar, "HmSSS").as_deref(),
+            Some("H:mm:ss.SSS")
+        );
+        assert_eq!(
+            super::super::pattern(&calendar, "SSS").as_deref(),
+            Some("SSS")
+        );
+        for invalid in ["HSSS", "SSSvv", "HmsPS", "HmsSSsS"] {
             assert!(
                 super::super::pattern(&calendar, invalid).is_none(),
                 "{invalid}"

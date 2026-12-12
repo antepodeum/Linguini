@@ -54,9 +54,10 @@ same-field numeric/text width matches include `yyyyMMdd` and `yMMMMd`; matching 
 locale pattern overrides, and hour/minute/second widths retain their locale defaults. Numeric
 and textual fields never convert into each other. When no complete pattern matches, date and
 time fields can resolve separately and combine using the pinned locale's date-time width.
-Seconds plus fractional seconds can match a seconds pattern: `HmsSSS` adds the locale decimal
-separator and requested fraction width during compilation. Fractions use millisecond precision,
-truncating or zero-padding to the requested width.
+Use `SSS` for the three millisecond digits alone. Fractions truncate or zero-pad to
+the requested width. A clock with minutes and fractions includes seconds, so both
+`HmSSS` and `HmsSSS` display seconds followed by the locale decimal separator and
+three fractional digits.
 Single-field skeletons `D`, `DD`, and `DDD` format day-of-year 1–366 with the requested
 minimum digit count. `F` formats the weekday's occurrence within its month, from 1 to 5.
 These numeric fields use locale digits and the selected time zone in every supported

@@ -240,6 +240,9 @@ impl DateSkeleton {
         "QQQ",
         "QQQQ",
         "QQQQQ",
+        "S",
+        "SS",
+        "SSS",
         "V",
         "VV",
         "VVV",
@@ -284,7 +287,7 @@ impl DateSkeleton {
     pub fn is_standalone(value: &str) -> bool {
         Self::STANDALONE.contains(&value)
             || value.as_bytes().first().is_some_and(|&symbol| {
-                matches!(symbol, b'A' | b'g' | b'r' | b'u')
+                matches!(symbol, b'A' | b'S' | b'g' | b'r' | b'u')
                     && value.bytes().all(|other| other == symbol)
             })
     }

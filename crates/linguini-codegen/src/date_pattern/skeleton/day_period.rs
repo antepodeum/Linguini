@@ -81,6 +81,10 @@ mod tests {
     #[test]
     fn resolves_implicit_periods_without_overriding_explicit_or_quoted_fields() {
         let mut calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
+        assert_eq!(
+            super::super::pattern(&calendar, "BhmS").as_deref(),
+            Some("h:mm:ss.S B")
+        );
         calendar.skeletons = &[
             ("h", "'a' h a"),
             ("hm", "h:mm a"),
@@ -103,7 +107,8 @@ mod tests {
         ] {
             assert_eq!(pattern(request).as_deref(), Some(expected), "{request}");
         }
-        for request in ["abH", "BbH", "bbbbbbh", "BhmS", "bhH"] {
+        assert_eq!(pattern("BhmS").unwrap(), pattern("BhmsS").unwrap());
+        for request in ["abH", "BbH", "bbbbbbh", "BhS", "bhH"] {
             assert!(pattern(request).is_none(), "{request}");
         }
     }

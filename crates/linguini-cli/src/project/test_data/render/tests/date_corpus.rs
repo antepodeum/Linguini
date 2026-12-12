@@ -1,6 +1,22 @@
 use super::*;
 
 #[test]
+fn fractional_components_match_icu_with_and_without_clock_fields() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-fraction-components.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "S", "SS", "SSS", "SSSSS", "mSSS", "HmSS", "HmSSS", "hmSSS", "jmSSS", "yMdSSS",
+            "SSSXXX", "HmSSSXXX",
+        ],
+    );
+}
+
+#[test]
 fn clock_day_periods_share_native_and_generated_skeleton_patterns() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
