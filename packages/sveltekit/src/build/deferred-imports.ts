@@ -4,6 +4,7 @@ import type {LinguiniPageBundles,LinguiniPage} from '@antepodeum/linguini-vite';
 import {analyzeDeferredImports} from '@antepodeum/linguini-vite';
 import type {Plugin,Rollup} from 'vite';
 import {CLIENT_ENTRY} from './client-entry.js';
+import {projectDeferredReads} from './deferred-projection.js';
 import {deferredCallPayloads,deferredTargets,remainingPayloads} from './deferred-payloads.js';
 import type {DeferredCoverage,LocalePayloads} from './deferred-payloads.js';
 
@@ -20,6 +21,10 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
     name:'linguini-sveltekit-deferred-imports',
     apply:'build',
     buildStart() {observed.clear();},
+    transform(code,id,options) {
+      if (options?.ssr || id.includes('/node_modules/') || !/\.[cm]?js$/.test(id)) return;
+      return projectDeferredReads(this,code);
+    },
     renderChunk(code,chunk,_options,meta) {
       const plan = bundles();
       if (!plan) return;
@@ -84,7 +89,13 @@ export function deferredImports(bundles: () => LinguiniPageBundles | undefined,h
       const scopes = pageScopes(roots,chunk.fileName,meta.chunks,plan.deferredImports);
       let changed = false;
       const coveragePlan = coverage();
-      for (const expression of analyzeDeferredImports(this,code).reverse()) {
+      const isPreloadHelper = (source:string,name:string) => {
+        const file=path.posix.normalize(path.posix.join(path.posix.dirname(chunk.fileName),source));
+        const helper=meta.chunks[file];
+        return !!helper && helper.exports.length===1 && helper.exports[0]===name
+          && Object.keys(helper.modules).length===1 && Object.hasOwn(helper.modules,'\0vite/preload-helper.js');
+      };
+      for (const expression of analyzeDeferredImports(this,code,isPreloadHelper).reverse()) {
         const file = path.posix.normalize(path.posix.join(path.posix.dirname(chunk.fileName),expression.source));
         const dependency = file && meta.chunks[file];
         const target = plannedChunkTarget(dependency||undefined,targetIds);

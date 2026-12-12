@@ -203,6 +203,10 @@ planning follows the fulfilled namespace through these handlers. For example,
 `const mod = await import("./settings")` can also select just `mod.title` when every use
 of the binding reads a statically named export. This also covers an unexported module-scope
 binding and a destructuring declaration such as `const {title: label} = mod`.
+A same-scope `const copy = mod` can now select just `copy.title`, including
+inside promise callbacks. SvelteKit recognizes Vite's preload helper automatically.
+Custom adapters linking preloaded imports can pass a helper export verifier as
+the third argument to `analyzeDeferredImports`.
 A handler such as `.then(mod => mod)` forwards the namespace, so a later
 `.then(mod => mod.title)` selects only the messages used by `title`.
 A conditional key such as `mod[short ? "label" : "description"]` selects both possible

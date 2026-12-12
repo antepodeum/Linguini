@@ -100,7 +100,13 @@ opaque and must not select a union of variants. For a direct `.then(chunk => chu
 projection, `projectedExports` reports the names consumed from that namespace. Use this field only
 when the bundler places the target module behind a shared chunk export. The analysis follows fulfilled namespaces through
 Promise `.catch()`, `.finally()`, and `.then()` calls that omit the fulfillment handler. A local
-`const {title: label} = namespace` selects `title`. A computed key with literal alternatives,
+`const {title: label} = namespace` selects `title`. A same-scope alias such as
+`const copy = namespace` also works when every read selects a known export.
+If the bundler wraps imports in a preload helper, pass a third argument
+`(source, exportName) => boolean` to `analyzeDeferredImports`. Verify the binding
+against the emitted chunk's modules and exports before returning true. The returned
+offsets still identify the original `import()` expression.
+A computed key with literal alternatives,
 such as `namespace[short ? "title" : "description"]`, selects both exports. Preparation must precede the original native
 import, preserving module identity and initialization. When calling `ns.render()` on a lazy
 namespace, reference sibling exports by their local names inside `render`. A narrowed build

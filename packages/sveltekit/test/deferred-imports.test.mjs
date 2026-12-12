@@ -5,7 +5,8 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
 import test from 'node:test';
-import {build} from 'vite';
+import {build,parseAst} from 'vite';
+import {projectDeferredReads} from '../dist/build/deferred-projection.js';
 import {clientEntry} from '../dist/build/client-entry.js';
 import {deferredImports} from '../dist/build/deferred-imports.js';
 import {planDeferredCoverage,hasPreparedDeferredRoutes} from '../dist/build/deferred-payloads.js';
@@ -203,6 +204,23 @@ test('unsupported deferred ownership fails instead of widening page delivery', a
   }),/cannot determine call-site exports/,'opaque emitted imports cannot select a union of distinct payloads');
 });
 
+test('preload projections preserve delayed reads, method receivers and namespace escapes',()=>{
+  const input="const ns=await import('./lazy.js');";
+  const project=body=>projectDeferredReads({parse:parseAst},`async function load(){${body}}`);
+  for(const tail of ['return ns.title','const copy=ns;return (copy.title);','const a=ns,b=a;return b.title;']) {
+    const result=project(input+tail);
+    assert.match(result.code,/const \{title: ns\} = await import\('\.\/lazy.js'\); return ns;/);
+    assert.ok(result.map.mappings);
+    parseAst(result.code);
+  }
+  for(const tail of [
+    'return ns;', 'return ns.title();', 'return ns[key];', 'return ()=>ns.title;',
+    'const alias=other;return alias.title;', 'const copy=ns;await wait();return copy.title;',
+    'const copy=ns, use=consume(ns);return copy.title;', '/* keep */return ns.title;',
+    'return ns.__proto__;', 'return [ns.title,ns.other];',
+  ]) assert.equal(project(input+tail),undefined,tail);
+});
+
 test('export variants prepare exact remaining payloads and preserve cached module state', async context=>{
   const documentDescriptor=Object.getOwnPropertyDescriptor(globalThis,'document');
   Object.defineProperty(globalThis,'document',{configurable:true,value:{getElementsByTagName:()=>[],querySelector:()=>null,createElement:()=>({}),head:{appendChild(){}}}});
@@ -242,7 +260,8 @@ async function verifyExportVariants(context,preload,prepared,{splitParent=false,
        export async function second(){const {getTwo}=await import('./parent.js');return getTwo();}`
     : `export async function parent(){${chain?"const {open}=await import('./outer.js');return open();":loadParent}}
        ${splitSupplier?`export async function middle(){${loadParent}}`:''}
-       ${direct?"export async function direct(){const {one}=await import('./child.js');return one;}":''}`);
+       ${splitSupplier?"export async function direct(){const ns=await import('./child.js');const copy=ns;return copy.one;}":
+         direct?"export async function direct(){const {one}=await import('./child.js');return one;}":''}`);
   const local=chain&&!splitSupplier?['a']:prepared;
   const parentImports=local.map(name=>`import {message as ${name}} from ${JSON.stringify(virtual(name))};`).join('\n');
   const parentValue=local.length?local.map(name=>`${name}()`).join('+"/"+'):'""';

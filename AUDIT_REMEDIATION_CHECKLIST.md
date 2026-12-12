@@ -2134,6 +2134,11 @@ and the composed payload/SSR requirements below.
       their import without retaining unused catalog values; unknown roots, catalog/provider exports,
       and namespace escapes fail explicitly. The site's nested lazy module uses a namespace import
       while retaining its one-record child payload, cached action requests, and concurrent SSR.
+      Lazy namespace aliases preserve finite export selections and receiver checks.
+      Vite 5–8 builds verify nested callback aliases, forwarded copies, and opaque
+      escapes. An immediate return of one export retains neither the unused message
+      nor its JavaScript facade in linked Kit builds with preloading on or off.
+      The linker checks the preload helper's module and export before following it.
       Export-variant compatibility also uses those guaranteed-parent facts. Different already
       prepared reads can share one remaining closure, or emit no extra file when none remains.
       Shared Vite 7/8 execution checks exact initial/parent/additional record sets and sparse

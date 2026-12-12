@@ -90,7 +90,10 @@ export interface LinguiniDeferredImport {
   /** Names consumed after a direct .then(chunk => chunk.namespace) projection. */
   readonly projectedExports?: readonly string[];
 }
-export declare function analyzeDeferredImports(context: Pick<Rollup.PluginContext,'parse'>,code:string): LinguiniDeferredImport[];
+export declare function analyzeDeferredImports(
+  context: Pick<Rollup.PluginContext,'parse'>, code:string,
+  isPreloadHelper?: (source:string,exportName:string) => boolean,
+): LinguiniDeferredImport[];
 export interface LinguiniPageBundles {
   readonly pages: Record<string,Record<string,LinguiniPagePayload>>;
   readonly deferred: Record<string,Record<string,Record<string,LinguiniPagePayload>>>;

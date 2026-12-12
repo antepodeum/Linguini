@@ -225,7 +225,10 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
     ['namespace=>namespace.render()',['one'],'ONE',false,false,'.catch(error=>{throw error}).finally(()=>{})'],
     ['namespace=>namespace.render()',['one'],'ONE'],
     ['namespace=>namespace.render()',['one'],'ONE',false,false,'.then(ns=>ns).then(function(ns){return ns})'],
+    ['namespace=>namespace.render()',['one'],'ONE',false,false,'.then(ns=>{const copy=ns;return copy})'],
     ['namespace=>{const {render:read}=namespace;return read()}',['one'],'ONE'],
+    ['namespace=>{const copy=namespace,alias=copy;return alias.render()}',['one'],'ONE'],
+    ['namespace=>{const copy=namespace;return copy}',all,['ONE','TWO','UNUSED']],
     ['namespace=>{const {render:read}=namespace;return read()}',['one'],'ONE',false,false,'.then().then(null,error=>{throw error})'],
     ['({render})=>render()',['one'],'ONE'],
     ['namespace=>namespace["render"]()',['one'],'ONE'],
@@ -346,6 +349,7 @@ async function verifyPromiseConsumers(root,{build,pageMessagePlan,compilePageBun
   await writeFile(target,exports+'export function renderViaReceiver(){return this.debug();}');
   for (const source of [
     "export function action(){return import('./promise-lazy.js').then(ns=>ns.renderViaReceiver());}",
+    "export function action(){return import('./promise-lazy.js').then(ns=>{const copy=ns;return copy.renderViaReceiver()});}",
     "export async function action(){return (await import('./promise-lazy.js')).renderViaReceiver();}",
     "export function action(){return import('./promise-lazy.js').then(ns=>ns[globalThis.choice?'render':'renderViaReceiver']());}",
   ]) {

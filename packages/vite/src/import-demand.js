@@ -1,15 +1,20 @@
+import {preloadCalls} from './preload-analysis.js';
+
 /** Infer statically consumed import exports without treating escaped namespaces as finite. */
-export function emittedImports(context,code,includeProjections=false) {
-  const pending = [{node:context.parse(code)}];
+export function emittedImports(context,code,includeProjections=false,isPreloadHelper) {
+  const program = context.parse(code);
+  const preloads = isPreloadHelper && code.includes('__VITE_PRELOAD__')
+    ? new Set(preloadCalls(program,isPreloadHelper)) : undefined;
+  const pending = [{node:program}];
   const imports = [];
   while (pending.length) {
     const {node,ancestors} = pending.pop();
     if (!node || typeof node !== 'object' || typeof node.type !== 'string') continue;
     if (node.type === 'ImportExpression') {
       const receivers = new Set();
-      const names = consumedExports(node,ancestors,receivers);
+      const names = consumedExports(node,ancestors,receivers,preloads);
       const item = {source:node.source,start:node.start,end:node.end,dynamic:true,exports:names,receivers:[...receivers].sort()};
-      if (includeProjections) item.projectedExports = projectedExports(node,ancestors);
+      if (includeProjections) item.projectedExports = projectedExports(node,ancestors,preloads);
       imports.push(item);
     }
     else if (['ImportDeclaration','ExportAllDeclaration','ExportNamedDeclaration'].includes(node.type) && node.source) {
@@ -25,8 +30,8 @@ export function emittedImports(context,code,includeProjections=false) {
 }
 
 /** Build-only import positions and finite export demand; undefined exports remain opaque. */
-export function analyzeDeferredImports(context,code) {
-  return emittedImports(context,code,true).filter(item=>item.dynamic&&typeof item.source.value==='string')
+export function analyzeDeferredImports(context,code,isPreloadHelper) {
+  return emittedImports(context,code,true,isPreloadHelper).filter(item=>item.dynamic&&typeof item.source.value==='string')
     .map(({source,start,end,exports,projectedExports})=>{
       if(typeof start!=='number'||typeof end!=='number') throw new TypeError('Linguini deferred import analysis requires positioned syntax nodes');
       const item = {source:source.value,start,end,exports};
@@ -38,7 +43,7 @@ export function analyzeDeferredImports(context,code) {
 
 // Rollup can put a module namespace behind a single generated chunk export.
 // Keep the two selections separate so a normal user-authored .then still selects that export.
-function projectedExports(expression,ancestors) {
+function projectedExports(expression,ancestors,preloads) {
   const member = ancestors?.node;
   const call = ancestors?.parent?.node;
   if (member?.type !== 'MemberExpression' || member.object !== expression || staticPropertyName(member) !== 'then'
@@ -48,10 +53,16 @@ function projectedExports(expression,ancestors) {
     || handler.params[0].type !== 'Identifier' || handler.body.type !== 'MemberExpression'
     || handler.body.object.type !== 'Identifier' || handler.body.object.name !== handler.params[0].name
     || typeof staticPropertyName(handler.body) !== 'string') return;
-  return consumedExports(call,ancestors.parent.parent,new Set());
+  return consumedExports(call,ancestors.parent.parent,new Set(),preloads);
 }
 
-function consumedExports(expression,ancestors,receivers) {
+function consumedExports(expression,ancestors,receivers,preloads) {
+  // Follow the returned promise without rewriting the host's code or shifting import spans.
+  if (ancestors?.node.type === 'ArrowFunctionExpression' && ancestors.node.body === expression
+    && preloads?.has(ancestors.parent?.node) && ancestors.parent.node.arguments[0] === ancestors.node) {
+    expression = ancestors.parent.node;
+    ancestors = ancestors.parent.parent;
+  }
   // Follow handlers that forward the fulfilled value until a consumer observes the namespace.
   while (ancestors?.node.type === 'MemberExpression' && ancestors.node.object === expression) {
     const member = ancestors.node;
@@ -130,9 +141,19 @@ function returnsNamespace(handler) {
     || handler.generator || handler.params.length !== 1 || handler.params[0].type !== 'Identifier') return false;
   let result = handler.body;
   if (result.type === 'BlockStatement') {
-    const [statement] = result.body;
-    if (result.body.length !== 1 || statement.type !== 'ReturnStatement') return false;
-    result = statement.argument;
+    const last = result.body.at(-1);
+    if (last?.type !== 'ReturnStatement') return false;
+    if (result.body.length > 1) {
+      const bindings = namespaceBindings(result,handler.params[0].name,handler.params[0]);
+      // Only copies may precede the return. A call or any other initializer
+      // could consume the namespace before the next handler observes it.
+      for (const statement of result.body.slice(0,-1)) {
+        if (statement.type !== 'VariableDeclaration'
+          || statement.declarations.some(({id}) => bindings.get(id.name) !== id)) return false;
+      }
+      return last.argument?.type === 'Identifier' && bindings.has(last.argument.name);
+    }
+    result = last.argument;
   }
   return result?.type === 'Identifier' && result.name === handler.params[0].name;
 }
@@ -155,20 +176,41 @@ function isReceiver(member, consumer) {
     || (consumer?.type === 'TaggedTemplateExpression' && consumer.tag === member);
 }
 
+// Only follow direct declarations in the same scope. The use scan below
+// rejects extra declarations, writes, unbounded keys and escaping aliases.
+function namespaceBindings(scope, namespace, declaration) {
+  const bindings = new Map();
+  if (!namespace) return bindings;
+  bindings.set(namespace, declaration);
+  if (scope.type !== 'Program' && scope.type !== 'BlockStatement') return bindings;
+  for (const statement of scope.body) {
+    if (statement.type !== 'VariableDeclaration') continue;
+    if (statement.kind !== 'const' && !(scope.type === 'Program' && statement.kind === 'var')) continue;
+    for (const {id,init} of statement.declarations) {
+      if (id.type === 'Identifier' && init?.type === 'Identifier' && bindings.has(init.name)
+        && !bindings.has(id.name)) bindings.set(id.name,id);
+    }
+  }
+  return bindings;
+}
+
 function namespaceUses(pending, namespace, selected, receivers, declaration) {
   const names = new Set(selected);
+  const bindings = namespaceBindings(pending[0].node, namespace, declaration);
   while (pending.length) {
     const {node,parent,grandparent,ownArguments} = pending.pop();
     if (!node || typeof node !== 'object' || typeof node.type !== 'string') continue;
-    if (node === declaration || (node.type === 'Identifier' && propertyName(node,parent))) continue;
+    if (node.type === 'Identifier' && (bindings.get(node.name) === node || propertyName(node,parent))) continue;
     if (node.type === 'Identifier' && node.name === 'arguments' && ownArguments) {
       throw new Error('Linguini cannot determine deferred import exports accessed through callback arguments; use a named namespace parameter');
     }
     // Direct eval can hide namespace reads. Declarations/shadowed parameters
     // also fail the member-reference check, retaining the source namespace.
     if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && node.callee.name === 'eval') return;
-    if (node.type === 'Identifier' && node.name === namespace) {
-      if (parent?.type === 'VariableDeclarator' && parent.init === node && parent.id.type === 'ObjectPattern') {
+    if (node.type === 'Identifier' && bindings.has(node.name)) {
+      if (parent?.type === 'VariableDeclarator' && parent.init === node) {
+        if (bindings.get(parent.id.name) === parent.id) continue;
+        if (parent.id.type !== 'ObjectPattern') return;
         const keys = objectExports(parent.id);
         if (!keys) return;
         for (const key of keys) names.add(key);

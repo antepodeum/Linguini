@@ -33,6 +33,25 @@ test('analysis recognizes owned preload aliases and preserves nested loader effe
 });
 
 
+test('linked preload analysis follows only verified helper imports and preserves original spans',()=>{
+  const helper=(source,name)=>source==='./preload.js' && name==='_';
+  for (const dependencies of ['__VITE_IS_MODERN__?__VITE_PRELOAD__:void 0','__VITE_PRELOAD__']) {
+    const body=`/* 🍏 */ import { _ as pre } from './preload.js';
+      async function read(){const ns=await pre(()=>import('./child.js'),${dependencies},import.meta.url);
+      const copy=ns;return ()=>copy.title}`;
+    const read=(code,verify=helper)=>analyzeDeferredImports({parse:parseAst},code,verify)[0];
+    const actual=read(body);
+    assert.deepEqual(actual.exports,['title']);
+    assert.equal(body.slice(actual.start,actual.end),"import('./child.js')");
+    assert.equal(read(body,()=>false).exports,undefined);
+    assert.equal(read(body.replace('read()','read(pre)')).exports,undefined);
+    assert.equal(read(body.replace('_ as','other as')).exports,undefined);
+    assert.equal(read(body.replace(dependencies,'arbitrary()')).exports,undefined);
+    assert.equal(read(body.replace('()=>import','value=>import')).exports,undefined);
+    assert.equal(read(body.replace('import.meta.url','customBase')).exports,undefined);
+  }
+});
+
 test('deferred export demand recognizes ignored results and finite computed keys conservatively',()=>{
   const context={parse:parseAst};
   const selected=source=>emittedImports(context,source).find(item=>item.dynamic)?.exports;
@@ -77,11 +96,27 @@ test('local awaited namespaces retain exactly their proven member reads', () => 
   assert.equal(selected('return mod.title','let'), undefined);
   assert.equal(selected('{ const mod=other; run(mod.title); }'), undefined);
   assert.equal(selected('return {mod}'), undefined);
+  assert.deepEqual(selected('const copy=mod, second=copy; return [copy.title,()=>second.action()]'), ['action','title']);
+  assert.deepEqual(selected('const copy=mod; const {title:label}=copy; return label'), ['title']);
+  for (const use of [
+    'let copy=mod;return copy.title',
+    'const copy=mod;return copy',
+    'const copy=mod;return copy[unknown]',
+    'const copy=mod;return [copy.title, () => forward(copy)]',
+    'const copy=mod;{const copy=other;run(copy.debug)}return copy.title',
+    'const copy=mod;return eval("copy.debug")',
+  ]) assert.equal(selected(use),undefined,use);
   const top = statements => analyzeDeferredImports({parse:parseAst},
     `const mod=await import('./lazy.js');${statements}`)[0].exports;
   assert.deepEqual(top('export const title=mod.title;'), ['title']);
   assert.equal(top('export {mod as namespace};'), undefined);
   assert.equal(top('export default mod;'), undefined);
+  assert.equal(top('export const copy=mod;'), undefined);
+  assert.equal(top('const copy=mod;export {copy}'), undefined);
+  assert.deepEqual(top('const copy=mod;export const title=copy.title'),['title']);
+  const [alias]=emittedImports({parse:parseAst},"import('./lazy.js').then(ns=>{const copy=ns;return copy.render()})");
+  assert.deepEqual(alias.exports,['render']);
+  assert.deepEqual(alias.receivers,['render']);
 });
 
 test('conditional export keys retain each possible receiver and keep unknown alternatives opaque', () => {
@@ -112,11 +147,13 @@ test('promise recovery forwards fulfilled namespace demand', () => {
   assert.equal(selected("export const pending = " + recovered), undefined);
   assert.equal(selected("const {name} = " + load), undefined);
   for (const chain of [".then()",".then(null,recover)",".then(void sideEffect(),recover)",
+    ".then(ns=>{const alias=ns, value=alias;return value})",
     ".then(ns=>ns)",".then(function(ns){return ns},recover)",".then(async ns=>ns).finally(cleanup)"]) {
     assert.deepEqual(selected(load + chain + ".then(ns=>ns.title)"), ['title']);
   }
   assert.equal(selected(load + ".then(handler).then(ns=>ns.title)"), undefined);
   assert.equal(selected(load + ".then(ns=>{observe(ns);return ns}).then(ns=>ns.title)"), undefined);
+  assert.equal(selected(load + ".then(ns=>{const copy=ns,x=observe(copy);return copy}).then(ns=>ns.title)"), undefined);
   assert.equal(selected("export const pending=" + load + ".then(ns=>ns)"), undefined);
   assert.deepEqual(selected(load + ".then(function*(ns){return ns}).then(generator=>generator.title)"), undefined);
   assert.equal(selected(load + ".unknown()"), undefined);
