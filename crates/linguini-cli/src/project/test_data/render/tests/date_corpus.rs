@@ -1,6 +1,23 @@
 use super::*;
 
 #[test]
+fn calendar_components_use_locale_layouts_and_requested_field_semantics() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-calendar-components.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "G", "GG", "GGG", "GGGG", "GGGGG", "a", "aa", "aaa", "aaaa", "aaaaa", "b", "bb", "bbb",
+            "bbbb", "bbbbb", "B", "BB", "BBB", "BBBB", "BBBBB", "AXXX", "Azzzz", "aXXX", "bXXX",
+            "Y", "YY", "YYYY", "YMd", "YMMMd", "YYYYMMdd", "YYYYMd",
+        ],
+    );
+}
+
+#[test]
 fn fractional_components_match_icu_with_and_without_clock_fields() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

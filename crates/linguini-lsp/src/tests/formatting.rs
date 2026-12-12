@@ -203,7 +203,8 @@ fn skeleton_completion_uses_the_annotations_calendar_and_source_locale() {
     for skeleton in [
         "F", "DDD", "XXX", "OOOO", "ZZZZ", "xxxxx", "V", "VV", "VVV", "VVVV", "jm", "Jm", "Cm",
         "z", "zz", "zzz", "zzzz", "v", "vvvv", "m", "s", "e", "ee", "eeee", "cccc", "cccccc",
-        "EEEE", "S", "SS", "SSS",
+        "EEEE", "S", "SS", "SSS", "Y", "YY", "YYYY", "G", "GGGG", "GGGGG", "a", "aaaa", "aaaaa",
+        "b", "bbbb", "bbbbb", "B", "BBBB", "BBBBB",
     ] {
         assert!(gregory.iter().any(|name| name == skeleton), "{skeleton}");
     }

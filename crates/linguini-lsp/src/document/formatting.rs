@@ -196,6 +196,7 @@ fn skeletons(document: &LinguiniDocument, arguments: &[Token]) -> Vec<&'static s
         .chain(DateSkeleton::STANDALONE.iter().copied())
         .chain(DateSkeleton::LOCALE_CLOCKS.iter().copied())
         .chain(DateSkeleton::WEEKDAYS.iter().copied())
+        .chain(DateSkeleton::WEEK_YEARS.iter().copied())
         .collect::<std::collections::BTreeSet<_>>()
         .into_iter()
         .collect()

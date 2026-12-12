@@ -93,7 +93,11 @@ Editor completion includes these and the other standalone date skeletons.
 Use `@date(skeleton = g)` for the CLDR day count at local midnight. Add a fixed
 `time_zone` to change when the count advances, or repeat `g` to set the minimum digit width.
 
-## Clock day-period skeletons
+## Era, week-year and day-period skeletons
+
+Use `@date(skeleton = GGGG)` for the full era name, or `a`, `b` and `B` for a
+day period without a clock. Use uppercase `Y` for a week-based year. Keep lowercase
+`y` for a calendar year, which can differ near New Year.
 
 Use `@date(skeleton = bhm)` to request fixed day-period names such as noon, or
 `@date(skeleton = Bhm)` for names such as “in the afternoon.” Both keep the locale's

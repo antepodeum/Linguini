@@ -218,6 +218,9 @@ impl DateSkeleton {
     /// Common clock skeletons whose hour cycle is selected from the locale's preferences.
     pub const LOCALE_CLOCKS: &'static [&'static str] = &["j", "jm", "J", "Jm", "C", "Cm"];
 
+    /// Week years use the calendar's year layout, including any era or suffix.
+    pub const WEEK_YEARS: &'static [&'static str] = &["Y", "YY", "YYYY"];
+
     /// Local weekday widths resolved against the calendar's weekday pattern.
     pub const WEEKDAYS: &'static [&'static str] = &[
         "E", "EE", "EEE", "EEEE", "EEEEE", "EEEEEE", "e", "ee", "eee", "eeee", "eeeee", "eeeeee",
@@ -229,10 +232,20 @@ impl DateSkeleton {
     pub const STANDALONE: &'static [&'static str] = &[
         "A",
         "AAAAAAAA",
+        "B",
+        "BB",
+        "BBB",
+        "BBBB",
+        "BBBBB",
         "D",
         "DD",
         "DDD",
         "F",
+        "G",
+        "GG",
+        "GGG",
+        "GGGG",
+        "GGGGG",
         "O",
         "OOOO",
         "Q",
@@ -257,6 +270,16 @@ impl DateSkeleton {
         "ZZZ",
         "ZZZZ",
         "ZZZZZ",
+        "a",
+        "aa",
+        "aaa",
+        "aaaa",
+        "aaaaa",
+        "b",
+        "bb",
+        "bbb",
+        "bbbb",
+        "bbbbb",
         "g",
         "ggggggggg",
         "m",

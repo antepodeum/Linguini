@@ -421,8 +421,13 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #155 — Return structured plural parse errors with offsets.
 - [x] #156 — Implement canonical aliases, parent locales, and likely subtags.
 - [x] #157 — Support CLDR numbering systems beyond `latn`.
-- [-] #158 — Expand date/calendar/context/time-zone/skeleton support. Localized GMT skeletons
-      select short or long offset literals for standalone, clock, and composed date/time requests.
+- [-] #158 — Expand date/calendar/context/time-zone/skeleton support.
+      Standalone eras and day periods, partial clocks with
+      zones and explicit week years match 278 ICU outcomes in native previews and six source
+      paths. Calendar and week-year width tests preserve the other fields and literals
+      across 765 Gregorian locale records.
+      Localized GMT skeletons select short or long offset literals for standalone, clock,
+      and composed date/time requests.
       The shared matcher accepts specific and generic zone widths, preserves locale clock
       layouts, and uses the calendar's zone append pattern for minutes and seconds without
       an hour. Named zones resolve seasonal and generic names across 681 CLDR periods.

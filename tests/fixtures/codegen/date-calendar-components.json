@@ -1,0 +1,391 @@
+{
+  "oracle": "ICU 78.3, tests/support/date-skeleton-oracle.cpp",
+  "cases": [
+    {"locale": "en", "arguments": {"skeleton": "G"}, "icu_pattern": "G", "samples": [
+      {"input": -62167219200000, "expected": "BC"},
+      {"input": -62135596800000, "expected": "AD"},
+      {"input": 1556582400000, "expected": "AD"},
+      {"input": 1556668800000, "expected": "AD"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "GG"}, "icu_pattern": "GG", "samples": [
+      {"input": -62167219200000, "expected": "BC"},
+      {"input": -62135596800000, "expected": "AD"},
+      {"input": 1556582400000, "expected": "AD"},
+      {"input": 1556668800000, "expected": "AD"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "GGG"}, "icu_pattern": "GGG", "samples": [
+      {"input": -62167219200000, "expected": "BC"},
+      {"input": -62135596800000, "expected": "AD"},
+      {"input": 1556582400000, "expected": "AD"},
+      {"input": 1556668800000, "expected": "AD"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "GGGG"}, "icu_pattern": "GGGG", "samples": [
+      {"input": -62167219200000, "expected": "Before Christ"},
+      {"input": -62135596800000, "expected": "Anno Domini"},
+      {"input": 1556582400000, "expected": "Anno Domini"},
+      {"input": 1556668800000, "expected": "Anno Domini"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "GGGGG"}, "icu_pattern": "GGGGG", "samples": [
+      {"input": -62167219200000, "expected": "B"},
+      {"input": -62135596800000, "expected": "A"},
+      {"input": 1556582400000, "expected": "A"},
+      {"input": 1556668800000, "expected": "A"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "G", "calendar": "japanese"}, "icu_pattern": "G", "samples": [
+      {"input": 1556582400000, "expected": "平成"},
+      {"input": 1556668800000, "expected": "令和"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "GGGG", "calendar": "japanese"}, "icu_pattern": "GGGG", "samples": [
+      {"input": 1556582400000, "expected": "平成"},
+      {"input": 1556668800000, "expected": "令和"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "GGGGG", "calendar": "japanese"}, "icu_pattern": "GGGGG", "samples": [
+      {"input": 1556582400000, "expected": "H"},
+      {"input": 1556668800000, "expected": "R"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "a"}, "icu_pattern": "a", "samples": [
+      {"input": 3600000, "expected": "AM"},
+      {"input": 33180000, "expected": "AM"},
+      {"input": 43200000, "expected": "PM"},
+      {"input": 45000000, "expected": "PM"},
+      {"input": 67500000, "expected": "PM"},
+      {"input": 86399999, "expected": "PM"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "aa"}, "icu_pattern": "aa", "samples": [
+      {"input": 3600000, "expected": "AM"},
+      {"input": 33180000, "expected": "AM"},
+      {"input": 43200000, "expected": "PM"},
+      {"input": 45000000, "expected": "PM"},
+      {"input": 67500000, "expected": "PM"},
+      {"input": 86399999, "expected": "PM"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "aaa"}, "icu_pattern": "aaa", "samples": [
+      {"input": 3600000, "expected": "AM"},
+      {"input": 33180000, "expected": "AM"},
+      {"input": 43200000, "expected": "PM"},
+      {"input": 45000000, "expected": "PM"},
+      {"input": 67500000, "expected": "PM"},
+      {"input": 86399999, "expected": "PM"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "aaaa"}, "icu_pattern": "aaaa", "samples": [
+      {"input": 3600000, "expected": "AM"},
+      {"input": 33180000, "expected": "AM"},
+      {"input": 43200000, "expected": "PM"},
+      {"input": 45000000, "expected": "PM"},
+      {"input": 67500000, "expected": "PM"},
+      {"input": 86399999, "expected": "PM"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "aaaaa"}, "icu_pattern": "aaaaa", "samples": [
+      {"input": 3600000, "expected": "a"},
+      {"input": 33180000, "expected": "a"},
+      {"input": 43200000, "expected": "p"},
+      {"input": 45000000, "expected": "p"},
+      {"input": 67500000, "expected": "p"},
+      {"input": 86399999, "expected": "p"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "b"}, "icu_pattern": "b", "samples": [
+      {"input": 3600000, "expected": "AM"},
+      {"input": 33180000, "expected": "AM"},
+      {"input": 43200000, "expected": "noon"},
+      {"input": 45000000, "expected": "noon"},
+      {"input": 67500000, "expected": "PM"},
+      {"input": 86399999, "expected": "PM"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "bb"}, "icu_pattern": "bb", "samples": [
+      {"input": 3600000, "expected": "AM"},
+      {"input": 33180000, "expected": "AM"},
+      {"input": 43200000, "expected": "noon"},
+      {"input": 45000000, "expected": "noon"},
+      {"input": 67500000, "expected": "PM"},
+      {"input": 86399999, "expected": "PM"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "bbb"}, "icu_pattern": "bbb", "samples": [
+      {"input": 3600000, "expected": "AM"},
+      {"input": 33180000, "expected": "AM"},
+      {"input": 43200000, "expected": "noon"},
+      {"input": 45000000, "expected": "noon"},
+      {"input": 67500000, "expected": "PM"},
+      {"input": 86399999, "expected": "PM"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "bbbb"}, "icu_pattern": "bbbb", "samples": [
+      {"input": 3600000, "expected": "AM"},
+      {"input": 33180000, "expected": "AM"},
+      {"input": 43200000, "expected": "noon"},
+      {"input": 45000000, "expected": "noon"},
+      {"input": 67500000, "expected": "PM"},
+      {"input": 86399999, "expected": "PM"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "bbbbb"}, "icu_pattern": "bbbbb", "samples": [
+      {"input": 3600000, "expected": "a"},
+      {"input": 33180000, "expected": "a"},
+      {"input": 43200000, "expected": "n"},
+      {"input": 45000000, "expected": "n"},
+      {"input": 67500000, "expected": "p"},
+      {"input": 86399999, "expected": "p"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "B"}, "icu_pattern": "B", "samples": [
+      {"input": 3600000, "expected": "in the morning"},
+      {"input": 33180000, "expected": "in the morning"},
+      {"input": 43200000, "expected": "noon"},
+      {"input": 45000000, "expected": "noon"},
+      {"input": 67500000, "expected": "in the evening"},
+      {"input": 86399999, "expected": "at night"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "BB"}, "icu_pattern": "BB", "samples": [
+      {"input": 3600000, "expected": "in the morning"},
+      {"input": 33180000, "expected": "in the morning"},
+      {"input": 43200000, "expected": "noon"},
+      {"input": 45000000, "expected": "noon"},
+      {"input": 67500000, "expected": "in the evening"},
+      {"input": 86399999, "expected": "at night"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "BBB"}, "icu_pattern": "BBB", "samples": [
+      {"input": 3600000, "expected": "in the morning"},
+      {"input": 33180000, "expected": "in the morning"},
+      {"input": 43200000, "expected": "noon"},
+      {"input": 45000000, "expected": "noon"},
+      {"input": 67500000, "expected": "in the evening"},
+      {"input": 86399999, "expected": "at night"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "BBBB"}, "icu_pattern": "BBBB", "samples": [
+      {"input": 3600000, "expected": "in the morning"},
+      {"input": 33180000, "expected": "in the morning"},
+      {"input": 43200000, "expected": "noon"},
+      {"input": 45000000, "expected": "noon"},
+      {"input": 67500000, "expected": "in the evening"},
+      {"input": 86399999, "expected": "at night"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "BBBBB"}, "icu_pattern": "BBBBB", "samples": [
+      {"input": 3600000, "expected": "in the morning"},
+      {"input": 33180000, "expected": "in the morning"},
+      {"input": 43200000, "expected": "n"},
+      {"input": 45000000, "expected": "n"},
+      {"input": 67500000, "expected": "in the evening"},
+      {"input": 86399999, "expected": "at night"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "B", "time_zone": "Asia/Shanghai"}, "icu_pattern": "B", "samples": [
+      {"input": 3600000, "expected": "上午"},
+      {"input": 33180000, "expected": "下午"},
+      {"input": 43200000, "expected": "晚上"},
+      {"input": 45000000, "expected": "晚上"},
+      {"input": 67500000, "expected": "凌晨"},
+      {"input": 86399999, "expected": "早上"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "BBBB", "time_zone": "Asia/Shanghai"}, "icu_pattern": "BBBB", "samples": [
+      {"input": 3600000, "expected": "上午"},
+      {"input": 33180000, "expected": "下午"},
+      {"input": 43200000, "expected": "晚上"},
+      {"input": 45000000, "expected": "晚上"},
+      {"input": 67500000, "expected": "凌晨"},
+      {"input": 86399999, "expected": "清晨"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "aXXX", "time_zone": "Asia/Shanghai"}, "icu_pattern": "XXXa", "samples": [
+      {"input": 3600000, "expected": "+08:00上午"},
+      {"input": 33180000, "expected": "+08:00下午"},
+      {"input": 43200000, "expected": "+08:00下午"},
+      {"input": 45000000, "expected": "+08:00下午"},
+      {"input": 67500000, "expected": "+08:00上午"},
+      {"input": 86399999, "expected": "+08:00上午"}
+    ]},
+    {"locale": "zh", "arguments": {"skeleton": "AXXX", "time_zone": "Asia/Shanghai"}, "icu_pattern": "XXXA", "samples": [
+      {"input": 3600000, "expected": "+08:0032400000"},
+      {"input": 33180000, "expected": "+08:0061980000"},
+      {"input": 43200000, "expected": "+08:0072000000"},
+      {"input": 45000000, "expected": "+08:0073800000"},
+      {"input": 67500000, "expected": "+08:009900000"},
+      {"input": 86399999, "expected": "+08:0028799999"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "AXXX"}, "icu_pattern": "A XXX", "samples": [
+      {"input": 3600000, "expected": "3600000 Z"},
+      {"input": 33180000, "expected": "33180000 Z"},
+      {"input": 43200000, "expected": "43200000 Z"},
+      {"input": 45000000, "expected": "45000000 Z"},
+      {"input": 67500000, "expected": "67500000 Z"},
+      {"input": 86399999, "expected": "86399999 Z"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "bXXX"}, "icu_pattern": "b XXX", "samples": [
+      {"input": 3600000, "expected": "AM Z"},
+      {"input": 33180000, "expected": "AM Z"},
+      {"input": 43200000, "expected": "noon Z"},
+      {"input": 45000000, "expected": "noon Z"},
+      {"input": 67500000, "expected": "PM Z"},
+      {"input": 86399999, "expected": "PM Z"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "Azzzz"}, "icu_pattern": "A zzzz", "samples": [
+      {"input": 3600000, "expected": "3600000 Coordinated Universal Time"},
+      {"input": 33180000, "expected": "33180000 Coordinated Universal Time"},
+      {"input": 43200000, "expected": "43200000 Coordinated Universal Time"},
+      {"input": 45000000, "expected": "45000000 Coordinated Universal Time"},
+      {"input": 67500000, "expected": "67500000 Coordinated Universal Time"},
+      {"input": 86399999, "expected": "86399999 Coordinated Universal Time"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "Y"}, "icu_pattern": "Y", "samples": [
+      {"input": 1451606400000, "expected": "2015"},
+      {"input": 1609459200000, "expected": "2020"},
+      {"input": 1609718400000, "expected": "2021"},
+      {"input": 1640908800000, "expected": "2021"},
+      {"input": 1672531200000, "expected": "2022"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "YY"}, "icu_pattern": "YY", "samples": [
+      {"input": 1451606400000, "expected": "15"},
+      {"input": 1609459200000, "expected": "20"},
+      {"input": 1609718400000, "expected": "21"},
+      {"input": 1640908800000, "expected": "21"},
+      {"input": 1672531200000, "expected": "22"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "YYYY"}, "icu_pattern": "YYYY", "samples": [
+      {"input": 1451606400000, "expected": "2015"},
+      {"input": 1609459200000, "expected": "2020"},
+      {"input": 1609718400000, "expected": "2021"},
+      {"input": 1640908800000, "expected": "2021"},
+      {"input": 1672531200000, "expected": "2022"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "YMd"}, "icu_pattern": "dd/MM/Y", "samples": [
+      {"input": 1451606400000, "expected": "01/01/2015"},
+      {"input": 1609459200000, "expected": "01/01/2020"},
+      {"input": 1609718400000, "expected": "04/01/2021"},
+      {"input": 1640908800000, "expected": "31/12/2021"},
+      {"input": 1672531200000, "expected": "01/01/2022"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "YMMMd"}, "icu_pattern": "d MMM Y", "samples": [
+      {"input": 1451606400000, "expected": "1 Jan 2015"},
+      {"input": 1609459200000, "expected": "1 Jan 2020"},
+      {"input": 1609718400000, "expected": "4 Jan 2021"},
+      {"input": 1640908800000, "expected": "31 Dec 2021"},
+      {"input": 1672531200000, "expected": "1 Jan 2022"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "YYYYMMdd"}, "icu_pattern": "dd/MM/YYYY", "samples": [
+      {"input": 1451606400000, "expected": "01/01/2015"},
+      {"input": 1609459200000, "expected": "01/01/2020"},
+      {"input": 1609718400000, "expected": "04/01/2021"},
+      {"input": 1640908800000, "expected": "31/12/2021"},
+      {"input": 1672531200000, "expected": "01/01/2022"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "Y"}, "icu_pattern": "Y", "samples": [
+      {"input": 1451606400000, "expected": "2016"},
+      {"input": 1609459200000, "expected": "2021"},
+      {"input": 1609718400000, "expected": "2021"},
+      {"input": 1640908800000, "expected": "2022"},
+      {"input": 1672531200000, "expected": "2023"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YY"}, "icu_pattern": "YY", "samples": [
+      {"input": 1451606400000, "expected": "16"},
+      {"input": 1609459200000, "expected": "21"},
+      {"input": 1609718400000, "expected": "21"},
+      {"input": 1640908800000, "expected": "22"},
+      {"input": 1672531200000, "expected": "23"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YYYY"}, "icu_pattern": "YYYY", "samples": [
+      {"input": 1451606400000, "expected": "2016"},
+      {"input": 1609459200000, "expected": "2021"},
+      {"input": 1609718400000, "expected": "2021"},
+      {"input": 1640908800000, "expected": "2022"},
+      {"input": 1672531200000, "expected": "2023"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YMd"}, "icu_pattern": "M/d/Y", "samples": [
+      {"input": 1451606400000, "expected": "1/1/2016"},
+      {"input": 1609459200000, "expected": "1/1/2021"},
+      {"input": 1609718400000, "expected": "1/4/2021"},
+      {"input": 1640908800000, "expected": "12/31/2022"},
+      {"input": 1672531200000, "expected": "1/1/2023"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YMMMd"}, "icu_pattern": "MMM d, Y", "samples": [
+      {"input": 1451606400000, "expected": "Jan 1, 2016"},
+      {"input": 1609459200000, "expected": "Jan 1, 2021"},
+      {"input": 1609718400000, "expected": "Jan 4, 2021"},
+      {"input": 1640908800000, "expected": "Dec 31, 2022"},
+      {"input": 1672531200000, "expected": "Jan 1, 2023"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YYYYMMdd"}, "icu_pattern": "MM/dd/YYYY", "samples": [
+      {"input": 1451606400000, "expected": "01/01/2016"},
+      {"input": 1609459200000, "expected": "01/01/2021"},
+      {"input": 1609718400000, "expected": "01/04/2021"},
+      {"input": 1640908800000, "expected": "12/31/2022"},
+      {"input": 1672531200000, "expected": "01/01/2023"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "Y"}, "icu_pattern": "Y年", "samples": [
+      {"input": 1451606400000, "expected": "2016年"},
+      {"input": 1609459200000, "expected": "2021年"},
+      {"input": 1609718400000, "expected": "2021年"},
+      {"input": 1640908800000, "expected": "2022年"},
+      {"input": 1672531200000, "expected": "2023年"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "YYYY"}, "icu_pattern": "YYYY年", "samples": [
+      {"input": 1451606400000, "expected": "2016年"},
+      {"input": 1609459200000, "expected": "2021年"},
+      {"input": 1609718400000, "expected": "2021年"},
+      {"input": 1640908800000, "expected": "2022年"},
+      {"input": 1672531200000, "expected": "2023年"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "YYYYMd"}, "icu_pattern": "YYYY/M/d", "samples": [
+      {"input": 1451606400000, "expected": "2016/1/1"},
+      {"input": 1609459200000, "expected": "2021/1/1"},
+      {"input": 1609718400000, "expected": "2021/1/4"},
+      {"input": 1640908800000, "expected": "2022/12/31"},
+      {"input": 1672531200000, "expected": "2023/1/1"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "Y", "time_zone": "America/New_York"}, "icu_pattern": "Y", "samples": [
+      {"input": 1451606400000, "expected": "2015"},
+      {"input": 1609459200000, "expected": "2020"},
+      {"input": 1609718400000, "expected": "2020"},
+      {"input": 1640908800000, "expected": "2021"},
+      {"input": 1672531200000, "expected": "2022"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "YY", "time_zone": "America/New_York"}, "icu_pattern": "YY", "samples": [
+      {"input": 1451606400000, "expected": "15"},
+      {"input": 1609459200000, "expected": "20"},
+      {"input": 1609718400000, "expected": "20"},
+      {"input": 1640908800000, "expected": "21"},
+      {"input": 1672531200000, "expected": "22"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "YMMMd", "time_zone": "America/New_York"}, "icu_pattern": "d MMM Y", "samples": [
+      {"input": 1451606400000, "expected": "31 déc. 2015"},
+      {"input": 1609459200000, "expected": "31 déc. 2020"},
+      {"input": 1609718400000, "expected": "3 janv. 2020"},
+      {"input": 1640908800000, "expected": "30 déc. 2021"},
+      {"input": 1672531200000, "expected": "31 déc. 2022"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "Y", "calendar": "buddhist"}, "icu_pattern": "Y G", "samples": [
+      {"input": 1451606400000, "expected": "2016 BE"},
+      {"input": 1609459200000, "expected": "2021 BE"},
+      {"input": 1609718400000, "expected": "2021 BE"},
+      {"input": 1640908800000, "expected": "2022 BE"},
+      {"input": 1672531200000, "expected": "2023 BE"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YY", "calendar": "buddhist"}, "icu_pattern": "YY G", "samples": [
+      {"input": 1451606400000, "expected": "16 BE"},
+      {"input": 1609459200000, "expected": "21 BE"},
+      {"input": 1609718400000, "expected": "21 BE"},
+      {"input": 1640908800000, "expected": "22 BE"},
+      {"input": 1672531200000, "expected": "23 BE"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YYYY", "calendar": "buddhist"}, "icu_pattern": "Y G", "samples": [
+      {"input": 1451606400000, "expected": "2016 BE"},
+      {"input": 1609459200000, "expected": "2021 BE"},
+      {"input": 1609718400000, "expected": "2021 BE"},
+      {"input": 1640908800000, "expected": "2022 BE"},
+      {"input": 1672531200000, "expected": "2023 BE"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "Y", "calendar": "roc"}, "icu_pattern": "Y G", "samples": [
+      {"input": 1451606400000, "expected": "2016 Minguo"},
+      {"input": 1609459200000, "expected": "2021 Minguo"},
+      {"input": 1609718400000, "expected": "2021 Minguo"},
+      {"input": 1640908800000, "expected": "2022 Minguo"},
+      {"input": 1672531200000, "expected": "2023 Minguo"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YY", "calendar": "roc"}, "icu_pattern": "YY G", "samples": [
+      {"input": 1451606400000, "expected": "16 Minguo"},
+      {"input": 1609459200000, "expected": "21 Minguo"},
+      {"input": 1609718400000, "expected": "21 Minguo"},
+      {"input": 1640908800000, "expected": "22 Minguo"},
+      {"input": 1672531200000, "expected": "23 Minguo"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "YYYY", "calendar": "roc"}, "icu_pattern": "Y G", "samples": [
+      {"input": 1451606400000, "expected": "2016 Minguo"},
+      {"input": 1609459200000, "expected": "2021 Minguo"},
+      {"input": 1609718400000, "expected": "2021 Minguo"},
+      {"input": 1640908800000, "expected": "2022 Minguo"},
+      {"input": 1672531200000, "expected": "2023 Minguo"}
+    ]}
+  ]
+}

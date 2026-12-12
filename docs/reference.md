@@ -860,6 +860,11 @@ surface. Current guarantees are:
   even with a named time zone. Add a zone field such as `XXX` to display the offset.
   Minutes and fractions together imply seconds, so `HmSSS` uses the same clock
   layout as `HmsSSS` unless the locale supplies a more specific pattern.
+  Use `G` for the era alone. One to three letters select the abbreviated name, four
+  the wide name and five the narrow name. The same widths work for standalone
+  `a` (AM/PM), `b` (AM/PM with noon and midnight) and `B` (flexible day periods).
+  Standalone `a`, `b` and milliseconds since midnight (`A`) can include a zone.
+  For instance, `aXXX` places the offset after the period in English and before it in Chinese.
   Clock skeletons such as `ahm`, `bhm`, and `Bhm` choose AM/PM, fixed day periods,
   or flexible day periods respectively. When a 12-hour clock pattern has an implicit AM/PM
   field, compilation can substitute the requested period at the same position. An explicit
@@ -906,6 +911,8 @@ surface. Current guarantees are:
   and fixed offsets, and need no cardinal rules or worded-pattern data. For `2021-01-01`,
   `en-GB` produces `53` for `w` and `0` for `W`; `en` produces `1` for either, or `01` for `ww`.
   Other widths are unsupported. Exact pinned patterns retain precedence over numeric fallback.
+  Use `Y` alone or in place of the calendar year in a date skeleton. For example,
+  `YYYY` renders 2021-01-01 as `2020` in British English and `2021` in US English.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
   first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed Gregorian
   week years for all supported calendars; `y` follows the selected calendar's era rules. `YY` keeps the last two absolute digits and the sign;

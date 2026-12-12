@@ -21,7 +21,7 @@ impl ZonedClock {
         if fields.is_empty()
             || !fields.iter().all(|(symbol, width)| match symbol {
                 'H' | 'h' | 'k' | 'K' | 'm' | 's' => *width <= 2,
-                'S' => fields.len() == 1,
+                'S' | 'A' => fields.len() == 1,
                 'a' | 'b' | 'B' => *width <= 5,
                 _ => false,
             })
@@ -74,6 +74,16 @@ impl ZonedClock {
             ('V', 3 | 4) => OFFSET + LONG + width - 2,
             _ => return None,
         })
+    }
+
+    fn can_append_zone(&self) -> bool {
+        if self.clock.len() == 1 {
+            return self
+                .clock
+                .keys()
+                .any(|c| matches!(c, 'm' | 's' | 'S' | 'A' | 'a' | 'b'));
+        }
+        self.clock.keys().all(|c| matches!(c, 'm' | 's'))
     }
 
     fn distance(&self, candidate: &Self) -> Option<usize> {
@@ -137,9 +147,7 @@ pub(super) fn pattern(
     }
     match candidates.finish() {
         // Partial clocks have no hour style to supply a zone slot.
-        Err(MatchFailure::Missing)
-            if requested.clock.keys().all(|c| matches!(c, 'm' | 's' | 'S')) =>
-        {
+        Err(MatchFailure::Missing) if requested.can_append_zone() => {
             let base: String = skeleton.chars().filter(|&c| c != requested.zone).collect();
             let clock = super::direct_component_pattern(calendar, &base)?;
             let zone = requested.zone.to_string().repeat(requested.width);
@@ -169,6 +177,9 @@ mod tests {
             "HmXXXXXX", "HmXXXx", "HmXXXv", "HmOO", "HmOOO", "HmOOOOO", "HmOX", "HmVVVVV", "HmVZ",
             "hmXXX", "HHHmXXX", "HHmmmXX", "kHmXXX", "Khmz",
         ] {
+            assert_eq!(pattern(invalid), None, "{invalid}");
+        }
+        for invalid in ["AmXXX", "aabXXX", "bbbbbbXXX"] {
             assert_eq!(pattern(invalid), None, "{invalid}");
         }
         calendar.skeletons = &[("Hmv", "HH:mm 'v'")];

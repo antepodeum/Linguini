@@ -187,7 +187,7 @@ fn distance(requested: &Fields, candidate: &Fields) -> Option<usize> {
             let numeric_weekday = matches!(symbol, 'e' | 'c') && width <= 2;
             let key = if matches!(
                 symbol,
-                'E' | 'e' | 'c' | 'M' | 'L' | 'Q' | 'q' | 'h' | 'K' | 'H' | 'k'
+                'Y' | 'E' | 'e' | 'c' | 'M' | 'L' | 'Q' | 'q' | 'h' | 'K' | 'H' | 'k'
             ) {
                 source_field(symbol, candidate)?
             } else {
@@ -236,7 +236,11 @@ fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<Strin
                 let original = candidate[&key];
                 let requested_key = source_field(key, requested)?;
                 let desired = requested[&requested_key];
-                if matches!(requested_key, 'e' | 'c') && desired <= 2 {
+                if requested_key == 'Y' {
+                    // A week year can borrow the calendar year layout, never its arithmetic.
+                    symbol = 'Y';
+                    width = desired;
+                } else if matches!(requested_key, 'e' | 'c') && desired <= 2 {
                     width = desired;
                     if symbol == 'E' {
                         symbol = 'e';
@@ -382,8 +386,9 @@ mod tests {
                     continue;
                 }
                 let parts = compile_date_pattern(dates.locale, original).unwrap();
-                for width in [2, 4, 6] {
-                    let skeleton = skeleton.replace('y', &"y".repeat(width));
+                for year in ["yy", "yyyy", "yyyyyy", "Y", "YY", "YYYY"] {
+                    let width = year.len();
+                    let skeleton = skeleton.replace('y', year);
                     let request = FormatterRequest::new(&linguini_ir::IrFormatter::new(
                         linguini_ir::IrFormatterKind::Date,
                         vec![linguini_ir::IrFormatterArgument {
@@ -400,7 +405,11 @@ mod tests {
                             DatePatternPart::Field {
                                 kind: Field::Year, ..
                             } => DatePatternPart::Field {
-                                kind: Field::Year,
+                                kind: if year.starts_with('Y') {
+                                    Field::WeekYear
+                                } else {
+                                    Field::Year
+                                },
                                 width,
                             },
                             DatePatternPart::Field {
@@ -425,7 +434,7 @@ mod tests {
         }
         assert_eq!(locales.len(), 765);
         assert!(
-            checked > 15_000,
+            checked > 30_000,
             "insufficient pinned width coverage: {checked}"
         );
     }
