@@ -13,11 +13,13 @@ mod skeleton;
 pub(crate) use append::week_pattern as append_week_pattern;
 mod zone;
 pub(crate) use zone::ResolvedZone;
+pub use zone::ZoneNameInterval;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternPart {
     Literal(String),
     OffsetLiteral(Vec<(i32, String)>),
+    ZoneName(Vec<ZoneNameInterval>),
     Field { kind: Field, width: usize },
 }
 
@@ -281,6 +283,19 @@ pub(crate) fn compile_pattern(
         } else {
             symbol
         };
+        if matches!(symbol, 'z' | 'v') {
+            if let Some(part) = zone.display_name(locale, symbol, width)? {
+                if let DatePatternPart::Literal(name) = part {
+                    literal.push_str(&name);
+                } else {
+                    if !literal.is_empty() {
+                        parts.push(DatePatternPart::Literal(std::mem::take(&mut literal)));
+                    }
+                    parts.push(part);
+                }
+                continue;
+            }
+        }
         if matches!(symbol, 'z' | 'v' | 'O' | 'Z' | 'X' | 'x') {
             let zone_offsets = zone.offsets.as_ref();
             let label =

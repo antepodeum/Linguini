@@ -71,6 +71,7 @@ pub struct DateFieldPlan {
 pub enum DateFormatPart {
     Literal(String),
     OffsetLiteral(Vec<(i32, String)>),
+    ZoneName(Vec<crate::ZoneNameInterval>),
     Field(DateFieldPlan),
 }
 
@@ -155,7 +156,9 @@ impl DateLiteralChoice {
             for part in &pattern.parts[prefix..pattern.parts.len() - suffix] {
                 match part {
                     DateFormatPart::Literal(text) => value.push_str(text),
-                    DateFormatPart::Field(_) | DateFormatPart::OffsetLiteral(_) => return None,
+                    DateFormatPart::Field(_)
+                    | DateFormatPart::OffsetLiteral(_)
+                    | DateFormatPart::ZoneName(_) => return None,
                 }
             }
             values.push(value);
@@ -239,10 +242,13 @@ impl DatePatternPlan {
 
     fn specialize_offsets(&mut self) {
         if self.fields.contains(&Field::JulianDay)
-            || self
-                .parts
-                .iter()
-                .any(|part| matches!(part, DateFormatPart::OffsetLiteral(_)))
+            || self.parts.iter().any(|part| match part {
+                DateFormatPart::OffsetLiteral(_) => true,
+                DateFormatPart::ZoneName(intervals) => {
+                    intervals.iter().any(|interval| interval.labels().len() > 1)
+                }
+                DateFormatPart::Field(_) | DateFormatPart::Literal(_) => false,
+            })
         {
             return;
         }
@@ -371,6 +377,10 @@ impl DatePatternPlan {
                 }
                 DatePatternPart::OffsetLiteral(labels) => {
                     parts.push(DateFormatPart::OffsetLiteral(labels.clone()));
+                    continue;
+                }
+                DatePatternPart::ZoneName(intervals) => {
+                    parts.push(DateFormatPart::ZoneName(intervals.clone()));
                     continue;
                 }
                 DatePatternPart::Field { kind, width } => (*kind, *width),

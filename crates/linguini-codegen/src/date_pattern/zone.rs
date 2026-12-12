@@ -1,5 +1,8 @@
 //! Resolve LDML offset layouts into final literals at build time.
 
+mod names;
+pub use names::ZoneNameInterval;
+
 use crate::{DateFieldKind as Field, ZoneOffsetPlan};
 use linguini_core::formatting::DateZone;
 use linguini_core::UtcOffset;

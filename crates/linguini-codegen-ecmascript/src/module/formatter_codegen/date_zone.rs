@@ -84,7 +84,26 @@ fn render_offset_lookup(name: &str, plan: &ZoneOffsetPlan) -> String {
     }
 }
 
+pub(super) fn name(intervals: &[linguini_codegen::ZoneNameInterval]) -> String {
+    let choices: Vec<_> = intervals
+        .windows(2)
+        .map(|pair| {
+            context! {
+                until => pair[1].from() * 1000, value => literal(pair[0].labels())
+            }
+        })
+        .collect();
+    let fallback = literal(intervals.last().expect("zone name intervals").labels());
+    crate::templates::DateFragment::ZoneName
+        .render(context! {choices, fallback})
+        .trim_end()
+        .to_owned()
+}
+
 pub(super) fn literal(labels: &[(i32, String)]) -> String {
+    if let [(_, value)] = labels {
+        return crate::ecmascript::string_literal(value);
+    }
     let mut groups = Vec::<(&str, Vec<i32>)>::new();
     for (offset, label) in labels {
         if let Some((_, offsets)) = groups.iter_mut().find(|(existing, _)| *existing == label) {

@@ -1,0 +1,1 @@
+({% for choice in choices %}timestamp < {{ choice.until }} ? {{ choice.value }} : {% endfor %}{{ fallback }})

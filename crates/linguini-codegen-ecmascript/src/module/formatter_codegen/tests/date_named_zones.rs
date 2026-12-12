@@ -33,6 +33,57 @@ console.log([{short}(0), {long}(0), {city}(0), {location}(0)].join('|'));
 }
 
 #[test]
+fn generic_names_drop_offset_history_and_specific_names_share_the_clock_lookup() {
+    let eastern = |skeleton| {
+        request(
+            IrFormatterKind::Date,
+            &[("skeleton", skeleton), ("time_zone", "America/New_York")],
+        )
+    };
+    let generic = eastern("vvvv");
+    let source = formatter_data_declaration("en", std::slice::from_ref(&generic), true);
+    for unused in [
+        "_transitions",
+        "offsetSeconds",
+        "getUTCFullYear",
+        "Eastern Standard",
+        "America_Eastern",
+        "Intl.",
+    ] {
+        assert!(!source.contains(unused), "{unused}");
+    }
+    let name = formatter_binding(&generic);
+    assert_eq!(
+        execute(&format!(
+            "{source}\nconsole.log([{name}(-1), {name}(0), {name}(1720054000000)].join('|'));"
+        )),
+        "New York Time|Eastern Time|Eastern Time"
+    );
+
+    let requests = ["z", "Hmszzzz"].map(eastern);
+    let source = formatter_data_declaration("en", &requests, true);
+    assert_eq!(source.matches("const unixSeconds").count(), 1);
+    for unused in [
+        "America_Eastern",
+        "Eastern Time",
+        "Central Standard Time",
+        "Intl.",
+    ] {
+        assert!(!source.contains(unused), "{unused}");
+    }
+    let [short, long] = requests.each_ref().map(formatter_binding);
+    assert_eq!(
+        execute(&format!(
+            r#"
+{source}
+console.log([1710053999999, 1710054000000].map(t => [{short}(t), {long}(t)].join('/')).join('|'));
+"#
+        )),
+        "EST/01:59:59 Eastern Standard Time|EDT/03:00:00 Eastern Daylight Time"
+    );
+}
+
+#[test]
 fn partial_clocks_keep_only_observable_offset_changes() {
     let clock = |zone, skeleton| {
         request(

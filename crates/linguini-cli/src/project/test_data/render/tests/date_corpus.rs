@@ -42,6 +42,32 @@ fn zone_identifiers_match_icu_across_date_fields_and_source_paths() {
 }
 
 #[test]
+fn localized_zone_names_match_icu_across_date_fields_and_source_paths() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-zone-names.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "z",
+            "zz",
+            "zzz",
+            "zzzz",
+            "v",
+            "vvvv",
+            "Hmz",
+            "Hmszzzz",
+            "Hmv",
+            "yMdHmvvvv",
+            "Hmzzzz",
+            "Hmvvvv",
+        ],
+    );
+}
+
+#[test]
 fn named_zones_match_icu_across_date_fields_and_source_paths() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

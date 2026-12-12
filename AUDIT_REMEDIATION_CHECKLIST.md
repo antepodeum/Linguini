@@ -198,8 +198,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [-] #9 — Expand CLDR formatting to the documented production contract. Pinned Gregorian,
       ISO, Buddhist, ROC, and Japanese styles and supported skeleton matches now compile to selected
       operations and literals. Fixed UTC offsets and named IANA offsets compile through the
-      shared request plan. General closest matching, further calendars, and localized
-      named-zone display names remain open.
+      shared request plan. Specific and generic names use pinned metazone periods and
+      locale data. General closest matching, further calendars, and disambiguation of
+      generic names across locations remain open.
 - [x] #10 — Keep builds hermetic. Rust compilation consumes checked-in, hash-verified CLDR
       artifacts. The site regenerates localization output through the workspace compiler during
       builds; CI uses the same source build. Application-generated JavaScript, declarations,
@@ -424,7 +425,11 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       select short or long offset literals for standalone, clock, and composed date/time requests.
       The shared matcher accepts specific and generic zone widths, preserves locale clock
       layouts, and uses the calendar's zone append pattern for minutes and seconds without
-      an hour. Named-zone display names remain open.
+      an hour. Named zones resolve seasonal and generic names across 681 CLDR periods.
+      The planner merges those periods with observed IANA transitions, including
+      daylight status changes at a constant offset. The native preview and six source
+      paths match 221 ICU outcomes. Generic names that require only a date cutoff
+      omit the offset table. Cross-location disambiguation remains open.
       The compiler resolves `V` and `VV` from 601 CLDR names and aliases. Identifier-only
       requests omit transition tables. Native and generated output match 140 ICU samples
       across seven zones, including both sides of the New York daylight-saving change.
@@ -593,8 +598,7 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       fields. Whole-hour transition tables use hour indices when smaller. The four-formatter
       Vite 8 consumer shrinks from 8,001 to 7,440 raw bytes and 2,669 to 2,543 Brotli bytes.
       The two unaligned tables retain their bytes. Strict checked JavaScript and named-zone
-      editor completion pass. Localized
-      named-zone display names, further calendars, and general missing-field matching remain
+      editor completion pass. Further calendars and general missing-field matching remain
       open. The supported worded week families are covered by GEN-A159.
       Source `calendar = "iso8601"` now compiles selected week rules while reusing Gregorian
       display data (GEN-A132). Valid `fw`/`rg` overrides retain first-weekday precedence;

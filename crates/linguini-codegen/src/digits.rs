@@ -33,6 +33,12 @@ pub fn can_localize_date_result<'a>(
         crate::DatePatternPart::OffsetLiteral(labels) => {
             labels.iter().any(|(_, value)| contains_digits(value))
         }
+        crate::DatePatternPart::ZoneName(intervals) => intervals.iter().any(|interval| {
+            interval
+                .labels()
+                .iter()
+                .any(|(_, value)| contains_digits(value))
+        }),
         crate::DatePatternPart::Field { .. } => false,
     }) && !textual_symbols.into_iter().any(contains_digits)
 }

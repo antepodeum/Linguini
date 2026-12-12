@@ -194,7 +194,9 @@ fn selected_contexts_periods_and_field_demand_are_resolved_together() {
         .iter()
         .filter_map(|part| match part {
             DateFormatPart::Field(field) => Some(field),
-            DateFormatPart::Literal(_) | DateFormatPart::OffsetLiteral(_) => None,
+            DateFormatPart::Literal(_)
+            | DateFormatPart::OffsetLiteral(_)
+            | DateFormatPart::ZoneName(_) => None,
         })
         .collect::<Vec<_>>();
     assert_eq!(fields[0].symbols.names.as_ref().unwrap()[0], "января");

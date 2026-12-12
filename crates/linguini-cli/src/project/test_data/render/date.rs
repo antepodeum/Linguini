@@ -69,8 +69,9 @@ fn format_date_input(
         DateInput::Iso(value) => parse_date(value)?,
         DateInput::Timestamp(value) => input::parse_timestamp(value)?,
     };
+    let instant = date;
     let offset = match &offset_plan.zone_offsets {
-        Some(zone) => zone.offset_at(date.unix_seconds(), date.year),
+        Some(zone) => zone.offset_at(instant.unix_seconds(), instant.year),
         None => i32::from(offset_plan.utc_offset.minutes()) * 60,
     };
     let date = date.with_offset(offset);
@@ -112,6 +113,15 @@ fn format_date_input(
     for part in &plan.parts {
         match part {
             DateFormatPart::Literal(value) => output.push_str(value),
+            DateFormatPart::ZoneName(intervals) => {
+                let seconds = instant.unix_seconds();
+                let end = intervals.partition_point(|interval| interval.from() <= seconds);
+                output.push_str(
+                    intervals[end - 1]
+                        .label(offset)
+                        .expect("reachable zone label"),
+                );
+            }
             DateFormatPart::OffsetLiteral(labels) => {
                 let index = labels
                     .binary_search_by_key(&offset, |(seconds, _)| *seconds)

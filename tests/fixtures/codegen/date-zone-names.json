@@ -1,0 +1,1349 @@
+{
+  "oracle": "ICU 78.3, tests/support/date-skeleton-oracle.cpp --time-zone",
+  "cases": [
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "GMT-5"
+        },
+        {
+          "input": 0,
+          "expected": "EST"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "EST"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "EDT"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "EDT"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "EST"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "EDT"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "EST"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "UTC−5"
+        },
+        {
+          "input": 0,
+          "expected": "UTC−5"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "UTC−5"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "UTC−4"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "UTC−4"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "UTC−5"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "UTC−4"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "UTC−5"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "GMT-05:00"
+        },
+        {
+          "input": 0,
+          "expected": "Eastern Standard Time"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "Eastern Standard Time"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "Eastern Daylight Time"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "Eastern Daylight Time"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "Eastern Standard Time"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "Eastern Daylight Time"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "Eastern Standard Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "UTC−05:00"
+        },
+        {
+          "input": 0,
+          "expected": "heure normale de l’Est nord-américain"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "heure normale de l’Est nord-américain"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "heure d’été de l’Est nord-américain"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "heure d’été de l’Est nord-américain"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "heure normale de l’Est nord-américain"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "heure d’été de l’Est nord-américain"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "heure normale de l’Est nord-américain"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "v"
+      },
+      "icu_pattern": "v",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "New York Time"
+        },
+        {
+          "input": 0,
+          "expected": "ET"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "ET"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "ET"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "ET"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "ET"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "ET"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "ET"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "v"
+      },
+      "icu_pattern": "v",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "heure : New York"
+        },
+        {
+          "input": 0,
+          "expected": "heure : New York"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "heure : New York"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "heure : New York"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "heure : New York"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "heure : New York"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "heure : New York"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "heure : New York"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "New York Time"
+        },
+        {
+          "input": 0,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "Eastern Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "heure : New York"
+        },
+        {
+          "input": 0,
+          "expected": "heure de l’Est nord-américain"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "heure de l’Est nord-américain"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "heure de l’Est nord-américain"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "heure de l’Est nord-américain"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "heure de l’Est nord-américain"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "heure de l’Est nord-américain"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "heure de l’Est nord-américain"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "Hmz"
+      },
+      "icu_pattern": "HH:mm z",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "18:59 GMT-5"
+        },
+        {
+          "input": 0,
+          "expected": "19:00 EST"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "01:59 EST"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00 EDT"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "01:59 EDT"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "01:00 EST"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "20:00 EDT"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "19:00 EST"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "Hmz"
+      },
+      "icu_pattern": "HH:mm z",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "18:59 UTC−5"
+        },
+        {
+          "input": 0,
+          "expected": "19:00 UTC−5"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "01:59 UTC−5"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00 UTC−4"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "01:59 UTC−4"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "01:00 UTC−5"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "20:00 UTC−4"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "19:00 UTC−5"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "Hmszzzz"
+      },
+      "icu_pattern": "HH:mm:ss zzzz",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "18:59:59 GMT-05:00"
+        },
+        {
+          "input": 0,
+          "expected": "19:00:00 Eastern Standard Time"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "01:59:59 Eastern Standard Time"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00:00 Eastern Daylight Time"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "01:59:59 Eastern Daylight Time"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "01:00:00 Eastern Standard Time"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "20:00:00 Eastern Daylight Time"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "19:00:00 Eastern Standard Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "Hmszzzz"
+      },
+      "icu_pattern": "HH:mm:ss zzzz",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "18:59:59 UTC−05:00"
+        },
+        {
+          "input": 0,
+          "expected": "19:00:00 heure normale de l’Est nord-américain"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "01:59:59 heure normale de l’Est nord-américain"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00:00 heure d’été de l’Est nord-américain"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "01:59:59 heure d’été de l’Est nord-américain"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "01:00:00 heure normale de l’Est nord-américain"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "20:00:00 heure d’été de l’Est nord-américain"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "19:00:00 heure normale de l’Est nord-américain"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "Hmv"
+      },
+      "icu_pattern": "HH:mm v",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "18:59 New York Time"
+        },
+        {
+          "input": 0,
+          "expected": "19:00 ET"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "01:59 ET"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00 ET"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "01:59 ET"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "01:00 ET"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "20:00 ET"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "19:00 ET"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "Hmv"
+      },
+      "icu_pattern": "HH:mm v",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "18:59 heure : New York"
+        },
+        {
+          "input": 0,
+          "expected": "19:00 heure : New York"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "01:59 heure : New York"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "03:00 heure : New York"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "01:59 heure : New York"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "01:00 heure : New York"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "20:00 heure : New York"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "19:00 heure : New York"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "yMdHmvvvv"
+      },
+      "icu_pattern": "M/d/y, HH:mm vvvv",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "12/31/1969, 18:59 New York Time"
+        },
+        {
+          "input": 0,
+          "expected": "12/31/1969, 19:00 Eastern Time"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "3/10/2024, 01:59 Eastern Time"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "3/10/2024, 03:00 Eastern Time"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "11/3/2024, 01:59 Eastern Time"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "11/3/2024, 01:00 Eastern Time"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "6/30/2500, 20:00 Eastern Time"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "12/27/2500, 19:00 Eastern Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/New_York",
+        "skeleton": "yMdHmvvvv"
+      },
+      "icu_pattern": "dd/MM/y HH:mm vvvv",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "31/12/1969 18:59 heure : New York"
+        },
+        {
+          "input": 0,
+          "expected": "31/12/1969 19:00 heure de l’Est nord-américain"
+        },
+        {
+          "input": 1710053999999,
+          "expected": "10/03/2024 01:59 heure de l’Est nord-américain"
+        },
+        {
+          "input": 1710054000000,
+          "expected": "10/03/2024 03:00 heure de l’Est nord-américain"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "03/11/2024 01:59 heure de l’Est nord-américain"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "03/11/2024 01:00 heure de l’Est nord-américain"
+        },
+        {
+          "input": 16740864000000,
+          "expected": "30/06/2500 20:00 heure de l’Est nord-américain"
+        },
+        {
+          "input": 16756416000000,
+          "expected": "27/12/2500 19:00 heure de l’Est nord-américain"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "zz"
+      },
+      "icu_pattern": "zz",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "EST"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "EDT"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "US/Eastern",
+        "skeleton": "zzz"
+      },
+      "icu_pattern": "zzz",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "EST"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "EDT"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Cambridge_Bay",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": 941356799999,
+          "expected": "MDT"
+        },
+        {
+          "input": 941356800000,
+          "expected": "CST"
+        },
+        {
+          "input": 972802799999,
+          "expected": "CDT"
+        },
+        {
+          "input": 972802800000,
+          "expected": "EST"
+        },
+        {
+          "input": 973400399999,
+          "expected": "EST"
+        },
+        {
+          "input": 973400400000,
+          "expected": "CST"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "MST"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "MDT"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Cambridge_Bay",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": 941356799999,
+          "expected": "Mountain Daylight Time"
+        },
+        {
+          "input": 941356800000,
+          "expected": "Central Standard Time"
+        },
+        {
+          "input": 972802799999,
+          "expected": "Central Daylight Time"
+        },
+        {
+          "input": 972802800000,
+          "expected": "Eastern Standard Time"
+        },
+        {
+          "input": 973400399999,
+          "expected": "Eastern Standard Time"
+        },
+        {
+          "input": 973400400000,
+          "expected": "Central Standard Time"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "Mountain Standard Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Mountain Daylight Time"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Australia/Lord_Howe",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "GMT+11"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "GMT+10:30"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Australia/Lord_Howe",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "UTC+11"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "UTC+10:30"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Australia/Lord_Howe",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Lord Howe Daylight Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Lord Howe Standard Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Australia/Lord_Howe",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "heure d’été de Lord Howe"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "heure normale de Lord Howe"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Australia/Lord_Howe",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Lord Howe Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Lord Howe Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Australia/Lord_Howe",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "heure de Lord Howe"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "heure de Lord Howe"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "GMT+5:30"
+        },
+        {
+          "input": 0,
+          "expected": "GMT+5:30"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "GMT+5:30"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "GMT+5:30"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "UTC+5:30"
+        },
+        {
+          "input": 0,
+          "expected": "UTC+5:30"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "UTC+5:30"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "UTC+5:30"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "GMT+05:30"
+        },
+        {
+          "input": 0,
+          "expected": "India Standard Time"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "India Standard Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "India Standard Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "UTC+05:30"
+        },
+        {
+          "input": 0,
+          "expected": "heure de l’Inde"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "heure de l’Inde"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "heure de l’Inde"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "v"
+      },
+      "icu_pattern": "v",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "India Time"
+        },
+        {
+          "input": 0,
+          "expected": "India Time"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "India Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "India Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "v"
+      },
+      "icu_pattern": "v",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "heure : Inde"
+        },
+        {
+          "input": 0,
+          "expected": "heure : Inde"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "heure : Inde"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "heure : Inde"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "India Time"
+        },
+        {
+          "input": 0,
+          "expected": "India Standard Time"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "India Standard Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "India Standard Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "Asia/Kolkata",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": -1,
+          "expected": "heure : Inde"
+        },
+        {
+          "input": 0,
+          "expected": "heure de l’Inde"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "heure de l’Inde"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "heure de l’Inde"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "GMT+1"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "GMT+1"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "GMT+2"
+        }
+      ]
+    },
+    {
+      "locale": "de",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "MEZ"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "MEZ"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "MESZ"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Central European Standard Time"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "Central European Standard Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Central European Summer Time"
+        }
+      ]
+    },
+    {
+      "locale": "de",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Mitteleuropäische Normalzeit"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "Mitteleuropäische Normalzeit"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Mitteleuropäische Sommerzeit"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Central European Standard Time"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "Central European Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Central European Time"
+        }
+      ]
+    },
+    {
+      "locale": "de",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 0,
+          "expected": "Mitteleuropäische Normalzeit"
+        },
+        {
+          "input": 1704067200000,
+          "expected": "Mitteleuropäische Zeit"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Mitteleuropäische Zeit"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Phoenix",
+        "skeleton": "z"
+      },
+      "icu_pattern": "z",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "MST"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "MST"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Phoenix",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Mountain Standard Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Mountain Standard Time"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Phoenix",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "Mountain Standard Time"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "Mountain Standard Time"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Dublin",
+        "skeleton": "zzzz"
+      },
+      "icu_pattern": "zzzz",
+      "samples": [
+        {
+          "input": 1720054000000,
+          "expected": "Irish Standard Time"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "arguments": {
+        "time_zone": "Asia/Tokyo",
+        "skeleton": "Hmzzzz"
+      },
+      "icu_pattern": "H:mm zzzz",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "9:00 日本標準時"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "9:46 日本標準時"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "arguments": {
+        "time_zone": "Asia/Tokyo",
+        "skeleton": "Hmvvvv"
+      },
+      "icu_pattern": "H:mm vvvv",
+      "samples": [
+        {
+          "input": 1704067200000,
+          "expected": "9:00 日本標準時"
+        },
+        {
+          "input": 1720054000000,
+          "expected": "9:46 日本標準時"
+        }
+      ]
+    }
+  ]
+}

@@ -66,6 +66,9 @@ parses CLDR quoting and validates supported field widths before target emission.
 fields become selected localized name/GMT-zero literals or the specified ISO-zero literals;
 adjacent literals merge. Unsupported fields and unclosed quotes return structured errors with
 UTF-8 byte offsets. Generated formatters receive no raw pattern or zone-name catalog.
+For named zones, `compiled_time_zone_names` resolves locale data and metazone periods.
+The shared planner reduces these to literals, offset choices, or `ZoneNameInterval`
+values when the same offset has different names over time.
 See [UTS #35 v48.2 day-period rules](https://www.unicode.org/reports/tr35/tr35-78/tr35-dates.html#Day_Period_Rules).
 
 Web and framework integrations have separate runtime owners.
@@ -762,8 +765,12 @@ surface. Current guarantees are:
   default UTC output. Calendar dates, eras, week numbering, and day periods use the selected
   offset, independently of the host time zone. Named zones use the IANA rules bundled with
   the compiler, including historical changes and recurring daylight saving. Localized GMT
-  labels use the locale's digits and layout. The `z` and `v` fields render localized GMT
-  offsets for named zones. `XXXX`, `XXXXX`, `xxxx`, `xxxxx`, and `ZZZZZ` include seconds for
+  labels use the locale's digits and layout. In English, `zzzz` for `America/New_York`
+  gives `Eastern Standard Time` in winter and `Eastern Daylight Time` in summer.
+  The generic `vvvv` gives `Eastern Time` in both seasons. A missing specific name uses
+  the localized GMT offset. A missing generic name falls back to the location label,
+  then the GMT offset. Before 1970, only explicit zone names and these fallbacks apply.
+  `XXXX`, `XXXXX`, `xxxx`, `xxxxx`, and `ZZZZZ` include seconds for
   historical offsets that have them.
   Date-only `style = medium` shares the default formatter implementation; explicit date-plus-time
   requests remain distinct from time-only requests.

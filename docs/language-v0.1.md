@@ -71,6 +71,8 @@ A standalone ISO offset skeleton accepts one to five `X` or `x` characters. For 
 at UTC. Lowercase `x` prints a numeric zero offset. These ISO fields always use ASCII digits.
 Use `O` or `OOOO` for short or long localized GMT offsets. For example,
 `@date(skeleton = HmO, time_zone = "+05:30")` includes the clock and the localized offset.
+For named zones, `z` and `zzzz` select short and long seasonal names.
+Use `v` or `vvvv` for a generic name such as `Eastern Time`.
 Clock skeletons can include an ISO offset, for example `HmXXX`. The locale’s clock pattern
 controls where the offset appears. Matching uses the selected calendar’s available formats
 and clock styles, including their hour cycle and field widths.

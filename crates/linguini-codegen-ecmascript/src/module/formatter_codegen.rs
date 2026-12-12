@@ -354,7 +354,12 @@ fn project_date_parts(
     let extended_year =
         fields.contains(&Field::ExtendedYear) || fields.contains(&Field::RelatedYear);
     let julian_day = fields.contains(&Field::JulianDay);
-    helpers.timestamp = julian_day || zone.is_some();
+    helpers.timestamp = julian_day
+        || zone.is_some()
+        || plan
+            .parts
+            .iter()
+            .any(|part| matches!(part, linguini_codegen::DateFormatPart::ZoneName(_)));
     helpers.date_coercion = !helpers.timestamp;
     let minus_sign =
         (helpers.week_year.is_some() || signed_calendar_year || extended_year || julian_day).then(
@@ -412,6 +417,12 @@ fn project_date_parts(
             linguini_codegen::DateFormatPart::OffsetLiteral(labels) => {
                 parts.push(date_fields::DateExpression::plain(date_zone::literal(
                     labels,
+                )));
+                continue;
+            }
+            linguini_codegen::DateFormatPart::ZoneName(intervals) => {
+                parts.push(date_fields::DateExpression::plain(date_zone::name(
+                    intervals,
                 )));
                 continue;
             }

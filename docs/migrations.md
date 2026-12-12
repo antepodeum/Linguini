@@ -17,6 +17,10 @@ Date skeletons now accept `V` for the short CLDR zone ID, `VV` for the configure
 zone name, `VVV` for the localized city, and `VVVV` for a location label such as
 `Germany Time`. Use `HmVVV` to show the city alongside a 24-hour clock.
 Standalone and clock skeletons also accept `z` through `zzzz`, `v`, and `vvvv`.
+These fields now use localized names for named zones. To keep displaying a
+localized GMT offset, use `O` or `OOOO`. Rust backends matching `DatePatternPart` or
+`DateFormatPart` must handle `ZoneName`. Select the interval by UTC second, then
+call `label` with the offset in seconds.
 Minute and second skeletons such as `msXXX` can include a zone without adding an hour.
 Rust consumers of `DatePatternPlan` should use `ZoneOffsetPlan::for_zone` for the
 full UTC offset. A partial clock's plan now retains only the offset components

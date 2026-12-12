@@ -109,6 +109,7 @@ fragments!(DateFragment, "formatters/date_fields", {
     Hour24 => "hour_24",
     LiteralChoice => "literal_choice",
     OffsetLiteral => "offset_literal",
+    ZoneName => "zone_name",
     LocalizeDigits => "localize_digits",
     LocalWeekday => "local_weekday",
     Minute => "minute",
