@@ -704,6 +704,10 @@ can reuse `plural_category_demand`, `PluralCategoryDemand::merge`, and
 `PluralDecisionPlan::for_category_demand` from `linguini-codegen`; the supplied IR must contain
 every consumer of the resulting classifier.
 
+Regenerate standalone messages and page payloads to specialize explicit `Plural(count)`
+calls used as function selectors. A selector with only a `one` branch and a fallback
+can now omit the other numeric categories. Public category strings are unchanged.
+
 New native Vite artifacts also carry compiler-owned category demand and reachable classifier
 variants. Rebuild generated output to enable selection of one shared classifier per page/locale
 closure, including lazy payloads. Older prebuilt manifests remain usable with full classifiers.

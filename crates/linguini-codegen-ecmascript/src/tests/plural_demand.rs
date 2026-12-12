@@ -41,6 +41,9 @@ fn standalone_plural_closures_share_demand_and_preserve_full_module_observations
     for locale in ["ru", "en", "ja", "da", "lt", "lv", "mk", "sr", "is"] {
         for (body, root, reduced) in [
             ("fn A(Plural) {\n one => One\n _ => Rest\n}\n", "{A(value)}", true),
+            ("fn A(Plural) {\n one => One\n _ => Rest\n}\n", "{A(Plural(value))}", true),
+            ("", "{fn(Plural(value)) {\n one => One\n _ => Rest\n}}", true),
+            ("fn Echo(payload: Plural) { _ => {payload} }\n", "{Echo(Plural(value))}", false),
             ("fn A(Plural) {\n one => One\n _ => Rest\n}\nfn B(Plural) {\n few => Few\n _ => Rest\n}\n", "{A(value)}|{B(value)}", true),
             ("fn A(Plural) {\n one => One\n other => Other\n _ => Default\n}\n", "{A(value)}", false),
             ("fn A(Plural) {\n one => One\n _ => Rest\n}\n", "{A(value)}|{Plural(value)}", false),

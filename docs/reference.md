@@ -14,8 +14,10 @@ generators can consume these semantic plans without depending on an output langu
 Target backends own identifier escaping, imports, signatures, templates, and runtime
 representations; the common production dependency graph excludes backend and browser crates.
 Plural category demand merges identical decoded literal outcomes across source locations,
-while preserving selector validation and coercion. Observable category results and unmatched
-dispatch errors still require the full classifier.
+while preserving selector validation and coercion. A category used only as a named or inline
+function's selector needs just the distinctions made by its branches. Returning
+`{Plural(count)}`, passing the category as a named argument, or reporting it in an unmatched
+dispatch error keeps the full classifier.
 `PluralRequirements::integer_comparison_bound()` exposes the largest integer comparison endpoint
 when `n`/`i` use no modulus. ECMAScript uses number comparisons only when every endpoint is
 at most `Number.MAX_SAFE_INTEGER`; larger endpoints and remainder operations retain arbitrary

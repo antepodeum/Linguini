@@ -2641,6 +2641,10 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       message closure. Deduplicate genuinely shared operations without importing whole formatter,
       plural, locale, or message runtimes. Emit no unused helper, data entry, option dispatcher,
       inactive locale, or scaffolding in initial page delivery; integrate with ESM-A3/MOD-A4.
+      Explicit categories passed only to named or inline function selectors now share
+      their branch demand. Returning a category or passing it as a named payload keeps
+      the full classifier. A Russian two-message page saves 26 Brotli bytes on Vite 5–7
+      and 27 on Vite 8, including checks for sparse fallback and all source map modes.
       An isolated exact locale check drops alias resolution. The site's nine-locale
       guard shrank from 677/685 to 102/99 Brotli bytes on Vite 7/8. A uniform
       direction also drops resolution. Mixed directions retain alias and base fallback.

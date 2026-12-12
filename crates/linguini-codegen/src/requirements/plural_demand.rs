@@ -1,7 +1,10 @@
 //! Category distinctions observed by a closed set of message implementations.
 
+mod selectors;
+
 use super::*;
 use crate::{form_dispatch_plan, function_dispatch_plan, Decision};
+use selectors::SelectorUses;
 
 /// Public category values and unmatched dispatch errors require the full classifier.
 /// Otherwise, unlisted categories all take a consumer's fallback branch.
@@ -59,7 +62,7 @@ impl PluralCategoryDemand {
         }
     }
 
-    fn entries(&mut self, entries: &[IrFormEntry]) {
+    fn entries(&mut self, entries: &[IrFormEntry], uses: &mut SelectorUses<'_>) {
         let branches = entries
             .iter()
             .filter_map(|entry| match entry {
@@ -76,86 +79,81 @@ impl PluralCategoryDemand {
         for entry in entries {
             match entry {
                 IrFormEntry::Branch(branch) => {
-                    if text_requires_plural(&branch.value, &BTreeMap::new()) {
+                    if uses.text_exposes_category(&branch.value) {
                         *self = Self::Full;
                     }
                 }
                 IrFormEntry::Attribute {
                     parameters, value, ..
-                } => {
-                    let context = parameter_context(parameters);
-                    match value {
-                        IrValue::Object(entries) => self.entries(entries),
-                        IrValue::Map(branches) => {
-                            if parameters
-                                .first()
-                                .is_some_and(|parameter| parameter.ty == "Plural")
-                            {
-                                self.record(
-                                    &form_dispatch_plan(branches, (), |text| text.parts.clone()),
-                                    &|_| true,
-                                );
-                            }
-                            if branches
-                                .iter()
-                                .any(|branch| text_requires_plural(&branch.value, &context))
-                            {
-                                *self = Self::Full;
-                            }
+                } => match value {
+                    IrValue::Object(entries) => self.entries(entries, uses),
+                    IrValue::Map(branches) => {
+                        if parameters
+                            .first()
+                            .is_some_and(|parameter| parameter.ty == "Plural")
+                        {
+                            self.record(
+                                &form_dispatch_plan(branches, (), |text| text.parts.clone()),
+                                &|_| true,
+                            );
                         }
-                        IrValue::Text(text) => {
-                            if text_requires_plural(text, &context) {
-                                *self = Self::Full;
-                            }
+                        if branches
+                            .iter()
+                            .any(|branch| uses.text_exposes_category(&branch.value))
+                        {
+                            *self = Self::Full;
                         }
                     }
-                }
+                    IrValue::Text(text) => {
+                        if uses.text_exposes_category(text) {
+                            *self = Self::Full;
+                        }
+                    }
+                },
             }
         }
     }
 }
 
-/// Analyze the exact schema/locale closure supplied by the caller. Explicit `Plural()`
-/// results and unlowered inline selectors conservatively retain public category semantics.
+/// Analyze the exact schema/locale closure. A category passed only to a selector
+/// is observable through its decision branches. A returned or bound category
+/// must retain its public spelling.
 pub fn plural_category_demand(schema: &IrModule, locale: &IrModule) -> PluralCategoryDemand {
+    let lowered;
+    let locale = if module_uses_inline_functions(locale) {
+        lowered = crate::lower_inline_functions(schema, locale);
+        &lowered
+    } else {
+        locale
+    };
     let mut demand = PluralCategoryDemand::default();
-    if locale
+    let mut uses = SelectorUses::new(locale);
+    let mut texts = locale
         .variables()
         .iter()
-        .any(|variable| text_requires_plural(&variable.value, &BTreeMap::new()))
+        .map(|variable| &variable.value)
+        .chain(
+            locale
+                .messages()
+                .iter()
+                .filter_map(|message| message.body.as_ref()),
+        );
+    if texts.any(|text| uses.text_exposes_category(text))
+        || locale
+            .functions()
+            .iter()
+            .any(|function| uses.branches_expose_category(&function.branches))
     {
         return PluralCategoryDemand::Full;
     }
-    for message in locale.messages() {
-        let context = schema
-            .messages()
-            .iter()
-            .find(|signature| signature.name == message.name)
-            .map(|signature| {
-                signature
-                    .parameters
-                    .iter()
-                    .map(|parameter| (parameter.name.clone(), parameter.ty.clone()))
-                    .collect()
-            })
-            .unwrap_or_default();
-        if message
-            .body
-            .as_ref()
-            .is_some_and(|body| text_requires_plural(body, &context))
-        {
-            return PluralCategoryDemand::Full;
+    for form in locale.forms() {
+        for variant in &form.variants {
+            demand.entries(&variant.entries, &mut uses);
         }
     }
+    // Scan callers before dispatch plans so a later function or form can
+    // classify an argument for an earlier declaration.
     for function in locale.functions() {
-        let context = parameter_context(&function.parameters);
-        if function
-            .branches
-            .iter()
-            .any(|branch| function_branch_requires_plural(branch, &context))
-        {
-            return PluralCategoryDemand::Full;
-        }
         let plan = function_dispatch_plan(
             &function.parameters,
             &function.branches,
@@ -165,13 +163,8 @@ pub fn plural_category_demand(schema: &IrModule, locale: &IrModule) -> PluralCat
             |text| text.parts.clone(),
         );
         demand.record(&plan, &|index| {
-            index.is_some_and(|index| function.parameters[index].ty == "Plural")
+            index.is_some_and(|index| uses.observes_category(function, index))
         });
-    }
-    for form in locale.forms() {
-        for variant in &form.variants {
-            demand.entries(&variant.entries);
-        }
     }
     demand
 }

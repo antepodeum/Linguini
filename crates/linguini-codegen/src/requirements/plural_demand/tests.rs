@@ -31,6 +31,30 @@ fn selector_demand_unions_dimensions_and_preserves_observable_categories() {
 }
 
 #[test]
+fn explicit_categories_follow_selector_positions_without_narrowing_payloads() {
+    let schema = lower_schema_typed(&parse_schema("root(value: Number)\n").unwrap());
+    for (source, expected) in [
+        ("fn Select(Plural) { one => One\n _ => More\n}\nroot = {Select(Plural(value))}\n", Some(vec!["one"])),
+        ("root = {fn(Plural(value)) { few => Few\n _ => More\n}}\n", Some(vec!["few"])),
+        ("root = {fn(Plural(value)) { one => Same\n _ => Same\n}}\n", Some(vec![])),
+        ("root = {fn(Plural(value)) { one => One\n}}\n", None),
+        ("root = {fn(Plural(value)) { other => Other\n _ => Default\n}}\n", None),
+        ("root = {fn(copy: Plural(value)) { _ => {copy}\n}}\n", None),
+        ("fn Echo(payload: Plural) { _ => {payload}\n}\nroot = {Echo(Plural(value))}\n", None),
+        ("fn Select(Plural) { one => One\n _ => More\n}\nroot = {Select(Plural(value))}|{Plural(value)}\n", None),
+        ("root = {unknown(Plural(value))}\n", None),
+    ] {
+        let locale = lower_locale_typed(&parse_locale(source).unwrap());
+        let expected = expected.map_or(PluralCategoryDemand::Full, |keys| {
+            PluralCategoryDemand::Categories(keys.into_iter().map(String::from).collect())
+        });
+        for module in [&*locale, &crate::lower_inline_functions(&schema, &locale)] {
+            assert_eq!(plural_category_demand(&schema, module), expected, "{source}");
+        }
+    }
+}
+
+#[test]
 fn equal_fallbacks_need_validation_but_no_numeric_category() {
     let locale = lower_locale_typed(&parse_locale("root = same\n").unwrap());
     let text = locale.messages()[0].body.clone().unwrap();

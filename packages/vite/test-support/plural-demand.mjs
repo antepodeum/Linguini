@@ -35,6 +35,9 @@ locale_loading = "dynamic"
 enum Fruit { apple }
 enum Callable { entry }
 one(value: Number)
+forwarded(value: Number)
+inline(value: Number)
+exposed(value: Number)
 few(value: Number)
 equal(value: Number)
 category(value: Number)
@@ -54,6 +57,7 @@ fn Few(Plural) {
  few => FEW_SELECTED
  _ => FEW_FALLBACK
 }
+fn Echo(value: Plural) { _ => {value} }
 fn Equal(Plural) {
  one => EQUAL_RESULT
  few => EQUAL_RESULT
@@ -77,6 +81,12 @@ impl Callable { entry {
  _ => DIRECT_FALLBACK
 } }
 one = {One(value)}
+forwarded = {One(Plural(value))}
+inline = {fn(Plural(value)) {
+ one => INLINE_ONE
+ _ => INLINE_REST
+}}
+exposed = {Echo(Plural(value))}
 few = {Few(value)}
 equal = {Equal(value)}
 category = {Plural(value)}
@@ -91,6 +101,8 @@ unused = UNUSED_MESSAGE
     await writeFile(path.join(root,"locales/main/fr.lgl"),"literal = STATIC_FR\n");
     const selections = [
       ["one",["one","number"]],
+      ["selectors",["forwarded","inline"]],
+      ["observable",["forwarded","exposed"]],
       ["mixed",["one","few","named","direct"]],
       ["equal",["equal"]],
       ["public",["one","category"]],
@@ -119,6 +131,9 @@ unused = UNUSED_MESSAGE
     assert.ok(pluralRuntimes.has("ru-RU"));
     assert.equal(pluralRuntimes.get("ru").messages.get("main.category"),null);
     assert.deepEqual(pluralRuntimes.get("ru").messages.get("main.one"),["one"]);
+    assert.deepEqual(pluralRuntimes.get("ru").messages.get("main.forwarded"),["one"]);
+    assert.deepEqual(pluralRuntimes.get("ru").messages.get("main.inline"),["one"]);
+    assert.equal(pluralRuntimes.get("ru").messages.get("main.exposed"),null);
     assert.deepEqual(pluralRuntimes.get("ru").messages.get("main.equal"),[]);
     const names = [...messages.keys()].sort();
     const reference = new Map();
@@ -167,6 +182,12 @@ unused = UNUSED_MESSAGE
         if (!legacy && !minify && page === "mixed" && locale.startsWith("ru")) {
           assert.equal((code.match(/function pluralRu(?:Ru)?\(/g) ?? []).length,1,"mixed selectors share one classifier");
           assert.doesNotMatch(code,/EXPLICIT_OTHER|return "many"/);
+        }
+        if (!legacy && !minify && page === "selectors" && locale.startsWith("ru")) {
+          assert.match(code,/INLINE_ONE/);
+          assert.match(code,/ONE_SELECTED/);
+          assert.doesNotMatch(code,/return "few"|return "many"/);
+          assert.equal((code.match(/function pluralRu(?:Ru)?\(/g) ?? []).length,1);
         }
         if (page === "literal") assert.doesNotMatch(code,/8192|BigInt|plural|parseGeneratedDecimal/);
         if (!legacy && !minify && page === "equal") {
