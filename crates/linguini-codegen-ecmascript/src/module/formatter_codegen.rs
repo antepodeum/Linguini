@@ -183,6 +183,7 @@ struct DateHelperRequirements {
 struct DateTables {
     symbols: std::collections::BTreeMap<String, Vec<&'static str>>,
     zones: Vec<(linguini_codegen::ZoneOffsetPlan, String)>,
+    schedules: Vec<(linguini_codegen::ZoneNameSchedule, String)>,
 }
 
 impl DateTables {
@@ -299,7 +300,7 @@ fn project_date_parts(
     let fields = &plan.fields;
     let shifted_fields = plan.offset_fields();
     let offset = offset_context(plan, false);
-    let (zone, zone_source) = plan
+    let (zone, mut zone_source) = plan
         .zone_offsets
         .as_ref()
         .map(|plan| {
@@ -356,10 +357,13 @@ fn project_date_parts(
     let julian_day = fields.contains(&Field::JulianDay);
     helpers.timestamp = julian_day
         || zone.is_some()
-        || plan
-            .parts
-            .iter()
-            .any(|part| matches!(part, linguini_codegen::DateFormatPart::ZoneName(_)));
+        || plan.parts.iter().any(|part| {
+            matches!(
+                part,
+                linguini_codegen::DateFormatPart::ZoneName(_)
+                    | linguini_codegen::DateFormatPart::ZoneSchedule(_)
+            )
+        });
     helpers.date_coercion = !helpers.timestamp;
     let minus_sign =
         (helpers.week_year.is_some() || signed_calendar_year || extended_year || julian_day).then(
@@ -373,9 +377,12 @@ fn project_date_parts(
         || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::WeekYear && field.width > 1));
     let japanese = helpers.japanese;
     let milliseconds_in_day = fields.contains(&Field::MillisecondOfDay);
+    let needs_schedule_year = plan.parts.iter().any(|part| {
+        matches!(part, linguini_codegen::DateFormatPart::ZoneSchedule(schedule) if schedule.cycle.is_some())
+    });
     let clock = context! {
         offset,
-        uses_date => fields.len() > usize::from(julian_day) || plan.zone_offsets.as_ref().is_some_and(|offsets| offsets.recurring.is_some()),
+        uses_date => needs_schedule_year || fields.len() > usize::from(julian_day) || plan.zone_offsets.as_ref().is_some_and(|offsets| offsets.recurring.is_some()),
         julian_day,
         julian_day_epoch => linguini_codegen::JULIAN_DAY_UNIX_EPOCH,
         timestamp_offset => i64::from(plan.utc_offset.minutes().unsigned_abs()) * 60_000,
@@ -424,6 +431,16 @@ fn project_date_parts(
                 parts.push(date_fields::DateExpression::plain(date_zone::name(
                     intervals,
                 )));
+                continue;
+            }
+            linguini_codegen::DateFormatPart::ZoneSchedule(schedule) => {
+                let expression = date_zone::schedule(
+                    schedule,
+                    name,
+                    &mut shared_tables.schedules,
+                    &mut zone_source,
+                );
+                parts.push(date_fields::DateExpression::plain(expression));
                 continue;
             }
             linguini_codegen::DateFormatPart::Field(field) => field,

@@ -1,0 +1,875 @@
+{
+  "oracle": "ICU 78.3, tests/support/date-skeleton-oracle.cpp --time-zone",
+  "cases": [
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1729987199999,
+          "expected": "Central European Time"
+        },
+        {
+          "input": 1729987200000,
+          "expected": "Central European Time (Germany)"
+        },
+        {
+          "input": 1729990799999,
+          "expected": "Central European Time (Germany)"
+        },
+        {
+          "input": 1729990800000,
+          "expected": "Central European Time"
+        },
+        {
+          "input": 16751404799999,
+          "expected": "Central European Time"
+        },
+        {
+          "input": 16751404800000,
+          "expected": "Central European Time (Germany)"
+        },
+        {
+          "input": 16751408399999,
+          "expected": "Central European Time (Germany)"
+        },
+        {
+          "input": 16751408400000,
+          "expected": "Central European Time"
+        }
+      ]
+    },
+    {
+      "locale": "de",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1729987199999,
+          "expected": "Mitteleuropäische Zeit"
+        },
+        {
+          "input": 1729987200000,
+          "expected": "Mitteleuropäische Zeit"
+        },
+        {
+          "input": 1729990799999,
+          "expected": "Mitteleuropäische Zeit"
+        },
+        {
+          "input": 1729990800000,
+          "expected": "Mitteleuropäische Zeit"
+        },
+        {
+          "input": 16751404799999,
+          "expected": "Mitteleuropäische Zeit"
+        },
+        {
+          "input": 16751404800000,
+          "expected": "Mitteleuropäische Zeit"
+        },
+        {
+          "input": 16751408399999,
+          "expected": "Mitteleuropäische Zeit"
+        },
+        {
+          "input": 16751408400000,
+          "expected": "Mitteleuropäische Zeit"
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1729987199999,
+          "expected": "中央ヨーロッパ時間"
+        },
+        {
+          "input": 1729987200000,
+          "expected": "中央ヨーロッパ時間（ドイツ）"
+        },
+        {
+          "input": 1729990799999,
+          "expected": "中央ヨーロッパ時間（ドイツ）"
+        },
+        {
+          "input": 1729990800000,
+          "expected": "中央ヨーロッパ時間"
+        },
+        {
+          "input": 16751404799999,
+          "expected": "中央ヨーロッパ時間"
+        },
+        {
+          "input": 16751404800000,
+          "expected": "中央ヨーロッパ時間（ドイツ）"
+        },
+        {
+          "input": 16751408399999,
+          "expected": "中央ヨーロッパ時間（ドイツ）"
+        },
+        {
+          "input": 16751408400000,
+          "expected": "中央ヨーロッパ時間"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Europe/Berlin",
+        "skeleton": "Hmvvvv"
+      },
+      "icu_pattern": "HH:mm vvvv",
+      "samples": [
+        {
+          "input": 1729987199999,
+          "expected": "01:59 Central European Time"
+        },
+        {
+          "input": 1729987200000,
+          "expected": "02:00 Central European Time (Germany)"
+        },
+        {
+          "input": 1729990799999,
+          "expected": "02:59 Central European Time (Germany)"
+        },
+        {
+          "input": 1729990800000,
+          "expected": "02:00 Central European Time"
+        },
+        {
+          "input": 16751404799999,
+          "expected": "01:59 Central European Time"
+        },
+        {
+          "input": 16751404800000,
+          "expected": "02:00 Central European Time (Germany)"
+        },
+        {
+          "input": 16751408399999,
+          "expected": "02:59 Central European Time (Germany)"
+        },
+        {
+          "input": 16751408400000,
+          "expected": "02:00 Central European Time"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Tijuana",
+        "skeleton": "v"
+      },
+      "icu_pattern": "v",
+      "samples": [
+        {
+          "input": 1173607199999,
+          "expected": "PT"
+        },
+        {
+          "input": 1173607200000,
+          "expected": "PT"
+        },
+        {
+          "input": 1173610799999,
+          "expected": "PT"
+        },
+        {
+          "input": 1173610800000,
+          "expected": "PT (Mexico)"
+        },
+        {
+          "input": 1193561999999,
+          "expected": "PT"
+        },
+        {
+          "input": 1193562000000,
+          "expected": "PT (Mexico)"
+        },
+        {
+          "input": 1193565599999,
+          "expected": "PT (Mexico)"
+        },
+        {
+          "input": 1193565600000,
+          "expected": "PT (Mexico)"
+        },
+        {
+          "input": 1194166799999,
+          "expected": "PT (Mexico)"
+        },
+        {
+          "input": 1194166800000,
+          "expected": "PT"
+        },
+        {
+          "input": 1194170399999,
+          "expected": "PT"
+        },
+        {
+          "input": 1194170400000,
+          "expected": "PT"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Tijuana",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1173607199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1173607200000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1173610799999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1173610800000,
+          "expected": "Pacific Time (Mexico)"
+        },
+        {
+          "input": 1193561999999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1193562000000,
+          "expected": "Pacific Time (Mexico)"
+        },
+        {
+          "input": 1193565599999,
+          "expected": "Pacific Time (Mexico)"
+        },
+        {
+          "input": 1193565600000,
+          "expected": "Pacific Time (Mexico)"
+        },
+        {
+          "input": 1194166799999,
+          "expected": "Pacific Time (Mexico)"
+        },
+        {
+          "input": 1194166800000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1194170399999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1194170400000,
+          "expected": "Pacific Time"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/Tijuana",
+        "skeleton": "v"
+      },
+      "icu_pattern": "v",
+      "samples": [
+        {
+          "input": 1173607199999,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1173607200000,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1173610799999,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1173610800000,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1193561999999,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1193562000000,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1193565599999,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1193565600000,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1194166799999,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1194166800000,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1194170399999,
+          "expected": "heure : Tijuana"
+        },
+        {
+          "input": 1194170400000,
+          "expected": "heure : Tijuana"
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "arguments": {
+        "time_zone": "America/Tijuana",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1173607199999,
+          "expected": "heure du Pacifique nord-américain"
+        },
+        {
+          "input": 1173607200000,
+          "expected": "heure du Pacifique nord-américain"
+        },
+        {
+          "input": 1173610799999,
+          "expected": "heure du Pacifique nord-américain"
+        },
+        {
+          "input": 1173610800000,
+          "expected": "heure du Pacifique nord-américain (Mexique)"
+        },
+        {
+          "input": 1193561999999,
+          "expected": "heure du Pacifique nord-américain"
+        },
+        {
+          "input": 1193562000000,
+          "expected": "heure du Pacifique nord-américain (Mexique)"
+        },
+        {
+          "input": 1193565599999,
+          "expected": "heure du Pacifique nord-américain (Mexique)"
+        },
+        {
+          "input": 1193565600000,
+          "expected": "heure du Pacifique nord-américain (Mexique)"
+        },
+        {
+          "input": 1194166799999,
+          "expected": "heure du Pacifique nord-américain (Mexique)"
+        },
+        {
+          "input": 1194166800000,
+          "expected": "heure du Pacifique nord-américain"
+        },
+        {
+          "input": 1194170399999,
+          "expected": "heure du Pacifique nord-américain"
+        },
+        {
+          "input": 1194170400000,
+          "expected": "heure du Pacifique nord-américain"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Detroit",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 127832399999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 127832400000,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 127835999999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 127836000000,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1730609999999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1730610000000,
+          "expected": "Eastern Time (Detroit)"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "Eastern Time (Detroit)"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 16752027599999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 16752027600000,
+          "expected": "Eastern Time (Detroit)"
+        },
+        {
+          "input": 16752031199999,
+          "expected": "Eastern Time (Detroit)"
+        },
+        {
+          "input": 16752031200000,
+          "expected": "Eastern Time"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Vancouver",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1798765199999,
+          "expected": "Pacific Time (Canada)"
+        },
+        {
+          "input": 1798765200000,
+          "expected": "Pacific Time (Canada)"
+        },
+        {
+          "input": 1798768799999,
+          "expected": "Pacific Time (Canada)"
+        },
+        {
+          "input": 1798768800000,
+          "expected": "Pacific Time (Canada)"
+        },
+        {
+          "input": 1814403599999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814403600000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814407199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814407200000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16725229199999,
+          "expected": "Pacific Time (Canada)"
+        },
+        {
+          "input": 16725229200000,
+          "expected": "Pacific Time (Canada)"
+        },
+        {
+          "input": 16725232799999,
+          "expected": "Pacific Time (Canada)"
+        },
+        {
+          "input": 16725232800000,
+          "expected": "Pacific Time (Canada)"
+        },
+        {
+          "input": 16740867599999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740867600000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740871199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740871200000,
+          "expected": "Pacific Time"
+        }
+      ]
+    },
+    {
+      "locale": "en-CA",
+      "arguments": {
+        "time_zone": "America/Vancouver",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1798765199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1798765200000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1798768799999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1798768800000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814403599999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814403600000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814407199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814407200000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16725229199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16725229200000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16725232799999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16725232800000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740867599999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740867600000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740871199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740871200000,
+          "expected": "Pacific Time"
+        }
+      ]
+    },
+    {
+      "locale": "en-CA",
+      "arguments": {
+        "time_zone": "America/Los_Angeles",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1798765199999,
+          "expected": "Pacific Time (United States)"
+        },
+        {
+          "input": 1798765200000,
+          "expected": "Pacific Time (United States)"
+        },
+        {
+          "input": 1798768799999,
+          "expected": "Pacific Time (United States)"
+        },
+        {
+          "input": 1798768800000,
+          "expected": "Pacific Time (United States)"
+        },
+        {
+          "input": 1814403599999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814403600000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814407199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 1814407200000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16725229199999,
+          "expected": "Pacific Time (United States)"
+        },
+        {
+          "input": 16725229200000,
+          "expected": "Pacific Time (United States)"
+        },
+        {
+          "input": 16725232799999,
+          "expected": "Pacific Time (United States)"
+        },
+        {
+          "input": 16725232800000,
+          "expected": "Pacific Time (United States)"
+        },
+        {
+          "input": 16740867599999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740867600000,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740871199999,
+          "expected": "Pacific Time"
+        },
+        {
+          "input": 16740871200000,
+          "expected": "Pacific Time"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Asia/Beirut",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1711835999999,
+          "expected": "Eastern European Time"
+        },
+        {
+          "input": 1711836000000,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 1711839599999,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 1711839600000,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 1729976399999,
+          "expected": "Eastern European Time"
+        },
+        {
+          "input": 1729976400000,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 1729979999999,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 1729980000000,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 16751393999999,
+          "expected": "Eastern European Time"
+        },
+        {
+          "input": 16751394000000,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 16751397599999,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 16751397600000,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 16751408399999,
+          "expected": "Eastern European Time (Lebanon)"
+        },
+        {
+          "input": 16751408400000,
+          "expected": "Eastern European Time"
+        },
+        {
+          "input": 16751411999999,
+          "expected": "Eastern European Time"
+        },
+        {
+          "input": 16751412000000,
+          "expected": "Eastern European Time"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "Australia/Hobart",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1098233999999,
+          "expected": "Australian Eastern Time (Hobart)"
+        },
+        {
+          "input": 1098234000000,
+          "expected": "Australian Eastern Time (Hobart)"
+        },
+        {
+          "input": 1098237599999,
+          "expected": "Australian Eastern Time (Hobart)"
+        },
+        {
+          "input": 1098237600000,
+          "expected": "Australian Eastern Time (Hobart)"
+        },
+        {
+          "input": 1712415599999,
+          "expected": "Australian Eastern Time"
+        },
+        {
+          "input": 1712415600000,
+          "expected": "Australian Eastern Time (Hobart)"
+        },
+        {
+          "input": 1712419199999,
+          "expected": "Australian Eastern Time (Hobart)"
+        },
+        {
+          "input": 1712419200000,
+          "expected": "Australian Eastern Time"
+        },
+        {
+          "input": 16733228399999,
+          "expected": "Australian Eastern Time"
+        },
+        {
+          "input": 16733228400000,
+          "expected": "Australian Eastern Time (Hobart)"
+        },
+        {
+          "input": 16733231999999,
+          "expected": "Australian Eastern Time (Hobart)"
+        },
+        {
+          "input": 16733232000000,
+          "expected": "Australian Eastern Time"
+        }
+      ]
+    },
+    {
+      "locale": "en",
+      "arguments": {
+        "time_zone": "America/Indianapolis",
+        "skeleton": "vvvv"
+      },
+      "icu_pattern": "vvvv",
+      "samples": [
+        {
+          "input": 1128128399999,
+          "expected": "Eastern Time (Indianapolis)"
+        },
+        {
+          "input": 1128128400000,
+          "expected": "Eastern Time (Indianapolis)"
+        },
+        {
+          "input": 1128131999999,
+          "expected": "Eastern Time (Indianapolis)"
+        },
+        {
+          "input": 1128132000000,
+          "expected": "Eastern Time (Indianapolis)"
+        },
+        {
+          "input": 1151715599999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1151715600000,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1151719199999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1151719200000,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1730609999999,
+          "expected": "Eastern Time"
+        },
+        {
+          "input": 1730610000000,
+          "expected": "Eastern Time (Indianapolis)"
+        },
+        {
+          "input": 1730613599999,
+          "expected": "Eastern Time (Indianapolis)"
+        },
+        {
+          "input": 1730613600000,
+          "expected": "Eastern Time"
+        }
+      ]
+    }
+  ]
+}

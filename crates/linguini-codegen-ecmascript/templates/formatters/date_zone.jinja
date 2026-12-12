@@ -1,10 +1,9 @@
+{% from "formatters/date_zone_history" import march_day, search -%}
 {% macro recurrence(rule, indent) -%}
 {{ indent }}const year = date.getUTCFullYear();
-{{ indent }}const previousYear = year - 1;
-{{ indent }}const leapDay = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 1 : 0;
-{{ indent }}const yearStart = previousYear * 365 + Math.floor(previousYear / 4) - Math.floor(previousYear / 100) + Math.floor(previousYear / 400) - 719162 + leapDay;
+{{ indent }}const march = {{ march_day() }};
 {% for name, transition in [('start', rule.start), ('end', rule.end)] %}
-{{ indent }}const {{ name }}Anchor = yearStart + {{ transition.anchor_day }};
+{{ indent }}const {{ name }}Anchor = march{% if transition.march_anchor %} + {{ transition.march_anchor }}{% endif %};
 {% if transition.last_week %}
 {{ indent }}const {{ name }}Day = {{ name }}Anchor - ((({{ name }}Anchor + {{ 4 - transition.weekday }}) % 7 + 7) % 7);
 {% else %}
@@ -28,14 +27,7 @@ function {{ name }}(timestamp{% if recurring %}, date{% endif %}) {
 {% endif %}{{ recurrence(recurring, '    ') }}
   }
 {% endif %}{% endif %}{% if not recurring or recurring.first is not none %}{% if changes|length > 2 %}{% if scaled_history %}  const transitionTime = timestamp / {{ history_unit_ms }};
-{% endif %}  let lower = 0;
-  let upper = {{ changes|length }};
-  while (lower < upper) {
-    const middle = (lower + upper) >>> 1;
-    if ({{ 'transitionTime' if scaled_history else 'unixSeconds' }} < {{ name }}_transitions[middle * 2 + 1]) upper = middle;
-    else lower = middle + 1;
-  }
-  return {{ name }}_transitions[lower * 2];
+{% endif %}{{ search(name ~ '_transitions', changes|length, 'transitionTime' if scaled_history else 'unixSeconds') }}  return {{ name }}_transitions[lower * 2];
 {% else %}{% for change in changes|reverse %}  if (unixSeconds >= {{ change.time }}) return {{ change.offset }};
 {% endfor %}  return {{ initial }};
 {% endif %}{% endif %}}

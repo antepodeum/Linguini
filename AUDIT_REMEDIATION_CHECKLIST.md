@@ -199,8 +199,8 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       ISO, Buddhist, ROC, and Japanese styles and supported skeleton matches now compile to selected
       operations and literals. Fixed UTC offsets and named IANA offsets compile through the
       shared request plan. Specific and generic names use pinned metazone periods and
-      locale data. General closest matching, further calendars, and disambiguation of
-      generic names across locations remain open.
+      locale data. The compiler compares regional clocks for generic names.
+      General closest matching and further calendars remain open.
 - [x] #10 — Keep builds hermetic. Rust compilation consumes checked-in, hash-verified CLDR
       artifacts. The site regenerates localization output through the workspace compiler during
       builds; CI uses the same source build. Application-generated JavaScript, declarations,
@@ -429,7 +429,10 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
       The planner merges those periods with observed IANA transitions, including
       daylight status changes at a constant offset. The native preview and six source
       paths match 221 ICU outcomes. Generic names that require only a date cutoff
-      omit the offset table. Cross-location disambiguation remains open.
+      omit the offset table. Generic names compare the reference zone at local wall
+      time and retain only observable label changes. A further 180 ICU cases cover
+      regional preferences, repeated and skipped hours, and future rules. A 400-year
+      check covers recurring qualifiers in Berlin, Detroit, and Hobart.
       Textual weekday aliases follow the selected pattern's grammatical context.
       Editor completion covers all 18 weekday widths. Native previews and six source
       paths match 126 ICU outcomes in seven locales using pinned date/time joins.
@@ -2483,6 +2486,9 @@ remain part of OPT-A1–A6 and MOD-A4–A5; the inventory is not a completion re
       ownership evidence. Feature breadth (#9/#158/#178), finer specialization (OPT-A2/A4/A7),
       and composed-page/SSR delivery retain their separate open criteria.
 - [-] OPT-A2 — Emit specialized formatter implementations for the actual statically used requests.
+      Regional name schedules retain only observable labels and fold history into
+      annual rules after matching every transition. Fifteen Vite 7/8 consumers match
+      over 21 million hourly results. Twenty-four bundles shrink and six hold steady.
       Partial clocks retain only observable time-zone changes. The shared plan matches
       the pinned database at every historic boundary and through a 400-year cycle.
       New York `ms` saves 758/743 Brotli bytes on Vite 7/8. Adding `XXX` retains

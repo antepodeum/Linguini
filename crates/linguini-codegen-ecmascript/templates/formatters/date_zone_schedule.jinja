@@ -1,0 +1,31 @@
+{% from "formatters/date_zone_history" import march_day, search -%}
+const {{ name }}_labels = [{% for label in labels %}{{ label|js }}{{ ", " if not loop.last }}{% endfor %}];
+{% if changes|length > 2 %}const {{ name }}_history = [{{ initial }}{% for time, slot in changes %}, {{ time }}, {{ slot }}{% endfor %}];
+{% endif %}{% if cycle %}{% if cycle.starts is defined %}const {{ name }}_starts = [{{ cycle.starts|join(", ") }}];
+{% else %}const {{ name }}_annual = [
+{% for row in cycle.rows %}  [{{ row|join(", ") }}],
+{% endfor %}];
+{% endif %}{% endif %}/**
+ * @param {number} timestamp
+{% if cycle %} * @param {Date} date
+{% endif %} * @returns {string}
+ */
+function {{ name }}(timestamp{% if cycle %}, date{% endif %}) {
+{% if cycle %}  if (timestamp >= {{ cycle.from }}) {
+    const year = date.getUTCFullYear();
+    const march = {{ march_day() }};
+    const weekday = (march + 4) % 7;
+    const seconds = timestamp / 1000 - march * 86400;
+{% if cycle.starts is defined %}    const start = {{ name }}_starts[weekday];
+    return {{ name }}_labels[seconds >= start && seconds < start + {{ cycle.duration }} ? {{ cycle.alternate }} : {{ cycle.initial }}];
+{% else %}    const changes = {{ name }}_annual[weekday];
+    let slot = {{ cycle.initial }};
+    for (let i = 0; i < changes.length && seconds >= changes[i]; i += 2) slot = changes[i + 1];
+    return {{ name }}_labels[slot];
+{% endif %}  }
+{% endif %}{% if changes|length > 2 %}  const time = timestamp / {{ unit_ms }};
+{{ search(name ~ '_history', changes|length, 'time') }}  return {{ name }}_labels[{{ name }}_history[lower * 2]];
+{% else %}{% for time, slot in changes|reverse %}  if (timestamp >= {{ time * unit_ms }}) return {{ name }}_labels[{{ slot }}];
+{% endfor %}  return {{ name }}_labels[{{ initial }}];
+{% endif %}}
+{{ "\n" -}}

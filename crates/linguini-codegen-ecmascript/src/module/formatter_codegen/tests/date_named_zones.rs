@@ -84,6 +84,52 @@ console.log([1710053999999, 1710054000000].map(t => [{short}(t), {long}(t)].join
 }
 
 #[test]
+fn generic_zone_labels_share_only_observable_changes() {
+    let requests = ["vvvv", "Hmvvvv"].map(|skeleton| {
+        request(
+            IrFormatterKind::Date,
+            &[("skeleton", skeleton), ("time_zone", "Europe/Berlin")],
+        )
+    });
+    let generic = formatter_data_declaration("en", &requests[..1], true);
+    for unused in [
+        "_offsetSeconds",
+        "Europe/Paris",
+        "Central European Summer",
+        "Intl.",
+        "_annual",
+    ] {
+        assert!(!generic.contains(unused), "{unused}");
+    }
+    let source = formatter_data_declaration("en", &requests, true);
+    assert_eq!(source.matches("Central European Time (Germany)").count(), 1);
+    assert_eq!(source.matches("_starts = [").count(), 1);
+    let [label, clock] = requests.each_ref().map(formatter_binding);
+    // At the Unix epoch Berlin had no nearby daylight-saving transition.
+    assert_eq!(
+        execute(&format!("{generic}\nconsole.log({label}(0));")),
+        "Central European Standard Time"
+    );
+    assert_eq!(
+        execute(&format!(
+            r#"{source}
+console.log([1729987200000, 1729990800000].map(t => [{label}(t), {clock}(t)].join('/')).join('|'));"#
+        )),
+        "Central European Time (Germany)/02:00 Central European Time (Germany)|Central European Time/02:00 Central European Time"
+    );
+    let local = formatter_data_declaration("de", &requests[..1], true);
+    for unused in [
+        "_starts",
+        "_history",
+        "Deutschland)",
+        "_offsetSeconds",
+        "getUTCFullYear",
+    ] {
+        assert!(!local.contains(unused), "{unused}");
+    }
+}
+
+#[test]
 fn partial_clocks_keep_only_observable_offset_changes() {
     let clock = |zone, skeleton| {
         request(

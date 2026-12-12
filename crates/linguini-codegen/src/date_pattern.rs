@@ -13,13 +13,14 @@ mod skeleton;
 pub(crate) use append::week_pattern as append_week_pattern;
 mod zone;
 pub(crate) use zone::ResolvedZone;
-pub use zone::ZoneNameInterval;
+pub use zone::{ZoneNameCycle, ZoneNameInterval, ZoneNameSchedule};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DatePatternPart {
     Literal(String),
     OffsetLiteral(Vec<(i32, String)>),
     ZoneName(Vec<ZoneNameInterval>),
+    ZoneSchedule(ZoneNameSchedule),
     Field { kind: Field, width: usize },
 }
 

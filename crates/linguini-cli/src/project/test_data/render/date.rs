@@ -113,6 +113,9 @@ fn format_date_input(
     for part in &plan.parts {
         match part {
             DateFormatPart::Literal(value) => output.push_str(value),
+            DateFormatPart::ZoneSchedule(schedule) => {
+                output.push_str(schedule.label(instant.unix_seconds(), instant.year));
+            }
             DateFormatPart::ZoneName(intervals) => {
                 let seconds = instant.unix_seconds();
                 let end = intervals.partition_point(|interval| interval.from() <= seconds);

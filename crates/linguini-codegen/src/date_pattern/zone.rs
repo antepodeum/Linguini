@@ -1,7 +1,7 @@
 //! Resolve LDML offset layouts into final literals at build time.
 
 mod names;
-pub use names::ZoneNameInterval;
+pub use names::{ZoneNameCycle, ZoneNameInterval, ZoneNameSchedule};
 
 use crate::{DateFieldKind as Field, ZoneOffsetPlan};
 use linguini_core::formatting::DateZone;

@@ -4,6 +4,13 @@ use linguini_core::formatting::IanaZone;
 use linguini_core::UtcOffset;
 use tz::timezone::{AlternateTime, RuleDay, TransitionRule};
 
+/// March through December occupy the last 306 days of every Gregorian year.
+/// Counting from March 1 incorporates this year's leap day in the division by four.
+pub(crate) fn march_day(year: i32) -> i64 {
+    let year = i64::from(year);
+    year * 365 + year.div_euclid(4) - year.div_euclid(100) + year.div_euclid(400) - 719_468
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct OffsetChange {
     pub unix_seconds: i64,
@@ -48,13 +55,13 @@ impl RecurringTransition {
         })
     }
 
+    /// The same anchor relative to March 1, independent of leap years.
+    pub fn march_anchor(self) -> i32 {
+        i32::from(self.anchor_day) - 59
+    }
+
     pub fn at(self, year: i32) -> i64 {
-        let previous = i64::from(year) - 1;
-        let year_start = previous * 365 + previous.div_euclid(4) - previous.div_euclid(100)
-            + previous.div_euclid(400)
-            - 719_162;
-        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
-        let anchor = year_start + i64::from(self.anchor_day) + i64::from(leap);
+        let anchor = march_day(year) + i64::from(self.march_anchor());
         let weekday = (anchor + 4).rem_euclid(7);
         let target = i64::from(self.weekday);
         let day = if self.last_week {

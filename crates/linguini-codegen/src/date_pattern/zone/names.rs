@@ -1,5 +1,9 @@
 //! Resolve names at the union of CLDR membership and TZif clock/season boundaries.
 
+mod comparison;
+mod schedule;
+pub use schedule::{ZoneNameCycle, ZoneNameSchedule};
+
 use super::{DatePatternError, DatePatternPart, DateZone, ResolvedZone};
 use linguini_cldr::{compiled_time_zone_names, ZoneNameKind, ZoneNameWidth};
 use std::collections::{BTreeMap, BTreeSet};
@@ -64,8 +68,22 @@ impl ResolvedZone {
         let generic = symbol == 'v';
         let location = generic.then(|| self.location_label(locale, 4)).flatten();
         let recurring = self.offsets.as_ref().and_then(|zone| zone.recurring);
-        let (cuts, transitions) =
+        let (mut cuts, mut transitions) =
             observation_times(db, names, recurring, generic).ok_or_else(invalid)?;
+        let comparisons = if generic {
+            comparison::Comparisons::compile(
+                self,
+                locale,
+                names,
+                style,
+                &mut cuts,
+                &mut transitions,
+            )
+            .ok_or_else(invalid)?
+        } else {
+            comparison::Comparisons::default()
+        };
+        let mut qualified = false;
         let mut timeline = Timeline::default();
         let mut fallback = BTreeMap::<i32, String>::new();
         for from in cuts {
@@ -77,6 +95,7 @@ impl ResolvedZone {
             let daylight = period.map_or(time.is_dst(), |period| {
                 period.is_daylight(offset, time.is_dst())
             });
+            let partial;
             let label = if generic {
                 let seasonal = recurring
                     .is_some_and(|rule| rule.first_second.is_none_or(|start| from >= start))
@@ -87,9 +106,20 @@ impl ResolvedZone {
                 let standard = (!daylight && !seasonal)
                     .then(|| names.name(period, style, ZoneNameKind::Standard))
                     .flatten();
-                standard
-                    .or_else(|| names.name(period, style, ZoneNameKind::Generic))
-                    .or(location.as_deref())
+                let general = names.name(period, style, ZoneNameKind::Generic);
+                if let Some(standard) = standard.filter(|name| Some(*name) != general) {
+                    Some(standard)
+                } else if let (Some(period), Some(name)) = (period, general) {
+                    if comparisons.differs(names, period, from, offset, daylight) {
+                        qualified = true;
+                        partial = names.partial_location(period, name);
+                        Some(partial.as_str())
+                    } else {
+                        Some(name)
+                    }
+                } else {
+                    general.or(location.as_deref())
+                }
             } else {
                 let kind = if daylight {
                     ZoneNameKind::Daylight
@@ -109,6 +139,11 @@ impl ResolvedZone {
                 },
             };
             timeline.record(from, offset, label);
+        }
+        if qualified {
+            let year = comparisons.first_year.ok_or_else(invalid)?;
+            let schedule = ZoneNameSchedule::compile(timeline.runs, year).ok_or_else(invalid)?;
+            return Ok(Some(DatePatternPart::ZoneSchedule(schedule)));
         }
         Ok(Some(timeline.finish(recurring.is_some())))
     }
@@ -148,13 +183,7 @@ fn observation_times(
                 .map(|date| date.year())
                 .ok()
         };
-        for year in year(first)?..=year(last.max(first))? + 1 {
-            transitions.extend(
-                [rule.start.at(year), rule.end.at(year)]
-                    .into_iter()
-                    .filter(|&t| t >= first),
-            );
-        }
+        comparison::extend_seasons(&mut transitions, rule, year(last.max(first))? + 1)?;
     }
     cuts.extend(transitions.iter().copied());
     if generic {
@@ -240,6 +269,65 @@ mod tests {
     use linguini_core::formatting::IanaZone;
 
     #[test]
+    fn generic_zone_schedules_cover_pinned_zones_and_a_full_calendar_cycle() {
+        let mut schedules = 0;
+        for &name in IanaZone::names() {
+            let Some(DateZone::Named(id)) = DateZone::parse(name) else {
+                continue;
+            };
+            let zone = ResolvedZone::new(DateZone::Named(id)).unwrap();
+            for width in [1, 4] {
+                let part = zone
+                    .display_name("en", 'v', width)
+                    .unwrap_or_else(|error| panic!("{name} width {width}: {error}"));
+                let Some(DatePatternPart::ZoneSchedule(schedule)) = part else {
+                    continue;
+                };
+                schedules += 1;
+                assert!(
+                    schedule
+                        .history
+                        .windows(2)
+                        .all(|pair| { pair[0].0 < pair[1].0 && pair[0].1 != pair[1].1 }),
+                    "{name}"
+                );
+                assert!(schedule.labels.iter().all(|s| !s.is_empty()));
+                if width != 4
+                    || !matches!(
+                        name,
+                        "Europe/Berlin" | "America/Detroit" | "Australia/Hobart"
+                    )
+                {
+                    continue;
+                }
+                // In these pairs the reference has the same annual cutovers. Only
+                // the first occurrence of the repeated hour takes a qualifier.
+                let rule = zone.offsets.as_ref().unwrap().recurring.unwrap();
+                let names = compiled_time_zone_names("en", name).unwrap();
+                let period = names.period_at(rule.end.at(2200)).unwrap();
+                let ordinary = names
+                    .name(Some(period), ZoneNameWidth::Long, ZoneNameKind::Generic)
+                    .unwrap();
+                let qualified = names.partial_location(period, ordinary);
+                for year in 2200..2600 {
+                    let end = rule.end.at(year);
+                    let start = end - i64::from(rule.daylight_seconds - rule.standard_seconds);
+                    for (at, label) in [
+                        (start - 1, ordinary),
+                        (start, &qualified),
+                        (end - 1, &qualified),
+                        (end, ordinary),
+                        (rule.start.at(year), ordinary),
+                    ] {
+                        assert_eq!(schedule.label(at, year), label, "{name} {year} {at}");
+                    }
+                }
+            }
+        }
+        assert!(schedules > 0);
+    }
+
+    #[test]
     fn specific_names_match_the_selected_season_at_zone_and_metazone_boundaries() {
         for &name in IanaZone::names() {
             let Some(DateZone::Named(id)) = DateZone::parse(name) else {
@@ -281,7 +369,9 @@ mod tests {
                         let end = intervals.partition_point(|interval| interval.from <= seconds);
                         intervals[end - 1].label(offset).unwrap()
                     }
-                    DatePatternPart::Field { .. } => unreachable!(),
+                    DatePatternPart::Field { .. } | DatePatternPart::ZoneSchedule(_) => {
+                        unreachable!()
+                    }
                 };
                 assert_eq!(actual, expected, "{name} at {seconds}");
             };

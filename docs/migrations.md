@@ -33,6 +33,9 @@ These fields now use localized names for named zones. To keep displaying a
 localized GMT offset, use `O` or `OOOO`. Rust backends matching `DatePatternPart` or
 `DateFormatPart` must handle `ZoneName`. Select the interval by UTC second, then
 call `label` with the offset in seconds.
+Generic names can now include a country or city during regional clock differences.
+Rust backends must also handle `ZoneSchedule` by passing the UTC second and UTC
+year to `ZoneNameSchedule::label`.
 Minute and second skeletons such as `msXXX` can include a zone without adding an hour.
 Rust consumers of `DatePatternPlan` should use `ZoneOffsetPlan::for_zone` for the
 full UTC offset. A partial clock's plan now retains only the offset components

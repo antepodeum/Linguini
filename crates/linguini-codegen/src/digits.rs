@@ -39,6 +39,9 @@ pub fn can_localize_date_result<'a>(
                 .iter()
                 .any(|(_, value)| contains_digits(value))
         }),
+        crate::DatePatternPart::ZoneSchedule(schedule) => {
+            schedule.labels.iter().any(|label| contains_digits(label))
+        }
         crate::DatePatternPart::Field { .. } => false,
     }) && !textual_symbols.into_iter().any(contains_digits)
 }

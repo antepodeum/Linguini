@@ -71,7 +71,10 @@ For named zones, `compiled_time_zone_names` resolves locale data and metazone pe
 it differs from the requested zone. `partial_location` qualifies the generic name
 with the country's name or the exemplar city in the locale's preferred order.
 The shared planner reduces names to literals, offset choices, or `ZoneNameInterval`
-values when the same offset has different names over time.
+values when the same offset has different names over time. When the generic name
+depends on another location's clock, `ZoneNameSchedule` retains only changes in
+the displayed text. Its optional annual rules use the weekday of March 1 to
+select the transitions that apply in a given year.
 See [UTS #35 v48.2 day-period rules](https://www.unicode.org/reports/tr35/tr35-78/tr35-dates.html#Day_Period_Rules).
 
 Web and framework integrations have separate runtime owners.
@@ -773,7 +776,12 @@ surface. Current guarantees are:
   the compiler, including historical changes and recurring daylight saving. Localized GMT
   labels use the locale's digits and layout. In English, `zzzz` for `America/New_York`
   gives `Eastern Standard Time` in winter and `Eastern Daylight Time` in summer.
-  The generic `vvvv` gives `Eastern Time` in both seasons. A missing specific name uses
+  The generic `vvvv` gives `Eastern Time` in both seasons. A generic name can include
+  a country or city when the regional reference clock disagrees at the same local
+  time. For example, on 11 March 2007, Tijuana continued to use standard time
+  after Los Angeles changed to daylight saving. At noon in Tijuana an English
+  request gives `Pacific Time (Mexico)`.
+  A missing specific name uses
   the localized GMT offset. A missing generic name falls back to the location label,
   then the GMT offset. Before 1970, only explicit zone names and these fallbacks apply.
   `XXXX`, `XXXXX`, `xxxx`, `xxxxx`, and `ZZZZZ` include seconds for

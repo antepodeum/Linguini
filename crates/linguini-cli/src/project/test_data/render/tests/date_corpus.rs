@@ -68,6 +68,16 @@ fn localized_zone_names_match_icu_across_date_fields_and_source_paths() {
 }
 
 #[test]
+fn generic_zone_names_disambiguate_only_when_regional_clocks_disagree() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-zone-qualified.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(&corpus, &["v", "vvvv", "Hmvvvv"]);
+}
+
+#[test]
 fn named_zones_match_icu_across_date_fields_and_source_paths() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

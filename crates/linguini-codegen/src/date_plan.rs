@@ -72,6 +72,7 @@ pub enum DateFormatPart {
     Literal(String),
     OffsetLiteral(Vec<(i32, String)>),
     ZoneName(Vec<crate::ZoneNameInterval>),
+    ZoneSchedule(crate::ZoneNameSchedule),
     Field(DateFieldPlan),
 }
 
@@ -158,7 +159,8 @@ impl DateLiteralChoice {
                     DateFormatPart::Literal(text) => value.push_str(text),
                     DateFormatPart::Field(_)
                     | DateFormatPart::OffsetLiteral(_)
-                    | DateFormatPart::ZoneName(_) => return None,
+                    | DateFormatPart::ZoneName(_)
+                    | DateFormatPart::ZoneSchedule(_) => return None,
                 }
             }
             values.push(value);
@@ -247,7 +249,9 @@ impl DatePatternPlan {
                 DateFormatPart::ZoneName(intervals) => {
                     intervals.iter().any(|interval| interval.labels().len() > 1)
                 }
-                DateFormatPart::Field(_) | DateFormatPart::Literal(_) => false,
+                DateFormatPart::Field(_)
+                | DateFormatPart::Literal(_)
+                | DateFormatPart::ZoneSchedule(_) => false,
             })
         {
             return;
@@ -381,6 +385,10 @@ impl DatePatternPlan {
                 }
                 DatePatternPart::ZoneName(intervals) => {
                     parts.push(DateFormatPart::ZoneName(intervals.clone()));
+                    continue;
+                }
+                DatePatternPart::ZoneSchedule(schedule) => {
+                    parts.push(DateFormatPart::ZoneSchedule(schedule.clone()));
                     continue;
                 }
                 DatePatternPart::Field { kind, width } => (*kind, *width),

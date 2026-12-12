@@ -1,0 +1,11 @@
+{% macro march_day() -%}
+year * 365 + Math.floor(year / 4) - Math.floor(year / 100) + Math.floor(year / 400) - 719468
+{%- endmacro %}
+{% macro search(table, count, time) %}  let lower = 0;
+  let upper = {{ count }};
+  while (lower < upper) {
+    const middle = (lower + upper) >>> 1;
+    if ({{ time }} < {{ table }}[middle * 2 + 1]) upper = middle;
+    else lower = middle + 1;
+  }
+{% endmacro %}

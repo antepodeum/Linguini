@@ -1,6 +1,6 @@
 //! Project the selected zone's offset lookup and labels into authored templates.
 
-use linguini_codegen::{RecurringTransition, ZoneOffsetPlan};
+use linguini_codegen::{RecurringTransition, ZoneNameCycle, ZoneNameSchedule, ZoneOffsetPlan};
 use minijinja::{context, Value};
 
 pub(super) fn share_offset_binding(
@@ -37,7 +37,7 @@ fn render_offset_lookup(name: &str, plan: &ZoneOffsetPlan) -> String {
     let recurring = plan.recurring.map(|rule| {
         let transition = |date: RecurringTransition| {
             context! {
-                anchor_day => date.anchor_day, last_week => date.last_week,
+                march_anchor => date.march_anchor(), last_week => date.last_week,
                 weekday => date.weekday, utc_seconds => date.utc_seconds,
             }
         };
@@ -69,19 +69,78 @@ fn render_offset_lookup(name: &str, plan: &ZoneOffsetPlan) -> String {
         return seconds;
     }
     // Choose the largest unit that preserves every historical cutover exactly.
-    let Some(unit) = [86_400, 3600, 1800, 900, 60].into_iter().find(|&unit| {
-        plan.changes
-            .iter()
-            .all(|change| change.unix_seconds % unit == 0)
-    }) else {
+    let unit = history_unit(plan.changes.iter().map(|change| change.unix_seconds));
+    if unit == 1 {
         return seconds;
-    };
+    }
     let scaled = render(unit);
     if scaled.len() < seconds.len() {
         scaled
     } else {
         seconds
     }
+}
+
+fn history_unit(times: impl Iterator<Item = i64> + Clone) -> i64 {
+    [86_400, 3600, 1800, 900, 60]
+        .into_iter()
+        .find(|&unit| times.clone().all(|time| time % unit == 0))
+        .unwrap_or(1)
+}
+
+fn annual_changes(cycle: &ZoneNameCycle) -> Value {
+    let windows = cycle.changes.each_ref().map(|row| match row.as_slice() {
+        [(start, alternate), (end, normal)] if *normal == cycle.initial => {
+            Some((*start, end - start, *alternate))
+        }
+        _ => None,
+    });
+    let from = cycle.from * 1000;
+    let initial = cycle.initial;
+    if let Some((_, duration, alternate)) = windows[0] {
+        if windows.iter().all(|row| matches!(row, Some((_, width, label)) if *width == duration && *label == alternate)) {
+            let starts = windows.map(|window| window.unwrap().0);
+            return context! {from, initial, starts, duration, alternate};
+        }
+    }
+    let rows = cycle.changes.each_ref().map(|row| {
+        row.iter()
+            .flat_map(|&(time, slot)| [time, slot as i64])
+            .collect::<Vec<_>>()
+    });
+    context! {from, initial, rows}
+}
+
+pub(super) fn schedule(
+    plan: &ZoneNameSchedule,
+    formatter: &str,
+    shared: &mut Vec<(ZoneNameSchedule, String)>,
+    source: &mut String,
+) -> String {
+    let name = if let Some((_, binding)) = shared.iter().find(|(existing, _)| existing == plan) {
+        binding
+    } else {
+        let name = format!("{formatter}_zoneName{}", shared.len());
+        let unit = history_unit(plan.history[1..].iter().map(|&(time, _)| time));
+        let changes = plan.history[1..]
+            .iter()
+            .map(|&(time, slot)| (time / unit, slot))
+            .collect::<Vec<_>>();
+        let cycle = plan.cycle.as_deref().map(annual_changes);
+        source.push_str(&crate::templates::render(
+            "formatters/date_zone_schedule",
+            context! {
+                name, labels => &plan.labels, initial => plan.history[0].1,
+                changes, unit_ms => unit * 1000, cycle,
+            },
+        ));
+        shared.push((plan.clone(), name));
+        &shared.last().unwrap().1
+    };
+    crate::templates::DateFragment::ZoneSchedule
+        .render(context! {name, needs_year => plan.cycle.is_some()})
+        .trim_end()
+        .to_owned()
 }
 
 pub(super) fn name(intervals: &[linguini_codegen::ZoneNameInterval]) -> String {

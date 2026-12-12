@@ -3273,3 +3273,29 @@ Each build bundled nine individual message entry points for seven zones. All
 18,126 results per Vite version matched the previous implementation, including
 both TimeClip limits. The shared planner also checks each historical boundary and
 400 years of future rule boundaries against the pinned time-zone database.
+
+## Regional time-zone names
+
+The compiler compares wall clocks at build time. An English generic name for
+Berlin, for example, needs a country qualifier during the first occurrence of a
+repeated hour. The generated schedule stores only changes in the displayed name.
+An independent corpus of 180 ICU samples caught 71 missing qualifiers per Vite
+version in the previous generator. Both corrected builds matched all 180 samples.
+
+The comparison below starts with the corrected schedules. The optimized builds
+replace a historical year with the annual rule only when its initial label and
+every transition match. Both clock and name calculations count from March 1 to
+avoid a separate leap-day adjustment.
+
+| English consumer | Vite 7.3.3 Brotli bytes | Vite 8.0.13 Brotli bytes |
+| --- | ---: | ---: |
+| Berlin, `vvvv` | 982 → 962 | 949 → 929 |
+| Berlin, `Hmvvvv` | 1,475 → 1,423 | 1,442 → 1,394 |
+| Beirut, `vvvv` | 1,186 → 1,155 | 1,174 → 1,116 |
+| Detroit, `vvvv` | 1,079 → 1,065 | 1,043 → 1,034 |
+
+Fifteen locale, zone, and skeleton combinations were bundled individually for
+each Vite version. Output hashes matched for every UTC hour from 1970 through
+2050, covering 21,301,200 results. Twenty-four bundles shrank and six retained
+their size. This comparison measures the optimization within the corrected
+implementation. Supporting qualifiers costs additional bytes where they occur.
