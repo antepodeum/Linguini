@@ -23,8 +23,10 @@ pub use compiled::{
     compiled_currency_symbol, compiled_currency_unit_forms, compiled_date_formatting,
     compiled_day_period_rules, compiled_number_formatting, compiled_plural_rules,
     compiled_time_zone_city, compiled_time_zone_formatting, compiled_time_zone_id,
-    compiled_time_zone_location, compiled_week_data, compiled_week_data_for_calendar,
-    japanese_era_starts, CompiledPluralCategory, CompiledPluralRules, CLDR_DATA_MANIFEST_JSON,
+    compiled_time_zone_location, compiled_time_zone_names, compiled_week_data,
+    compiled_week_data_for_calendar, japanese_era_starts, CompiledPluralCategory,
+    CompiledPluralRules, MetazonePeriod, TimeZoneNames, ZoneNameKind, ZoneNameWidth,
+    CLDR_DATA_MANIFEST_JSON,
 };
 pub(crate) use compiled::{
     generated_extension_key_alias, generated_extension_type_alias, generated_hour_preferences,

@@ -1,5 +1,6 @@
 //! Compile localized zone labels once per unique locale table.
 
+mod metazones;
 mod regions;
 
 use super::{read_json, CldrSource};
@@ -13,6 +14,8 @@ pub(crate) struct Coverage {
     pub(crate) city_tables: usize,
     pub(crate) region_tables: usize,
     pub(crate) primary_regions: usize,
+    pub(crate) metazone_periods: usize,
+    pub(crate) name_tables: usize,
 }
 
 struct ZoneIndex {
@@ -86,6 +89,7 @@ impl ZoneIndex {
 pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), String> {
     let index = ZoneIndex::new(source)?;
     let regions = regions::Regions::new(source, &index)?;
+    let mut metazones = metazones::Metazones::new(source, &index)?;
     let territory_slots = regions.by_city.iter().map(|slot| match slot {
         Some(id) => quote! { Some(#id) },
         None => quote! { None },
@@ -99,6 +103,7 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
     for locale in source.locales() {
         let json = read_json(&source.dates_main().join(locale).join("timeZoneNames.json"))?;
         let data = &json["main"][locale]["dates"]["timeZoneNames"];
+        metazones.add_locale(locale, data, &index)?;
         let row = index
             .cities(&data["zone"])
             .map_err(|error| format!("{locale}: {error}"))?;
@@ -131,7 +136,10 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
         city_tables: cities.len(),
         region_tables: territory_names.len(),
         primary_regions: regions.territories.len(),
+        metazone_periods: metazones.period_count,
+        name_tables: metazones.table_count(),
     };
+    let metazone_data = metazones.render()?;
     let mut city_arms = Vec::new();
     for (row, locales) in cities {
         let (offsets, names) = pack_names(row)?;
@@ -144,6 +152,7 @@ pub(crate) fn generate(source: &CldrSource) -> Result<(TokenStream, Coverage), S
     }
     Ok((
         quote! {
+            #metazone_data
             const GENERATED_ZONE_TERRITORIES: &[Option<usize>] = &[#(#territory_slots),*];
             fn generated_zone_regions(locale: &str) -> Option<ZoneRegions> {
                 match locale { #(#region_arms)* _ => None }

@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "031782de1837bd1d62d74654ca4fc4e646e4a24de346dcc1c614f8e55b7c6da9"
+        "0ec3fd66b8c618c993c3f4e0443385b7da67209e1513741409e81c2fde185519"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -179,6 +179,8 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     assert_eq!(manifest["coverage"]["time_zone_city_tables"], 192);
     assert_eq!(manifest["coverage"]["time_zone_primary_regions"], 227);
     assert_eq!(manifest["coverage"]["time_zone_region_tables"], 301);
+    assert_eq!(manifest["coverage"]["time_zone_metazone_periods"], 681);
+    assert_eq!(manifest["coverage"]["time_zone_name_tables"], 243);
     assert_eq!(manifest["coverage"]["subdivision_aliases"], 147);
     assert_eq!(manifest["coverage"]["locale_candidates"], 9_082);
     assert_eq!(manifest["coverage"]["default_content_locales"], 355);
@@ -610,4 +612,36 @@ fn generic_zone_locations_select_primary_regions_or_cities() {
     for name in ["UTC", "Etc/GMT+5", "Unknown/Zone"] {
         assert_eq!(super::compiled_time_zone_location("en", name), None);
     }
+}
+
+#[test]
+fn zone_names_follow_metazone_boundaries_and_seasonal_overrides() {
+    use super::{compiled_time_zone_names, ZoneNameKind::*, ZoneNameWidth::*};
+
+    let bay = compiled_time_zone_names("en-US", "America/Cambridge_Bay").unwrap();
+    let before = bay.period_at(941_356_799);
+    let after = bay.period_at(941_356_800);
+    assert_eq!(bay.name(before, Short, Standard), Some("MST"));
+    assert_eq!(bay.name(after, Short, Standard), Some("CST"));
+    assert_eq!(bay.name(after, Long, Generic), Some("Central Time"));
+
+    let dublin = compiled_time_zone_names("en", "Europe/Dublin").unwrap();
+    let period = dublin.period_at(57_722_400).unwrap();
+    assert!(period.is_daylight(3600, false));
+    assert!(!period.is_daylight(0, true));
+    assert_eq!(
+        dublin.name(Some(period), Long, Daylight),
+        Some("Irish Standard Time")
+    );
+    assert_eq!(
+        dublin.name(Some(period), Long, Standard),
+        Some("Greenwich Mean Time")
+    );
+
+    let eastern = compiled_time_zone_names("en", "US/Eastern").unwrap();
+    assert_eq!(
+        eastern.name(eastern.period_at(0), Short, Daylight),
+        Some("EDT")
+    );
+    assert!(compiled_time_zone_names("en", "Unknown/Zone").is_none());
 }

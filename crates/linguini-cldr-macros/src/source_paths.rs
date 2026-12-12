@@ -10,7 +10,7 @@ pub(crate) const SOURCE_REF: &str = "48.2.0";
 pub(crate) const SOURCE_COMMIT: &str = "bb334e8d6250c9363e957e131bf7e6d08ec72f91";
 pub(crate) const SOURCE_GIT_TREE: &str = "b297a9501ae136e59d006f0497204524a5478cc9";
 pub(crate) const SOURCE_TREE_SHA256: &str =
-    "2c4dc956d2bcae19a78500d33519862dbf8ceffeb4343854d005136ac4c13621";
+    "71b3c02b7e1fd03990380e3be20bfdeaf58614aa47c6993c5a8896dc9ad719fc";
 pub(crate) const CLDR_VERSION: &str = "48.2.0";
 pub(crate) const UNICODE_VERSION: &str = "16.0.0";
 pub(crate) const EXPECTED_LOCALE_COUNT: usize = 766;
@@ -131,6 +131,7 @@ impl CldrSource {
         input_files.push(currency_data.clone());
         input_files.push(numbering_systems.clone());
         for name in [
+            "metaZones",
             "primaryZones",
             "windowsZones",
             "dayPeriods",

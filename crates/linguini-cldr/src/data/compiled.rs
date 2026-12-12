@@ -1,3 +1,9 @@
+mod zone_names;
+use zone_names::ZoneNameTable;
+pub use zone_names::{
+    compiled_time_zone_names, MetazonePeriod, TimeZoneNames, ZoneNameKind, ZoneNameWidth,
+};
+
 use super::currency_units::CurrencyNameTable;
 use super::{
     CalendarFormatData, CompactCount, CompactCurrencyLayout, CompactCurrencyPattern,

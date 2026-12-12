@@ -68,6 +68,8 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
         "time_zone_city_tables": generated.zones.city_tables,
         "time_zone_region_tables": generated.zones.region_tables,
         "time_zone_primary_regions": generated.zones.primary_regions,
+        "time_zone_metazone_periods": generated.zones.metazone_periods,
+        "time_zone_name_tables": generated.zones.name_tables,
         "subdivision_aliases": generated.locale.subdivision_aliases,
         "locale_candidates": generated.locale.locale_candidates,
         "default_content_locales": generated.locale.default_content_locales,
@@ -102,7 +104,7 @@ pub fn generate(source_root: &Path, output_dir: &Path, check: bool) -> Result<()
             "license": "Unicode-3.0"
         },
         "inputs": {
-            "profile": "linguini-cldr-v24",
+            "profile": "linguini-cldr-v25",
             "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
             "tree_sha256": source.source_tree_sha256(),
             "file_count": source.input_file_count(),
@@ -163,9 +165,9 @@ mod tests {
     const CHECKED_MANIFEST: &[u8] =
         include_bytes!("../../linguini-cldr/src/data/generated/manifest.json");
     const GOLDEN_ARTIFACT_SHA256: &str =
-        "031782de1837bd1d62d74654ca4fc4e646e4a24de346dcc1c614f8e55b7c6da9";
+        "0ec3fd66b8c618c993c3f4e0443385b7da67209e1513741409e81c2fde185519";
     const GOLDEN_MANIFEST_SHA256: &str =
-        "a38d94295e806f8fd0cae297d614ed29d597f5a32de276299c9088b61404e5f4";
+        "164608364ba00b9a3b24683a81fd0faf75c24bde5168317bc0d10d818fad40f4";
 
     #[test]
     fn checked_artifact_matches_full_pinned_manifest_and_golden_hash() {
@@ -191,10 +193,10 @@ mod tests {
         );
         assert_eq!(
             manifest["inputs"]["tree_sha256"],
-            "2c4dc956d2bcae19a78500d33519862dbf8ceffeb4343854d005136ac4c13621"
+            "71b3c02b7e1fd03990380e3be20bfdeaf58614aa47c6993c5a8896dc9ad719fc"
         );
-        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v24");
-        assert_eq!(manifest["inputs"]["file_count"], 7_608);
+        assert_eq!(manifest["inputs"]["profile"], "linguini-cldr-v25");
+        assert_eq!(manifest["inputs"]["file_count"], 7_609);
         assert_eq!(manifest["coverage"]["source_locales"], 766);
         assert_eq!(manifest["coverage"]["regular_week_regions"], 257);
         assert_eq!(manifest["coverage"]["regular_week_subdivisions"], 5_027);
@@ -218,6 +220,8 @@ mod tests {
         assert_eq!(manifest["coverage"]["likely_subtags"], 7_788);
         assert_eq!(manifest["coverage"]["extension_key_aliases"], 0);
         assert_eq!(manifest["coverage"]["extension_type_aliases"], 343);
+        assert_eq!(manifest["coverage"]["time_zone_metazone_periods"], 681);
+        assert_eq!(manifest["coverage"]["time_zone_name_tables"], 243);
         assert_eq!(manifest["coverage"]["time_zone_ids"], 601);
         assert_eq!(manifest["coverage"]["time_zone_city_tables"], 192);
         assert_eq!(manifest["coverage"]["time_zone_primary_regions"], 227);
