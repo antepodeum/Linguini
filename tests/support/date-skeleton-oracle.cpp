@@ -37,6 +37,8 @@ int main(int argc, char** argv) {
             decimal = icu::UnicodeString::fromUTF8(argv[2]);
         } else if (option == "--time-zone") {
             timeZone = argv[2];
+            // ICU custom zone IDs require the GMT prefix for signed offsets.
+            if (timeZone.find_first_of("+-") == 0) timeZone.insert(0, "GMT");
         } else if (option == "--calendar") {
             calendarName = argv[2];
             if (calendarName == "gregory") calendarName = "gregorian";
@@ -52,6 +54,12 @@ int main(int argc, char** argv) {
     const bool directPattern = argc == 3 && std::string(argv[1]) == "--pattern";
     const bool combine = argc == 10 && std::string(argv[1]) == "--combine";
     if (argc != 1 && argc != 3 && !combine) return 2;
+    std::unique_ptr<icu::TimeZone> zone(
+        icu::TimeZone::createTimeZone(icu::UnicodeString::fromUTF8(timeZone)));
+    if (!zone || *zone == icu::TimeZone::getUnknown()) {
+        std::cerr << "Unknown time zone " << timeZone << '\n';
+        return 2;
+    }
     std::string line;
     while (std::getline(std::cin, line)) {
         const auto first = line.find('\t');
@@ -88,8 +96,7 @@ int main(int argc, char** argv) {
         auto symbolsLocale = locale;
         if (calendarName == "iso8601") symbolsLocale.setKeywordValue("calendar", "gregorian", status);
         icu::SimpleDateFormat formatter(pattern, symbolsLocale, status);
-        auto* calendar = icu::Calendar::createInstance(
-            icu::TimeZone::createTimeZone(icu::UnicodeString::fromUTF8(timeZone)), locale, status);
+        auto* calendar = icu::Calendar::createInstance(*zone, locale, status);
         auto* gregorian = dynamic_cast<icu::GregorianCalendar*>(calendar);
         if (!gregorian || std::string(calendar->getType()) != calendarName) {
             delete calendar;

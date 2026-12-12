@@ -99,13 +99,12 @@ fn append_field(kind: DateFieldKind) -> Option<DateAppendField> {
         Kind::Month | Kind::StandaloneMonth => DateAppendField::Month,
         Kind::WeekOfYear => DateAppendField::Week,
         Kind::LocalWeekday | Kind::StandaloneWeekday | Kind::Weekday => DateAppendField::DayOfWeek,
-        Kind::Day => DateAppendField::Day,
+        Kind::Day | Kind::JulianDay => DateAppendField::Day,
         Kind::Hour23 | Kind::Hour12 | Kind::Hour11 | Kind::Hour24 => DateAppendField::Hour,
         Kind::Minute => DateAppendField::Minute,
         Kind::Second => DateAppendField::Second,
         Kind::DayOfYear
         | Kind::WeekdayInMonth
-        | Kind::JulianDay
         | Kind::WeekOfMonth
         | Kind::FractionalSecond
         | Kind::MillisecondOfDay

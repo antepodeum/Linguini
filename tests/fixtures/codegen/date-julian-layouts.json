@@ -1,0 +1,216 @@
+{
+  "oracle": "ICU 78.3, tests/support/date-skeleton-oracle.cpp with pinned availableFormats where specified",
+  "cases": [
+    {"locale": "en", "arguments": {"skeleton": "Mg"}, "base_skeleton": "Md", "base_pattern": "M/d", "icu_pattern": "M/g", "samples": [
+      {"input": -86400000, "expected": "12/2440587"},
+      {"input": 0, "expected": "1/2440588"},
+      {"input": 951782400000, "expected": "2/2451604"},
+      {"input": 1609459200000, "expected": "1/2459216"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMg"}, "base_skeleton": "yMd", "base_pattern": "M/d/y", "icu_pattern": "M/g/y", "samples": [
+      {"input": -86400000, "expected": "12/2440587/1969"},
+      {"input": 0, "expected": "1/2440588/1970"},
+      {"input": 951782400000, "expected": "2/2451604/2000"},
+      {"input": 1609459200000, "expected": "1/2459216/2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMMMg"}, "base_skeleton": "yMMMd", "base_pattern": "MMM d, y", "icu_pattern": "MMM g, y", "samples": [
+      {"input": -86400000, "expected": "Dec 2440587, 1969"},
+      {"input": 0, "expected": "Jan 2440588, 1970"},
+      {"input": 951782400000, "expected": "Feb 2451604, 2000"},
+      {"input": 1609459200000, "expected": "Jan 2459216, 2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMEg"}, "base_skeleton": "yMEd", "base_pattern": "E, M/d/y", "icu_pattern": "EEE, M/g/y", "samples": [
+      {"input": -86400000, "expected": "Wed, 12/2440587/1969"},
+      {"input": 0, "expected": "Thu, 1/2440588/1970"},
+      {"input": 951782400000, "expected": "Tue, 2/2451604/2000"},
+      {"input": 1609459200000, "expected": "Fri, 1/2459216/2021"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yyyyMMggggggggg"}, "base_skeleton": "yMd", "base_pattern": "M/d/y", "icu_pattern": "MM/ggggggggg/yyyy", "samples": [
+      {"input": -86400000, "expected": "12/002440587/1969"},
+      {"input": 0, "expected": "01/002440588/1970"},
+      {"input": 951782400000, "expected": "02/002451604/2000"},
+      {"input": 1609459200000, "expected": "01/002459216/2021"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "Mg"}, "base_skeleton": "Md", "base_pattern": "M/d", "icu_pattern": "M/g", "samples": [
+      {"input": -86400000, "expected": "12/2440587"},
+      {"input": 0, "expected": "1/2440588"},
+      {"input": 951782400000, "expected": "2/2451604"},
+      {"input": 1609459200000, "expected": "1/2459216"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yMg"}, "base_skeleton": "yMd", "base_pattern": "y/M/d", "icu_pattern": "y/M/g", "samples": [
+      {"input": -86400000, "expected": "1969/12/2440587"},
+      {"input": 0, "expected": "1970/1/2440588"},
+      {"input": 951782400000, "expected": "2000/2/2451604"},
+      {"input": 1609459200000, "expected": "2021/1/2459216"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yMMMg"}, "base_skeleton": "yMMMd", "base_pattern": "y年M月d日", "icu_pattern": "y年M月g日", "samples": [
+      {"input": -86400000, "expected": "1969年12月2440587日"},
+      {"input": 0, "expected": "1970年1月2440588日"},
+      {"input": 951782400000, "expected": "2000年2月2451604日"},
+      {"input": 1609459200000, "expected": "2021年1月2459216日"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yMEg"}, "base_skeleton": "yMEd", "base_pattern": "y/M/d(E)", "icu_pattern": "y/M/g(EEE)", "samples": [
+      {"input": -86400000, "expected": "1969/12/2440587(水)"},
+      {"input": 0, "expected": "1970/1/2440588(木)"},
+      {"input": 951782400000, "expected": "2000/2/2451604(火)"},
+      {"input": 1609459200000, "expected": "2021/1/2459216(金)"}
+    ]},
+    {"locale": "ja", "arguments": {"skeleton": "yyyyMMggggggggg"}, "base_skeleton": "yMd", "base_pattern": "y/M/d", "icu_pattern": "yyyy/MM/ggggggggg", "samples": [
+      {"input": -86400000, "expected": "1969/12/002440587"},
+      {"input": 0, "expected": "1970/01/002440588"},
+      {"input": 951782400000, "expected": "2000/02/002451604"},
+      {"input": 1609459200000, "expected": "2021/01/002459216"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "Mg"}, "base_skeleton": "Md", "base_pattern": "dd/MM", "icu_pattern": "gg/MM", "samples": [
+      {"input": -86400000, "expected": "2440587/12"},
+      {"input": 0, "expected": "2440588/01"},
+      {"input": 951782400000, "expected": "2451604/02"},
+      {"input": 1609459200000, "expected": "2459216/01"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yMg"}, "base_skeleton": "yMd", "base_pattern": "dd/MM/y", "icu_pattern": "gg/MM/y", "samples": [
+      {"input": -86400000, "expected": "2440587/12/1969"},
+      {"input": 0, "expected": "2440588/01/1970"},
+      {"input": 951782400000, "expected": "2451604/02/2000"},
+      {"input": 1609459200000, "expected": "2459216/01/2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yMMMg"}, "base_skeleton": "yMMMd", "base_pattern": "d MMM y", "icu_pattern": "g MMM y", "samples": [
+      {"input": -86400000, "expected": "2440587 déc. 1969"},
+      {"input": 0, "expected": "2440588 janv. 1970"},
+      {"input": 951782400000, "expected": "2451604 févr. 2000"},
+      {"input": 1609459200000, "expected": "2459216 janv. 2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yMEg"}, "base_skeleton": "yMEd", "base_pattern": "E dd/MM/y", "icu_pattern": "EEE gg/MM/y", "samples": [
+      {"input": -86400000, "expected": "mer. 2440587/12/1969"},
+      {"input": 0, "expected": "jeu. 2440588/01/1970"},
+      {"input": 951782400000, "expected": "mar. 2451604/02/2000"},
+      {"input": 1609459200000, "expected": "ven. 2459216/01/2021"}
+    ]},
+    {"locale": "fr", "arguments": {"skeleton": "yyyyMMggggggggg"}, "base_skeleton": "yMd", "base_pattern": "dd/MM/y", "icu_pattern": "ggggggggg/MM/yyyy", "samples": [
+      {"input": -86400000, "expected": "002440587/12/1969"},
+      {"input": 0, "expected": "002440588/01/1970"},
+      {"input": 951782400000, "expected": "002451604/02/2000"},
+      {"input": 1609459200000, "expected": "002459216/01/2021"}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "Mg"}, "base_skeleton": "Md", "base_pattern": "dd.MM", "icu_pattern": "gg.MM", "samples": [
+      {"input": -86400000, "expected": "2440587.12"},
+      {"input": 0, "expected": "2440588.01"},
+      {"input": 951782400000, "expected": "2451604.02"},
+      {"input": 1609459200000, "expected": "2459216.01"}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yMg"}, "base_skeleton": "yMd", "base_pattern": "dd.MM.y", "icu_pattern": "gg.MM.y", "samples": [
+      {"input": -86400000, "expected": "2440587.12.1969"},
+      {"input": 0, "expected": "2440588.01.1970"},
+      {"input": 951782400000, "expected": "2451604.02.2000"},
+      {"input": 1609459200000, "expected": "2459216.01.2021"}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yMMMg"}, "base_skeleton": "yMMMd", "base_pattern": "d MMM y 'г'.", "icu_pattern": "g MMM y 'г'.", "samples": [
+      {"input": -86400000, "expected": "2440587 дек. 1969 г."},
+      {"input": 0, "expected": "2440588 янв. 1970 г."},
+      {"input": 951782400000, "expected": "2451604 февр. 2000 г."},
+      {"input": 1609459200000, "expected": "2459216 янв. 2021 г."}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yMEg"}, "base_skeleton": "yMEd", "base_pattern": "ccc, dd.MM.y", "icu_pattern": "ccc, gg.MM.y", "samples": [
+      {"input": -86400000, "expected": "ср, 2440587.12.1969"},
+      {"input": 0, "expected": "чт, 2440588.01.1970"},
+      {"input": 951782400000, "expected": "вт, 2451604.02.2000"},
+      {"input": 1609459200000, "expected": "пт, 2459216.01.2021"}
+    ]},
+    {"locale": "ru", "arguments": {"skeleton": "yyyyMMggggggggg"}, "base_skeleton": "yMd", "base_pattern": "dd.MM.y", "icu_pattern": "ggggggggg.MM.yyyy", "samples": [
+      {"input": -86400000, "expected": "002440587.12.1969"},
+      {"input": 0, "expected": "002440588.01.1970"},
+      {"input": 951782400000, "expected": "002451604.02.2000"},
+      {"input": 1609459200000, "expected": "002459216.01.2021"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "Mg"}, "base_skeleton": "Md", "base_pattern": "d‏/M", "icu_pattern": "g‏/M", "samples": [
+      {"input": -86400000, "expected": "٢٤٤٠٥٨٧‏/١٢"},
+      {"input": 0, "expected": "٢٤٤٠٥٨٨‏/١"},
+      {"input": 951782400000, "expected": "٢٤٥١٦٠٤‏/٢"},
+      {"input": 1609459200000, "expected": "٢٤٥٩٢١٦‏/١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yMg"}, "base_skeleton": "yMd", "base_pattern": "d‏/M‏/y", "icu_pattern": "g‏/M‏/y", "samples": [
+      {"input": -86400000, "expected": "٢٤٤٠٥٨٧‏/١٢‏/١٩٦٩"},
+      {"input": 0, "expected": "٢٤٤٠٥٨٨‏/١‏/١٩٧٠"},
+      {"input": 951782400000, "expected": "٢٤٥١٦٠٤‏/٢‏/٢٠٠٠"},
+      {"input": 1609459200000, "expected": "٢٤٥٩٢١٦‏/١‏/٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yMMMg"}, "base_skeleton": "yMMMd", "base_pattern": "d MMM y", "icu_pattern": "g MMM y", "samples": [
+      {"input": -86400000, "expected": "٢٤٤٠٥٨٧ ديسمبر ١٩٦٩"},
+      {"input": 0, "expected": "٢٤٤٠٥٨٨ يناير ١٩٧٠"},
+      {"input": 951782400000, "expected": "٢٤٥١٦٠٤ فبراير ٢٠٠٠"},
+      {"input": 1609459200000, "expected": "٢٤٥٩٢١٦ يناير ٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yMEg"}, "base_skeleton": "yMEd", "base_pattern": "E، d‏/M‏/y", "icu_pattern": "EEE، g‏/M‏/y", "samples": [
+      {"input": -86400000, "expected": "الأربعاء، ٢٤٤٠٥٨٧‏/١٢‏/١٩٦٩"},
+      {"input": 0, "expected": "الخميس، ٢٤٤٠٥٨٨‏/١‏/١٩٧٠"},
+      {"input": 951782400000, "expected": "الثلاثاء، ٢٤٥١٦٠٤‏/٢‏/٢٠٠٠"},
+      {"input": 1609459200000, "expected": "الجمعة، ٢٤٥٩٢١٦‏/١‏/٢٠٢١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"skeleton": "yyyyMMggggggggg"}, "base_skeleton": "yMd", "base_pattern": "d‏/M‏/y", "icu_pattern": "ggggggggg‏/MM‏/yyyy", "samples": [
+      {"input": -86400000, "expected": "٠٠٢٤٤٠٥٨٧‏/١٢‏/١٩٦٩"},
+      {"input": 0, "expected": "٠٠٢٤٤٠٥٨٨‏/٠١‏/١٩٧٠"},
+      {"input": 951782400000, "expected": "٠٠٢٤٥١٦٠٤‏/٠٢‏/٢٠٠٠"},
+      {"input": 1609459200000, "expected": "٠٠٢٤٥٩٢١٦‏/٠١‏/٢٠٢١"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yg"}, "icu_pattern": "y ('day': g)", "samples": [
+      {"input": -86400000, "expected": "1969 (day: 2440587)"},
+      {"input": 0, "expected": "1970 (day: 2440588)"},
+      {"input": 951782400000, "expected": "2000 (day: 2451604)"},
+      {"input": 1609459200000, "expected": "2021 (day: 2459216)"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMgHm"}, "icu_pattern": "M/g/y, HH:mm", "samples": [
+      {"input": -86400000, "expected": "12/2440587/1969, 00:00"},
+      {"input": 0, "expected": "1/2440588/1970, 00:00"},
+      {"input": 951782400000, "expected": "2/2451604/2000, 00:00"},
+      {"input": 1609459200000, "expected": "1/2459216/2021, 00:00"}
+    ]},
+    {"locale": "en-GB", "arguments": {"skeleton": "YMg"}, "base_skeleton": "yMd", "base_pattern": "dd/MM/y", "icu_pattern": "gg/MM/Y", "samples": [
+      {"input": -86400000, "expected": "2440587/12/1970"},
+      {"input": 0, "expected": "2440588/01/1970"},
+      {"input": 951782400000, "expected": "2451604/02/2000"},
+      {"input": 1609459200000, "expected": "2459216/01/2020"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMg", "calendar": "buddhist"}, "icu_pattern": "M/g/y G", "samples": [
+      {"input": -86400000, "expected": "12/2440587/2512 BE"},
+      {"input": 0, "expected": "1/2440588/2513 BE"},
+      {"input": 951782400000, "expected": "2/2451604/2543 BE"},
+      {"input": 1609459200000, "expected": "1/2459216/2564 BE"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMMMg", "calendar": "buddhist"}, "icu_pattern": "MMM g, y G", "samples": [
+      {"input": -86400000, "expected": "Dec 2440587, 2512 BE"},
+      {"input": 0, "expected": "Jan 2440588, 2513 BE"},
+      {"input": 951782400000, "expected": "Feb 2451604, 2543 BE"},
+      {"input": 1609459200000, "expected": "Jan 2459216, 2564 BE"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMg", "calendar": "roc"}, "icu_pattern": "M/g/y G", "samples": [
+      {"input": -86400000, "expected": "12/2440587/58 Minguo"},
+      {"input": 0, "expected": "1/2440588/59 Minguo"},
+      {"input": 951782400000, "expected": "2/2451604/89 Minguo"},
+      {"input": 1609459200000, "expected": "1/2459216/110 Minguo"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMMMg", "calendar": "roc"}, "icu_pattern": "MMM g, y G", "samples": [
+      {"input": -86400000, "expected": "Dec 2440587, 58 Minguo"},
+      {"input": 0, "expected": "Jan 2440588, 59 Minguo"},
+      {"input": 951782400000, "expected": "Feb 2451604, 89 Minguo"},
+      {"input": 1609459200000, "expected": "Jan 2459216, 110 Minguo"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMg", "calendar": "japanese"}, "icu_pattern": "M/g/y GGGGG", "samples": [
+      {"input": -86400000, "expected": "12/2440587/44 S"},
+      {"input": 0, "expected": "1/2440588/45 S"},
+      {"input": 951782400000, "expected": "2/2451604/12 H"},
+      {"input": 1609459200000, "expected": "1/2459216/3 R"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMMMg", "calendar": "japanese"}, "icu_pattern": "MMM g, y G", "samples": [
+      {"input": -86400000, "expected": "Dec 2440587, 44 Shōwa"},
+      {"input": 0, "expected": "Jan 2440588, 45 Shōwa"},
+      {"input": 951782400000, "expected": "Feb 2451604, 12 Heisei"},
+      {"input": 1609459200000, "expected": "Jan 2459216, 3 Reiwa"}
+    ]},
+    {"locale": "en", "arguments": {"skeleton": "yMg", "time_zone": "-04:00"}, "base_skeleton": "yMd", "base_pattern": "M/d/y", "icu_pattern": "M/g/y", "samples": [
+      {"input": -1, "expected": "12/2440587/1969"},
+      {"input": 0, "expected": "12/2440587/1969"},
+      {"input": 14399999, "expected": "12/2440587/1969"},
+      {"input": 14400000, "expected": "1/2440588/1970"},
+      {"input": 86400000, "expected": "1/2440588/1970"}
+    ]}
+  ]
+}

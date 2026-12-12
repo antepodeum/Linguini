@@ -94,6 +94,8 @@ Editor completion includes these and the other standalone date skeletons.
 
 Use `@date(skeleton = g)` for the CLDR day count at local midnight. Add a fixed
 `time_zone` to change when the count advances, or repeat `g` to set the minimum digit width.
+Combined skeletons such as `yMg` and `yMMMg` now place that count in the locale's
+day position. Existing day-of-month requests keep their original meaning.
 
 ## Era, week-year and day-period skeletons
 

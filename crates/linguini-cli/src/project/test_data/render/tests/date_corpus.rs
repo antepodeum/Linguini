@@ -332,6 +332,28 @@ fn day_of_year_shares_native_and_generated_source_semantics() {
 }
 
 #[test]
+fn julian_dates_use_the_local_day_position_and_preserve_the_day_number() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-julian-layouts.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "Mg",
+            "yMg",
+            "yMMMg",
+            "yMEg",
+            "yyyyMMggggggggg",
+            "yg",
+            "yMgHm",
+            "YMg",
+        ],
+    );
+}
+
+#[test]
 fn julian_day_matches_icu_in_native_and_generated_messages() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

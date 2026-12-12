@@ -910,6 +910,8 @@ surface. Current guarantees are:
   `skeleton = g` formats the CLDR Julian day number at the selected fixed offset. The count
   advances at local midnight and starts at `2440588` on 1970-01-01. Repeating `g` sets the
   minimum digit width. The locale supplies the digits and minus sign.
+  In a combined skeleton, `g` occupies the day position. For example, English `yMg`
+  formats 1970-01-01 as `1/2440588/1970`. Use either `g` or `d` in a skeleton.
   Numeric week skeletons `w` and `ww` format week-of-year 1–53; `ww` pads to two digits.
   `W` formats week-of-month 0–6, with incomplete first weeks following the selected minimum-days
   rule. These numeric requests work for all supported calendar policies, with localized digits

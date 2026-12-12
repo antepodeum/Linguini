@@ -165,7 +165,7 @@ enum WidthClass {
 
 fn width_class(symbol: char, width: usize) -> WidthClass {
     match symbol {
-        'y' | 'Y' | 'S' => WidthClass::Numeric,
+        'y' | 'Y' | 'g' | 'S' => WidthClass::Numeric,
         'D' if width <= 3 => WidthClass::Numeric,
         'd' | 'H' | 'h' | 'K' | 'k' | 'm' | 's' | 'e' | 'c' if width <= 2 => WidthClass::Numeric,
         'M' | 'L' | 'Q' | 'q' if width <= 2 => WidthClass::Numeric,
@@ -208,9 +208,9 @@ fn distance(requested: &Fields, candidate: &Fields) -> Option<Distance> {
     let mut matched = BTreeSet::new();
     let mut distance = Distance::default();
     for (&symbol, &width) in requested {
-        // A week year may use a calendar year layout. The reverse would
-        // change an ordinary date around New Year.
-        let key = if symbol == 'y' {
+        // A week year and a Julian day can borrow ordinary calendar positions.
+        // Never substitute their arithmetic into an ordinary date request.
+        let key = if matches!(symbol, 'y' | 'd') {
             symbol
         } else {
             source_field(symbol, candidate)?
@@ -248,6 +248,7 @@ fn source_field(symbol: char, fields: &Fields) -> Option<char> {
     }
     let aliases: &[char] = match symbol {
         'y' | 'Y' => &['y', 'Y'],
+        'd' | 'g' => &['d', 'g'],
         'M' | 'L' => &['M', 'L'],
         'Q' | 'q' => &['Q', 'q'],
         'E' | 'e' | 'c' => &['E', 'e', 'c'],
@@ -291,7 +292,7 @@ fn adjust(pattern: &str, requested: &Fields, candidate: &Fields) -> Option<Strin
                         desired
                     };
                 }
-                if matches!(requested_key, 'Q' | 'q') && requested_key != key {
+                if matches!(requested_key, 'Q' | 'q' | 'g') && requested_key != key {
                     symbol = requested_key;
                 }
             }
@@ -353,6 +354,8 @@ mod tests {
             ("yMMM", "yMMMM", "y年M月", "y年M月"),
             ("yM", "yMM", "y年MMM月", "y年MMM月"),
             ("yMd", "yyyyMd", "dd/MM/y", "dd/MM/yyyy"),
+            ("yMd", "yMg", "dd/MM/y 'd'", "gg/MM/y 'd'"),
+            ("yMd", "YMMgggggggg", "y/M/d", "Y/MM/gggggggg"),
             ("Hm", "HHmm", "H:m", "H:m"),
             ("yMMM", "yyyyMMMM", "LLL Y", "LLLL YYYY"),
             ("yQQQ", "yQQQQQ", "qqq y", "qqqqq y"),
@@ -394,6 +397,7 @@ mod tests {
             1
         );
         assert!(distance(&fields("yMdH").unwrap(), &fields("yMd").unwrap()).is_none());
+        assert!(distance(&fields("yMd").unwrap(), &fields("yMg").unwrap()).is_none());
         assert!(distance(&fields("cccc").unwrap(), &fields("ee").unwrap()).is_none());
         assert!(distance(&fields("eeeeeee").unwrap(), &fields("E").unwrap()).is_none());
     }
@@ -418,6 +422,7 @@ mod tests {
     #[test]
     fn matching_prefers_nearest_widths_and_rejects_conflicting_ties() {
         let mut calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
+        assert!(pattern(&calendar, "yMdg").is_none());
         calendar.skeletons = &[("yMMMd", "MMM d, y"), ("yMMMMd", "d MMMM y")];
         assert_eq!(pattern(&calendar, "yMMMMMd").as_deref(), Some("d MMMMM y"));
         calendar.skeletons = &[("yMMMMd", "d MMMM y"), ("yMMMdd", "MMM dd, y")];

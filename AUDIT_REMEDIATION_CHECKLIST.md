@@ -422,6 +422,9 @@ paired-runtime design. Preserve the tested behavior while replacing those owners
 - [x] #156 — Implement canonical aliases, parent locales, and likely subtags.
 - [x] #157 — Support CLDR numbering systems beyond `latn`.
 - [-] #158 — Expand date/calendar/context/time-zone/skeleton support.
+      Combined Julian day requests borrow the day position without changing ordinary
+      calendar requests. Native and generated output match 141 ICU outcomes across
+      six locales, including a fixed-offset midnight and a week-year boundary.
       Standalone eras and day periods, partial clocks with
       zones and explicit week years match 278 ICU outcomes in native previews and six source
       paths. Calendar and week-year width tests preserve the other fields and literals
