@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goals": [
+    {
+      "id": "4e842f38-4743-462a-9199-484071b024e8",
+      "title": "Complete the production remediation audit",
+      "acceptance": "Resolve the remaining CLDR, ECMAScript, delivery, optimization and distribution gaps. Verify all 369 findings and architecture criteria against the final production paths and release evidence.",
+      "initiative": "Remediation",
+      "cycle": "Architecture and final verification",
+      "bucket": "active",
+      "review": true,
+      "accepted": false,
+      "tasks": [
+        {
+          "id": "cldr",
+          "title": "Expand the production CLDR contract (#9)",
+          "check": "Every documented date, calendar and zone request is exercised through the production compiler and a generated consumer. Unsupported requests have explicit diagnostics.",
+          "finding": "add12195292e744b",
+          "requires": [
+            "contract",
+            "consumer"
+          ]
+        },
+        {
+          "id": "dates",
+          "title": "Complete date and time selection (#158)",
+          "check": "Cross-check dates, grammatical context, skeleton selection and named zone behavior across native and generated implementations against pinned reference data.",
+          "finding": "6d74bdfb5a17c29a",
+          "parent": "cldr",
+          "requires": [
+            "oracle",
+            "parity"
+          ]
+        },
+        {
+          "id": "skeletons",
+          "title": "Resolve missing skeleton fields and closest matches",
+          "check": "Cover width, numeric versus text, contextual names and combined date/time synthesis with reference cases where exact patterns are absent.",
+          "parent": "dates"
+        },
+        {
+          "id": "calendars",
+          "title": "Close remaining calendar and zone gaps",
+          "check": "Compare the documented calendar and zone matrix with implemented cases. Verify remaining combinations across era changes, local midnight and offset transitions.",
+          "parent": "dates"
+        },
+        {
+          "id": "delivery",
+          "title": "Prove exact composed page delivery (MOD-A4)",
+          "check": "Inspect production graphs and observed requests for composed pages. A known locale needs only its exact closure and inactive catalogs are absent.",
+          "finding": "a909b7049fee89e5",
+          "requires": [
+            "graph",
+            "network"
+          ]
+        },
+        {
+          "id": "closure",
+          "title": "Trace transitive message demand",
+          "check": "Resolve layouts, components, shared functions and bounded dynamic references, including sparse fallback. Reject unbounded access without broadening the catalog.",
+          "parent": "delivery"
+        },
+        {
+          "id": "transitions",
+          "title": "Verify hydration and client transitions",
+          "check": "SSR and hydration agree for the effective locale. Confirm initial, disabled-script, navigation, locale-switch and revisit traffic on production fixtures.",
+          "parent": "delivery",
+          "after": [
+            "closure"
+          ],
+          "retry": {
+            "from": "closure",
+            "limit": 2
+          }
+        },
+        {
+          "id": "formatters",
+          "title": "Specialize statically known formatter requests (OPT-A2)",
+          "check": "Inspect generated code for folded rounding, grouping, digits, affixes, field widths and calendar choices. Preserve parity without a runtime option interpreter or long constant argument lists.",
+          "finding": "9004d31c5f7e1087",
+          "requires": [
+            "output",
+            "parity"
+          ]
+        },
+        {
+          "id": "helpers",
+          "title": "Limit helpers to reachable operations (OPT-A4)",
+          "check": "Prove emitted helpers, plural categories and locale data match the transitive requirements of real composed pages. Shared operations are deduplicated and absent on unrelated routes.",
+          "finding": "f574f7427e713c80",
+          "after": [
+            "delivery",
+            "formatters"
+          ]
+        },
+        {
+          "id": "cost",
+          "title": "Audit allocation and representation costs (OPT-A7)",
+          "check": "Measure current production output and attribute repeated conversions, arrays, slices and temporary records. Preserve observable coercion order and lazy branch behavior.",
+          "finding": "ca8f63bda815ddc5",
+          "requires": [
+            "baseline",
+            "measurements",
+            "semantics"
+          ]
+        },
+        {
+          "id": "payload",
+          "title": "Verify transfer size and runtime work (OPT-A8)",
+          "check": "Compare production request counts, compressed bytes and executed work on initial loads, nested actions and transitions. Verify reuse of prepared supersets without shipping unused or empty payloads.",
+          "finding": "22fb625c616e80aa",
+          "after": [
+            "helpers",
+            "cost"
+          ],
+          "requires": [
+            "traffic",
+            "sizes",
+            "runtime"
+          ]
+        },
+        {
+          "id": "emitter",
+          "title": "Integrate the structured ECMAScript backend (ESM-A3)",
+          "check": "Confirm one emitter and canonical templates or typed ASTs own executable output. Verify message slicing, maps and locale semantics across application and framework boundaries.",
+          "finding": "2d67e17dea1b641b",
+          "after": [
+            "delivery",
+            "helpers"
+          ],
+          "requires": [
+            "ownership",
+            "integration"
+          ]
+        },
+        {
+          "id": "ownership",
+          "title": "Check artifact and type ownership",
+          "check": "Review the production paths of ESM-M12/M13 and MOD-A1 through A8. Shared semantic plans, ECMAScript syntax and adapter behavior each have one owner. No ad hoc JavaScript assembly remains.",
+          "parent": "emitter"
+        },
+        {
+          "id": "ssr",
+          "title": "Verify request isolation and form parity",
+          "check": "Concurrent SSR requests need no browser globals or client preparation. Cover arguments, namespaces, functions, forms, plurals, formatters, finite dynamic references and sparse fallback through hydration.",
+          "parent": "emitter"
+        },
+        {
+          "id": "templates",
+          "title": "Verify the shared template backend (P2-1)",
+          "check": "Check common type and dependency plans, canonical runtime extraction and template output together with composed-page demand, SSR and final module integration.",
+          "finding": "98f5bf2a624f158b",
+          "after": [
+            "emitter"
+          ]
+        },
+        {
+          "id": "gates",
+          "title": "Run architecture non-regression gates (ESM-M11)",
+          "check": "All architecture checks use one release candidate revision. Reconcile results against the outstanding ESM and P2 criteria before signing off.",
+          "finding": "682bfc60af65bf97",
+          "after": [
+            "cldr",
+            "templates",
+            "payload"
+          ],
+          "requires": [
+            "revision",
+            "reports"
+          ]
+        },
+        {
+          "id": "languages",
+          "title": "Review parser properties and generated contracts",
+          "check": "Run formatter and parser properties, inspect generated snapshots and mappings, and verify checked JS, JSDoc, declarations and executable documentation.",
+          "parent": "gates"
+        },
+        {
+          "id": "consumers",
+          "title": "Exercise production consumers and installed artifacts",
+          "check": "Verify Vite 5–8, production SvelteKit, npm launchers and installed native and WASM VSIX integration on the candidate.",
+          "parent": "gates"
+        },
+        {
+          "id": "matrix",
+          "title": "Verify the final cross-platform matrix",
+          "check": "Use the same candidate for locked Rust workspace tests, strict Clippy, MSRV, offline packages, documentation, strict JS/TS, tsc, Vite 5–8 and SvelteKit. Require Linux, macOS and Windows results.",
+          "finding": "a672733444873968",
+          "after": [
+            "gates"
+          ],
+          "requires": [
+            "revision",
+            "local",
+            "ci"
+          ]
+        },
+        {
+          "id": "distribution",
+          "title": "Verify signed releases and marketplace publication (DIST-A8)",
+          "check": "Confirm archive checksums, signed provenance and actual registry availability. A run with publish jobs disabled cannot pass the publication check.",
+          "finding": "84acd02dc85d87e8",
+          "requires": [
+            "provenance",
+            "registries"
+          ]
+        },
+        {
+          "id": "attestations",
+          "title": "Check release identity and archive inventory",
+          "check": "Verify checksums and workflow identity for npm and VSIX archives, the shared WASM input, native targets and checksum manifest using trusted release evidence.",
+          "parent": "distribution"
+        },
+        {
+          "id": "registries",
+          "title": "Verify published artifacts against the signed inventory",
+          "check": "Use existing authorized release receipts and public registry metadata to match the npm and extension packages to attested artifacts. Record a blocker if publication evidence is unavailable.",
+          "parent": "distribution",
+          "after": [
+            "attestations"
+          ]
+        },
+        {
+          "id": "audit",
+          "title": "Reassess all 369 findings and architecture criteria",
+          "check": "Map every original finding and architecture requirement to a final production path and current evidence. Reopen any unresolved requirement and rerun affected checks.",
+          "finding": "395b5352ec6d5134",
+          "after": [
+            "matrix",
+            "distribution"
+          ],
+          "requires": [
+            "coverage",
+            "exceptions"
+          ]
+        },
+        {
+          "id": "close",
+          "title": "Confirm remediation is complete",
+          "check": "Every applicable requirement is verified on the final revision. No open or partial issue remains and unresolved exceptions are zero. Obtain human acceptance for the audit.",
+          "finding": "63853f78ca0afc5d",
+          "after": [
+            "audit"
+          ],
+          "requires": [
+            "revision",
+            "coverage"
+          ],
+          "bounds": {
+            "unresolved": {
+              "min": null,
+              "max": 0.0
+            }
+          }
+        }
+      ],
+      "results": {}
+    }
+  ]
+}
