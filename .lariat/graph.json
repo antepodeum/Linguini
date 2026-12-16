@@ -3544,6 +3544,7 @@
           "id": "calendars",
           "title": "Close remaining calendar and zone gaps",
           "check": "Compare the documented calendar and zone matrix with implemented cases. Verify remaining combinations across era changes, local midnight and offset transitions.",
+          "decompose": true,
           "parent": "dates"
         },
         {
@@ -3560,6 +3561,7 @@
           "id": "closure",
           "title": "Trace transitive message demand",
           "check": "Resolve layouts, components, shared functions and bounded dynamic references, including sparse fallback. Reject unbounded access without broadening the catalog.",
+          "decompose": true,
           "parent": "delivery"
         },
         {
@@ -3579,6 +3581,7 @@
           "id": "formatters",
           "title": "Specialize statically known formatter requests (OPT-A2)",
           "check": "Inspect generated code for folded rounding, grouping, digits, affixes, field widths and calendar choices. Preserve parity without a runtime option interpreter or long constant argument lists.",
+          "decompose": true,
           "finding": "9004d31c5f7e1087",
           "requires": [
             "output",
@@ -3589,6 +3592,7 @@
           "id": "helpers",
           "title": "Limit helpers to reachable operations (OPT-A4)",
           "check": "Prove emitted helpers, plural categories and locale data match the transitive requirements of real composed pages. Shared operations are deduplicated and absent on unrelated routes.",
+          "decompose": true,
           "finding": "f574f7427e713c80",
           "after": [
             "delivery",
@@ -3599,6 +3603,7 @@
           "id": "cost",
           "title": "Audit allocation and representation costs (OPT-A7)",
           "check": "Measure current production output and attribute repeated conversions, arrays, slices and temporary records. Preserve observable coercion order and lazy branch behavior.",
+          "decompose": true,
           "finding": "ca8f63bda815ddc5",
           "requires": [
             "baseline",
@@ -3610,6 +3615,7 @@
           "id": "payload",
           "title": "Verify transfer size and runtime work (OPT-A8)",
           "check": "Compare production request counts, compressed bytes and executed work on initial loads, nested actions and transitions. Verify reuse of prepared supersets without shipping unused or empty payloads.",
+          "decompose": true,
           "finding": "22fb625c616e80aa",
           "after": [
             "helpers",
@@ -3639,6 +3645,7 @@
           "id": "ownership",
           "title": "Check artifact and type ownership",
           "check": "Review the production paths of ESM-M12/M13 and MOD-A1 through A8. Shared semantic plans, ECMAScript syntax and adapter behavior each have one owner. No ad hoc JavaScript assembly remains.",
+          "decompose": true,
           "parent": "emitter"
         },
         {
@@ -3651,6 +3658,7 @@
           "id": "templates",
           "title": "Verify the shared template backend (P2-1)",
           "check": "Check common type and dependency plans, canonical runtime extraction and template output together with composed-page demand, SSR and final module integration.",
+          "decompose": true,
           "finding": "98f5bf2a624f158b",
           "after": [
             "emitter"
@@ -3726,6 +3734,7 @@
           "id": "audit",
           "title": "Reassess all 369 findings and architecture criteria",
           "check": "Map every original finding and architecture requirement to a final production path and current evidence. Reopen any unresolved requirement and rerun affected checks.",
+          "decompose": true,
           "finding": "395b5352ec6d5134",
           "after": [
             "matrix",
@@ -9192,6 +9201,30 @@
         },
         "item-da359e96ad042c7e": {
           "result": "reported",
+          "blocked": false,
+          "retries": 0
+        }
+      }
+    },
+    {
+      "id": "e63a8176-5d20-4aa6-839d-787267ab38fd",
+      "title": "Schedule evidence-dependent remediation planning",
+      "acceptance": "Only evidence-dependent leaves require decomposition. Preserve all findings and task dependencies.",
+      "initiative": "Project workflows",
+      "cycle": "Remediation planning",
+      "bucket": "active",
+      "review": false,
+      "accepted": false,
+      "tasks": [
+        {
+          "id": "defer",
+          "title": "Identify branches to decompose when ready",
+          "check": "Compare the updated graph with the current plan and verify the same outcomes, dependencies, task checks and archive, with decomposition required only on selected leaves."
+        }
+      ],
+      "results": {
+        "defer": {
+          "result": "pass",
           "blocked": false,
           "retries": 0
         }
