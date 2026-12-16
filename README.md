@@ -11,7 +11,7 @@
 
 No more JSON archaeology, string-key roulette, and runtime localization surprises.
 
-> Linguini is in a very early stage of development. APIs, generated output, and package boundaries can change quickly while the core model is still being hardened. [Check repository state](./REPOSITORY_STATE.md)
+> Linguini is in a very early stage of development. APIs, generated output, and package boundaries can change quickly while the core model is still being hardened.
 
 The current web release is SvelteKit-first and ESM-only. It also emits a
 framework-agnostic JavaScript runtime with TypeScript declarations. Svelte/SvelteKit adapters

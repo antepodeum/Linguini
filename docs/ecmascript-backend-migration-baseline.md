@@ -4,8 +4,8 @@ This historical inventory records the original artifact contracts and intermedia
 stages. The TypeScript runtime paths, paired APIs, and generated web/SvelteKit modules below
 are retired. Current generation emits JavaScript plus declarations; reusable runtime adapters
 live in npm packages. Use the [migration notes](./migrations.md#canonical-javascript-generation)
-and [current reference](./reference.md) for supported APIs and paths. Final architecture-wide
-verification remains tracked by ESM-M11 in the remediation checklist.
+and [current reference](./reference.md) for supported APIs and paths. The [Lariat project graph](../.lariat/graph.json)
+records architecture-wide verification under ESM-M11.
 
 ## Historical generated artifact ownership
 
@@ -166,7 +166,7 @@ Vite 5–8, and the production SvelteKit site. Fresh Linux npm archives compile 
 execute generated messages, and preserve source-map provenance. The extracted native VSIX
 passes activation, restart, and nonempty hover containing the schema documentation. The
 remaining CLDR, schema-only provenance, WASM, and broader release criteria remain separately
-tracked in `AUDIT_REMEDIATION_CHECKLIST.md`.
+tracked in the [Lariat project graph](../.lariat/graph.json).
 
 The output-maintenance contract is shared JS/TS templates rendered only during project builds.
 Rust owns validated semantic plans, dependency selection, and compile-time CLDR pattern
