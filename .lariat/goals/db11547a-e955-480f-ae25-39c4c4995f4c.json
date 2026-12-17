@@ -1,0 +1,87 @@
+{
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goal": {
+    "id": "db11547a-e955-480f-ae25-39c4c4995f4c",
+    "title": "Final verification",
+    "acceptance": "Complete all tasks in Final verification.",
+    "initiative": "Remediation",
+    "cycle": "Final verification",
+    "bucket": "archived",
+    "review": false,
+    "accepted": false,
+    "tasks": [
+      {
+        "id": "item-c7c6d793fbbf8ff4",
+        "title": "Run the complete Rust workspace test suite on Linux, Windows, and macOS",
+        "finding": "c7c6d793fbbf8ff4"
+      },
+      {
+        "id": "item-680b4a5a4e17b77f",
+        "title": "Run strict Clippy for all targets and features.",
+        "finding": "680b4a5a4e17b77f"
+      },
+      {
+        "id": "item-61c386be7054a10a",
+        "title": "Run declared Rust minimum and stable checks",
+        "finding": "61c386be7054a10a"
+      },
+      {
+        "id": "item-6911decd2d3424a7",
+        "title": "Run offline/package/source-archive verification.",
+        "finding": "6911decd2d3424a7"
+      },
+      {
+        "id": "item-da359e96ad042c7e",
+        "title": "Run dependency, license, advisory, and public-API compatibility checks",
+        "finding": "da359e96ad042c7e"
+      },
+      {
+        "id": "item-300a2ed88d86fe72",
+        "title": "Run Vite 5–8, SvelteKit, npm launcher, native VSIX, and WASM integration tests",
+        "finding": "300a2ed88d86fe72"
+      },
+      {
+        "id": "item-96749fcf494bcdcf",
+        "title": "Parse, analyze, generate, typecheck, and execute every normative documentation fixture.",
+        "finding": "96749fcf494bcdcf"
+      }
+    ],
+    "results": {
+      "item-300a2ed88d86fe72": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-61c386be7054a10a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-680b4a5a4e17b77f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6911decd2d3424a7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-96749fcf494bcdcf": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c7c6d793fbbf8ff4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-da359e96ad042c7e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      }
+    }
+  }
+}

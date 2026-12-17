@@ -1,0 +1,4234 @@
+{
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goal": {
+    "id": "797ac350-e1d3-4c08-99ea-0eee70eb00c5",
+    "title": "Numbered findings",
+    "acceptance": "Complete all tasks in Numbered findings.",
+    "initiative": "Remediation",
+    "cycle": "Numbered findings",
+    "bucket": "archived",
+    "review": false,
+    "accepted": false,
+    "tasks": [
+      {
+        "id": "section-cc16e545c83cb977",
+        "title": "Cross-cutting architecture and product claims"
+      },
+      {
+        "id": "item-08430edcdb3380bc",
+        "title": "Align specification with shipped syntax, linting, typing, and ESM-only scope",
+        "finding": "08430edcdb3380bc",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-8363e2bf26fe41a2",
+        "title": "Enforce validated IR as the only production codegen boundary.",
+        "finding": "8363e2bf26fe41a2",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-bc6583bc3547888f",
+        "title": "Consolidate duplicated semantic walks into one project semantic database",
+        "finding": "bc6583bc3547888f",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-4d05fed9421e0b0f",
+        "title": "Implement argument, selector, and reference type checks retained by the spec.",
+        "finding": "4d05fed9421e0b0f",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-98d6b5da58654717",
+        "title": "Implement retained exhaustiveness and unreachable-pattern checks.",
+        "finding": "98d6b5da58654717",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-28db6417f47ad0ff",
+        "title": "Carry stable source identity through syntax, diagnostics, and semantic IR.",
+        "finding": "28db6417f47ad0ff",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-b002c36d7fb7dd51",
+        "title": "Use one namespace model for every declaration kind and every pipeline",
+        "finding": "b002c36d7fb7dd51",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-9cf2cf222b819aa4",
+        "title": "Use one CLDR-aware locale canonicalization and fallback algorithm everywhere.",
+        "finding": "9cf2cf222b819aa4",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-bc3b8b22bcc4961d",
+        "title": "Keep builds hermetic",
+        "finding": "bc3b8b22bcc4961d",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-b45721c3cead6322",
+        "title": "Make accepted web strategies exactly match generated runtime capabilities.",
+        "finding": "b45721c3cead6322",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-43fbdab8c944a920",
+        "title": "Hide invalid mutable public model states behind validated constructors",
+        "finding": "43fbdab8c944a920",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-12bfd406b9d6a230",
+        "title": "Provide stable diagnostic codes, categories, severities, and source IDs.",
+        "finding": "12bfd406b9d6a230",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-2116a25a576dc4c7",
+        "title": "Execute normative documentation as conformance fixtures",
+        "finding": "2116a25a576dc4c7",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-da0a9066924d398f",
+        "title": "Add property, platform, generated-code, and real integration coverage",
+        "finding": "da0a9066924d398f",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-c38e02e38cb4cf2c",
+        "title": "Synchronize and automatically verify all component versions.",
+        "finding": "c38e02e38cb4cf2c",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "item-02558e74eefdd703",
+        "title": "Rewrite public guarantees so documentation states only shipped behavior.",
+        "finding": "02558e74eefdd703",
+        "parent": "section-cc16e545c83cb977"
+      },
+      {
+        "id": "section-8612c809d2adffc7",
+        "title": "linguini-core"
+      },
+      {
+        "id": "item-86cb48c3aa3fc4c5",
+        "title": "Remove placeholder `CRATE_PURPOSE` values from the public API.",
+        "finding": "86cb48c3aa3fc4c5",
+        "parent": "section-8612c809d2adffc7"
+      },
+      {
+        "id": "item-fc3aeb9d8b5f5b01",
+        "title": "Preserve unknown formatter names instead of silently erasing identity.",
+        "finding": "fc3aeb9d8b5f5b01",
+        "parent": "section-8612c809d2adffc7"
+      },
+      {
+        "id": "item-3271e4afaa1bedc1",
+        "title": "Centralize primitive types in one registry.",
+        "finding": "3271e4afaa1bedc1",
+        "parent": "section-8612c809d2adffc7"
+      },
+      {
+        "id": "item-0c8944a855eec66a",
+        "title": "Make sample generation use the canonical primitive registry.",
+        "finding": "0c8944a855eec66a",
+        "parent": "section-8612c809d2adffc7"
+      },
+      {
+        "id": "item-69c5544b683cd40e",
+        "title": "Add cross-layer contract tests for core types and formatter identity.",
+        "finding": "69c5544b683cd40e",
+        "parent": "section-8612c809d2adffc7"
+      },
+      {
+        "id": "section-b67473acedd6f2a5",
+        "title": "linguini-config"
+      },
+      {
+        "id": "item-55744760158c175e",
+        "title": "Parse real TOML rather than a partial custom dialect.",
+        "finding": "55744760158c175e",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-736ddb2cdfced292",
+        "title": "Remove the independent Vite and CLDR pseudo-TOML parsers.",
+        "finding": "736ddb2cdfced292",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-a4ac8a261ed811f0",
+        "title": "Reject unsafe, overlapping, absolute, traversing, and escaping output paths.",
+        "finding": "a4ac8a261ed811f0",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-21b1307e8be52a7c",
+        "title": "Prevent discovery symlink cycles with canonical visited-directory tracking.",
+        "finding": "21b1307e8be52a7c",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-b972c057d5305572",
+        "title": "Validate and canonicalize real BCP 47 locale tags, including numeric regions.",
+        "finding": "b972c057d5305572",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-2821346fc0fc86ab",
+        "title": "Diagnose duplicate TOML sections and keys consistently.",
+        "finding": "2821346fc0fc86ab",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-98c8eaa23040ac8c",
+        "title": "Reject obsolete duplicate `[paths] cache` configuration.",
+        "finding": "98c8eaa23040ac8c",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-8f222a28b34b5503",
+        "title": "Validate empty values, case-folded locale duplicates, and duplicate strategies.",
+        "finding": "8f222a28b34b5503",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-702ea3d1b10fbaee",
+        "title": "Remove unsupported `globalVariable` configuration.",
+        "finding": "702ea3d1b10fbaee",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-d58d41d7466b6418",
+        "title": "Require `Secure` for `SameSite=None`.",
+        "finding": "d58d41d7466b6418",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-b01e63e71c42bcf1",
+        "title": "Validate web paths, patterns, cookie settings, origins, and durations",
+        "finding": "b01e63e71c42bcf1",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-7fefb734491b1260",
+        "title": "Reject non-UTF-8 namespace components rather than silently dropping them.",
+        "finding": "7fefb734491b1260",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-4663feb26fea92ae",
+        "title": "Reject files outside the configured namespace root.",
+        "finding": "4663feb26fea92ae",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-15ea1a7575a23ad7",
+        "title": "Reject locale files outside the configured locale root.",
+        "finding": "15ea1a7575a23ad7",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-363d1f1999d30516",
+        "title": "Preserve I/O error kind, path, and operation context.",
+        "finding": "363d1f1999d30516",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-8c5a359e2f567f4e",
+        "title": "Define reproducible normalized path ordering.",
+        "finding": "8c5a359e2f567f4e",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "item-ffa679f2e7d0f23a",
+        "title": "Generate only executable nested web-policy combinations.",
+        "finding": "ffa679f2e7d0f23a",
+        "parent": "section-b67473acedd6f2a5"
+      },
+      {
+        "id": "section-d49c7032bf073809",
+        "title": "linguini-syntax"
+      },
+      {
+        "id": "item-314aa796a1af6723",
+        "title": "Implement and test the normative inline `fn` grammar end to end.",
+        "finding": "314aa796a1af6723",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-77ccd12d3eba66d9",
+        "title": "Distinguish a reference from a zero-argument call.",
+        "finding": "77ccd12d3eba66d9",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-dd277df8400d664a",
+        "title": "Support zero-argument form/function declarations consistently.",
+        "finding": "dd277df8400d664a",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-928897cf6899a440",
+        "title": "Preserve `form` versus `fn` declaration identity.",
+        "finding": "928897cf6899a440",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-1beda459599864f4",
+        "title": "Make text mode explicit and recovery-safe instead of switching after every `=`.",
+        "finding": "1beda459599864f4",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-cf55da4ecb6299de",
+        "title": "Parse dedented and raw multiline text blocks without losing newlines.",
+        "finding": "cf55da4ecb6299de",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-68e7f9663b460adf",
+        "title": "Enforce the reserved-name policy.",
+        "finding": "68e7f9663b460adf",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-5a524e6c7fbd8f8c",
+        "title": "Enforce declaration naming conventions.",
+        "finding": "5a524e6c7fbd8f8c",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-d2dbb45526ffb410",
+        "title": "Diagnose empty enums, duplicate variants, and duplicate parameters.",
+        "finding": "d2dbb45526ffb410",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-4e0ac87f2362b1b6",
+        "title": "Decode string escapes into semantic values.",
+        "finding": "4e0ac87f2362b1b6",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-c673b35315f741a1",
+        "title": "Provide an unambiguous literal-brace escape.",
+        "finding": "c673b35315f741a1",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-4069de477fc0bcce",
+        "title": "Share locale-tag validation with configuration.",
+        "finding": "4069de477fc0bcce",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-83b11f68513fec93",
+        "title": "Return parser diagnostics instead of panicking on recovery invariants.",
+        "finding": "83b11f68513fec93",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-98d97a5c50600fe3",
+        "title": "Restrict public AST mutation behind parser-owned immutable file roots",
+        "finding": "98d97a5c50600fe3",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-193cbe9c0fb33818",
+        "title": "Attach source IDs to spans.",
+        "finding": "193cbe9c0fb33818",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-91264bf941704048",
+        "title": "Preserve complete override metadata and span.",
+        "finding": "91264bf941704048",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-c2980cb24b9fcb43",
+        "title": "Quarantine recovered/error nodes so invalid bytes cannot stitch declarations.",
+        "finding": "c2980cb24b9fcb43",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-8ac5aee1ccb2a72b",
+        "title": "Make documentation attachment deterministic.",
+        "finding": "8ac5aee1ccb2a72b",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-c357ed5f65377c7b",
+        "title": "Validate deep property-path shapes.",
+        "finding": "c357ed5f65377c7b",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "item-6e3510d55d5add42",
+        "title": "Complete Unicode, recovery, nesting, and size fuzz/property coverage",
+        "finding": "6e3510d55d5add42",
+        "parent": "section-d49c7032bf073809"
+      },
+      {
+        "id": "section-30001631ef423d33",
+        "title": "linguini-schema"
+      },
+      {
+        "id": "item-c70805cc7c19e00e",
+        "title": "Diagnose duplicate enum variants before map construction.",
+        "finding": "c70805cc7c19e00e",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-e3a77dfd969cb036",
+        "title": "Detect self-aliases and alias cycles.",
+        "finding": "e3a77dfd969cb036",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-8c173f4476536000",
+        "title": "Preserve formatter annotations on aliases.",
+        "finding": "8c173f4476536000",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-705bd0a8a11540a4",
+        "title": "Diagnose duplicate message parameters.",
+        "finding": "705bd0a8a11540a4",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-bc895515b916471d",
+        "title": "Keep recursive group membership and the message index consistent.",
+        "finding": "bc895515b916471d",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-2c2761bafcc36ff9",
+        "title": "Enforce schema naming constraints.",
+        "finding": "2c2761bafcc36ff9",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-cc35b99b24345870",
+        "title": "Attach unknown-type diagnostics to exact type spans.",
+        "finding": "cc35b99b24345870",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-76a71bc33333f18c",
+        "title": "Preserve related-file source identity.",
+        "finding": "76a71bc33333f18c",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-b80be283ab86a317",
+        "title": "Make the schema builder a view over the shared semantic database",
+        "finding": "b80be283ab86a317",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-5155e24fba362dd2",
+        "title": "Require a cross-file schema merge pass before every codegen entry.",
+        "finding": "5155e24fba362dd2",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "item-2ba5b4297464b367",
+        "title": "Cover cycles, duplicate variants/parameters, and cross-file declarations.",
+        "finding": "2ba5b4297464b367",
+        "parent": "section-30001631ef423d33"
+      },
+      {
+        "id": "section-ebdb3c87480551b0",
+        "title": "linguini-locale"
+      },
+      {
+        "id": "item-ea1b5a91d0cf9440",
+        "title": "Store variables in a dedicated variable index.",
+        "finding": "ea1b5a91d0cf9440",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-7cfb03776a4c343a",
+        "title": "Replace cross-kind overrides atomically across all indexes.",
+        "finding": "7cfb03776a4c343a",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-c9b3ce7577b3560e",
+        "title": "Reject same-file overrides before replacement.",
+        "finding": "c9b3ce7577b3560e",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-803cd3f37c2706ac",
+        "title": "Prevent recovered declarations from shadowing valid parent declarations.",
+        "finding": "803cd3f37c2706ac",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-75706d7e880e6836",
+        "title": "Preserve source identity on related diagnostic spans.",
+        "finding": "75706d7e880e6836",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-3651a9f497e11d65",
+        "title": "Stop registering groups as phantom messages.",
+        "finding": "3651a9f497e11d65",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-12d1553dba1b06c3",
+        "title": "Validate source order against the locale/path hierarchy.",
+        "finding": "12d1553dba1b06c3",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-2eddc17b0f7f09b5",
+        "title": "Keep the declaration store and kind indexes synchronized.",
+        "finding": "2eddc17b0f7f09b5",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-c9fbbaec0d0dc8e3",
+        "title": "Diagnose duplicate members and cross-source collisions.",
+        "finding": "c9fbbaec0d0dc8e3",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "item-1cbdb2d865183288",
+        "title": "Cover variable classification, override cleanup, recovery, and source order.",
+        "finding": "1cbdb2d865183288",
+        "parent": "section-ebdb3c87480551b0"
+      },
+      {
+        "id": "section-6f34eafe03b7ebd0",
+        "title": "linguini-ir"
+      },
+      {
+        "id": "item-c63dbc5b4fc59624",
+        "title": "Preserve spans and source IDs through lowering.",
+        "finding": "c63dbc5b4fc59624",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-d08d7577d5d479f1",
+        "title": "Preserve locale enum declarations in lowered IR.",
+        "finding": "d08d7577d5d479f1",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-a6f3ca595c4156f1",
+        "title": "Represent override provenance and replacement explicitly.",
+        "finding": "a6f3ca595c4156f1",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-49017c7d9ecfc0d0",
+        "title": "Traverse expressions in forms, attributes, maps, and nested objects.",
+        "finding": "49017c7d9ecfc0d0",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-f79b353bd2ca3c64",
+        "title": "Resolve complete member and property paths.",
+        "finding": "f79b353bd2ca3c64",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-0d9d1eb894b61d10",
+        "title": "Check call arity and argument types.",
+        "finding": "0d9d1eb894b61d10",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-39817cd9561e2a16",
+        "title": "Preserve reference versus call identity.",
+        "finding": "39817cd9561e2a16",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-ea864f9b950da8c7",
+        "title": "Detect variable/helper dependency cycles.",
+        "finding": "ea864f9b950da8c7",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-3687774c567a655c",
+        "title": "Validate formatter kinds and options before codegen.",
+        "finding": "3687774c567a655c",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-e5d61955c5eae726",
+        "title": "Normalize documentation consistently.",
+        "finding": "e5d61955c5eae726",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-348bce51c54bf207",
+        "title": "Define plural through the shared builtin registry.",
+        "finding": "348bce51c54bf207",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-7f42b78f4f5ab163",
+        "title": "Attach sources and related graph edges to IR diagnostics.",
+        "finding": "7f42b78f4f5ab163",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-e1ca3f395ddf5dfb",
+        "title": "Replace mutable public vectors with validated collections",
+        "finding": "e1ca3f395ddf5dfb",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-529eec3ca98ada8c",
+        "title": "Diagnose duplicates before set/map insertion.",
+        "finding": "529eec3ca98ada8c",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-c10e5c04c298a179",
+        "title": "Finish splitting schema, locale, and validated project IR types",
+        "finding": "c10e5c04c298a179",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-4a0c943ad17780ea",
+        "title": "Make the validated capability mandatory in every public production emitter.",
+        "finding": "4a0c943ad17780ea",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "item-e1e6255d987b71c9",
+        "title": "Cover nested references, cycles, forms, duplicates, and invalid IR.",
+        "finding": "e1e6255d987b71c9",
+        "parent": "section-6f34eafe03b7ebd0"
+      },
+      {
+        "id": "section-d9082bc3cc424c28",
+        "title": "linguini-analyzer"
+      },
+      {
+        "id": "item-4fc749c021087152",
+        "title": "Analyze `foo()` as a call.",
+        "finding": "4fc749c021087152",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-09350b4b6098e3d3",
+        "title": "Resolve and type-check complete property paths",
+        "finding": "09350b4b6098e3d3",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-a93866861d613b02",
+        "title": "Check form and method call arity and types.",
+        "finding": "a93866861d613b02",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-c8ea625e693d5f7f",
+        "title": "Require numeric plural selectors.",
+        "finding": "c8ea625e693d5f7f",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-e56500013936a593",
+        "title": "Type-check user-function arguments.",
+        "finding": "e56500013936a593",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-808e35eb723744a3",
+        "title": "Type-check builtin plural arguments.",
+        "finding": "808e35eb723744a3",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-2fd68ed6e8a607dc",
+        "title": "Validate local enum variants in implementations and branches.",
+        "finding": "2fd68ed6e8a607dc",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-65832f75efbabd85",
+        "title": "Restrict dispatch dimensions to dispatchable types.",
+        "finding": "65832f75efbabd85",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-eb2d9d1d9af7c448",
+        "title": "Represent zero-dimension functions correctly.",
+        "finding": "eb2d9d1d9af7c448",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-eff09729da11e6bf",
+        "title": "Diagnose duplicate map keys and branches.",
+        "finding": "eff09729da11e6bf",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-578d5d3d4dac7c9c",
+        "title": "Diagnose unsafe local/global shadowing.",
+        "finding": "578d5d3d4dac7c9c",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-f28c8721eb86e265",
+        "title": "Use a complete type environment for retained language constructs.",
+        "finding": "f28c8721eb86e265",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-8dad3e9809e6e28c",
+        "title": "Prevent an early wildcard from hiding missing coverage.",
+        "finding": "8dad3e9809e6e28c",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-f067570f22eb077c",
+        "title": "Require wildcard-last and diagnose unreachable arms.",
+        "finding": "f067570f22eb077c",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-bf4e3343b67759b9",
+        "title": "Diagnose duplicate branches.",
+        "finding": "bf4e3343b67759b9",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-8ce7a6154299a70c",
+        "title": "Check multidimensional and nested coverage.",
+        "finding": "8ce7a6154299a70c",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-89a99df6fae67200",
+        "title": "Accept `other` only where the dispatch type defines it.",
+        "finding": "89a99df6fae67200",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-5d3fc9205aa3765f",
+        "title": "Generate structurally valid missing-arm quick fixes.",
+        "finding": "5d3fc9205aa3765f",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-73ee9dd4b25b7c7c",
+        "title": "Generate meaningful implementation-variant fixes.",
+        "finding": "73ee9dd4b25b7c7c",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-a09d723eeac44f41",
+        "title": "Prevent locale enums from silently overwriting schema enums.",
+        "finding": "a09d723eeac44f41",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-2ef886e51a7c1d9a",
+        "title": "Diagnose unknown form targets and types.",
+        "finding": "2ef886e51a7c1d9a",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-f16fd58df3b7f401",
+        "title": "Implement the retained lint set with stable codes.",
+        "finding": "f16fd58df3b7f401",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-2ac7362299190169",
+        "title": "Add project/application usage data for unused-message analysis.",
+        "finding": "2ac7362299190169",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-7543693621849a28",
+        "title": "Diagnose cross-file and cross-kind duplicate declarations.",
+        "finding": "7543693621849a28",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-67f56c902787abe0",
+        "title": "Preserve both declarations when reference-graph nodes collide.",
+        "finding": "67f56c902787abe0",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-f285f4352fcdb4bc",
+        "title": "Report one complete strongly connected component per cycle.",
+        "finding": "f285f4352fcdb4bc",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-601d0c265d2a5c00",
+        "title": "Include source paths and graph edges in cycle diagnostics.",
+        "finding": "601d0c265d2a5c00",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-ad2c10bc31a55337",
+        "title": "Memoize graph traversal.",
+        "finding": "ad2c10bc31a55337",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-7004020563a95a0f",
+        "title": "Cover all locale-level project reference kinds.",
+        "finding": "7004020563a95a0f",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-ec1244eb580b9922",
+        "title": "Emit stable diagnostic codes, categories, and source IDs.",
+        "finding": "ec1244eb580b9922",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-450f12702efab163",
+        "title": "Render cross-file related spans correctly in every CLI path.",
+        "finding": "450f12702efab163",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-4c69d59a0da52079",
+        "title": "Validate span bounds before rendering.",
+        "finding": "4c69d59a0da52079",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-7d1f057efbbc90fb",
+        "title": "Give quick fixes explicit edit/command semantics.",
+        "finding": "7d1f057efbbc90fb",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-fcd4bc2eba355769",
+        "title": "Represent source-less diagnostics without fake spans.",
+        "finding": "fcd4bc2eba355769",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-449a0dd9a4f33e4b",
+        "title": "Measure terminal diagnostic columns by display width.",
+        "finding": "449a0dd9a4f33e4b",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "item-ddaf131401f9793f",
+        "title": "Attach lint identity and severity policy.",
+        "finding": "ddaf131401f9793f",
+        "parent": "section-d9082bc3cc424c28"
+      },
+      {
+        "id": "section-9051a04a8c3b2757",
+        "title": "linguini-format"
+      },
+      {
+        "id": "item-ec180739985da41b",
+        "title": "Reject unknown file extensions.",
+        "finding": "ec180739985da41b",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-669740dffebbee02",
+        "title": "Apply and test `sort_enum_variants`.",
+        "finding": "669740dffebbee02",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-02b410e6a6e941a9",
+        "title": "Complete migration from heuristic tokens to the canonical syntax model",
+        "finding": "02b410e6a6e941a9",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-76273cca2e1308db",
+        "title": "Remove private-use sentinel corruption.",
+        "finding": "76273cca2e1308db",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-d051aa162d19c6eb",
+        "title": "Measure grapheme/display width correctly.",
+        "finding": "d051aa162d19c6eb",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-a2176129778efccf",
+        "title": "Preserve source newline style.",
+        "finding": "a2176129778efccf",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-fc2bf33bc566fb88",
+        "title": "Report invalid spans instead of emitting empty text.",
+        "finding": "fc2bf33bc566fb88",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-21f6da46917b0fcf",
+        "title": "Enforce the documented line-width contract.",
+        "finding": "21f6da46917b0fcf",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-3f361a72d8d9f6b9",
+        "title": "Bound indentation/width allocation and overflow.",
+        "finding": "3f361a72d8d9f6b9",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-3cd7bf12d5ae6762",
+        "title": "Preserve comments under recovery.",
+        "finding": "3cd7bf12d5ae6762",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-24a1f7fa9bcf2fe2",
+        "title": "Eliminate redundant parse/lex passes.",
+        "finding": "24a1f7fa9bcf2fe2",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-3359b12e6986435d",
+        "title": "Document and test zero-width “unlimited” behavior.",
+        "finding": "3359b12e6986435d",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-5eaf6f5fd09b9c80",
+        "title": "Prove formatting preserves message semantics.",
+        "finding": "5eaf6f5fd09b9c80",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "item-2b8aa4c4e03beaac",
+        "title": "Add idempotence, comment, Unicode, CRLF, and malformed-input properties.",
+        "finding": "2b8aa4c4e03beaac",
+        "parent": "section-9051a04a8c3b2757"
+      },
+      {
+        "id": "section-11d5203a4ad98d93",
+        "title": "linguini-cldr"
+      },
+      {
+        "id": "item-9713ef9ee929485e",
+        "title": "Reject repeated or mixed numeric signs.",
+        "finding": "9713ef9ee929485e",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-cd9293ce23b4cac7",
+        "title": "Support exponent notation and compact operands `c`/`e`.",
+        "finding": "cd9293ce23b4cac7",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-191a2d80d4889bbb",
+        "title": "Avoid integer overflow in plural operands.",
+        "finding": "191a2d80d4889bbb",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-aaff91b0a4bd371f",
+        "title": "Avoid lossy `f64` conversion.",
+        "finding": "aaff91b0a4bd371f",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-fd4469f730d621aa",
+        "title": "Define exact integer conversion semantics.",
+        "finding": "fd4469f730d621aa",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-a07f5b4e91f799b9",
+        "title": "Parse plural operands once.",
+        "finding": "a07f5b4e91f799b9",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-00d0964ff0e4b2f1",
+        "title": "Remove category-order dependence for empty rules.",
+        "finding": "00d0964ff0e4b2f1",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-03d9c0169a4c9eff",
+        "title": "Return structured plural parse errors with offsets.",
+        "finding": "03d9c0169a4c9eff",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-1462ae76c24a33fc",
+        "title": "Implement canonical aliases, parent locales, and likely subtags.",
+        "finding": "1462ae76c24a33fc",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-9a93a17d2af818e4",
+        "title": "Support CLDR numbering systems beyond `latn`.",
+        "finding": "9a93a17d2af818e4",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-dedd0cd85319cd20",
+        "title": "Apply currency symbols, digits, increments, and spacing.",
+        "finding": "dedd0cd85319cd20",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-4055286040d2cd38",
+        "title": "Share one plural grammar implementation across all targets",
+        "finding": "4055286040d2cd38",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-38ed67f34757548c",
+        "title": "Correct documented plural-category examples.",
+        "finding": "38ed67f34757548c",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "item-ae5b9b3edbc490db",
+        "title": "Compare pinned CLDR cardinal evaluation with host ICU `Intl.PluralRules` across 152 English, French, Russian, Arabic, Polish, Czech, Slovenian, and Welsh integer/decimal cases.",
+        "finding": "ae5b9b3edbc490db",
+        "parent": "section-11d5203a4ad98d93"
+      },
+      {
+        "id": "section-7d1b7395cb3ae099",
+        "title": "linguini-cldr-macros"
+      },
+      {
+        "id": "item-945983c2c0dd200b",
+        "title": "Remove compiler-time network and `git` operations.",
+        "finding": "945983c2c0dd200b",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-83e761f2719c7f72",
+        "title": "Remove deletion of environment-selected checkout paths.",
+        "finding": "83e761f2719c7f72",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-6ae3c879b0448d7a",
+        "title": "Make compiler CLDR inputs read-only.",
+        "finding": "6ae3c879b0448d7a",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-4c8ad9fb515f4d05",
+        "title": "Make CLDR builds hermetic and offline.",
+        "finding": "4c8ad9fb515f4d05",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-89d254fd2474464a",
+        "title": "Pin the full immutable CLDR identity and content manifest.",
+        "finding": "89d254fd2474464a",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-b90992218fadf0b8",
+        "title": "Remove remote-ref resolution from compilation.",
+        "finding": "b90992218fadf0b8",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-fd44f6f415bd088f",
+        "title": "Validate every required locale subtree.",
+        "finding": "fd44f6f415bd088f",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-f0330518beedb126",
+        "title": "Remove compiler-process checkout locks.",
+        "finding": "f0330518beedb126",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-4ec0c7ec0a20c02a",
+        "title": "Remove stale lock ownership ambiguity.",
+        "finding": "4ec0c7ec0a20c02a",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-6ecbae436db28044",
+        "title": "Remove racy lock cleanup.",
+        "finding": "6ecbae436db28044",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-894c56d9e388a8e7",
+        "title": "Use tracked packaged inputs for cache invalidation.",
+        "finding": "894c56d9e388a8e7",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-eb932a5a45fb67e1",
+        "title": "Move heavy data generation out of the compiler process.",
+        "finding": "eb932a5a45fb67e1",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-1aa7a9177504dba9",
+        "title": "Fail on malformed or missing locale payloads.",
+        "finding": "1aa7a9177504dba9",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-b3edc32f1a9a5fe1",
+        "title": "Generate non-Latin numbering and broader calendar data",
+        "finding": "b3edc32f1a9a5fe1",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-58591466f9413f90",
+        "title": "Parse text-direction JSON structurally.",
+        "finding": "58591466f9413f90",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-bab7b4fef8422c9a",
+        "title": "Complete CLDR number-pattern semantics",
+        "finding": "bab7b4fef8422c9a",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-7a5b9f3373dd3fd7",
+        "title": "Validate model limits before narrowing integer casts.",
+        "finding": "7a5b9f3373dd3fd7",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-0de51fc0495a1911",
+        "title": "Share the runtime plural grammar",
+        "finding": "0de51fc0495a1911",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-d7897f8120068e62",
+        "title": "Parse the CLDR manifest as real TOML.",
+        "finding": "d7897f8120068e62",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-e83b9019aa50a98a",
+        "title": "Verify the vendored archive/tree cryptographically.",
+        "finding": "e83b9019aa50a98a",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "item-86e82ead6d556a73",
+        "title": "Validate the packaged full-corpus manifest and golden hash.",
+        "finding": "86e82ead6d556a73",
+        "parent": "section-7d1b7395cb3ae099"
+      },
+      {
+        "id": "section-b571c26bf85864ba",
+        "title": "linguini-codegen-ecmascript core emitter"
+      },
+      {
+        "id": "item-c05c50046a7b97e0",
+        "title": "Emit form branches as callable dispatch rather than discarding them.",
+        "finding": "c05c50046a7b97e0",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-4af1cf8b6e86f763",
+        "title": "Preserve every selector in multi-key branches.",
+        "finding": "4af1cf8b6e86f763",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-38432b953ed91b93",
+        "title": "Dispatch maps by their semantic enum/string/plural type.",
+        "finding": "38432b953ed91b93",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-85517409d3d5e4c8",
+        "title": "Emit explicit zero-argument calls.",
+        "finding": "85517409d3d5e4c8",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-0c63b3a6bc1dbcd9",
+        "title": "Reject unknown formatters at the mandatory validated boundary.",
+        "finding": "0c63b3a6bc1dbcd9",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-9234ebebb39097f6",
+        "title": "Allocate safe, collision-free JavaScript identifiers.",
+        "finding": "9234ebebb39097f6",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-d42a3ba8061b658f",
+        "title": "Allocate safe, collision-free type and parameter identifiers.",
+        "finding": "d42a3ba8061b658f",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-425bfbf79fd555b5",
+        "title": "Escape carriage returns and control characters completely.",
+        "finding": "425bfbf79fd555b5",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-659720145c74d7d9",
+        "title": "Guard recursive alias resolution.",
+        "finding": "659720145c74d7d9",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-562b38a139e5f061",
+        "title": "Validate currency codes before runtime.",
+        "finding": "562b38a139e5f061",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-5b6509bc0ce4dec1",
+        "title": "Apply currency minor units and CLDR currency rules.",
+        "finding": "5b6509bc0ce4dec1",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-a426d0d0e2cbbf39",
+        "title": "Preserve large-number precision.",
+        "finding": "a426d0d0e2cbbf39",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-a580e0d1f6d918c8",
+        "title": "Make date output independent of host local time zone.",
+        "finding": "a580e0d1f6d918c8",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-b3da8c38252beee3",
+        "title": "Reject invalid dates.",
+        "finding": "b3da8c38252beee3",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-56032d268fe68b42",
+        "title": "Fail visibly on missing required CLDR data.",
+        "finding": "56032d268fe68b42",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-ec6c32e228defbe2",
+        "title": "Emit source maps back to Linguini sources",
+        "finding": "ec6c32e228defbe2",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-39040afb403ce69a",
+        "title": "Require every declared message in direct codegen input locales.",
+        "finding": "39040afb403ce69a",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-9d8d9649c159c4f4",
+        "title": "Replace eager locale imports with real bundler-visible splitting",
+        "finding": "9d8d9649c159c4f4",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-c205990808a73494",
+        "title": "Tree-shake transitive forms, functions, variables, and helpers.",
+        "finding": "c205990808a73494",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-764c6ab3e3254b7e",
+        "title": "Diagnose unknown `included_messages`.",
+        "finding": "764c6ab3e3254b7e",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-7ab8b76e87b74578",
+        "title": "Stop copying all global declarations into every namespace.",
+        "finding": "7ab8b76e87b74578",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-4fbe9733ff7f7d23",
+        "title": "Deduplicate formatter helpers/data per locale.",
+        "finding": "4fbe9733ff7f7d23",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-04300b4e86ad6d01",
+        "title": "Sanitize namespace paths and generated filenames.",
+        "finding": "04300b4e86ad6d01",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-28e9cfc63ca327f3",
+        "title": "Reject case-folded locale filename collisions.",
+        "finding": "28e9cfc63ca327f3",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-6249d62e4acd9fca",
+        "title": "Use the shared CLDR fallback graph",
+        "finding": "6249d62e4acd9fca",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-df4f8a3b4e4d5108",
+        "title": "Reject an invalid base locale.",
+        "finding": "df4f8a3b4e4d5108",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-1a7c1e6fa44cad68",
+        "title": "Reject unknown text direction.",
+        "finding": "1a7c1e6fa44cad68",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-d96c47b668109f46",
+        "title": "Remove `targets.ts.module` and all CJS documentation/templates",
+        "finding": "d96c47b668109f46",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-bf311dabc503b96a",
+        "title": "Make all parameterless messages public values.",
+        "finding": "bf311dabc503b96a",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-7e7f5c6ba113034e",
+        "title": "Reject empty locale sets.",
+        "finding": "7e7f5c6ba113034e",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "item-1f54af2430c4a5b5",
+        "title": "Treat missing dispatch branches as validated-IR failures.",
+        "finding": "1f54af2430c4a5b5",
+        "parent": "section-b571c26bf85864ba"
+      },
+      {
+        "id": "section-5483194a08b171b5",
+        "title": "Generated web/SvelteKit runtime"
+      },
+      {
+        "id": "item-65806901189bf5df",
+        "title": "Remove unsupported strategy dispatch and generate selected source modules.",
+        "finding": "65806901189bf5df",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-a149c5aa8ba57df1",
+        "title": "Make default source behavior match validated configuration.",
+        "finding": "a149c5aa8ba57df1",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-9d8a707747a2fd65",
+        "title": "Accept only the supported SvelteKit header interface.",
+        "finding": "9d8a707747a2fd65",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-49086233fe985369",
+        "title": "Parse `Accept-Language` weights and wildcards correctly.",
+        "finding": "49086233fe985369",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-1f0f67d5d4a7fe19",
+        "title": "Handle malformed cookie percent encoding safely.",
+        "finding": "1f0f67d5d4a7fe19",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-674b7dcc3e34d2e0",
+        "title": "Carry validated cookie constraints into the generated runtime.",
+        "finding": "674b7dcc3e34d2e0",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-dc5edb5c212fcc65",
+        "title": "Append rather than overwrite existing `Set-Cookie` headers.",
+        "finding": "dc5edb5c212fcc65",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-6b2d9457273d3411",
+        "title": "Prevent public URL localization from rewriting external URLs.",
+        "finding": "6b2d9457273d3411",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-736cbd63feba386e",
+        "title": "Match only exact locale path segments.",
+        "finding": "736cbd63feba386e",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-4690464a1731082f",
+        "title": "Derive trailing-slash behavior from SvelteKit routes.",
+        "finding": "4690464a1731082f",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-a0b2a528177d3c66",
+        "title": "Compile exclusion globs without prefix overmatching.",
+        "finding": "a0b2a528177d3c66",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-cf9163a335d2bc91",
+        "title": "Make regular-expression matching stateless.",
+        "finding": "cf9163a335d2bc91",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-26d4a176a55f7d0a",
+        "title": "Define a consistent URL parse/error contract.",
+        "finding": "26d4a176a55f7d0a",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-beb97c73b2c0eaa6",
+        "title": "Replace unsafe regex HTML rewriting.",
+        "finding": "beb97c73b2c0eaa6",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-25b0338836cc80b6",
+        "title": "Share server/client link skip rules.",
+        "finding": "25b0338836cc80b6",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-54ecf4f6037e1217",
+        "title": "Preserve SvelteKit streaming.",
+        "finding": "54ecf4f6037e1217",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-8a5b110d80a24504",
+        "title": "Namespace generated `locals` fields.",
+        "finding": "8a5b110d80a24504",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-5aeb7c9d53be971e",
+        "title": "Provide explicit hook composition contracts.",
+        "finding": "5aeb7c9d53be971e",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-59aeb9a33531e98e",
+        "title": "Wire configured redirect status or remove the dead option.",
+        "finding": "59aeb9a33531e98e",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-ff627dafd346a0a6",
+        "title": "Give runtime link observers per-app/HMR ownership.",
+        "finding": "ff627dafd346a0a6",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-e1230b2c38c6b3e5",
+        "title": "Batch and bound DOM observation.",
+        "finding": "e1230b2c38c6b3e5",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "item-3a8620f0fce9c59b",
+        "title": "Replace eager locale imports from the generated web/runtime index",
+        "finding": "3a8620f0fce9c59b",
+        "parent": "section-5483194a08b171b5"
+      },
+      {
+        "id": "section-22e1a876014b8715",
+        "title": "linguini-cli"
+      },
+      {
+        "id": "item-5bf14ed92cbd24e2",
+        "title": "Contain output beneath the project.",
+        "finding": "5bf14ed92cbd24e2",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-00a22dc1219e1a25",
+        "title": "Reject output overlap with project and source roots.",
+        "finding": "00a22dc1219e1a25",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-2566c7c15245855c",
+        "title": "Reject canonical and symlink escapes before writes.",
+        "finding": "2566c7c15245855c",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-7c7bd6b7130f4cb3",
+        "title": "Use owned randomized staging/backup directories.",
+        "finding": "7c7bd6b7130f4cb3",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-f5ae0888c97f2195",
+        "title": "Report post-commit cleanup separately from build success.",
+        "finding": "f5ae0888c97f2195",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-37498510d226ec04",
+        "title": "Surface and recover rollback failures.",
+        "finding": "37498510d226ec04",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-54c0053e161280f5",
+        "title": "Write and enforce a generated-tree ownership manifest.",
+        "finding": "54c0053e161280f5",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-e17c51081584281f",
+        "title": "Make cross-file schema validation mandatory before generation.",
+        "finding": "e17c51081584281f",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-c516b789e632300c",
+        "title": "Namespace forms, functions, variables, and origins consistently.",
+        "finding": "c516b789e632300c",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-e4da6df0eca357ea",
+        "title": "Diagnose duplicate `(namespace, locale)` inputs.",
+        "finding": "e4da6df0eca357ea",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-caa215b6da334391",
+        "title": "Use one fallback service shared with codegen/runtime.",
+        "finding": "caa215b6da334391",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-6c81d623301ee855",
+        "title": "Route analyzer errors as blocking errors.",
+        "finding": "6c81d623301ee855",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-533b36b84bf0f23d",
+        "title": "Continue safe independent semantic checks after syntax errors.",
+        "finding": "533b36b84bf0f23d",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-36a6e445cdefee95",
+        "title": "Add `--deny-warnings`.",
+        "finding": "36a6e445cdefee95",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-e8ce1a0155c5637f",
+        "title": "Replace the remaining incomplete raw-IR reference gate.",
+        "finding": "e8ce1a0155c5637f",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-f4865402884279f1",
+        "title": "Contain format writes and reject symlink escape.",
+        "finding": "f4865402884279f1",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-8a90b4b9508e0044",
+        "title": "Make formatting writes atomic.",
+        "finding": "8a90b4b9508e0044",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-82d3ed75d504fc7e",
+        "title": "Use content hashes for optimistic fix concurrency.",
+        "finding": "82d3ed75d504fc7e",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-223ec0e5be30b707",
+        "title": "Report `CreateFile` no-ops accurately.",
+        "finding": "223ec0e5be30b707",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-10f91cd91866a861",
+        "title": "Select fixes by stable IDs rather than title/suffix matching.",
+        "finding": "10f91cd91866a861",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-e115faa7c2224e06",
+        "title": "Generate safe nested stub names and detect collisions.",
+        "finding": "e115faa7c2224e06",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-9eade593ebb3cdba",
+        "title": "Detect obsolete, duplicate, and overlapping fixes.",
+        "finding": "9eade593ebb3cdba",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-e06172b8b8eee7cc",
+        "title": "Report `init` changes versus existing/no-op paths accurately.",
+        "finding": "e06172b8b8eee7cc",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-5e749783ea1c217e",
+        "title": "Respect TTY and `NO_COLOR`.",
+        "finding": "5e749783ea1c217e",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-fe93673f4e599a8c",
+        "title": "Load schema once for all sample locales.",
+        "finding": "fe93673f4e599a8c",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-43b6f11a56464446",
+        "title": "Qualify sample namespaces consistently.",
+        "finding": "43b6f11a56464446",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-dcb76f5a5e300341",
+        "title": "Guard sample alias recursion.",
+        "finding": "dcb76f5a5e300341",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-cbd0743e4d0f8026",
+        "title": "Bound Cartesian sample generation.",
+        "finding": "cbd0743e4d0f8026",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-e5618dfa64c87431",
+        "title": "Use canonical primitive types in samples.",
+        "finding": "e5618dfa64c87431",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-7325640324e17e4f",
+        "title": "Return explicit evaluator errors.",
+        "finding": "7325640324e17e4f",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-4046f7e543d66af1",
+        "title": "Share production/sample formatting semantics.",
+        "finding": "4046f7e543d66af1",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-8a76a0be7f104b1f",
+        "title": "Cover decimals and large numeric samples.",
+        "finding": "8a76a0be7f104b1f",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-d46def0ef0aee2c7",
+        "title": "Add machine-readable JSON and SARIF output.",
+        "finding": "d46def0ef0aee2c7",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "item-204709ad7901213d",
+        "title": "Return LSP startup errors instead of panicking.",
+        "finding": "204709ad7901213d",
+        "parent": "section-22e1a876014b8715"
+      },
+      {
+        "id": "section-37c65bf8b50460d0",
+        "title": "linguini-lsp"
+      },
+      {
+        "id": "item-7c3a045b8d919be4",
+        "title": "Analyze locale documents only against their namespace schema.",
+        "finding": "7c3a045b8d919be4",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-87eb5c164dbdef25",
+        "title": "Resolve references through the workspace index.",
+        "finding": "87eb5c164dbdef25",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-e532abf110ba0943",
+        "title": "Rename resolved symbols only.",
+        "finding": "e532abf110ba0943",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-82bc9fc8cd0f103c",
+        "title": "Validate rename targets, grammar, scope, and collisions.",
+        "finding": "82bc9fc8cd0f103c",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-8e76ed4ae166f6e9",
+        "title": "Navigate to resolved declarations.",
+        "finding": "8e76ed4ae166f6e9",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-539f6daf16791952",
+        "title": "Resolve namespace ambiguity for hover and definitions.",
+        "finding": "539f6daf16791952",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-ac869e5638a39922",
+        "title": "Complete context/type-aware completion beyond indexed names",
+        "finding": "ac869e5638a39922",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-3af1d716848b1f08",
+        "title": "Integrate schema semantic diagnostics.",
+        "finding": "3af1d716848b1f08",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-ba9e5a177443166f",
+        "title": "Preserve independent semantic diagnostics under recoverable syntax errors.",
+        "finding": "ba9e5a177443166f",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-5ff93a804e3f66a5",
+        "title": "Move filesystem discovery out of async request hot paths.",
+        "finding": "5ff93a804e3f66a5",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-90bff4a4b2c99305",
+        "title": "Cache parsed/indexed project state.",
+        "finding": "90bff4a4b2c99305",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-6fbe16437ba674e8",
+        "title": "Bound discovery and prevent symlink cycles.",
+        "finding": "6fbe16437ba674e8",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-fb34d0f95b55f640",
+        "title": "Debounce, cancel, and version document analysis.",
+        "finding": "fb34d0f95b55f640",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-06bb79cdd8956cfe",
+        "title": "Publish diagnostics with document versions.",
+        "finding": "06bb79cdd8956cfe",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-30fcbb0c1d2bfee4",
+        "title": "Recompute dependent diagnostics on close.",
+        "finding": "30fcbb0c1d2bfee4",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-9176f625c4527422",
+        "title": "Track disk, configuration, and source changes.",
+        "finding": "9176f625c4527422",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-bec1d5a421d25a1c",
+        "title": "Surface poisoned internal state.",
+        "finding": "bec1d5a421d25a1c",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-7ef06bbff0486237",
+        "title": "Use robust file URI/path conversion.",
+        "finding": "7ef06bbff0486237",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-0d0acd44c2046734",
+        "title": "Reject unsupported language IDs.",
+        "finding": "0d0acd44c2046734",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-4574ff59040b8f21",
+        "title": "Use half-open token ranges.",
+        "finding": "4574ff59040b8f21",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-193499254ebaf9ab",
+        "title": "Emit multiline raw-string semantic tokens.",
+        "finding": "193499254ebaf9ab",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-e6dc1833f570b89b",
+        "title": "Classify tokens from semantic identity.",
+        "finding": "e6dc1833f570b89b",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-fcb2e921dc7cb158",
+        "title": "Remove inert code actions.",
+        "finding": "fcb2e921dc7cb158",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-d6aac78fa5ba5f2f",
+        "title": "Offer rename only on a resolved symbol.",
+        "finding": "d6aac78fa5ba5f2f",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-b525d24edc1ad6c7",
+        "title": "Resolve overlapping apply-all edits deterministically.",
+        "finding": "b525d24edc1ad6c7",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-0ca834483b7cfec1",
+        "title": "Preserve notes, codes, related sources, and quick-fix metadata.",
+        "finding": "0ca834483b7cfec1",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-e1ecbdcefa8cab32",
+        "title": "Declare and implement executable quick-fix commands.",
+        "finding": "e1ecbdcefa8cab32",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-36a52fa125c4fc44",
+        "title": "Return formatting failures to the client.",
+        "finding": "36a52fa125c4fc44",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-fe11db5dd535f475",
+        "title": "Respect formatting options and minimize edits.",
+        "finding": "fe11db5dd535f475",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-2af13def8d235dcf",
+        "title": "Index complete workspace symbols.",
+        "finding": "2af13def8d235dcf",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-df05f914a2ac14c8",
+        "title": "Honor `include_declaration` for references.",
+        "finding": "df05f914a2ac14c8",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-07a1e4cddeacdf76",
+        "title": "Surface incomplete discovery/read results.",
+        "finding": "07a1e4cddeacdf76",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-8bdb763fff19ad6a",
+        "title": "Reject unrelated nearest-config associations.",
+        "finding": "8bdb763fff19ad6a",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-742b85a7ea34aaa8",
+        "title": "Enforce document, project, file, recursion, and nesting limits.",
+        "finding": "742b85a7ea34aaa8",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-21bec179a40a66c1",
+        "title": "Share preview semantics with the production evaluator",
+        "finding": "21bec179a40a66c1",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-3ab66d180f0219b2",
+        "title": "Resolve preview locale from project layout.",
+        "finding": "3ab66d180f0219b2",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-db4d9b314e9d0b31",
+        "title": "Return runtime-construction errors rather than panic.",
+        "finding": "db4d9b314e9d0b31",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-564fd31768caea33",
+        "title": "Reuse indexed diagnostics for code actions.",
+        "finding": "564fd31768caea33",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "item-97a0e14e0f04a573",
+        "title": "Handle workspace-folder and file create/rename/delete changes.",
+        "finding": "97a0e14e0f04a573",
+        "parent": "section-37c65bf8b50460d0"
+      },
+      {
+        "id": "section-fd273495e07918a8",
+        "title": "linguini-test-support"
+      },
+      {
+        "id": "item-6106756ce408ef22",
+        "title": "Use atomic random temporary directory creation.",
+        "finding": "6106756ce408ef22",
+        "parent": "section-fd273495e07918a8"
+      },
+      {
+        "id": "item-71db3408cb281dc1",
+        "title": "Never reuse an existing fixture directory.",
+        "finding": "71db3408cb281dc1",
+        "parent": "section-fd273495e07918a8"
+      },
+      {
+        "id": "item-9a4d804960815f5f",
+        "title": "Reject path separators and traversal in fixture names.",
+        "finding": "9a4d804960815f5f",
+        "parent": "section-fd273495e07918a8"
+      },
+      {
+        "id": "item-829769f304dfec1a",
+        "title": "Return creation/time errors instead of panicking.",
+        "finding": "829769f304dfec1a",
+        "parent": "section-fd273495e07918a8"
+      },
+      {
+        "id": "item-480f773cd0b627c6",
+        "title": "Surface cleanup failures.",
+        "finding": "480f773cd0b627c6",
+        "parent": "section-fd273495e07918a8"
+      },
+      {
+        "id": "item-47a6aa53143e3316",
+        "title": "Use `tempfile::TempDir`.",
+        "finding": "47a6aa53143e3316",
+        "parent": "section-fd273495e07918a8"
+      },
+      {
+        "id": "item-614fa7b9bab70d4c",
+        "title": "Locate or package fixtures without assuming a monorepo checkout.",
+        "finding": "614fa7b9bab70d4c",
+        "parent": "section-fd273495e07918a8"
+      },
+      {
+        "id": "item-fb8bece0cc985416",
+        "title": "Cover isolation, collisions, traversal, and cleanup.",
+        "finding": "fb8bece0cc985416",
+        "parent": "section-fd273495e07918a8"
+      },
+      {
+        "id": "section-52fbfff25bd32ef0",
+        "title": "Vite plugin"
+      },
+      {
+        "id": "item-7aef4480e0196aaa",
+        "title": "Watch only configured Linguini source roots.",
+        "finding": "7aef4480e0196aaa",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-d8e7f15a57cd0462",
+        "title": "Remove obsolete watches after config/path/unlink changes.",
+        "finding": "d8e7f15a57cd0462",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-9236f78d38722072",
+        "title": "Queue a dirty follow-up build for changes during a build.",
+        "finding": "9236f78d38722072",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-17b1ae34b6df1614",
+        "title": "Catch watcher callback rejections.",
+        "finding": "17b1ae34b6df1614",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-24d1de487d7a34b1",
+        "title": "Rebuild on file/directory deletion.",
+        "finding": "24d1de487d7a34b1",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-079427fccdbe54cd",
+        "title": "Report build failures through Vite with source context.",
+        "finding": "079427fccdbe54cd",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-77ed455bfe0a58a8",
+        "title": "Invalidate configured output modules without hard-coded paths.",
+        "finding": "77ed455bfe0a58a8",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-93cd9b0e43cd40e1",
+        "title": "Handle an initially absent config intentionally.",
+        "finding": "93cd9b0e43cd40e1",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-49363185be40485d",
+        "title": "Parse TOML through the shared real-TOML path.",
+        "finding": "49363185be40485d",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-00549abbc0562dea",
+        "title": "Synchronize plugin version with the release train.",
+        "finding": "00549abbc0562dea",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-56c0208f75bfe867",
+        "title": "Run real Vite 5, 6, 7, and 8 builds.",
+        "finding": "56c0208f75bfe867",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-0341debf1109a346",
+        "title": "Cover races, failures, config changes, unlink, output, and Windows paths.",
+        "finding": "0341debf1109a346",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-cf2b49551945f097",
+        "title": "Debounce and serialize CLI rebuild processes.",
+        "finding": "cf2b49551945f097",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "item-a0cdfc0a2605de11",
+        "title": "Document the source-JavaScript Node ESM compatibility contract.",
+        "finding": "a0cdfc0a2605de11",
+        "parent": "section-52fbfff25bd32ef0"
+      },
+      {
+        "id": "section-4b8b8e4223f49c8f",
+        "title": "VS Code extension"
+      },
+      {
+        "id": "item-aaa3260675a76183",
+        "title": "Bundle a compatible native server in target VSIX packages.",
+        "finding": "aaa3260675a76183",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-5db9277b8aae2ae0",
+        "title": "Synchronize extension/compiler/package versions.",
+        "finding": "5db9277b8aae2ae0",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-f8ce0a9f65e690f8",
+        "title": "Serialize and debounce client restarts.",
+        "finding": "f8ce0a9f65e690f8",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-ac60b132af1fbd27",
+        "title": "Dispose stopped clients instead of accumulating subscriptions.",
+        "finding": "ac60b132af1fbd27",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-e6e6368eb4a2c3bc",
+        "title": "Prevent client reassignment/start-stop races.",
+        "finding": "e6e6368eb4a2c3bc",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-c67285fb31a720d5",
+        "title": "Remove the unused client-construction context parameter.",
+        "finding": "c67285fb31a720d5",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-6575b7a8a4b1ee7e",
+        "title": "Support multi-root working directories.",
+        "finding": "6575b7a8a4b1ee7e",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-17d4e8d924e02751",
+        "title": "Resolve document substitutions only with an actual document context.",
+        "finding": "17d4e8d924e02751",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-5420dcadeabcab00",
+        "title": "Debounce config-watcher restart storms.",
+        "finding": "5420dcadeabcab00",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-96d639a417deef16",
+        "title": "Add unit, packaging, and real-server smoke coverage.",
+        "finding": "96d639a417deef16",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-1d9cfebbebcce64a",
+        "title": "Pin packaging tools and avoid `npx --yes`.",
+        "finding": "1d9cfebbebcce64a",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-5cc4ca8180f8d9b8",
+        "title": "Use one lockfile convention inside the extension.",
+        "finding": "5cc4ca8180f8d9b8",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-9f3e49550ce01f56",
+        "title": "Use the shared recoverable Rust lexer and semantic walk for highlighting, replacing the parallel TextMate grammar and grammar goldens",
+        "finding": "9f3e49550ce01f56",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-09a484d6393c9e04",
+        "title": "Perform a compiler/LSP protocol version handshake.",
+        "finding": "09a484d6393c9e04",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "item-0277fee7eeb6cdf1",
+        "title": "Verify clean extension install, compile, package, and VSIX contents.",
+        "finding": "0277fee7eeb6cdf1",
+        "parent": "section-4b8b8e4223f49c8f"
+      },
+      {
+        "id": "section-65ca5abdef0d3627",
+        "title": "Site and documentation"
+      },
+      {
+        "id": "item-d5d47f1ef30e305c",
+        "title": "Build/check the site without Cargo, network, `git`, or a Rust toolchain",
+        "finding": "d5d47f1ef30e305c",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "item-d5cbe361abd45d7b",
+        "title": "Remove unshipped syntax/CJS claims and align the reference with conformance.",
+        "finding": "d5cbe361abd45d7b",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "item-ff594c08aff9a942",
+        "title": "Reframe incomplete type, exhaustiveness, and unused-message guarantees.",
+        "finding": "ff594c08aff9a942",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "item-6fddd97645cdb4e9",
+        "title": "Replace the unsupported site `preferredLanguage` strategy.",
+        "finding": "6fddd97645cdb4e9",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "item-dd284df28258718f",
+        "title": "Define project and path namespace behavior unambiguously.",
+        "finding": "dd284df28258718f",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "item-87bc23db8203bd2d",
+        "title": "Execute examples through compile, typecheck, and runtime golden tests",
+        "finding": "87bc23db8203bd2d",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "item-76243a1cea5ae22d",
+        "title": "Document actual CLDR formatter limits and fallback behavior.",
+        "finding": "76243a1cea5ae22d",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "item-4d6581d24f5b57ba",
+        "title": "Resolve the unfinished contracts tracked by `REPOSITORY_STATE`.",
+        "finding": "4d6581d24f5b57ba",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "item-cddcc721975d9d74",
+        "title": "Synchronize version, copy, and release status across every surface.",
+        "finding": "cddcc721975d9d74",
+        "parent": "section-65ca5abdef0d3627"
+      },
+      {
+        "id": "section-01b6af52d17d9585",
+        "title": "CI, release, and supply chain"
+      },
+      {
+        "id": "item-2fbfd6baaf83a5bc",
+        "title": "Check the declared Rust minimum in a dedicated CI job",
+        "finding": "2fbfd6baaf83a5bc",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-1e387433960d6ea7",
+        "title": "Compile from packaged, offline, read-only CLDR data.",
+        "finding": "1e387433960d6ea7",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-722a88ad6215fb34",
+        "title": "Land and execute Linux, Windows, and macOS CI",
+        "finding": "722a88ad6215fb34",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-ee6268915ea57e18",
+        "title": "Land dependency, license, and advisory checks",
+        "finding": "ee6268915ea57e18",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-eff5f799568cc9da",
+        "title": "Add enforceable coverage plus parser/formatter property jobs",
+        "finding": "eff5f799568cc9da",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-981275d8e6b4a9eb",
+        "title": "Real-site generated TypeScript/JSDoc/`.d.ts` overloads have positive/negative type checks and runtime parity tests",
+        "finding": "981275d8e6b4a9eb",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-1aa7f2b64081fe86",
+        "title": "Complete real Vite, native VSIX, npm CLI, and WASM LSP integration CI",
+        "finding": "1aa7f2b64081fe86",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-4f5e8639ff52595a",
+        "title": "Land and verify packaging for every publishable crate.",
+        "finding": "4f5e8639ff52595a",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-67cadd4e0b19a770",
+        "title": "Land commit-SHA-pinned GitHub Actions.",
+        "finding": "67cadd4e0b19a770",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-fe632247d31b43b4",
+        "title": "Use `rust-toolchain.toml` for the moving `stable` channel and required components; normal CI follows the same channel",
+        "finding": "fe632247d31b43b4",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-eea98eb80c4e1f4b",
+        "title": "Standardize and reproducibly verify JavaScript package-manager boundaries",
+        "finding": "eea98eb80c4e1f4b",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-353c75f920f683fb",
+        "title": "Land automatic release-version synchronization checks.",
+        "finding": "353c75f920f683fb",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-85a6867ee9e0ea38",
+        "title": "Add public API/semantic-version compatibility checks.",
+        "finding": "85a6867ee9e0ea38",
+        "parent": "section-01b6af52d17d9585"
+      },
+      {
+        "id": "item-4c11a523fa0b5084",
+        "title": "Make documentation and examples an executable conformance suite",
+        "finding": "4c11a523fa0b5084",
+        "parent": "section-01b6af52d17d9585"
+      }
+    ],
+    "results": {
+      "item-00549abbc0562dea": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-00a22dc1219e1a25": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-00d0964ff0e4b2f1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-02558e74eefdd703": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0277fee7eeb6cdf1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-02b410e6a6e941a9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0341debf1109a346": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-03d9c0169a4c9eff": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-04300b4e86ad6d01": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-06bb79cdd8956cfe": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-079427fccdbe54cd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-07a1e4cddeacdf76": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-08430edcdb3380bc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-09350b4b6098e3d3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-09a484d6393c9e04": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0c63b3a6bc1dbcd9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0c8944a855eec66a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0ca834483b7cfec1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0d0acd44c2046734": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0d9d1eb894b61d10": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0de51fc0495a1911": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-10f91cd91866a861": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-12bfd406b9d6a230": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-12d1553dba1b06c3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1462ae76c24a33fc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-15ea1a7575a23ad7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-17b1ae34b6df1614": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-17d4e8d924e02751": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-191a2d80d4889bbb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-193499254ebaf9ab": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-193cbe9c0fb33818": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1a7c1e6fa44cad68": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1aa7a9177504dba9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1aa7f2b64081fe86": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1beda459599864f4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1cbdb2d865183288": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1d9cfebbebcce64a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1e387433960d6ea7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1f0f67d5d4a7fe19": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1f54af2430c4a5b5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-204709ad7901213d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2116a25a576dc4c7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-21b1307e8be52a7c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-21bec179a40a66c1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-21f6da46917b0fcf": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-223ec0e5be30b707": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-24a1f7fa9bcf2fe2": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-24d1de487d7a34b1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2566c7c15245855c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-25b0338836cc80b6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-26d4a176a55f7d0a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2821346fc0fc86ab": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-28db6417f47ad0ff": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-28e9cfc63ca327f3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2ac7362299190169": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2af13def8d235dcf": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2b8aa4c4e03beaac": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2ba5b4297464b367": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2c2761bafcc36ff9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2eddc17b0f7f09b5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2ef886e51a7c1d9a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2fbfd6baaf83a5bc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2fd68ed6e8a607dc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-30fcbb0c1d2bfee4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-314aa796a1af6723": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3271e4afaa1bedc1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3359b12e6986435d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-348bce51c54bf207": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-353c75f920f683fb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-363d1f1999d30516": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3651a9f497e11d65": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3687774c567a655c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-36a52fa125c4fc44": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-36a6e445cdefee95": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-37498510d226ec04": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-38432b953ed91b93": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-38ed67f34757548c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-39040afb403ce69a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-39817cd9561e2a16": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3a8620f0fce9c59b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3ab66d180f0219b2": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3af1d716848b1f08": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3cd7bf12d5ae6762": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3f361a72d8d9f6b9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4046f7e543d66af1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4055286040d2cd38": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4069de477fc0bcce": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-425bfbf79fd555b5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-43b6f11a56464446": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-43fbdab8c944a920": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-449a0dd9a4f33e4b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-450f12702efab163": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4574ff59040b8f21": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4663feb26fea92ae": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4690464a1731082f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-47a6aa53143e3316": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-480f773cd0b627c6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-49017c7d9ecfc0d0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-49086233fe985369": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-49363185be40485d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4a0c943ad17780ea": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4af1cf8b6e86f763": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4c11a523fa0b5084": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4c69d59a0da52079": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4c8ad9fb515f4d05": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4d05fed9421e0b0f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4d6581d24f5b57ba": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4e0ac87f2362b1b6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4ec0c7ec0a20c02a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4f5e8639ff52595a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4fbe9733ff7f7d23": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4fc749c021087152": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5155e24fba362dd2": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-529eec3ca98ada8c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-533b36b84bf0f23d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-539f6daf16791952": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5420dcadeabcab00": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-54c0053e161280f5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-54ecf4f6037e1217": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-55744760158c175e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-56032d268fe68b42": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-562b38a139e5f061": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-564fd31768caea33": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-56c0208f75bfe867": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-578d5d3d4dac7c9c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-58591466f9413f90": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-59aeb9a33531e98e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5a524e6c7fbd8f8c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5aeb7c9d53be971e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5b6509bc0ce4dec1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5bf14ed92cbd24e2": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5cc4ca8180f8d9b8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5d3fc9205aa3765f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5db9277b8aae2ae0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5e749783ea1c217e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5eaf6f5fd09b9c80": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5ff93a804e3f66a5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-601d0c265d2a5c00": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6106756ce408ef22": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-614fa7b9bab70d4c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6249d62e4acd9fca": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6575b7a8a4b1ee7e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-65806901189bf5df": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-65832f75efbabd85": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-659720145c74d7d9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-669740dffebbee02": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-674b7dcc3e34d2e0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-67cadd4e0b19a770": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-67f56c902787abe0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-68e7f9663b460adf": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-69c5544b683cd40e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6ae3c879b0448d7a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6b2d9457273d3411": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6c81d623301ee855": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6e3510d55d5add42": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6ecbae436db28044": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6fbe16437ba674e8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6fddd97645cdb4e9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7004020563a95a0f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-702ea3d1b10fbaee": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-705bd0a8a11540a4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-71db3408cb281dc1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-722a88ad6215fb34": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7325640324e17e4f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-736cbd63feba386e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-736ddb2cdfced292": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-73ee9dd4b25b7c7c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-742b85a7ea34aaa8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7543693621849a28": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-75706d7e880e6836": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-76243a1cea5ae22d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-76273cca2e1308db": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-764c6ab3e3254b7e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-76a71bc33333f18c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-77ccd12d3eba66d9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-77ed455bfe0a58a8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7a5b9f3373dd3fd7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7ab8b76e87b74578": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7aef4480e0196aaa": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7c3a045b8d919be4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7c7bd6b7130f4cb3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7cfb03776a4c343a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7d1f057efbbc90fb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7e7f5c6ba113034e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7ef06bbff0486237": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7f42b78f4f5ab163": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7fefb734491b1260": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-803cd3f37c2706ac": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-808e35eb723744a3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-829769f304dfec1a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-82bc9fc8cd0f103c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-82d3ed75d504fc7e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8363e2bf26fe41a2": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-83b11f68513fec93": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-83e761f2719c7f72": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-85517409d3d5e4c8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-85a6867ee9e0ea38": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-86cb48c3aa3fc4c5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-86e82ead6d556a73": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-87bc23db8203bd2d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-87eb5c164dbdef25": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-894c56d9e388a8e7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-89a99df6fae67200": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-89d254fd2474464a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8a5b110d80a24504": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8a76a0be7f104b1f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8a90b4b9508e0044": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8ac5aee1ccb2a72b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8bdb763fff19ad6a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8c173f4476536000": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8c5a359e2f567f4e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8ce7a6154299a70c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8dad3e9809e6e28c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8e76ed4ae166f6e9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8f222a28b34b5503": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-90bff4a4b2c99305": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-91264bf941704048": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9176f625c4527422": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9234ebebb39097f6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9236f78d38722072": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-928897cf6899a440": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-93cd9b0e43cd40e1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-945983c2c0dd200b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-96d639a417deef16": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9713ef9ee929485e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-97a0e14e0f04a573": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-981275d8e6b4a9eb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-98c8eaa23040ac8c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-98d6b5da58654717": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-98d97a5c50600fe3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9a4d804960815f5f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9a93a17d2af818e4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9cf2cf222b819aa4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9d8a707747a2fd65": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9d8d9649c159c4f4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9eade593ebb3cdba": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9f3e49550ce01f56": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a07f5b4e91f799b9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a09d723eeac44f41": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a0b2a528177d3c66": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a0cdfc0a2605de11": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a149c5aa8ba57df1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a2176129778efccf": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a426d0d0e2cbbf39": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a4ac8a261ed811f0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a580e0d1f6d918c8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a6f3ca595c4156f1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a93866861d613b02": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-aaa3260675a76183": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-aaff91b0a4bd371f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ac60b132af1fbd27": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ac869e5638a39922": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ad2c10bc31a55337": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ae5b9b3edbc490db": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b002c36d7fb7dd51": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b01e63e71c42bcf1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b3da8c38252beee3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b3edc32f1a9a5fe1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b45721c3cead6322": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b525d24edc1ad6c7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b80be283ab86a317": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b90992218fadf0b8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b972c057d5305572": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ba9e5a177443166f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bab7b4fef8422c9a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bc3b8b22bcc4961d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bc6583bc3547888f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bc895515b916471d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-beb97c73b2c0eaa6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bec1d5a421d25a1c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bf311dabc503b96a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bf4e3343b67759b9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c05c50046a7b97e0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c10e5c04c298a179": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c205990808a73494": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c2980cb24b9fcb43": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c357ed5f65377c7b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c38e02e38cb4cf2c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c516b789e632300c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c63dbc5b4fc59624": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c67285fb31a720d5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c673b35315f741a1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c70805cc7c19e00e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c8ea625e693d5f7f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c9b3ce7577b3560e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c9fbbaec0d0dc8e3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-caa215b6da334391": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-cbd0743e4d0f8026": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-cc35b99b24345870": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-cd9293ce23b4cac7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-cddcc721975d9d74": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-cf2b49551945f097": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-cf55da4ecb6299de": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-cf9163a335d2bc91": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d051aa162d19c6eb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d08d7577d5d479f1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d2dbb45526ffb410": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d42a3ba8061b658f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d46def0ef0aee2c7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d58d41d7466b6418": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d5cbe361abd45d7b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d5d47f1ef30e305c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d6aac78fa5ba5f2f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d7897f8120068e62": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d8e7f15a57cd0462": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d96c47b668109f46": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-da0a9066924d398f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-db4d9b314e9d0b31": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dc5edb5c212fcc65": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dcb76f5a5e300341": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dd277df8400d664a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dd284df28258718f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ddaf131401f9793f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dedd0cd85319cd20": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-df05f914a2ac14c8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-df4f8a3b4e4d5108": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e06172b8b8eee7cc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e115faa7c2224e06": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e1230b2c38c6b3e5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e17c51081584281f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e1ca3f395ddf5dfb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e1e6255d987b71c9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e1ecbdcefa8cab32": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e3a77dfd969cb036": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e4da6df0eca357ea": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e532abf110ba0943": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e5618dfa64c87431": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e56500013936a593": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e5d61955c5eae726": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e6dc1833f570b89b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e6e6368eb4a2c3bc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e83b9019aa50a98a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e8ce1a0155c5637f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ea1b5a91d0cf9440": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ea864f9b950da8c7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-eb2d9d1d9af7c448": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-eb932a5a45fb67e1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ec1244eb580b9922": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ec180739985da41b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ec6c32e228defbe2": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ee6268915ea57e18": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-eea98eb80c4e1f4b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-eff09729da11e6bf": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-eff5f799568cc9da": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f0330518beedb126": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f067570f22eb077c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f16fd58df3b7f401": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f285f4352fcdb4bc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f28c8721eb86e265": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f4865402884279f1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f5ae0888c97f2195": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f79b353bd2ca3c64": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f8ce0a9f65e690f8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fb34d0f95b55f640": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fb8bece0cc985416": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fc2bf33bc566fb88": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fc3aeb9d8b5f5b01": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fcb2e921dc7cb158": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fcd4bc2eba355769": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fd4469f730d621aa": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fd44f6f415bd088f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fe11db5dd535f475": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fe632247d31b43b4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fe93673f4e599a8c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ff594c08aff9a942": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ff627dafd346a0a6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ffa679f2e7d0f23a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-01b6af52d17d9585": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-11d5203a4ad98d93": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-22e1a876014b8715": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-30001631ef423d33": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-37c65bf8b50460d0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-4b8b8e4223f49c8f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-52fbfff25bd32ef0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-5483194a08b171b5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-65ca5abdef0d3627": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-6f34eafe03b7ebd0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-7d1b7395cb3ae099": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-8612c809d2adffc7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-9051a04a8c3b2757": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-b571c26bf85864ba": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-b67473acedd6f2a5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-cc16e545c83cb977": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-d49c7032bf073809": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-d9082bc3cc424c28": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-ebdb3c87480551b0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-fd273495e07918a8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,1357 @@
+{
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goal": {
+    "id": "0ce98dca-372d-4841-8105-0f4d042c4e02",
+    "title": "Additional architecture acceptance criteria",
+    "acceptance": "Complete all tasks in Additional architecture acceptance criteria.",
+    "initiative": "Remediation",
+    "cycle": "Additional architecture acceptance criteria",
+    "bucket": "archived",
+    "review": false,
+    "accepted": false,
+    "tasks": [
+      {
+        "id": "section-abe799613f7e4447",
+        "title": "Application-owned web runtime policy"
+      },
+      {
+        "id": "item-b51da27d87d23c93",
+        "title": "Configure routing, locale sources, cookies, storage, links, exclusions, and optional switch routes in application TypeScript modules/hooks",
+        "finding": "b51da27d87d23c93",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-42e6880d1ed5905c",
+        "title": "Replace `prefix_default_locale` with `always | except-default | never`.",
+        "finding": "42e6880d1ed5905c",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-8fe4e10a1f5f268b",
+        "title": "Default routing to `except-default`.",
+        "finding": "8fe4e10a1f5f268b",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-7a97a55d2777b851",
+        "title": "Replace `redirect` with `canonical = redirect | preserve`.",
+        "finding": "7a97a55d2777b851",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-42c84fe767eca97e",
+        "title": "Obtain origin/base from application environment and leave trailing slash to the framework.",
+        "finding": "42c84fe767eca97e",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-224e9db86e3ed865",
+        "title": "Provide explicit path, cookie, local-storage, and accept-language capabilities.",
+        "finding": "224e9db86e3ed865",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-94bef8f506e8c5bb",
+        "title": "Preserve explicit source order, reject duplicates, and fall back to the base locale when no capability resolves",
+        "finding": "94bef8f506e8c5bb",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-3d5ba299adb255be",
+        "title": "Validate cookie options and `SameSite=None` security.",
+        "finding": "3d5ba299adb255be",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-d1f4ac43bcee8c5a",
+        "title": "Validate provided local-storage keys and derive normalized runtime defaults.",
+        "finding": "d1f4ac43bcee8c5a",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-5b46a3294adfa31e",
+        "title": "Replace `localize_links` with transform/runtime/manual.",
+        "finding": "5b46a3294adfa31e",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-dc192bf12b601345",
+        "title": "Validate route patterns and reset stateful regexes between evaluations.",
+        "finding": "dc192bf12b601345",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-9ff359ede029949f",
+        "title": "Normalize and validate runtime options when creating application adapters",
+        "finding": "9ff359ede029949f",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-46d3e49000ec4f12",
+        "title": "Import resolver implementations as explicit capabilities and keep metadata-only request hooks independent of message catalogs",
+        "finding": "46d3e49000ec4f12",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-42520a42c0bc9521",
+        "title": "Normalize one `LocaleSwitchPlan` shared by browser and server transports.",
+        "finding": "42520a42c0bc9521",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-9e05fa5533fe9533",
+        "title": "Use `localizeHref` for all path-based transitions.",
+        "finding": "9e05fa5533fe9533",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-86cd80f9ef9d2c5f",
+        "title": "Create an optional runtime switch handler with validated same-origin return targets.",
+        "finding": "86cd80f9ef9d2c5f",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-2f4e957f7b06524d",
+        "title": "Reject switch handlers with no server-writable transition.",
+        "finding": "2f4e957f7b06524d",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-4965145d04ecc9de",
+        "title": "Share one route matcher across resolution, redirects, links, and switching.",
+        "finding": "4965145d04ecc9de",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-af50403dfae15fce",
+        "title": "Diagnose local-storage-only SSR expectations.",
+        "finding": "af50403dfae15fce",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "item-275c2e4069e34f60",
+        "title": "Remove obsolete flat policy fields",
+        "finding": "275c2e4069e34f60",
+        "parent": "section-abe799613f7e4447"
+      },
+      {
+        "id": "section-5444d16081e1818f",
+        "title": "One SvelteKit/ESM ECMAScript backend"
+      },
+      {
+        "id": "item-1d34ca5477453da0",
+        "title": "Remove `targets.ts.module` from the model and all public surfaces",
+        "finding": "1d34ca5477453da0",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-dac756b2ed6e240e",
+        "title": "Treat SvelteKit as the primary supported adapter for now; it is not the only one planned for the future.",
+        "finding": "dac756b2ed6e240e",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-e59f7c1f6be9cce5",
+        "title": "Introduce one shared language-neutral `TypeModel`",
+        "finding": "e59f7c1f6be9cce5",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-8086e7e5d43809ec",
+        "title": "Render canonical JavaScript plus JSDoc from the shared semantic models and templates",
+        "finding": "8086e7e5d43809ec",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-e6ce371febbe2d28",
+        "title": "Render `.d.ts` from the same `TypeModel`",
+        "finding": "e6ce371febbe2d28",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-e1c049c905739051",
+        "title": "Maintain one JavaScript implementation per runtime family",
+        "finding": "e1c049c905739051",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-e780f208e87a28d1",
+        "title": "Emit source maps and shared runtime helpers from the common backend; exact message modules plus semantic, locale-runtime, locale-global, namespace, and locale-barrel artifacts now have target-owned source maps, ",
+        "finding": "e780f208e87a28d1",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-4fe3ba997449816e",
+        "title": "Make parameterless public leaves values in both surfaces.",
+        "finding": "4fe3ba997449816e",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-d923d4b9a3714a10",
+        "title": "Keep JavaScript generation first-class and near-zero-config",
+        "finding": "d923d4b9a3714a10",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-16b2535553226081",
+        "title": "Freeze the migration baseline",
+        "finding": "16b2535553226081",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-e83a9b50579b885b",
+        "title": "Finish the common module model",
+        "finding": "e83a9b50579b885b",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-d9f7c0548aef7d47",
+        "title": "Migrate schema-owned modules first: `shared`, recursive message types, enums, aliases, namespace declarations, JSDoc, and declaration output",
+        "finding": "d9f7c0548aef7d47",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-8294731626b0a866",
+        "title": "Migrate locale shared runtime helpers: argument normalization, branch selection, plural evaluation, number/currency/date formatting, and formatter data",
+        "finding": "8294731626b0a866",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-030ccb8d81182c1e",
+        "title": "Migrate semantic/global leaves: locale enums, variables, forms, functions, their direct dependency graph, runtime-helper imports, JSDoc, and source maps",
+        "finding": "030ccb8d81182c1e",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-dae69eae8bdeee32",
+        "title": "Migrate physical message leaves, locale namespace modules, locale barrels, fallback composition, and default exports onto the same module model",
+        "finding": "dae69eae8bdeee32",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-4135ffb99761be41",
+        "title": "Migrate project `locale` and `index` modules, eager/dynamic locale loaders, and public configure/prepare APIs",
+        "finding": "4135ffb99761be41",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-0d2f548380d02ffa",
+        "title": "Migrate web, Svelte, and SvelteKit modules in dependency order: closed web feature leaves, link/runtime modules, locale state, effects, controls, root facade, then SvelteKit server adapters",
+        "finding": "0d2f548380d02ffa",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-edeb8ff09979674e",
+        "title": "Switch CLI output ownership, bundler manifests, Vite virtual-module resolution, HMR invalidation, npm examples, and VSIX consumers to structured artifacts",
+        "finding": "edeb8ff09979674e",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-3ff6b0bbdeb0dd27",
+        "title": "Finish removing direct implementation assembly: obsolete functions, templates, adapters, compatibility branches, tests that only exercise the removed path, and misleading compatibility-path terminology",
+        "finding": "3ff6b0bbdeb0dd27",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-a6845012b159a13e",
+        "title": "Move executable output syntax out of ad hoc Rust strings into canonical JavaScript templates or ergonomic, compile-checked typed AST quotation macros in Rust",
+        "finding": "a6845012b159a13e",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "item-89a71d151c6229bd",
+        "title": "Emit one JavaScript runtime plus declarations from the shared semantic plan",
+        "finding": "89a71d151c6229bd",
+        "parent": "section-5444d16081e1818f"
+      },
+      {
+        "id": "section-7abfa9abbeff423d",
+        "title": "Reusable backend and framework modules"
+      },
+      {
+        "id": "item-1fcc5b25c4f8dcfc",
+        "title": "Separate message compilation, build integration, and reusable runtime adapters with explicit ownership and minimal dependencies",
+        "finding": "1fcc5b25c4f8dcfc",
+        "parent": "section-7abfa9abbeff423d"
+      },
+      {
+        "id": "item-561d273f197fc6ec",
+        "title": "Keep Vite's build, watch, module graph, exact-message selection, locale loading, and source-map infrastructure framework-independent",
+        "finding": "561d273f197fc6ec",
+        "parent": "section-7abfa9abbeff423d"
+      },
+      {
+        "id": "item-19c091220424ee9a",
+        "title": "Keep runtime web policy in application code, configured where hooks and runtime adapters are created",
+        "finding": "19c091220424ee9a",
+        "parent": "section-7abfa9abbeff423d"
+      },
+      {
+        "id": "item-98ec8c4bda64ff1d",
+        "title": "Support SSR for every message form listed in ESM-A3, including finite dynamic references and sparse fallback",
+        "finding": "98ec8c4bda64ff1d",
+        "parent": "section-7abfa9abbeff423d"
+      },
+      {
+        "id": "item-4c0a749773b40958",
+        "title": "Prove that Vite core can be reused outside Svelte/SvelteKit with framework-neutral JS/TS consumers and representative Vue/React integration boundaries",
+        "finding": "4c0a749773b40958",
+        "parent": "section-7abfa9abbeff423d"
+      },
+      {
+        "id": "item-2206c94955ef65bd",
+        "title": "Share common lowering, dependency planning, and type semantics through `linguini-codegen`; keep ECMAScript syntax, web platform behavior, and framework dependencies within their owning backend/modules",
+        "finding": "2206c94955ef65bd",
+        "parent": "section-7abfa9abbeff423d"
+      },
+      {
+        "id": "item-c627e4cefaf08f67",
+        "title": "Update public APIs, migration notes, examples, the real site, package boundaries, and CI",
+        "finding": "c627e4cefaf08f67",
+        "parent": "section-7abfa9abbeff423d"
+      },
+      {
+        "id": "section-3ec000b48265fcfb",
+        "title": "Typed formatting contracts"
+      },
+      {
+        "id": "item-6ed164482b3ed041",
+        "title": "Resolve closed formatting options into shared target-neutral Rust enums during lowering",
+        "finding": "6ed164482b3ed041",
+        "parent": "section-3ec000b48265fcfb"
+      },
+      {
+        "id": "item-dcccbf2e005cfe7e",
+        "title": "Represent supported compiled date fields with shared semantic enum variants, and require exhaustive backend handling",
+        "finding": "dcccbf2e005cfe7e",
+        "parent": "section-3ec000b48265fcfb"
+      },
+      {
+        "id": "section-c6832e80cfd66c91",
+        "title": "Specialized generated code"
+      },
+      {
+        "id": "item-e71caca73a5e1561",
+        "title": "Parse and resolve all used CLDR number, currency, date, calendar, context, zone, skeleton, plural, and composition patterns during compilation/build",
+        "finding": "e71caca73a5e1561",
+        "parent": "section-c6832e80cfd66c91"
+      },
+      {
+        "id": "item-3ecfdd4b4b42e087",
+        "title": "Lower forms and local/inline function dispatch into direct control flow (`if`/`switch` and returns) from the validated semantic tree",
+        "finding": "3ecfdd4b4b42e087",
+        "parent": "section-c6832e80cfd66c91"
+      },
+      {
+        "id": "item-96252df1f8521029",
+        "title": "Verify generated structure and executed semantics together: forbid generic static- parameter formatter forwarding and allocating dispatch tables, inspect/minify real page graphs, and execute numeric/date/CLDR, f",
+        "finding": "96252df1f8521029",
+        "parent": "section-c6832e80cfd66c91"
+      },
+      {
+        "id": "item-f58cdc9120c01700",
+        "title": "Generate readable code wherever the compiler has enough semantic information: use meaningful parameter/local/helper names, clear formatting, and direct control flow",
+        "finding": "f58cdc9120c01700",
+        "parent": "section-c6832e80cfd66c91"
+      },
+      {
+        "id": "section-2c5ef8e3c5883496",
+        "title": "Documentation identity through codegen"
+      },
+      {
+        "id": "item-5eb6a1ca288b3997",
+        "title": "Preserve docs on every declaration kind through semantic IR",
+        "finding": "5eb6a1ca288b3997",
+        "parent": "section-2c5ef8e3c5883496"
+      },
+      {
+        "id": "item-0cbcd70cbffc1198",
+        "title": "Preserve group docs in recursive namespace metadata.",
+        "finding": "0cbcd70cbffc1198",
+        "parent": "section-2c5ef8e3c5883496"
+      },
+      {
+        "id": "item-307c13f86cba2fcb",
+        "title": "Use schema docs as canonical public API prose.",
+        "finding": "307c13f86cba2fcb",
+        "parent": "section-2c5ef8e3c5883496"
+      },
+      {
+        "id": "item-941046a5f8d017fb",
+        "title": "Attach docs to exact JSDoc exports and `.d.ts` leaves/overloads.",
+        "finding": "941046a5f8d017fb",
+        "parent": "section-2c5ef8e3c5883496"
+      },
+      {
+        "id": "item-bebd2452ffe14414",
+        "title": "Preserve paragraphs/line breaks and escape comment terminators",
+        "finding": "bebd2452ffe14414",
+        "parent": "section-2c5ef8e3c5883496"
+      },
+      {
+        "id": "item-8728427272c3bcfb",
+        "title": "Generate backend tags separately from source prose",
+        "finding": "8728427272c3bcfb",
+        "parent": "section-2c5ef8e3c5883496"
+      },
+      {
+        "id": "item-825566499ff264bc",
+        "title": "Preserve source identity for hover/navigation and add golden tests",
+        "finding": "825566499ff264bc",
+        "parent": "section-2c5ef8e3c5883496"
+      },
+      {
+        "id": "section-76a849d3b892722e",
+        "title": "CLI/LSP/VSIX distribution"
+      },
+      {
+        "id": "item-e8b1ef421fb0381d",
+        "title": "Publish a launcher plus six version-locked native optional packages.",
+        "finding": "e8b1ef421fb0381d",
+        "parent": "section-76a849d3b892722e"
+      },
+      {
+        "id": "item-3f3f5b2149533a32",
+        "title": "Stage one native binary into each target-specific VSIX.",
+        "finding": "3f3f5b2149533a32",
+        "parent": "section-76a849d3b892722e"
+      },
+      {
+        "id": "item-c1b04c1d89f8a1b3",
+        "title": "Build a universal browser-worker/WASM LSP fallback",
+        "finding": "c1b04c1d89f8a1b3",
+        "parent": "section-76a849d3b892722e"
+      },
+      {
+        "id": "item-bb9cf11d46f78d61",
+        "title": "Resolve explicit, project, bundled, then PATH server candidates.",
+        "finding": "bb9cf11d46f78d61",
+        "parent": "section-76a849d3b892722e"
+      },
+      {
+        "id": "item-788bb1167c21b0d6",
+        "title": "Perform a compiler/LSP protocol handshake.",
+        "finding": "788bb1167c21b0d6",
+        "parent": "section-76a849d3b892722e"
+      },
+      {
+        "id": "item-5ad0d814a425e636",
+        "title": "Avoid first-activation executable downloads.",
+        "finding": "5ad0d814a425e636",
+        "parent": "section-76a849d3b892722e"
+      },
+      {
+        "id": "item-947b1cd9838042eb",
+        "title": "Share compiler semantics with WASM and vary only host services",
+        "finding": "947b1cd9838042eb",
+        "parent": "section-76a849d3b892722e"
+      },
+      {
+        "id": "section-37ef5147ce1f8281",
+        "title": "Bundler-native nested message API"
+      },
+      {
+        "id": "item-baebc7c9d7a333e3",
+        "title": "Generate recursive declarations for the complete `l` namespace.",
+        "finding": "baebc7c9d7a333e3",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-5315e88314be4a3f",
+        "title": "Transform static `l.*` leaf access into exact virtual imports.",
+        "finding": "5315e88314be4a3f",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-523a9c46ad0baadd",
+        "title": "Keep parameterless public access as a value while rewriting its internal use to a reactive virtual-message call.",
+        "finding": "523a9c46ad0baadd",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-2f6e77ee4bb39e49",
+        "title": "Generate one ESM module per referenced message.",
+        "finding": "2f6e77ee4bb39e49",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-3540974c22db37b3",
+        "title": "Include only each message's transitive semantic dependencies.",
+        "finding": "3540974c22db37b3",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-4083f3af35b4c0f5",
+        "title": "Invalidate only affected virtual modules.",
+        "finding": "4083f3af35b4c0f5",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-40256cd2182f3640",
+        "title": "Reject dynamic lookup in strict mode and permit only explicit finite computed lookup escapes through manifest metadata, generated-module resolution, frozen dispatches, and real-site production-graph verificat",
+        "finding": "40256cd2182f3640",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-69966ed67933cb87",
+        "title": "Share the single-message compiler with a physical-module backend.",
+        "finding": "69966ed67933cb87",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-31a7df54b16e998e",
+        "title": "Let Vite own route/shared chunks, preload, and network loading.",
+        "finding": "31a7df54b16e998e",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-1a6a9ac757d0c9b1",
+        "title": "Express optional locale splitting through bundler-visible dynamic ESM boundaries with preload-before-switch behavior, one coalesced virtual entry per effective locale, no per-message client request fanout, i",
+        "finding": "1a6a9ac757d0c9b1",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-d135accc7af678d5",
+        "title": "Emit formatter, date, number, currency, and plural helpers once per locale and import only required names from physical message modules.",
+        "finding": "d135accc7af678d5",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-ad9acdc8195c321e",
+        "title": "Share reusable variables, forms, and local functions across physical messages without broadening their transitive bundle graph.",
+        "finding": "ad9acdc8195c321e",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-70d5cc9a5851bb46",
+        "title": "Emit locale globals once per locale and import their bindings from root and namespace modules instead of copying declarations into every generated module.",
+        "finding": "70d5cc9a5851bb46",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-db7e4524aee70f5b",
+        "title": "Coalesce exact message facades behind one dynamic virtual entry per effective locale, without per-message client entries, while preserving locale-granular HMR invalidation.",
+        "finding": "db7e4524aee70f5b",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-de923099051391ff",
+        "title": "Centralize dynamic locale preparation in one virtual registry per application scope: each registry owns one cache, ref-counted loader lifecycle, and literal dynamic import per effective locale; message facad",
+        "finding": "de923099051391ff",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-db29373f71064aaf",
+        "title": "Scope client message facades and locale entries by normalized application path, emit only that application's exact finite message set in each lazy locale payload, release inactive Svelte route loaders after ",
+        "finding": "db29373f71064aaf",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "item-3622cd04278a4e86",
+        "title": "Encode scoped locale payloads as stable indexed arrays and compile numeric facade lookups so canonical message paths do not survive in browser chunks, while preserving sparse-locale fallback, parameterless v",
+        "finding": "3622cd04278a4e86",
+        "parent": "section-37ef5147ce1f8281"
+      },
+      {
+        "id": "section-d1fb1b38b0f5530c",
+        "title": "Local repository verification"
+      },
+      {
+        "id": "item-3f0fa3ee3766e7ca",
+        "title": "Provide one root runner with ordered quick, full, and real-site profiles across every project/package in this repository",
+        "finding": "3f0fa3ee3766e7ca",
+        "parent": "section-d1fb1b38b0f5530c"
+      },
+      {
+        "id": "item-887aa5f392e9d536",
+        "title": "Generate, type-check, build, and inspect the real site production graph locally",
+        "finding": "887aa5f392e9d536",
+        "parent": "section-d1fb1b38b0f5530c"
+      },
+      {
+        "id": "item-0b38ff266c387a88",
+        "title": "Start the real site development server without generated-output watcher storms, rebuild after locale edits, and verify English and localized routes in a browser.",
+        "finding": "0b38ff266c387a88",
+        "parent": "section-d1fb1b38b0f5530c"
+      },
+      {
+        "id": "section-31fa372689e59e31",
+        "title": "Positional and named-object generated calls"
+      },
+      {
+        "id": "item-b6fd51431cedb7c3",
+        "title": "Preserve positional calls.",
+        "finding": "b6fd51431cedb7c3",
+        "parent": "section-31fa372689e59e31"
+      },
+      {
+        "id": "item-e2cdf21bf6260155",
+        "title": "Add named-object overloads without changing Linguini syntax.",
+        "finding": "e2cdf21bf6260155",
+        "parent": "section-31fa372689e59e31"
+      },
+      {
+        "id": "item-f2b6dd895062b1da",
+        "title": "Normalize both call forms once at the function boundary.",
+        "finding": "f2b6dd895062b1da",
+        "parent": "section-31fa372689e59e31"
+      },
+      {
+        "id": "item-c9afcc9c7dd4ed19",
+        "title": "Render JSDoc and `.d.ts` overloads from one signature model.",
+        "finding": "c9afcc9c7dd4ed19",
+        "parent": "section-31fa372689e59e31"
+      },
+      {
+        "id": "item-ef2c26fff2b4c1e2",
+        "title": "Reject missing/unknown object properties through generated types.",
+        "finding": "ef2c26fff2b4c1e2",
+        "parent": "section-31fa372689e59e31"
+      },
+      {
+        "id": "item-eb6c0864f3a6485b",
+        "title": "Keep parameterless messages as values only.",
+        "finding": "eb6c0864f3a6485b",
+        "parent": "section-31fa372689e59e31"
+      },
+      {
+        "id": "section-7720095febaf6251",
+        "title": "Dedented and raw multiline messages"
+      },
+      {
+        "id": "item-f3790685d8a7facc",
+        "title": "Represent `Dedented` and `Raw` modes explicitly.",
+        "finding": "f3790685d8a7facc",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-761d877fdf6585c4",
+        "title": "Parse multiline content as a real text pattern with placeholders.",
+        "finding": "761d877fdf6585c4",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-18c444cfa6383d0e",
+        "title": "Remove structural edge blank lines for ordinary blocks.",
+        "finding": "18c444cfa6383d0e",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-a91351755f057390",
+        "title": "Remove the common whitespace prefix once.",
+        "finding": "a91351755f057390",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-b94bdec2a5e66a74",
+        "title": "Preserve relative indentation, internal blanks, and trailing spaces.",
+        "finding": "b94bdec2a5e66a74",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-6920ea101d42330e",
+        "title": "Normalize ordinary line endings deterministically.",
+        "finding": "6920ea101d42330e",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-6a023df38c72761b",
+        "title": "Preserve every raw-block byte and protect it from formatting.",
+        "finding": "6a023df38c72761b",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-4c21f7cbabbb9cfe",
+        "title": "Keep interpolation active and brace escaping separate.",
+        "finding": "4c21f7cbabbb9cfe",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-97029c3bc3da1f0d",
+        "title": "Preserve source mappings across normalization.",
+        "finding": "97029c3bc3da1f0d",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-addeb47f1cc655ea",
+        "title": "Complete all specified syntax/format/codegen golden cases",
+        "finding": "addeb47f1cc655ea",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "item-429980078afce062",
+        "title": "Keep quotes literal after an unquoted value start, including unmatched quotes and text after placeholders; preserve explicit quoted escapes and both multiline modes",
+        "finding": "429980078afce062",
+        "parent": "section-7720095febaf6251"
+      },
+      {
+        "id": "section-e433ac6a1289e5d6",
+        "title": "Arbitrarily nested message groups"
+      },
+      {
+        "id": "item-9a0ebae7d56e605c",
+        "title": "Represent groups recursively in syntax and semantic models.",
+        "finding": "9a0ebae7d56e605c",
+        "parent": "section-e433ac6a1289e5d6"
+      },
+      {
+        "id": "item-3ce3f1021078e1bd",
+        "title": "Use canonical qualified paths across semantic tooling.",
+        "finding": "3ce3f1021078e1bd",
+        "parent": "section-e433ac6a1289e5d6"
+      },
+      {
+        "id": "item-d6fc00f708842fd5",
+        "title": "Detect duplicate segments and message/group collisions.",
+        "finding": "d6fc00f708842fd5",
+        "parent": "section-e433ac6a1289e5d6"
+      },
+      {
+        "id": "item-d9549b65c7088499",
+        "title": "Preserve source IDs/spans for every path segment.",
+        "finding": "d9549b65c7088499",
+        "parent": "section-e433ac6a1289e5d6"
+      },
+      {
+        "id": "item-66b73b0c293a22f4",
+        "title": "Generate nested types/runtime without copying unrelated symbols.",
+        "finding": "66b73b0c293a22f4",
+        "parent": "section-e433ac6a1289e5d6"
+      },
+      {
+        "id": "item-718266e51540b0be",
+        "title": "Bound traversal depth safely.",
+        "finding": "718266e51540b0be",
+        "parent": "section-e433ac6a1289e5d6"
+      },
+      {
+        "id": "item-4297350cde18fabd",
+        "title": "Define and validate empty-group behavior.",
+        "finding": "4297350cde18fabd",
+        "parent": "section-e433ac6a1289e5d6"
+      }
+    ],
+    "results": {
+      "item-030ccb8d81182c1e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0b38ff266c387a88": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0cbcd70cbffc1198": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0d2f548380d02ffa": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-16b2535553226081": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-18c444cfa6383d0e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-19c091220424ee9a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1a6a9ac757d0c9b1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1d34ca5477453da0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1fcc5b25c4f8dcfc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2206c94955ef65bd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-224e9db86e3ed865": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-275c2e4069e34f60": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2f4e957f7b06524d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2f6e77ee4bb39e49": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-307c13f86cba2fcb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-31a7df54b16e998e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3540974c22db37b3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3622cd04278a4e86": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3ce3f1021078e1bd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3d5ba299adb255be": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3ecfdd4b4b42e087": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3f0fa3ee3766e7ca": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3f3f5b2149533a32": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3ff6b0bbdeb0dd27": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-40256cd2182f3640": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4083f3af35b4c0f5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4135ffb99761be41": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-42520a42c0bc9521": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4297350cde18fabd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-429980078afce062": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-42c84fe767eca97e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-42e6880d1ed5905c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-46d3e49000ec4f12": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4965145d04ecc9de": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4c0a749773b40958": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4c21f7cbabbb9cfe": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4fe3ba997449816e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-523a9c46ad0baadd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5315e88314be4a3f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-561d273f197fc6ec": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5ad0d814a425e636": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5b46a3294adfa31e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5eb6a1ca288b3997": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-66b73b0c293a22f4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6920ea101d42330e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-69966ed67933cb87": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6a023df38c72761b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6ed164482b3ed041": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-70d5cc9a5851bb46": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-718266e51540b0be": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-761d877fdf6585c4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-788bb1167c21b0d6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7a97a55d2777b851": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8086e7e5d43809ec": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-825566499ff264bc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8294731626b0a866": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-86cd80f9ef9d2c5f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8728427272c3bcfb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-887aa5f392e9d536": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-89a71d151c6229bd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8fe4e10a1f5f268b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-941046a5f8d017fb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-947b1cd9838042eb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-94bef8f506e8c5bb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-96252df1f8521029": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-97029c3bc3da1f0d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-98ec8c4bda64ff1d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9a0ebae7d56e605c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9e05fa5533fe9533": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9ff359ede029949f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a6845012b159a13e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a91351755f057390": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ad9acdc8195c321e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-addeb47f1cc655ea": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-af50403dfae15fce": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b51da27d87d23c93": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b6fd51431cedb7c3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b94bdec2a5e66a74": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-baebc7c9d7a333e3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bb9cf11d46f78d61": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bebd2452ffe14414": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c1b04c1d89f8a1b3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c627e4cefaf08f67": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c9afcc9c7dd4ed19": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d135accc7af678d5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d1f4ac43bcee8c5a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d6fc00f708842fd5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d923d4b9a3714a10": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d9549b65c7088499": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d9f7c0548aef7d47": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dac756b2ed6e240e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dae69eae8bdeee32": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-db29373f71064aaf": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-db7e4524aee70f5b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dc192bf12b601345": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dcccbf2e005cfe7e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-de923099051391ff": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e1c049c905739051": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e2cdf21bf6260155": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e59f7c1f6be9cce5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e6ce371febbe2d28": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e71caca73a5e1561": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e780f208e87a28d1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e83a9b50579b885b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e8b1ef421fb0381d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-eb6c0864f3a6485b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-edeb8ff09979674e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ef2c26fff2b4c1e2": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f2b6dd895062b1da": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f3790685d8a7facc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f58cdc9120c01700": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-2c5ef8e3c5883496": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-31fa372689e59e31": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-37ef5147ce1f8281": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-3ec000b48265fcfb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-5444d16081e1818f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-76a849d3b892722e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-7720095febaf6251": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-7abfa9abbeff423d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-abe799613f7e4447": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-c6832e80cfd66c91": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-d1fb1b38b0f5530c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-e433ac6a1289e5d6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      }
+    }
+  }
+}

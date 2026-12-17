@@ -1,0 +1,438 @@
+{
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goal": {
+    "id": "b276c717-1b8d-4c12-ba7b-671bd7aa2bbf",
+    "title": "Prioritized exit criteria",
+    "acceptance": "Complete all tasks in Prioritized exit criteria.",
+    "initiative": "Remediation",
+    "cycle": "Prioritized exit criteria",
+    "bucket": "archived",
+    "review": false,
+    "accepted": false,
+    "tasks": [
+      {
+        "id": "section-76a9a7334a15042f",
+        "title": "P0"
+      },
+      {
+        "id": "item-c0c0a181978860dc",
+        "title": "Hermetic read-only CLDR compilation.",
+        "finding": "c0c0a181978860dc",
+        "parent": "section-76a9a7334a15042f"
+      },
+      {
+        "id": "item-df3aa649cabe3637",
+        "title": "Safe manifest-owned output root.",
+        "finding": "df3aa649cabe3637",
+        "parent": "section-76a9a7334a15042f"
+      },
+      {
+        "id": "item-b74e71064de15a4c",
+        "title": "Correct form IR plus JS/JSDoc/`.d.ts` runtime corpus",
+        "finding": "b74e71064de15a4c",
+        "parent": "section-76a9a7334a15042f"
+      },
+      {
+        "id": "item-3f67d71388efb474",
+        "title": "Validated project capability as the only emitter entry.",
+        "finding": "3f67d71388efb474",
+        "parent": "section-76a9a7334a15042f"
+      },
+      {
+        "id": "item-2ab68ae89f3be2c1",
+        "title": "Blocking CLI error severity.",
+        "finding": "2ab68ae89f3be2c1",
+        "parent": "section-76a9a7334a15042f"
+      },
+      {
+        "id": "item-dc636a8e6ef9ed42",
+        "title": "Atomic cross-kind locale indexes.",
+        "finding": "dc636a8e6ef9ed42",
+        "parent": "section-76a9a7334a15042f"
+      },
+      {
+        "id": "item-254a156116c04bdf",
+        "title": "Symbol-resolved workspace rename.",
+        "finding": "254a156116c04bdf",
+        "parent": "section-76a9a7334a15042f"
+      },
+      {
+        "id": "item-eda6cfb19b672af7",
+        "title": "Safe `TempDir` test support.",
+        "finding": "eda6cfb19b672af7",
+        "parent": "section-76a9a7334a15042f"
+      },
+      {
+        "id": "section-a122888c84b76c59",
+        "title": "P1"
+      },
+      {
+        "id": "item-5d08170923b0d8d8",
+        "title": "Keep native ESM targets separate from application-owned web/Svelte/SvelteKit runtime adapters",
+        "finding": "5d08170923b0d8d8",
+        "parent": "section-a122888c84b76c59"
+      },
+      {
+        "id": "item-a00c81e005385c71",
+        "title": "Freeze the tested v0.1 language specification",
+        "finding": "a00c81e005385c71",
+        "parent": "section-a122888c84b76c59"
+      },
+      {
+        "id": "item-1d75954e861a9af7",
+        "title": "Carry recursive namespaces through generated output.",
+        "finding": "1d75954e861a9af7",
+        "parent": "section-a122888c84b76c59"
+      },
+      {
+        "id": "item-482f6526c0a356ad",
+        "title": "Complete multiline conformance across all backends",
+        "finding": "482f6526c0a356ad",
+        "parent": "section-a122888c84b76c59"
+      },
+      {
+        "id": "item-8601044cda38e126",
+        "title": "Preserve call/declaration kinds, sources, and spans.",
+        "finding": "8601044cda38e126",
+        "parent": "section-a122888c84b76c59"
+      },
+      {
+        "id": "item-439cee5e009d9621",
+        "title": "Finish the single project symbol/type/exhaustiveness database",
+        "finding": "439cee5e009d9621",
+        "parent": "section-a122888c84b76c59"
+      },
+      {
+        "id": "item-27e8804116da206a",
+        "title": "Make CLI and LSP consume that same database",
+        "finding": "27e8804116da206a",
+        "parent": "section-a122888c84b76c59"
+      },
+      {
+        "id": "item-f0a45986f2aefd76",
+        "title": "Implement one CLDR locale fallback service.",
+        "finding": "f0a45986f2aefd76",
+        "parent": "section-a122888c84b76c59"
+      },
+      {
+        "id": "section-bd0b4087e456ba09",
+        "title": "P2"
+      },
+      {
+        "id": "item-878ce79513664518",
+        "title": "End-to-end documentation propagation",
+        "finding": "878ce79513664518",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-ab11acefab0aa406",
+        "title": "Emit both multiline modes from semantic text IR",
+        "finding": "ab11acefab0aa406",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-617bd617c6c06f5f",
+        "title": "Collision-safe identifiers and filenames.",
+        "finding": "617bd617c6c06f5f",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-7e861ba8366630bb",
+        "title": "Bundler-visible lazy locale boundaries and deduplicated formatter data.",
+        "finding": "7e861ba8366630bb",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-8081018140c7609c",
+        "title": "Compile-time typed `l` namespace transform",
+        "finding": "8081018140c7609c",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-4b2dfa5f18bacd82",
+        "title": "Positional plus named-object overloads.",
+        "finding": "4b2dfa5f18bacd82",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-d52367fe0f5fbcbe",
+        "title": "Typed application runtime configuration with reusable web/Svelte/SvelteKit npm packages and thin project bindings",
+        "finding": "d52367fe0f5fbcbe",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-f7df0f4aabf98d66",
+        "title": "One shared browser/server locale transition plan.",
+        "finding": "f7df0f4aabf98d66",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-080bbf0086cd9cba",
+        "title": "Safe streaming-compatible link localization.",
+        "finding": "080bbf0086cd9cba",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-1e31d83cd39b4cee",
+        "title": "Fully incremental/cancellable namespace-aware LSP",
+        "finding": "1e31d83cd39b4cee",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-29b5569099b66b0a",
+        "title": "Native npm/VSIX plus universal WASM distribution",
+        "finding": "29b5569099b66b0a",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-67aaac68f21816a7",
+        "title": "Real TOML parsing and migration diagnostics.",
+        "finding": "67aaac68f21816a7",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "item-4ec79bf5dd0743a7",
+        "title": "Atomic writes and conflict-aware fixes.",
+        "finding": "4ec79bf5dd0743a7",
+        "parent": "section-bd0b4087e456ba09"
+      },
+      {
+        "id": "section-f8e005447bd52c68",
+        "title": "P3"
+      },
+      {
+        "id": "item-5a3d4f485dbb2dae",
+        "title": "Declared Rust minimum/stable and Linux/Windows/macOS/offline/package CI",
+        "finding": "5a3d4f485dbb2dae",
+        "parent": "section-f8e005447bd52c68"
+      },
+      {
+        "id": "item-743fc3593c490d1b",
+        "title": "Parser, formatter, plural, and path property/fuzz coverage",
+        "finding": "743fc3593c490d1b",
+        "parent": "section-f8e005447bd52c68"
+      },
+      {
+        "id": "item-ae2cf8f7798e26dc",
+        "title": "Reverify the documentation-to-runtime corpus after the runtime migration",
+        "finding": "ae2cf8f7798e26dc",
+        "parent": "section-f8e005447bd52c68"
+      },
+      {
+        "id": "item-1d8b5ddb48aadf76",
+        "title": "ICU/CLDR differential tests cover 152 representative cardinal cases across eight structurally distinct plural-rule families.",
+        "finding": "1d8b5ddb48aadf76",
+        "parent": "section-f8e005447bd52c68"
+      },
+      {
+        "id": "item-8629ea32aa96fce5",
+        "title": "Vite/native VSIX/npm CLI/WASM integration matrix",
+        "finding": "8629ea32aa96fce5",
+        "parent": "section-f8e005447bd52c68"
+      },
+      {
+        "id": "item-6b351d9a22db8fdc",
+        "title": "Dependency policy, pinned actions, reproducible JS packaging, synced versions",
+        "finding": "6b351d9a22db8fdc",
+        "parent": "section-f8e005447bd52c68"
+      }
+    ],
+    "results": {
+      "item-080bbf0086cd9cba": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1d75954e861a9af7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1d8b5ddb48aadf76": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1e31d83cd39b4cee": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-254a156116c04bdf": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-27e8804116da206a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-29b5569099b66b0a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2ab68ae89f3be2c1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3f67d71388efb474": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-439cee5e009d9621": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-482f6526c0a356ad": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4b2dfa5f18bacd82": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4ec79bf5dd0743a7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5a3d4f485dbb2dae": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5d08170923b0d8d8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-617bd617c6c06f5f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-67aaac68f21816a7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6b351d9a22db8fdc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-743fc3593c490d1b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7e861ba8366630bb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8081018140c7609c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8601044cda38e126": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-8629ea32aa96fce5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-878ce79513664518": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a00c81e005385c71": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ab11acefab0aa406": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ae2cf8f7798e26dc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b74e71064de15a4c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c0c0a181978860dc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d52367fe0f5fbcbe": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dc636a8e6ef9ed42": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-df3aa649cabe3637": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-eda6cfb19b672af7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f0a45986f2aefd76": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f7df0f4aabf98d66": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-76a9a7334a15042f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-a122888c84b76c59": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-bd0b4087e456ba09": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "section-f8e005447bd52c68": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      }
+    }
+  }
+}

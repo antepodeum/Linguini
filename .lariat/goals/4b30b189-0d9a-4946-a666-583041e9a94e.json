@@ -1,0 +1,76 @@
+{
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goal": {
+    "id": "4b30b189-0d9a-4946-a666-583041e9a94e",
+    "title": "Consolidate audit and implementation history",
+    "acceptance": "Every source record is accounted for and the graph is usable in an independent checkout.",
+    "initiative": "Project workflows",
+    "cycle": "Full migration",
+    "bucket": "active",
+    "review": false,
+    "accepted": false,
+    "tasks": [
+      {
+        "id": "records",
+        "title": "Preserve audit findings and historical implementation records",
+        "check": "All numbered findings, checklist entries, implementation notes, verification receipts and earlier crate checks are accessible in Lariat."
+      },
+      {
+        "id": "retire",
+        "title": "Retire the superseded tracking files and workflows",
+        "check": "The repository has no stale workflow dependencies and a clean checkout restores the full history.",
+        "after": [
+          "records"
+        ]
+      },
+      {
+        "id": "normalize",
+        "title": "Clean up historical task titles and checks",
+        "check": "Imported titles omit list numbers and source IDs. Only actionable tasks require distinct checks. Evidence and all links survive refresh."
+      },
+      {
+        "id": "split",
+        "title": "Split shared history by goal",
+        "check": "All existing goals, tasks, dependencies and results survive the v3 storage upgrade.",
+        "after": [
+          "normalize"
+        ]
+      },
+      {
+        "id": "fresh-index",
+        "title": "Restore the split graph in a fresh checkout",
+        "check": "An independent index reproduces the graph and an upgrade preview reports zero files to create.",
+        "after": [
+          "split"
+        ]
+      }
+    ],
+    "results": {
+      "fresh-index": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "normalize": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "records": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "retire": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "split": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      }
+    }
+  }
+}

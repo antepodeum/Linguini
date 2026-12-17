@@ -1,0 +1,1111 @@
+{
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goal": {
+    "id": "02d13d37-2b37-44be-a16d-063246e4f13c",
+    "title": "Earlier crate audit",
+    "acceptance": "Complete all tasks in Earlier crate audit.",
+    "initiative": "Remediation",
+    "cycle": "Earlier crate audit",
+    "bucket": "archived",
+    "review": false,
+    "accepted": false,
+    "tasks": [
+      {
+        "id": "item-dd6454148e1817ab",
+        "title": "crates/linguini-core",
+        "finding": "dd6454148e1817ab"
+      },
+      {
+        "id": "item-07db0e045a4cfe90",
+        "title": "Audit public types for minimal, stable ownership and naming.",
+        "finding": "07db0e045a4cfe90",
+        "parent": "item-dd6454148e1817ab"
+      },
+      {
+        "id": "item-744c1a93a8837486",
+        "title": "Remove unused exports, helpers, and compatibility leftovers.",
+        "finding": "744c1a93a8837486",
+        "parent": "item-dd6454148e1817ab"
+      },
+      {
+        "id": "item-97b159915d6b1f18",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "97b159915d6b1f18",
+        "parent": "item-dd6454148e1817ab"
+      },
+      {
+        "id": "item-df843cd1658ec0f6",
+        "title": "Confirm docs explain the shared contracts expected by dependent crates.",
+        "finding": "df843cd1658ec0f6",
+        "parent": "item-dd6454148e1817ab"
+      },
+      {
+        "id": "item-9512300f612b08e8",
+        "title": "Run focused tests or `cargo test -p linguini-core`.",
+        "finding": "9512300f612b08e8",
+        "parent": "item-dd6454148e1817ab"
+      },
+      {
+        "id": "item-94605744b4661ac1",
+        "title": "crates/linguini-test-support",
+        "finding": "94605744b4661ac1"
+      },
+      {
+        "id": "item-d162bf3caf28d0d9",
+        "title": "Keep fixtures and helpers generic enough for all downstream crates.",
+        "finding": "d162bf3caf28d0d9",
+        "parent": "item-94605744b4661ac1"
+      },
+      {
+        "id": "item-928c18c9e8c88e4c",
+        "title": "Remove helpers that only wrap one call site without adding clarity.",
+        "finding": "928c18c9e8c88e4c",
+        "parent": "item-94605744b4661ac1"
+      },
+      {
+        "id": "item-f89ac4a5db7998e0",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "f89ac4a5db7998e0",
+        "parent": "item-94605744b4661ac1"
+      },
+      {
+        "id": "item-9c484ea8afd05202",
+        "title": "Confirm failure output stays readable for snapshot and CLI tests.",
+        "finding": "9c484ea8afd05202",
+        "parent": "item-94605744b4661ac1"
+      },
+      {
+        "id": "item-051eca92d668d6f4",
+        "title": "Run focused tests or a downstream crate that uses the helpers.",
+        "finding": "051eca92d668d6f4",
+        "parent": "item-94605744b4661ac1"
+      },
+      {
+        "id": "item-220728476633c9f5",
+        "title": "crates/linguini-config",
+        "finding": "220728476633c9f5"
+      },
+      {
+        "id": "item-dc16378fd7622363",
+        "title": "Review config model defaults, validation, and error messages.",
+        "finding": "dc16378fd7622363",
+        "parent": "item-220728476633c9f5"
+      },
+      {
+        "id": "item-b03754abf0f2c12d",
+        "title": "Check path discovery for predictable relative and absolute behavior.",
+        "finding": "b03754abf0f2c12d",
+        "parent": "item-220728476633c9f5"
+      },
+      {
+        "id": "item-d308e5d7f318e722",
+        "title": "Remove duplicated parsing or normalization logic.",
+        "finding": "d308e5d7f318e722",
+        "parent": "item-220728476633c9f5"
+      },
+      {
+        "id": "item-591c67c73197e1d5",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "591c67c73197e1d5",
+        "parent": "item-220728476633c9f5"
+      },
+      {
+        "id": "item-767485294fd9942c",
+        "title": "Run focused tests or `cargo test -p linguini-config`.",
+        "finding": "767485294fd9942c",
+        "parent": "item-220728476633c9f5"
+      },
+      {
+        "id": "item-db0a3a07fbf28606",
+        "title": "crates/linguini-syntax",
+        "finding": "db0a3a07fbf28606"
+      },
+      {
+        "id": "item-e77aeadfeef4a45b",
+        "title": "Review lexer and parser boundaries before semantic crates depend on them.",
+        "finding": "e77aeadfeef4a45b",
+        "parent": "item-db0a3a07fbf28606"
+      },
+      {
+        "id": "item-0ad13053679f53e5",
+        "title": "Check AST shape, spans, and diagnostics for stable downstream use.",
+        "finding": "0ad13053679f53e5",
+        "parent": "item-db0a3a07fbf28606"
+      },
+      {
+        "id": "item-5f7175e8cf06b22c",
+        "title": "Remove parser special cases that can be expressed through grammar helpers.",
+        "finding": "5f7175e8cf06b22c",
+        "parent": "item-db0a3a07fbf28606"
+      },
+      {
+        "id": "item-4be8e9d839b55952",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "4be8e9d839b55952",
+        "parent": "item-db0a3a07fbf28606"
+      },
+      {
+        "id": "item-15026bc587b43bb7",
+        "title": "Run lexer, parser, and golden syntax tests.",
+        "finding": "15026bc587b43bb7",
+        "parent": "item-db0a3a07fbf28606"
+      },
+      {
+        "id": "item-6b908ebd7801fa47",
+        "title": "crates/linguini-ir",
+        "finding": "6b908ebd7801fa47"
+      },
+      {
+        "id": "item-6d611aaaf9a5c90e",
+        "title": "Review lowering from syntax into IR for clear ownership and invariants.",
+        "finding": "6d611aaaf9a5c90e",
+        "parent": "item-6b908ebd7801fa47"
+      },
+      {
+        "id": "item-e9c51feaea546e0c",
+        "title": "Check reference resolution surfaces used by codegen and LSP.",
+        "finding": "e9c51feaea546e0c",
+        "parent": "item-6b908ebd7801fa47"
+      },
+      {
+        "id": "item-3a020d42b28d50c8",
+        "title": "Remove duplicated AST walking that belongs in syntax or analyzer layers.",
+        "finding": "3a020d42b28d50c8",
+        "parent": "item-6b908ebd7801fa47"
+      },
+      {
+        "id": "item-2d77a17b879d6f7b",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "2d77a17b879d6f7b",
+        "parent": "item-6b908ebd7801fa47"
+      },
+      {
+        "id": "item-91968071fac5b239",
+        "title": "Run focused tests or `cargo test -p linguini-ir`.",
+        "finding": "91968071fac5b239",
+        "parent": "item-6b908ebd7801fa47"
+      },
+      {
+        "id": "item-1dd19b6cec4d890f",
+        "title": "crates/linguini-analyzer",
+        "finding": "1dd19b6cec4d890f"
+      },
+      {
+        "id": "item-a600f3b28991dfdc",
+        "title": "Review schema and locale diagnostics for precise spans and messages.",
+        "finding": "a600f3b28991dfdc",
+        "parent": "item-1dd19b6cec4d890f"
+      },
+      {
+        "id": "item-4ac0effa19143864",
+        "title": "Check coverage logic for missing, extra, and mismatched implementations.",
+        "finding": "4ac0effa19143864",
+        "parent": "item-1dd19b6cec4d890f"
+      },
+      {
+        "id": "item-beaa9e08378978cd",
+        "title": "Consolidate repeated validation flows across analyzer modules.",
+        "finding": "beaa9e08378978cd",
+        "parent": "item-1dd19b6cec4d890f"
+      },
+      {
+        "id": "item-b83b77a5979b3364",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "b83b77a5979b3364",
+        "parent": "item-1dd19b6cec4d890f"
+      },
+      {
+        "id": "item-a91c7cfdc4cf11e4",
+        "title": "Run analyzer tests and implementation coverage tests.",
+        "finding": "a91c7cfdc4cf11e4",
+        "parent": "item-1dd19b6cec4d890f"
+      },
+      {
+        "id": "item-40a5666775590635",
+        "title": "crates/linguini-schema",
+        "finding": "40a5666775590635"
+      },
+      {
+        "id": "item-fd6251f9f4c85cb0",
+        "title": "Review schema helper API against analyzer and syntax contracts.",
+        "finding": "fd6251f9f4c85cb0",
+        "parent": "item-40a5666775590635"
+      },
+      {
+        "id": "item-dcd15139a6a42464",
+        "title": "Remove helpers that duplicate public analyzer or syntax behavior.",
+        "finding": "dcd15139a6a42464",
+        "parent": "item-40a5666775590635"
+      },
+      {
+        "id": "item-ab63cbf4c4c311e3",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "ab63cbf4c4c311e3",
+        "parent": "item-40a5666775590635"
+      },
+      {
+        "id": "item-3165980b9f5d04aa",
+        "title": "Confirm package publish status and intended public surface are explicit.",
+        "finding": "3165980b9f5d04aa",
+        "parent": "item-40a5666775590635"
+      },
+      {
+        "id": "item-63afeed4eaed3563",
+        "title": "Run focused tests or dependent analyzer checks.",
+        "finding": "63afeed4eaed3563",
+        "parent": "item-40a5666775590635"
+      },
+      {
+        "id": "item-cfdd79b824aaf5f3",
+        "title": "Retire the unused `crates/linguini-locale` scope database.",
+        "finding": "cfdd79b824aaf5f3"
+      },
+      {
+        "id": "item-d6487ad2f3072ee8",
+        "title": "Confirm no production crate consumes its parallel loader or indexes.",
+        "finding": "d6487ad2f3072ee8",
+        "parent": "item-cfdd79b824aaf5f3"
+      },
+      {
+        "id": "item-9505e2cf6d817d3f",
+        "title": "Keep locale diagnostics and coverage in `SchemaDatabase` and validated IR.",
+        "finding": "9505e2cf6d817d3f",
+        "parent": "item-cfdd79b824aaf5f3"
+      },
+      {
+        "id": "item-3c384c509a2286a7",
+        "title": "Remove the unpublished crate and stale workspace, lockfile, and CI exclusions.",
+        "finding": "3c384c509a2286a7",
+        "parent": "item-cfdd79b824aaf5f3"
+      },
+      {
+        "id": "item-94245dc2ceec9ec9",
+        "title": "Run the complete Rust workspace test and strict Clippy gates.",
+        "finding": "94245dc2ceec9ec9",
+        "parent": "item-cfdd79b824aaf5f3"
+      },
+      {
+        "id": "item-1aeed942c6d16aa4",
+        "title": "crates/linguini-cldr-macros",
+        "finding": "1aeed942c6d16aa4"
+      },
+      {
+        "id": "item-9177bdd4f2a50452",
+        "title": "Review generated-data inputs, source paths, and error handling.",
+        "finding": "9177bdd4f2a50452",
+        "parent": "item-1aeed942c6d16aa4"
+      },
+      {
+        "id": "item-03dbb6122dae934e",
+        "title": "Check macro output for deterministic ordering and small public surface.",
+        "finding": "03dbb6122dae934e",
+        "parent": "item-1aeed942c6d16aa4"
+      },
+      {
+        "id": "item-fa6d082db47e8c27",
+        "title": "Remove formatting or plural parsing duplication hidden in generation code.",
+        "finding": "fa6d082db47e8c27",
+        "parent": "item-1aeed942c6d16aa4"
+      },
+      {
+        "id": "item-83a966169052aa9a",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "83a966169052aa9a",
+        "parent": "item-1aeed942c6d16aa4"
+      },
+      {
+        "id": "item-780674ef67a65fac",
+        "title": "Run focused tests or `cargo test -p linguini-cldr-macros`.",
+        "finding": "780674ef67a65fac",
+        "parent": "item-1aeed942c6d16aa4"
+      },
+      {
+        "id": "item-eee4c42dccd2a1e3",
+        "title": "crates/linguini-cldr",
+        "finding": "eee4c42dccd2a1e3"
+      },
+      {
+        "id": "item-835104e34a76eeba",
+        "title": "Review compiled plural and formatting APIs after macro cleanup.",
+        "finding": "835104e34a76eeba",
+        "parent": "item-eee4c42dccd2a1e3"
+      },
+      {
+        "id": "item-9b682c0e6247607e",
+        "title": "Check runtime evaluation behavior against generated data assumptions.",
+        "finding": "9b682c0e6247607e",
+        "parent": "item-eee4c42dccd2a1e3"
+      },
+      {
+        "id": "item-ca5a53bae4fef36b",
+        "title": "Remove stale generated-data adapters or redundant lookup layers.",
+        "finding": "ca5a53bae4fef36b",
+        "parent": "item-eee4c42dccd2a1e3"
+      },
+      {
+        "id": "item-13e6d36fb1ab3477",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "13e6d36fb1ab3477",
+        "parent": "item-eee4c42dccd2a1e3"
+      },
+      {
+        "id": "item-b84a7fc4d34ac554",
+        "title": "Run focused tests or `cargo test -p linguini-cldr`.",
+        "finding": "b84a7fc4d34ac554",
+        "parent": "item-eee4c42dccd2a1e3"
+      },
+      {
+        "id": "item-931a3df9aaca414e",
+        "title": "crates/linguini-format",
+        "finding": "931a3df9aaca414e"
+      },
+      {
+        "id": "item-3d660d77cbcfea2b",
+        "title": "Review formatting IR and engine after syntax shape is settled.",
+        "finding": "3d660d77cbcfea2b",
+        "parent": "item-931a3df9aaca414e"
+      },
+      {
+        "id": "item-0a0b253d14473fd3",
+        "title": "Check idempotence, comments, whitespace, and malformed-input behavior.",
+        "finding": "0a0b253d14473fd3",
+        "parent": "item-931a3df9aaca414e"
+      },
+      {
+        "id": "item-fd0f22a2072eab94",
+        "title": "Remove formatting branches that duplicate parser recovery decisions.",
+        "finding": "fd0f22a2072eab94",
+        "parent": "item-931a3df9aaca414e"
+      },
+      {
+        "id": "item-e676f7525606eb38",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "e676f7525606eb38",
+        "parent": "item-931a3df9aaca414e"
+      },
+      {
+        "id": "item-24ed87b17a1060eb",
+        "title": "Run formatter tests and any snapshot checks.",
+        "finding": "24ed87b17a1060eb",
+        "parent": "item-931a3df9aaca414e"
+      },
+      {
+        "id": "item-06ad92122c16ccbc",
+        "title": "`crates/linguini-codegen` and `crates/linguini-codegen-ecmascript`",
+        "finding": "06ad92122c16ccbc"
+      },
+      {
+        "id": "item-35fe7baa7e6e5afd",
+        "title": "Review module tree, naming, declaration, and template boundaries.",
+        "finding": "35fe7baa7e6e5afd",
+        "parent": "item-06ad92122c16ccbc"
+      },
+      {
+        "id": "item-2afc12fcde4ed913",
+        "title": "Check generated TypeScript, Svelte, and SvelteKit runtime contracts.",
+        "finding": "2afc12fcde4ed913",
+        "parent": "item-06ad92122c16ccbc"
+      },
+      {
+        "id": "item-fdcd5a29a45f1469",
+        "title": "Remove repeated string assembly when a shared emitter helper is clearer.",
+        "finding": "fdcd5a29a45f1469",
+        "parent": "item-06ad92122c16ccbc"
+      },
+      {
+        "id": "item-70d8a8d104c7c510",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "70d8a8d104c7c510",
+        "parent": "item-06ad92122c16ccbc"
+      },
+      {
+        "id": "item-6eff5e2bbc8a131a",
+        "title": "Run codegen tests and snapshot review/update commands as needed.",
+        "finding": "6eff5e2bbc8a131a",
+        "parent": "item-06ad92122c16ccbc"
+      },
+      {
+        "id": "item-2f7b800e50c1eac5",
+        "title": "crates/linguini-lsp",
+        "finding": "2f7b800e50c1eac5"
+      },
+      {
+        "id": "item-93d83e972b6a6eb3",
+        "title": "Review document model, hover, tokens, code actions, and server state.",
+        "finding": "93d83e972b6a6eb3",
+        "parent": "item-2f7b800e50c1eac5"
+      },
+      {
+        "id": "item-f08e8df727a79038",
+        "title": "Check diagnostics, previews, and formatting use the finalized crate APIs.",
+        "finding": "f08e8df727a79038",
+        "parent": "item-2f7b800e50c1eac5"
+      },
+      {
+        "id": "item-36298c30535f27bb",
+        "title": "Remove duplicated parse/analyze flows that can share document helpers.",
+        "finding": "36298c30535f27bb",
+        "parent": "item-2f7b800e50c1eac5"
+      },
+      {
+        "id": "item-7c404654cd372b33",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "7c404654cd372b33",
+        "parent": "item-2f7b800e50c1eac5"
+      },
+      {
+        "id": "item-1a753f57535d52af",
+        "title": "Run focused tests or `cargo test -p linguini-lsp`.",
+        "finding": "1a753f57535d52af",
+        "parent": "item-2f7b800e50c1eac5"
+      },
+      {
+        "id": "item-58c4d3d6a5fe15dd",
+        "title": "crates/linguini-cli",
+        "finding": "58c4d3d6a5fe15dd"
+      },
+      {
+        "id": "item-38a0c9eae4a0b31e",
+        "title": "Review command boundaries after all library APIs are stable.",
+        "finding": "38a0c9eae4a0b31e",
+        "parent": "item-58c4d3d6a5fe15dd"
+      },
+      {
+        "id": "item-adbd1c13a752d29f",
+        "title": "Check project IO, source discovery, fixes, check, and codegen workflows.",
+        "finding": "adbd1c13a752d29f",
+        "parent": "item-58c4d3d6a5fe15dd"
+      },
+      {
+        "id": "item-bf9d54487670edf7",
+        "title": "Remove CLI-only duplication that now belongs in library crates.",
+        "finding": "bf9d54487670edf7",
+        "parent": "item-58c4d3d6a5fe15dd"
+      },
+      {
+        "id": "item-1cbc397951caf2ee",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "1cbc397951caf2ee",
+        "parent": "item-58c4d3d6a5fe15dd"
+      },
+      {
+        "id": "item-527162b2a4980d8c",
+        "title": "Run CLI tests and representative end-to-end commands.",
+        "finding": "527162b2a4980d8c",
+        "parent": "item-58c4d3d6a5fe15dd"
+      },
+      {
+        "id": "item-372b790e128d2cc8",
+        "title": "packages/vite",
+        "finding": "372b790e128d2cc8"
+      },
+      {
+        "id": "item-d6e9db887060d9a0",
+        "title": "Review plugin contract against the CLI and generated output layout.",
+        "finding": "d6e9db887060d9a0",
+        "parent": "item-372b790e128d2cc8"
+      },
+      {
+        "id": "item-4adda0268ed8b2da",
+        "title": "Check watch, rebuild, error reporting, and package entrypoints.",
+        "finding": "4adda0268ed8b2da",
+        "parent": "item-372b790e128d2cc8"
+      },
+      {
+        "id": "item-32b6d796fc6dc120",
+        "title": "Remove duplicated config or path handling that should come from CLI output.",
+        "finding": "32b6d796fc6dc120",
+        "parent": "item-372b790e128d2cc8"
+      },
+      {
+        "id": "item-c9e2e5dd932202a0",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "c9e2e5dd932202a0",
+        "parent": "item-372b790e128d2cc8"
+      },
+      {
+        "id": "item-c32067a0683d393a",
+        "title": "Run plugin tests.",
+        "finding": "c32067a0683d393a",
+        "parent": "item-372b790e128d2cc8"
+      },
+      {
+        "id": "item-c7ac271fd495c335",
+        "title": "editors/vscode",
+        "finding": "c7ac271fd495c335"
+      },
+      {
+        "id": "item-1fe74acbf9833ed8",
+        "title": "Review extension activation, language configuration, and grammar files.",
+        "finding": "1fe74acbf9833ed8",
+        "parent": "item-c7ac271fd495c335"
+      },
+      {
+        "id": "item-b1e34c83f2907d51",
+        "title": "Check LSP launch/configuration against the finalized CLI and LSP behavior.",
+        "finding": "b1e34c83f2907d51",
+        "parent": "item-c7ac271fd495c335"
+      },
+      {
+        "id": "item-4d8b763d0d449b9f",
+        "title": "Remove duplicated sample workspace files unless they document real flows.",
+        "finding": "4d8b763d0d449b9f",
+        "parent": "item-c7ac271fd495c335"
+      },
+      {
+        "id": "item-ae07c2fa3f23607d",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "ae07c2fa3f23607d",
+        "parent": "item-c7ac271fd495c335"
+      },
+      {
+        "id": "item-2b3d5e17c23bb98d",
+        "title": "Run extension tests or packaging smoke checks.",
+        "finding": "2b3d5e17c23bb98d",
+        "parent": "item-c7ac271fd495c335"
+      },
+      {
+        "id": "item-adb4ad5fbe24e098",
+        "title": "site",
+        "finding": "adb4ad5fbe24e098"
+      },
+      {
+        "id": "item-0939d85b6665b408",
+        "title": "Review docs and examples against the finalized CLI, codegen, and plugin APIs.",
+        "finding": "0939d85b6665b408",
+        "parent": "item-adb4ad5fbe24e098"
+      },
+      {
+        "id": "item-7946d22a43c4ae63",
+        "title": "Check locale routing, generated site messages, and prerender behavior.",
+        "finding": "7946d22a43c4ae63",
+        "parent": "item-adb4ad5fbe24e098"
+      },
+      {
+        "id": "item-1d360fec74529026",
+        "title": "Remove stale preview copy, outdated snippets, and duplicated examples.",
+        "finding": "1d360fec74529026",
+        "parent": "item-adb4ad5fbe24e098"
+      },
+      {
+        "id": "item-30136ba6a73c2a08",
+        "title": "Remove placeholder tests that do not assert real behavior.",
+        "finding": "30136ba6a73c2a08",
+        "parent": "item-adb4ad5fbe24e098"
+      },
+      {
+        "id": "item-a9c197c2684f6c2b",
+        "title": "Run site build and preview smoke checks.",
+        "finding": "a9c197c2684f6c2b",
+        "parent": "item-adb4ad5fbe24e098"
+      }
+    ],
+    "results": {
+      "item-03dbb6122dae934e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-051eca92d668d6f4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-06ad92122c16ccbc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-07db0e045a4cfe90": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0939d85b6665b408": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0a0b253d14473fd3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-0ad13053679f53e5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-13e6d36fb1ab3477": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-15026bc587b43bb7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1a753f57535d52af": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1aeed942c6d16aa4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1cbc397951caf2ee": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1d360fec74529026": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1dd19b6cec4d890f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-1fe74acbf9833ed8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-220728476633c9f5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-24ed87b17a1060eb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2afc12fcde4ed913": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2b3d5e17c23bb98d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2d77a17b879d6f7b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-2f7b800e50c1eac5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-30136ba6a73c2a08": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3165980b9f5d04aa": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-32b6d796fc6dc120": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-35fe7baa7e6e5afd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-36298c30535f27bb": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-372b790e128d2cc8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-38a0c9eae4a0b31e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3a020d42b28d50c8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3c384c509a2286a7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-3d660d77cbcfea2b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-40a5666775590635": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4ac0effa19143864": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4adda0268ed8b2da": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4be8e9d839b55952": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-4d8b763d0d449b9f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-527162b2a4980d8c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-58c4d3d6a5fe15dd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-591c67c73197e1d5": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-5f7175e8cf06b22c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-63afeed4eaed3563": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6b908ebd7801fa47": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6d611aaaf9a5c90e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-6eff5e2bbc8a131a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-70d8a8d104c7c510": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-744c1a93a8837486": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-767485294fd9942c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-780674ef67a65fac": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7946d22a43c4ae63": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-7c404654cd372b33": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-835104e34a76eeba": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-83a966169052aa9a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9177bdd4f2a50452": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-91968071fac5b239": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-928c18c9e8c88e4c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-931a3df9aaca414e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-93d83e972b6a6eb3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-94245dc2ceec9ec9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-94605744b4661ac1": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9505e2cf6d817d3f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9512300f612b08e8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-97b159915d6b1f18": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9b682c0e6247607e": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-9c484ea8afd05202": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a600f3b28991dfdc": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a91c7cfdc4cf11e4": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-a9c197c2684f6c2b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ab63cbf4c4c311e3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-adb4ad5fbe24e098": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-adbd1c13a752d29f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ae07c2fa3f23607d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b03754abf0f2c12d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b1e34c83f2907d51": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b83b77a5979b3364": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-b84a7fc4d34ac554": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-beaa9e08378978cd": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bf9d54487670edf7": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c32067a0683d393a": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c7ac271fd495c335": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-c9e2e5dd932202a0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-ca5a53bae4fef36b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-cfdd79b824aaf5f3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d162bf3caf28d0d9": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d308e5d7f318e722": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d6487ad2f3072ee8": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d6e9db887060d9a0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-db0a3a07fbf28606": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dc16378fd7622363": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dcd15139a6a42464": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-dd6454148e1817ab": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-df843cd1658ec0f6": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e676f7525606eb38": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e77aeadfeef4a45b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-e9c51feaea546e0c": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-eee4c42dccd2a1e3": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f08e8df727a79038": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f89ac4a5db7998e0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fa6d082db47e8c27": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fd0f22a2072eab94": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fd6251f9f4c85cb0": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-fdcd5a29a45f1469": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      }
+    }
+  }
+}

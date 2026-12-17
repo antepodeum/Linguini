@@ -1,0 +1,57 @@
+{
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goal": {
+    "id": "6934fb85-602f-40b7-9ea2-c6a6b7b59e0c",
+    "title": "Ordered work packages",
+    "acceptance": "Complete all tasks in Ordered work packages.",
+    "initiative": "Remediation",
+    "cycle": "Ordered work packages",
+    "bucket": "archived",
+    "review": false,
+    "accepted": false,
+    "tasks": [
+      {
+        "id": "item-999e22dd6970ce3f",
+        "title": "Define a closed generated `WebFeatures` model and lower validated policy into it.",
+        "finding": "999e22dd6970ce3f"
+      },
+      {
+        "id": "item-d062bf4044d8728d",
+        "title": "Split source and browser/server capabilities into selected generated modules instead of one generic source-strategy loop.",
+        "finding": "d062bf4044d8728d"
+      },
+      {
+        "id": "item-f74e16cf455d2134",
+        "title": "Verify path, cookie, local-storage, accept-language, and mixed feature matrices across plain Svelte, SvelteKit, and public-runtime compatibility paths.",
+        "finding": "f74e16cf455d2134"
+      },
+      {
+        "id": "item-bfbfe28d2f63a01b",
+        "title": "Run strict focused and full repository gates, then reconcile #215, WEB-A12/A13, P2-8.",
+        "finding": "bfbfe28d2f63a01b"
+      }
+    ],
+    "results": {
+      "item-999e22dd6970ce3f": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-bfbfe28d2f63a01b": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-d062bf4044d8728d": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      },
+      "item-f74e16cf455d2134": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      }
+    }
+  }
+}

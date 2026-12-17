@@ -1,0 +1,27 @@
+{
+  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
+  "goal": {
+    "id": "e63a8176-5d20-4aa6-839d-787267ab38fd",
+    "title": "Schedule evidence-dependent remediation planning",
+    "acceptance": "Only evidence-dependent leaves require decomposition. Preserve all findings and task dependencies.",
+    "initiative": "Project workflows",
+    "cycle": "Remediation planning",
+    "bucket": "active",
+    "review": false,
+    "accepted": false,
+    "tasks": [
+      {
+        "id": "defer",
+        "title": "Identify branches to decompose when ready",
+        "check": "Compare the updated graph with the current plan and verify the same outcomes, dependencies, task checks and archive, with decomposition required only on selected leaves."
+      }
+    ],
+    "results": {
+      "defer": {
+        "result": "pass",
+        "blocked": false,
+        "retries": 0
+      }
+    }
+  }
+}
