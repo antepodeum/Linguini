@@ -1,553 +1,550 @@
 {
-  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
-  "goal": {
-    "id": "20624847-9caa-44fb-abf0-663d21b84414",
-    "title": "Required documentation migration",
-    "acceptance": "Complete all tasks in Required documentation migration.",
-    "initiative": "Remediation",
-    "cycle": "Required documentation migration",
-    "bucket": "archived",
-    "review": false,
-    "accepted": false,
-    "tasks": [
-      {
-        "id": "section-4cb646d968b42abf",
-        "title": "README.md"
-      },
-      {
-        "id": "item-28b66e226f0c3046",
-        "title": "State SvelteKit-first, ESM-only scope.",
-        "finding": "28b66e226f0c3046",
-        "parent": "section-4cb646d968b42abf"
-      },
-      {
-        "id": "item-716837acd7625a26",
-        "title": "Remove CJS, multi-framework, and overstated type-safety claims.",
-        "finding": "716837acd7625a26",
-        "parent": "section-4cb646d968b42abf"
-      },
-      {
-        "id": "item-59e53258574bef2b",
-        "title": "Use value leaves, positional calls, and named-object overloads correctly.",
-        "finding": "59e53258574bef2b",
-        "parent": "section-4cb646d968b42abf"
-      },
-      {
-        "id": "item-4b4e90c1716d58e5",
-        "title": "Explain that Vite owns tree-shaking, chunks, preload, and loading.",
-        "finding": "4b4e90c1716d58e5",
-        "parent": "section-4cb646d968b42abf"
-      },
-      {
-        "id": "item-e5184732bc85d653",
-        "title": "Make the npm CLI the default JS installation; retain Cargo as an option.",
-        "finding": "e5184732bc85d653",
-        "parent": "section-4cb646d968b42abf"
-      },
-      {
-        "id": "section-376e96a4612658ec",
-        "title": "docs/getting-started.md"
-      },
-      {
-        "id": "item-c245770ce347743e",
-        "title": "Document runtime adapters configured in application TypeScript and hooks",
-        "finding": "c245770ce347743e",
-        "parent": "section-376e96a4612658ec"
-      },
-      {
-        "id": "item-9bf3497a429f78b5",
-        "title": "Remove `targets.ts.module` and every CJS choice.",
-        "finding": "9bf3497a429f78b5",
-        "parent": "section-376e96a4612658ec"
-      },
-      {
-        "id": "item-e46abddef94a21e5",
-        "title": "Explain one JavaScript runtime plus JSDoc and `.d.ts`.",
-        "finding": "e46abddef94a21e5",
-        "parent": "section-376e96a4612658ec"
-      },
-      {
-        "id": "item-ee25d92761a9ad10",
-        "title": "Remove manual message-loading setup from the normal SvelteKit path.",
-        "finding": "ee25d92761a9ad10",
-        "parent": "section-376e96a4612658ec"
-      },
-      {
-        "id": "item-17cf1869045d79d8",
-        "title": "Build the documented project, typecheck its JavaScript and TypeScript direct-use variants, execute both generated ESM paths, and assert exact English runtime output.",
-        "finding": "17cf1869045d79d8",
-        "parent": "section-376e96a4612658ec"
-      },
-      {
-        "id": "section-5d6c0df74ea989b2",
-        "title": "docs/reference.md"
-      },
-      {
-        "id": "item-5e0641c019b85562",
-        "title": "Specify recursive groups, qualified paths, and collisions.",
-        "finding": "5e0641c019b85562",
-        "parent": "section-5d6c0df74ea989b2"
-      },
-      {
-        "id": "item-2114c1c7d01a7f2e",
-        "title": "Specify value leaves, positional calls, and named-object overloads.",
-        "finding": "2114c1c7d01a7f2e",
-        "parent": "section-5d6c0df74ea989b2"
-      },
-      {
-        "id": "item-09eab8dd222744de",
-        "title": "Specify dedented/raw multiline semantics and brace escaping.",
-        "finding": "09eab8dd222744de",
-        "parent": "section-5d6c0df74ea989b2"
-      },
-      {
-        "id": "item-edc7e78b8e4885c0",
-        "title": "Specify `///` attachment and generated/editor propagation.",
-        "finding": "edc7e78b8e4885c0",
-        "parent": "section-5d6c0df74ea989b2"
-      },
-      {
-        "id": "item-328ecbb7255b2048",
-        "title": "Specify the implemented inline `fn` grammar and semantics.",
-        "finding": "328ecbb7255b2048",
-        "parent": "section-5d6c0df74ea989b2"
-      },
-      {
-        "id": "item-efdc6950e3ef81ca",
-        "title": "Remove CJS output and configuration completely; `.cjs` remains only as one application source extension understood by unused-message analysis.",
-        "finding": "efdc6950e3ef81ca",
-        "parent": "section-5d6c0df74ea989b2"
-      },
-      {
-        "id": "item-6fefcd5573107935",
-        "title": "Match formatter, plural, lint, typing, and exhaustiveness claims to tests.",
-        "finding": "6fefcd5573107935",
-        "parent": "section-5d6c0df74ea989b2"
-      },
-      {
-        "id": "section-04f4ccd1a460e73a",
-        "title": "docs/web-sveltekit.md"
-      },
-      {
-        "id": "item-1b4f6e49b0fa6729",
-        "title": "Document `locale_prefix` values and default.",
-        "finding": "1b4f6e49b0fa6729",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "item-d086c360d3799497",
-        "title": "Document exact ordered locale sources and implicit default fallback.",
-        "finding": "d086c360d3799497",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "item-bf4173d5ee099bb7",
-        "title": "Document cookie/local-storage defaults, validation, and enablement.",
-        "finding": "bf4173d5ee099bb7",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "item-a44de0f7a52e0852",
-        "title": "Document link modes and `localizeHref`.",
-        "finding": "a44de0f7a52e0852",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "item-14298e8720df53b3",
-        "title": "Document route-exclusion matching.",
-        "finding": "14298e8720df53b3",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "item-36251fefbb8eb206",
-        "title": "Document switch route as transport over `LocaleSwitchPlan`.",
-        "finding": "36251fefbb8eb206",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "item-947501a192eaeea8",
-        "title": "Add path, cookie, hybrid, and pathless examples.",
-        "finding": "947501a192eaeea8",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "item-d794aba6af199c13",
-        "title": "State the no-JavaScript local-storage-only limitation.",
-        "finding": "d794aba6af199c13",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "item-67bd0ed7a51fba22",
-        "title": "Explain SvelteKit-derived origin/base/trailing-slash values",
-        "finding": "67bd0ed7a51fba22",
-        "parent": "section-04f4ccd1a460e73a"
-      },
-      {
-        "id": "section-5be7a68c5540bbc0",
-        "title": "docs/examples/sveltekit-locale-provider.md"
-      },
-      {
-        "id": "item-7d2664a64109eba3",
-        "title": "Use the final value/function API.",
-        "finding": "7d2664a64109eba3",
-        "parent": "section-5be7a68c5540bbc0"
-      },
-      {
-        "id": "item-06767e761f18aec6",
-        "title": "Reuse `localizeHref`.",
-        "finding": "06767e761f18aec6",
-        "parent": "section-5be7a68c5540bbc0"
-      },
-      {
-        "id": "item-61dece70133fac67",
-        "title": "Show browser and static switching over one transition plan.",
-        "finding": "61dece70133fac67",
-        "parent": "section-5be7a68c5540bbc0"
-      },
-      {
-        "id": "item-d32b7f5dd1b1514d",
-        "title": "Show `locale_prefix = \"never\"` with a valid persistence source.",
-        "finding": "d32b7f5dd1b1514d",
-        "parent": "section-5be7a68c5540bbc0"
-      },
-      {
-        "id": "item-287dc0400571170b",
-        "title": "Avoid eager/manual imports of every locale or message.",
-        "finding": "287dc0400571170b",
-        "parent": "section-5be7a68c5540bbc0"
-      },
-      {
-        "id": "section-e130e16f51d36e68",
-        "title": "docs/why.md"
-      },
-      {
-        "id": "item-e7f40ae9cae12654",
-        "title": "Remove claims for incomplete typing, lints, exhaustiveness, and usage.",
-        "finding": "e7f40ae9cae12654",
-        "parent": "section-e130e16f51d36e68"
-      },
-      {
-        "id": "item-0a64bcf9058d46cb",
-        "title": "Label intended advantages as goals until conformance proves them.",
-        "finding": "0a64bcf9058d46cb",
-        "parent": "section-e130e16f51d36e68"
-      },
-      {
-        "id": "item-afd3dca1ae672e39",
-        "title": "Explain the exact per-message bundler-native graph.",
-        "finding": "afd3dca1ae672e39",
-        "parent": "section-e130e16f51d36e68"
-      },
-      {
-        "id": "item-3e3126501651ee35",
-        "title": "Require reproducible evidence for payload-reduction claims.",
-        "finding": "3e3126501651ee35",
-        "parent": "section-e130e16f51d36e68"
-      },
-      {
-        "id": "section-2ecb88cd2662bdac",
-        "title": "Site, templates, generated examples, and enforcement"
-      },
-      {
-        "id": "item-bcbeca6968cf9976",
-        "title": "Migrate site config, hooks, examples, and snippets to the nested API.",
-        "finding": "bcbeca6968cf9976",
-        "parent": "section-2ecb88cd2662bdac"
-      },
-      {
-        "id": "item-49a660bd9b405bb8",
-        "title": "Remove generated-output CJS choices from templates, help, schemas, comments, and screenshots",
-        "finding": "49a660bd9b405bb8",
-        "parent": "section-2ecb88cd2662bdac"
-      },
-      {
-        "id": "item-50d7d9a468c29b64",
-        "title": "Update editor examples for groups, docs, multiline, values, and overloads.",
-        "finding": "50d7d9a468c29b64",
-        "parent": "section-2ecb88cd2662bdac"
-      },
-      {
-        "id": "item-2972edb2353265ce",
-        "title": "Publish the complete flat-to-nested migration map.",
-        "finding": "2972edb2353265ce",
-        "parent": "section-2ecb88cd2662bdac"
-      },
-      {
-        "id": "item-6e8fa472ea6ac23c",
-        "title": "Register every normative code block as a fixture",
-        "finding": "6e8fa472ea6ac23c",
-        "parent": "section-2ecb88cd2662bdac"
-      },
-      {
-        "id": "item-b05faf394b10136a",
-        "title": "Build docs against packaged CLI/codegen artifacts",
-        "finding": "b05faf394b10136a",
-        "parent": "section-2ecb88cd2662bdac"
-      },
-      {
-        "id": "item-7d74f0149f454895",
-        "title": "Snapshot config schema, CLI help, declarations, and examples in CI",
-        "finding": "7d74f0149f454895",
-        "parent": "section-2ecb88cd2662bdac"
-      },
-      {
-        "id": "item-4b1c4ca874948137",
-        "title": "Require docs, migration notes, and fixtures for every public contract change",
-        "finding": "4b1c4ca874948137",
-        "parent": "section-2ecb88cd2662bdac"
-      }
-    ],
-    "results": {
-      "item-06767e761f18aec6": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-09eab8dd222744de": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-0a64bcf9058d46cb": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-14298e8720df53b3": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-17cf1869045d79d8": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-1b4f6e49b0fa6729": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-2114c1c7d01a7f2e": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-287dc0400571170b": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-28b66e226f0c3046": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-2972edb2353265ce": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-328ecbb7255b2048": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-36251fefbb8eb206": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-3e3126501651ee35": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-49a660bd9b405bb8": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-4b1c4ca874948137": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-4b4e90c1716d58e5": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-50d7d9a468c29b64": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-59e53258574bef2b": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-5e0641c019b85562": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-61dece70133fac67": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-67bd0ed7a51fba22": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-6e8fa472ea6ac23c": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-6fefcd5573107935": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-716837acd7625a26": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-7d2664a64109eba3": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-7d74f0149f454895": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-947501a192eaeea8": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-9bf3497a429f78b5": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-a44de0f7a52e0852": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-afd3dca1ae672e39": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-b05faf394b10136a": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-bcbeca6968cf9976": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-bf4173d5ee099bb7": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-c245770ce347743e": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-d086c360d3799497": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-d32b7f5dd1b1514d": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-d794aba6af199c13": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-e46abddef94a21e5": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-e5184732bc85d653": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-e7f40ae9cae12654": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-edc7e78b8e4885c0": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-ee25d92761a9ad10": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "item-efdc6950e3ef81ca": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "section-04f4ccd1a460e73a": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "section-2ecb88cd2662bdac": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "section-376e96a4612658ec": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "section-4cb646d968b42abf": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "section-5be7a68c5540bbc0": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "section-5d6c0df74ea989b2": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      },
-      "section-e130e16f51d36e68": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      }
+  "id": "20624847-9caa-44fb-abf0-663d21b84414",
+  "title": "Required documentation migration",
+  "acceptance": "Complete all tasks in Required documentation migration.",
+  "initiative": "Remediation",
+  "cycle": "Required documentation migration",
+  "bucket": "archived",
+  "review": false,
+  "accepted": false,
+  "tasks": [
+    {
+      "id": "section-4cb646d968b42abf",
+      "title": "README.md"
+    },
+    {
+      "id": "item-28b66e226f0c3046",
+      "title": "State SvelteKit-first, ESM-only scope.",
+      "finding": "28b66e226f0c3046",
+      "parent": "section-4cb646d968b42abf"
+    },
+    {
+      "id": "item-716837acd7625a26",
+      "title": "Remove CJS, multi-framework, and overstated type-safety claims.",
+      "finding": "716837acd7625a26",
+      "parent": "section-4cb646d968b42abf"
+    },
+    {
+      "id": "item-59e53258574bef2b",
+      "title": "Use value leaves, positional calls, and named-object overloads correctly.",
+      "finding": "59e53258574bef2b",
+      "parent": "section-4cb646d968b42abf"
+    },
+    {
+      "id": "item-4b4e90c1716d58e5",
+      "title": "Explain that Vite owns tree-shaking, chunks, preload, and loading.",
+      "finding": "4b4e90c1716d58e5",
+      "parent": "section-4cb646d968b42abf"
+    },
+    {
+      "id": "item-e5184732bc85d653",
+      "title": "Make the npm CLI the default JS installation; retain Cargo as an option.",
+      "finding": "e5184732bc85d653",
+      "parent": "section-4cb646d968b42abf"
+    },
+    {
+      "id": "section-376e96a4612658ec",
+      "title": "docs/getting-started.md"
+    },
+    {
+      "id": "item-c245770ce347743e",
+      "title": "Document runtime adapters configured in application TypeScript and hooks",
+      "finding": "c245770ce347743e",
+      "parent": "section-376e96a4612658ec"
+    },
+    {
+      "id": "item-9bf3497a429f78b5",
+      "title": "Remove `targets.ts.module` and every CJS choice.",
+      "finding": "9bf3497a429f78b5",
+      "parent": "section-376e96a4612658ec"
+    },
+    {
+      "id": "item-e46abddef94a21e5",
+      "title": "Explain one JavaScript runtime plus JSDoc and `.d.ts`.",
+      "finding": "e46abddef94a21e5",
+      "parent": "section-376e96a4612658ec"
+    },
+    {
+      "id": "item-ee25d92761a9ad10",
+      "title": "Remove manual message-loading setup from the normal SvelteKit path.",
+      "finding": "ee25d92761a9ad10",
+      "parent": "section-376e96a4612658ec"
+    },
+    {
+      "id": "item-17cf1869045d79d8",
+      "title": "Build the documented project, typecheck its JavaScript and TypeScript direct-use variants, execute both generated ESM paths, and assert exact English runtime output.",
+      "finding": "17cf1869045d79d8",
+      "parent": "section-376e96a4612658ec"
+    },
+    {
+      "id": "section-5d6c0df74ea989b2",
+      "title": "docs/reference.md"
+    },
+    {
+      "id": "item-5e0641c019b85562",
+      "title": "Specify recursive groups, qualified paths, and collisions.",
+      "finding": "5e0641c019b85562",
+      "parent": "section-5d6c0df74ea989b2"
+    },
+    {
+      "id": "item-2114c1c7d01a7f2e",
+      "title": "Specify value leaves, positional calls, and named-object overloads.",
+      "finding": "2114c1c7d01a7f2e",
+      "parent": "section-5d6c0df74ea989b2"
+    },
+    {
+      "id": "item-09eab8dd222744de",
+      "title": "Specify dedented/raw multiline semantics and brace escaping.",
+      "finding": "09eab8dd222744de",
+      "parent": "section-5d6c0df74ea989b2"
+    },
+    {
+      "id": "item-edc7e78b8e4885c0",
+      "title": "Specify `///` attachment and generated/editor propagation.",
+      "finding": "edc7e78b8e4885c0",
+      "parent": "section-5d6c0df74ea989b2"
+    },
+    {
+      "id": "item-328ecbb7255b2048",
+      "title": "Specify the implemented inline `fn` grammar and semantics.",
+      "finding": "328ecbb7255b2048",
+      "parent": "section-5d6c0df74ea989b2"
+    },
+    {
+      "id": "item-efdc6950e3ef81ca",
+      "title": "Remove CJS output and configuration completely; `.cjs` remains only as one application source extension understood by unused-message analysis.",
+      "finding": "efdc6950e3ef81ca",
+      "parent": "section-5d6c0df74ea989b2"
+    },
+    {
+      "id": "item-6fefcd5573107935",
+      "title": "Match formatter, plural, lint, typing, and exhaustiveness claims to tests.",
+      "finding": "6fefcd5573107935",
+      "parent": "section-5d6c0df74ea989b2"
+    },
+    {
+      "id": "section-04f4ccd1a460e73a",
+      "title": "docs/web-sveltekit.md"
+    },
+    {
+      "id": "item-1b4f6e49b0fa6729",
+      "title": "Document `locale_prefix` values and default.",
+      "finding": "1b4f6e49b0fa6729",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "item-d086c360d3799497",
+      "title": "Document exact ordered locale sources and implicit default fallback.",
+      "finding": "d086c360d3799497",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "item-bf4173d5ee099bb7",
+      "title": "Document cookie/local-storage defaults, validation, and enablement.",
+      "finding": "bf4173d5ee099bb7",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "item-a44de0f7a52e0852",
+      "title": "Document link modes and `localizeHref`.",
+      "finding": "a44de0f7a52e0852",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "item-14298e8720df53b3",
+      "title": "Document route-exclusion matching.",
+      "finding": "14298e8720df53b3",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "item-36251fefbb8eb206",
+      "title": "Document switch route as transport over `LocaleSwitchPlan`.",
+      "finding": "36251fefbb8eb206",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "item-947501a192eaeea8",
+      "title": "Add path, cookie, hybrid, and pathless examples.",
+      "finding": "947501a192eaeea8",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "item-d794aba6af199c13",
+      "title": "State the no-JavaScript local-storage-only limitation.",
+      "finding": "d794aba6af199c13",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "item-67bd0ed7a51fba22",
+      "title": "Explain SvelteKit-derived origin/base/trailing-slash values",
+      "finding": "67bd0ed7a51fba22",
+      "parent": "section-04f4ccd1a460e73a"
+    },
+    {
+      "id": "section-5be7a68c5540bbc0",
+      "title": "docs/examples/sveltekit-locale-provider.md"
+    },
+    {
+      "id": "item-7d2664a64109eba3",
+      "title": "Use the final value/function API.",
+      "finding": "7d2664a64109eba3",
+      "parent": "section-5be7a68c5540bbc0"
+    },
+    {
+      "id": "item-06767e761f18aec6",
+      "title": "Reuse `localizeHref`.",
+      "finding": "06767e761f18aec6",
+      "parent": "section-5be7a68c5540bbc0"
+    },
+    {
+      "id": "item-61dece70133fac67",
+      "title": "Show browser and static switching over one transition plan.",
+      "finding": "61dece70133fac67",
+      "parent": "section-5be7a68c5540bbc0"
+    },
+    {
+      "id": "item-d32b7f5dd1b1514d",
+      "title": "Show `locale_prefix = \"never\"` with a valid persistence source.",
+      "finding": "d32b7f5dd1b1514d",
+      "parent": "section-5be7a68c5540bbc0"
+    },
+    {
+      "id": "item-287dc0400571170b",
+      "title": "Avoid eager/manual imports of every locale or message.",
+      "finding": "287dc0400571170b",
+      "parent": "section-5be7a68c5540bbc0"
+    },
+    {
+      "id": "section-e130e16f51d36e68",
+      "title": "docs/why.md"
+    },
+    {
+      "id": "item-e7f40ae9cae12654",
+      "title": "Remove claims for incomplete typing, lints, exhaustiveness, and usage.",
+      "finding": "e7f40ae9cae12654",
+      "parent": "section-e130e16f51d36e68"
+    },
+    {
+      "id": "item-0a64bcf9058d46cb",
+      "title": "Label intended advantages as goals until conformance proves them.",
+      "finding": "0a64bcf9058d46cb",
+      "parent": "section-e130e16f51d36e68"
+    },
+    {
+      "id": "item-afd3dca1ae672e39",
+      "title": "Explain the exact per-message bundler-native graph.",
+      "finding": "afd3dca1ae672e39",
+      "parent": "section-e130e16f51d36e68"
+    },
+    {
+      "id": "item-3e3126501651ee35",
+      "title": "Require reproducible evidence for payload-reduction claims.",
+      "finding": "3e3126501651ee35",
+      "parent": "section-e130e16f51d36e68"
+    },
+    {
+      "id": "section-2ecb88cd2662bdac",
+      "title": "Site, templates, generated examples, and enforcement"
+    },
+    {
+      "id": "item-bcbeca6968cf9976",
+      "title": "Migrate site config, hooks, examples, and snippets to the nested API.",
+      "finding": "bcbeca6968cf9976",
+      "parent": "section-2ecb88cd2662bdac"
+    },
+    {
+      "id": "item-49a660bd9b405bb8",
+      "title": "Remove generated-output CJS choices from templates, help, schemas, comments, and screenshots",
+      "finding": "49a660bd9b405bb8",
+      "parent": "section-2ecb88cd2662bdac"
+    },
+    {
+      "id": "item-50d7d9a468c29b64",
+      "title": "Update editor examples for groups, docs, multiline, values, and overloads.",
+      "finding": "50d7d9a468c29b64",
+      "parent": "section-2ecb88cd2662bdac"
+    },
+    {
+      "id": "item-2972edb2353265ce",
+      "title": "Publish the complete flat-to-nested migration map.",
+      "finding": "2972edb2353265ce",
+      "parent": "section-2ecb88cd2662bdac"
+    },
+    {
+      "id": "item-6e8fa472ea6ac23c",
+      "title": "Register every normative code block as a fixture",
+      "finding": "6e8fa472ea6ac23c",
+      "parent": "section-2ecb88cd2662bdac"
+    },
+    {
+      "id": "item-b05faf394b10136a",
+      "title": "Build docs against packaged CLI/codegen artifacts",
+      "finding": "b05faf394b10136a",
+      "parent": "section-2ecb88cd2662bdac"
+    },
+    {
+      "id": "item-7d74f0149f454895",
+      "title": "Snapshot config schema, CLI help, declarations, and examples in CI",
+      "finding": "7d74f0149f454895",
+      "parent": "section-2ecb88cd2662bdac"
+    },
+    {
+      "id": "item-4b1c4ca874948137",
+      "title": "Require docs, migration notes, and fixtures for every public contract change",
+      "finding": "4b1c4ca874948137",
+      "parent": "section-2ecb88cd2662bdac"
+    }
+  ],
+  "results": {
+    "item-06767e761f18aec6": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-09eab8dd222744de": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-0a64bcf9058d46cb": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-14298e8720df53b3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-17cf1869045d79d8": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-1b4f6e49b0fa6729": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-2114c1c7d01a7f2e": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-287dc0400571170b": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-28b66e226f0c3046": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-2972edb2353265ce": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-328ecbb7255b2048": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-36251fefbb8eb206": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-3e3126501651ee35": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-49a660bd9b405bb8": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-4b1c4ca874948137": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-4b4e90c1716d58e5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-50d7d9a468c29b64": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-59e53258574bef2b": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-5e0641c019b85562": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-61dece70133fac67": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-67bd0ed7a51fba22": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-6e8fa472ea6ac23c": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-6fefcd5573107935": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-716837acd7625a26": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-7d2664a64109eba3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-7d74f0149f454895": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-947501a192eaeea8": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-9bf3497a429f78b5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-a44de0f7a52e0852": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-afd3dca1ae672e39": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-b05faf394b10136a": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-bcbeca6968cf9976": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-bf4173d5ee099bb7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-c245770ce347743e": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-d086c360d3799497": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-d32b7f5dd1b1514d": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-d794aba6af199c13": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-e46abddef94a21e5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-e5184732bc85d653": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-e7f40ae9cae12654": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-edc7e78b8e4885c0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-ee25d92761a9ad10": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "item-efdc6950e3ef81ca": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "section-04f4ccd1a460e73a": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "section-2ecb88cd2662bdac": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "section-376e96a4612658ec": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "section-4cb646d968b42abf": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "section-5be7a68c5540bbc0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "section-5d6c0df74ea989b2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "section-e130e16f51d36e68": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
     }
   }
 }

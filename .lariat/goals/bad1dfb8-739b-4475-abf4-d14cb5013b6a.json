@@ -1,27 +1,24 @@
 {
-  "project": "c53753b2-059d-42b4-b5e2-1f7331e96fc9",
-  "goal": {
-    "id": "bad1dfb8-739b-4475-abf4-d14cb5013b6a",
-    "title": "Reconcile the archived remediation history",
-    "acceptance": "All source records and identities reconcile, traceable groupings are restored, current plan and unrelated changes remain intact.",
-    "initiative": "General",
-    "cycle": "",
-    "bucket": "active",
-    "review": false,
-    "accepted": false,
-    "tasks": [
-      {
-        "id": "work",
-        "title": "Reconcile the archived remediation history",
-        "check": "All source records and identities reconcile, traceable groupings are restored, current plan and unrelated changes remain intact."
-      }
-    ],
-    "results": {
-      "work": {
-        "result": "pass",
-        "blocked": false,
-        "retries": 0
-      }
+  "id": "bad1dfb8-739b-4475-abf4-d14cb5013b6a",
+  "title": "Reconcile the archived remediation history",
+  "acceptance": "All source records and identities reconcile, traceable groupings are restored, current plan and unrelated changes remain intact.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "tasks": [
+    {
+      "id": "work",
+      "title": "Reconcile the archived remediation history",
+      "check": "All source records and identities reconcile, traceable groupings are restored, current plan and unrelated changes remain intact."
+    }
+  ],
+  "results": {
+    "work": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
     }
   }
 }
