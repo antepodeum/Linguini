@@ -317,6 +317,28 @@ export const load = createClientLoad<Locale>();
 export const trailingSlash = "never";
 ```
 
+The server fills in `lang` and `dir` in `src/app.html` on a full page load.
+SvelteKit keeps the document during client navigation. In the root layout,
+apply the attributes from the active page after navigation completes.
+
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import type { LayoutProps } from "./$types";
+
+  let { children, data }: LayoutProps = $props();
+
+  $effect(() => {
+    const attrs = data.linguini?.htmlAttrs;
+    if (!attrs) return;
+    document.documentElement.lang = attrs.lang;
+    document.documentElement.dir = attrs.dir;
+  });
+</script>
+
+{@render children()}
+```
+
 ## Controls and message calls
 
 `createControls` preserves SvelteKit's `App.PageState` type for the optional

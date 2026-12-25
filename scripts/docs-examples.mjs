@@ -175,6 +175,7 @@ function writeWebGuideExample(blocks, root, projectRoot) {
   symlinkSync(resolve(root, "site/node_modules"), join(projectRoot, "node_modules"), "dir");
 
   writeBlock("src/routes/+layout.ts", "ts", ["trailingSlash", '"never"']);
+  writeBlock("src/routes/+layout.svelte", "svelte", ["<!-- src/routes/+layout.svelte -->", "htmlAttrs"]);
   writeBlock("vite.config.ts", "ts", ["defineConfig", "buildOnStart", "sveltekit()"]);
   writeBlock("src/lib/linguini-web.ts", "ts", ["// src/lib/linguini-web.ts", "createRequestWeb"]);
   writeBlock("src/lib/linguini.ts", "ts", ["// src/lib/linguini.ts", "createControls"]);

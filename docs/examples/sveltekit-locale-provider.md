@@ -177,6 +177,9 @@ import type { Locale } from "$lib/generated/linguini/locale.js";
 export const load = createClientLoad<Locale>();
 ```
 
+Use the [root layout example](../web-sveltekit.md#application-runtime-configuration)
+to keep the document language and text direction in sync during client navigation.
+
 The Svelte runtime consumes that request data and owns the reactive
 locale context. Components import message access and controls, not individual
 locale or message modules:

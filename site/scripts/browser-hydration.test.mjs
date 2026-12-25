@@ -78,6 +78,7 @@ test('French prerender hydrates its selected locale and loads only its page payl
   await page.getByRole('link', {name:'EN', exact:true}).click();
   await page.waitForURL('**/en/chunk-lab/');
   await page.waitForFunction(expected => document.querySelectorAll('main p')[1]?.textContent === expected, en);
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   assert.deepEqual(requestedPayloads(), [payload('fr'), payload('en')]);
   await page.getByRole('button',{name:'Read deferred copy'}).click();
   await page.getByRole('status',{name:'Deferred copy'}).filter({hasText:en}).waitFor();
@@ -97,6 +98,7 @@ test('French prerender hydrates its selected locale and loads only its page payl
     await page.locator('#payload-navigation').click();
     await page.waitForURL('**' + href);
     await page.getByText(expected, {exact:true}).first().waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), href.split('/')[1]);
     await page.locator('#payload-navigation').evaluate(element => element.remove()).catch(() => {});
   }
   await navigate('/ru/', ru);
@@ -202,6 +204,8 @@ test('a locale preload completed after cross-page navigation cannot overwrite th
   await page.waitForURL('**/ru/');
   const native = (await import('../src/lib/generated/linguini/locales/ru/main.js')).main;
   await page.getByText(native.hero.tagline,{exact:true}).first().waitFor();
+  const persistence = () => page.evaluate(() => [document.cookie, localStorage.getItem('LINGUINI_SITE_LOCALE')]);
+  const before = await persistence();
   release();await completed;
   // Join the existing module evaluation and let its preparation continuations finish.
   await page.evaluate(async url => {
@@ -210,6 +214,10 @@ test('a locale preload completed after cross-page navigation cannot overwrite th
   },origin + delayed);
   await page.waitForLoadState('networkidle');
   assert.equal(new URL(page.url()).pathname,'/ru/');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'ru');
+  assert.equal(await page.locator('html').getAttribute('dir'), 'ltr');
+  assert.ok(await page.getByText(native.hero.tagline,{exact:true}).first().isVisible());
+  assert.deepEqual(await persistence(),before);
   assert.deepEqual(requests.filter(file => files.has(file)),[initial,delayed,incoming]);
   assert.deepEqual(errors,[]);
 });
