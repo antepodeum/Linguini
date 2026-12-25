@@ -306,7 +306,9 @@ locale resolution. A later override can select the same locale again and still u
 consumers. Omitting the callback retains the existing override behavior.
 
 SvelteKit owns the base path, request origin, and matched route's trailing-slash policy.
-Linguini preserves the input slash shape; no generated policy rewrite is needed.
+Pass the route's trailing slash to `localizeHref`. For example, with
+`trailingSlash = "always"`, use `localizeHref("/shop/", "fr")` to link directly
+to `/fr/shop/` without an extra redirect.
 
 ```ts
 // src/routes/+layout.ts

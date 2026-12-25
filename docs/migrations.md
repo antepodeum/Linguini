@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Localized URLs
+
+Locale links, switch targets and canonical redirects now keep the input path's
+trailing slash. With `localePrefix: 'always'`, selecting French maps `/shop/` to
+`/fr/shop/`, `/shop` to `/fr/shop`, and `/` to `/fr/`. Pass paths in the form
+your router serves. Update exact redirect assertions if they relied on a stripped slash.
+
 ## Indian national calendar
 
 Use `@date(calendar = indian, skeleton = GyMd)` or select a date style and rebuild.

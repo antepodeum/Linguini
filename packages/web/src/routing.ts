@@ -1,7 +1,7 @@
 import type { LinguiniLocaleRuntime, LinguiniWebEnvironment, LinguiniWebRouting, LinguiniWebRoutingOptions, TextDirection } from "./types.js";
 import { normalizeRoutingOptions } from "./options.js";
 import { matchesRoute } from "./routes.js";
-import { matchLocaleValue, resolveBaseUrl, parseUrl, isInternalHttpUrl, stripBasePath, stripLeadingLocale, joinPath, localizeParsedUrl, parseRuntimeUrl } from "./url.js";
+import { matchLocaleValue, resolveBaseUrl, parseUrl, isInternalHttpUrl, routePath, localizeParsedUrl, parseRuntimeUrl } from "./url.js";
 
 export function createWebRouting<Locale extends string>(
     runtime: LinguiniLocaleRuntime<Locale>,
@@ -56,7 +56,7 @@ export function routingFromOptions<Locale extends string>(
             return copy;
         if (normalized.routing.localePrefix === "never")
             return copy;
-        copy.pathname = joinPath(normalized.environment.base, stripLeadingLocale(stripBasePath(copy.pathname, normalized.environment.base), runtime.locales));
+        copy.pathname = routePath(copy.pathname, normalized.environment.base, runtime.locales);
         return copy;
     }
 

@@ -17,11 +17,6 @@ export function matchExactLocale<Locale extends string>(locales: readonly Locale
     return locales.find((locale) => locale.toLowerCase() === folded);
 }
 
-export function stripLeadingLocale<Locale extends string>(pathname: string, locales: readonly Locale[]): string {
-    const parts = pathname.split("/").filter(Boolean);
-    return matchExactLocale(locales, parts[0]) ? ensureSlash(parts.slice(1).join("/")) : ensureSlash(parts.join("/"));
-}
-
 export function stripBasePath(pathname: string, basePath: string): string {
     const normalizedPath = ensureSlash(pathname);
     if (!basePath) return normalizedPath;
@@ -29,13 +24,13 @@ export function stripBasePath(pathname: string, basePath: string): string {
     return normalizedPath.startsWith(`${basePath}/`) ? normalizedPath.slice(basePath.length) : normalizedPath;
 }
 
-export function joinPath(...parts: (string | undefined)[]): string {
-    const joined = parts
-        .filter((part) => part !== undefined && part !== "")
-        .map((part) => String(part).replace(/^\/+|\/+$/g, ""))
-        .filter(Boolean)
-        .join("/");
-    return `/${joined}`.replace(/\/+/g, "/");
+/** Replace the locale segment without changing the route's trailing-slash policy. */
+export function routePath(pathname: string, base: string, locales: readonly string[], prefix?: string): string {
+    const parts = stripBasePath(pathname, base).split("/").filter(Boolean);
+    if (matchExactLocale(locales, parts[0])) parts.shift();
+    if (prefix) parts.unshift(prefix);
+    const path = parts.length ? base + "/" + parts.join("/") : base;
+    return pathname.endsWith("/") ? path + "/" : path || "/";
 }
 
 export function ensureSlash(pathname: string): string {
@@ -117,11 +112,9 @@ export function localizeParsedUrl<Locale extends string>(
     options: LinguiniWebRouting<Locale>["options"],
     runtime: Pick<LinguiniLocaleRuntime<Locale>, "locales">,
 ): URL {
-    const path = stripBasePath(copy.pathname, options.environment.base);
     // Locale-looking segments remain ordinary application paths in never mode.
-    const withoutLocale = options.routing.localePrefix === "never"
-        ? path
-        : stripLeadingLocale(path, runtime.locales);
-    copy.pathname = joinPath(options.environment.base, shouldPrefixLocale(options, locale) ? joinPath("/", locale, withoutLocale) : withoutLocale);
+    const locales = options.routing.localePrefix === "never" ? [] : runtime.locales;
+    const prefix = shouldPrefixLocale(options, locale) ? locale : undefined;
+    copy.pathname = routePath(copy.pathname, options.environment.base, locales, prefix);
     return copy;
 }

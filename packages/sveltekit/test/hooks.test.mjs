@@ -112,7 +112,12 @@ test('localized canonical URLs leave trailing-slash normalization to SvelteKit',
     assert.equal(rendered, true, path);
     assert.equal(response.status, 200, path);
   }
-  await expectRedirect(handle({event:event('/app/shop/?q=1'),resolve:async()=>{throw Error('missing prefix must redirect');}}),307,'/app/en/shop?q=1');
+  for (const suffix of ['', '/']) {
+    const request = event(`/app/shop${suffix}?q=1`);
+    await expectRedirect(handle({
+      event:request,resolve:async()=>{throw Error('missing prefix must redirect');}
+    }),307,`/app/en/shop${suffix}?q=1`);
+  }
 });
 
 test('canonical redirects use the actual request origin without a configured origin', async () => {

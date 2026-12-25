@@ -32,10 +32,11 @@ for (const base of ['', '/app']) {
           assert.equal(handle(event(path)), undefined, path);
         }
         const endpoint = '/locale/fr' + suffix;
-        const fallback = writesPath ? base + '/fr' : base || '/';
+        const fallback = writesPath ? (base ? base + '/fr' : '/fr/') : base || '/';
         const destination = base + (writesPath ? '/fr/account' : '/account');
         for (const [target, expected] of [
           [base + '/account?tab=1#top', destination + '?tab=1#top'],
+          [base + '/account/?tab=1#top', destination + '/?tab=1#top'],
           [origin + base + '/account', destination],
           ['https://evil.example/account', fallback], ['//evil.example/account', fallback],
           ['\\\\evil.example/account', fallback], ['/%2f%2fevil.example', fallback],

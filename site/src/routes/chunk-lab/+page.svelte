@@ -58,7 +58,7 @@
         <nav aria-label="Chunk lab locales" class="flex flex-wrap items-center gap-2">
           {#each locales as locale (locale)}
             <a
-              href={localizeHref('/chunk-lab', locale)}
+              href={localizeHref('/chunk-lab/', locale)}
               data-linguini-no-localize
               aria-current={linguini.locale === locale ? 'page' : undefined}
               class:font-semibold={linguini.locale === locale}

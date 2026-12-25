@@ -92,6 +92,28 @@ test('path resolution and link generation share a normalized mount point', () =>
   }
 });
 
+test('locale paths preserve the input trailing slash across prefixes and mounts', () => {
+  for (const base of ['', '/app']) {
+    for (const localePrefix of ['always', 'except-default', 'never']) {
+      const web = createWebLocaleI18n(runtime, {routing:{localePrefix}}, {...environment,base});
+      for (const suffix of ['', '/']) {
+        const path = `${base}/shop${suffix}`;
+        const french = localePrefix === 'never' ? path : `${base}/fr/shop${suffix}`;
+        const english = localePrefix === 'always' ? `${base}/en/shop${suffix}` : path;
+        assert.equal(web.localizeHref(path + '?q=1#item','fr'), french + '?q=1#item');
+        assert.equal(web.localizeUrl(french,'en').pathname, english);
+        assert.equal(web.delocalizePathname(french), path);
+        assert.equal(web.getCanonicalRedirect(french,'fr'), undefined);
+        assert.equal(web.getCanonicalRedirect(path,'fr'), french === path ? undefined : french);
+      }
+      const root = localePrefix === 'never' ? base + '/' : base + '/fr/';
+      assert.equal(web.localizeHref('/','fr'), root);
+      assert.equal(web.delocalizePathname(root), base + '/');
+      if (base) assert.equal(web.localizeHref(base,'fr'), root.slice(0,-1));
+    }
+  }
+});
+
 test('locale metadata never enumerates or forwards message-runtime capabilities', () => {
   const full = {...runtime};
   for (const key of ['messages', 'l', 'createLinguini', 'prepareLinguini']) {

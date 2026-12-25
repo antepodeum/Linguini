@@ -19,7 +19,7 @@
   <h1 class="font-serif text-4xl">Message lab</h1>
   <nav aria-label="Message lab locales" class="mt-6 flex flex-wrap gap-4">
     {#each locales as locale (locale)}
-      <a href={localizeHref('/message-lab',locale)} data-linguini-no-localize>{locale}</a>
+      <a href={localizeHref('/message-lab/',locale)} data-linguini-no-localize>{locale}</a>
     {/each}
   </nav>
   <section class="mt-6" aria-label="Computed message values">
