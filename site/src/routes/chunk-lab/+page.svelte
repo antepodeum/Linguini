@@ -3,13 +3,11 @@
   import ChunkLabCopy from '$lib/components/ChunkLabCopy.svelte';
   import AdditionalCopyProbe from '$lib/components/AdditionalCopyProbe.svelte';
   import { localizeHref, linguini, setLocale } from '$lib/linguini';
+  import { locales } from '$lib/generated/linguini/locale.js';
   import { l } from '$lib/generated/linguini/svelte';
   import type {PageData} from './$types';
 
   let {data}: {data:PageData} = $props();
-
-  const labLocales = ['en', 'ru', 'fr'] as const;
-  type LabLocale = (typeof labLocales)[number];
 
   let resourceScripts = $state<string[]>([]);
   let deferredCopy = $state('');
@@ -31,10 +29,6 @@
       )
     ].sort();
   });
-
-  function chooseLocale(locale: LabLocale) {
-    void setLocale(locale);
-  }
 </script>
 
 <svelte:head>
@@ -61,8 +55,8 @@
           </p>
         </div>
 
-        <nav aria-label="Chunk lab locales" class="flex items-center gap-2">
-          {#each labLocales as locale (locale)}
+        <nav aria-label="Chunk lab locales" class="flex flex-wrap items-center gap-2">
+          {#each locales as locale (locale)}
             <a
               href={localizeHref('/chunk-lab', locale)}
               data-linguini-no-localize
@@ -71,7 +65,7 @@
               class="rounded-md border border-border/70 px-3 py-1.5 text-sm text-muted-foreground transition hover:border-primary hover:text-foreground"
               onclick={(event) => {
                 event.preventDefault();
-                chooseLocale(locale);
+                void setLocale(locale);
               }}
             >
               {locale.toUpperCase()}

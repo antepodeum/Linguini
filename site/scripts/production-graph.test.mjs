@@ -254,6 +254,15 @@ const clientEntries = Object.entries(clientManifest);
 const clientEntryById = new Map(clientEntries);
 const {payloads} = await import(pathToFileURL(join(serverOutputRoot,'linguini-page-manifest.js')).href);
 assert.deepEqual(Object.keys(payloads).sort(), ['/','/chunk-lab','/message-lab']);
+for (const [route, files] of Object.entries(payloads)) {
+  for (const locale of effectiveLocales) {
+    const html = readFileSync(join(buildRoot, locale, route, 'index.html'), 'utf8');
+    const preloads = [...html.matchAll(/<link\b[^>]*\brel="modulepreload"[^>]*>/g)]
+      .map(([tag]) => tag.match(/\bhref="([^"]+)"/)?.[1])
+      .filter(href => href?.includes('/assets/linguini/'));
+    assert.deepEqual(preloads, [`/${files[locale]}`], `${route}/${locale} must preload only its selected payload`);
+  }
+}
 const virtualLocaleModuleIds = new Set(Object.keys(clientManifest).filter(id => id.startsWith('virtual:linguini/locale/')));
 assert.equal(virtualLocaleModuleIds.size, 0, 'source-scoped locale registries must not survive composed-page delivery');
 // SvelteKit emits route components through generated client-optimized nodes.
