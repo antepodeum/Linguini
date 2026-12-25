@@ -167,7 +167,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     );
     assert_eq!(
         manifest["artifact"]["sha256"],
-        "c7d59bf5e021892eddd5db790254a2e421e2f54688bf12035dec473facfa7a8f"
+        "4da840dcc191437e8f50fcbd07819a50800e3c93c015e5fc540a4845b91fe59c"
     );
     assert_eq!(manifest["coverage"]["language_aliases"], 500);
     assert_eq!(manifest["coverage"]["parent_locales"], 199);
@@ -188,7 +188,7 @@ fn checked_in_cldr_manifest_is_packaged_and_exposes_full_identity() {
     assert_eq!(manifest["coverage"]["numbering_systems"], 78);
     assert_eq!(manifest["coverage"]["currency_fraction_rules"], 75);
     assert_eq!(manifest["coverage"]["date_locales"], 765);
-    assert_eq!(manifest["coverage"]["calendar_locale_pairs"], 3060);
+    assert_eq!(manifest["coverage"]["calendar_locale_pairs"], 3825);
     assert_eq!(manifest["coverage"]["regular_week_regions"], 257);
     assert_eq!(manifest["coverage"]["regular_week_subdivisions"], 5_027);
     assert_eq!(manifest["coverage"]["deprecated_week_subdivisions"], 626);
@@ -333,6 +333,8 @@ fn calendar_symbols_and_supplemental_rules_retain_pinned_context_and_boundaries(
     );
     assert_eq!(symbol("th", "buddhist", "eras.eraAbbr.0"), "พ.ศ.");
     assert_eq!(symbol("zh-TW", "roc", "eras.eraAbbr.1"), "民國");
+    assert_eq!(symbol("hi", "indian", "months.format.wide.1"), "चैत्र");
+    assert_eq!(symbol("en", "indian", "eras.eraAbbr.0"), "Śaka");
     assert_eq!(symbol("ja", "japanese", "eras.eraAbbr.236"), "令和");
     assert_eq!(japanese_era_starts().last(), Some(&(236, 2019, 5, 1)));
     assert_eq!(
@@ -369,7 +371,7 @@ fn calendar_symbols_and_supplemental_rules_retain_pinned_context_and_boundaries(
     );
     assert!(compiled_calendar_formatting("en", "unsupported").is_none());
     assert!(compiled_calendar_formatting("zz", "gregory").is_none());
-    for calendar in ["gregory", "buddhist", "roc", "japanese"] {
+    for calendar in ["gregory", "buddhist", "roc", "japanese", "indian"] {
         assert!(!compiled_calendar_formatting("en-GB", calendar)
             .unwrap()
             .skeletons
@@ -483,7 +485,7 @@ fn formatting_record_lookups_fit_a_small_stack() {
                     "{locale}"
                 );
                 std::hint::black_box(compiled_date_formatting(locale));
-                for calendar in ["gregory", "buddhist", "roc", "japanese"] {
+                for calendar in ["gregory", "buddhist", "roc", "japanese", "indian"] {
                     if let Some(data) =
                         std::hint::black_box(crate::compiled_calendar_formatting(locale, calendar))
                     {

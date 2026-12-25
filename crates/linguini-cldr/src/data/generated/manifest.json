@@ -1,16 +1,17 @@
 {
   "artifact": {
-    "bytes": 32038930,
+    "bytes": 33711465,
     "path": "cldr_tables.rs",
-    "sha256": "c7d59bf5e021892eddd5db790254a2e421e2f54688bf12035dec473facfa7a8f"
+    "sha256": "4da840dcc191437e8f50fcbd07819a50800e3c93c015e5fc540a4845b91fe59c"
   },
   "coverage": {
-    "calendar_locale_pairs": 3060,
+    "calendar_locale_pairs": 3825,
     "calendars": [
       "gregory",
       "buddhist",
       "roc",
-      "japanese"
+      "japanese",
+      "indian"
     ],
     "compact_currency_tables": 137,
     "compact_long_tables": 152,
@@ -82,11 +83,11 @@
         "source": "https://github.com/unicode-org/cldr/blob/11299982335beb974c1c63c45265184e759c0f41/common/validity/subdivision.xml"
       }
     ],
-    "bytes": 180372664,
-    "file_count": 7609,
-    "profile": "linguini-cldr-v26",
+    "bytes": 193783770,
+    "file_count": 8376,
+    "profile": "linguini-cldr-v27",
     "tree_hash_algorithm": "sha256; domain=linguini-cldr-source-tree-v1\\0; repeated=u64be(path_len)||path||u64be(file_len)||file_bytes",
-    "tree_sha256": "71b3c02b7e1fd03990380e3be20bfdeaf58614aa47c6993c5a8896dc9ad719fc"
+    "tree_sha256": "630644a996881c9833b1f96ebd9a40ed21677e71ab597d81f8f8d0a7d841f09c"
   },
   "schema": 1,
   "source": {

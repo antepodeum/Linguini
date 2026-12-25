@@ -11,7 +11,19 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-pub(crate) const CALENDARS: [&str; 4] = ["gregorian", "buddhist", "roc", "japanese"];
+pub(crate) const CALENDARS: [&str; 5] = ["gregorian", "buddhist", "roc", "japanese", "indian"];
+
+pub(crate) fn separate_packages() -> impl Iterator<Item = &'static str> {
+    CALENDARS.into_iter().filter(|&name| name != "gregorian")
+}
+
+pub(crate) fn identifier(name: &str) -> &str {
+    if name == "gregorian" {
+        "gregory"
+    } else {
+        name
+    }
+}
 
 pub(crate) fn generate_calendar_tables(source: &CldrSource) -> Result<TokenStream, String> {
     let mut arms = Vec::new();
@@ -96,11 +108,7 @@ pub(crate) fn generate_calendar_tables(source: &CldrSource) -> Result<TokenStrea
                     Ok(quote! { (#name, #value) })
                 })
                 .collect::<Result<Vec<_>, String>>()?;
-            let target_calendar = if calendar == "gregorian" {
-                "gregory"
-            } else {
-                calendar
-            };
+            let target_calendar = identifier(calendar);
             pair_count += 1;
             calendar_arms.push(quote! {
                 #target_calendar => {
@@ -293,7 +301,7 @@ mod tests {
 
     #[test]
     #[ignore = "requires the pinned upstream cldr-json checkout"]
-    fn compiled_append_items_match_pinned_calendar_patterns_and_field_labels() {
+    fn compiled_calendars_match_pinned_symbols_patterns_and_field_labels() {
         let source =
             CldrSource::open(&Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/cldr-json"))
                 .unwrap();
@@ -303,16 +311,30 @@ mod tests {
                 read_json(&source.dates_main().join(locale).join("dateFields.json")).unwrap();
             let fields = &fields["main"][locale]["dates"]["fields"];
             for name in CALENDARS {
-                let Some(calendar) = linguini_cldr::compiled_calendar_formatting(
-                    locale,
-                    if name == "gregorian" { "gregory" } else { name },
-                ) else {
+                let data = read_json(&source.calendar_path(locale, name)).unwrap();
+                let record = &data["main"][locale]["dates"]["calendars"][name];
+                let Some(calendar) =
+                    linguini_cldr::compiled_calendar_formatting(locale, identifier(name))
+                else {
                     assert_eq!(locale, "haw");
+                    assert_eq!(record["dateFormats"]["short"]["_numbers"], "M=romanlow");
                     continue;
                 };
-                let data = read_json(&source.calendar_path(locale, name)).unwrap();
-                let expected = &data["main"][locale]["dates"]["calendars"][name]["dateTimeFormats"]
-                    ["appendItems"];
+                assert_eq!(calendar.calendar, identifier(name));
+                for context in ["format", "stand-alone"] {
+                    for width in ["wide", "abbreviated", "narrow"] {
+                        for month in 1..=12 {
+                            let key = format!("months.{context}.{width}.{month}");
+                            let value = &record["months"][context][width][month.to_string()];
+                            assert_eq!(
+                                calendar.symbol(&key),
+                                Some(value.as_str().unwrap()),
+                                "{locale}/{name}/{key}"
+                            );
+                        }
+                    }
+                }
+                let expected = &record["dateTimeFormats"]["appendItems"];
                 assert_eq!(calendar.append_items.len(), 11);
                 assert_eq!(
                     calendar.append_items.len(),
@@ -346,7 +368,7 @@ mod tests {
                 pairs += 1;
             }
         }
-        assert_eq!(pairs, 3060);
+        assert_eq!(pairs, 3825);
     }
 
     #[test]

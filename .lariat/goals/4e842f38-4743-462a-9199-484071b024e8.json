@@ -575,5 +575,11 @@
       ]
     }
   ],
-  "results": {}
+  "results": {
+    "inputs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
 }
