@@ -1,0 +1,48 @@
+{% macro leap(y) -%}
+{{ y }} % 4 === 0 && ({{ y }} % 100 !== 0 || {{ y }} % 400 === 0)
+{%- endmacro -%}
+{% if not civil %}  const extendedYear = date.getUTCFullYear();
+  const month = date.getUTCMonth();
+{% endif %}{% if ordinal %}  let startYear = extendedYear;
+  let leapYear = {{ leap("startYear") }};
+  let dayOfYear = Math.floor((275 * month + 5) / 9) + {{ "day" if civil else "date.getUTCDate()" }} - {{ preceding_days }};
+  if (month > 1) dayOfYear -= leapYear ? 1 : 2;
+  if (dayOfYear < 1) {
+    startYear--;
+    leapYear = {{ leap("startYear") }};
+    dayOfYear += leapYear ? 366 : 365;
+  }
+{% else %}  const beforeNewYear = month < 2 || (month === 2 && {{ "day" if civil else "date.getUTCDate()" }} < ({{ leap("extendedYear") }} ? 21 : 22));
+  const startYear = beforeNewYear ? extendedYear - 1 : extendedYear;
+{% endif %}{% if year %}  const year = startYear - {{ era_start }};
+{% if year_sign %}  const yearMagnitude = Math.abs(year);
+  const yearSign = year < 0 ? {{ minus_sign|js }} : "";
+{% endif %}{% endif %}{% if related %}  const relatedYear = startYear + 1;
+{% if related_sign %}  const relatedYearMagnitude = Math.abs(relatedYear);
+  const relatedYearSign = relatedYear < 0 ? {{ minus_sign|js }} : "";
+{% endif %}{% endif %}{% if month or day %}  const afterChaitra = dayOfYear - (leapYear ? 32 : 31);
+{% if month %}  let indianMonth;
+{% endif %}{% if day %}  let indianDay;
+{% endif %}  if (afterChaitra < 0) {
+{% if month %}    indianMonth = 0;
+{% endif %}{% if day %}    indianDay = dayOfYear;
+{% endif %}  } else if (afterChaitra < 155) {
+{% if month %}    indianMonth = 1 + Math.floor(afterChaitra / 31);
+{% endif %}{% if day %}    indianDay = 1 + afterChaitra % 31;
+{% endif %}  } else {
+    const afterBhadra = afterChaitra - 155;
+{% if month %}    indianMonth = 6 + Math.floor(afterBhadra / 30);
+{% endif %}{% if day %}    indianDay = 1 + afterBhadra % 30;
+{% endif %}  }
+{% endif %}{% if week_number or week_year %}{% set dow = "weekday" if weekday else "date.getUTCDay()" %}  {{ "let" if week_number else "const" }} weekAnchor = dayOfYear{% if anchor_offset %} + {{ anchor_offset }}{% endif %} - {% if weekday_shift %}(({{ dow }} + {{ weekday_shift }}) % 7){% else %}{{ dow }}{% endif %};
+{% if week_year %}  let weekYear = {{ "year" if year else "startYear - " ~ era_start }};
+{% endif %}{% if previous %}  if (weekAnchor < 1) {
+{% if week_number %}    const previousYear = startYear - 1;
+    weekAnchor += {{ leap("previousYear") }} ? 366 : 365;
+{% endif %}{% if week_year %}    weekYear--;
+{% endif %}  }{% endif %}{% if next %}{{ " else " if previous else "  " }}if (weekAnchor > (leapYear ? 366 : 365)) {
+{% if week_number %}    weekAnchor -= leapYear ? 366 : 365;
+{% endif %}{% if week_year %}    weekYear++;
+{% endif %}  }{% endif %}
+{% if week_number %}  const weekNumber = Math.floor((weekAnchor - 1) / 7) + 1;
+{% endif %}{% endif -%}

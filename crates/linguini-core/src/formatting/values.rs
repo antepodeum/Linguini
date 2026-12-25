@@ -161,6 +161,8 @@ closed_values! {
         Roc => ["roc"],
         /// Japanese era-based calendar years.
         Japanese => ["japanese"],
+        /// Indian national calendar (Saka era).
+        Indian => ["indian"],
     }
 }
 

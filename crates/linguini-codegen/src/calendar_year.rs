@@ -12,6 +12,8 @@ pub enum CalendarYearPlan {
         single_era: bool,
     },
     Japanese,
+    /// Month, day and week fields also follow the Indian national calendar.
+    Indian,
 }
 
 impl CalendarYearPlan {
@@ -31,16 +33,18 @@ impl CalendarYearPlan {
                 single_era: false,
             },
             DateCalendar::Japanese => Self::Japanese,
+            DateCalendar::Indian => Self::Indian,
         }
     }
 
     pub fn single_era(self) -> bool {
         matches!(
             self,
-            Self::Linear {
-                single_era: true,
-                ..
-            }
+            Self::Indian
+                | Self::Linear {
+                    single_era: true,
+                    ..
+                }
         )
     }
 
@@ -58,6 +62,7 @@ impl CalendarYearPlan {
                     1 - relative
                 }
             }
+            Self::Indian => crate::IndianDate::from_gregorian(gregorian_year, month, day).year(),
             Self::Japanese => {
                 i64::from(gregorian_year) - i64::from(japanese_era(gregorian_year, month, day).1)
                     + 1
@@ -71,6 +76,7 @@ impl CalendarYearPlan {
                 u16::from(!single_era && i64::from(gregorian_year) + i64::from(offset) > 0)
             }
             Self::Japanese => japanese_era(gregorian_year, month, day).0,
+            Self::Indian => 0,
         }
     }
 }

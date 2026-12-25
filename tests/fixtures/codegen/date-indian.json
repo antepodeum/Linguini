@@ -1,0 +1,664 @@
+{
+  "oracle": "ICU 78.3, tests/support/date-skeleton-oracle.cpp with CLDR 48.2 date styles and explicit uuuu, rrrr, DDD and ww patterns",
+  "cases": [
+    {"locale": "en", "arguments": {"calendar": "indian", "style": "short"}, "icu_pattern": "M/d/y G", "samples": [
+      {"input": 1710892800000, "expected": "12/30/1945 Śaka"},
+      {"input": 1710979200000, "expected": "1/1/1946 Śaka"},
+      {"input": 1713571200000, "expected": "1/31/1946 Śaka"},
+      {"input": 1713657600000, "expected": "2/1/1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "style": "medium"}, "icu_pattern": "MMM d, y G", "samples": [
+      {"input": 1710892800000, "expected": "Phalguna 30, 1945 Śaka"},
+      {"input": 1710979200000, "expected": "Chaitra 1, 1946 Śaka"},
+      {"input": 1713571200000, "expected": "Chaitra 31, 1946 Śaka"},
+      {"input": 1713657600000, "expected": "Vaisakha 1, 1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "style": "long"}, "icu_pattern": "MMMM d, y G", "samples": [
+      {"input": 1710892800000, "expected": "Phalguna 30, 1945 Śaka"},
+      {"input": 1710979200000, "expected": "Chaitra 1, 1946 Śaka"},
+      {"input": 1713571200000, "expected": "Chaitra 31, 1946 Śaka"},
+      {"input": 1713657600000, "expected": "Vaisakha 1, 1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "style": "full"}, "icu_pattern": "EEEE, MMMM d, y G", "samples": [
+      {"input": 1710892800000, "expected": "Wednesday, Phalguna 30, 1945 Śaka"},
+      {"input": 1710979200000, "expected": "Thursday, Chaitra 1, 1946 Śaka"},
+      {"input": 1713571200000, "expected": "Saturday, Chaitra 31, 1946 Śaka"},
+      {"input": 1713657600000, "expected": "Sunday, Vaisakha 1, 1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "GyMd"}, "icu_pattern": "M/d/y G", "samples": [
+      {"input": 953596800000, "expected": "1/1/1922 Śaka"},
+      {"input": 1710892800000, "expected": "12/30/1945 Śaka"},
+      {"input": 1710979200000, "expected": "1/1/1946 Śaka"},
+      {"input": 1713571200000, "expected": "1/31/1946 Śaka"},
+      {"input": 1713657600000, "expected": "2/1/1946 Śaka"},
+      {"input": 1726963200000, "expected": "6/31/1946 Śaka"},
+      {"input": 1727049600000, "expected": "7/1/1946 Śaka"},
+      {"input": 1742515200000, "expected": "12/30/1946 Śaka"},
+      {"input": 1742601600000, "expected": "1/1/1947 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "MMMMW"}, "icu_pattern": "W ('month': LLLL)", "samples": [
+      {"input": 953596800000, "expected": "1 (month: Chaitra)"},
+      {"input": 1710892800000, "expected": "5 (month: Phalguna)"},
+      {"input": 1710979200000, "expected": "1 (month: Chaitra)"},
+      {"input": 1713571200000, "expected": "5 (month: Chaitra)"},
+      {"input": 1713657600000, "expected": "1 (month: Vaisakha)"},
+      {"input": 1726963200000, "expected": "6 (month: Bhadra)"},
+      {"input": 1727049600000, "expected": "1 (month: Asvina)"},
+      {"input": 1742515200000, "expected": "5 (month: Phalguna)"},
+      {"input": 1742601600000, "expected": "1 (month: Chaitra)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "yw"}, "icu_pattern": "y G ('week': w)", "samples": [
+      {"input": 953596800000, "expected": "1922 Śaka (week: 1)"},
+      {"input": 1710892800000, "expected": "1945 Śaka (week: 1)"},
+      {"input": 1710979200000, "expected": "1946 Śaka (week: 1)"},
+      {"input": 1713571200000, "expected": "1946 Śaka (week: 5)"},
+      {"input": 1713657600000, "expected": "1946 Śaka (week: 6)"},
+      {"input": 1726963200000, "expected": "1946 Śaka (week: 28)"},
+      {"input": 1727049600000, "expected": "1946 Śaka (week: 28)"},
+      {"input": 1742515200000, "expected": "1946 Śaka (week: 1)"},
+      {"input": 1742601600000, "expected": "1947 Śaka (week: 1)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "yQQQ"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 953596800000, "expected": "Q1 1922 Śaka"},
+      {"input": 1710892800000, "expected": "Q4 1945 Śaka"},
+      {"input": 1710979200000, "expected": "Q1 1946 Śaka"},
+      {"input": 1713571200000, "expected": "Q1 1946 Śaka"},
+      {"input": 1713657600000, "expected": "Q1 1946 Śaka"},
+      {"input": 1726963200000, "expected": "Q2 1946 Śaka"},
+      {"input": 1727049600000, "expected": "Q3 1946 Śaka"},
+      {"input": 1742515200000, "expected": "Q4 1946 Śaka"},
+      {"input": 1742601600000, "expected": "Q1 1947 Śaka"}
+    ]},
+    {"locale": "hi", "arguments": {"calendar": "indian", "style": "short"}, "icu_pattern": "d/M/y GGGGG", "samples": [
+      {"input": 1710892800000, "expected": "30/12/1945 शक"},
+      {"input": 1710979200000, "expected": "1/1/1946 शक"},
+      {"input": 1713571200000, "expected": "31/1/1946 शक"},
+      {"input": 1713657600000, "expected": "1/2/1946 शक"}
+    ]},
+    {"locale": "hi", "arguments": {"calendar": "indian", "style": "medium"}, "icu_pattern": "d MMM y G", "samples": [
+      {"input": 1710892800000, "expected": "30 फाल्गुन 1945 शक"},
+      {"input": 1710979200000, "expected": "1 चैत्र 1946 शक"},
+      {"input": 1713571200000, "expected": "31 चैत्र 1946 शक"},
+      {"input": 1713657600000, "expected": "1 वैशाख 1946 शक"}
+    ]},
+    {"locale": "hi", "arguments": {"calendar": "indian", "style": "long"}, "icu_pattern": "d MMMM y G", "samples": [
+      {"input": 1710892800000, "expected": "30 फाल्गुन 1945 शक"},
+      {"input": 1710979200000, "expected": "1 चैत्र 1946 शक"},
+      {"input": 1713571200000, "expected": "31 चैत्र 1946 शक"},
+      {"input": 1713657600000, "expected": "1 वैशाख 1946 शक"}
+    ]},
+    {"locale": "hi", "arguments": {"calendar": "indian", "style": "full"}, "icu_pattern": "EEEE, d MMMM y G", "samples": [
+      {"input": 1710892800000, "expected": "बुधवार, 30 फाल्गुन 1945 शक"},
+      {"input": 1710979200000, "expected": "गुरुवार, 1 चैत्र 1946 शक"},
+      {"input": 1713571200000, "expected": "शनिवार, 31 चैत्र 1946 शक"},
+      {"input": 1713657600000, "expected": "रविवार, 1 वैशाख 1946 शक"}
+    ]},
+    {"locale": "hi", "arguments": {"calendar": "indian", "skeleton": "GyMd"}, "icu_pattern": "GGGGG d/M/y", "samples": [
+      {"input": 953596800000, "expected": "शक 1/1/1922"},
+      {"input": 1710892800000, "expected": "शक 30/12/1945"},
+      {"input": 1710979200000, "expected": "शक 1/1/1946"},
+      {"input": 1713571200000, "expected": "शक 31/1/1946"},
+      {"input": 1713657600000, "expected": "शक 1/2/1946"},
+      {"input": 1726963200000, "expected": "शक 31/6/1946"},
+      {"input": 1727049600000, "expected": "शक 1/7/1946"},
+      {"input": 1742515200000, "expected": "शक 30/12/1946"},
+      {"input": 1742601600000, "expected": "शक 1/1/1947"}
+    ]},
+    {"locale": "hi", "arguments": {"calendar": "indian", "skeleton": "MMMMW"}, "icu_pattern": "W ('माह': MMMM)", "samples": [
+      {"input": 953596800000, "expected": "1 (माह: चैत्र)"},
+      {"input": 1710892800000, "expected": "5 (माह: फाल्गुन)"},
+      {"input": 1710979200000, "expected": "1 (माह: चैत्र)"},
+      {"input": 1713571200000, "expected": "5 (माह: चैत्र)"},
+      {"input": 1713657600000, "expected": "1 (माह: वैशाख)"},
+      {"input": 1726963200000, "expected": "6 (माह: भाद्रपद)"},
+      {"input": 1727049600000, "expected": "1 (माह: अश्विन)"},
+      {"input": 1742515200000, "expected": "5 (माह: फाल्गुन)"},
+      {"input": 1742601600000, "expected": "1 (माह: चैत्र)"}
+    ]},
+    {"locale": "hi", "arguments": {"calendar": "indian", "skeleton": "yw"}, "icu_pattern": "y G ('सप्ताह': w)", "samples": [
+      {"input": 953596800000, "expected": "1922 शक (सप्ताह: 1)"},
+      {"input": 1710892800000, "expected": "1945 शक (सप्ताह: 1)"},
+      {"input": 1710979200000, "expected": "1946 शक (सप्ताह: 1)"},
+      {"input": 1713571200000, "expected": "1946 शक (सप्ताह: 5)"},
+      {"input": 1713657600000, "expected": "1946 शक (सप्ताह: 6)"},
+      {"input": 1726963200000, "expected": "1946 शक (सप्ताह: 28)"},
+      {"input": 1727049600000, "expected": "1946 शक (सप्ताह: 28)"},
+      {"input": 1742515200000, "expected": "1946 शक (सप्ताह: 1)"},
+      {"input": 1742601600000, "expected": "1947 शक (सप्ताह: 1)"}
+    ]},
+    {"locale": "hi", "arguments": {"calendar": "indian", "skeleton": "yQQQ"}, "icu_pattern": "QQQ G y", "samples": [
+      {"input": 953596800000, "expected": "ति1 शक 1922"},
+      {"input": 1710892800000, "expected": "ति4 शक 1945"},
+      {"input": 1710979200000, "expected": "ति1 शक 1946"},
+      {"input": 1713571200000, "expected": "ति1 शक 1946"},
+      {"input": 1713657600000, "expected": "ति1 शक 1946"},
+      {"input": 1726963200000, "expected": "ति2 शक 1946"},
+      {"input": 1727049600000, "expected": "ति3 शक 1946"},
+      {"input": 1742515200000, "expected": "ति4 शक 1946"},
+      {"input": 1742601600000, "expected": "ति1 शक 1947"}
+    ]},
+    {"locale": "fr", "arguments": {"calendar": "indian", "style": "short"}, "icu_pattern": "dd/MM/y GGGGG", "samples": [
+      {"input": 1710892800000, "expected": "30/12/1945 Śaka"},
+      {"input": 1710979200000, "expected": "01/01/1946 Śaka"},
+      {"input": 1713571200000, "expected": "31/01/1946 Śaka"},
+      {"input": 1713657600000, "expected": "01/02/1946 Śaka"}
+    ]},
+    {"locale": "fr", "arguments": {"calendar": "indian", "style": "medium"}, "icu_pattern": "d MMM y G", "samples": [
+      {"input": 1710892800000, "expected": "30 phāl. 1945 Śaka"},
+      {"input": 1710979200000, "expected": "1 chai. 1946 Śaka"},
+      {"input": 1713571200000, "expected": "31 chai. 1946 Śaka"},
+      {"input": 1713657600000, "expected": "1 vai. 1946 Śaka"}
+    ]},
+    {"locale": "fr", "arguments": {"calendar": "indian", "style": "long"}, "icu_pattern": "d MMMM y G", "samples": [
+      {"input": 1710892800000, "expected": "30 phālgun 1945 Śaka"},
+      {"input": 1710979200000, "expected": "1 chaitra 1946 Śaka"},
+      {"input": 1713571200000, "expected": "31 chaitra 1946 Śaka"},
+      {"input": 1713657600000, "expected": "1 vaishākh 1946 Śaka"}
+    ]},
+    {"locale": "fr", "arguments": {"calendar": "indian", "style": "full"}, "icu_pattern": "EEEE d MMMM y G", "samples": [
+      {"input": 1710892800000, "expected": "mercredi 30 phālgun 1945 Śaka"},
+      {"input": 1710979200000, "expected": "jeudi 1 chaitra 1946 Śaka"},
+      {"input": 1713571200000, "expected": "samedi 31 chaitra 1946 Śaka"},
+      {"input": 1713657600000, "expected": "dimanche 1 vaishākh 1946 Śaka"}
+    ]},
+    {"locale": "fr", "arguments": {"calendar": "indian", "skeleton": "GyMd"}, "icu_pattern": "dd/MM/y GGGGG", "samples": [
+      {"input": 953596800000, "expected": "01/01/1922 Śaka"},
+      {"input": 1710892800000, "expected": "30/12/1945 Śaka"},
+      {"input": 1710979200000, "expected": "01/01/1946 Śaka"},
+      {"input": 1713571200000, "expected": "31/01/1946 Śaka"},
+      {"input": 1713657600000, "expected": "01/02/1946 Śaka"},
+      {"input": 1726963200000, "expected": "31/06/1946 Śaka"},
+      {"input": 1727049600000, "expected": "01/07/1946 Śaka"},
+      {"input": 1742515200000, "expected": "30/12/1946 Śaka"},
+      {"input": 1742601600000, "expected": "01/01/1947 Śaka"}
+    ]},
+    {"locale": "fr", "arguments": {"calendar": "indian", "skeleton": "MMMMW"}, "icu_pattern": "W ('mois': LLLL)", "samples": [
+      {"input": 953596800000, "expected": "1 (mois: chaitra)"},
+      {"input": 1710892800000, "expected": "5 (mois: phālgun)"},
+      {"input": 1710979200000, "expected": "1 (mois: chaitra)"},
+      {"input": 1713571200000, "expected": "5 (mois: chaitra)"},
+      {"input": 1713657600000, "expected": "0 (mois: vaishākh)"},
+      {"input": 1726963200000, "expected": "4 (mois: bhādrapad)"},
+      {"input": 1727049600000, "expected": "1 (mois: āshwin)"},
+      {"input": 1742515200000, "expected": "5 (mois: phālgun)"},
+      {"input": 1742601600000, "expected": "0 (mois: chaitra)"}
+    ]},
+    {"locale": "fr", "arguments": {"calendar": "indian", "skeleton": "yw"}, "icu_pattern": "y G ('semaine': w)", "samples": [
+      {"input": 953596800000, "expected": "1922 Śaka (semaine: 1)"},
+      {"input": 1710892800000, "expected": "1945 Śaka (semaine: 1)"},
+      {"input": 1710979200000, "expected": "1946 Śaka (semaine: 1)"},
+      {"input": 1713571200000, "expected": "1946 Śaka (semaine: 5)"},
+      {"input": 1713657600000, "expected": "1946 Śaka (semaine: 5)"},
+      {"input": 1726963200000, "expected": "1946 Śaka (semaine: 27)"},
+      {"input": 1727049600000, "expected": "1946 Śaka (semaine: 28)"},
+      {"input": 1742515200000, "expected": "1946 Śaka (semaine: 53)"},
+      {"input": 1742601600000, "expected": "1947 Śaka (semaine: 53)"}
+    ]},
+    {"locale": "fr", "arguments": {"calendar": "indian", "skeleton": "yQQQ"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 953596800000, "expected": "T1 1922 Śaka"},
+      {"input": 1710892800000, "expected": "T4 1945 Śaka"},
+      {"input": 1710979200000, "expected": "T1 1946 Śaka"},
+      {"input": 1713571200000, "expected": "T1 1946 Śaka"},
+      {"input": 1713657600000, "expected": "T1 1946 Śaka"},
+      {"input": 1726963200000, "expected": "T2 1946 Śaka"},
+      {"input": 1727049600000, "expected": "T3 1946 Śaka"},
+      {"input": 1742515200000, "expected": "T4 1946 Śaka"},
+      {"input": 1742601600000, "expected": "T1 1947 Śaka"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "style": "short"}, "icu_pattern": "d‏/M‏/y GGGGG", "samples": [
+      {"input": 1710892800000, "expected": "٣٠‏/١٢‏/١٩٤٥ Śaka"},
+      {"input": 1710979200000, "expected": "١‏/١‏/١٩٤٦ Śaka"},
+      {"input": 1713571200000, "expected": "٣١‏/١‏/١٩٤٦ Śaka"},
+      {"input": 1713657600000, "expected": "١‏/٢‏/١٩٤٦ Śaka"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "style": "medium"}, "icu_pattern": "dd‏/MM‏/y G", "samples": [
+      {"input": 1710892800000, "expected": "٣٠‏/١٢‏/١٩٤٥ Śaka"},
+      {"input": 1710979200000, "expected": "٠١‏/٠١‏/١٩٤٦ Śaka"},
+      {"input": 1713571200000, "expected": "٣١‏/٠١‏/١٩٤٦ Śaka"},
+      {"input": 1713657600000, "expected": "٠١‏/٠٢‏/١٩٤٦ Śaka"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "style": "long"}, "icu_pattern": "d MMMM y G", "samples": [
+      {"input": 1710892800000, "expected": "٣٠ Phalguna ١٩٤٥ Śaka"},
+      {"input": 1710979200000, "expected": "١ Chaitra ١٩٤٦ Śaka"},
+      {"input": 1713571200000, "expected": "٣١ Chaitra ١٩٤٦ Śaka"},
+      {"input": 1713657600000, "expected": "١ Vaisakha ١٩٤٦ Śaka"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "style": "full"}, "icu_pattern": "EEEE، d MMMM y G", "samples": [
+      {"input": 1710892800000, "expected": "الأربعاء، ٣٠ Phalguna ١٩٤٥ Śaka"},
+      {"input": 1710979200000, "expected": "الخميس، ١ Chaitra ١٩٤٦ Śaka"},
+      {"input": 1713571200000, "expected": "السبت، ٣١ Chaitra ١٩٤٦ Śaka"},
+      {"input": 1713657600000, "expected": "الأحد، ١ Vaisakha ١٩٤٦ Śaka"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "GyMd"}, "icu_pattern": "d‏/M‏/y G", "samples": [
+      {"input": 953596800000, "expected": "١‏/١‏/١٩٢٢ Śaka"},
+      {"input": 1710892800000, "expected": "٣٠‏/١٢‏/١٩٤٥ Śaka"},
+      {"input": 1710979200000, "expected": "١‏/١‏/١٩٤٦ Śaka"},
+      {"input": 1713571200000, "expected": "٣١‏/١‏/١٩٤٦ Śaka"},
+      {"input": 1713657600000, "expected": "١‏/٢‏/١٩٤٦ Śaka"},
+      {"input": 1726963200000, "expected": "٣١‏/٦‏/١٩٤٦ Śaka"},
+      {"input": 1727049600000, "expected": "١‏/٧‏/١٩٤٦ Śaka"},
+      {"input": 1742515200000, "expected": "٣٠‏/١٢‏/١٩٤٦ Śaka"},
+      {"input": 1742601600000, "expected": "١‏/١‏/١٩٤٧ Śaka"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "MMMMW"}, "icu_pattern": "W ('الشهر': LLLL)", "samples": [
+      {"input": 953596800000, "expected": "١ (الشهر: Chaitra)"},
+      {"input": 1710892800000, "expected": "٥ (الشهر: Phalguna)"},
+      {"input": 1710979200000, "expected": "١ (الشهر: Chaitra)"},
+      {"input": 1713571200000, "expected": "٦ (الشهر: Chaitra)"},
+      {"input": 1713657600000, "expected": "١ (الشهر: Vaisakha)"},
+      {"input": 1726963200000, "expected": "٦ (الشهر: Bhadra)"},
+      {"input": 1727049600000, "expected": "١ (الشهر: Asvina)"},
+      {"input": 1742515200000, "expected": "٥ (الشهر: Phalguna)"},
+      {"input": 1742601600000, "expected": "١ (الشهر: Chaitra)"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "yw"}, "icu_pattern": "y G ('الأسبوع': w)", "samples": [
+      {"input": 953596800000, "expected": "١٩٢٢ Śaka (الأسبوع: ١)"},
+      {"input": 1710892800000, "expected": "١٩٤٥ Śaka (الأسبوع: ١)"},
+      {"input": 1710979200000, "expected": "١٩٤٦ Śaka (الأسبوع: ١)"},
+      {"input": 1713571200000, "expected": "١٩٤٦ Śaka (الأسبوع: ٦)"},
+      {"input": 1713657600000, "expected": "١٩٤٦ Śaka (الأسبوع: ٦)"},
+      {"input": 1726963200000, "expected": "١٩٤٦ Śaka (الأسبوع: ٢٨)"},
+      {"input": 1727049600000, "expected": "١٩٤٦ Śaka (الأسبوع: ٢٨)"},
+      {"input": 1742515200000, "expected": "١٩٤٦ Śaka (الأسبوع: ٥٣)"},
+      {"input": 1742601600000, "expected": "١٩٤٧ Śaka (الأسبوع: ١)"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "yQQQ"}, "icu_pattern": "QQQ y G", "samples": [
+      {"input": 953596800000, "expected": "الربع الأول ١٩٢٢ Śaka"},
+      {"input": 1710892800000, "expected": "الربع الرابع ١٩٤٥ Śaka"},
+      {"input": 1710979200000, "expected": "الربع الأول ١٩٤٦ Śaka"},
+      {"input": 1713571200000, "expected": "الربع الأول ١٩٤٦ Śaka"},
+      {"input": 1713657600000, "expected": "الربع الأول ١٩٤٦ Śaka"},
+      {"input": 1726963200000, "expected": "الربع الثاني ١٩٤٦ Śaka"},
+      {"input": 1727049600000, "expected": "الربع الثالث ١٩٤٦ Śaka"},
+      {"input": 1742515200000, "expected": "الربع الرابع ١٩٤٦ Śaka"},
+      {"input": 1742601600000, "expected": "الربع الأول ١٩٤٧ Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "uuuu"}, "icu_pattern": "uuuu", "samples": [
+      {"input": -8640000000000000, "expected": "-271899"},
+      {"input": -62167219200000, "expected": "-0079"},
+      {"input": -59698857600000, "expected": "-0001"},
+      {"input": -59698771200000, "expected": "0000"},
+      {"input": -2202163200000, "expected": "1821"},
+      {"input": 953596800000, "expected": "1922"},
+      {"input": 1710892800000, "expected": "1945"},
+      {"input": 1710979200000, "expected": "1946"},
+      {"input": 1713571200000, "expected": "1946"},
+      {"input": 1713657600000, "expected": "1946"},
+      {"input": 1726963200000, "expected": "1946"},
+      {"input": 1727049600000, "expected": "1946"},
+      {"input": 1742515200000, "expected": "1946"},
+      {"input": 1742601600000, "expected": "1947"},
+      {"input": 8640000000000000, "expected": "275682"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "rrrr"}, "icu_pattern": "rrrr", "samples": [
+      {"input": -8640000000000000, "expected": "-271820"},
+      {"input": -62167219200000, "expected": "0000"},
+      {"input": -59698857600000, "expected": "0078"},
+      {"input": -59698771200000, "expected": "0079"},
+      {"input": -2202163200000, "expected": "1900"},
+      {"input": 953596800000, "expected": "2001"},
+      {"input": 1710892800000, "expected": "2024"},
+      {"input": 1710979200000, "expected": "2025"},
+      {"input": 1713571200000, "expected": "2025"},
+      {"input": 1713657600000, "expected": "2025"},
+      {"input": 1726963200000, "expected": "2025"},
+      {"input": 1727049600000, "expected": "2025"},
+      {"input": 1742515200000, "expected": "2025"},
+      {"input": 1742601600000, "expected": "2026"},
+      {"input": 8640000000000000, "expected": "275761"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "G"}, "icu_pattern": "G", "samples": [
+      {"input": -8640000000000000, "expected": "Śaka"},
+      {"input": -62167219200000, "expected": "Śaka"},
+      {"input": -59698857600000, "expected": "Śaka"},
+      {"input": -59698771200000, "expected": "Śaka"},
+      {"input": -2202163200000, "expected": "Śaka"},
+      {"input": 953596800000, "expected": "Śaka"},
+      {"input": 1710892800000, "expected": "Śaka"},
+      {"input": 1710979200000, "expected": "Śaka"},
+      {"input": 1713571200000, "expected": "Śaka"},
+      {"input": 1713657600000, "expected": "Śaka"},
+      {"input": 1726963200000, "expected": "Śaka"},
+      {"input": 1727049600000, "expected": "Śaka"},
+      {"input": 1742515200000, "expected": "Śaka"},
+      {"input": 1742601600000, "expected": "Śaka"},
+      {"input": 8640000000000000, "expected": "Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "MMM"}, "icu_pattern": "LLL", "samples": [
+      {"input": -8640000000000000, "expected": "Chaitra"},
+      {"input": -62167219200000, "expected": "Pausa"},
+      {"input": -59698857600000, "expected": "Phalguna"},
+      {"input": -59698771200000, "expected": "Chaitra"},
+      {"input": -2202163200000, "expected": "Phalguna"},
+      {"input": 953596800000, "expected": "Chaitra"},
+      {"input": 1710892800000, "expected": "Phalguna"},
+      {"input": 1710979200000, "expected": "Chaitra"},
+      {"input": 1713571200000, "expected": "Chaitra"},
+      {"input": 1713657600000, "expected": "Vaisakha"},
+      {"input": 1726963200000, "expected": "Bhadra"},
+      {"input": 1727049600000, "expected": "Asvina"},
+      {"input": 1742515200000, "expected": "Phalguna"},
+      {"input": 1742601600000, "expected": "Chaitra"},
+      {"input": 8640000000000000, "expected": "Bhadra"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "F"}, "icu_pattern": "F", "samples": [
+      {"input": -8640000000000000, "expected": "5"},
+      {"input": -62167219200000, "expected": "2"},
+      {"input": -59698857600000, "expected": "5"},
+      {"input": -59698771200000, "expected": "1"},
+      {"input": -2202163200000, "expected": "5"},
+      {"input": 953596800000, "expected": "1"},
+      {"input": 1710892800000, "expected": "5"},
+      {"input": 1710979200000, "expected": "1"},
+      {"input": 1713571200000, "expected": "5"},
+      {"input": 1713657600000, "expected": "1"},
+      {"input": 1726963200000, "expected": "5"},
+      {"input": 1727049600000, "expected": "1"},
+      {"input": 1742515200000, "expected": "5"},
+      {"input": 1742601600000, "expected": "1"},
+      {"input": 8640000000000000, "expected": "4"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "DDD"}, "icu_pattern": "DDD", "samples": [
+      {"input": -8640000000000000, "expected": "030"},
+      {"input": -62167219200000, "expected": "286"},
+      {"input": -59698857600000, "expected": "365"},
+      {"input": -59698771200000, "expected": "001"},
+      {"input": -2202163200000, "expected": "365"},
+      {"input": 953596800000, "expected": "001"},
+      {"input": 1710892800000, "expected": "365"},
+      {"input": 1710979200000, "expected": "001"},
+      {"input": 1713571200000, "expected": "031"},
+      {"input": 1713657600000, "expected": "032"},
+      {"input": 1726963200000, "expected": "186"},
+      {"input": 1727049600000, "expected": "187"},
+      {"input": 1742515200000, "expected": "366"},
+      {"input": 1742601600000, "expected": "001"},
+      {"input": 8640000000000000, "expected": "177"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "Y"}, "icu_pattern": "Y G", "samples": [
+      {"input": -8640000000000000, "expected": "-271899 Śaka"},
+      {"input": -62167219200000, "expected": "-79 Śaka"},
+      {"input": -59698857600000, "expected": "0 Śaka"},
+      {"input": -59698771200000, "expected": "0 Śaka"},
+      {"input": -2202163200000, "expected": "1822 Śaka"},
+      {"input": 953596800000, "expected": "1922 Śaka"},
+      {"input": 1710892800000, "expected": "1946 Śaka"},
+      {"input": 1710979200000, "expected": "1946 Śaka"},
+      {"input": 1713571200000, "expected": "1946 Śaka"},
+      {"input": 1713657600000, "expected": "1946 Śaka"},
+      {"input": 1726963200000, "expected": "1946 Śaka"},
+      {"input": 1727049600000, "expected": "1946 Śaka"},
+      {"input": 1742515200000, "expected": "1947 Śaka"},
+      {"input": 1742601600000, "expected": "1947 Śaka"},
+      {"input": 8640000000000000, "expected": "275682 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "ww"}, "icu_pattern": "ww", "samples": [
+      {"input": -8640000000000000, "expected": "05"},
+      {"input": -62167219200000, "expected": "41"},
+      {"input": -59698857600000, "expected": "01"},
+      {"input": -59698771200000, "expected": "01"},
+      {"input": -2202163200000, "expected": "01"},
+      {"input": 953596800000, "expected": "01"},
+      {"input": 1710892800000, "expected": "01"},
+      {"input": 1710979200000, "expected": "01"},
+      {"input": 1713571200000, "expected": "05"},
+      {"input": 1713657600000, "expected": "06"},
+      {"input": 1726963200000, "expected": "28"},
+      {"input": 1727049600000, "expected": "28"},
+      {"input": 1742515200000, "expected": "01"},
+      {"input": 1742601600000, "expected": "01"},
+      {"input": 8640000000000000, "expected": "26"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "W"}, "icu_pattern": "W", "samples": [
+      {"input": -8640000000000000, "expected": "5"},
+      {"input": -62167219200000, "expected": "2"},
+      {"input": -59698857600000, "expected": "5"},
+      {"input": -59698771200000, "expected": "1"},
+      {"input": -2202163200000, "expected": "5"},
+      {"input": 953596800000, "expected": "1"},
+      {"input": 1710892800000, "expected": "5"},
+      {"input": 1710979200000, "expected": "1"},
+      {"input": 1713571200000, "expected": "5"},
+      {"input": 1713657600000, "expected": "1"},
+      {"input": 1726963200000, "expected": "6"},
+      {"input": 1727049600000, "expected": "1"},
+      {"input": 1742515200000, "expected": "5"},
+      {"input": 1742601600000, "expected": "1"},
+      {"input": 8640000000000000, "expected": "4"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "d"}, "icu_pattern": "d", "samples": [
+      {"input": -8640000000000000, "expected": "30"},
+      {"input": -62167219200000, "expected": "11"},
+      {"input": -59698857600000, "expected": "30"},
+      {"input": -59698771200000, "expected": "1"},
+      {"input": -2202163200000, "expected": "30"},
+      {"input": 953596800000, "expected": "1"},
+      {"input": 1710892800000, "expected": "30"},
+      {"input": 1710979200000, "expected": "1"},
+      {"input": 1713571200000, "expected": "31"},
+      {"input": 1713657600000, "expected": "1"},
+      {"input": 1726963200000, "expected": "31"},
+      {"input": 1727049600000, "expected": "1"},
+      {"input": 1742515200000, "expected": "30"},
+      {"input": 1742601600000, "expected": "1"},
+      {"input": 8640000000000000, "expected": "22"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "skeleton": "GyyyyMMdd"}, "icu_pattern": "MM/dd/yyyy G", "samples": [
+      {"input": -8640000000000000, "expected": "01/30/-271899 Śaka"},
+      {"input": -62167219200000, "expected": "10/11/-0079 Śaka"},
+      {"input": -59698857600000, "expected": "12/30/-0001 Śaka"},
+      {"input": -59698771200000, "expected": "01/01/0000 Śaka"},
+      {"input": -2202163200000, "expected": "12/30/1821 Śaka"},
+      {"input": 953596800000, "expected": "01/01/1922 Śaka"},
+      {"input": 1710892800000, "expected": "12/30/1945 Śaka"},
+      {"input": 1710979200000, "expected": "01/01/1946 Śaka"},
+      {"input": 1713571200000, "expected": "01/31/1946 Śaka"},
+      {"input": 1713657600000, "expected": "02/01/1946 Śaka"},
+      {"input": 1726963200000, "expected": "06/31/1946 Śaka"},
+      {"input": 1727049600000, "expected": "07/01/1946 Śaka"},
+      {"input": 1742515200000, "expected": "12/30/1946 Śaka"},
+      {"input": 1742601600000, "expected": "01/01/1947 Śaka"},
+      {"input": 8640000000000000, "expected": "06/22/275682 Śaka"}
+    ]},
+    {"locale": "en-GB", "arguments": {"calendar": "indian", "skeleton": "Y"}, "icu_pattern": "Y G", "samples": [
+      {"input": -8640000000000000, "expected": "-271899 Śaka"},
+      {"input": -62167219200000, "expected": "-79 Śaka"},
+      {"input": -59698857600000, "expected": "0 Śaka"},
+      {"input": -59698771200000, "expected": "0 Śaka"},
+      {"input": 1710892800000, "expected": "1946 Śaka"},
+      {"input": 1710979200000, "expected": "1946 Śaka"},
+      {"input": 1713571200000, "expected": "1946 Śaka"},
+      {"input": 1713657600000, "expected": "1946 Śaka"},
+      {"input": 1742515200000, "expected": "1946 Śaka"},
+      {"input": 1742601600000, "expected": "1946 Śaka"}
+    ]},
+    {"locale": "en-GB", "arguments": {"calendar": "indian", "skeleton": "ww"}, "icu_pattern": "ww", "samples": [
+      {"input": -8640000000000000, "expected": "05"},
+      {"input": -62167219200000, "expected": "41"},
+      {"input": -59698857600000, "expected": "01"},
+      {"input": -59698771200000, "expected": "01"},
+      {"input": 1710892800000, "expected": "01"},
+      {"input": 1710979200000, "expected": "01"},
+      {"input": 1713571200000, "expected": "05"},
+      {"input": 1713657600000, "expected": "05"},
+      {"input": 1742515200000, "expected": "53"},
+      {"input": 1742601600000, "expected": "53"}
+    ]},
+    {"locale": "en-GB", "arguments": {"calendar": "indian", "skeleton": "W"}, "icu_pattern": "W", "samples": [
+      {"input": -8640000000000000, "expected": "5"},
+      {"input": -62167219200000, "expected": "2"},
+      {"input": -59698857600000, "expected": "5"},
+      {"input": -59698771200000, "expected": "1"},
+      {"input": 1710892800000, "expected": "5"},
+      {"input": 1710979200000, "expected": "1"},
+      {"input": 1713571200000, "expected": "5"},
+      {"input": 1713657600000, "expected": "0"},
+      {"input": 1742515200000, "expected": "5"},
+      {"input": 1742601600000, "expected": "0"}
+    ]},
+    {"locale": "en-GB", "arguments": {"calendar": "indian", "skeleton": "uuuu"}, "icu_pattern": "uuuu", "samples": [
+      {"input": -8640000000000000, "expected": "-271899"},
+      {"input": -62167219200000, "expected": "-0079"},
+      {"input": -59698857600000, "expected": "-0001"},
+      {"input": -59698771200000, "expected": "0000"},
+      {"input": 1710892800000, "expected": "1945"},
+      {"input": 1710979200000, "expected": "1946"},
+      {"input": 1713571200000, "expected": "1946"},
+      {"input": 1713657600000, "expected": "1946"},
+      {"input": 1742515200000, "expected": "1946"},
+      {"input": 1742601600000, "expected": "1947"}
+    ]},
+    {"locale": "en-GB", "arguments": {"calendar": "indian", "skeleton": "rrrr"}, "icu_pattern": "rrrr", "samples": [
+      {"input": -8640000000000000, "expected": "-271820"},
+      {"input": -62167219200000, "expected": "0000"},
+      {"input": -59698857600000, "expected": "0078"},
+      {"input": -59698771200000, "expected": "0079"},
+      {"input": 1710892800000, "expected": "2024"},
+      {"input": 1710979200000, "expected": "2025"},
+      {"input": 1713571200000, "expected": "2025"},
+      {"input": 1713657600000, "expected": "2025"},
+      {"input": 1742515200000, "expected": "2025"},
+      {"input": 1742601600000, "expected": "2026"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "Y"}, "icu_pattern": "Y G", "samples": [
+      {"input": -8640000000000000, "expected": "؜-٢٧١٨٩٩ Śaka"},
+      {"input": -62167219200000, "expected": "؜-٧٩ Śaka"},
+      {"input": -59698857600000, "expected": "٠ Śaka"},
+      {"input": -59698771200000, "expected": "٠ Śaka"},
+      {"input": 1710892800000, "expected": "١٩٤٦ Śaka"},
+      {"input": 1710979200000, "expected": "١٩٤٦ Śaka"},
+      {"input": 1713571200000, "expected": "١٩٤٦ Śaka"},
+      {"input": 1713657600000, "expected": "١٩٤٦ Śaka"},
+      {"input": 1742515200000, "expected": "١٩٤٦ Śaka"},
+      {"input": 1742601600000, "expected": "١٩٤٧ Śaka"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "ww"}, "icu_pattern": "ww", "samples": [
+      {"input": -8640000000000000, "expected": "٠٥"},
+      {"input": -62167219200000, "expected": "٤٢"},
+      {"input": -59698857600000, "expected": "٠١"},
+      {"input": -59698771200000, "expected": "٠١"},
+      {"input": 1710892800000, "expected": "٠١"},
+      {"input": 1710979200000, "expected": "٠١"},
+      {"input": 1713571200000, "expected": "٠٦"},
+      {"input": 1713657600000, "expected": "٠٦"},
+      {"input": 1742515200000, "expected": "٥٣"},
+      {"input": 1742601600000, "expected": "٠١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "W"}, "icu_pattern": "W", "samples": [
+      {"input": -8640000000000000, "expected": "٥"},
+      {"input": -62167219200000, "expected": "٣"},
+      {"input": -59698857600000, "expected": "٥"},
+      {"input": -59698771200000, "expected": "١"},
+      {"input": 1710892800000, "expected": "٥"},
+      {"input": 1710979200000, "expected": "١"},
+      {"input": 1713571200000, "expected": "٦"},
+      {"input": 1713657600000, "expected": "١"},
+      {"input": 1742515200000, "expected": "٥"},
+      {"input": 1742601600000, "expected": "١"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "uuuu"}, "icu_pattern": "uuuu", "samples": [
+      {"input": -8640000000000000, "expected": "؜-٢٧١٨٩٩"},
+      {"input": -62167219200000, "expected": "؜-٠٠٧٩"},
+      {"input": -59698857600000, "expected": "؜-٠٠٠١"},
+      {"input": -59698771200000, "expected": "٠٠٠٠"},
+      {"input": 1710892800000, "expected": "١٩٤٥"},
+      {"input": 1710979200000, "expected": "١٩٤٦"},
+      {"input": 1713571200000, "expected": "١٩٤٦"},
+      {"input": 1713657600000, "expected": "١٩٤٦"},
+      {"input": 1742515200000, "expected": "١٩٤٦"},
+      {"input": 1742601600000, "expected": "١٩٤٧"}
+    ]},
+    {"locale": "ar-EG", "arguments": {"calendar": "indian", "skeleton": "rrrr"}, "icu_pattern": "rrrr", "samples": [
+      {"input": -8640000000000000, "expected": "؜-٢٧١٨٢٠"},
+      {"input": -62167219200000, "expected": "٠٠٠٠"},
+      {"input": -59698857600000, "expected": "٠٠٧٨"},
+      {"input": -59698771200000, "expected": "٠٠٧٩"},
+      {"input": 1710892800000, "expected": "٢٠٢٤"},
+      {"input": 1710979200000, "expected": "٢٠٢٥"},
+      {"input": 1713571200000, "expected": "٢٠٢٥"},
+      {"input": 1713657600000, "expected": "٢٠٢٥"},
+      {"input": 1742515200000, "expected": "٢٠٢٥"},
+      {"input": 1742601600000, "expected": "٢٠٢٦"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "+05:30", "skeleton": "GyMd"}, "icu_pattern": "M/d/y G", "samples": [
+      {"input": 1710959399999, "expected": "12/30/1945 Śaka"},
+      {"input": 1710959400000, "expected": "1/1/1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "+05:30", "skeleton": "DDD"}, "icu_pattern": "DDD", "samples": [
+      {"input": 1710959399999, "expected": "365"},
+      {"input": 1710959400000, "expected": "001"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "+05:30", "skeleton": "Y"}, "icu_pattern": "Y G", "samples": [
+      {"input": 1710959399999, "expected": "1946 Śaka"},
+      {"input": 1710959400000, "expected": "1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "+05:30", "skeleton": "yw"}, "icu_pattern": "y G ('week': w)", "samples": [
+      {"input": 1710959399999, "expected": "1945 Śaka (week: 1)"},
+      {"input": 1710959400000, "expected": "1946 Śaka (week: 1)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "+05:30", "skeleton": "MMMMW"}, "icu_pattern": "W ('month': LLLL)", "samples": [
+      {"input": 1710959399999, "expected": "5 (month: Phalguna)"},
+      {"input": 1710959400000, "expected": "1 (month: Chaitra)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "-04:00", "skeleton": "GyMd"}, "icu_pattern": "M/d/y G", "samples": [
+      {"input": 1710993599999, "expected": "12/30/1945 Śaka"},
+      {"input": 1710993600000, "expected": "1/1/1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "-04:00", "skeleton": "DDD"}, "icu_pattern": "DDD", "samples": [
+      {"input": 1710993599999, "expected": "365"},
+      {"input": 1710993600000, "expected": "001"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "-04:00", "skeleton": "Y"}, "icu_pattern": "Y G", "samples": [
+      {"input": 1710993599999, "expected": "1946 Śaka"},
+      {"input": 1710993600000, "expected": "1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "-04:00", "skeleton": "yw"}, "icu_pattern": "y G ('week': w)", "samples": [
+      {"input": 1710993599999, "expected": "1945 Śaka (week: 1)"},
+      {"input": 1710993600000, "expected": "1946 Śaka (week: 1)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "-04:00", "skeleton": "MMMMW"}, "icu_pattern": "W ('month': LLLL)", "samples": [
+      {"input": 1710993599999, "expected": "5 (month: Phalguna)"},
+      {"input": 1710993600000, "expected": "1 (month: Chaitra)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "America/New_York", "skeleton": "GyMd"}, "icu_pattern": "M/d/y G", "samples": [
+      {"input": 1710993599999, "expected": "12/30/1945 Śaka"},
+      {"input": 1710993600000, "expected": "1/1/1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "America/New_York", "skeleton": "DDD"}, "icu_pattern": "DDD", "samples": [
+      {"input": 1710993599999, "expected": "365"},
+      {"input": 1710993600000, "expected": "001"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "America/New_York", "skeleton": "Y"}, "icu_pattern": "Y G", "samples": [
+      {"input": 1710993599999, "expected": "1946 Śaka"},
+      {"input": 1710993600000, "expected": "1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "America/New_York", "skeleton": "yw"}, "icu_pattern": "y G ('week': w)", "samples": [
+      {"input": 1710993599999, "expected": "1945 Śaka (week: 1)"},
+      {"input": 1710993600000, "expected": "1946 Śaka (week: 1)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "America/New_York", "skeleton": "MMMMW"}, "icu_pattern": "W ('month': LLLL)", "samples": [
+      {"input": 1710993599999, "expected": "5 (month: Phalguna)"},
+      {"input": 1710993600000, "expected": "1 (month: Chaitra)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "Asia/Kolkata", "skeleton": "GyMd"}, "icu_pattern": "M/d/y G", "samples": [
+      {"input": 1710959399999, "expected": "12/30/1945 Śaka"},
+      {"input": 1710959400000, "expected": "1/1/1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "Asia/Kolkata", "skeleton": "DDD"}, "icu_pattern": "DDD", "samples": [
+      {"input": 1710959399999, "expected": "365"},
+      {"input": 1710959400000, "expected": "001"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "Asia/Kolkata", "skeleton": "Y"}, "icu_pattern": "Y G", "samples": [
+      {"input": 1710959399999, "expected": "1946 Śaka"},
+      {"input": 1710959400000, "expected": "1946 Śaka"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "Asia/Kolkata", "skeleton": "yw"}, "icu_pattern": "y G ('week': w)", "samples": [
+      {"input": 1710959399999, "expected": "1945 Śaka (week: 1)"},
+      {"input": 1710959400000, "expected": "1946 Śaka (week: 1)"}
+    ]},
+    {"locale": "en", "arguments": {"calendar": "indian", "time_zone": "Asia/Kolkata", "skeleton": "MMMMW"}, "icu_pattern": "W ('month': LLLL)", "samples": [
+      {"input": 1710959399999, "expected": "5 (month: Phalguna)"},
+      {"input": 1710959400000, "expected": "1 (month: Chaitra)"}
+    ]}
+  ]
+}

@@ -180,7 +180,7 @@ impl FormatterOption {
             Self::CurrencyStyle => "standard or compactShort",
             Self::DateStyle | Self::TimeStyle => "full, long, medium, or short",
             Self::Skeleton => "a nonempty sequence of ASCII field letters",
-            Self::Calendar => "gregory, gregorian, iso8601, buddhist, roc, or japanese",
+            Self::Calendar => "gregory, gregorian, iso8601, buddhist, roc, japanese, or indian",
             Self::TimeZone => {
                 "UTC, a signed HH:MM offset within -23:59..+23:59, or an IANA zone name"
             }

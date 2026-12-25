@@ -341,8 +341,8 @@ fn project_date_parts(
         }).collect();
         context! { binding, spans, exact, minute_clock }
     }).collect();
-    helpers.week_year = fields
-        .contains(&Field::WeekYear)
+    let indian = plan.calendar_year == linguini_codegen::CalendarYearPlan::Indian;
+    helpers.week_year = (!indian && fields.contains(&Field::WeekYear))
         .then(|| plan.week.expect("validated week-year field rules"));
     helpers.week_parts = shifted && helpers.week_year.is_some();
     let week_year_binding = helpers.week_year.map(|week| {
@@ -370,13 +370,12 @@ fn project_date_parts(
         });
     helpers.date_coercion = !helpers.timestamp;
     let minus_sign =
-        (helpers.week_year.is_some() || signed_calendar_year || extended_year || julian_day).then(
-            || {
+        (fields.contains(&Field::WeekYear) || signed_calendar_year || extended_year || julian_day)
+            .then(|| {
                 compiled_number_formatting(requested_locale)
                     .expect("validated numeric date symbols")
                     .minus_sign
-            },
-        );
+            });
     let signed_week_year = minus_sign.is_some_and(|sign| sign != "-")
         || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::WeekYear && field.width > 1));
     let japanese = helpers.japanese;
@@ -390,14 +389,15 @@ fn project_date_parts(
         timestamp_offset_negative => plan.utc_offset.minutes() < 0,
         signed_julian_day => julian_day && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::JulianDay && field.width > 1))),
         bound_month => shifted || japanese || fields.iter().any(|kind| matches!(kind, Field::DayOfYear | Field::WeekYear | Field::WeekOfMonth | Field::WeekOfYear)),
-        ordinal_setup => date_fields::ordinal_setup(plan, japanese),
+        indian_setup => indian.then(|| calendar::indian_body(plan, minus_sign)),
+        ordinal_setup => if indian { String::new() } else { date_fields::ordinal_setup(plan, japanese) },
         exact_time => exact_count > 1 && (milliseconds_in_day || fields.contains(&Field::Minute) || fields.contains(&Field::Second) || fields.contains(&Field::FractionalSecond)),
         year => fields.contains(&Field::Year),
         extended_year,
         signed_extended_year => extended_year && (minus_sign != Some("-") || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if matches!(field.kind, Field::ExtendedYear | Field::RelatedYear) && field.width > 1))),
         prepared_year => fields.contains(&Field::WeekOfYear),
         prepared_day => fields.contains(&Field::WeekOfYear) && japanese,
-        year_offset => match plan.calendar_year { linguini_codegen::CalendarYearPlan::Linear {offset,..} => offset, linguini_codegen::CalendarYearPlan::Japanese => 0 },
+        year_offset => match plan.calendar_year { linguini_codegen::CalendarYearPlan::Linear {offset,..} => offset, linguini_codegen::CalendarYearPlan::Japanese | linguini_codegen::CalendarYearPlan::Indian => 0 },
         japanese,
         single_era => plan.calendar_year.single_era(),
         signed_calendar_year,
@@ -507,6 +507,7 @@ fn project_date_parts(
             .then(|| "0".repeat(width - 3));
         let values = context! {
             width, table, weekday_shift => field.weekday_shift, period, fraction_zeros,
+            related => kind == Field::RelatedYear,
             am => symbols.am, pm => symbols.pm, ad => symbols.ad, bc => symbols.bc,
             first_year => symbols.first_year,
         };

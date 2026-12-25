@@ -59,8 +59,9 @@ Gregorian `y` uses the year within its era (1 BCE is year 1), shares the origina
 and pads to the requested minimum width. Only `yy` truncates to the last two digits. Year-only
 padding requests select their padding helper during generation.
 `DatePatternPlan::for_request` resolves static calendar selection, patterns, and field demand
-together. Its `calendar_year: CalendarYearPlan` selects linear year/era arithmetic or Japanese
-era boundaries and supplies date-aware evaluation for native previews and target emitters.
+together. Its `calendar_year: CalendarYearPlan` selects linear year arithmetic, Japanese
+era boundaries or the Indian national calendar. `IndianDate::from_gregorian` converts a local
+Gregorian date to Saka fields before week, month and era formatting.
 `date_request_calendar` provides the pinned record to other backends; missing/unsupported calendars return structured errors.
 `date_request_pattern` selects/composes the requested widths or resolves an exact pinned skeleton
 ID or unambiguous same-field width match, returning a structured result; `compile_date_pattern`
@@ -584,7 +585,7 @@ substitution on numeric fields alone, preserving the text.
 Pinned `availableFormats` IDs such as `yMMMd` and `Hm` are selectable with `skeleton`.
 Unambiguous same-field width adjustment, date/time composition, and fractional seconds
 resolve during generation; emitted formatters contain the selected operations and literals.
-`calendar` selects Gregorian (default), Buddhist, ROC, or Japanese patterns and era arithmetic.
+`calendar` selects Gregorian (default), ISO week, Buddhist, ROC, Japanese or Indian calendar rules.
 The `time_zone` option accepts UTC, fixed offsets, and IANA zone names.
 See the formatter options below for matching rules and limits.
 Numeric grouping uses a direct string loop compiled for the selected primary/secondary widths,
@@ -790,13 +791,18 @@ surface. Current guarantees are:
   historical offsets that have them.
   Date-only `style = medium` shares the default formatter implementation; explicit date-plus-time
   requests remain distinct from time-only requests.
-  `calendar` accepts `"gregory"` (default), its alias `"gregorian"`, `"iso8601"`, `"buddhist"`, `"roc"`, or `"japanese"`.
+  `calendar` accepts `gregory` (default), its alias `gregorian`, `iso8601`, `buddhist`, `roc`, `japanese` or `indian`.
   It selects the pinned calendar's patterns, symbols, and era arithmetic at generation time.
   For example, `@date(calendar = buddhist, skeleton = GyyyyMMdd)` formats 2024 as
   Buddhist year 2567; `@date(calendar = roc, skeleton = Gy)` changes era at 1912-01-01.
   Buddhist years retain zero and negative values with the localized minus sign; ROC years
   count positively within each era. Buddhist era labels become literals, with no year read
   when the pattern needs only the era. Explicit Gregorian/default requests share one formatter.
+  The Indian national calendar starts Chaitra on March 21 in a Gregorian leap year
+  and March 22 otherwise. English `@date(calendar = indian, skeleton = GyMd)` formats
+  2024-03-20 as `12/30/1945 Śaka` and 2024-03-21 as `1/1/1946 Śaka`. The selected
+  time zone determines the local date before conversion. Day of year, month, quarter
+  and week fields use the Saka calendar. The weekday and Julian day remain unchanged.
   ISO requests reuse Gregorian display patterns, symbols, and calendar years. They select
   four-day first weeks, with Monday as the default first weekday; valid locale `fw` or `rg`
   overrides retain precedence for the first weekday. This affects week-based `Y`, `yw`, and
@@ -817,7 +823,7 @@ surface. Current guarantees are:
   Equal complete date plans share formatter implementations within each locale, including
   year-week and month-week requests. Each call retains independent input evaluation and Date getter reads.
   Calendar selections also share bodies when their resolved fields and text are equal and no
-  retained calendar year or era field needs a distinct policy. Selected symbols and week rules
+  retained field needs distinct calendar arithmetic. Selected symbols and week rules
   remain part of the comparison.
   Mixed Gregorian/ISO requests share symbols and equal week helpers; different selected rules
   compile into separate scalar arithmetic, with no runtime calendar switch.
@@ -902,11 +908,13 @@ surface. Current guarantees are:
   `skeleton = A` formats the milliseconds elapsed since midnight at the selected fixed offset.
   At `00:00:01.234`, English produces `1234`. Repeating `A` sets the minimum width, so
   `AAAAAAAA` produces `00001234`. The output uses locale digits.
-  `skeleton = u` formats the signed extended year shared by the supported solar calendars.
-  It uses year zero for 1 BCE. Repeating `u` sets the minimum width of the digits. For example,
-  `uu` renders year 1 as `01` and year 2026 as `2026`. The locale supplies digits and the minus sign.
-  `skeleton = r` formats the corresponding Gregorian year. For the supported solar calendars,
-  it shares the year value, minimum digit widths, and locale number symbols of `u`.
+  `skeleton = u` formats the signed extended year. The Indian calendar uses the Saka year.
+  Other supported calendars use the Gregorian year, with zero for 1 BCE. Repeating `u`
+  sets the minimum digit count. For example, `uu` renders year 1 as `01` and year 2026 as
+  `2026`. The locale supplies digits and the minus sign.
+  `skeleton = r` formats the corresponding Gregorian year. For the Indian calendar, this is
+  the year in which the Saka year ends. On 2024-03-21, `u` gives `1946` and `r` gives
+  `2025` in English. For other supported calendars, the two fields share the same value.
   `skeleton = g` formats the CLDR Julian day number at the selected fixed offset. The count
   advances at local midnight and starts at `2440588` on 1970-01-01. Repeating `g` sets the
   minimum digit width. The locale supplies the digits and minus sign.
@@ -921,8 +929,9 @@ surface. Current guarantees are:
   Use `Y` alone or in place of the calendar year in a date skeleton. For example,
   `YYYY` renders 2021-01-01 as `2020` in British English and `2021` in US English.
   Week-based year `Y` follows the locale territory's first weekday and minimum days in the
-  first week, including the pinned Scottish Gaelic `yMMM` pattern. It retains signed Gregorian
-  week years for all supported calendars; `y` follows the selected calendar's era rules. `YY` keeps the last two absolute digits and the sign;
+  first week, including the pinned Scottish Gaelic `yMMM` pattern. The Indian calendar uses
+  Saka week years. Other calendars use signed Gregorian week years. The `y` field
+  follows the selected calendar’s era rules. `YY` keeps the last two absolute digits and the sign,
   other widths set the minimum digit count. `skeleton = yw` also compiles week-of-year
   field `w` and its CLDR plural-dependent wording. For example, `2021-01-01` is week 53 of
   2020 in `en-GB`, and week 1 of 2021 in `en`. The selected
@@ -933,12 +942,13 @@ surface. Current guarantees are:
   count-dependent wording through the same plan. Incomplete first weeks are week zero when
   the minimum-days rule requires it; final weeks retain the current month. Thus `2021-01-01`
   renders `week 0 of January` in `en-GB`, while `2021-05-30` renders `week 6 of May` in `en`.
-  Generation prunes unreachable zero/six outcomes for the selected convention and emits no
-  year or leap-year arithmetic for this request. Both week families require pinned calendar
-  and territory week data. Cardinal rules are needed only when count-dependent patterns differ.
+  Generation prunes unreachable zero/six outcomes for the selected convention.
+  The Indian calendar also needs the year to find the month. Both week families require
+  pinned calendar and territory week data. Cardinal rules are needed only when
+  count-dependent patterns differ.
   When a locale has no cardinal record, equal compiled variants produce one unconditional
   pattern; differing wording or missing fallback data still fails generation. These families
-  also support Buddhist, ROC, and Japanese calendars. When no pinned family exists, Rust
+  also support Buddhist, ROC, Japanese and Indian calendars. When no pinned family exists, Rust
   composes the selected year/era or wide month pattern with the locale's append-item label.
   For example, Buddhist `yw` formats `2021-01-01` as `2564 BE (week: 1)` in English.
   Its `y` is the calendar year, whereas pinned Gregorian patterns may use week-year `Y`.

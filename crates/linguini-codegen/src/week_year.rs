@@ -2,7 +2,7 @@
 
 use linguini_cldr::{compiled_week_data, WeekData};
 
-fn is_leap_year(year: i64) -> bool {
+pub(crate) fn is_leap_year(year: i64) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
@@ -68,19 +68,28 @@ impl GregorianWeekYearPlan {
     /// Gregorian week number (1–53) for validated fields, using the same convention as
     /// [`Self::year_offset`]. Month and weekday are zero-based; day is one-based.
     pub fn week_number(self, year: i32, month: u8, day: u8, weekday: u8) -> u8 {
-        let ordinal = i32::from(gregorian_day_of_year(year, month, day));
-        let year = i64::from(year);
+        self.week_from_ordinal(
+            i64::from(year),
+            gregorian_day_of_year(year, month, day),
+            weekday,
+        )
+        .1
+    }
+
+    /// Year offset and number for a solar year that follows the leap cycle of
+    /// its Gregorian start year. The ordinal is relative to that calendar's New Year.
+    pub(crate) fn week_from_ordinal(self, start_year: i64, ordinal: u16, weekday: u8) -> (i8, u8) {
         let local_weekday = (u16::from(weekday) + u16::from(self.weekday_shift)) % 7;
-        let mut anchor = ordinal + i32::from(self.anchor_offset) - i32::from(local_weekday);
-        if anchor < 1 {
-            anchor += if is_leap_year(year - 1) { 366 } else { 365 };
+        let anchor = i32::from(ordinal) + i32::from(self.anchor_offset) - i32::from(local_weekday);
+        let days = |year| if is_leap_year(year) { 366 } else { 365 };
+        let (offset, relative) = if anchor < 1 {
+            (-1, anchor + days(start_year - 1))
+        } else if anchor > days(start_year) {
+            (1, anchor - days(start_year))
         } else {
-            let days = if is_leap_year(year) { 366 } else { 365 };
-            if anchor > days {
-                anchor -= days;
-            }
-        }
-        ((anchor - 1) / 7 + 1) as u8
+            (0, anchor)
+        };
+        (offset, ((relative - 1) / 7 + 1) as u8)
     }
 
     /// Gregorian week of month (0–6) for validated day/weekday fields. An incomplete

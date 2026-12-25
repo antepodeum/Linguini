@@ -15,6 +15,7 @@ mod direct_dependencies;
 mod dispatch;
 mod form_demand;
 mod formatters;
+mod indian_date;
 mod inline;
 mod integer_plurals;
 mod locales;
@@ -54,6 +55,7 @@ pub use direct_dependencies::{
 };
 pub use dispatch::{form_dispatch_plan, function_dispatch_plan};
 pub use form_demand::{independent_form_attribute_names, FormAttributeDemand, FormTablePlan};
+pub use indian_date::IndianDate;
 pub use linguini_core::UtcOffset;
 pub use requirements::{
     direct_plural_input, expression_has_string_result, formatter_requirements,

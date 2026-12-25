@@ -46,6 +46,7 @@ fn assert_project_skeletons(
     golden_directory: Option<&str>,
 ) {
     assert_project_requests(
+        PROJECT_LOCALES,
         source,
         schema,
         locale_source,
@@ -58,6 +59,7 @@ fn assert_project_skeletons(
 #[test]
 fn calendar_defaults_functions_and_forms_execute_in_every_module_shape() {
     assert_project_requests(
+        PROJECT_LOCALES,
         include_str!("../../../../tests/fixtures/codegen/date-calendars.json"),
         include_str!("../../../../tests/fixtures/codegen/date-calendars/schema.lgs"),
         include_str!("../../../../tests/fixtures/codegen/date-calendars/en.lgl"),
@@ -74,6 +76,7 @@ fn calendar_defaults_functions_and_forms_execute_in_every_module_shape() {
 #[test]
 fn japanese_defaults_functions_and_forms_execute_in_every_module_shape() {
     assert_project_requests(
+        PROJECT_LOCALES,
         include_str!("../../../../tests/fixtures/codegen/date-japanese.json"),
         include_str!("../../../../tests/fixtures/codegen/date-japanese/schema.lgs"),
         include_str!("../../../../tests/fixtures/codegen/date-japanese/en.lgl"),
@@ -90,6 +93,7 @@ fn japanese_defaults_functions_and_forms_execute_in_every_module_shape() {
 #[test]
 fn mixed_iso_defaults_functions_and_forms_execute_in_every_module_shape() {
     assert_project_requests(
+        PROJECT_LOCALES,
         include_str!("../../../../tests/fixtures/codegen/date-iso.json"),
         include_str!("../../../../tests/fixtures/codegen/date-iso/schema.lgs"),
         include_str!("../../../../tests/fixtures/codegen/date-iso/en.lgl"),
@@ -106,6 +110,7 @@ fn mixed_iso_defaults_functions_and_forms_execute_in_every_module_shape() {
 #[test]
 fn mixed_fixed_offsets_execute_in_all_module_shapes_with_typed_defaults_and_forms() {
     assert_project_requests(
+        PROJECT_LOCALES,
         include_str!("../../../../tests/fixtures/codegen/date-offsets.json"),
         include_str!("../../../../tests/fixtures/codegen/date-offsets/schema.lgs"),
         include_str!("../../../../tests/fixtures/codegen/date-offsets/en.lgl"),
@@ -122,6 +127,7 @@ fn mixed_fixed_offsets_execute_in_all_module_shapes_with_typed_defaults_and_form
 #[test]
 fn numeric_weekdays_execute_every_module_shape_with_defaults_and_callable_forms() {
     assert_project_requests(
+        PROJECT_LOCALES,
         include_str!("../../../../tests/fixtures/codegen/date-weekdays.json"),
         include_str!("../../../../tests/fixtures/codegen/date-weekdays/schema.lgs"),
         include_str!("../../../../tests/fixtures/codegen/date-weekdays/en.lgl"),
@@ -135,7 +141,24 @@ fn numeric_weekdays_execute_every_module_shape_with_defaults_and_callable_forms(
     );
 }
 
+const PROJECT_LOCALES: &[&str] = &["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm", "ja"];
+
+#[test]
+fn indian_calendar_and_week_forms_execute_in_every_module_shape() {
+    assert_project_requests(
+        &["en", "hi", "fr", "ar-EG"],
+        include_str!("../../../../tests/fixtures/codegen/date-indian.json"),
+        include_str!("../../../../tests/fixtures/codegen/date-indian/schema.lgs"),
+        include_str!("../../../../tests/fixtures/codegen/date-indian/en.lgl"),
+        ["GyMd", "yw", "MMMMW"]
+            .map(|skeleton| serde_json::json!({"calendar":"indian", "skeleton":skeleton})),
+        3,
+        None,
+    );
+}
+
 fn assert_project_requests(
+    locales: &[&str],
     source: &str,
     schema: &str,
     locale_source: &str,
@@ -144,25 +167,22 @@ fn assert_project_requests(
     golden_directory: Option<&str>,
 ) {
     let corpus: serde_json::Value = serde_json::from_str(source).unwrap();
-    for locale in ["en", "ru", "gd", "zh", "ar-EG", "ff-Adlm", "ja"]
+    for locale in locales.iter().copied().chain(
+        [
+            "gd-u-rg-uszzzz",
+            "en-US-u-fw-sun",
+            "en-AU-u-rg-afzzzz",
+            "en-u-ca-buddhist",
+        ]
         .into_iter()
-        .chain(
-            [
-                "gd-u-rg-uszzzz",
-                "en-US-u-fw-sun",
-                "en-AU-u-rg-afzzzz",
-                "en-u-ca-buddhist",
-            ]
-            .into_iter()
-            .filter(|locale| {
-                corpus["cases"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .any(|case| case["locale"] == *locale)
-            }),
-        )
-    {
+        .filter(|locale| {
+            corpus["cases"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|case| case["locale"] == *locale)
+        }),
+    ) {
         let (files, physical) = root_project_files(locale, schema, locale_source);
         let selected = selectors.each_ref().map(|selector| {
             corpus["cases"]

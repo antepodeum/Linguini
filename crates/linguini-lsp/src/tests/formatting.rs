@@ -197,6 +197,12 @@ fn skeleton_completion_uses_the_annotations_calendar_and_source_locale() {
             .collect()
     }
     let finnish = |source| labels("file:///ja.lgl", "lgl", source, Some("fi"));
+    assert!(finnish("day = {d @date(calendar = in|)}")
+        .iter()
+        .any(|name| name == "indian"));
+    assert!(finnish("day = {d @date(calendar = indian, skeleton = |)}")
+        .iter()
+        .any(|name| name == "yyyyMd"));
     let gregory = finnish("day = {d @date(skeleton = |)}");
     assert!(gregory.iter().any(|name| name == "yMMMMccccd"));
     assert!(gregory.iter().any(|name| name == "yw"));

@@ -20,12 +20,24 @@ fn static_solar_calendars_match_pinned_icu_patterns_and_outcomes() {
         "/../../tests/fixtures/codegen/date-iso.json"
     )))
     .unwrap();
+    let indian: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-indian.json"
+    )))
+    .unwrap();
     for case in corpus["cases"]
         .as_array()
         .unwrap()
         .iter()
         .chain(japanese["cases"].as_array().unwrap())
         .chain(iso["cases"].as_array().unwrap())
+        .chain(
+            indian["cases"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|case| case["arguments"]["style"].is_string()),
+        )
     {
         let locale = case["locale"].as_str().unwrap();
         let arguments = case["arguments"]
@@ -58,6 +70,7 @@ fn static_solar_calendars_match_pinned_icu_patterns_and_outcomes() {
             "CalendarYearPlan",
             "\"buddhist\"",
             "\"roc\"",
+            "\"indian\"",
         ] {
             assert!(!source.contains(absent), "{locale}/{arguments:?}/{absent}");
         }
@@ -67,7 +80,7 @@ fn static_solar_calendars_match_pinned_icu_patterns_and_outcomes() {
 for(const zone of ['UTC','America/Los_Angeles','Asia/Tokyo']){{
  process.env.TZ=zone;
  for(const sample of {samples}){{
-  const label={locale:?}+'/'+{arguments:?}+'/'+sample.iso+'/'+zone;
+  const label={locale:?}+'/'+{arguments:?}+'/'+sample.input+'/'+zone;
   assert.equal({name}(sample.input),sample.expected,label);
   const date=new Date(sample.input);let reads=0,monthReads=0,dayReads=0;const original=date.getUTCFullYear.bind(date);
   const originalMonth=date.getUTCMonth.bind(date),originalDay=date.getUTCDate.bind(date);
@@ -75,7 +88,7 @@ for(const zone of ['UTC','America/Los_Angeles','Asia/Tokyo']){{
   date.getUTCDate=()=>{{dayReads++;return originalDay()}};
   date.getUTCFullYear=()=>{{reads++;return original()}};
   assert.equal({name}(date),sample.expected,label);assert.equal(reads,{year_reads},label);
-  if({japanese}) {{assert.equal(monthReads,{year_reads},label);assert.equal(dayReads,{year_reads},label);}}
+  if({reads_civil}) {{assert.equal(monthReads,{year_reads},label);assert.equal(dayReads,{year_reads},label);}}
  }}
 }}
 const failure=new Error('calendar getter'),date=new Date(0);date.{getter}=()=>{{throw failure}};
@@ -86,7 +99,7 @@ assert.throws(()=>{name}(new Date(NaN)),RangeError);
             arguments = serde_json::to_string(&case["arguments"]).unwrap(),
             samples = case["samples"],
             year_reads = usize::from(year),
-            japanese = case["arguments"]["calendar"] == "japanese",
+            reads_civil = matches!(selected.argument("calendar"), Some("japanese" | "indian")),
             getter = if year {
                 "getUTCFullYear"
             } else {
@@ -171,6 +184,39 @@ console.log('ok');
             single = calendar_name == "buddhist"
         );
         assert_eq!(execute(&script), "ok");
+    }
+}
+
+#[test]
+fn indian_calculations_follow_selected_fields() {
+    for (skeleton, required, absent) in [
+        ("G", "Śaka", "getUTCFullYear"),
+        ("Hm", "getUTCHours", "startYear"),
+        ("g", "julianDay", "startYear"),
+        ("uuuu", "yearMagnitude", "dayOfYear"),
+        ("rrrr", "relatedYear", "dayOfYear"),
+        ("DDD", "dayOfYear", "afterChaitra"),
+        ("MMM", "indianMonth", "indianDay"),
+        ("W", "indianDay", "indianMonth"),
+        ("Y", "weekYear", "weekNumber"),
+        ("ww", "weekNumber", "weekYear"),
+        ("GyMd", "indianDay", "weekAnchor"),
+    ] {
+        let selected = request(
+            IrFormatterKind::Date,
+            &[("calendar", "indian"), ("skeleton", skeleton)],
+        );
+        let source = formatter_data_declaration("en", &[selected], false);
+        assert!(source.contains(required), "{skeleton}: {required}");
+        for unused in [
+            absent,
+            "getWeekYear(",
+            "japaneseEra(",
+            "Intl.",
+            "availableFormats",
+        ] {
+            assert!(!source.contains(unused), "{skeleton}: {unused}");
+        }
     }
 }
 

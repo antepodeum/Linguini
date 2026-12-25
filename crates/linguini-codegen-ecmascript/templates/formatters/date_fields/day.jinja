@@ -1,1 +1,3 @@
-{% if part.width == 2 %}padNumber({{ "day" if clock.japanese or clock.offset.civil else "date.getUTCDate()" }}, 2){% else %}String({{ "day" if clock.japanese or clock.offset.civil else "date.getUTCDate()" }}){% endif %}
+{% from "formatters/date_access" import day_value -%}
+{% from "formatters/date_fields/numeric" import number -%}
+{% call number(part.width) %}{{ day_value(clock) }}{% endcall %}

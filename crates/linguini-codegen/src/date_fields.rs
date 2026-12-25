@@ -37,7 +37,7 @@ date_fields! {
     ExtendedYear => b'u',
     /// Gregorian year corresponding to the selected calendar's date.
     RelatedYear => b'r',
-    /// Gregorian extended week-year under selected week rules.
+    /// Extended week-year under the selected calendar and week rules.
     WeekYear => b'Y',
     /// Contextual calendar month.
     Month => b'M',

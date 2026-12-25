@@ -873,6 +873,7 @@ fn date_skeletons_are_static_field_ids_and_exclude_style_options() {
         lower_locale(&parse_locale(&format!("message = {{value @date({arguments})}}\n")).unwrap())
     };
     validate_ir(&schema, &locale("skeleton = \"yMMMd\"")).unwrap();
+    validate_ir(&schema, &locale("calendar = indian, skeleton = GyMd")).unwrap();
     for calendar in [
         "gregory",
         "gregorian",
@@ -880,6 +881,7 @@ fn date_skeletons_are_static_field_ids_and_exclude_style_options() {
         "buddhist",
         "roc",
         "japanese",
+        "indian",
     ] {
         validate_ir(
             &schema,

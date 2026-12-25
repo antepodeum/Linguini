@@ -7,7 +7,7 @@ use crate::DateFieldKind as Field;
 fn numeric_fields_need_no_cardinal_rules_and_retain_exact_pattern_precedence() {
     assert!(built_in_plural_rules("ccp").is_none());
     for locale in ["en", "en-GB", "ccp", "en-GB-u-fw-sun"] {
-        for name in ["gregory", "buddhist", "roc", "japanese"] {
+        for name in ["gregory", "buddhist", "roc", "japanese", "indian"] {
             let calendar = compiled_calendar_formatting(locale, name).unwrap();
             for (skeleton, kind, minimum, maximum) in [
                 ("w", WeekDateKind::Year, 1, 53),
@@ -257,6 +257,24 @@ fn canonical_week_requests_validate_kind_style_and_calendar_options() {
     assert!(
         matches!(week_date_request_plan("en", &crate::FormatterRequest::new(&unsupported)), Err(DatePlanError::Pattern(DatePatternError::InvalidOptions { errors })) if errors.iter().any(|error| error.message.contains("option `calendar`")))
     );
+}
+
+#[test]
+fn indian_week_families_use_local_labels_and_calendar_fields() {
+    for (locale, year, month) in [
+        ("en", "y G ('week': w)", "W ('month': LLLL)"),
+        ("fr", "y G ('semaine': w)", "W ('mois': LLLL)"),
+        ("hi", "y G ('सप्ताह': w)", "W ('माह': MMMM)"),
+    ] {
+        let calendar = compiled_calendar_formatting(locale, "indian").unwrap();
+        let rules = built_in_plural_rules(locale).unwrap();
+        for (request, pattern) in [("yw", year), ("MMMMW", month)] {
+            let plan = WeekDatePlan::for_skeleton(locale, &calendar, &rules, request).unwrap();
+            let expected =
+                DatePatternPlan::for_week(locale, pattern, &calendar, Default::default()).unwrap();
+            assert_eq!(plan.patterns, [expected], "{locale}/{request}");
+        }
+    }
 }
 
 #[test]

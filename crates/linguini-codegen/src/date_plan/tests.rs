@@ -1,6 +1,37 @@
 use super::*;
 
 #[test]
+fn indian_calendar_selection_retains_only_live_civil_arithmetic() {
+    use linguini_core::formatting::{DateCalendar, DateOptions, Formatter};
+    let request = crate::FormatterRequest::new(&linguini_ir::IrFormatter::from_options(
+        Formatter::Date(DateOptions {
+            calendar: DateCalendar::Indian,
+            ..Default::default()
+        }),
+    ));
+    assert!(matches!(crate::date_request_calendar("haw", &request),
+        Err(DatePatternError::UnsupportedCalendar { locale, calendar }) if locale == "haw" && calendar == "indian"));
+    let calendar = crate::date_request_calendar("en", &request).unwrap();
+    assert_eq!(calendar.calendar, "indian");
+    for pattern in ["y", "u", "r", "Y", "F", "D", "MM-dd", "qqq"] {
+        let plan = DatePatternPlan::new("en", pattern, &calendar).unwrap();
+        assert_eq!(
+            plan.calendar_year,
+            crate::CalendarYearPlan::Indian,
+            "{pattern}"
+        );
+    }
+    let gregory = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
+    for (pattern, equivalent) in [("G", "'Śaka'"), ("HH:mm", "HH:mm"), ("g", "g"), ("e", "e")] {
+        assert_eq!(
+            DatePatternPlan::new("en", pattern, &calendar).unwrap(),
+            DatePatternPlan::new("en", equivalent, &gregory).unwrap(),
+            "{pattern}"
+        );
+    }
+}
+
+#[test]
 fn named_zone_data_is_omitted_when_selected_fields_are_invariant() {
     let calendar = linguini_cldr::compiled_calendar_formatting("en", "gregory").unwrap();
     let zone = DateZone::parse("America/New_York").unwrap();
@@ -320,7 +351,9 @@ fn numeric_weekdays_resolve_rotation_without_week_or_name_tables() {
         .enumerate()
     {
         let locale = format!("en-u-fw-{name}");
-        for calendar in ["gregory", "iso8601", "buddhist", "roc", "japanese"] {
+        for calendar in [
+            "gregory", "iso8601", "buddhist", "roc", "japanese", "indian",
+        ] {
             let name = calendar;
             let mut calendar = linguini_cldr::compiled_calendar_formatting(
                 &locale,

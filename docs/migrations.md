@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Indian national calendar
+
+Use `@date(calendar = indian, skeleton = GyMd)` or select a date style and rebuild.
+Omitting `calendar` still selects Gregorian dates. Rust consumers that match
+`DateCalendar` or `CalendarYearPlan` exhaustively need an `Indian` arm.
+
 ## Routing with a known locale
 
 When the server supplies the locale, shared hooks and browser controls can use

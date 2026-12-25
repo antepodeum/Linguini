@@ -75,9 +75,15 @@ fn format_date_input(
         None => i32::from(offset_plan.utc_offset.minutes()) * 60,
     };
     let date = date.with_offset(offset);
+    let indian = (offset_plan.calendar_year == linguini_codegen::CalendarYearPlan::Indian)
+        .then(|| linguini_codegen::IndianDate::from_gregorian(date.year, date.month, date.day));
+    let month = indian.map_or(date.month, |d| d.month());
+    let day = indian.map_or(date.day, |d| d.day());
     let week_number = week.as_ref().map(|plan| {
         if plan.kind == linguini_codegen::WeekDateKind::Month {
-            plan.week.month_week_number(date.day, date.weekday)
+            plan.week.month_week_number(day, date.weekday)
+        } else if let Some(local) = indian {
+            local.week(plan.week, date.weekday).1
         } else {
             plan.week
                 .week_number(date.year, date.month - 1, date.day, date.weekday)
@@ -87,7 +93,7 @@ fn format_date_input(
         let index = *week
             .selection
             .result_for_integer(u64::from(week_number.expect("week date")))
-            .expect("Gregorian week is inside the compiled domain");
+            .expect("week is inside the compiled domain");
         &week.patterns[index]
     } else {
         ordinary.as_ref().expect("ordinary date plan")
@@ -140,10 +146,8 @@ fn format_date_input(
                         .symbol_group()
                         .expect("compiled names have an index group")
                     {
-                        linguini_codegen::DateSymbolGroup::Month => usize::from(date.month - 1),
-                        linguini_codegen::DateSymbolGroup::Quarter => {
-                            usize::from((date.month - 1) / 3)
-                        }
+                        linguini_codegen::DateSymbolGroup::Month => usize::from(month - 1),
+                        linguini_codegen::DateSymbolGroup::Quarter => usize::from((month - 1) / 3),
                         linguini_codegen::DateSymbolGroup::Weekday => usize::from(date.weekday),
                         linguini_codegen::DateSymbolGroup::Era => {
                             usize::from(plan.calendar_year.era(date.year, date.month, date.day))
@@ -154,7 +158,10 @@ fn format_date_input(
                 }
                 let numeric = match kind {
                     Field::Year => {
-                        let year = plan.calendar_year.year(date.year, date.month, date.day);
+                        let year = indian.map_or_else(
+                            || plan.calendar_year.year(date.year, date.month, date.day),
+                            |d| d.year(),
+                        );
                         if year == 1 {
                             if let Some(first) = symbols.first_year {
                                 output.push_str(first);
@@ -164,14 +171,26 @@ fn format_date_input(
                         format_signed_field(year, width, true, locale)?
                     }
                     Field::ExtendedYear | Field::RelatedYear => {
-                        format_signed_field(i64::from(date.year), width, false, locale)?
+                        let year = indian.map_or(i64::from(date.year), |d| {
+                            if kind == Field::RelatedYear {
+                                d.related_year()
+                            } else {
+                                d.year()
+                            }
+                        });
+                        format_signed_field(year, width, false, locale)?
                     }
                     Field::WeekYear => {
                         let plan = plan
                             .week
                             .ok_or_else(|| super::missing_cldr_data("week rules", locale))?;
-                        let year = i64::from(date.year)
-                            + i64::from(plan.year_offset(date.month - 1, date.day, date.weekday));
+                        let year = indian.map_or_else(
+                            || {
+                                i64::from(date.year)
+                                    + i64::from(plan.year_offset(month - 1, day, date.weekday))
+                            },
+                            |d| d.week(plan, date.weekday).0,
+                        );
                         format_signed_field(year, width, true, locale)?
                     }
                     Field::LocalWeekday | Field::StandaloneWeekday => pad(
@@ -182,20 +201,17 @@ fn format_date_input(
                     Field::WeekOfYear | Field::WeekOfMonth => {
                         pad(week_number.expect("compiled week field"), width)
                     }
-                    Field::Month | Field::StandaloneMonth => pad(date.month, width),
-                    Field::Quarter | Field::StandaloneQuarter => {
-                        pad((date.month - 1) / 3 + 1, width)
-                    }
-                    Field::Day => pad(date.day, width),
+                    Field::Month | Field::StandaloneMonth => pad(month, width),
+                    Field::Quarter | Field::StandaloneQuarter => pad((month - 1) / 3 + 1, width),
+                    Field::Day => pad(day, width),
                     Field::DayOfYear => pad(
-                        linguini_codegen::gregorian_day_of_year(
-                            date.year,
-                            date.month - 1,
-                            date.day,
+                        indian.map_or_else(
+                            || linguini_codegen::gregorian_day_of_year(date.year, month - 1, day),
+                            |d| d.ordinal(),
                         ),
                         width,
                     ),
-                    Field::WeekdayInMonth => pad((date.day - 1) / 7 + 1, width),
+                    Field::WeekdayInMonth => pad((day - 1) / 7 + 1, width),
                     Field::JulianDay => format_signed_field(
                         julian_day.expect("compiled Julian day field"),
                         width,

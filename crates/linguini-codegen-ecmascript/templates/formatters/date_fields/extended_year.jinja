@@ -1,6 +1,7 @@
 {% from "formatters/date_fields/numeric" import number -%}
-{%- if clock.signed_extended_year -%}
-(extendedYearSign + {% call number(part.width) %}extendedYearMagnitude{% endcall %})
+{% set binding = ("relatedYear" if part.related else "year") if clock.indian_setup else "extendedYear" -%}
+{%- if clock.signed_extended_year and (not clock.indian_setup or part.width > 1 or clock.minus_sign != "-") -%}
+({{ binding }}Sign + {% call number(part.width) %}{{ binding }}Magnitude{% endcall %})
 {%- else -%}
-String(extendedYear)
+String({{ binding }})
 {%- endif %}

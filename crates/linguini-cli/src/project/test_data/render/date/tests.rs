@@ -12,6 +12,21 @@ fn arguments(values: &[(&str, &str)]) -> Vec<IrFormatterArgument> {
 }
 
 #[test]
+fn indian_dates_validate_the_gregorian_input_before_projecting_it() {
+    let args = arguments(&[("calendar", "indian"), ("skeleton", "GyMd")]);
+    assert_eq!(
+        format_date("en", "2024-03-21", &args).unwrap(),
+        "1/1/1946 Śaka"
+    );
+    for input in ["2023-02-29", "2024-04-31", "2024-03-21T00:00+24:00"] {
+        assert!(matches!(
+            format_date("en", input, &args),
+            Err(RenderError::InvalidDate { .. })
+        ));
+    }
+}
+
+#[test]
 fn utc_date_inputs_preserve_clock_precision_and_cross_calendar_boundaries() {
     for (value, expected) in [
         (

@@ -94,7 +94,7 @@ pub struct DateOffsetFields {
 /// Selected symbol values and semantic field demand, without target bindings or syntax.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DatePatternPlan {
-    /// Effective year/era policy; Gregorian when neither retained field uses it.
+    /// Effective calendar arithmetic. Fields with identical arithmetic share a plan.
     /// Selected calendar symbols and constant era literals are already resolved.
     pub calendar_year: crate::CalendarYearPlan,
     /// Offset needed by retained fields; zero when those fields are offset-independent.
@@ -458,16 +458,6 @@ impl DatePatternPlan {
                 period,
             }));
         }
-        // Symbols and constant eras retain their selected calendar above. Only y/G
-        // evaluate its year policy; Y always uses the Gregorian extended week year.
-        let calendar_year = if fields.contains(&Field::Year) || fields.contains(&Field::Era) {
-            calendar_year
-        } else {
-            crate::CalendarYearPlan::Linear {
-                offset: 0,
-                single_era: false,
-            }
-        };
         let week = if fields.iter().any(|field| {
             matches!(
                 field,
@@ -495,7 +485,7 @@ impl DatePatternPlan {
         if let Some(numbers) = numbers {
             textual_symbols.push(numbers.minus_sign);
         }
-        Ok(Self {
+        let mut plan = Self {
             calendar_year,
             utc_offset,
             zone_offsets,
@@ -505,7 +495,21 @@ impl DatePatternPlan {
             parts,
             periods,
             fields,
-        })
+        };
+        // Constant eras have already folded. Only the Indian calendar changes
+        // civil fields beyond years and eras.
+        let uses_calendar = match calendar_year {
+            crate::CalendarYearPlan::Indian => plan.local_fields().civil,
+            crate::CalendarYearPlan::Linear { .. } | crate::CalendarYearPlan::Japanese => {
+                plan.fields.contains(&Field::Year) || plan.fields.contains(&Field::Era)
+            }
+        };
+        if !uses_calendar {
+            plan.calendar_year = crate::CalendarYearPlan::for_calendar(
+                linguini_core::formatting::DateCalendar::Gregorian,
+            );
+        }
+        Ok(plan)
     }
 }
 

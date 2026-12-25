@@ -25,6 +25,18 @@ fn native_calendar_requests_build_preview_and_retain_output_on_invalid_calendar(
 }
 
 #[test]
+fn native_indian_calendar_defaults_and_week_forms_survive_invalid_rebuilds() {
+    assert_date_requests_in_locales(
+        include_str!("../../../tests/fixtures/codegen/date-indian/schema.lgs"),
+        include_str!("../../../tests/fixtures/codegen/date-indian/en.lgl"),
+        include_str!("../../../tests/fixtures/codegen/date-indian.json"),
+        r#"[{"calendar":"indian","skeleton":"GyMd"},{"calendar":"indian","skeleton":"yw"},{"calendar":"indian","skeleton":"MMMMW"}]"#,
+        ("indian", "unknown", "calendar"),
+        &["en", "hi", "fr", "ar-EG"],
+    );
+}
+
+#[test]
 fn native_iso_requests_build_preview_and_retain_output_on_invalid_calendar() {
     assert_date_requests(
         include_str!("../../../tests/fixtures/codegen/date-iso/schema.lgs"),

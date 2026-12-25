@@ -98,11 +98,12 @@ int main(int argc, char** argv) {
         icu::SimpleDateFormat formatter(pattern, symbolsLocale, status);
         auto* calendar = icu::Calendar::createInstance(*zone, locale, status);
         auto* gregorian = dynamic_cast<icu::GregorianCalendar*>(calendar);
-        if (!gregorian || std::string(calendar->getType()) != calendarName) {
+        if (!calendar || std::string(calendar->getType()) != calendarName ||
+            (!gregorian && calendarName != "indian")) {
             delete calendar;
             return 4;
         }
-        gregorian->setGregorianChange(-8640000000000000.0, status);
+        if (gregorian) gregorian->setGregorianChange(-8640000000000000.0, status);
         formatter.adoptCalendar(calendar);
         if (calendarName == "iso8601") formatter.adoptDateFormatSymbols(new icu::DateFormatSymbols(symbolsLocale, status));
         if (japaneseYear) {

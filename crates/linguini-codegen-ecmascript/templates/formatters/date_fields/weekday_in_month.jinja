@@ -1,1 +1,2 @@
-String(Math.floor(({{ "day" if clock.japanese or clock.offset.civil else "date.getUTCDate()" }} - 1) / 7) + 1)
+{% from "formatters/date_access" import day_value -%}
+String(Math.floor(({{ day_value(clock) }} - 1) / 7) + 1)

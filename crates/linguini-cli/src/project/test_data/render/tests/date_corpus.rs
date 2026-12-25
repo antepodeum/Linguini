@@ -1,6 +1,35 @@
 use super::*;
 
 #[test]
+fn indian_calendar_matches_icu_in_previews_and_generated_messages() {
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/fixtures/codegen/date-indian.json"
+    )))
+    .unwrap();
+    assert_date_formatter_corpus(
+        &corpus,
+        &[
+            "GyMd",
+            "MMMMW",
+            "yw",
+            "yQQQ",
+            "uuuu",
+            "rrrr",
+            "G",
+            "MMM",
+            "F",
+            "DDD",
+            "Y",
+            "ww",
+            "W",
+            "d",
+            "GyyyyMMdd",
+        ],
+    );
+}
+
+#[test]
 fn closest_quarter_layouts_match_icu_across_contexts_and_calendars() {
     let corpus: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
