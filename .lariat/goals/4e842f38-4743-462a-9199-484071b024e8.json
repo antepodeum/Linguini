@@ -124,6 +124,16 @@
         "acceptance": "Verify CLI previews against ICU including year zero, era literal, styles, localized digits, quarter, day and week families, invalid inputs and selected time zones.",
         "task": "native"
       },
+      "nested": {
+        "id": "nested",
+        "acceptance": "Exercise initial SSR-only lazy reads, browser clicks, nested actions, repeated use, locale changes and movement between owners. Compare payload order to the live page state and verify no unrequested messages or duplicate imports.",
+        "task": "nested"
+      },
+      "noscript": {
+        "id": "noscript",
+        "acceptance": "Follow actual page and locale links on prerendered and live responses with scripting disabled. Check language and selected text, localized paths, and no localization network traffic, including CSR-disabled routes.",
+        "task": "noscript"
+      },
       "ownership": {
         "id": "ownership",
         "acceptance": "Review the production paths of ESM-M12/M13 and MOD-A1 through A8. Shared semantic plans, ECMAScript syntax and adapter behavior each have one owner. No ad hoc JavaScript assembly remains.",
@@ -133,6 +143,11 @@
         "id": "payload",
         "acceptance": "Compare production request counts, compressed bytes and executed work on initial loads, nested actions and transitions. Verify reuse of prepared supersets without shipping unused or empty payloads.",
         "task": "payload"
+      },
+      "pending": {
+        "id": "pending",
+        "acceptance": "Hold a locale payload during a cross-route switch and verify stale completions cannot publish. Check failed preparation, cancellation and retries against the live provider and controller state, including persistence and URL effects.",
+        "task": "pending"
       },
       "registries": {
         "id": "registries",
@@ -153,6 +168,11 @@
         "id": "ssr",
         "acceptance": "Concurrent SSR requests need no browser globals or client preparation. Cover arguments, namespaces, functions, forms, plurals, formatters, finite dynamic references and sparse fallback through hydration.",
         "task": "ssr"
+      },
+      "switching": {
+        "id": "switching",
+        "acceptance": "Observe an actual switch on each supported localized chunk-lab URL in static and live Kit, including region tags, a return and a cross-page transition. Compare language, rendered native copy, navigation data and selected payload requests. Confirm no request for previously prepared code.",
+        "task": "switching"
       },
       "templates": {
         "id": "templates",
@@ -300,7 +320,6 @@
       "id": "transitions",
       "title": "Verify hydration and client transitions",
       "check": "SSR and hydration agree for the effective locale. Confirm initial, disabled-script, navigation, locale-switch and revisit traffic on production fixtures.",
-      "decompose": true,
       "parent": "delivery",
       "after": [
         "closure"
@@ -633,6 +652,30 @@
         "deferred",
         "integrations"
       ]
+    },
+    {
+      "id": "switching",
+      "title": "Check locale switches and revisits",
+      "check": "Observe an actual switch on each supported localized chunk-lab URL in static and live Kit, including region tags, a return and a cross-page transition. Compare language, rendered native copy, navigation data and selected payload requests. Confirm no request for previously prepared code.",
+      "parent": "transitions"
+    },
+    {
+      "id": "pending",
+      "title": "Verify publication under delayed and failed requests",
+      "check": "Hold a locale payload during a cross-route switch and verify stale completions cannot publish. Check failed preparation, cancellation and retries against the live provider and controller state, including persistence and URL effects.",
+      "parent": "transitions"
+    },
+    {
+      "id": "nested",
+      "title": "Observe active lazy messages through navigation",
+      "check": "Exercise initial SSR-only lazy reads, browser clicks, nested actions, repeated use, locale changes and movement between owners. Compare payload order to the live page state and verify no unrequested messages or duplicate imports.",
+      "parent": "transitions"
+    },
+    {
+      "id": "noscript",
+      "title": "Verify localized follow-up requests without scripting",
+      "check": "Follow actual page and locale links on prerendered and live responses with scripting disabled. Check language and selected text, localized paths, and no localization network traffic, including CSR-disabled routes.",
+      "parent": "transitions"
     }
   ],
   "results": {
@@ -661,7 +704,27 @@
       "blocked": false,
       "retries": 0
     },
+    "closure": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "composed": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "dates": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "deferred": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "delivery": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -671,12 +734,27 @@
       "blocked": false,
       "retries": 0
     },
+    "finite": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "generated": {
       "result": "pass",
       "blocked": false,
       "retries": 0
     },
+    "initialpage": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "inputs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "integrations": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -687,6 +765,21 @@
       "retries": 0
     },
     "native": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nested": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "noscript": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "pending": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -702,6 +795,16 @@
       "retries": 0
     },
     "skeletons": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "switching": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "transitions": {
       "result": "pass",
       "blocked": false,
       "retries": 0
