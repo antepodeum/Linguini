@@ -7,6 +7,220 @@
   "bucket": "active",
   "review": true,
   "accepted": false,
+  "scope": {
+    "requirements": {
+      "attestations": {
+        "id": "attestations",
+        "acceptance": "Verify checksums and workflow identity for npm and VSIX archives, the shared WASM input, native targets and checksum manifest using trusted release evidence.",
+        "task": "attestations"
+      },
+      "audit": {
+        "id": "audit",
+        "acceptance": "Map every original finding and architecture requirement to a final production path and current evidence. Reopen any unresolved requirement and rerun affected checks.",
+        "task": "audit"
+      },
+      "calcontract": {
+        "id": "calcontract",
+        "acceptance": "Verify documented examples, style and skeleton matrix, locale exclusions, diagnostics, field semantics and strict generated consumers for every supported policy.",
+        "task": "calcontract"
+      },
+      "civil": {
+        "id": "civil",
+        "acceptance": "Check signed and related years, leap and ordinary years, local ordinal, month lengths, quarter and day against ICU including boundaries and a full leap cycle.",
+        "task": "civil"
+      },
+      "close": {
+        "id": "close",
+        "acceptance": "Every applicable requirement is verified on the final revision. No open or partial issue remains and unresolved exceptions are zero. Obtain human acceptance for the audit.",
+        "task": "close"
+      },
+      "closure": {
+        "id": "closure",
+        "acceptance": "Resolve layouts, components, shared functions and bounded dynamic references, including sparse fallback. Reject unbounded access without broadening the catalog.",
+        "task": "closure"
+      },
+      "consumers": {
+        "id": "consumers",
+        "acceptance": "Verify Vite 5–8, production SvelteKit, npm launchers and installed native and WASM VSIX integration on the candidate.",
+        "task": "consumers"
+      },
+      "cost": {
+        "id": "cost",
+        "acceptance": "Measure current production output and attribute repeated conversions, arrays, slices and temporary records. Preserve observable coercion order and lazy branch behavior.",
+        "task": "cost"
+      },
+      "era": {
+        "id": "era",
+        "acceptance": "Compare ROC and Japanese boundaries, Buddhist, Gregorian and ISO calculations, context and week conventions across native and generated consumers with reference data.",
+        "task": "era"
+      },
+      "formatters": {
+        "id": "formatters",
+        "acceptance": "Inspect generated code for folded rounding, grouping, digits, affixes, field widths and calendar choices. Preserve parity without a runtime option interpreter or long constant argument lists.",
+        "task": "formatters"
+      },
+      "generated": {
+        "id": "generated",
+        "acceptance": "Check emitted JS against independent ICU results in all source paths and strict TypeScript. Inspect single-field and mixed output for unused calculations and duplicate reads, leaving other calendars unchanged.",
+        "task": "generated"
+      },
+      "helpers": {
+        "id": "helpers",
+        "acceptance": "Prove emitted helpers, plural categories and locale data match the transitive requirements of real composed pages. Shared operations are deduplicated and absent on unrelated routes.",
+        "task": "helpers"
+      },
+      "inputs": {
+        "id": "inputs",
+        "acceptance": "Match calendar identities, source and artifact hashes, date symbols and append patterns with the pinned 48.2 checkout for all 765 supported locales. Confirm Hawaiian numbering exclusion.",
+        "task": "inputs"
+      },
+      "inspection": {
+        "id": "inspection",
+        "acceptance": "Map every one of the 369 findings and all architecture criteria to current production paths and evidence. Record any missing publication receipts as unresolved for the final audit.",
+        "task": "inspection"
+      },
+      "languages": {
+        "id": "languages",
+        "acceptance": "Run formatter and parser properties, inspect generated snapshots and mappings, and verify checked JS, JSDoc, declarations and executable documentation.",
+        "task": "languages"
+      },
+      "matrix": {
+        "id": "matrix",
+        "acceptance": "Use the same candidate for locked Rust workspace tests, strict Clippy, MSRV, offline packages, documentation, strict JS/TS, tsc, Vite 5–8 and SvelteKit. Require Linux, macOS and Windows results.",
+        "task": "matrix"
+      },
+      "midnight": {
+        "id": "midnight",
+        "acceptance": "Compare positive, negative, fractional and named zone conversions across calendar boundaries and midnight through native and generated consumers.",
+        "task": "midnight"
+      },
+      "native": {
+        "id": "native",
+        "acceptance": "Verify CLI previews against ICU including year zero, era literal, styles, localized digits, quarter, day and week families, invalid inputs and selected time zones.",
+        "task": "native"
+      },
+      "ownership": {
+        "id": "ownership",
+        "acceptance": "Review the production paths of ESM-M12/M13 and MOD-A1 through A8. Shared semantic plans, ECMAScript syntax and adapter behavior each have one owner. No ad hoc JavaScript assembly remains.",
+        "task": "ownership"
+      },
+      "payload": {
+        "id": "payload",
+        "acceptance": "Compare production request counts, compressed bytes and executed work on initial loads, nested actions and transitions. Verify reuse of prepared supersets without shipping unused or empty payloads.",
+        "task": "payload"
+      },
+      "registries": {
+        "id": "registries",
+        "acceptance": "Use existing authorized release receipts and public registry metadata to match the npm and extension packages to attested artifacts. Record a blocker if publication evidence is unavailable.",
+        "task": "registries"
+      },
+      "selection": {
+        "id": "selection",
+        "acceptance": "Accept calendar = indian through IR and formatting. Confirm completions and diagnostics, including invalid values and unavailable data.",
+        "task": "selection"
+      },
+      "skeletons": {
+        "id": "skeletons",
+        "acceptance": "Cover width, numeric versus text, contextual names and combined date/time synthesis with reference cases where exact patterns are absent.",
+        "task": "skeletons"
+      },
+      "ssr": {
+        "id": "ssr",
+        "acceptance": "Concurrent SSR requests need no browser globals or client preparation. Cover arguments, namespaces, functions, forms, plurals, formatters, finite dynamic references and sparse fallback through hydration.",
+        "task": "ssr"
+      },
+      "templates": {
+        "id": "templates",
+        "acceptance": "Check common type and dependency plans, canonical runtime extraction and template output together with composed-page demand, SSR and final module integration.",
+        "task": "templates"
+      },
+      "transitions": {
+        "id": "transitions",
+        "acceptance": "SSR and hydration agree for the effective locale. Confirm initial, disabled-script, navigation, locale-switch and revisit traffic on production fixtures.",
+        "task": "transitions"
+      },
+      "weeks": {
+        "id": "weeks",
+        "acceptance": "Compare week year, week numbers and localized week wording at both ends of a Saka year and month, with distinct territory week rules.",
+        "task": "weeks"
+      },
+      "zone": {
+        "id": "zone",
+        "acceptance": "Verify named offsets, specific and generic names, ambiguous and skipped hours and historical and future rules against pinned references. Reject unknown zones.",
+        "task": "zone"
+      }
+    },
+    "discovery": [],
+    "constraints": {
+      "compiletime": {
+        "id": "compiletime",
+        "acceptance": "Use shared typed plans and canonical fragments. Inspect the emitted closure for unnecessary runtime work and data.",
+        "targets": [
+          "formatters",
+          "generated",
+          "helpers",
+          "ownership"
+        ],
+        "report": false
+      },
+      "fragments": {
+        "id": "fragments",
+        "acceptance": "Inspect readable emitted code and selected template fragments for boilerplate, raw CLDR data or runtime pattern interpretation. Retain source maps, types and observable semantics.",
+        "targets": [
+          "formatters",
+          "generated",
+          "ownership"
+        ],
+        "report": false
+      },
+      "initial": {
+        "id": "initial",
+        "acceptance": "Static SSR needs zero localization runtime and payload. Otherwise use existing JS or one preloaded self-contained page/locale closure. Prove with served HTML, sentinels, graphs, preload and browser requests, excluding locale rediscovery and separate fallback.",
+        "targets": [
+          "delivery",
+          "payload"
+        ],
+        "report": false
+      },
+      "inventory": {
+        "id": "inventory",
+        "acceptance": "Reconcile the independent inspection task and all exceptions, including registry receipts, before declaring the 369-finding audit complete.",
+        "targets": [
+          "audit",
+          "close"
+        ],
+        "report": false
+      },
+      "pushed": {
+        "id": "pushed",
+        "acceptance": "Verify the candidate matches the pushed dev SHA with successful hosted CI jobs on all required platforms. No main merge or publication.",
+        "targets": [
+          "matrix"
+        ],
+        "report": false
+      },
+      "shared": {
+        "id": "shared",
+        "acceptance": "Shared Rust plans own calendar conversion, week boundaries and selected field demand for native and ECMAScript consumers. Check agreement against independent ICU examples.",
+        "targets": [
+          "civil",
+          "generated",
+          "native",
+          "weeks"
+        ],
+        "report": false
+      },
+      "switch": {
+        "id": "switch",
+        "acceptance": "Verify HMR, preload before switching, sparse fallback, disabled scripts, cached revisits and nested requests with production traffic and executed operations, raw and compressed bytes.",
+        "targets": [
+          "payload",
+          "transitions"
+        ],
+        "report": false
+      }
+    }
+  },
   "tasks": [
     {
       "id": "cldr",
@@ -39,7 +253,6 @@
       "id": "calendars",
       "title": "Close remaining calendar and zone gaps",
       "check": "Compare the documented calendar and zone matrix with implemented cases. Verify remaining combinations across era changes, local midnight and offset transitions.",
-      "decompose": true,
       "parent": "dates"
     },
     {
@@ -63,6 +276,7 @@
       "id": "transitions",
       "title": "Verify hydration and client transitions",
       "check": "SSR and hydration agree for the effective locale. Confirm initial, disabled-script, navigation, locale-switch and revisit traffic on production fixtures.",
+      "decompose": true,
       "parent": "delivery",
       "after": [
         "closure"
@@ -147,6 +361,7 @@
       "id": "ssr",
       "title": "Verify request isolation and form parity",
       "check": "Concurrent SSR requests need no browser globals or client preparation. Cover arguments, namespaces, functions, forms, plurals, formatters, finite dynamic references and sparse fallback through hydration.",
+      "decompose": true,
       "parent": "emitter"
     },
     {
@@ -178,18 +393,21 @@
       "id": "languages",
       "title": "Review parser properties and generated contracts",
       "check": "Run formatter and parser properties, inspect generated snapshots and mappings, and verify checked JS, JSDoc, declarations and executable documentation.",
+      "decompose": true,
       "parent": "gates"
     },
     {
       "id": "consumers",
       "title": "Exercise production consumers and installed artifacts",
       "check": "Verify Vite 5–8, production SvelteKit, npm launchers and installed native and WASM VSIX integration on the candidate.",
+      "decompose": true,
       "parent": "gates"
     },
     {
       "id": "matrix",
       "title": "Verify the final cross-platform matrix",
       "check": "Use the same candidate for locked Rust workspace tests, strict Clippy, MSRV, offline packages, documentation, strict JS/TS, tsc, Vite 5–8 and SvelteKit. Require Linux, macOS and Windows results.",
+      "decompose": true,
       "finding": "a672733444873968",
       "after": [
         "gates"
@@ -258,6 +476,103 @@
           "max": 0.0
         }
       }
+    },
+    {
+      "id": "inputs",
+      "title": "Validate Indian calendar records",
+      "check": "Match calendar identities, source and artifact hashes, date symbols and append patterns with the pinned 48.2 checkout for all 765 supported locales. Confirm Hawaiian numbering exclusion.",
+      "parent": "calendars"
+    },
+    {
+      "id": "selection",
+      "title": "Expose typed calendar selection",
+      "check": "Accept calendar = indian through IR and formatting. Confirm completions and diagnostics, including invalid values and unavailable data.",
+      "parent": "calendars",
+      "after": [
+        "inputs"
+      ]
+    },
+    {
+      "id": "civil",
+      "title": "Project Indian calendar dates",
+      "check": "Check signed and related years, leap and ordinary years, local ordinal, month lengths, quarter and day against ICU including boundaries and a full leap cycle.",
+      "parent": "calendars",
+      "after": [
+        "inputs"
+      ]
+    },
+    {
+      "id": "weeks",
+      "title": "Resolve Indian week boundaries",
+      "check": "Compare week year, week numbers and localized week wording at both ends of a Saka year and month, with distinct territory week rules.",
+      "parent": "calendars",
+      "after": [
+        "civil"
+      ]
+    },
+    {
+      "id": "native",
+      "title": "Render selected calendars in previews",
+      "check": "Verify CLI previews against ICU including year zero, era literal, styles, localized digits, quarter, day and week families, invalid inputs and selected time zones.",
+      "parent": "calendars",
+      "after": [
+        "selection",
+        "weeks"
+      ]
+    },
+    {
+      "id": "generated",
+      "title": "Specialize calendar field output",
+      "check": "Check emitted JS against independent ICU results in all source paths and strict TypeScript. Inspect single-field and mixed output for unused calculations and duplicate reads, leaving other calendars unchanged.",
+      "parent": "calendars",
+      "after": [
+        "selection",
+        "weeks"
+      ]
+    },
+    {
+      "id": "era",
+      "title": "Check era transitions",
+      "check": "Compare ROC and Japanese boundaries, Buddhist, Gregorian and ISO calculations, context and week conventions across native and generated consumers with reference data.",
+      "parent": "calendars"
+    },
+    {
+      "id": "midnight",
+      "title": "Check local date changes",
+      "check": "Compare positive, negative, fractional and named zone conversions across calendar boundaries and midnight through native and generated consumers.",
+      "parent": "calendars",
+      "after": [
+        "native",
+        "generated"
+      ]
+    },
+    {
+      "id": "zone",
+      "title": "Check time-zone transitions",
+      "check": "Verify named offsets, specific and generic names, ambiguous and skipped hours and historical and future rules against pinned references. Reject unknown zones.",
+      "parent": "calendars"
+    },
+    {
+      "id": "calcontract",
+      "title": "Reconcile the calendar contract",
+      "check": "Verify documented examples, style and skeleton matrix, locale exclusions, diagnostics, field semantics and strict generated consumers for every supported policy.",
+      "parent": "calendars",
+      "after": [
+        "native",
+        "generated",
+        "era",
+        "midnight",
+        "zone"
+      ]
+    },
+    {
+      "id": "inspection",
+      "title": "Inspect the full production inventory independently of publication",
+      "check": "Map every one of the 369 findings and all architecture criteria to current production paths and evidence. Record any missing publication receipts as unresolved for the final audit.",
+      "decompose": true,
+      "after": [
+        "matrix"
+      ]
     }
   ],
   "results": {}
