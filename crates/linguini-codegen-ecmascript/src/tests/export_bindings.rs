@@ -298,6 +298,7 @@ fn sdk_source_functions_cannot_redeclare_selected_iso_helpers() {
         ),
         ("daysInGregorianMonth", ", time_zone = \"+05:30\""),
         ("readDateInput", ", time_zone = \"Europe/Berlin\""),
+        ("zoneMarchDay", ", time_zone = \"Europe/Berlin\""),
         ("dateTimestamp", ", time_zone = \"Europe/Berlin\""),
     ] {
         let schema_source = "root(value: Date)\n";

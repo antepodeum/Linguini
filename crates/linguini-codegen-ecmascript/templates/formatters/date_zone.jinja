@@ -1,7 +1,5 @@
-{% from "formatters/date_zone_history" import march_day, search -%}
+{% from "formatters/date_zone_history" import search -%}
 {% macro recurrence(rule, indent) -%}
-{{ indent }}const year = date.getUTCFullYear();
-{{ indent }}const march = {{ march_day() }};
 {% for name, transition in [('start', rule.start), ('end', rule.end)] %}
 {{ indent }}const {{ name }}Anchor = march{% if transition.march_anchor %} + {{ transition.march_anchor }}{% endif %};
 {% if transition.last_week %}
@@ -16,13 +14,13 @@
 {% if changes|length > 2 %}const {{ name }}_transitions = [{{ initial }}{% for change in changes %}, {{ change.time }}, {{ change.offset }}{% endfor %}];
 {% endif %}/**
  * @param {number} timestamp
-{% if recurring %} * @param {Date} date
+{% if recurring %} * @param {number{{ " | undefined" if recurring.first is not none }}} march
 {% endif %} * @returns {number}
  */
-function {{ name }}(timestamp{% if recurring %}, date{% endif %}) {
+function {{ name }}(timestamp{% if recurring %}, march{% endif %}) {
 {% if not scaled_history %}  const unixSeconds = timestamp / 1000;
 {% endif %}{% if recurring %}{% if recurring.first is none %}{{ recurrence(recurring, '  ') }}
-{% else %}  if ({% if scaled_history %}timestamp >= {{ recurring.first_milliseconds }}{% else %}unixSeconds >= {{ recurring.first }}{% endif %}) {
+{% else %}  if (march !== undefined) {
 {% if scaled_history %}    const unixSeconds = timestamp / 1000;
 {% endif %}{{ recurrence(recurring, '    ') }}
   }

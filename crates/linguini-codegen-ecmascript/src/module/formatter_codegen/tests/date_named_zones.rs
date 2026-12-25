@@ -85,7 +85,7 @@ console.log([1710053999999, 1710054000000].map(t => [{short}(t), {long}(t)].join
 
 #[test]
 fn generic_zone_labels_share_only_observable_changes() {
-    let requests = ["vvvv", "Hmvvvv"].map(|skeleton| {
+    let requests = ["vvvv", "Hmvvvv", "yMdvvvv"].map(|skeleton| {
         request(
             IrFormatterKind::Date,
             &[("skeleton", skeleton), ("time_zone", "Europe/Berlin")],
@@ -104,7 +104,24 @@ fn generic_zone_labels_share_only_observable_changes() {
     let source = formatter_data_declaration("en", &requests, true);
     assert_eq!(source.matches("Central European Time (Germany)").count(), 1);
     assert_eq!(source.matches("_starts = [").count(), 1);
-    let [label, clock] = requests.each_ref().map(formatter_binding);
+    let [label, clock, civil] = requests.each_ref().map(formatter_binding);
+    assert_eq!(source.matches("function zoneMarchDay(").count(), 1);
+    assert_eq!(
+        execute(&format!(
+            r#"{source}
+for (const input of [0, Date.UTC(1996, 0), Date.UTC(2024, 9, 27), Date.UTC(2100, 0)]) {{
+  for (const format of [{label}, {clock}, {civil}]) {{
+    const date = new Date(input);
+    let reads = 0;
+    date.getUTCFullYear = () => {{ reads++; return Date.prototype.getUTCFullYear.call(date); }};
+    const result = format(date);
+    if (reads !== Number(input !== 0 || format === {civil})) throw Error(result + ': ' + reads);
+    if (input === Date.UTC(1996, 0) && format === {clock}) console.log(result);
+  }}
+}}"#
+        )),
+        "01:00 Central European Time"
+    );
     // At the Unix epoch Berlin had no nearby daylight-saving transition.
     assert_eq!(
         execute(&format!("{generic}\nconsole.log({label}(0));")),
@@ -204,11 +221,15 @@ fn named_zone_lookups_are_shared_and_unused_lookups_are_eliminated() {
 {source}
 const sample = new Date('2024-03-10T07:00:00.123Z');
 let reads = 0;
+let years = 0;
+sample.getUTCFullYear = () => {{ years++; return 2024; }};
 const timestamp = sample.getTime();
 sample.getTime = () => {{ reads++; return timestamp; }};
-console.log([{clock}(sample), {date}(sample), {fixed}(sample), reads].join('|'));
+const historic = new Date(0);
+historic.getUTCFullYear = () => {{ throw Error("history needs no year"); }};
+console.log([{clock}(sample), years, {date}(sample), years, {fixed}(sample), reads, {clock}(historic)].join('|'));
 "#
         )),
-        "03:00|3/10/2024|02:00:00|3"
+        "03:00|1|3/10/2024|2|02:00:00|3|19:00"
     );
 }

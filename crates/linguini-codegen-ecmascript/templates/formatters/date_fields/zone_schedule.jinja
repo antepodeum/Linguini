@@ -1,1 +1,1 @@
-{{ name }}(timestamp{% if needs_year %}, date{% endif %})
+{{ name }}(timestamp{% if recurring %}, {% if later is not none %}timestamp < {{ later }} ? undefined : {% endif %}march{% endif %})

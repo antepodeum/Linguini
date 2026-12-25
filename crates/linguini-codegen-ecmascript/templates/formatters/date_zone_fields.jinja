@@ -1,5 +1,5 @@
 {% if zone.cutoff is defined %}  const offsetSeconds = timestamp < {{ zone.cutoff }} ? {{ zone.before }} : {{ zone.after }};
-{% else %}  const offsetSeconds = {{ zone.binding }}(timestamp{% if zone.needs_year %}, date{% endif %});
+{% else %}  const offsetSeconds = {{ zone.binding }}(timestamp{% if zone.recurring %}, {% if zone.later is not none %}timestamp < {{ zone.later }} ? undefined : {% endif %}march{% endif %});
 {% endif -%}
 {% if clock.offset.day or clock.offset.hours or clock.offset.minute or clock.offset.second or clock.julian_day %}  const localTimestamp = timestamp + offsetSeconds * 1000;
   const localDay = Math.floor(localTimestamp / 86400000);
@@ -8,8 +8,7 @@
 {% endif %}{% if clock.offset.minute %}  const minutes = Math.floor(localTime / 60000) % 60;
 {% endif %}{% if clock.offset.second %}  const seconds = Math.floor(localTime / 1000) % 60;
 {% endif %}{% if clock.offset.weekday %}  const weekday = ((localDay + 4) % 7 + 7) % 7;
-{% endif %}{% if clock.offset.civil %}  let extendedYear = date.getUTCFullYear();
-  let month = date.getUTCMonth();
+{% endif %}{% if clock.offset.civil %}  let month = date.getUTCMonth();
   let day = date.getUTCDate() + localDay - Math.floor(timestamp / 86400000);
 {% if clock.offset.forward %}  if (day > 28 && day > daysInGregorianMonth(extendedYear, month)) {
     day = 1;

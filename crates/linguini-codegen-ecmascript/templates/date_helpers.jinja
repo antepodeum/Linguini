@@ -105,3 +105,12 @@ function daysInGregorianMonth(year, month) {
     : (month === 3 || month === 5 || month === 8 || month === 10 ? 30 : 31);
 }
 {% endif -%}
+{% if march|default(false) %}
+/**
+ * @param {number} year
+ * @returns {number} UTC day of March 1 relative to the Unix epoch.
+ */
+function zoneMarchDay(year) {
+  return year * 365 + Math.floor(year / 4) - Math.floor(year / 100) + Math.floor(year / 400) - 719468;
+}
+{% endif -%}

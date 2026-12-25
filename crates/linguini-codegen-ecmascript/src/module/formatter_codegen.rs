@@ -121,6 +121,7 @@ pub(super) fn formatter_data_declaration(
         output.push_str(&crate::templates::render(
             "date_helpers",
             context! {
+                march => date_tables.march,
                 padding => date_helpers.padding, month_days => date_helpers.month_days,
                 timestamp => date_helpers.timestamp, date_coercion => date_helpers.date_coercion,
             },
@@ -181,6 +182,7 @@ struct DateHelperRequirements {
 
 #[derive(Default)]
 struct DateTables {
+    march: bool,
     symbols: std::collections::BTreeMap<String, Vec<&'static str>>,
     zones: Vec<(linguini_codegen::ZoneOffsetPlan, String)>,
     schedules: Vec<(linguini_codegen::ZoneNameSchedule, String)>,
@@ -300,12 +302,14 @@ fn project_date_parts(
     let fields = &plan.fields;
     let shifted_fields = plan.offset_fields();
     let offset = offset_context(plan, false);
+    let march = date_zone::March::for_plan(plan);
+    shared_tables.march |= march.is_some();
     let (zone, mut zone_source) = plan
         .zone_offsets
         .as_ref()
         .map(|plan| {
             let (values, source) =
-                date_zone::share_offset_binding(plan, name, &mut shared_tables.zones);
+                date_zone::share_offset_binding(plan, march, name, &mut shared_tables.zones);
             (Some(values), source)
         })
         .unwrap_or_default();
@@ -377,12 +381,9 @@ fn project_date_parts(
         || plan.parts.iter().any(|part| matches!(part, linguini_codegen::DateFormatPart::Field(field) if field.kind == Field::WeekYear && field.width > 1));
     let japanese = helpers.japanese;
     let milliseconds_in_day = fields.contains(&Field::MillisecondOfDay);
-    let needs_schedule_year = plan.parts.iter().any(|part| {
-        matches!(part, linguini_codegen::DateFormatPart::ZoneSchedule(schedule) if schedule.cycle.is_some())
-    });
     let clock = context! {
-        offset,
-        uses_date => needs_schedule_year || fields.len() > usize::from(julian_day) || plan.zone_offsets.as_ref().is_some_and(|offsets| offsets.recurring.is_some()),
+        offset, march => march.map(|anchor| context! {from => anchor.from}),
+        uses_date => march.is_some() || fields.len() > usize::from(julian_day),
         julian_day,
         julian_day_epoch => linguini_codegen::JULIAN_DAY_UNIX_EPOCH,
         timestamp_offset => i64::from(plan.utc_offset.minutes().unsigned_abs()) * 60_000,
@@ -436,6 +437,7 @@ fn project_date_parts(
             linguini_codegen::DateFormatPart::ZoneSchedule(schedule) => {
                 let expression = date_zone::schedule(
                     schedule,
+                    march,
                     name,
                     &mut shared_tables.schedules,
                     &mut zone_source,

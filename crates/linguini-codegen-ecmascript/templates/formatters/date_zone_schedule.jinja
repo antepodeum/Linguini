@@ -1,4 +1,4 @@
-{% from "formatters/date_zone_history" import march_day, search -%}
+{% from "formatters/date_zone_history" import search -%}
 const {{ name }}_labels = [{% for label in labels %}{{ label|js }}{{ ", " if not loop.last }}{% endfor %}];
 {% if changes|length > 2 %}const {{ name }}_history = [{{ initial }}{% for time, slot in changes %}, {{ time }}, {{ slot }}{% endfor %}];
 {% endif %}{% if cycle %}{% if cycle.starts is defined %}const {{ name }}_starts = [{{ cycle.starts|join(", ") }}];
@@ -7,13 +7,11 @@ const {{ name }}_labels = [{% for label in labels %}{{ label|js }}{{ ", " if not
 {% endfor %}];
 {% endif %}{% endif %}/**
  * @param {number} timestamp
-{% if cycle %} * @param {Date} date
+{% if cycle %} * @param {number | undefined} march
 {% endif %} * @returns {string}
  */
-function {{ name }}(timestamp{% if cycle %}, date{% endif %}) {
-{% if cycle %}  if (timestamp >= {{ cycle.from }}) {
-    const year = date.getUTCFullYear();
-    const march = {{ march_day() }};
+function {{ name }}(timestamp{% if cycle %}, march{% endif %}) {
+{% if cycle %}  if (march !== undefined) {
     const weekday = (march + 4) % 7;
     const seconds = timestamp / 1000 - march * 86400;
 {% if cycle.starts is defined %}    const start = {{ name }}_starts[weekday];

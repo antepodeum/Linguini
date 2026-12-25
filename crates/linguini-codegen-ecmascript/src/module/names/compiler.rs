@@ -36,6 +36,7 @@ pub(super) fn inline_name(name: &str) -> bool {
                 | "dateTimestamp"
                 | "validateDateFields"
                 | "daysInGregorianMonth"
+                | "zoneMarchDay"
                 | "throwInvalidDate"
                 | "getWeekYear"
                 | "japaneseEra"

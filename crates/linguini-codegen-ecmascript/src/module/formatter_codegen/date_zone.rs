@@ -3,8 +3,41 @@
 use linguini_codegen::{RecurringTransition, ZoneNameCycle, ZoneNameSchedule, ZoneOffsetPlan};
 use minijinja::{context, Value};
 
+/// Offset and label recurrences can begin on different dates. Compute their
+/// common March anchor only once and only after the first recurrence starts.
+#[derive(Clone, Copy)]
+pub(super) struct March {
+    pub from: Option<i64>,
+}
+
+impl March {
+    pub fn for_plan(plan: &linguini_codegen::DatePatternPlan) -> Option<Self> {
+        let offsets = plan.zone_offsets.as_ref().and_then(|zone| zone.recurring);
+        let labels = plan.parts.iter().filter_map(|part| match part {
+            linguini_codegen::DateFormatPart::ZoneSchedule(schedule) => {
+                schedule.cycle.as_ref().map(|cycle| Some(cycle.from))
+            }
+            _ => None,
+        });
+        offsets
+            .into_iter()
+            .map(|rule| rule.first_second)
+            .chain(labels)
+            .min()
+            .map(|start| Self {
+                from: start.map(|s| s * 1000),
+            })
+    }
+
+    fn later(self, seconds: i64) -> Option<i64> {
+        let start = seconds * 1000;
+        (Some(start) != self.from).then_some(start)
+    }
+}
+
 pub(super) fn share_offset_binding(
     plan: &ZoneOffsetPlan,
+    march: Option<March>,
     formatter: &str,
     shared: &mut Vec<(ZoneOffsetPlan, String)>,
 ) -> (Value, String) {
@@ -28,7 +61,10 @@ pub(super) fn share_offset_binding(
             (name, source)
         };
     (
-        context! { binding, needs_year => plan.recurring.is_some() },
+        context! {
+            binding, recurring => plan.recurring.is_some(),
+            later => plan.recurring.and_then(|rule| march?.later(rule.first_second?)),
+        },
         source,
     )
 }
@@ -43,7 +79,6 @@ fn render_offset_lookup(name: &str, plan: &ZoneOffsetPlan) -> String {
         };
         context! {
             first => rule.first_second, wraps_year => rule.daylight_wraps_year,
-            first_milliseconds => rule.first_second.map(|seconds| seconds * 1000),
             standard => rule.standard_seconds, daylight => rule.daylight_seconds,
             start => transition(rule.start), end => transition(rule.end),
         }
@@ -95,12 +130,11 @@ fn annual_changes(cycle: &ZoneNameCycle) -> Value {
         }
         _ => None,
     });
-    let from = cycle.from * 1000;
     let initial = cycle.initial;
     if let Some((_, duration, alternate)) = windows[0] {
         if windows.iter().all(|row| matches!(row, Some((_, width, label)) if *width == duration && *label == alternate)) {
             let starts = windows.map(|window| window.unwrap().0);
-            return context! {from, initial, starts, duration, alternate};
+            return context! {initial, starts, duration, alternate};
         }
     }
     let rows = cycle.changes.each_ref().map(|row| {
@@ -108,11 +142,12 @@ fn annual_changes(cycle: &ZoneNameCycle) -> Value {
             .flat_map(|&(time, slot)| [time, slot as i64])
             .collect::<Vec<_>>()
     });
-    context! {from, initial, rows}
+    context! {initial, rows}
 }
 
 pub(super) fn schedule(
     plan: &ZoneNameSchedule,
+    march: Option<March>,
     formatter: &str,
     shared: &mut Vec<(ZoneNameSchedule, String)>,
     source: &mut String,
@@ -138,7 +173,7 @@ pub(super) fn schedule(
         &shared.last().unwrap().1
     };
     crate::templates::DateFragment::ZoneSchedule
-        .render(context! {name, needs_year => plan.cycle.is_some()})
+        .render(context! {name, recurring => plan.cycle.is_some(), later => plan.cycle.as_ref().and_then(|cycle| march?.later(cycle.from))})
         .trim_end()
         .to_owned()
 }
