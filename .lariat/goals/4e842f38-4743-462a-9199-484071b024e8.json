@@ -39,6 +39,11 @@
         "acceptance": "Resolve layouts, components, shared functions and bounded dynamic references, including sparse fallback. Reject unbounded access without broadening the catalog.",
         "task": "closure"
       },
+      "composed": {
+        "id": "composed",
+        "acceptance": "Trace layouts, children, reexports, imported functions, aliases and namespace reads to exact records in real built pages. Compare app imports and payload inventories including source maps and conflicting keys.",
+        "task": "composed"
+      },
       "consumers": {
         "id": "consumers",
         "acceptance": "Verify Vite 5–8, production SvelteKit, npm launchers and installed native and WASM VSIX integration on the candidate.",
@@ -49,10 +54,20 @@
         "acceptance": "Measure current production output and attribute repeated conversions, arrays, slices and temporary records. Preserve observable coercion order and lazy branch behavior.",
         "task": "cost"
       },
+      "deferred": {
+        "id": "deferred",
+        "acceptance": "Exercise default, named and mixed declarations, direct and nested imports, cycles, conditional aliases, receivers and side effects with preloading on and off. Verify lazy records are absent initially, selected exactly when called and prepared once without changing module identity.",
+        "task": "deferred"
+      },
       "era": {
         "id": "era",
         "acceptance": "Compare ROC and Japanese boundaries, Buddhist, Gregorian and ISO calculations, context and week conventions across native and generated consumers with reference data.",
         "task": "era"
+      },
+      "finite": {
+        "id": "finite",
+        "acceptance": "Exercise finite dynamic keys and nested paths, inherited messages with effective locale formatters, and invalid or unbounded access. Verify imports, execution and diagnostics without a fallback catalog.",
+        "task": "finite"
       },
       "formatters": {
         "id": "formatters",
@@ -69,6 +84,11 @@
         "acceptance": "Prove emitted helpers, plural categories and locale data match the transitive requirements of real composed pages. Shared operations are deduplicated and absent on unrelated routes.",
         "task": "helpers"
       },
+      "initialpage": {
+        "id": "initialpage",
+        "acceptance": "Use built-server and browser observations to reconcile the exact dependency graph with HTML, preload headers and requests on initial hydrated, live, prerender and CSR-disabled pages. Repeat with scripts disabled and active, including layout overrides.",
+        "task": "initialpage"
+      },
       "inputs": {
         "id": "inputs",
         "acceptance": "Match calendar identities, source and artifact hashes, date symbols and append patterns with the pinned 48.2 checkout for all 765 supported locales. Confirm Hawaiian numbering exclusion.",
@@ -78,6 +98,11 @@
         "id": "inspection",
         "acceptance": "Map every one of the 369 findings and all architecture criteria to current production paths and evidence. Record any missing publication receipts as unresolved for the final audit.",
         "task": "inspection"
+      },
+      "integrations": {
+        "id": "integrations",
+        "acceptance": "Inspect supported Vite 5–8, Svelte, SvelteKit, React and Vue fixture builds and inventory. Test independent imports, route ownership and no-message paths. Check adapter boundaries and reject unsafe escapes. Cover available version matrices without rewriting workspace installs.",
+        "task": "integrations"
       },
       "languages": {
         "id": "languages",
@@ -269,7 +294,6 @@
       "id": "closure",
       "title": "Trace transitive message demand",
       "check": "Resolve layouts, components, shared functions and bounded dynamic references, including sparse fallback. Reject unbounded access without broadening the catalog.",
-      "decompose": true,
       "parent": "delivery"
     },
     {
@@ -573,10 +597,121 @@
       "after": [
         "matrix"
       ]
+    },
+    {
+      "id": "composed",
+      "title": "Resolve composed page imports",
+      "check": "Trace layouts, children, reexports, imported functions, aliases and namespace reads to exact records in real built pages. Compare app imports and payload inventories including source maps and conflicting keys.",
+      "parent": "closure"
+    },
+    {
+      "id": "finite",
+      "title": "Bound dynamic keys and sparse fallback",
+      "check": "Exercise finite dynamic keys and nested paths, inherited messages with effective locale formatters, and invalid or unbounded access. Verify imports, execution and diagnostics without a fallback catalog.",
+      "parent": "closure"
+    },
+    {
+      "id": "deferred",
+      "title": "Preserve lazy export ownership",
+      "check": "Exercise default, named and mixed declarations, direct and nested imports, cycles, conditional aliases, receivers and side effects with preloading on and off. Verify lazy records are absent initially, selected exactly when called and prepared once without changing module identity.",
+      "parent": "closure"
+    },
+    {
+      "id": "integrations",
+      "title": "Compare integration boundaries",
+      "check": "Inspect supported Vite 5–8, Svelte, SvelteKit, React and Vue fixture builds and inventory. Test independent imports, route ownership and no-message paths. Check adapter boundaries and reject unsafe escapes. Cover available version matrices without rewriting workspace installs.",
+      "parent": "closure"
+    },
+    {
+      "id": "initialpage",
+      "title": "Observe the first page response",
+      "check": "Use built-server and browser observations to reconcile the exact dependency graph with HTML, preload headers and requests on initial hydrated, live, prerender and CSR-disabled pages. Repeat with scripts disabled and active, including layout overrides.",
+      "parent": "closure",
+      "after": [
+        "composed",
+        "finite",
+        "deferred",
+        "integrations"
+      ]
     }
   ],
   "results": {
+    "attestations": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "calcontract": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "calendars": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "civil": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "cldr": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "dates": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "era": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "generated": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "inputs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "midnight": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "native": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "registries": {
+      "result": null,
+      "blocked": true,
+      "retries": 0
+    },
+    "selection": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "skeletons": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "weeks": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "zone": {
       "result": "pass",
       "blocked": false,
       "retries": 0
