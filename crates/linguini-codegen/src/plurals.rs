@@ -157,7 +157,11 @@ impl PluralDecisionPlan {
             .iter_mut()
             .flat_map(|category| &mut category.rule.conditions)
         {
-            term.relations.drain(..guards.len());
+            if term_count == 1 {
+                guards.extend(integral::take_visible_fraction_guard(&mut term.relations));
+            } else {
+                term.relations.drain(..guards.len());
+            }
         }
         if let Some(integral_guard) = integral_guard {
             guards.insert(0, integral_guard);
@@ -658,13 +662,24 @@ mod tests {
             .flat_map(|category| &category.rule.conditions)
             .flat_map(|term| &term.relations)
             .all(|relation| relation.expression.operand == Operand::I));
-        for locale in ["en", "ja"] {
-            assert!(PluralDecisionPlan::for_rules(
-                &linguini_cldr::built_in_plural_rules(locale).unwrap()
-            )
-            .guards
-            .is_empty());
-        }
+        let english =
+            PluralDecisionPlan::for_rules(&linguini_cldr::built_in_plural_rules("en").unwrap());
+        assert_eq!(
+            english.guards,
+            linguini_cldr::parse_plural_rule("v = 0")
+                .unwrap()
+                .conditions[0]
+                .relations
+        );
+        assert_eq!(
+            english.categories[0].rule,
+            linguini_cldr::parse_plural_rule("i = 1").unwrap()
+        );
+        assert!(PluralDecisionPlan::for_rules(
+            &linguini_cldr::built_in_plural_rules("ja").unwrap()
+        )
+        .guards
+        .is_empty());
         let requirements = PluralRequirements::for_rules(&rules);
         assert_eq!(requirements.integer_tail_digits(), Some(2));
         assert_eq!(requirements.operands(), [Operand::V, Operand::I]);

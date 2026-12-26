@@ -1,14 +1,14 @@
 {% if constant_numeric_result %}  if (typeof value === "number") throwInvalidPluralNumber();
-{% elif native_fractional_other %}  if (typeof value === "number" && !Number.isInteger(value)) {
+{% elif native_fractional_other and not native_integer_value %}  if (typeof value === "number" && !Number.isInteger(value)) {
     if (!Number.isFinite(value)) throwInvalidPluralNumber();
     return "other";
   }
-{% else %}  if (typeof value === "number" && !Number.isFinite(value)) throwInvalidPluralNumber();
+{% elif not native_integer_value %}  if (typeof value === "number" && !Number.isFinite(value)) throwInvalidPluralNumber();
 {% endif %}  const source = String(value).trim();
 {# Signs have no effect on plural operands. Only native number strings use signed e/E
    notation. Authored compact decimals use c followed by an unsigned exponent. #}
 {%- set mantissa = '[+-]?(\\d+)(?:\\.(\\d*))?' -%}
-{% if constant_numeric_result %}  const match = /^{{ mantissa }}(?:c(\d+))?$/.exec(source);
+{% if constant_numeric_result or native_integer_value %}  const match = /^{{ mantissa }}(?:c(\d+))?$/.exec(source);
 {% else %}  const match = typeof value === "number"
     ? /^{{ mantissa }}(?:[eE]([+-]?\d+))?$/.exec(source)
     : /^{{ mantissa }}(?:c(\d+))?$/.exec(source);

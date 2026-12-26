@@ -458,3 +458,32 @@ fn zero_visible_fraction_guards_select_only_the_required_integer_suffix() {
     }
     execute(&script);
 }
+
+#[test]
+fn bounded_whole_number_rules_skip_text_conversion_for_native_counts() {
+    let mut script = String::from("import assert from 'node:assert/strict';\n");
+    for locale in ["en", "de", "nl", "sv"] {
+        let rules = built_in_plural_rules(locale).unwrap();
+        let generated = generate_plural_function_with_visibility("classify", &rules, false);
+        assert!(!generated.contains("visibleFractionDigits"), "{locale}");
+        assert!(!generated.contains("[eE]"), "{locale}");
+        script.push_str(&format!(r#"{{
+{generated}
+const original = globalThis.String;
+const exec = RegExp.prototype.exec;
+try {{
+  globalThis.String = RegExp.prototype.exec = () => {{ throw Error("unexpected conversion"); }};
+  for (const n of [-1, 1]) assert.equal(classify(n), 'one');
+  for (const n of [-0, 0, 2, 1.01, Number.MIN_VALUE, Number.MAX_VALUE]) assert.equal(classify(n), 'other');
+  for (const n of [NaN, Infinity, -Infinity]) assert.throws(() => classify(n), RangeError);
+}} finally {{
+  globalThis.String = original;
+  RegExp.prototype.exec = exec;
+}}
+for (const n of ['-01', '0.1c1', '0.01c2', '1.c0', 1n]) assert.equal(classify(n), 'one');
+for (const n of ['1.0', '1c1', '0.10c1', '0c8191']) assert.equal(classify(n), 'other');
+for (const n of ['1e0', '1c8192', '1c-1']) assert.throws(() => classify(n), RangeError);
+}}"#));
+    }
+    execute(&script);
+}

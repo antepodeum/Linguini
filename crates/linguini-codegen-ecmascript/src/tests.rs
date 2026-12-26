@@ -213,8 +213,11 @@ for (const output of modules) {
   assert.equal(output.label, 'Brand');
   assert.equal(output.render('entry', 1), 'Brand');
   assert.equal(output.render({item: 'entry', count: 2}), 'Brand');
-  // Raw numeric plural operands still require their normal input conversion.
-  assert.deepEqual(conversions.splice(0), [1, 2]);
+  // English compares native counts directly. User-provided conversions stay observable.
+  assert.deepEqual(conversions.splice(0), []);
+  const count = {toString() { return '1'; }};
+  assert.equal(output.render('entry', count), 'Brand');
+  assert.deepEqual(conversions.splice(0), [count]);
   const hints = [];
   const raw = {[Symbol.toPrimitive](hint) { hints.push(hint); return 'Caller'; }};
   assert.equal(output.payload(raw), 'Caller');

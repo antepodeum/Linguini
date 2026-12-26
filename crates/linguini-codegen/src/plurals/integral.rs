@@ -22,6 +22,17 @@ pub(super) fn requires_zero(relation: &Relation) -> bool {
             .all(|range| range.start == 0 && range.end == 0)
 }
 
+/// Even a single conjunction can reject visible fractions before constructing i.
+pub(super) fn take_visible_fraction_guard(relations: &mut Vec<Relation>) -> Option<Relation> {
+    if !relations.iter().any(|r| r.expression.operand == Operand::I) {
+        return None;
+    }
+    let index = relations
+        .iter()
+        .position(|r| r.expression.operand == Operand::V && requires_zero(r))?;
+    Some(relations.remove(index))
+}
+
 /// Zero significant fraction digits (or a zero fraction value) also admits 1.00.
 pub(super) fn significant_fraction_zero(relation: &Relation) -> bool {
     matches!(

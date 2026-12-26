@@ -129,6 +129,13 @@ fn generate_plural_plan(
     let numbers = NumericOperands::for_requirements(&requirements);
     let native_integer_modulus =
         suffix_modulus.filter(|_| integer_tail_digits.is_some_and(|digits| digits <= 15));
+    // With no visible fraction, only bounded comparisons of i can safely
+    // use a native number directly, even beyond the safe integer range.
+    let native_integer_value = no_visible_fraction
+        && plan.guards.is_empty()
+        && requirements.operands() == [Operand::I]
+        && requirements.moduli().is_empty()
+        && numbers.integer;
     let native_fractional_other = integral_guard || no_visible_fraction;
     let mut defined_moduli = Vec::new();
     let mut bindings = operands::Bindings::new(
@@ -178,7 +185,11 @@ fn generate_plural_plan(
                     .iter()
                     .flat_map(|condition| &condition.relations),
             );
-            let operands = bindings.emit(&requirements, false);
+            let operands = if native_integer_value {
+                String::new()
+            } else {
+                bindings.emit(&requirements, false)
+            };
             let moduli = take_moduli(&requirements);
             let test = predicate::rule(&entry.rule, |relation| {
                 relation_test(relation, integer_tail_digits, numbers, false)
@@ -189,7 +200,9 @@ fn generate_plural_plan(
     crate::templates::render(
         "plural",
         context! {
-            name => function_name, exported, categories, guards, fallback, constant_numeric_result, integral_guard, no_visible_fraction, native_integer_modulus, native_fractional_other, integer_input,
+            name => function_name, exported, categories, guards, fallback,
+            constant_numeric_result, integral_guard, no_visible_fraction,
+            native_integer_modulus, native_integer_value, native_fractional_other, integer_input,
         },
     )
 }
