@@ -485,7 +485,7 @@ finishes after navigation cannot publish into the incoming page. Superseded chan
 to the current locale after preparation; destroying controls invalidates their pending changes.
 The framework-neutral `createLocaleControl` accepts an optional `getRequestIdentity` callback
 for other integrations. SvelteKit supplies it automatically, and SSR does not read it.
-For an in-place language preview, import `{ l, setLocale }` from `"$linguini"`.
+For an in-place language preview, import `{ l, setLocale, locales }` from `"$linguini"`.
 This setter prepares the current page’s messages and updates reactive text. The URL and
 saved language stay unchanged. For a language picker that navigates or persists the choice,
 create controls with your routing policy. `$lib/linguini` in the examples below is the
@@ -561,9 +561,8 @@ return targets. Without a return path it uses a safe Referer or the application 
 
 ```svelte
 <script lang="ts">
-  import { l } from "$linguini";
+  import { l, locales } from "$linguini";
   import { setLocale } from "$lib/linguini";
-  import { locales } from "$linguini/locale";
 </script>
 
 <nav>

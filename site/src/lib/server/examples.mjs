@@ -34,8 +34,7 @@ form SizeWord(Size) {
 checkout = {count} {SizeWord(size)} {fruit.nom(count)}, {total}`;
 
 const sveltekitExample = `<script lang="ts">
-  import { l, setLocale } from '$linguini';
-  import { locales } from '$linguini/locale';
+  import { l, setLocale, locales } from '$linguini';
 </script>
 
 <p>

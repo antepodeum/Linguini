@@ -23,6 +23,10 @@ pub fn compile_svelte_module(host: Option<&str>) -> RenderedEcmaModule {
         "./svelte-locale.svelte.js",
         vec![EcmaNamedImport::new("setLocale", "setLocale")],
     ));
+    module.push_re_export(EcmaReExport::named(
+        "./locale.js",
+        vec![EcmaNamedImport::new("locales", "locales")],
+    ));
     module.push_import(EcmaImport::named(
         crate::runtime_module(host),
         vec![EcmaNamedImport::new(

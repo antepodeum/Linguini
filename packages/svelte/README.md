@@ -9,7 +9,13 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 export default { plugins: [linguini(), svelte()] };
 ```
 
-Import `{ l }` from `"$linguini"` in components. The plugin generates the Svelte bindings.
+Import messages, the locale list and the in-place language switcher from the same entry.
+
+```ts
+import { l, setLocale, locales, type Locale } from "$linguini";
+```
+
+The `Locale` type and `locales` tuple reflect the languages configured for your project.
 For editor support, use the [TypeScript paths](../vite/README.md) with the Svelte entry.
 For SvelteKit use the [Kit adapter](../sveltekit/README.md) instead.
 

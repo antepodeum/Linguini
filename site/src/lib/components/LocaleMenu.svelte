@@ -1,6 +1,6 @@
 <script lang="ts">
   import { ChevronDown, Globe2 } from '@lucide/svelte';
-  import { locales, type Locale } from '$linguini/locale';
+  import { locales, type Locale } from '$linguini';
   import { linguini, setLocale } from '$lib/linguini';
 
   let { label }: { label: string } = $props();

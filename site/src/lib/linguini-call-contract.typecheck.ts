@@ -1,4 +1,4 @@
-import { l } from "$linguini";
+import { l, locales, setLocale, type Locale } from "$linguini";
 import type { Fruit, Size } from "$linguini/locales/en";
 
 declare const fruit: Fruit;
@@ -6,6 +6,11 @@ declare const size: Size;
 declare const count: number;
 declare const amount: number;
 declare const date: string;
+
+const first: Locale = locales[0];
+void setLocale(first);
+// @ts-expect-error locale entries preserve the project's literal union
+const unknown: Locale = "invalid";
 
 // Existing positional calls remain source-compatible.
 l.main.playground.sentence(fruit, size, count, amount, date);
