@@ -34,6 +34,11 @@
         "acceptance": "Inspect and execute static value and call consumers against reactive and switchable controls. Require direct bindings where known. Identify and remove avoidable locale or payload lookups, wrappers, dispatch and allocations. Measure per-render and per-switch work and preserve shared typed plans, canonical output, readability, SSR and observable order.",
         "task": "bindings"
       },
+      "bundlecheck": {
+        "id": "bundlecheck",
+        "acceptance": "Verify the pushed source builds and executes Vite core, Svelte, Vue, React and Kit production contracts on all four majors. Match hosted job steps and logs to the candidate. Require exact demand, real module ownership and unsupported-shape diagnostics.",
+        "task": "bundlecheck"
+      },
       "calcontract": {
         "id": "calcontract",
         "acceptance": "Verify documented examples, style and skeleton matrix, locale exclusions, diagnostics, field semantics and strict generated consumers for every supported policy.",
@@ -99,15 +104,30 @@
         "acceptance": "Exercise default, named and mixed declarations, direct and nested imports, cycles, conditional aliases, receivers and side effects with preloading on and off. Verify lazy records are absent initially, selected exactly when called and prepared once without changing module identity.",
         "task": "deferred"
       },
+      "docgate": {
+        "id": "docgate",
+        "acceptance": "Run migration guard, documented syntax/config, runnable code blocks, application examples and packaged/offline crate contracts. Check docs match actual APIs, unsupported cases, scope and installed package names.",
+        "task": "docgate"
+      },
       "emitpaths": {
         "id": "emitpaths",
         "acceptance": "Inventory the Rust output paths and templates for physical messages, semantic forms/functions, namespace/barrel, locale/runtime/global/bundler entries and Svelte facades. Inspect emitted syntax for ad hoc bodies, checked-in implementation copies and TS branches. Check ownership, mappings, identity, readability, CLDR specialization and typed fragment selection. Fix defects and rerun affected emitter and mapping checks.",
         "task": "emitpaths"
       },
+      "emittedparity": {
+        "id": "emittedparity",
+        "acceptance": "Compare a real compiled schema and locales across ordinary, physical, tree-shaken composed SSR and hydrated output. Confirm used imports, function and form identity, signatures, transitive helpers, no fallback catalog or client interpretation. Reconcile MOD-A4/A5/A8, strict tsc, sourcemaps and public module contracts on the final implementation.",
+        "task": "emittedparity"
+      },
       "era": {
         "id": "era",
         "acceptance": "Compare ROC and Japanese boundaries, Buddhist, Gregorian and ISO calculations, context and week conventions across native and generated consumers with reference data.",
         "task": "era"
+      },
+      "extensions": {
+        "id": "extensions",
+        "acceptance": "On the pushed revision require all native targets and universal VSIX packaging checks with actual supported installed Extension Host runs, WASM and automatic fallback. Inspect logs and distinguish packaging-only platforms from executed smoke tests. Use CI for this matrix per user instruction.",
+        "task": "extensions"
       },
       "finite": {
         "id": "finite",
@@ -134,6 +154,11 @@
         "acceptance": "Check emitted JS against independent ICU results in all source paths and strict TypeScript. Inspect single-field and mixed output for unused calculations and duplicate reads, leaving other calendars unchanged.",
         "task": "generated"
       },
+      "generatedgate": {
+        "id": "generatedgate",
+        "acceptance": "Inspect current and retained historical fixtures separately. Run checked JavaScript, declarations, strict NodeNext/Bundler no-allowJs consumers, JSDoc, generated runtime, source-map and tsc integration checks including watch and references. Check artifact cleanliness.",
+        "task": "generatedgate"
+      },
       "helperclosure": {
         "id": "helperclosure",
         "acceptance": "Inspect numeric, compact, currency, date, week, digit and zone closures for unused or duplicated helpers, data and adapters. Compare single and merged formatter consumers and pages including dynamic and nested loads. Address unnecessary repeated argument metadata across physical leaves where this can be done without inflated transfer or side effects.",
@@ -148,6 +173,11 @@
         "id": "helpers",
         "acceptance": "Prove emitted helpers, plural categories and locale data match the transitive requirements of real composed pages. Shared operations are deduplicated and absent on unrelated routes.",
         "task": "helpers"
+      },
+      "hostedcandidate": {
+        "id": "hostedcandidate",
+        "acceptance": "Check workflow conclusion, all job and relevant step conclusions, actual per-OS workspace results, Rust minimum, source parity, crate archives, API checks, runtime, TypeScript, Vite, site, npm and Extension Host logs against the candidate. Explain skips or reruns, and fail if any required result is absent.",
+        "task": "hostedcandidate"
       },
       "initialpage": {
         "id": "initialpage",
@@ -179,10 +209,20 @@
         "acceptance": "Run formatter and parser properties, inspect generated snapshots and mappings, and verify checked JS, JSDoc, declarations and executable documentation.",
         "task": "languages"
       },
+      "launchers": {
+        "id": "launchers",
+        "acceptance": "Inspect real hosted npm package installation and execution results, binary identity, packaging, lock and launcher tests for every supported native target on the candidate. Cross-check common loader and npm names locally.",
+        "task": "launchers"
+      },
       "linkedhelpers": {
         "id": "linkedhelpers",
         "acceptance": "Rebuild supported consumers. Inspect delivered code, source map modes, ownership and execution in production, SSR, prerender and hydration across Vite versions. Prove constant-only and unrelated routes omit all formatter, plural and inactive locale helpers. Measure any retained implementation overhead.",
         "task": "linkedhelpers"
+      },
+      "localcandidate": {
+        "id": "localcandidate",
+        "acceptance": "Compare HEAD, remote and tracked working changes to the candidate. Verify the selected full-profile task IDs exactly once, including locked tests, strict lint, packaged offline docs, checked JS and consumer contracts. Identify the two delegated extension tasks explicitly.",
+        "task": "localcandidate"
       },
       "matrix": {
         "id": "matrix",
@@ -274,6 +314,11 @@
         "acceptance": "Accept calendar = indian through IR and formatting. Confirm completions and diagnostics, including invalid values and unavailable data.",
         "task": "selection"
       },
+      "sitecheck": {
+        "id": "sitecheck",
+        "acceptance": "Run native generation, site tests, checks, production build, SSR/hydration, no-JS and actual graph and browser checks using the current output. Check observed script and message counts, locale transitions and exact dependency ownership.",
+        "task": "sitecheck"
+      },
       "skeletons": {
         "id": "skeletons",
         "acceptance": "Cover width, numeric versus text, contextual names and combined date/time synthesis with reference cases where exact patterns are absent.",
@@ -289,6 +334,11 @@
         "acceptance": "Observe an actual switch on each supported localized chunk-lab URL in static and live Kit, including region tags, a return and a cross-page transition. Compare language, rendered native copy, navigation data and selected payload requests. Confirm no request for previously prepared code.",
         "task": "switching"
       },
+      "syntaxgate": {
+        "id": "syntaxgate",
+        "acceptance": "Run locked offline workspace and strict Clippy on the candidate. Confirm actual syntax, quoting, escapes, raw and multiline semantics, property/idempotence, typed option validation and completion, Unicode/source positions and pinned CLDR parity. Investigate failures and skips.",
+        "task": "syntaxgate"
+      },
       "templates": {
         "id": "templates",
         "acceptance": "Check common type and dependency plans, canonical runtime extraction and template output together with composed-page demand, SSR and final module integration.",
@@ -303,6 +353,11 @@
         "id": "transitions",
         "acceptance": "SSR and hydration agree for the effective locale. Confirm initial, disabled-script, navigation, locale-switch and revisit traffic on production fixtures.",
         "task": "transitions"
+      },
+      "typeddecisions": {
+        "id": "typeddecisions",
+        "acceptance": "Inspect the shared typed requirements, direct and transitive slice planners and expression/dispatch selection. Test functional and form dispatch through canonical fragments, single coercion, observed-selector diagnostics, no unreachable branches, template ownership and no second TS source.",
+        "task": "typeddecisions"
       },
       "typepaths": {
         "id": "typepaths",
@@ -620,7 +675,6 @@
       "id": "templates",
       "title": "Verify the shared template backend (P2-1)",
       "check": "Check common type and dependency plans, canonical runtime extraction and template output together with composed-page demand, SSR and final module integration.",
-      "decompose": true,
       "finding": "98f5bf2a624f158b",
       "after": [
         "emitter"
@@ -645,21 +699,18 @@
       "id": "languages",
       "title": "Review parser properties and generated contracts",
       "check": "Run formatter and parser properties, inspect generated snapshots and mappings, and verify checked JS, JSDoc, declarations and executable documentation.",
-      "decompose": true,
       "parent": "gates"
     },
     {
       "id": "consumers",
       "title": "Exercise production consumers and installed artifacts",
       "check": "Verify Vite 5–8, production SvelteKit, npm launchers and installed native and WASM VSIX integration on the candidate.",
-      "decompose": true,
       "parent": "gates"
     },
     {
       "id": "matrix",
       "title": "Verify the final cross-platform matrix",
       "check": "Use the same candidate for locked Rust workspace tests, strict Clippy, MSRV, offline packages, documentation, strict JS/TS, tsc, Vite 5–8 and SvelteKit. Require Linux, macOS and Windows results.",
-      "decompose": true,
       "finding": "a672733444873968",
       "after": [
         "gates"
@@ -990,6 +1041,72 @@
       "title": "Verify each message shape from server evaluation to hydration",
       "check": "Map ESM-A3 and MOD-A5 message classes to real generated direct calls, framework SSR, prerender and hydrated pages. Cover simple and nested values, positional and named arguments, callable references and functions, forms, plurals, formatter families, bounded dynamic reads, sparse fallback and lazy calls. Assert request-locale text against independent expected results, preserving hydration, isolation, switching and HMR.",
       "parent": "ssr"
+    },
+    {
+      "id": "typeddecisions",
+      "title": "Check typed template and dispatch selection",
+      "check": "Inspect the shared typed requirements, direct and transitive slice planners and expression/dispatch selection. Test functional and form dispatch through canonical fragments, single coercion, observed-selector diagnostics, no unreachable branches, template ownership and no second TS source.",
+      "parent": "templates"
+    },
+    {
+      "id": "emittedparity",
+      "title": "Compare consuming paths for the same generated plans",
+      "check": "Compare a real compiled schema and locales across ordinary, physical, tree-shaken composed SSR and hydrated output. Confirm used imports, function and form identity, signatures, transitive helpers, no fallback catalog or client interpretation. Reconcile MOD-A4/A5/A8, strict tsc, sourcemaps and public module contracts on the final implementation.",
+      "parent": "templates"
+    },
+    {
+      "id": "syntaxgate",
+      "title": "Verify parser, diagnostics and formatter properties",
+      "check": "Run locked offline workspace and strict Clippy on the candidate. Confirm actual syntax, quoting, escapes, raw and multiline semantics, property/idempotence, typed option validation and completion, Unicode/source positions and pinned CLDR parity. Investigate failures and skips.",
+      "parent": "languages"
+    },
+    {
+      "id": "generatedgate",
+      "title": "Check JavaScript, declarations and mapping corpora",
+      "check": "Inspect current and retained historical fixtures separately. Run checked JavaScript, declarations, strict NodeNext/Bundler no-allowJs consumers, JSDoc, generated runtime, source-map and tsc integration checks including watch and references. Check artifact cleanliness.",
+      "parent": "languages"
+    },
+    {
+      "id": "docgate",
+      "title": "Execute published contracts and documentation",
+      "check": "Run migration guard, documented syntax/config, runnable code blocks, application examples and packaged/offline crate contracts. Check docs match actual APIs, unsupported cases, scope and installed package names.",
+      "parent": "languages"
+    },
+    {
+      "id": "bundlecheck",
+      "title": "Verify framework consumers on Vite 5–8",
+      "check": "Verify the pushed source builds and executes Vite core, Svelte, Vue, React and Kit production contracts on all four majors. Match hosted job steps and logs to the candidate. Require exact demand, real module ownership and unsupported-shape diagnostics.",
+      "parent": "consumers"
+    },
+    {
+      "id": "sitecheck",
+      "title": "Verify the production site on the same candidate",
+      "check": "Run native generation, site tests, checks, production build, SSR/hydration, no-JS and actual graph and browser checks using the current output. Check observed script and message counts, locale transitions and exact dependency ownership.",
+      "parent": "consumers"
+    },
+    {
+      "id": "launchers",
+      "title": "Verify installed npm launchers across native platforms",
+      "check": "Inspect real hosted npm package installation and execution results, binary identity, packaging, lock and launcher tests for every supported native target on the candidate. Cross-check common loader and npm names locally.",
+      "parent": "consumers"
+    },
+    {
+      "id": "extensions",
+      "title": "Verify native and WASM extension hosts in CI",
+      "check": "On the pushed revision require all native targets and universal VSIX packaging checks with actual supported installed Extension Host runs, WASM and automatic fallback. Inspect logs and distinguish packaging-only platforms from executed smoke tests. Use CI for this matrix per user instruction.",
+      "parent": "consumers"
+    },
+    {
+      "id": "localcandidate",
+      "title": "Reconcile all local profile tasks against the candidate tree",
+      "check": "Compare HEAD, remote and tracked working changes to the candidate. Verify the selected full-profile task IDs exactly once, including locked tests, strict lint, packaged offline docs, checked JS and consumer contracts. Identify the two delegated extension tasks explicitly.",
+      "parent": "matrix"
+    },
+    {
+      "id": "hostedcandidate",
+      "title": "Reconcile the hosted build and installed integrations against the same SHA",
+      "check": "Check workflow conclusion, all job and relevant step conclusions, actual per-OS workspace results, Rust minimum, source parity, crate archives, API checks, runtime, TypeScript, Vite, site, npm and Extension Host logs against the candidate. Explain skips or reruns, and fail if any required result is absent.",
+      "parent": "matrix"
     }
   ],
   "results": {
@@ -1009,6 +1126,11 @@
       "retries": 0
     },
     "bindings": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "bundlecheck": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1058,6 +1180,11 @@
       "blocked": false,
       "retries": 0
     },
+    "consumers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "conversions": {
       "result": "pass",
       "blocked": false,
@@ -1088,7 +1215,17 @@
       "blocked": false,
       "retries": 0
     },
+    "docgate": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "emitpaths": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "emittedparity": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1099,6 +1236,11 @@
       "retries": 0
     },
     "era": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "extensions": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1123,7 +1265,17 @@
       "blocked": false,
       "retries": 0
     },
+    "gates": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "generated": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "generatedgate": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1139,6 +1291,11 @@
       "retries": 0
     },
     "helpers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "hostedcandidate": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1163,7 +1320,27 @@
       "blocked": false,
       "retries": 0
     },
+    "languages": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "launchers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "linkedhelpers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "localcandidate": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "matrix": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1253,6 +1430,11 @@
       "blocked": false,
       "retries": 0
     },
+    "sitecheck": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "skeletons": {
       "result": "pass",
       "blocked": false,
@@ -1268,12 +1450,27 @@
       "blocked": false,
       "retries": 0
     },
+    "syntaxgate": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "templates": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "temporal": {
       "result": "pass",
       "blocked": false,
       "retries": 0
     },
     "transitions": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "typeddecisions": {
       "result": "pass",
       "blocked": false,
       "retries": 0
