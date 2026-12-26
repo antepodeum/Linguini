@@ -1821,6 +1821,10 @@ self-referential namespace type; the public export names and value types remain 
 
 ### Editor and build-time highlighting
 
+Use the LSP diagnostic `code` to identify a problem independently of its wording.
+Parse errors use `linguini.syntax`. Semantic diagnostics carry the analyzer's code,
+such as `linguini.incomplete_match` for missing branches.
+
 The `linguini-lsp` crate separates protocol handlers and compiler semantics from host services.
 Native stdio uses filesystem discovery and Tokio scheduling. Embedders can supply saved files
 through `MemoryWorkspace`, then call its `service` method with an `LspScheduler`. Both hosts use

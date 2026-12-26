@@ -382,6 +382,8 @@ fn parse_diagnostics(
                 format!("{source_kind} {category} error: {}", error.message),
                 error.span,
             )
+            .with_code("linguini.syntax")
+            .with_category(linguini_analyzer::DiagnosticCategory::Syntax)
         })
         .collect()
 }

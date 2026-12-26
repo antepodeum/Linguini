@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Editor diagnostic filters
+
+Update filters that matched broad LSP codes such as `linguini.duplicate`.
+The editor now forwards the analyzer's code, for example `linguini.duplicate_message`
+or `linguini.duplicate_parameter`. Parse errors still use `linguini.syntax`.
+
 ## Local declarations
 
 If a locale file declares a name and then uses `override` for the same name,

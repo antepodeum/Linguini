@@ -20,9 +20,11 @@ fn diagnostics_report_schema_parse_errors() {
     let diagnostics = diagnostics(&document);
 
     assert!(
-        diagnostics
-            .iter()
-            .any(|diagnostic| diagnostic.message.contains("schema syntax error")),
+        diagnostics.iter().any(
+            |diagnostic| diagnostic.message.contains("schema syntax error")
+                && diagnostic.code == "linguini.syntax"
+                && diagnostic.category == linguini_analyzer::DiagnosticCategory::Syntax
+        ),
         "{diagnostics:#?}"
     );
 }

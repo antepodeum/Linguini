@@ -128,9 +128,7 @@ pub(crate) fn to_lsp_diagnostic_with_workspace(
             linguini_analyzer::DiagnosticSeverity::Warning => DiagnosticSeverity::WARNING,
             linguini_analyzer::DiagnosticSeverity::Advice => DiagnosticSeverity::HINT,
         }),
-        code: Some(NumberOrString::String(
-            diagnostic_code(diagnostic).to_owned(),
-        )),
+        code: Some(NumberOrString::String(diagnostic.code.to_owned())),
         source: Some("linguini".to_owned()),
         message,
         related_information: (!related_information.is_empty()).then_some(related_information),
@@ -241,21 +239,6 @@ fn normalize_non_overlapping(mut edits: Vec<TextEdit>) -> Option<Vec<TextEdit>> 
     Some(edits)
 }
 
-fn diagnostic_code(diagnostic: &AnalyzerDiagnostic) -> &'static str {
-    let message = diagnostic.message.as_str();
-    if message.contains("syntax error") {
-        "linguini.syntax"
-    } else if message.contains("missing") {
-        "linguini.missing"
-    } else if message.contains("unknown") {
-        "linguini.unknown"
-    } else if message.contains("duplicate") {
-        "linguini.duplicate"
-    } else {
-        "linguini.semantic"
-    }
-}
-
 fn quick_fix_group_title(title: &str) -> String {
     let mut output = String::new();
     let mut in_code = false;
@@ -362,13 +345,19 @@ mod tests {
         let document = LinguiniDocument::new("file:///shop.lgs", "linguini-schema", "item\nitem\n");
         let diagnostic =
             AnalyzerDiagnostic::error("duplicate schema declaration `item`", Span::new(5, 9))
+                .with_code("linguini.duplicate_schema_declaration")
                 .with_note("names must be unique")
                 .with_related(Span::new(0, 4), "first declaration");
 
         let diagnostic = to_lsp_diagnostic(&document, &diagnostic);
 
         assert!(diagnostic.message.contains("Note: names must be unique"));
-        assert!(diagnostic.code.is_some());
+        assert_eq!(
+            diagnostic.code,
+            Some(tower_lsp_server::lsp_types::NumberOrString::String(
+                "linguini.duplicate_schema_declaration".into()
+            ))
+        );
         assert_eq!(
             diagnostic
                 .related_information
