@@ -1,0 +1,307 @@
+{
+  "id": "5a60f8ec-1da7-43cc-8f45-7e2f4fdee5af",
+  "title": "Optimize Svelte delivery across Benchmark Bloom metrics",
+  "acceptance": "Real performance wins across the eight Svelte metrics in both modes on the same Bloom methodology. Report ties, variance, correctness, and any remaining blockers honestly.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": true,
+  "accepted": false,
+  "prerequisites": [
+    "d80e5173-f625-4198-9ef9-f78c1dadccd3"
+  ],
+  "inputs": "97c037c9ba21ac431e73669f6fdce6904900e7fb007a7d28b67595217e49fba1",
+  "scope": {
+    "requirements": {
+      "imports": {
+        "id": "imports",
+        "acceptance": "Check literal message pruning and compare physical bundle bytes for combined vs split imports and omitted locales. Update examples and displayed site snippet, keep existing consumers working.",
+        "task": "imports"
+      },
+      "loading": {
+        "id": "loading",
+        "acceptance": "Reduce avoidable request and evaluation cost on first load in real Svelte applications. Preserve active-locale isolation, route correctness and full translations.",
+        "task": "loading"
+      },
+      "locales": {
+        "id": "locales",
+        "acceptance": "Support named locales from $linguini with typed completions and preserved subpaths. Verify strict TypeScript and runtime on Svelte, SvelteKit and plain Vite.",
+        "task": "locales"
+      },
+      "metric0": {
+        "id": "metric0",
+        "acceptance": "Verify Library in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+        "task": "metric0"
+      },
+      "metric1": {
+        "id": "metric1",
+        "acceptance": "Verify Component in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+        "task": "metric1"
+      },
+      "metric2": {
+        "id": "metric2",
+        "acceptance": "Verify Page in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+        "task": "metric2"
+      },
+      "metric3": {
+        "id": "metric3",
+        "acceptance": "Verify Unused locales in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+        "task": "metric3"
+      },
+      "metric4": {
+        "id": "metric4",
+        "acceptance": "Verify Other pages in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+        "task": "metric4"
+      },
+      "metric5": {
+        "id": "metric5",
+        "acceptance": "Verify Page load in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+        "task": "metric5"
+      },
+      "metric6": {
+        "id": "metric6",
+        "acceptance": "Verify Hydration in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+        "task": "metric6"
+      },
+      "metric7": {
+        "id": "metric7",
+        "acceptance": "Verify Locale switch in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+        "task": "metric7"
+      },
+      "proof": {
+        "id": "proof",
+        "acceptance": "Use pinned upstream probes with unchanged workload, content checks, same-host paired timing and versioned artifacts, compare pre/post and retain regressions and noise.",
+        "task": "proof"
+      },
+      "publish": {
+        "id": "publish",
+        "acceptance": "Verify updated rankings, ranges, modes and ties against raw observations, truthful limitations, no cherry picking, no probe changes, browser validation and no generated build artifacts committed.",
+        "task": "publish"
+      },
+      "size": {
+        "id": "size",
+        "acceptance": "Reduce library, component, page or off-route costs wherever possible in actual production output. Keep public typing, message content and loading contracts.",
+        "task": "size"
+      },
+      "switching": {
+        "id": "switching",
+        "acceptance": "Eliminate unnecessary state work and delays without speculative locale fetches or early completion. Test active change, concurrent navigation and post-switch content.",
+        "task": "switching"
+      },
+      "trace": {
+        "id": "trace",
+        "acceptance": "Trace entry, message imports, HTTP waterfall, startup marks and switch path for both modes. Capture valid baseline rankings and distinguish mandatory work from avoidable cost.",
+        "task": "trace"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "trace",
+      "title": "Profile the Svelte workload",
+      "check": "Trace entry, message imports, HTTP waterfall, startup marks and switch path for both modes. Capture valid baseline rankings and distinguish mandatory work from avoidable cost."
+    },
+    {
+      "id": "loading",
+      "title": "Improve locale startup",
+      "check": "Reduce avoidable request and evaluation cost on first load in real Svelte applications. Preserve active-locale isolation, route correctness and full translations.",
+      "after": [
+        "trace"
+      ]
+    },
+    {
+      "id": "switching",
+      "title": "Reduce locale switch work",
+      "check": "Eliminate unnecessary state work and delays without speculative locale fetches or early completion. Test active change, concurrent navigation and post-switch content.",
+      "after": [
+        "trace"
+      ]
+    },
+    {
+      "id": "size",
+      "title": "Minimize shipped translation code",
+      "check": "Reduce library, component, page or off-route costs wherever possible in actual production output. Keep public typing, message content and loading contracts.",
+      "after": [
+        "trace"
+      ]
+    },
+    {
+      "id": "proof",
+      "title": "Rebuild and remeasure production apps",
+      "check": "Use pinned upstream probes with unchanged workload, content checks, same-host paired timing and versioned artifacts, compare pre/post and retain regressions and noise.",
+      "after": [
+        "loading",
+        "switching",
+        "size"
+      ]
+    },
+    {
+      "id": "metric0",
+      "title": "Compare library",
+      "check": "Verify Library in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "metric1",
+      "title": "Compare component",
+      "check": "Verify Component in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "metric2",
+      "title": "Compare page",
+      "check": "Verify Page in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "metric3",
+      "title": "Compare unused locales",
+      "check": "Verify Unused locales in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "metric4",
+      "title": "Compare other pages",
+      "check": "Verify Other pages in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "metric5",
+      "title": "Compare page load",
+      "check": "Verify Page load in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "metric6",
+      "title": "Compare hydration",
+      "check": "Verify Hydration in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "metric7",
+      "title": "Compare locale switch",
+      "check": "Verify Locale switch in static and dynamic against every measured same-mode library. Target first place or tied first in each. Record losses explicitly and keep unachieved wins open.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "Show current measured results",
+      "check": "Verify updated rankings, ranges, modes and ties against raw observations, truthful limitations, no cherry picking, no probe changes, browser validation and no generated build artifacts committed.",
+      "after": [
+        "proof"
+      ]
+    },
+    {
+      "id": "locales",
+      "title": "Expose locales on the adapter entry",
+      "check": "Support named locales from $linguini with typed completions and preserved subpaths. Verify strict TypeScript and runtime on Svelte, SvelteKit and plain Vite."
+    },
+    {
+      "id": "imports",
+      "title": "Verify root imports in production",
+      "check": "Check literal message pruning and compare physical bundle bytes for combined vs split imports and omitted locales. Update examples and displayed site snippet, keep existing consumers working.",
+      "after": [
+        "locales"
+      ]
+    }
+  ],
+  "results": {
+    "imports": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "loading": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "metric0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "metric1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "metric2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "metric3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "metric4": {
+      "result": null,
+      "blocked": true,
+      "retries": 0
+    },
+    "metric5": {
+      "result": null,
+      "blocked": true,
+      "retries": 0
+    },
+    "metric6": {
+      "result": null,
+      "blocked": true,
+      "retries": 0
+    },
+    "metric7": {
+      "result": null,
+      "blocked": true,
+      "retries": 0
+    },
+    "proof": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "publish": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "size": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "switching": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "trace": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
