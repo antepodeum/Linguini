@@ -1,5 +1,18 @@
 # @antepodeum/linguini-svelte
 
+For standalone Svelte, put Linguini before Svelte in the Vite plugin list.
+
+```ts
+import linguini from "@antepodeum/linguini-svelte/vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+
+export default { plugins: [linguini(), svelte()] };
+```
+
+Import `{ l }` from `"$linguini"` in components. The plugin generates the Svelte bindings.
+For editor support, use the [TypeScript paths](../vite/README.md) with the Svelte entry.
+For SvelteKit use the [Kit adapter](../sveltekit/README.md) instead.
+
 TypeScript rune state and typed message providers. Svelte compiles the built `.svelte.js`
 module for the consuming application. Server locale reads use request context; mutable
 client locale state is never used to select a server request locale.

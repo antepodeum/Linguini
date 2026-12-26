@@ -11,6 +11,18 @@ export interface HandleOptions {
   switchRoute?: LocaleSwitchRouteOptions;
 }
 
+/** Bind SSR preload and root data to the same request-local payload selection. */
+export function createServer<Locale extends string>(
+  web: LinguiniWebLocale<Locale>,
+  options: HandleOptions = {},
+) {
+  const select = options.getPagePayload ?? getPagePayload;
+  return {
+    handle: createHandle(web, { ...options, getPagePayload: select }),
+    load: createLoad<Locale>({ getPagePayload: select }),
+  };
+}
+
 export function createHandle<Locale extends string>(web: LinguiniWebLocale<Locale>, options: HandleOptions = {}): Handle {
   if (web.options.locale.sources.length === 1 && web.options.locale.sources[0] === 'local-storage') {
     throw new TypeError('SvelteKit SSR requires a server-readable locale source');

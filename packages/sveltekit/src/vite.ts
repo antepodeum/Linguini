@@ -135,6 +135,10 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
   }, () => !compilation || !!coverage);
   return [core,loader,entry,nodes,deferredImports(() => compilation,target => hosts.get(target) ?? '',() => pageRoots,() => coverage), {
     name: 'linguini-sveltekit-pages',
+    config() {
+      // Kit virtual imports and Svelte runes both need the SSR transform pipeline.
+      return { ssr: { noExternal: ['@antepodeum/linguini-sveltekit', '@antepodeum/linguini-svelte'] } };
+    },
     configResolved(value) { config = value; },
     buildStart() {resetDemand();},
     resolveId(id) {

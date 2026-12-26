@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {createWebLocaleI18n,pathLocale,cookieLocale,localStorageLocale} from '@antepodeum/linguini-web';
 import {isRedirect} from '@sveltejs/kit';
-import {createReroute} from '../dist/index.js';
-import {createHandle,createLoad} from '../dist/server.js';
+import {createI18n,createReroute} from '../dist/index.js';
+import {createHandle,createLoad,createServer} from '../dist/server.js';
 
 const runtime = {locales:['en','fr','ar'],baseLocale:'en',getTextDirection:locale=>locale==='ar'?'rtl':'ltr',
   get createLinguini(){throw Error('Hooks must not read message catalogs');},
@@ -170,4 +170,37 @@ test('page payload selection is request-local metadata and navigation data does 
     {routeId:'/page',locale:'fr'},
     {routeId:'/page',locale:'fr'},
   ], 'handle and load share one selection per request');
+});
+
+test('minimal setup uses paths and shares one selection per server request', async () => {
+  const {web, reroute} = createI18n(runtime);
+  assert.deepEqual(web.options.locale.sources, ['path']);
+  assert.equal(reroute(event('/fr/cart')), '/cart');
+  const selected = [];
+  const {handle, load} = createServer(web, {
+    async getPagePayload({locale}) {
+      selected.push(locale);
+      return {url: '/' + locale + '.js'};
+    },
+  });
+  await Promise.all(['fr', 'ar'].map(async locale => {
+    const request = {...event('/' + locale + '/cart'), route: {id: '/cart'}};
+    await handle({event: request, resolve: async event => {
+      const {linguini} = await load(event);
+      assert.equal(linguini.locale, locale);
+      assert.equal(linguini.payload.url, '/' + locale + '.js');
+      return new Response();
+    }});
+    assert.deepEqual(request.cookieWrites, []);
+  }));
+  assert.deepEqual(selected.sort(), ['ar', 'fr']);
+});
+
+test('explicit locale policy replaces the path default', () => {
+  const {web} = createI18n(runtime, {
+    routing: {localePrefix: 'never'},
+    locale: {sources: [cookieLocale()]},
+  }, environment);
+  assert.deepEqual(web.options.locale.sources, ['cookie']);
+  assert.equal(web.options.environment.base, '/app');
 });

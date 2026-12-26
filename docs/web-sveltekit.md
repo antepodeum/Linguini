@@ -43,9 +43,66 @@ import { defineConfig } from "vite";
 import linguini from "@antepodeum/linguini-sveltekit/vite";
 
 export default defineConfig({
-  plugins: [linguini({ buildOnStart: true }), sveltekit()],
+  plugins: [linguini(), sveltekit()],
 });
 ```
+
+## Minimal SvelteKit setup
+
+Add the generated aliases to the existing Kit configuration so the editor and Vite resolve
+the same files. Keep any existing aliases alongside them.
+
+```js
+// svelte.config.js
+import { linguiniAliases } from "@antepodeum/linguini-sveltekit/vite";
+
+export default { kit: { alias: await linguiniAliases() } };
+```
+
+For URL-based language selection, share the locale metadata between the hooks. The base
+language uses `/` and other languages use a prefix such as `/ru`. No cookie is required.
+
+```ts
+// src/lib/i18n.ts
+import { createI18n } from "@antepodeum/linguini-sveltekit";
+import * as locale from "$linguini/locale.js";
+
+export const { web, reroute } = createI18n(locale);
+```
+
+```ts
+// src/lib/i18n.server.ts
+import { createServer } from "@antepodeum/linguini-sveltekit/server";
+import { web } from "./i18n.js";
+
+export const { handle, load } = createServer(web);
+```
+
+Re-export the hooks and server loader in their Kit entry points.
+
+| File | Contents |
+| --- | --- |
+| `src/hooks.ts` | `export { reroute } from "$lib/i18n";` |
+| `src/hooks.server.ts` | `export { handle } from "$lib/i18n.server";` |
+| `src/routes/+layout.server.ts` | `export { load } from "$lib/i18n.server";` |
+
+```ts
+// src/routes/+layout.ts
+import { createClientLoad } from "@antepodeum/linguini-sveltekit/load";
+
+export const load = createClientLoad();
+```
+
+Use `<html lang="%linguini.lang%" dir="%linguini.dir%">` in `src/app.html`.
+Import `{ l }` from `"$linguini"` in components. Run `svelte-kit sync` after adding aliases.
+
+For a base path, pass `{ base }` from `$app/paths` as the third argument of `createI18n`.
+The second argument accepts web options, including explicit locale sources. Pass server-only
+options to `createServer(web, options)` to customize cookie writes, switching or payload
+selection. If an app already has hooks, compose the functions with those hooks instead of
+replacing them.
+
+## Build and delivery
 
 The adapter prepares the native Svelte import/type bindings and keeps exact message selection,
 source maps, watch, and HMR in the shared Vite core. Direct native builds use
@@ -183,7 +240,7 @@ import {
   createWebRouting, createWebLocaleI18n, pathLocale, cookieLocale, requestLanguage,
 } from "@antepodeum/linguini-web";
 import type { LinguiniWebRoutingOptions } from "@antepodeum/linguini-web";
-import * as locale from "$lib/generated/linguini/locale.js";
+import * as locale from "$linguini/locale.js";
 
 const policy = {
   routing: { localePrefix: "except-default", canonical: "redirect" },
@@ -323,7 +380,7 @@ export const reroute = createReroute(web);
 ```ts
 // src/routes/+layout.server.ts
 import { createLoad, getPagePayload } from "@antepodeum/linguini-sveltekit/server";
-import type { Locale } from "$lib/generated/linguini/locale.js";
+import type { Locale } from "$linguini/locale.js";
 
 export const load = createLoad<Locale>({ getPagePayload });
 ```
@@ -344,7 +401,7 @@ This follows [SvelteKit's load dependency rules](https://svelte.dev/docs/kit/loa
 // src/app.d.ts
 import type { LinguiniLocaleRequestContext } from "@antepodeum/linguini-web";
 import type { SerializedLinguiniContext } from "@antepodeum/linguini-sveltekit";
-import type { Locale } from "$lib/generated/linguini/locale.js";
+import type { Locale } from "$linguini/locale.js";
 
 declare global {
   namespace App {
@@ -380,7 +437,7 @@ to `/fr/shop/` without an extra redirect.
 ```ts
 // src/routes/+layout.ts
 import { createClientLoad } from "@antepodeum/linguini-sveltekit/load";
-import type { Locale } from "$lib/generated/linguini/locale.js";
+import type { Locale } from "$linguini/locale.js";
 
 export const load = createClientLoad<Locale>();
 export const trailingSlash = "never";
@@ -443,7 +500,7 @@ import {
   localizeLinkHref as localizeSafeLink,
   type LinkLocalizationAttributes,
 } from "@antepodeum/linguini-web";
-import * as state from "$lib/generated/linguini/svelte-locale.svelte.js";
+import * as state from "$linguini/svelte-locale.svelte.js";
 import { web } from "./linguini-web";
 
 export const linguini = createControls(web, state);
@@ -467,7 +524,7 @@ when the application uses request-local origins. Alternate links preserve locale
 
 ```svelte
 <script lang="ts">
-  import { l } from "$lib/generated/linguini/svelte";
+  import { l } from "$linguini";
 </script>
 
 <h1>{l.home.title}</h1>
@@ -475,7 +532,7 @@ when the application uses request-local origins. Alternate links preserve locale
 
 ```svelte
 <script lang="ts">
-  import { l } from "$lib/generated/linguini/svelte";
+  import { l } from "$linguini";
   import { localizeHref } from "$lib/linguini";
 </script>
 
@@ -498,9 +555,9 @@ return targets. Without a return path it uses a safe Referer or the application 
 
 ```svelte
 <script lang="ts">
-  import { l } from "$lib/generated/linguini/svelte";
+  import { l } from "$linguini";
   import { setLocale } from "$lib/linguini";
-  import { locales } from "$lib/generated/linguini/locale";
+  import { locales } from "$linguini/locale";
 </script>
 
 <nav>
@@ -556,7 +613,7 @@ passed as a value; it is never stored in shared mutable server state.
 
 ```ts
 import type { PageServerLoad } from "./$types";
-import { prepareLinguini, createLinguini } from "$lib/generated/linguini/index.js";
+import { prepareLinguini, createLinguini } from "$linguini/index.js";
 
 export const load: PageServerLoad = async ({ locals }) => {
   const context = locals.linguini;
@@ -598,7 +655,7 @@ export const reroute: Reroute = async event =>
 ```ts
 // src/routes/+layout.server.ts
 import type { LayoutServerLoad } from "./$types";
-import type { Locale } from "$lib/generated/linguini/locale.js";
+import type { Locale } from "$linguini/locale.js";
 import { createLoad, getPagePayload } from "@antepodeum/linguini-sveltekit/server";
 import { appLoad } from "$lib/server/app-load";
 

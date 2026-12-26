@@ -108,7 +108,7 @@ function writeDocumentedSvelteKitExample(blocks, root, projectRoot) {
 function writeWebGuideExample(blocks, root, projectRoot) {
   const sourcePath = "docs/web-sveltekit.md";
   const expected = blocks.filter(
-    (block) => block.sourcePath === sourcePath && ["html", "svelte", "ts"].includes(block.language),
+    (block) => block.sourcePath === sourcePath && ["html", "svelte", "ts", "js"].includes(block.language),
   );
   const consumed = new Set();
   const select = (language, includes) => {
@@ -120,7 +120,7 @@ function writeWebGuideExample(blocks, root, projectRoot) {
     const block = select(language, includes);
     const destination = join(projectRoot, relativePath);
     mkdirSync(dirname(destination), { recursive: true });
-    writeFileSync(destination, relativePath === "vite.config.ts" ? block.source.replace("buildOnStart: true", "buildOnStart: false") : block.source);
+    writeFileSync(destination, relativePath === "vite.config.ts" ? block.source.replace("linguini()", "linguini({ buildOnStart: false })") : block.source);
   };
 
   const baseConfig = findUniqueBlock(blocks, {
@@ -164,10 +164,10 @@ function writeWebGuideExample(blocks, root, projectRoot) {
     join(projectRoot, "package.json"),
     '{"private":true,"type":"module","dependencies":{"@antepodeum/linguini-vite":"file:placeholder"}}\n',
   );
-  writeFileSync(
-    join(projectRoot, "svelte.config.js"),
-    'import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";\n\nexport default { preprocess: vitePreprocess() };\n',
-  );
+  writeBlock("svelte.config.js", "js", ["linguiniAliases"]);
+  writeBlock("src/lib/i18n.ts", "ts", ["// src/lib/i18n.ts", "createI18n"]);
+  writeBlock("src/lib/i18n.server.ts", "ts", ["// src/lib/i18n.server.ts", "createServer"]);
+  writeBlock("src/lib/minimal-load.ts", "ts", ["export const load = createClientLoad();"]);
   writeFileSync(
     join(projectRoot, "tsconfig.json"),
     '{"extends":"./.svelte-kit/tsconfig.json","compilerOptions":{"allowJs":true,"checkJs":true,"strict":true}}\n',
@@ -176,7 +176,7 @@ function writeWebGuideExample(blocks, root, projectRoot) {
 
   writeBlock("src/routes/+layout.ts", "ts", ["trailingSlash", '"never"']);
   writeBlock("src/routes/+layout.svelte", "svelte", ["<!-- src/routes/+layout.svelte -->", "htmlAttrs"]);
-  writeBlock("vite.config.ts", "ts", ["defineConfig", "buildOnStart", "sveltekit()"]);
+  writeBlock("vite.config.ts", "ts", ["defineConfig", "linguini()", "sveltekit()"]);
   writeBlock("src/lib/linguini-web.ts", "ts", ["// src/lib/linguini-web.ts", "createRequestWeb"]);
   writeBlock("src/lib/linguini.ts", "ts", ["// src/lib/linguini.ts", "createControls"]);
   writeBlock("src/hooks.server.ts", "ts", ["export const handle = createHandle"]);

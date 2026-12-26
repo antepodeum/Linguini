@@ -6,9 +6,15 @@ Configure the web runtime in application code, then create hooks with `createHan
 Cookie persistence uses SvelteKit's request cookie API automatically; `persistCookie: false`
 disables hook writes. Configure an optional endpoint with `switchRoute` in `createHandle`.
 
-The Vite adapter compiles one initial payload per composed page and locale. Pass
-`getPagePayload` to `createHandle` and the root `createLoad`; use `createClientLoad` from
-`@antepodeum/linguini-sveltekit/load` in the universal root layout. It prepares incoming
+For [a path-based setup](../../docs/web-sveltekit.md#minimal-sveltekit-setup),
+`createI18n(locale)` returns the web runtime and reroute hook. Pass that runtime to
+`createServer(web)` for the request handler and server loader. They share page payload
+selection. The lower-level `createHandle` and `createLoad` functions remain available for
+independent use.
+
+The Vite adapter compiles one initial payload per composed page and locale.
+Use `createClientLoad()` from `@antepodeum/linguini-sveltekit/load` in the universal root
+layout. It prepares incoming
 messages before page publication. The hook preloads only the selected payload for
 script-enabled clients. Server rendering does not fetch browser message files.
 
