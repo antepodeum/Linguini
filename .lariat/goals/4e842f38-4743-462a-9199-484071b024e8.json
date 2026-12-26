@@ -14,6 +14,16 @@
         "acceptance": "Check MOD-A1 through A8 ownership across compiler/CLI, shared plans, ECMAScript and thin Svelte backend, generic Vite, framework plugins and hand-written TS web/Kit packages. Verify no routing/config or generated SDK leaks, package scopes and dependency directions, public contracts, reusable framework-neutral clients, and site examples. Cross-check selected delivery and SSR evidence separately.",
         "task": "adapterpaths"
       },
+      "analysisscope": {
+        "id": "analysisscope",
+        "acceptance": "Read each original finding 98–133 and matching checklist entry at 647b160. Map individually to current analysis, diagnostics and linting sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "analysisscope"
+      },
+      "apiscope": {
+        "id": "apiscope",
+        "acceptance": "Read each checklist criterion in BUNDLE, LOCAL, CALL, TEXT, GROUP (44) at 647b160. Map individually to current bundler, repository, language and calls sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "apiscope"
+      },
       "arguments": {
         "id": "arguments",
         "acceptance": "Measure repeated and distinct parameter shapes. Reuse equal metadata only within the right output scope when beneficial. Verify positional and named arguments, own keys, getters, collisions, source maps, fallback, strict types and tree shaking. Compare raw and compressed complete consumer costs.",
@@ -28,6 +38,11 @@
         "id": "audit",
         "acceptance": "Map every original finding and architecture requirement to a final production path and current evidence. Reopen any unresolved requirement and rerun affected checks.",
         "task": "audit"
+      },
+      "backendscope": {
+        "id": "backendscope",
+        "acceptance": "Read each checklist criterion in WEB, ESM, MOD (51) at 647b160. Map individually to current backend and framework ownership sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "backendscope"
       },
       "bindings": {
         "id": "bindings",
@@ -54,6 +69,11 @@
         "acceptance": "Check signed and related years, leap and ordinary years, local ordinal, month lengths, quarter and day against ICU including boundaries and a full leap cycle.",
         "task": "civil"
       },
+      "claims": {
+        "id": "claims",
+        "acceptance": "Read each original finding 1–17 and matching checklist entry at 647b160. Map individually to current product claims and cross-cutting architecture sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "claims"
+      },
       "close": {
         "id": "close",
         "acceptance": "Every applicable requirement is verified on the final revision. No open or partial issue remains and unresolved exceptions are zero. Obtain human acceptance for the audit.",
@@ -63,6 +83,11 @@
         "id": "closure",
         "acceptance": "Resolve layouts, components, shared functions and bounded dynamic references, including sparse fallback. Reject unbounded access without broadening the catalog.",
         "task": "closure"
+      },
+      "commandscope": {
+        "id": "commandscope",
+        "acceptance": "Read each original finding 237–270 and matching checklist entry at 647b160. Map individually to current cli commands and transactions sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "commandscope"
       },
       "compact": {
         "id": "compact",
@@ -78,6 +103,11 @@
         "id": "composed",
         "acceptance": "Trace layouts, children, reexports, imported functions, aliases and namespace reads to exact records in real built pages. Compare app imports and payload inventories including source maps and conflicting keys.",
         "task": "composed"
+      },
+      "configscope": {
+        "id": "configscope",
+        "acceptance": "Read each original finding 18–39 and matching checklist entry at 647b160. Map individually to current core, paths and configuration sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "configscope"
       },
       "consumers": {
         "id": "consumers",
@@ -99,6 +129,11 @@
         "acceptance": "Repeat the measurements on real production and mixed consumers and inspect what remains. Attribute raw, gzip and Brotli differences and runtime operations to the relevant changes, verify outputs and document material size or execution tradeoffs.",
         "task": "costconsumer"
       },
+      "datahandling": {
+        "id": "datahandling",
+        "acceptance": "Read each original finding 148–183 and matching checklist entry at 647b160. Map individually to current cldr runtime and input generation sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "datahandling"
+      },
       "deferred": {
         "id": "deferred",
         "acceptance": "Exercise default, named and mixed declarations, direct and nested imports, cycles, conditional aliases, receivers and side effects with preloading on and off. Verify lazy records are absent initially, selected exactly when called and prepared once without changing module identity.",
@@ -108,6 +143,11 @@
         "id": "docgate",
         "acceptance": "Run migration guard, documented syntax/config, runnable code blocks, application examples and packaged/offline crate contracts. Check docs match actual APIs, unsupported cases, scope and installed package names.",
         "task": "docgate"
+      },
+      "editorscope": {
+        "id": "editorscope",
+        "acceptance": "Read each original finding 271–317 and matching checklist entry at 647b160. Map individually to current lsp and test support sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "editorscope"
       },
       "emitpaths": {
         "id": "emitpaths",
@@ -124,6 +164,11 @@
         "acceptance": "Compare ROC and Japanese boundaries, Buddhist, Gregorian and ISO calculations, context and week conventions across native and generated consumers with reference data.",
         "task": "era"
       },
+      "exitscope": {
+        "id": "exitscope",
+        "acceptance": "Read each checklist criterion in P0–P3 (36) and ten exit checks at 647b160. Map individually to current priority and exit criteria sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "exitscope"
+      },
       "extensions": {
         "id": "extensions",
         "acceptance": "On the pushed revision require all native targets and universal VSIX packaging checks with actual supported installed Extension Host runs, WASM and automatic fallback. Inspect logs and distinguish packaging-only platforms from executed smoke tests. Use CI for this matrix per user instruction.",
@@ -138,6 +183,11 @@
         "id": "fmtconsumer",
         "acceptance": "Build and execute ordinary, fallback, SSR and bundled mixed consumers. Match the inventories to the actual requests and inspect all formatter snapshots and used helpers for runtime CLDR interpretation, positional options or unneeded operations. Recheck strict JS and declarations.",
         "task": "fmtconsumer"
+      },
+      "formatscope": {
+        "id": "formatscope",
+        "acceptance": "Read each original finding 134–147 and matching checklist entry at 647b160. Map individually to current source formatting sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "formatscope"
       },
       "formatters": {
         "id": "formatters",
@@ -158,6 +208,11 @@
         "id": "generatedgate",
         "acceptance": "Inspect current and retained historical fixtures separately. Run checked JavaScript, declarations, strict NodeNext/Bundler no-allowJs consumers, JSDoc, generated runtime, source-map and tsc integration checks including watch and references. Check artifact cleanliness.",
         "task": "generatedgate"
+      },
+      "generatorscope": {
+        "id": "generatorscope",
+        "acceptance": "Read each original finding 184–214 and matching checklist entry at 647b160. Map individually to current ecmascript emitter and generated contracts sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "generatorscope"
       },
       "helperclosure": {
         "id": "helperclosure",
@@ -204,6 +259,11 @@
         "acceptance": "Inventory the current standalone, ordinary, physical and production page code for argument arrays, selector conversions, operands, decimal and date temporaries, slices and copied data. Identify concrete hot paths with counts and separate initialization from per-call work.",
         "task": "inventory"
       },
+      "inventorymatch": {
+        "id": "inventorymatch",
+        "acceptance": "Check one-to-one coverage of all 369 findings, 199 named criteria and ten exit items. Validate referenced source and evidence paths, distinguish unresolved items, repair actionable gaps and reopen any affected verification. Keep publication and final human acceptance open until supported.",
+        "task": "inventorymatch"
+      },
       "languages": {
         "id": "languages",
         "acceptance": "Run formatter and parser properties, inspect generated snapshots and mappings, and verify checked JS, JSDoc, declarations and executable documentation.",
@@ -224,6 +284,11 @@
         "acceptance": "Compare HEAD, remote and tracked working changes to the candidate. Verify the selected full-profile task IDs exactly once, including locked tests, strict lint, packaged offline docs, checked JS and consumer contracts. Identify the two delegated extension tasks explicitly.",
         "task": "localcandidate"
       },
+      "manualscope": {
+        "id": "manualscope",
+        "acceptance": "Read each checklist criterion in DOC (43) at 647b160. Map individually to current documentation and executable contracts sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "manualscope"
+      },
       "matrix": {
         "id": "matrix",
         "acceptance": "Use the same candidate for locked Rust workspace tests, strict Clippy, MSRV, offline packages, documentation, strict JS/TS, tsc, Vite 5–8 and SvelteKit. Require Linux, macOS and Windows results.",
@@ -233,6 +298,11 @@
         "id": "midnight",
         "acceptance": "Compare positive, negative, fractional and named zone conversions across calendar boundaries and midnight through native and generated consumers.",
         "task": "midnight"
+      },
+      "modelscope": {
+        "id": "modelscope",
+        "acceptance": "Read each original finding 60–97 and matching checklist entry at 647b160. Map individually to current schema, locale and ir sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "modelscope"
       },
       "money": {
         "id": "money",
@@ -274,6 +344,11 @@
         "acceptance": "Review the production paths of ESM-M12/M13 and MOD-A1 through A8. Shared semantic plans, ECMAScript syntax and adapter behavior each have one owner. No ad hoc JavaScript assembly remains.",
         "task": "ownership"
       },
+      "parserscope": {
+        "id": "parserscope",
+        "acceptance": "Read each original finding 40–59 and matching checklist entry at 647b160. Map individually to current syntax, lexing and recovery sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "parserscope"
+      },
       "payload": {
         "id": "payload",
         "acceptance": "Compare production request counts, compressed bytes and executed work on initial loads, nested actions and transitions. Verify reuse of prepared supersets without shipping unused or empty payloads.",
@@ -283,6 +358,11 @@
         "id": "pending",
         "acceptance": "Hold a locale payload during a cross-route switch and verify stale completions cannot publish. Check failed preparation, cancellation and retries against the live provider and controller state, including persistence and URL effects.",
         "task": "pending"
+      },
+      "pluginscope": {
+        "id": "pluginscope",
+        "acceptance": "Read each original finding 318–346 and matching checklist entry at 647b160. Map individually to current vite and vs code sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "pluginscope"
       },
       "registries": {
         "id": "registries",
@@ -324,10 +404,20 @@
         "acceptance": "Cover width, numeric versus text, contextual names and combined date/time synthesis with reference cases where exact patterns are absent.",
         "task": "skeletons"
       },
+      "specialscope": {
+        "id": "specialscope",
+        "acceptance": "Read each checklist criterion in FMT, OPT, API, DIST (25) at 647b160. Map individually to current formatting, costs, api docs and distribution sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "specialscope"
+      },
       "ssr": {
         "id": "ssr",
         "acceptance": "Concurrent SSR requests need no browser globals or client preparation. Cover arguments, namespaces, functions, forms, plurals, formatters, finite dynamic references and sparse fallback through hydration.",
         "task": "ssr"
+      },
+      "supplyscope": {
+        "id": "supplyscope",
+        "acceptance": "Read each original finding 347–369 and matching checklist entry at 647b160. Map individually to current site, docs, ci and release sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "supplyscope"
       },
       "switching": {
         "id": "switching",
@@ -363,6 +453,11 @@
         "id": "typepaths",
         "acceptance": "Trace dependencies, message signatures and all option/formatter kinds from shared types to JS/JSDoc, declarations and diagnostics. Verify one canonical implementation and matching runtime/type contracts through strict JS and strict tsc without allowJs, emit-dir relocation, build/watch and references including actual module imports.",
         "task": "typepaths"
+      },
+      "webscope": {
+        "id": "webscope",
+        "acceptance": "Read each original finding 215–236 and matching checklist entry at 647b160. Map individually to current application-owned runtime adapters sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+        "task": "webscope"
       },
       "weeks": {
         "id": "weeks",
@@ -872,7 +967,6 @@
       "id": "inspection",
       "title": "Inspect the full production inventory independently of publication",
       "check": "Map every one of the 369 findings and all architecture criteria to current production paths and evidence. Record any missing publication receipts as unresolved for the final audit.",
-      "decompose": true,
       "after": [
         "matrix"
       ]
@@ -1107,10 +1201,149 @@
       "title": "Reconcile the hosted build and installed integrations against the same SHA",
       "check": "Check workflow conclusion, all job and relevant step conclusions, actual per-OS workspace results, Rust minimum, source parity, crate archives, API checks, runtime, TypeScript, Vite, site, npm and Extension Host logs against the candidate. Explain skips or reruns, and fail if any required result is absent.",
       "parent": "matrix"
+    },
+    {
+      "id": "claims",
+      "title": "Product claims and cross-cutting architecture (1–17)",
+      "check": "Read each original finding 1–17 and matching checklist entry at 647b160. Map individually to current product claims and cross-cutting architecture sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "configscope",
+      "title": "Core, paths and configuration (18–39)",
+      "check": "Read each original finding 18–39 and matching checklist entry at 647b160. Map individually to current core, paths and configuration sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "parserscope",
+      "title": "Syntax, lexing and recovery (40–59)",
+      "check": "Read each original finding 40–59 and matching checklist entry at 647b160. Map individually to current syntax, lexing and recovery sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "modelscope",
+      "title": "Schema, locale and IR (60–97)",
+      "check": "Read each original finding 60–97 and matching checklist entry at 647b160. Map individually to current schema, locale and ir sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "analysisscope",
+      "title": "Analysis, diagnostics and linting (98–133)",
+      "check": "Read each original finding 98–133 and matching checklist entry at 647b160. Map individually to current analysis, diagnostics and linting sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "formatscope",
+      "title": "Source formatting (134–147)",
+      "check": "Read each original finding 134–147 and matching checklist entry at 647b160. Map individually to current source formatting sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "datahandling",
+      "title": "CLDR runtime and input generation (148–183)",
+      "check": "Read each original finding 148–183 and matching checklist entry at 647b160. Map individually to current cldr runtime and input generation sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "generatorscope",
+      "title": "ECMAScript emitter and generated contracts (184–214)",
+      "check": "Read each original finding 184–214 and matching checklist entry at 647b160. Map individually to current ecmascript emitter and generated contracts sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "webscope",
+      "title": "Application-owned runtime adapters (215–236)",
+      "check": "Read each original finding 215–236 and matching checklist entry at 647b160. Map individually to current application-owned runtime adapters sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "commandscope",
+      "title": "CLI commands and transactions (237–270)",
+      "check": "Read each original finding 237–270 and matching checklist entry at 647b160. Map individually to current cli commands and transactions sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "editorscope",
+      "title": "LSP and test support (271–317)",
+      "check": "Read each original finding 271–317 and matching checklist entry at 647b160. Map individually to current lsp and test support sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "pluginscope",
+      "title": "Vite and VS Code (318–346)",
+      "check": "Read each original finding 318–346 and matching checklist entry at 647b160. Map individually to current vite and vs code sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "supplyscope",
+      "title": "Site, docs, CI and release (347–369)",
+      "check": "Read each original finding 347–369 and matching checklist entry at 647b160. Map individually to current site, docs, ci and release sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "manualscope",
+      "title": "Documentation and executable contracts (DOC (43))",
+      "check": "Read each checklist criterion in DOC (43) at 647b160. Map individually to current documentation and executable contracts sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "backendscope",
+      "title": "Backend and framework ownership (WEB, ESM, MOD (51))",
+      "check": "Read each checklist criterion in WEB, ESM, MOD (51) at 647b160. Map individually to current backend and framework ownership sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "specialscope",
+      "title": "Formatting, costs, API docs and distribution (FMT, OPT, API, DIST (25))",
+      "check": "Read each checklist criterion in FMT, OPT, API, DIST (25) at 647b160. Map individually to current formatting, costs, api docs and distribution sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "apiscope",
+      "title": "Bundler, repository, language and calls (BUNDLE, LOCAL, CALL, TEXT, GROUP (44))",
+      "check": "Read each checklist criterion in BUNDLE, LOCAL, CALL, TEXT, GROUP (44) at 647b160. Map individually to current bundler, repository, language and calls sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "exitscope",
+      "title": "Priority and exit criteria (P0–P3 (36) and ten exit checks)",
+      "check": "Read each checklist criterion in P0–P3 (36) and ten exit checks at 647b160. Map individually to current priority and exit criteria sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
+      "parent": "inspection"
+    },
+    {
+      "id": "inventorymatch",
+      "title": "Reconcile the inspection ledger against both original sources",
+      "check": "Check one-to-one coverage of all 369 findings, 199 named criteria and ten exit items. Validate referenced source and evidence paths, distinguish unresolved items, repair actionable gaps and reopen any affected verification. Keep publication and final human acceptance open until supported.",
+      "parent": "inspection",
+      "after": [
+        "claims",
+        "configscope",
+        "parserscope",
+        "modelscope",
+        "analysisscope",
+        "formatscope",
+        "datahandling",
+        "generatorscope",
+        "webscope",
+        "commandscope",
+        "editorscope",
+        "pluginscope",
+        "supplyscope",
+        "manualscope",
+        "backendscope",
+        "specialscope",
+        "apiscope",
+        "exitscope"
+      ]
     }
   ],
   "results": {
     "adapterpaths": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "analysisscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1155,6 +1388,11 @@
       "blocked": false,
       "retries": 0
     },
+    "claims": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "cldr": {
       "result": "pass",
       "blocked": false,
@@ -1180,6 +1418,11 @@
       "blocked": false,
       "retries": 0
     },
+    "configscope": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "consumers": {
       "result": "pass",
       "blocked": false,
@@ -1196,6 +1439,11 @@
       "retries": 0
     },
     "costconsumer": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "datahandling": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1255,6 +1503,11 @@
       "blocked": false,
       "retries": 0
     },
+    "formatscope": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "formatters": {
       "result": "pass",
       "blocked": false,
@@ -1276,6 +1529,11 @@
       "retries": 0
     },
     "generatedgate": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "generatorscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1350,6 +1608,11 @@
       "blocked": false,
       "retries": 0
     },
+    "modelscope": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "money": {
       "result": "pass",
       "blocked": false,
@@ -1386,6 +1649,11 @@
       "retries": 0
     },
     "ownership": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "parserscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1476,6 +1744,11 @@
       "retries": 0
     },
     "typepaths": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "webscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
