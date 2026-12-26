@@ -34,21 +34,20 @@ form SizeWord(Size) {
 checkout = {count} {SizeWord(size)} {fruit.nom(count)}, {total}`;
 
 const sveltekitExample = `<script lang="ts">
-  import { l } from '$linguini';
-  import { setLocale } from '$lib/linguini';
+  import { l, setLocale } from '$linguini';
   import { locales } from '$linguini/locale';
 </script>
 
-<a href="/checkout">
+<p>
   {l.main.checkout({
     count: 3,
     fruit: "apple",
     size: "big",
     total: 1234
   })}
-</a>
+</p>
 
-{#each locales as locale}
+{#each locales as locale (locale)}
   <button
     type="button"
     onclick={() => setLocale(locale)}
