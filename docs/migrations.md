@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Native language server startup
+
+Rust callers of `linguini_lsp::run_stdio_blocking()` must handle its
+`std::io::Result<()>`. Use `run_stdio_blocking()?` to propagate startup errors.
+The CLI exits unsuccessfully if the server runtime cannot start.
+
 ## Rust plural parsing
 
 `PluralRules::category_for` and `CompiledPluralRules::category_for` return

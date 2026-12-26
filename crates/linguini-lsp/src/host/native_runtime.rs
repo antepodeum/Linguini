@@ -20,11 +20,7 @@ pub async fn run_stdio() {
     Server::new(stdin, stdout, socket).serve(service).await;
 }
 
-pub fn run_stdio_blocking() {
-    if let Err(error) = try_run_stdio_blocking() {
-        eprintln!("failed to start Linguini language server: {error}");
-    }
-}
+pub use try_run_stdio_blocking as run_stdio_blocking;
 
 pub fn try_run_stdio_blocking() -> io::Result<()> {
     let runtime = tokio::runtime::Runtime::new()?;

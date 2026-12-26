@@ -170,11 +170,14 @@ pub fn run(
         CliCommand::Generate => project::generate_project_data(&root),
         CliCommand::Format(args) => format_project(&root, &args),
         CliCommand::Highlight { path } => highlight::highlight_file(&root, &path),
-        CliCommand::Lsp => {
-            linguini_lsp::run_stdio_blocking();
-            Ok(String::new())
-        }
+        CliCommand::Lsp => lsp_result(linguini_lsp::try_run_stdio_blocking()),
     }
+}
+
+fn lsp_result(result: io::Result<()>) -> CliResult<String> {
+    result.map(|()| String::new()).map_err(|error| {
+        CliError::Diagnostics(format!("failed to start Linguini language server: {error}"))
+    })
 }
 
 fn format_project(root: &std::path::Path, args: &FormatArgs) -> CliResult<String> {

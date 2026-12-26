@@ -5,6 +5,17 @@ use tempfile::{Builder, TempDir};
 
 mod form_aliases;
 
+#[test]
+fn lsp_startup_failure_reaches_the_cli_error_path() {
+    let startup = std::io::Error::other("runtime unavailable");
+    let error = super::lsp_result(Err(startup)).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "failed to start Linguini language server: runtime unavailable"
+    );
+    assert_eq!(super::lsp_result(Ok(())).unwrap(), "");
+}
+
 fn temp_project_dir(name: &str) -> std::io::Result<TempDir> {
     Builder::new()
         .prefix(&format!("linguini-{name}-"))
