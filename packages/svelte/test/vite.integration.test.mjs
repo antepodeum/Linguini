@@ -1003,6 +1003,10 @@ export function unusedHelper() { return 'FORBIDDEN_HELPER'; }
       Buffer.from(relative.normalize("NFC"), "utf8").toString("hex")
     ])
   );
+  const registryChunks = chunks.filter(chunk =>
+    Object.keys(chunk.modules).some(id => id.endsWith("/locale-registry.js"))
+  );
+  assert.equal(registryChunks.length, 1, "the two entries share a single registry implementation");
   const localeChunks = chunks.filter((chunk) =>
     Object.keys(chunk.modules).some((id) => id.includes("\0virtual:linguini/locale/"))
   );

@@ -817,7 +817,7 @@ test("locale-loading policy validates config parity and preserves eager/SSR boun
   assert.match(dynamicRegistry, /registerLocaleLoader/);
   assert.match(dynamicRegistry, /import\("virtual:linguini\/locale\/656e"\)/);
   assert.match(dynamicRegistry, /import\("virtual:linguini\/locale\/6672"\)/);
-  assert.match(dynamicRegistry, /await __linguini_load\(__linguini_fallback_locale\)/);
+  assert.match(dynamicRegistry, /await registry\.ready;/);
   assert.doesNotMatch(dynamicRegistry, /import\.meta\.hot\.accept/);
 
   const dynamicSsr = dynamicPlugin.load.call(
@@ -880,7 +880,8 @@ test("dynamic wrappers support value messages and retain initial locale fallback
     virtualId
   );
   assert.match(source, /getLocaleMessage/);
-  assert.match(source, /return selected;/);
+  assert.match(source, /return getLocaleMessage\("main\.title"\);/);
+  assert.doesNotMatch(source, /getCurrentLocale|\.\.\.args/);
   const registry = await materializeLocaleRegistryModule(plugin, data);
   const localeModules = await materializeLocaleModules(plugin, data);
   let registrySource = registry.source;
@@ -2013,12 +2014,12 @@ test("scopes dynamic Svelte facades and loader lifetime to one application", asy
     { environment: { config: { consumer: "client" } } },
     await plugin.resolveId(registryId)
   );
-  assert.match(registry, /export function acquireLocaleLoader\(\)/);
-  assert.match(registry, /__linguini_loader_references === 1/);
-  assert.match(registry, /__linguini_loader_references === 0/);
+  assert.match(registry, /export const acquireLocaleLoader = lifetime\.acquireLocaleLoader/);
+  assert.match(registry, /scopedLoader\(registerLocaleLoader, registry\.load\)/);
+  assert.match(registry, /import\.meta\.hot\.dispose\(lifetime\.dispose\)/);
   assert.match(registry, new RegExp(`virtual:linguini/locale/${scope}/656e`));
   assert.doesNotMatch(registry, /__linguini_required_message_count|__linguini_initial_complete|__linguini_has_all_messages/);
-  assert.match(registry, /Array\.isArray\(messages\)/);
+  assert.match(registry, /createLocaleRegistry\(loaders, getCurrentLocale, "en", Array\.isArray\)/);
   assert.doesNotMatch(registry, /main\.title|__linguini_required_messages/);
 
   const scopedMessageId = `virtual:linguini/message/${scope}/${message}`;
@@ -2026,7 +2027,7 @@ test("scopes dynamic Svelte facades and loader lifetime to one application", asy
     { environment: { config: { consumer: "client" } } },
     await plugin.resolveId(scopedMessageId)
   );
-  assert.match(facade, /getLocaleMessage\(selectedLocale, 0\)/);
+  assert.match(facade, /getLocaleMessage\(0\)/);
   assert.doesNotMatch(facade, /main\.title/);
 
   const localeId = `virtual:linguini/locale/${scope}/656e`;
@@ -2107,8 +2108,8 @@ test("scoped locale payloads keep sorted indices across sparse message entries",
 
   const title = await loadScoped("message", Buffer.from("main.title").toString("hex"));
   const items = await loadScoped("message", Buffer.from("main.items").toString("hex"));
-  assert.match(title, /getLocaleMessage\(selectedLocale, 2\)/);
-  assert.match(items, /getLocaleMessage\(selectedLocale, 1\)/);
+  assert.match(title, /getLocaleMessage\(2\)/);
+  assert.match(items, /getLocaleMessage\(1\)/);
   assert.doesNotMatch(title, /main\.title/);
   assert.doesNotMatch(items, /main\.items/);
 
@@ -2117,7 +2118,7 @@ test("scoped locale payloads keep sorted indices across sparse message entries",
     await plugin.resolveId(`virtual:linguini/locale-registry/${scope}`)
   );
   assert.doesNotMatch(registry, /__linguini_required_message_count|__linguini_initial_complete|__linguini_has_all_messages/);
-  assert.match(registry, /Array\.isArray\(messages\)/);
+  assert.match(registry, /createLocaleRegistry\(loaders, getCurrentLocale, "en", Array\.isArray\)/);
   assert.doesNotMatch(registry, /main\.title|main\.items|main\.unused|__linguini_required_messages/);
 });
 

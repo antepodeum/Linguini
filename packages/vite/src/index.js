@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import MagicString from "magic-string";
 import { DEFAULT_CONFIG_FILE, DEFAULT_PATHS, resolveProjectPath as resolveWithin } from "@antepodeum/linguini-project";
 import { readEcmascriptProject, validateLocaleLoading, isDynamicMessagePath } from "@antepodeum/linguini-project/ecmascript";
@@ -2162,104 +2163,37 @@ function renderVirtualLocaleRegistryModule(manifest, scope) {
         virtualLocaleId(locale, scope)
       )})`
   );
-  const scoped = Boolean(scope);
-  const lines = [
+  const runtime = toVitePath(fileURLToPath(new URL("./locale-registry.js", import.meta.url)));
+  const helpers = scope ? "createLocaleRegistry, scopedLoader" : "createLocaleRegistry";
+  const valid = scope ? "Array.isArray" : 'messages => messages && typeof messages === "object"';
+  return [
     ...imports,
-    `const __linguini_loaders = Object.freeze({ ${loaders.join(", ")} });`,
-    `const __linguini_base_locale = ${JSON.stringify(manifest.baseLocale)};`,
-    "const __linguini_prepared = new Map();",
-    "const __linguini_pending = new Map();",
-    "async function __linguini_fetch(locale, loader) {",
-    "  const module = await loader();",
-    "  const messages = module?.messages ?? module?.default;",
-    ...(scoped
-      ? ["  if (!Array.isArray(messages)) {"]
-      : ["  if (!messages || typeof messages !== \"object\") {"]),
-    "    throw new Error(`Linguini locale module for ${locale} does not export messages`);",
-    "  }",
-    "  __linguini_prepared.set(locale, messages);",
-    "  return messages;",
-    "}",
-    "function __linguini_load(locale) {",
-    "  if (__linguini_prepared.has(locale)) return Promise.resolve(__linguini_prepared.get(locale));",
-    "  const pending = __linguini_pending.get(locale);",
-    "  if (pending) return pending;",
-    "  const loader = Object.prototype.hasOwnProperty.call(__linguini_loaders, locale)",
-    "    ? __linguini_loaders[locale]",
-    "    : undefined;",
-    "  if (!loader) return Promise.resolve(undefined);",
-    "  const task = __linguini_fetch(locale, loader)",
-    "    .finally(() => {",
-    "      __linguini_pending.delete(locale);",
-    "    });",
-    "  __linguini_pending.set(locale, task);",
-    "  return task;",
-    "}",
-    "const __linguini_initial_locale = getCurrentLocale();",
-    "const __linguini_fallback_locale = Object.prototype.hasOwnProperty.call(__linguini_loaders, __linguini_initial_locale)",
-    "  ? __linguini_initial_locale : __linguini_base_locale;",
-    "await __linguini_load(__linguini_fallback_locale);",
-    `export function getLocaleMessage(locale, ${scoped ? "index" : "canonical"}) {`,
-    `  const selected = __linguini_prepared.get(locale)?.[${scoped ? "index" : "canonical"}];`,
-    "  if (selected !== undefined) return selected;",
-    `  return __linguini_prepared.get(__linguini_fallback_locale)?.[${scoped ? "index" : "canonical"}];`,
-    "}"
-  ];
-  if (scope) {
-    lines.push(
-      "let __linguini_loader_references = 0;",
-      "let __linguini_dispose_loader;",
-      "export function acquireLocaleLoader() {",
-      "  __linguini_loader_references += 1;",
-      "  if (__linguini_loader_references === 1) {",
-      "    __linguini_dispose_loader = registerLocaleLoader(__linguini_load);",
-      "  }",
-      "  let released = false;",
-      "  return () => {",
-      "    if (released) return;",
-      "    released = true;",
-      "    __linguini_loader_references -= 1;",
-      "    if (__linguini_loader_references === 0) {",
-      "      __linguini_dispose_loader?.();",
-      "      __linguini_dispose_loader = undefined;",
-      "    }",
-      "  };",
-      "}",
-      "if (import.meta.hot) {",
-      "  import.meta.hot.dispose(() => {",
-      "    __linguini_loader_references = 0;",
-      "    __linguini_dispose_loader?.();",
-      "    __linguini_dispose_loader = undefined;",
-      "  });",
-      "}"
-    );
-  } else {
-    lines.push(
-      "const __linguini_dispose_loader = registerLocaleLoader(__linguini_load);",
-      "if (import.meta.hot) {",
-      "  import.meta.hot.dispose(() => __linguini_dispose_loader());",
-      "}"
-    );
-  }
-  lines.push("");
-  return lines.join("\n");
+    `import { ${helpers} } from ${JSON.stringify(runtime)};`,
+    `const loaders = { __proto__: null, ${loaders.join(", ")} };`,
+    `const registry = createLocaleRegistry(loaders, getCurrentLocale, ${JSON.stringify(manifest.baseLocale)}, ${valid});`,
+    "await registry.ready;",
+    "export const getLocaleMessage = registry.getLocaleMessage;",
+    ...(scope ? [
+      "const lifetime = scopedLoader(registerLocaleLoader, registry.load);",
+      "export const acquireLocaleLoader = lifetime.acquireLocaleLoader;",
+      "if (import.meta.hot) import.meta.hot.dispose(lifetime.dispose);"
+    ] : [
+      "const dispose = registerLocaleLoader(registry.load);",
+      "if (import.meta.hot) import.meta.hot.dispose(() => dispose());"
+    ]),
+    ""
+  ].join("\n");
 }
 
 function renderDynamicVirtualMessageModule(manifest, canonical, message, scope) {
-  const imports = [
-    `import { getCurrentLocale } from ${JSON.stringify(toVitePath(manifest.localeHelper.file))};`,
-    `import { getLocaleMessage } from ${JSON.stringify(virtualLocaleRegistryId(scope))};`
-  ];
-  const index = scope
+  const key = scope
     ? messagesForScope(manifest, scope).indexOf(canonical)
-    : undefined;
+    : JSON.stringify(canonical);
   return [
-    ...imports,
-    `export function message(${message.arity === 0 ? "" : "...args"}) {`,
-    "  const selectedLocale = getCurrentLocale();",
-    `  const selected = getLocaleMessage(selectedLocale, ${scope ? index : JSON.stringify(canonical)});`,
-    message.arity === 0 ? "  return selected;" : "  return selected(...args);",
-    "}",
+    `import { getLocaleMessage } from ${JSON.stringify(virtualLocaleRegistryId(scope))};`,
+    message.arity === 0
+      ? `export function message() { return getLocaleMessage(${key}); }`
+      : `export function message(...args) { return getLocaleMessage(${key})(...args); }`,
     ""
   ].join("\n");
 }
