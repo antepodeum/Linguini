@@ -2000,9 +2000,9 @@ generates current messages and examples; development watching runs the real comp
 `pnpm --dir site linguini:build` prepares generated declarations before a standalone check.
 Outputs remain ignored under `site/src/lib/generated` and `site/.svelte-kit`.
 
-Source-checkout builds use the stable workspace Rust compiler. Run
-`cargo build --locked -p linguini-cli` once to populate dependencies; subsequent generation
-runs offline. `LINGUINI_COMMAND` can select a supplied compiler executable instead.
+Site generation runs a prebuilt CLI directly. Set `LINGUINI_COMMAND` to an executable
+from the same revision or run `cargo build --locked -p linguini-cli` from the repository
+root to prepare the default binary. Rebuild that binary after changing compiler sources.
 CI and Pages build the compiler before generating the site. The repository gate rejects
 tracked application build output; golden test expectations remain reviewable fixtures.
 

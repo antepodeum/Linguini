@@ -1,8 +1,9 @@
+import {testCompilerCommand as compiler} from './compiler.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {execFile} from 'node:child_process';
 import {cp,mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from 'node:fs/promises';
-import {join,resolve,relative} from 'node:path';
+import {join,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {gzipSync,brotliCompressSync} from 'node:zlib';
@@ -31,16 +32,14 @@ async function buildFixture(context,single=false) {
     await writeFile(config,(await readFile(config,'utf8')).replace('["en", "fr"]','["en"]'));
   }
   await symlink(join(repository,'site/node_modules'),join(root,'node_modules'),process.platform==='win32'?'junction':'dir');
-  const compiler=process.env.LINGUINI_TEST_COMPILER ? resolve(process.env.LINGUINI_TEST_COMPILER)
-    : join(repository,'target/debug',process.platform==='win32'?'linguini.exe':'linguini');
   await run(process.execPath,[join(repository,'site/node_modules/vite/bin/vite.js'),'build'],{
     cwd:root,env:{...process.env,LINGUINI_COMMAND:compiler,LINGUINI_FIXTURE_SINGLE:single?'1':'0'},maxBuffer:4*1024*1024,
   });
-  return {root,compiler};
+  return root;
 }
 
 test('one locale binds static messages directly and preserves exact deferred selections', {timeout:60_000}, async context => {
-  const {root}=await buildFixture(context,true);
+  const root=await buildFixture(context,true);
   const outputRoot=join(root,'build');
   const {payloads}=await import(pathToFileURL(join(root,'.svelte-kit/output/server/linguini-page-manifest.js')).href);
   assert.equal(payloads['/hydrated'],undefined);
@@ -88,7 +87,7 @@ test('one locale binds static messages directly and preserves exact deferred sel
 });
 
 test('CSR-disabled pages render localization without client payloads, and children can re-enable hydration', {timeout:60_000}, async context => {
-  const {root,compiler}=await buildFixture(context);
+  const root=await buildFixture(context);
   const generated=join(root,'src/lib/generated/linguini');
   const manifestPath=join(generated,'bundler/manifest.json');
   const initialManifest=await readFile(manifestPath,'utf8');

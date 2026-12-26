@@ -1,3 +1,4 @@
+import {testCompilerCommand as compiler} from './compiler.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {execFile} from 'node:child_process';
@@ -16,7 +17,6 @@ test('Kit cookie state, persistence, redirects, and data requests share the real
   context.after(()=>rm(root,{recursive:true,force:true}));
   await cp(join(repository,'tests/fixtures/sveltekit-cookies'),root,{recursive:true});
   await symlink(join(repository,'site/node_modules'),join(root,'node_modules'),process.platform==='win32'?'junction':'dir');
-  const compiler=join(repository,'target/debug',process.platform==='win32'?'linguini.exe':'linguini');
   await run(process.execPath,[join(repository,'site/node_modules/vite/bin/vite.js'),'build'],{
     cwd:root,env:{...process.env,LINGUINI_COMMAND:compiler},maxBuffer:4*1024*1024,
   });

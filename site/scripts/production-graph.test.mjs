@@ -1,3 +1,4 @@
+import {testCompilerCommand as compiler} from './compiler.mjs';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,12 +22,12 @@ const {linguini} = await import(viteEntry);
 const {validatePluralRuntimes} = await import(new URL('./plural-payloads.js',viteEntry));
 await verifyPluralDemand({
   build,linguini,validatePluralRuntimes,
-  compiler:join(siteRoot,'../target/debug',process.platform === 'win32' ? 'linguini.exe' : 'linguini'),
+  compiler,
 });
 await verifyDeferredDemand({build,pageMessagePlan,compilePageBundles});
 await verifyFormDemand({
   build,linguini,
-  compiler:join(siteRoot,'../target/debug',process.platform === 'win32' ? 'linguini.exe' : 'linguini'),
+  compiler,
   typecheck:config => execFileSync(process.execPath,[require.resolve('typescript/bin/tsc'),'--project',config],{stdio:'inherit'})
 });
 const buildRoot = join(siteRoot, 'build');

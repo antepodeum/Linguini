@@ -3,6 +3,13 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import test from 'node:test';
+import {runCompiler} from './compiler.mjs';
+
+test('the site uses a matching prebuilt CLI across working directories', () => {
+  const {version} = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const result = runCompiler(['--version'], {cwd: import.meta.dirname});
+  assert.equal(result.stdout.trim(), `linguini ${version}`);
+});
 
 test('build output matches every current application source', () => {
   const root = join(import.meta.dirname,'..');

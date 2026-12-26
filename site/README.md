@@ -1,6 +1,10 @@
 # Linguini site
 
-Run the site from the repository root so it uses the workspace-local CLI and Vite plugin:
+Set `LINGUINI_COMMAND` to a matching CLI executable, or run
+`cargo build --locked -p linguini-cli` from the repository root after changing the
+compiler. The site uses the prebuilt workspace CLI by default.
+
+Start the site from the repository root with the local Vite plugin.
 
 ```bash
 pnpm dev:site --host 127.0.0.1
