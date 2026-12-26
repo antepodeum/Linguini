@@ -1,7 +1,7 @@
 //! Borrow inherited global declarations without changing source roots or translation coverage.
 
 use crate::{Diagnostic, NamedSpan};
-use linguini_syntax::{LocaleDeclaration, LocaleFile};
+use linguini_syntax::{LocaleDeclaration, LocaleFile, SchemaDeclaration, SchemaFile};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A borrowed fallback declaration together with its original source root.
@@ -98,6 +98,47 @@ fn is_global(declaration: &LocaleDeclaration) -> bool {
         LocaleDeclaration::Message(_) | LocaleDeclaration::Group(_) => false,
         LocaleDeclaration::Override(inner) => is_global(inner),
     }
+}
+
+pub(crate) fn schema_types(
+    schemas: &[SchemaFile],
+) -> (
+    linguini_core::TypeAliases<'_>,
+    BTreeMap<String, Vec<NamedSpan>>,
+) {
+    let mut enums = BTreeMap::new();
+    let mut aliases = Vec::new();
+    for declaration in schemas.iter().flat_map(|schema| schema.declarations()) {
+        match declaration {
+            SchemaDeclaration::Enum(item) => {
+                enums.entry(item.name.value.clone()).or_insert_with(|| {
+                    item.variants
+                        .iter()
+                        .map(|variant| NamedSpan::new(&variant.value, variant.span))
+                        .collect::<Vec<_>>()
+                });
+            }
+            SchemaDeclaration::TypeAlias(item) => {
+                aliases.push((item.name.value.as_str(), item.target.value.as_str()))
+            }
+            SchemaDeclaration::Message(_) | SchemaDeclaration::Group(_) => {}
+        }
+    }
+    let index = aliases
+        .iter()
+        .copied()
+        .collect::<linguini_core::TypeAliases<'_>>();
+    for (alias, _) in aliases {
+        if let Some(variants) = index
+            .resolve(alias)
+            .ok()
+            .and_then(|ty| enums.get(ty))
+            .cloned()
+        {
+            enums.entry(alias.to_owned()).or_insert(variants);
+        }
+    }
+    (index, enums)
 }
 
 pub(crate) fn extend_locale_enum_context(

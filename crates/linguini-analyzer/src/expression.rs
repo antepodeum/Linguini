@@ -2,8 +2,7 @@ mod inputs;
 
 use crate::branch_coverage::validate_branch_sequence;
 use crate::{
-    analyze_branch_coverage, require_other_branch, BranchCoverage, Diagnostic, NamedSpan, QuickFix,
-    Replacement,
+    branch_coverage::analyze_dispatch_level, Diagnostic, NamedSpan, QuickFix, Replacement,
 };
 use linguini_core::{is_plural_intrinsic, PLURAL_TYPE_NAME};
 use linguini_syntax::{
@@ -185,13 +184,17 @@ impl MessageToAnalyze {
 }
 
 pub fn analyze_expressions(input: ExpressionAnalysis) -> Vec<Diagnostic> {
-    analyze_expressions_with_enums(input, &BTreeMap::new(), &BTreeMap::new())
+    analyze_expressions_with_enums(
+        input,
+        &BTreeMap::new(),
+        &linguini_core::TypeAliases::default(),
+    )
 }
 
 fn analyze_expressions_with_enums(
     input: ExpressionAnalysis,
     enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
 ) -> Vec<Diagnostic> {
     let functions: BTreeMap<_, _> = input
         .functions
@@ -271,50 +274,7 @@ pub(crate) fn analyze_project_expressions_with_globals(
             collect_schema_messages(declaration, None, &mut schema_messages);
         }
     }
-    let type_aliases = schemas
-        .iter()
-        .flat_map(|schema| schema.declarations())
-        .filter_map(|declaration| match declaration {
-            SchemaDeclaration::TypeAlias(item) => {
-                Some((item.name.value.as_str(), item.target.value.as_str()))
-            }
-            SchemaDeclaration::Enum(_)
-            | SchemaDeclaration::Message(_)
-            | SchemaDeclaration::Group(_) => None,
-        })
-        .collect::<BTreeMap<_, _>>();
-    let schema_enum_names = schemas
-        .iter()
-        .flat_map(|schema| schema.declarations())
-        .filter_map(|declaration| match declaration {
-            SchemaDeclaration::Enum(item) => Some(item.name.value.as_str()),
-            SchemaDeclaration::TypeAlias(_)
-            | SchemaDeclaration::Message(_)
-            | SchemaDeclaration::Group(_) => None,
-        })
-        .collect::<BTreeSet<_>>();
-    let mut enum_variants = schemas
-        .iter()
-        .flat_map(|schema| schema.declarations())
-        .filter_map(|declaration| match declaration {
-            SchemaDeclaration::Enum(item) => Some((
-                item.name.value.clone(),
-                item.variants
-                    .iter()
-                    .map(|variant| NamedSpan::new(&variant.value, variant.span))
-                    .collect(),
-            )),
-            SchemaDeclaration::TypeAlias(_)
-            | SchemaDeclaration::Message(_)
-            | SchemaDeclaration::Group(_) => None,
-        })
-        .collect::<BTreeMap<_, _>>();
-    for alias in type_aliases.keys() {
-        let resolved = resolve_schema_type(alias, &type_aliases);
-        if let Some(variants) = enum_variants.get(&resolved).cloned() {
-            enum_variants.insert((*alias).to_owned(), variants);
-        }
-    }
+    let (type_aliases, mut enum_variants) = crate::locale::context::schema_types(schemas);
     for declaration in locale
         .declarations()
         .iter()
@@ -322,30 +282,7 @@ pub(crate) fn analyze_project_expressions_with_globals(
     {
         crate::locale::context::extend_locale_enum_context(declaration, &mut enum_variants);
     }
-    let enum_names = schema_enum_names
-        .iter()
-        .map(|name| (*name).to_owned())
-        .chain(
-            type_aliases
-                .keys()
-                .filter(|name| {
-                    schema_enum_names.contains(resolve_schema_type(name, &type_aliases).as_str())
-                })
-                .map(|name| (*name).to_owned()),
-        )
-        .chain(
-            locale
-                .declarations()
-                .iter()
-                .chain(inherited.iter().copied())
-                .filter_map(|declaration| {
-                    let LocaleDeclaration::Enum(item) = declaration else {
-                        return None;
-                    };
-                    Some(item.name.value.clone())
-                }),
-        )
-        .collect::<BTreeSet<_>>();
+    let enum_names = enum_variants.keys().cloned().collect::<BTreeSet<_>>();
 
     let mut input = ExpressionAnalysis {
         functions: Vec::new(),
@@ -406,7 +343,7 @@ fn collect_schema_group<'a>(
 
 fn named_function_parameters(
     parameters: &[linguini_syntax::FunctionParameter],
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
 ) -> Vec<Variable> {
     parameters
         .iter()
@@ -446,7 +383,7 @@ fn collect_form_entry_expression_inputs(
     owner: &str,
     entries: &[FormEntry],
     inherited_variables: &[Variable],
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
     messages: &mut Vec<MessageToAnalyze>,
 ) {
     for entry in entries {
@@ -478,7 +415,7 @@ fn collect_locale_value_expression_inputs(
     owner: &str,
     value: &LocaleValue,
     variables: &[Variable],
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
     messages: &mut Vec<MessageToAnalyze>,
 ) {
     match value {
@@ -505,7 +442,7 @@ fn collect_locale_value_expression_inputs(
 fn collect_form_properties(
     entries: &[FormEntry],
     enum_names: &BTreeSet<String>,
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
     properties: &mut BTreeMap<String, FormProperty>,
 ) {
     for entry in entries {
@@ -536,16 +473,8 @@ fn collect_form_properties(
     }
 }
 
-fn resolve_schema_type(ty: &str, aliases: &BTreeMap<&str, &str>) -> String {
-    let mut current = ty;
-    let mut visited = BTreeSet::new();
-    while let Some(target) = aliases.get(current).copied() {
-        if !visited.insert(current) {
-            break;
-        }
-        current = target;
-    }
-    current.to_owned()
+fn resolve_schema_type(ty: &str, aliases: &linguini_core::TypeAliases<'_>) -> String {
+    aliases.resolve(ty).unwrap_or(ty).to_owned()
 }
 
 fn qualified_name(namespace: Option<&str>, name: &str) -> String {
@@ -571,7 +500,7 @@ fn analyze_text(
     functions: &BTreeMap<&str, &FunctionSignature>,
     forms: &BTreeMap<&str, &FormSignature>,
     enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
     numeric_variables: &[&Variable],
     diagnostics: &mut Vec<Diagnostic>,
 ) {
@@ -600,7 +529,7 @@ fn analyze_expression(
     functions: &BTreeMap<&str, &FunctionSignature>,
     forms: &BTreeMap<&str, &FormSignature>,
     enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
     numeric_variables: &[&Variable],
     diagnostics: &mut Vec<Diagnostic>,
 ) {
@@ -658,7 +587,7 @@ fn analyze_inline_function(
     functions: &BTreeMap<&str, &FunctionSignature>,
     forms: &BTreeMap<&str, &FormSignature>,
     enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
     outer_numeric_variables: &[&Variable],
     diagnostics: &mut Vec<Diagnostic>,
 ) {
@@ -773,13 +702,14 @@ fn analyze_inline_branch_level(
     functions: &BTreeMap<&str, &FunctionSignature>,
     forms: &BTreeMap<&str, &FormSignature>,
     enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
-    type_aliases: &BTreeMap<&str, &str>,
+    type_aliases: &linguini_core::TypeAliases<'_>,
     numeric_variables: &[&Variable],
     diagnostics: &mut Vec<Diagnostic>,
 ) {
     validate_inline_selector_coverage(
         branches,
         dispatch_types.get(depth).and_then(Option::as_deref),
+        depth + 1 < dispatch_types.len(),
         enum_variants,
         diagnostics,
     );
@@ -853,6 +783,7 @@ fn analyze_inline_branch_level(
 fn validate_inline_selector_coverage(
     branches: &[linguini_syntax::FunctionBranch],
     selector_type: Option<&str>,
+    nested: bool,
     enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
@@ -867,58 +798,14 @@ fn validate_inline_selector_coverage(
         diagnostics.extend(validate_branch_sequence(&branch_spans));
         return;
     };
-    let keys = branches
-        .iter()
-        .map(|branch| branch.key.value.as_str())
-        .collect::<BTreeSet<_>>();
-    let has_wildcard = keys.contains("_");
-
-    if selector_type == PLURAL_TYPE_NAME {
-        let known = ["zero", "one", "two", "few", "many", "other", "_"];
-        for branch in branches {
-            if !known.contains(&branch.key.value.as_str()) {
-                diagnostics.push(
-                    Diagnostic::error(
-                        format!(
-                            "inline fn uses unknown plural category `{}`",
-                            branch.key.value
-                        ),
-                        branch.key.span,
-                    )
-                    .with_code("linguini.unknown_plural_category"),
-                );
-            }
-        }
-        diagnostics.extend(require_other_branch("inline fn", &branch_spans, span));
-        if has_wildcard
-            && known[..known.len() - 1]
-                .iter()
-                .all(|category| keys.contains(category))
-        {
-            if let Some(wildcard) = branches.iter().find(|branch| branch.key.value == "_") {
-                diagnostics.push(
-                    Diagnostic::warning(
-                        "inline fn has a redundant wildcard after covering every `Plural` branch",
-                        wildcard.span,
-                    )
-                    .as_lint("redundant_wildcard"),
-                );
-            }
-        }
-        return;
-    }
-
-    let Some(variants) = enum_variants.get(selector_type) else {
-        diagnostics.extend(validate_branch_sequence(&branch_spans));
-        return;
-    };
-    diagnostics.extend(analyze_branch_coverage(BranchCoverage {
-        subject: "inline fn",
-        enum_name: selector_type,
-        variants: variants.clone(),
-        branches: branch_spans,
+    diagnostics.extend(analyze_dispatch_level(
+        "inline fn",
+        selector_type,
+        branch_spans,
         span,
-    }));
+        nested,
+        enum_variants,
+    ));
 }
 
 fn analyze_path(

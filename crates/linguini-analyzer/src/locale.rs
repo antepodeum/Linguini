@@ -242,7 +242,7 @@ fn missing_messages_diagnostic(
     let quick_fix = QuickFix::replacement(
         "add missing locale message stubs",
         Replacement {
-            span: Span::new(locale_span.end, locale_span.end),
+            span: Span::in_source(locale_span.source, locale_span.end, locale_span.end),
             text: missing_message_stub_text(&names),
         },
     );
@@ -256,7 +256,7 @@ fn missing_messages_diagnostic(
         diagnostic = diagnostic.with_quick_fix(QuickFix::replacement(
             format!("add locale message stub `{name}`"),
             Replacement {
-                span: Span::new(locale_span.end, locale_span.end),
+                span: Span::in_source(locale_span.source, locale_span.end, locale_span.end),
                 text: missing_message_stub_text(&[name]),
             },
         ));

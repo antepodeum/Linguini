@@ -609,6 +609,93 @@ fn message_coverage_reports_unknown_public_message() {
 }
 
 #[test]
+fn map_coverage_checks_every_key_against_its_selector() {
+    let schema = parse_schema(
+        "enum Size { small, large }\ntype Fit = Size\ntype Cut = Fit\nenum Fruit { apple }\n",
+    )
+    .unwrap();
+    let locale =
+        parse_locale("impl Fruit { apple { form label(Cut) { small, large => Any } } }").unwrap();
+    let diagnostics = analyze_locale_coverage(&schema, &locale);
+    assert!(diagnostics.is_empty(), "{diagnostics:?}");
+    for (selector, arms, expected) in [
+        ("Size", "small, large => Any", None),
+        ("when: Date", "_ => {when}", None),
+        (
+            "when: Date",
+            "other => Not a wildcard",
+            Some("linguini.incomplete_match"),
+        ),
+        ("Plural", "one, other => Any", None),
+        (
+            "Size",
+            "small, other => Any\n_ => Default",
+            Some("linguini.unknown_enum_variant"),
+        ),
+        ("Size", "small => Any", Some("linguini.incomplete_match")),
+        (
+            "Plural",
+            "one, bogus => Any\n_ => Default",
+            Some("linguini.unknown_plural_category"),
+        ),
+        (
+            "Plural",
+            "one => Any\none, other => Default",
+            Some("linguini.duplicate_branch"),
+        ),
+        (
+            "Missing",
+            "_ => Any",
+            Some("linguini.unknown_dispatch_type"),
+        ),
+    ] {
+        let source = format!("enum Size {{ small, large }}\nenum Fruit {{ apple }}\nimpl Fruit {{ apple {{ form label({selector}) {{ {arms} }} }} }}");
+        let locale = parse_locale(&source).unwrap();
+        let diagnostics = analyze_locale_file(&locale);
+        let codes: Vec<_> = diagnostics
+            .iter()
+            .filter(|d| d.severity == DiagnosticSeverity::Error)
+            .map(|d| d.code)
+            .collect();
+        assert_eq!(codes, expected.as_slice(), "{source}\n{diagnostics:?}");
+    }
+}
+
+#[test]
+fn coverage_edits_preserve_sources_and_produce_valid_declarations() {
+    let id = SourceId(71);
+    for (source, title, expected) in [
+        ("enum Size { small, large }\r\nform Label(Size) {\r\n\tsmall => Small\r\n}\r\n", "add branch `large`", "large => TODO"),
+        ("enum Size { small, large }\nform Label(Size, Plural) { small { _ => Small } }\n", "add branch `large`", "large {"),
+        ("enum Fruit { apple, pear }\nimpl Fruit {\n  apple {\n    label = Apple\n    form count(Plural) { _ => apples }\n  }\n}\n", "add variant `pear`", "form count(Plural)"),
+        ("enum Fruit { apple }\nimpl Fruit { apple { form count(Plural) { one => apple } } }\n", "add `_` branch", "_ => TODO"),
+    ] {
+        let locale = linguini_syntax::parse_locale_in(source, id).unwrap();
+        let diagnostics = analyze_locale_file(&locale);
+        let (diagnostic, fix) = diagnostics.iter().find_map(|diagnostic| {
+            diagnostic.quick_fixes.iter().find(|fix| fix.title == title).map(|fix| (diagnostic, fix))
+        }).unwrap_or_else(|| panic!("{diagnostics:?}"));
+        let edit = fix.action.replacement().unwrap();
+        assert_eq!(diagnostic.source_span.unwrap().source, id);
+        assert_eq!(edit.span.source, id);
+        assert!(edit.text.contains(expected), "{edit:?}");
+        let mut fixed = source.to_owned();
+        let inserted = edit.text_for_source(source);
+        if source.contains('\r') {
+            assert_eq!(inserted, "\r\n\tlarge => TODO");
+        }
+        if title == "add variant `pear`" {
+            assert!(inserted.starts_with("\n\n  pear {\n    label = TODO\n"), "{inserted}");
+        }
+        fixed.replace_range(edit.span.start..edit.span.end, &inserted);
+        let locale = parse_locale(&fixed).unwrap_or_else(|errors| panic!("{fixed}\n{errors:?}"));
+        assert!(linguini_syntax::validate_locale_ast(&locale).is_empty(), "{fixed}");
+        let remaining = analyze_locale_file(&locale);
+        assert!(!remaining.iter().any(|d| d.severity == DiagnosticSeverity::Error), "{fixed}\n{remaining:?}");
+    }
+}
+
+#[test]
 fn branch_coverage_reports_missing_enum_variant() {
     let diagnostics = analyze_branch_coverage(BranchCoverage {
         subject: "form `Fruit.nom`",

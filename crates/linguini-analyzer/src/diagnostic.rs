@@ -49,6 +49,38 @@ pub struct Replacement {
     pub text: String,
 }
 
+impl Replacement {
+    /// Render a sibling insertion using the previous sibling's indentation and line endings.
+    pub fn text_for_source(&self, source: &str) -> String {
+        if self.span.start != self.span.end || !self.text.starts_with('\n') {
+            return self.text.clone();
+        }
+        let Some(before) = source.get(..self.span.start) else {
+            return self.text.clone();
+        };
+        let newline = if source.contains("\r\n") {
+            "\r\n"
+        } else {
+            "\n"
+        };
+        if self.text.ends_with('\n') {
+            // Missing messages are inserted at the top level, even after an indented group.
+            return self.text.replace('\n', newline);
+        }
+        let line = before.rsplit('\n').next().unwrap_or_default();
+        let indent = &line[..line.len() - line.trim_start_matches([' ', '\t']).len()];
+        let mut result = String::new();
+        for line in self.text[1..].split('\n') {
+            result.push_str(newline);
+            if !line.is_empty() {
+                result.push_str(indent);
+                result.push_str(line);
+            }
+        }
+        result
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Diagnostic {
     /// Stable machine-readable identifier. Human-readable message text is not an API.

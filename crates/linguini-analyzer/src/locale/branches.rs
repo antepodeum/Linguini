@@ -1,10 +1,9 @@
 use crate::{
-    analyze_branch_coverage, require_other_branch, BranchCoverage, Diagnostic, NamedSpan, QuickFix,
-    Replacement,
+    branch_coverage::analyze_dispatch_level, Diagnostic, NamedSpan, QuickFix, Replacement,
 };
 use linguini_syntax::{
-    FormAttribute, FormDeclaration, FormEntry, FunctionBranch, FunctionBranchValue, FunctionKind,
-    LocaleDeclaration, LocaleFile, LocaleValue, MapBranch, SchemaDeclaration, SchemaFile, Span,
+    FormDeclaration, FormEntry, FunctionBranch, FunctionBranchValue, FunctionKind,
+    LocaleDeclaration, LocaleFile, LocaleValue, MapBranch, SchemaFile, Span,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -28,7 +27,7 @@ pub(super) fn analyze_locale_branch_coverage_with_globals(
     locale: &LocaleFile,
     inherited: &[&LocaleDeclaration],
 ) -> Vec<Diagnostic> {
-    let mut enum_variants = schema_enum_variants(schemas);
+    let (aliases, mut enum_variants) = super::context::schema_types(schemas);
     // Inherited sources are checked in their own analysis. Their enum definitions provide
     // branch domains here without moving duplicate/source diagnostics onto this locale.
     for declaration in inherited {
@@ -39,28 +38,14 @@ pub(super) fn analyze_locale_branch_coverage_with_globals(
         collect_locale_enum_variants(declaration, &mut enum_variants, &mut diagnostics);
     }
     for declaration in locale.declarations() {
-        collect_branch_coverage_diagnostics(declaration, &enum_variants, &mut diagnostics);
+        collect_branch_coverage_diagnostics(
+            declaration,
+            &aliases,
+            &enum_variants,
+            &mut diagnostics,
+        );
     }
     diagnostics
-}
-
-fn schema_enum_variants(schemas: &[SchemaFile]) -> BTreeMap<String, Vec<NamedSpan>> {
-    schemas
-        .iter()
-        .flat_map(|schema| schema.declarations())
-        .filter_map(|declaration| match declaration {
-            SchemaDeclaration::Enum(item) => Some((
-                item.name.value.clone(),
-                item.variants
-                    .iter()
-                    .map(|variant| NamedSpan::new(&variant.value, variant.span))
-                    .collect(),
-            )),
-            SchemaDeclaration::TypeAlias(_)
-            | SchemaDeclaration::Message(_)
-            | SchemaDeclaration::Group(_) => None,
-        })
-        .collect()
 }
 
 fn collect_locale_enum_variants(
@@ -104,11 +89,14 @@ fn collect_locale_enum_variants(
 
 fn collect_branch_coverage_diagnostics(
     declaration: &LocaleDeclaration,
+    aliases: &linguini_core::TypeAliases<'_>,
     enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
     match declaration {
-        LocaleDeclaration::Form(form) => validate_impl_variants(form, enum_variants, diagnostics),
+        LocaleDeclaration::Form(form) => {
+            validate_impl_variants(form, aliases, enum_variants, diagnostics)
+        }
         LocaleDeclaration::Function(function) => {
             if function.kind == FunctionKind::Function {
                 validate_named_function_parameter_order(
@@ -117,19 +105,12 @@ fn collect_branch_coverage_diagnostics(
                     diagnostics,
                 );
             }
-            let dispatch_types = function
-                .parameters
-                .iter()
-                .filter_map(|parameter| {
-                    (parameter.name.is_none()
-                        && !matches!(parameter.ty.value.as_str(), "Date" | "Boolean" | "String"))
-                    .then_some(parameter.ty.value.as_str())
-                })
-                .collect::<Vec<_>>();
-            for parameter in &function.parameters {
-                if parameter.name.is_none()
-                    && matches!(parameter.ty.value.as_str(), "Date" | "Boolean" | "String")
-                {
+            let mut dispatch_types = Vec::new();
+            for parameter in function.parameters.iter().filter(|p| p.name.is_none()) {
+                let ty = aliases
+                    .resolve(&parameter.ty.value)
+                    .unwrap_or(&parameter.ty.value);
+                if matches!(ty, "Date" | "Boolean" | "String") {
                     diagnostics.push(
                         Diagnostic::error(
                             format!(
@@ -140,6 +121,8 @@ fn collect_branch_coverage_diagnostics(
                         )
                         .with_code("linguini.invalid_dispatch_type"),
                     );
+                } else {
+                    dispatch_types.push(ty);
                 }
             }
             validate_param_order(
@@ -176,7 +159,7 @@ fn collect_branch_coverage_diagnostics(
             );
         }
         LocaleDeclaration::Override(inner) => {
-            collect_branch_coverage_diagnostics(inner, enum_variants, diagnostics);
+            collect_branch_coverage_diagnostics(inner, aliases, enum_variants, diagnostics);
         }
         LocaleDeclaration::Enum(_)
         | LocaleDeclaration::Variable(_)
@@ -212,6 +195,7 @@ fn validate_named_function_parameter_order(
 
 fn validate_impl_variants(
     form: &FormDeclaration,
+    aliases: &linguini_core::TypeAliases<'_>,
     enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
@@ -245,6 +229,8 @@ fn validate_impl_variants(
                 form.name.value, variant.name.value
             ),
             &variant.entries,
+            aliases,
+            enum_variants,
             diagnostics,
         );
     }
@@ -336,10 +322,56 @@ fn analyze_impl_coverage(
 
 fn impl_variant_insertion(form: &FormDeclaration, variant_name: &str) -> Option<Replacement> {
     let last_variant = form.variants.last()?;
+    let mut text = format!("\n\n{variant_name} {{");
+    if let Some(example) = form.variants.iter().rev().find(|v| !v.entries.is_empty()) {
+        stub_entries(&example.entries, &mut text, "  ")?;
+    } else {
+        text.push_str("\n  // TODO");
+    }
+    text.push_str("\n}");
+    let last = last_variant.span;
     Some(Replacement {
-        span: Span::new(last_variant.span.end, last_variant.span.end),
-        text: format!("\n\n  {variant_name} {{\n    TODO = TODO\n  }}"),
+        span: Span::in_source(last.source, last.end, last.end),
+        text,
     })
+}
+
+// Preserve the neighboring variant's callable shape, without copying translations.
+fn stub_entries(entries: &[FormEntry], text: &mut String, indent: &str) -> Option<()> {
+    entries.first()?;
+    let mut has_fallback = false;
+    for entry in entries {
+        let FormEntry::Attribute(attribute) = entry else {
+            if !has_fallback {
+                text.push_str(&format!("\n{indent}_ => TODO"));
+                has_fallback = true;
+            }
+            continue;
+        };
+        let name = &attribute.name.value;
+        match &attribute.value {
+            LocaleValue::Text(_) => text.push_str(&format!("\n{indent}{name} = TODO")),
+            LocaleValue::Map(_) => {
+                let [parameter] = attribute.parameters.as_slice() else {
+                    return None;
+                };
+                let ty = &parameter.ty.value;
+                let selector = match &parameter.name {
+                    Some(binding) => format!("{}: {ty}", binding.value),
+                    None => ty.clone(),
+                };
+                text.push_str(&format!(
+                    "\n{indent}form {name}({selector}) {{\n{indent}  _ => TODO\n{indent}}}"
+                ));
+            }
+            LocaleValue::Object(children) => {
+                text.push_str(&format!("\n{indent}{name} {{"));
+                stub_entries(children, text, &format!("{indent}  "))?;
+                text.push_str(&format!("\n{indent}}}"));
+            }
+        }
+    }
+    Some(())
 }
 
 fn validate_dispatch_branches(
@@ -361,27 +393,14 @@ fn validate_dispatch_branches(
     let subject = format!("function `{function_name}`");
     validate_collapsible_arms(function_name, branches, diagnostics);
 
-    if *dispatch_type == "Plural" {
-        diagnostics.extend(require_other_branch(&subject, &branch_spans, span));
-    } else if let Some(variants) = enum_variants.get(*dispatch_type) {
-        diagnostics.extend(analyze_branch_coverage(BranchCoverage {
-            subject: &subject,
-            enum_name: dispatch_type,
-            variants: variants.clone(),
-            branches: branch_spans,
-            span,
-        }));
-    } else {
-        diagnostics.push(
-            Diagnostic::error(
-                format!(
-                    "function `{function_name}` dispatches on unknown enum or category `{dispatch_type}`"
-                ),
-                span,
-            )
-            .with_code("linguini.unknown_dispatch_type"),
-        );
-    }
+    diagnostics.extend(analyze_dispatch_level(
+        &subject,
+        dispatch_type,
+        branch_spans,
+        span,
+        depth + 1 < dispatch_types.len(),
+        enum_variants,
+    ));
 
     for branch in branches {
         if let FunctionBranchValue::Dispatch(children) = &branch.value {
@@ -533,91 +552,84 @@ fn expressions_equivalent(
             })
 }
 
-fn validate_form_entries(subject: &str, entries: &[FormEntry], diagnostics: &mut Vec<Diagnostic>) {
-    let branches = entries
-        .iter()
-        .filter_map(|entry| match entry {
-            FormEntry::Branch(branch) => Some(branch.clone()),
-            FormEntry::Attribute(_) => None,
-        })
-        .collect::<Vec<_>>();
-    if !branches.is_empty() {
-        analyze_map_branches(subject, &branches, diagnostics);
-    }
-
-    for entry in entries {
-        if let FormEntry::Attribute(attribute) = entry {
-            validate_form_attribute(subject, attribute, diagnostics);
-        }
-    }
-}
-
-fn validate_form_attribute(
+fn validate_form_entries(
     subject: &str,
-    attribute: &FormAttribute,
+    entries: &[FormEntry],
+    aliases: &linguini_core::TypeAliases<'_>,
+    enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
-    match &attribute.value {
-        LocaleValue::Text(_) => {}
-        LocaleValue::Map(branches) => {
-            analyze_map_branches(
-                &format!("{subject} form `{}`", attribute.name.value),
-                branches,
-                diagnostics,
-            );
-        }
-        LocaleValue::Object(entries) => {
-            validate_form_entries(
-                &format!("{subject} attribute `{}`", attribute.name.value),
-                entries,
-                diagnostics,
-            );
-        }
-    }
-}
-
-fn analyze_map_branches(subject: &str, branches: &[MapBranch], diagnostics: &mut Vec<Diagnostic>) {
-    let mut seen = BTreeMap::<&str, Span>::new();
-    for branch in branches {
-        for key in &branch.keys {
-            if let Some(first) = seen.insert(key.value.as_str(), key.span) {
-                diagnostics.push(
-                    Diagnostic::error(
-                        format!("duplicate map key `{}` in {subject}", key.value),
-                        key.span,
-                    )
-                    .with_code("linguini.duplicate_branch")
-                    .with_related(first, "first map key is here"),
-                );
+    let mut branches = Vec::new();
+    for entry in entries {
+        let attribute = match entry {
+            FormEntry::Attribute(attribute) => attribute,
+            FormEntry::Branch(branch) => {
+                branches.push(branch);
+                continue;
             }
+        };
+        let name = &attribute.name.value;
+        match &attribute.value {
+            LocaleValue::Text(_) => {}
+            LocaleValue::Map(map) => {
+                if let [parameter] = attribute.parameters.as_slice() {
+                    analyze_map_branches(
+                        &format!("{subject} form `{name}`"),
+                        aliases
+                            .resolve(&parameter.ty.value)
+                            .unwrap_or(&parameter.ty.value),
+                        map.iter(),
+                        enum_variants,
+                        diagnostics,
+                    );
+                }
+            }
+            LocaleValue::Object(children) => validate_form_entries(
+                &format!("{subject} attribute `{name}`"),
+                children,
+                aliases,
+                enum_variants,
+                diagnostics,
+            ),
         }
     }
-    let branch_spans = branches
-        .iter()
-        .filter_map(|branch| {
-            let key = branch.keys.first()?;
-            Some(NamedSpan::new(&key.value, branch.span))
-        })
-        .collect::<Vec<_>>();
-    if branch_spans.is_empty() {
-        return;
-    }
-    diagnostics.extend(require_other_branch(
+    analyze_map_branches(
         subject,
-        &branch_spans,
-        branch_list_span_for_map(branches),
-    ));
+        "Plural",
+        branches.into_iter(),
+        enum_variants,
+        diagnostics,
+    );
 }
 
-fn branch_list_span_for_map(branches: &[MapBranch]) -> Span {
-    let Some(first) = branches.first() else {
-        return Span::new(0, 0);
-    };
-    let end = branches
-        .last()
-        .map(|branch| branch.span.end)
-        .unwrap_or(first.span.end);
-    Span::new(first.span.start, end)
+fn analyze_map_branches<'a>(
+    subject: &str,
+    selector: &str,
+    branches: impl Iterator<Item = &'a MapBranch>,
+    enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let mut branches = branches.peekable();
+    let Some(first) = branches.peek() else { return };
+    let mut span = first.span;
+    let mut keys = Vec::new();
+    for branch in branches {
+        span.end = branch.span.end;
+        keys.extend(
+            branch
+                .keys
+                .iter()
+                .map(|key| NamedSpan::new(&key.value, key.span)),
+        );
+    }
+    diagnostics.extend(analyze_dispatch_level(
+        subject,
+        selector,
+        keys,
+        span,
+        false,
+        enum_variants,
+    ));
 }
 
 fn branch_list_span(branches: &[FunctionBranch]) -> Span {
@@ -628,5 +640,5 @@ fn branch_list_span(branches: &[FunctionBranch]) -> Span {
         .last()
         .map(|branch| branch.span.end)
         .unwrap_or(first.span.end);
-    Span::new(first.span.start, end)
+    Span::in_source(first.span.source, first.span.start, end)
 }

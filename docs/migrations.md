@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Form coverage
+
+Replace misspelled plural categories and unknown enum keys in form maps.
+An exhaustive enum map no longer needs a fallback. Only use `other` as an
+enum key if the enum declares it. For a catch-all branch, put `_` last.
+
 ## Editor diagnostic filters
 
 Update filters that matched broad LSP codes such as `linguini.duplicate`.

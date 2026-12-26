@@ -23,8 +23,9 @@ pub(crate) fn analyzer_quick_fix_actions(
         }
         let lsp_diagnostic = to_lsp_diagnostic(document, &diagnostic);
         let mut first_replacement = None;
-        for quick_fix in diagnostic.quick_fixes {
-            if let Some(replacement) = quick_fix.action.replacement() {
+        for mut quick_fix in diagnostic.quick_fixes {
+            if let QuickFixAction::Replace { replacement, .. } = &mut quick_fix.action {
+                replacement.text = replacement.text_for_source(&document.text);
                 let edit = TextEdit {
                     range: to_range(document, replacement.span),
                     new_text: replacement.text.clone(),
@@ -283,6 +284,27 @@ mod tests {
     use tower_lsp_server::lsp_types::{
         CodeActionOrCommand, Diagnostic, DiagnosticSeverity, Position, Range, TextEdit, Url as Uri,
     };
+
+    #[test]
+    fn missing_branch_action_keeps_the_documents_indent_and_line_endings() {
+        let source = "enum Size { small, large }\r\nform Label(Size) {\r\n\tsmall => 🍎\r\n}\r\n";
+        let document = LinguiniDocument::new("file:///shop.lgl", "linguini-locale", source);
+        let uri = "file:///shop.lgl".parse::<Uri>().unwrap();
+        let actions = super::analyzer_quick_fix_actions(
+            &uri,
+            &document,
+            Range::new(Position::new(2, 1), Position::new(2, 1)),
+            crate::diagnostics(&document),
+        );
+        let [CodeActionOrCommand::CodeAction(action)] = actions.as_slice() else {
+            panic!("{actions:?}");
+        };
+        let changes = action.edit.as_ref().unwrap().changes.as_ref().unwrap();
+        let edit = &changes[&uri][0];
+        let end = Position::new(2, 12);
+        assert_eq!(edit.range, Range::new(end, end));
+        assert_eq!(edit.new_text, "\r\n\tlarge => TODO");
+    }
 
     #[test]
     fn quick_fix_replacement_becomes_workspace_edit() {

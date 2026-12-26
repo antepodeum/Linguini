@@ -1,6 +1,6 @@
 use crate::{Diagnostic, QuickFix, Replacement};
 use linguini_syntax::Span;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NamedSpan {
@@ -27,6 +27,71 @@ impl NamedSpan {
 }
 
 pub fn analyze_branch_coverage(input: BranchCoverage<'_>) -> Vec<Diagnostic> {
+    analyze_enum_level(input, false)
+}
+
+pub(crate) fn analyze_dispatch_level(
+    subject: &str,
+    selector: &str,
+    branches: Vec<NamedSpan>,
+    span: Span,
+    nested: bool,
+    enums: &BTreeMap<String, Vec<NamedSpan>>,
+) -> Vec<Diagnostic> {
+    if selector == linguini_core::PLURAL_TYPE_NAME {
+        let categories = ["zero", "one", "two", "few", "many", "other"];
+        let mut diagnostics = require_other_branch(subject, &branches, span);
+        for branch in &branches {
+            if branch.name != "_" && !categories.contains(&branch.name.as_str()) {
+                diagnostics.push(
+                    Diagnostic::error(
+                        format!("{subject} uses unknown plural category `{}`", branch.name),
+                        branch.span,
+                    )
+                    .with_code("linguini.unknown_plural_category"),
+                );
+            }
+        }
+        if let Some(wildcard) = branches.iter().find(|branch| branch.name == "_") {
+            if categories
+                .iter()
+                .all(|key| branches.iter().any(|b| b.name == *key))
+            {
+                diagnostics.push(Diagnostic::warning(
+                    format!("{subject} has a redundant wildcard after covering every `Plural` branch"),
+                    wildcard.span,
+                ).as_lint("redundant_wildcard"));
+            }
+        }
+        return diagnostics;
+    }
+    if linguini_core::TypeKind::from_name(selector).is_some() {
+        return require_fallback(subject, &branches, span, "_");
+    }
+    let Some(variants) = enums.get(selector) else {
+        let mut diagnostics = validate_branch_sequence(&branches);
+        diagnostics.push(
+            Diagnostic::error(
+                format!("{subject} dispatches on unknown enum or category `{selector}`"),
+                span,
+            )
+            .with_code("linguini.unknown_dispatch_type"),
+        );
+        return diagnostics;
+    };
+    analyze_enum_level(
+        BranchCoverage {
+            subject,
+            enum_name: selector,
+            variants: variants.clone(),
+            branches,
+            span,
+        },
+        nested,
+    )
+}
+
+fn analyze_enum_level(input: BranchCoverage<'_>, nested: bool) -> Vec<Diagnostic> {
     let mut diagnostics = validate_branch_sequence(&input.branches);
     let wildcard = input.branches.iter().position(|branch| branch.name == "_");
     let explicit_end = wildcard.unwrap_or(input.branches.len());
@@ -91,7 +156,11 @@ pub fn analyze_branch_coverage(input: BranchCoverage<'_>) -> Vec<Diagnostic> {
                     format!("add branch `{}`", variant.name),
                     Replacement {
                         span: insertion,
-                        text: format!("\n{} => TODO", variant.name),
+                        text: if nested {
+                            format!("\n{} {{ _ => TODO }}", variant.name)
+                        } else {
+                            format!("\n{} => TODO", variant.name)
+                        },
                     },
                 )),
             );
@@ -102,17 +171,26 @@ pub fn analyze_branch_coverage(input: BranchCoverage<'_>) -> Vec<Diagnostic> {
 }
 
 pub fn require_other_branch(subject: &str, branches: &[NamedSpan], span: Span) -> Vec<Diagnostic> {
+    require_fallback(subject, branches, span, "other")
+}
+
+fn require_fallback(
+    subject: &str,
+    branches: &[NamedSpan],
+    span: Span,
+    fallback: &str,
+) -> Vec<Diagnostic> {
     let mut diagnostics = validate_branch_sequence(branches);
     if branches
         .iter()
-        .any(|branch| matches!(branch.name.as_str(), "other" | "_"))
+        .any(|branch| branch.name == "_" || branch.name == fallback)
     {
         diagnostics
     } else {
         let insertion = branch_insertion_span(branches, span);
         diagnostics.push(
             Diagnostic::error(
-                format!("{subject} is missing required `other` branch"),
+                format!("{subject} is missing required `{fallback}` branch"),
                 span,
             )
             .with_code("linguini.incomplete_match")
@@ -134,12 +212,14 @@ pub(crate) fn validate_branch_sequence(branches: &[NamedSpan]) -> Vec<Diagnostic
     let mut wildcard = None;
 
     for (index, branch) in branches.iter().enumerate() {
-        if let Some(first) = seen.insert(branch.name.as_str(), branch.span) {
+        if let Some(&first) = seen.get(branch.name.as_str()) {
             diagnostics.push(
                 Diagnostic::error(format!("duplicate branch `{}`", branch.name), branch.span)
                     .with_code("linguini.duplicate_branch")
                     .with_related(first, "first branch is here"),
             );
+        } else {
+            seen.insert(&branch.name, branch.span);
         }
         if branch.name == "_" && wildcard.is_none() {
             wildcard = Some(index);
@@ -170,9 +250,14 @@ pub(crate) fn validate_branch_sequence(branches: &[NamedSpan]) -> Vec<Diagnostic
 }
 
 fn branch_insertion_span(branches: &[NamedSpan], fallback: Span) -> Span {
-    branches
+    let last = branches
         .iter()
-        .map(|branch| Span::new(branch.span.end, branch.span.end))
-        .max_by_key(|span| span.start)
-        .unwrap_or(Span::new(fallback.end, fallback.end))
+        .max_by_key(|branch| branch.span.end)
+        .map_or(fallback, |branch| branch.span);
+    let last = if fallback.end > last.end {
+        fallback
+    } else {
+        last
+    };
+    Span::in_source(last.source, last.end, last.end)
 }

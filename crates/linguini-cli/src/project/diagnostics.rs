@@ -271,7 +271,10 @@ impl ProjectDiagnostics {
                     "range".to_owned(),
                     json_range(&document.source, replacement.span),
                 );
-                value.insert("replacement".to_owned(), json!(replacement.text));
+                value.insert(
+                    "replacement".to_owned(),
+                    json!(replacement.text_for_source(&document.source)),
+                );
             }
         }
         Value::Object(value)
@@ -477,7 +480,7 @@ fn sarif_artifact_change(document: &SourceDocument, replacement: &Replacement) -
         "replacements": [{
             "deletedRegion": sarif_region(&document.source, replacement.span),
             "insertedContent": {
-                "text": replacement.text,
+                "text": replacement.text_for_source(&document.source),
             },
         }],
     })

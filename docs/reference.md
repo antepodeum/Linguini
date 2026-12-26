@@ -1414,6 +1414,12 @@ An `impl` branch-map attribute always uses `form name(Type)`. The `form`
 keyword and its single dispatch type are required; implicit plural maps and
 bare `name(Type)` spellings are invalid.
 
+Coverage includes every key in a comma-separated arm. Enum maps can list all
+variants or use a final `_`. Plural maps require `other` or `_`. A map that
+formats a named primitive value such as `form label(when: Date)` uses `_`.
+The missing-variant quick fix copies field names and form signatures from a
+neighboring variant and leaves the new translations as `TODO`.
+
 ---
 
 ### `form` — grammatical agreement

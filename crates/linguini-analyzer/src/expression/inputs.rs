@@ -16,7 +16,7 @@ impl ExpressionAnalysis {
         namespace: Option<&str>,
         schema_messages: &BTreeMap<String, &linguini_syntax::MessageSignature>,
         enum_names: &BTreeSet<String>,
-        type_aliases: &BTreeMap<&str, &str>,
+        type_aliases: &linguini_core::TypeAliases<'_>,
         include_bodies: bool,
     ) {
         match declaration {
