@@ -9,6 +9,11 @@
   "accepted": false,
   "scope": {
     "requirements": {
+      "adapterpaths": {
+        "id": "adapterpaths",
+        "acceptance": "Check MOD-A1 through A8 ownership across compiler/CLI, shared plans, ECMAScript and thin Svelte backend, generic Vite, framework plugins and hand-written TS web/Kit packages. Verify no routing/config or generated SDK leaks, package scopes and dependency directions, public contracts, reusable framework-neutral clients, and site examples. Cross-check selected delivery and SSR evidence separately.",
+        "task": "adapterpaths"
+      },
       "arguments": {
         "id": "arguments",
         "acceptance": "Measure repeated and distinct parameter shapes. Reuse equal metadata only within the right output scope when beneficial. Verify positional and named arguments, own keys, getters, collisions, source maps, fallback, strict types and tree shaking. Compare raw and compressed complete consumer costs.",
@@ -94,6 +99,11 @@
         "acceptance": "Exercise default, named and mixed declarations, direct and nested imports, cycles, conditional aliases, receivers and side effects with preloading on and off. Verify lazy records are absent initially, selected exactly when called and prepared once without changing module identity.",
         "task": "deferred"
       },
+      "emitpaths": {
+        "id": "emitpaths",
+        "acceptance": "Inventory the Rust output paths and templates for physical messages, semantic forms/functions, namespace/barrel, locale/runtime/global/bundler entries and Svelte facades. Inspect emitted syntax for ad hoc bodies, checked-in implementation copies and TS branches. Check ownership, mappings, identity, readability, CLDR specialization and typed fragment selection. Fix defects and rerun affected emitter and mapping checks.",
+        "task": "emitpaths"
+      },
       "era": {
         "id": "era",
         "acceptance": "Compare ROC and Japanese boundaries, Buddhist, Gregorian and ISO calculations, context and week conventions across native and generated consumers with reference data.",
@@ -113,6 +123,11 @@
         "id": "formatters",
         "acceptance": "Inspect generated code for folded rounding, grouping, digits, affixes, field widths and calendar choices. Preserve parity without a runtime option interpreter or long constant argument lists.",
         "task": "formatters"
+      },
+      "formparity": {
+        "id": "formparity",
+        "acceptance": "Map ESM-A3 and MOD-A5 message classes to real generated direct calls, framework SSR, prerender and hydrated pages. Cover simple and nested values, positional and named arguments, callable references and functions, forms, plurals, formatter families, bounded dynamic reads, sparse fallback and lazy calls. Assert request-locale text against independent expected results, preserving hydration, isolation, switching and HMR.",
+        "task": "formparity"
       },
       "generated": {
         "id": "generated",
@@ -234,10 +249,20 @@
         "acceptance": "Use existing authorized release receipts and public registry metadata to match the npm and extension packages to attested artifacts. Record a blocker if publication evidence is unavailable.",
         "task": "registries"
       },
+      "releaseindex": {
+        "id": "releaseindex",
+        "acceptance": "Keep cargo-msrv 0.19.6, workspace Rust minimum, both targets and locked check commands. Recover from the observed release-index HTTP 503 with bounded retries, propagate exhausted and non-network failures immediately where applicable. Verify success, transient recovery, exhaustion, compiler errors and invocation parity by simulation, then lint the workflow. Require real GitHub results in matrix.",
+        "task": "releaseindex"
+      },
       "reload": {
         "id": "reload",
         "acceptance": "Check HMR, delayed and failed preloads, stale replacements, same-page locale changes, cross-page navigations, disabled scripting, sparse fallback and cached revisits. Measure request, transfer and execution deltas including prepared subsets and supersets on real SSR/prerender clients.",
         "task": "reload"
+      },
+      "requestscope": {
+        "id": "requestscope",
+        "acceptance": "Exercise actual SSR request context with simultaneous locales across awaits and synchronous rendering without async storage. Require isolated server state, no browser APIs, client override or need for prepared browser payloads, correct routing, cookies, HTML and response metadata. Include disabled scripting and CSR inheritance.",
+        "task": "requestscope"
       },
       "reuse": {
         "id": "reuse",
@@ -278,6 +303,11 @@
         "id": "transitions",
         "acceptance": "SSR and hydration agree for the effective locale. Confirm initial, disabled-script, navigation, locale-switch and revisit traffic on production fixtures.",
         "task": "transitions"
+      },
+      "typepaths": {
+        "id": "typepaths",
+        "acceptance": "Trace dependencies, message signatures and all option/formatter kinds from shared types to JS/JSDoc, declarations and diagnostics. Verify one canonical implementation and matching runtime/type contracts through strict JS and strict tsc without allowJs, emit-dir relocation, build/watch and references including actual module imports.",
+        "task": "typepaths"
       },
       "weeks": {
         "id": "weeks",
@@ -578,14 +608,12 @@
       "id": "ownership",
       "title": "Check artifact and type ownership",
       "check": "Review the production paths of ESM-M12/M13 and MOD-A1 through A8. Shared semantic plans, ECMAScript syntax and adapter behavior each have one owner. No ad hoc JavaScript assembly remains.",
-      "decompose": true,
       "parent": "emitter"
     },
     {
       "id": "ssr",
       "title": "Verify request isolation and form parity",
       "check": "Concurrent SSR requests need no browser globals or client preparation. Cover arguments, namespaces, functions, forms, plurals, formatters, finite dynamic references and sparse fallback through hydration.",
-      "decompose": true,
       "parent": "emitter"
     },
     {
@@ -927,9 +955,49 @@
         "categoryclosure",
         "helperclosure"
       ]
+    },
+    {
+      "id": "emitpaths",
+      "title": "Trace all executable ECMAScript output and mapping owners",
+      "check": "Inventory the Rust output paths and templates for physical messages, semantic forms/functions, namespace/barrel, locale/runtime/global/bundler entries and Svelte facades. Inspect emitted syntax for ad hoc bodies, checked-in implementation copies and TS branches. Check ownership, mappings, identity, readability, CLDR specialization and typed fragment selection. Fix defects and rerun affected emitter and mapping checks.",
+      "parent": "ownership"
+    },
+    {
+      "id": "typepaths",
+      "title": "Compare shared semantic, declaration and consumer plans",
+      "check": "Trace dependencies, message signatures and all option/formatter kinds from shared types to JS/JSDoc, declarations and diagnostics. Verify one canonical implementation and matching runtime/type contracts through strict JS and strict tsc without allowJs, emit-dir relocation, build/watch and references including actual module imports.",
+      "parent": "ownership"
+    },
+    {
+      "id": "adapterpaths",
+      "title": "Check runtime and integration isolation",
+      "check": "Check MOD-A1 through A8 ownership across compiler/CLI, shared plans, ECMAScript and thin Svelte backend, generic Vite, framework plugins and hand-written TS web/Kit packages. Verify no routing/config or generated SDK leaks, package scopes and dependency directions, public contracts, reusable framework-neutral clients, and site examples. Cross-check selected delivery and SSR evidence separately.",
+      "parent": "ownership"
+    },
+    {
+      "id": "releaseindex",
+      "title": "Handle transient MSRV release-index outages",
+      "check": "Keep cargo-msrv 0.19.6, workspace Rust minimum, both targets and locked check commands. Recover from the observed release-index HTTP 503 with bounded retries, propagate exhausted and non-network failures immediately where applicable. Verify success, transient recovery, exhaustion, compiler errors and invocation parity by simulation, then lint the workflow. Require real GitHub results in matrix."
+    },
+    {
+      "id": "requestscope",
+      "title": "Trace request-local locale and server execution",
+      "check": "Exercise actual SSR request context with simultaneous locales across awaits and synchronous rendering without async storage. Require isolated server state, no browser APIs, client override or need for prepared browser payloads, correct routing, cookies, HTML and response metadata. Include disabled scripting and CSR inheritance.",
+      "parent": "ssr"
+    },
+    {
+      "id": "formparity",
+      "title": "Verify each message shape from server evaluation to hydration",
+      "check": "Map ESM-A3 and MOD-A5 message classes to real generated direct calls, framework SSR, prerender and hydrated pages. Cover simple and nested values, positional and named arguments, callable references and functions, forms, plurals, formatter families, bounded dynamic reads, sparse fallback and lazy calls. Assert request-locale text against independent expected results, preserving hydration, isolation, switching and HMR.",
+      "parent": "ssr"
     }
   ],
   "results": {
+    "adapterpaths": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "arguments": {
       "result": "pass",
       "blocked": false,
@@ -1020,6 +1088,16 @@
       "blocked": false,
       "retries": 0
     },
+    "emitpaths": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "emitter": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "era": {
       "result": "pass",
       "blocked": false,
@@ -1036,6 +1114,11 @@
       "retries": 0
     },
     "formatters": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "formparity": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1125,6 +1208,11 @@
       "blocked": false,
       "retries": 0
     },
+    "ownership": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "payload": {
       "result": "pass",
       "blocked": false,
@@ -1140,7 +1228,17 @@
       "blocked": true,
       "retries": 0
     },
+    "releaseindex": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "reload": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "requestscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1160,6 +1258,11 @@
       "blocked": false,
       "retries": 0
     },
+    "ssr": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "switching": {
       "result": "pass",
       "blocked": false,
@@ -1171,6 +1274,11 @@
       "retries": 0
     },
     "transitions": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "typepaths": {
       "result": "pass",
       "blocked": false,
       "retries": 0
