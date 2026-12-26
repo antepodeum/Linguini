@@ -2609,6 +2609,7 @@ fn named_application_import_bindings(
     let mut cursor = open + 1;
     let mut previous_comma = None;
     let mut parsed_items = Vec::<(usize, usize, Option<usize>, Option<usize>)>::new();
+    let mut item_count = 0;
     let close = loop {
         if token_is_other(tokens.get(cursor), source, "}") {
             break cursor;
@@ -2620,6 +2621,15 @@ fn named_application_import_bindings(
         else {
             return Vec::new();
         };
+        item_count += 1;
+        // A type-only specifier occupies a list position but never provides a
+        // runtime message binding. In `type as alias`, "type" is a value name.
+        let type_only = matches!(&tokens[cursor].kind, TokenKind::Identifier(name) if name == "type")
+            && matches!(tokens.get(cursor + 1).map(|token| &token.kind),
+                Some(TokenKind::Identifier(next)) if next != "as");
+        if type_only {
+            cursor += 1;
+        }
         let imported_index = cursor;
         cursor += 1;
         let local_index = if matches!(
@@ -2648,14 +2658,18 @@ fn named_application_import_bindings(
             return Vec::new();
         }
         if token_is_other(tokens.get(cursor), source, "}") {
-            parsed_items.push((imported_index, local_index, previous_comma, None));
+            if !type_only {
+                parsed_items.push((imported_index, local_index, previous_comma, None));
+            }
             break cursor;
         }
         if !token_is_other(tokens.get(cursor), source, ",") {
             return Vec::new();
         }
         let comma = cursor;
-        parsed_items.push((imported_index, local_index, previous_comma, Some(comma)));
+        if !type_only {
+            parsed_items.push((imported_index, local_index, previous_comma, Some(comma)));
+        }
         previous_comma = Some(comma);
         cursor += 1;
         if token_is_other(tokens.get(cursor), source, "}") {
@@ -2710,8 +2724,7 @@ fn named_application_import_bindings(
         && !raw_module_tail.contains("//")
         && !raw_module_tail.contains("/*");
 
-    let item_count = parsed_items.len();
-    let sole_named_declaration = open == declaration_start + 1 && item_count == 1;
+    let sole_named_declaration = item_count == 1;
     let mut bindings = Vec::new();
     for (imported_index, local_index, previous_comma, next_comma) in parsed_items {
         let TokenKind::Identifier(imported) = &tokens[imported_index].kind else {

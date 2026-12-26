@@ -1278,6 +1278,33 @@ fn named_import_list_rejects_empty_chunks_but_accepts_one_trailing_comma() {
 }
 
 #[test]
+fn type_specifiers_preserve_runtime_imports_and_removal_spans() {
+    for (items, removed) in [
+        ("l, setLocale, locales, type Locale", "l,"),
+        ("type Locale as Language, l", ", l"),
+        ("l, type messages", "l,"),
+        ("type as helper, l,", "l,"),
+    ] {
+        let source = format!("import {{ {items} }} from '$linguini';\nl.main.title;");
+        let usage = ApplicationUsage::from_source(&source);
+        assert_eq!(usage.imports().count(), 1, "{items}");
+        let binding = usage.imports().next().unwrap();
+        assert!(binding.exact_uses_only);
+        assert_eq!(
+            &source[binding.removal_span.start..binding.removal_span.end],
+            removed
+        );
+        assert_eq!(
+            usage.references().next().unwrap().import_binding,
+            Some(binding.id)
+        );
+    }
+    let usage =
+        ApplicationUsage::from_source("import { type l, type messages as m } from '$linguini';");
+    assert_eq!(usage.imports().count(), 0);
+}
+
+#[test]
 fn named_import_aliases_require_strict_module_binding_identifiers() {
     for alias in [
         "for",
