@@ -39,6 +39,11 @@
         "acceptance": "Resolve layouts, components, shared functions and bounded dynamic references, including sparse fallback. Reject unbounded access without broadening the catalog.",
         "task": "closure"
       },
+      "compact": {
+        "id": "compact",
+        "acceptance": "Inspect selected decimal and currency compact tier boundaries, carry, zero, sign, category and literal choices. Compare executed output with independent examples and the native formatter. Exclude runtime parsing, redundant choices and unrelated forms.",
+        "task": "compact"
+      },
       "composed": {
         "id": "composed",
         "acceptance": "Trace layouts, children, reexports, imported functions, aliases and namespace reads to exact records in real built pages. Compare app imports and payload inventories including source maps and conflicting keys.",
@@ -68,6 +73,11 @@
         "id": "finite",
         "acceptance": "Exercise finite dynamic keys and nested paths, inherited messages with effective locale formatters, and invalid or unbounded access. Verify imports, execution and diagnostics without a fallback catalog.",
         "task": "finite"
+      },
+      "fmtconsumer": {
+        "id": "fmtconsumer",
+        "acceptance": "Build and execute ordinary, fallback, SSR and bundled mixed consumers. Match the inventories to the actual requests and inspect all formatter snapshots and used helpers for runtime CLDR interpretation, positional options or unneeded operations. Recheck strict JS and declarations.",
+        "task": "fmtconsumer"
       },
       "formatters": {
         "id": "formatters",
@@ -119,6 +129,11 @@
         "acceptance": "Compare positive, negative, fractional and named zone conversions across calendar boundaries and midnight through native and generated consumers.",
         "task": "midnight"
       },
+      "money": {
+        "id": "money",
+        "acceptance": "Trace typed currency requests to pinned CLDR. Compare emitted code and results for displays, currencies, names and plural forms, accounting, standard and cash increments, negative zero and locale-specific affixes. Verify missing codes and invalid combinations are diagnosed.",
+        "task": "money"
+      },
       "native": {
         "id": "native",
         "acceptance": "Verify CLI previews against ICU including year zero, era literal, styles, localized digits, quarter, day and week families, invalid inputs and selected time zones.",
@@ -133,6 +148,11 @@
         "id": "noscript",
         "acceptance": "Follow actual page and locale links on prerendered and live responses with scripting disabled. Check language and selected text, localized paths, and no localization network traffic, including CSR-disabled routes.",
         "task": "noscript"
+      },
+      "numeric": {
+        "id": "numeric",
+        "acceptance": "Inspect real ECMAScript output and Rust plans for grouping, sign, padding, rounding, scaled numbers, significant digits, localized digits and exponents. Exercise integer and fractional boundaries, negatives and large exact values against native and independent expectations, including strict types.",
+        "task": "numeric"
       },
       "ownership": {
         "id": "ownership",
@@ -178,6 +198,11 @@
         "id": "templates",
         "acceptance": "Check common type and dependency plans, canonical runtime extraction and template output together with composed-page demand, SSR and final module integration.",
         "task": "templates"
+      },
+      "temporal": {
+        "id": "temporal",
+        "acceptance": "Inspect actual emitted style, pattern, skeleton, calendar, zone and week fragments for redundant conversions, data and operations. Verify against pinned examples and native comparisons including named-zone boundaries. Keep field selection exhaustive in Rust.",
+        "task": "temporal"
       },
       "transitions": {
         "id": "transitions",
@@ -333,7 +358,6 @@
       "id": "formatters",
       "title": "Specialize statically known formatter requests (OPT-A2)",
       "check": "Inspect generated code for folded rounding, grouping, digits, affixes, field widths and calendar choices. Preserve parity without a runtime option interpreter or long constant argument lists.",
-      "decompose": true,
       "finding": "9004d31c5f7e1087",
       "requires": [
         "output",
@@ -676,6 +700,42 @@
       "title": "Verify localized follow-up requests without scripting",
       "check": "Follow actual page and locale links on prerendered and live responses with scripting disabled. Check language and selected text, localized paths, and no localization network traffic, including CSR-disabled routes.",
       "parent": "transitions"
+    },
+    {
+      "id": "numeric",
+      "title": "Fold decimal and scientific formatting decisions",
+      "check": "Inspect real ECMAScript output and Rust plans for grouping, sign, padding, rounding, scaled numbers, significant digits, localized digits and exponents. Exercise integer and fractional boundaries, negatives and large exact values against native and independent expectations, including strict types.",
+      "parent": "formatters"
+    },
+    {
+      "id": "money",
+      "title": "Select currency symbols, names and rounding",
+      "check": "Trace typed currency requests to pinned CLDR. Compare emitted code and results for displays, currencies, names and plural forms, accounting, standard and cash increments, negative zero and locale-specific affixes. Verify missing codes and invalid combinations are diagnosed.",
+      "parent": "formatters"
+    },
+    {
+      "id": "compact",
+      "title": "Lower compact tiers and grammatical forms",
+      "check": "Inspect selected decimal and currency compact tier boundaries, carry, zero, sign, category and literal choices. Compare executed output with independent examples and the native formatter. Exclude runtime parsing, redundant choices and unrelated forms.",
+      "parent": "formatters"
+    },
+    {
+      "id": "temporal",
+      "title": "Check date operation selection",
+      "check": "Inspect actual emitted style, pattern, skeleton, calendar, zone and week fragments for redundant conversions, data and operations. Verify against pinned examples and native comparisons including named-zone boundaries. Keep field selection exhaustive in Rust.",
+      "parent": "formatters"
+    },
+    {
+      "id": "fmtconsumer",
+      "title": "Verify specialized formatter consumers",
+      "check": "Build and execute ordinary, fallback, SSR and bundled mixed consumers. Match the inventories to the actual requests and inspect all formatter snapshots and used helpers for runtime CLDR interpretation, positional options or unneeded operations. Recheck strict JS and declarations.",
+      "parent": "formatters",
+      "after": [
+        "numeric",
+        "money",
+        "compact",
+        "temporal"
+      ]
     }
   ],
   "results": {
@@ -705,6 +765,11 @@
       "retries": 0
     },
     "closure": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "compact": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -739,6 +804,16 @@
       "blocked": false,
       "retries": 0
     },
+    "fmtconsumer": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "formatters": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "generated": {
       "result": "pass",
       "blocked": false,
@@ -764,6 +839,11 @@
       "blocked": false,
       "retries": 0
     },
+    "money": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "native": {
       "result": "pass",
       "blocked": false,
@@ -775,6 +855,11 @@
       "retries": 0
     },
     "noscript": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "numeric": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -800,6 +885,11 @@
       "retries": 0
     },
     "switching": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "temporal": {
       "result": "pass",
       "blocked": false,
       "retries": 0
