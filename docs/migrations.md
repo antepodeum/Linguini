@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Shared lazy messages
+
+Deploy the rebuilt client and locale assets together. Actions in separate lazy
+modules can now select a smaller file when another action already loaded a
+shared message. Include these additional files if you customize asset copying.
+
 ## Single-locale Svelte builds
 
 Rebuild the client and server together with matching Vite, Svelte and SvelteKit

@@ -147,13 +147,19 @@ export function planDeferredVariants(initial,boundaries,demands,{deferredVariant
   const root = {messages:initial.messages,deferred:targets(initial.calls)};
   const states = withPreparedMessages(root,graph,deferredRemainders);
   const byVariant = new Map(states.map(state => [state.id,state]));
+  if (deferredRemainders) {
+    const seen = new Set(states.flatMap(state => (state.remainders ?? [])
+      .map(({full,remaining}) => JSON.stringify([full,remaining]))));
+    for (const choices of [...demands.values(),root.deferred,...graph.map(item => item.deferred)]) {
+      if (choices.length > 1) addSiblingRemainders(choices.map(id => byVariant.get(id)),seen);
+    }
+  }
 
   return boundaries.map(boundary => {
     const variants = demands.get(boundary.id).map(variant => byVariant.get(variant));
     const available = variants[0].available.filter(name => variants.every(item => item.available.includes(name)));
     const additional = variants[0].additional;
     const remainders = variants.flatMap(item => item.remainders ?? []);
-    if (deferredRemainders && variants.length > 1) addSiblingRemainders(remainders,variants);
     const planned = remainders.length ? {...boundary,remainders} : boundary;
     if (variants.every(item => item.additional.length === additional.length
       && item.additional.every((name,index) => name === additional[index]))) {
@@ -170,28 +176,30 @@ export function planDeferredVariants(initial,boundaries,demands,{deferredVariant
   });
 }
 
-// Two exports of one lazy module can share initialization or a helper. Either
-// export can run first. Keep each cold load intact and compile only distinct
-// differences for later calls, without enumerating combinations of siblings.
-function addSiblingRemainders(edges,variants) {
-  const groups = new Map();
+// Actions can share an initializer or import separate modules from the same
+// caller. Keep the cold selections intact and plan only nonempty differences.
+// Index by record so disjoint actions need no pairwise comparisons.
+function addSiblingRemainders(variants,seen) {
+  const suppliers = new Map();
   for (const {additional} of variants) {
-    if (additional.length > 1) groups.set(JSON.stringify(additional),additional);
+    if (additional.length < 2) continue;
+    const records = new Set(additional);
+    for (const name of additional) {
+      if (!suppliers.has(name)) suppliers.set(name,[]);
+      suppliers.get(name).push(records);
+    }
   }
-  if (groups.size < 2) return;
-  const seen = new Set(edges.map(({full,remaining}) => JSON.stringify([full,remaining])));
-  for (const parent of groups.values()) {
-    const supplied = new Set(parent);
-    for (const full of groups.values()) {
-      if (parent === full) continue;
+  for (const variant of variants) {
+    const full = variant.additional;
+    if (full.length < 2) continue;
+    const candidates = new Set(full.flatMap(name => suppliers.get(name)));
+    for (const supplied of candidates) {
       const remaining = full.filter(name => !supplied.has(name));
-      const shared = full.length - remaining.length;
-      // Disjoint and nested sets already use independent or covering payloads.
-      if (!shared || !remaining.length || shared === parent.length) continue;
+      if (!remaining.length || full.length - remaining.length === supplied.size) continue;
       const key = JSON.stringify([full,remaining]);
       if (seen.has(key)) continue;
       seen.add(key);
-      edges.push({full,parent,remaining});
+      (variant.remainders ??= []).push({full,parent:[...supplied],remaining});
     }
   }
 }
