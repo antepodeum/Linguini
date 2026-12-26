@@ -146,6 +146,30 @@ test('explicit cookie transports preserve serialization, append headers, and pre
   assert.equal(serializeLocaleCookie(web,'fr',{...input,secure:false,httpOnly:false}), 'LANG=fr; Max-Age=60; Path=/app; Domain=example.test; SameSite=strict');
 });
 
+test('effective cookie policy is checked before either transport writes', () => {
+  for (const create of [createWebRouting, createWebLocaleI18n]) {
+    assert.throws(() => create(runtime, {}, {base:'/app; Domain=example.test'}), /cookie path/);
+    for (const domain of ['bad..test', '-bad.test', 'bad-.test', 'a'.repeat(64)]) {
+      assert.throws(() => create(runtime, {cookie:{domain}}), /cookie domain/);
+    }
+  }
+  const web = createWebLocaleI18n(runtime, {cookie:{sameSite:'none', secure:true}}, environment);
+  const response = new Response(null, {headers:{'set-cookie':'session=existing'}});
+  const calls = [];
+  const sink = {cookies:{set(...args) { calls.push(args); }}};
+  for (const invalid of [
+    {secure:false}, {secure:'true'}, {httpOnly:'false'}, {maxAge:'5; Path=/other'},
+    {maxAge:0}, {maxAge:-1}, {maxAge:1.5}, {maxAge:NaN}, {maxAge:2**53},
+  ]) {
+    assert.throws(() => serializeLocaleCookie(web, 'fr', invalid), TypeError);
+    assert.throws(() => persistLocaleCookie(web, response, 'fr', invalid), TypeError);
+    assert.throws(() => persistLocaleCookie(web, sink, 'fr', invalid), TypeError);
+  }
+  assert.deepEqual(calls, []);
+  assert.deepEqual(response.headers.getSetCookie(), ['session=existing']);
+  assert.match(serializeLocaleCookie(web, 'fr', {maxAge:10}), /Max-Age=10; Path=\/app; SameSite=none; Secure$/);
+});
+
 test('cookie persistence evaluates only the selected sink and policy values', () => {
   const web = createWebLocaleI18n(runtime, {cookie:{name:'LANG'}});
   Object.defineProperty(web.options.environment,'origin',{get(){assert.fail('explicit secure override must suffice');}});

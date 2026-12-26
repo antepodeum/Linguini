@@ -229,8 +229,10 @@ canonical handling. Cookie options include `name`, `path`, `domain`, positive `m
 requires a secure cookie. HttpOnly browser switching needs a server persistence callback or the
 switch endpoint. Read sources and write transports are separate runtime choices.
 With `secure: "auto"`, persistence uses the per-call origin, then the configured environment
-origin, then browser location. An explicit secure flag overrides protocol detection. Header and
-cookie-sink transports use the same decision.
+origin, then browser location. Both transports accept `CookieWriteOptions` with `origin`,
+`maxAge`, `secure`, and `httpOnly`. An explicit secure flag overrides protocol detection.
+Passing `secure: false` for `sameSite: "none"` or a nonpositive, fractional, or unsafe
+`maxAge` throws a `TypeError` before the write.
 An optional `environment.origin` must be an absolute HTTP(S) string or URL object without
 credentials. Both web factories reject invalid configured origins at construction. Leave it
 unset to use request/browser defaults; per-request URL inputs keep their existing handling.

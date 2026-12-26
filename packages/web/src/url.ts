@@ -1,4 +1,4 @@
-import type { LinguiniLocaleRuntime, LinguiniWebRouting } from "./types.js";
+import type { CookieWriteOptions, LinguiniLocaleRuntime, LinguiniWebRouting } from "./types.js";
 const FALLBACK_URL = "http://localhost";
 const INVALID_URL_MESSAGE = "Linguini: invalid URL";
 
@@ -70,14 +70,16 @@ export function resolveEnvironmentProtocol(origin: string | URL | undefined): st
     }
 }
 
-export function resolveCookieSecure(options: LinguiniWebRouting<string>["options"], input: Record<string, unknown>): boolean {
+export function resolveCookieSecure(options: LinguiniWebRouting<string>["options"], input: CookieWriteOptions): boolean {
     const override = input.secure;
-    if (typeof override === "boolean")
+    if (override !== undefined) {
+        if (typeof override !== "boolean") throw new TypeError('Locale cookie secure override must be boolean');
         return override;
+    }
     const policy = options.cookie.secure;
     if (policy !== "auto")
         return policy;
-    return resolveEnvironmentProtocol((input.origin as string | URL | undefined) ?? options.environment.origin) === "https:";
+    return resolveEnvironmentProtocol(input.origin ?? options.environment.origin) === "https:";
 }
 
 export function parseRuntimeUrl(url: string | URL, options: LinguiniWebRouting<string>["options"], input: Record<string, unknown> = {}): URL {

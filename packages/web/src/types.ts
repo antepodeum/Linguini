@@ -30,15 +30,7 @@ export interface LinguiniWebOptions {
     sources?: readonly LocaleResolver[];
     switch?: LocaleSwitchPlan;
   };
-  cookie?: {
-    name?: string;
-    path?: string | "auto";
-    domain?: string;
-    maxAge?: number;
-    sameSite?: "lax" | "strict" | "none";
-    secure?: boolean | "auto";
-    httpOnly?: boolean;
-  };
+  cookie?: CookieOptions;
   localStorage?: { key?: string };
   links?: { mode?: "transform" | "runtime" | "manual" };
   routes?: { exclude?: readonly (string | RegExp | ((url: URL) => boolean))[] };
@@ -129,6 +121,14 @@ export interface LinguiniWeb<Locale extends string = string, Linguini = unknown>
 }
 
 
+
+/** Per-write overrides for locale cookie serialization and persistence. */
+export interface CookieWriteOptions {
+  origin?: string | URL;
+  maxAge?: number;
+  secure?: boolean;
+  httpOnly?: boolean;
+}
 
 export interface CookieOptions {
   name?: string;

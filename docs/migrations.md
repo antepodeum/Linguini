@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Cookie writes
+
+Pass `CookieWriteOptions` to `serializeLocaleCookie` and `persistLocaleCookie`.
+Use positive integer seconds for `maxAge` and booleans for `secure` and `httpOnly`.
+Keep `secure` enabled with `sameSite: "none"`. Automatic paths derived from the app base
+must meet the same constraints as explicit cookie paths.
+
 ## Rust formatter options
 
 When constructing `linguini_format::FormatOptions` with a struct literal, add

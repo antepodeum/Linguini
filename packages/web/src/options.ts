@@ -23,13 +23,11 @@ export function normalizeRoutingOptions(
     },
     cookie = {...options.cookie}, storage = {...options.localStorage},
 ): LinguiniWebRouting["options"] {
-    validateOptions(options, cookie, storage);
     const base = normalizeBasePath(environment.base ?? "");
     const origin = environment.origin;
     validateOrigin(origin);
-    const cookiePath = cookie.path === "auto" || cookie.path === undefined
-        ? base || "/"
-        : cookie.path;
+    if (cookie.path === "auto" || cookie.path === undefined) cookie.path = base || "/";
+    validateOptions(options, cookie, storage);
     const secure = cookie.secure ?? "auto";
     return {
         routing: {
@@ -39,12 +37,12 @@ export function normalizeRoutingOptions(
         locale,
         cookie: {
             name: cookie.name ?? "LINGUINI_LOCALE",
-            path: cookiePath,
+            path: cookie.path,
             domain: cookie.domain,
             maxAge: cookie.maxAge ?? DEFAULT_COOKIE_MAX_AGE,
             sameSite: cookie.sameSite ?? "lax",
             secure,
-            httpOnly: Boolean(cookie.httpOnly ?? false),
+            httpOnly: cookie.httpOnly ?? false,
         },
         localStorage: { key: storage.key ?? "LINGUINI_LOCALE" },
         links: { mode: options.links?.mode ?? "runtime" },
