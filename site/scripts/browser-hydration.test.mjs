@@ -225,3 +225,37 @@ test('a locale preload completed after cross-page navigation cannot overwrite th
 test('built SvelteKit SSR isolates concurrent locales and renders values, calls, forms, and formatters', async () => {
   await assertHomepageMessages(await createSsrServer());
 });
+
+test('phone playground preserves inputs on language change and displays the measured build', {timeout:30_000}, async context => {
+  const origin = await serve(context);
+  const browser = await chromium.launch();
+  context.after(() => browser.close());
+  const page = await browser.newPage({viewport:{width:390,height:844}});
+  const requests = [];
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/assets/linguini/')) requests.push(path);
+  });
+  const {payloads} = await import('../.svelte-kit/output/server/linguini-page-manifest.js');
+  const {default:report} = await import('../.svelte-kit/linguini/benchmark.json', {with:{type:'json'}});
+  await page.goto(origin + '/en/', {waitUntil:'networkidle'});
+  const bounds = await page.locator('.controls select').boundingBox();
+  assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 844);
+  await page.locator('#quantity').fill('2');
+  await page.locator('.controls select').selectOption('pear');
+  assert.equal(await page.locator('output').textContent(), 'Cart has 2 pears');
+  await page.locator('summary').press('Enter');
+  await page.locator('a[lang=ru]').press('Enter');
+  await page.waitForURL('**/ru/');
+  await page.getByText('В корзине 2 груши', {exact:true}).waitFor();
+  const chart = page.locator('#benchmarks');
+  for (const {size,rows} of report.results) {
+    await chart.getByRole('button',{name:String(size),exact:true}).click();
+    for (const [i,key] of ['gzip','br','bytes','ms'].entries()) {
+      await chart.locator('.options > .buttons button').nth(i).click();
+      assert.deepEqual(await chart.locator('.measurement span').allTextContents(),
+        rows.map(row => row[key] + (key === 'ms' ? ' ms' : ' B')));
+    }
+  }
+  assert.deepEqual(requests,['/' + payloads['/'].en,'/' + payloads['/'].ru]);
+});

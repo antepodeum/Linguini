@@ -2,6 +2,7 @@
   import { base } from '$app/paths';
   import { ArrowRight, ArrowUpRight, ChevronDown, Minus, Plus } from '@lucide/svelte';
   import { codegenIntroduction } from '$lib/chunk-lab-copy.js';
+  import Benchmark from '$lib/components/Benchmark.svelte';
   import Button from '$lib/components/button.svelte';
   import CodeBlock from '$lib/components/code-block.svelte';
   import FruitIcon from '$lib/components/Fruit.svelte';
@@ -43,6 +44,7 @@
   {@render brand()}
   <nav>
     <a href="#codegen">{l.main.site.how}</a>
+    <a href="#benchmarks">{l.main.site.benchmarks}</a>
     <a href="#web">SvelteKit</a>
   </nav>
   <div class="tools">
@@ -99,6 +101,8 @@
       </div>
     </div>
   </section>
+
+  <Benchmark report={data.benchmark} method={repo + '/blob/dev/site/README.md#translation-benchmark'} />
 
   <section id="codegen" class="split">
     <div>

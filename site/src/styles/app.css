@@ -121,13 +121,13 @@ nav, footer a:not(.brand), .tools > a, .actions > a:last-child { color: #c3c2c6;
 @media (max-width: 900px) {
   header nav { display: none; }
   .frame { max-width: 680px; }
-  .hero { padding-top: 1.8rem; }
+  .hero { padding-top: 1.4rem; }
   .hero .pitch p { margin-block: .85rem 1rem; }
   .hero .fork { width: 7.5rem; margin-bottom: .85rem; }
   .hero .call { padding-block: 1rem; }
   .result { padding: .2rem 0 1rem; }
-  .hero .fruit { max-width: 82px; }
-  .hero, .split { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+  .hero .fruit { max-width: 76px; }
+  .hero, .split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
   .pitch p { max-width: 55ch; }
   .frame h1 { font-size: clamp(3.2rem, 9.1vw, 4.4rem); }
   .frame h2 { font-size: clamp(2.25rem, 7vw, 3.2rem); }

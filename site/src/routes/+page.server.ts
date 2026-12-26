@@ -1,5 +1,6 @@
+import benchmark from '../../.svelte-kit/linguini/benchmark.json';
 import { highlightedExamples } from '$lib/server/highlight';
 
 export function load() {
-  return { codeBlocks: highlightedExamples() };
+  return { benchmark, codeBlocks: highlightedExamples() };
 }
