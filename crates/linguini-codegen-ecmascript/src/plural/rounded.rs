@@ -31,7 +31,8 @@ pub(crate) fn rounded_selection<T>(
         .map(|relation| {
             let (operands, moduli) = project(PluralRequirements::for_relations([relation]));
             let test = relation_test(relation, tail_digits, numbers, true).source;
-            context! { operands, moduli, test }
+            let accept = relation_test(relation, tail_digits, numbers, false).source;
+            context! { operands, moduli, test, accept }
         })
         .collect();
     let branches: Vec<_> = selection

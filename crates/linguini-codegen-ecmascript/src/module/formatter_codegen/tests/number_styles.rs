@@ -1,5 +1,18 @@
 use super::*;
 
+#[test]
+fn compact_scales_share_only_identical_plural_decisions() {
+    let request = request(IrFormatterKind::Number, &[("style", "compactLong")]);
+    let runtime = formatter_data_declaration("ru", std::slice::from_ref(&request), false);
+    assert_eq!(runtime.matches("const integerTail =").count(), 1);
+    assert_eq!(runtime.matches("const integerTailModulo10 =").count(), 1);
+    assert!(!runtime.contains("integerTailModulo10 >= 2"));
+    let latvian = formatter_data_declaration("lv", std::slice::from_ref(&request), false);
+    assert_eq!(latvian.matches(" tūkstotis").count(), 1);
+    let french = formatter_data_declaration("fr", &[request], false);
+    assert!(french.contains(r#"fraction === "") return "mille";"#));
+}
+
 fn corpus(style: &str) -> serde_json::Value {
     let source = match style {
         "percent" => include_str!(concat!(
@@ -18,6 +31,10 @@ fn corpus(style: &str) -> serde_json::Value {
             env!("CARGO_MANIFEST_DIR"),
             "/../../tests/fixtures/codegen/engineering-styles.json"
         )),
+        "compact" => include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/fixtures/codegen/compact-decimal.json"
+        )),
         _ => unreachable!(),
     };
     serde_json::from_str(source).unwrap()
@@ -25,10 +42,21 @@ fn corpus(style: &str) -> serde_json::Value {
 
 #[test]
 fn selected_numeric_styles_execute_the_independent_icu_corpora() {
-    for style in ["percent", "permille", "scientific", "engineering"] {
-        let selected = request(IrFormatterKind::Number, &[("style", style)]);
-        let name = formatter_binding(&selected);
-        for case in corpus(style)["cases"].as_array().unwrap() {
+    for family in [
+        "percent",
+        "permille",
+        "scientific",
+        "engineering",
+        "compact",
+    ] {
+        for case in corpus(family)["cases"].as_array().unwrap() {
+            let style = match case["style"].as_str() {
+                Some("short") => "compactShort",
+                Some("long") => "compactLong",
+                _ => family,
+            };
+            let selected = request(IrFormatterKind::Number, &[("style", style)]);
+            let name = formatter_binding(&selected);
             let runtime = formatter_data_declaration(
                 case["locale"].as_str().unwrap(),
                 std::slice::from_ref(&selected),

@@ -3,7 +3,7 @@
 {% endif %}{% set amount = "scaled" if plan.compact.dividers else "decimal" %}  {{ "let" if plan.compact.dividers else "const" }} rounded = {{ amount }}.integer === "0"
     ? roundTo2SignificantDigits({{ amount }})
     : roundGeneratedFraction({{ amount }}, {{ amount }}.integer.length === 1 ? 1 : 0);
-{% if plan.compact.tiers %}  const magnitude = rounded.integer.length{% if plan.compact.dividers %} + divisor{% endif %} - 1;
+{% if plan.compact.has_tiers %}  const magnitude = rounded.integer.length{% if plan.compact.dividers %} + divisor{% endif %} - 1;
 {% endif %}{% if plan.compact.dividers %}  if (rounded.integer.length > scaled.integer.length) {
     const newDivisor = {{ compact_divisor }}(magnitude);
     if (newDivisor !== divisor) {

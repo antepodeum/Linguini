@@ -1,0 +1,19 @@
+{% from "formatters/selected_affix" import affix -%}
+{% from "plural/moduli" import moduli -%}
+{% macro by_magnitude(choices) -%}
+{% for choice in choices|reverse %}  {% if not loop.last %}if (magnitude >= {{ choice.magnitude }}) {% endif %}return signedAmount{% if choice.text %} + {{ choice.text|js }}{% endif %};
+{% endfor -%}
+{%- endmacro -%}
+{% macro branches(shared) -%}
+{% for branch in shared.branches %}{{ branch.operands }}{{ moduli(branch.moduli) }}  if ({{ branch.test }}) {
+{{ by_magnitude(branch.affix)|indent(2, true) }}
+  }
+{% endfor -%}
+{%- endmacro -%}
+{% set shared = plan.compact.shared -%}
+{% set base = plan.compact.fallback %}  const signedAmount = {% if base.prefix or base.negative_prefix %}{{ affix(base.prefix, base.negative_prefix) }} + {% endif %}{{ plan.output.numeric }};
+  if (magnitude < {{ shared.magnitude }}) return signedAmount{% if base.suffix or base.negative_suffix %} + {{ affix(base.suffix, base.negative_suffix) }}{% endif %};
+{% if shared.guard %}{{ shared.guard.operands }}{{ moduli(shared.guard.moduli) }}  if ({{ shared.guard.accept }}) {
+{{ branches(shared)|indent(2, true) }}
+  }
+{% else %}{{ branches(shared) }}{% endif %}{{ by_magnitude(shared.fallback) -}}

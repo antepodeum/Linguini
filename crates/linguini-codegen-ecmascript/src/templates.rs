@@ -225,6 +225,7 @@ fn environment() -> &'static EcmaTemplateEngine {
             "formatters/currency_unit",
             "formatters/compact_rounding",
             "formatters/compact_forms",
+            "formatters/compact_suffixes",
             "formatters/selected_affix",
             "formatters/number_integer",
             "formatters/number_fraction",
