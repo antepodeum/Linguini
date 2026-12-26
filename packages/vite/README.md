@@ -90,6 +90,23 @@ message calls. When an adapter selects `localeHelper`, `locale_loading = "dynami
 targets are preserved and must support top-level await. Eager locale loading and direct
 base-locale `lgl` imports retain Vite’s default target.
 
+In a dynamic client build, group components that load together to fetch one translation
+file per locale for that group. For example, a router that loads each page directory
+as a unit can use
+
+```js
+linguini({
+  localeGroup(source) {
+    return /^src\/pages\/([^/]+)\//.exec(source)?.[1];
+  }
+})
+```
+
+The callback receives a project-relative path. Returning `undefined` preserves an
+independent file. Keep separately loaded actions and shared components outside page
+groups, since any member loads the entire group. This option applies to client app
+builds with dynamic locales. SvelteKit manages its own page boundaries.
+
 Use `@antepodeum/linguini-sveltekit/vite` for SvelteKit and `@antepodeum/linguini-svelte/vite` for
 standalone Svelte. Runtime routing and persistence are configured through their npm adapters.
 An optional `linkModule` selects a project helper for static-link transforms.

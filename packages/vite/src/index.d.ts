@@ -50,6 +50,9 @@ export interface LinguiniViteOptions {
   configFile?: string;
   /** Project-relative module exporting localizeTransformedHref for static-link transforms. */
   linkModule?: string;
+  /** Group components that always load together in dynamic client builds.
+   * Return undefined to keep the project-relative source in its own scope. */
+  localeGroup?: (source: string) => string | undefined;
   command?: string;
   args?: string[];
   buildOnStart?: boolean;

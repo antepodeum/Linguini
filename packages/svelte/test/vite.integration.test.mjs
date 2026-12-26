@@ -1062,4 +1062,27 @@ export function unusedHelper() { return 'FORBIDDEN_HELPER'; }
   assert.deepEqual(entries.large.render(), ["EN_TITLE", "EN_ITEMS:2:DEPENDENCY"]);
   assert.equal(globalThis.__linguiniPayloadLoads.length, 4);
   assert.equal(globalThis.__linguiniPayloadLoads.filter(id => id.endsWith("/656e")).length, 2);
+
+  await writeFile(path.join(root, "pair.js"), [
+    'export {render as tiny, setLocale} from "./tiny.js";',
+    'export {render as large} from "./large.js";'
+  ].join("\n"));
+  const grouped = await build({
+    root, logLevel: "silent",
+    plugins: [linguini({root, buildOnStart:false, localeGroup(source) {
+      assert.ok(Object.hasOwn(sources, source));
+      return "tiny.js"; // A group name may coincide with a source path.
+    }})],
+    build: {outDir:"grouped", rollupOptions: {
+      input:path.join(root, "pair.js"), preserveEntrySignatures:"strict"
+    }}
+  });
+  const pair = grouped.output.find(chunk => chunk.isEntry);
+  assert.equal(pair.dynamicImports.length, 2);
+  const shared = await import(pathToFileURL(path.join(root, "grouped", pair.fileName)).href);
+  assert.equal(shared.tiny(), "FR_TITLE");
+  assert.deepEqual(shared.large(), ["FR_TITLE", "EN_ITEMS:2:DEPENDENCY"]);
+  await shared.setLocale("en");
+  assert.equal(shared.tiny(), "EN_TITLE");
+  assert.deepEqual(shared.large(), ["EN_TITLE", "EN_ITEMS:2:DEPENDENCY"]);
 });

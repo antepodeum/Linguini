@@ -36,6 +36,9 @@ function isLinguiniImport(id) {
 }
 
 export function linguini(options = {}) {
+  if (options.localeGroup !== undefined && typeof options.localeGroup !== "function") {
+    throw new TypeError("localeGroup must be a function");
+  }
   const adapter = frameworkAdapter(options.adapter);
   let viteConfig;
   let projectRoot = process.cwd();
@@ -63,7 +66,8 @@ export function linguini(options = {}) {
 
   async function reloadManifest() {
     const previous = bundlerManifest;
-    const next = await readBundlerManifest(layout, adapter, viteConfig?.command === "build");
+    const group = viteConfig?.build?.lib || viteConfig?.build?.ssr ? undefined : options.localeGroup;
+    const next = await readBundlerManifest(layout, adapter, viteConfig?.command === "build", group);
     bundlerManifest = next;
     return { previous, next };
   }
@@ -441,8 +445,7 @@ export function linguini(options = {}) {
           id.slice(RESOLVED_VIRTUAL_LOCALE_PREFIX.length),
           "locale"
         );
-        const application = scope ? applicationForScope(bundlerManifest, scope) : undefined;
-        return renderVirtualLocaleModule(bundlerManifest, locale, application, scope);
+        return renderVirtualLocaleModule(bundlerManifest, locale, scope);
       }
       if (id === RESOLVED_VIRTUAL_LOCALE_REGISTRY_ID) {
         return renderVirtualLocaleRegistryModule(bundlerManifest);
@@ -450,19 +453,14 @@ export function linguini(options = {}) {
       if (id.startsWith(RESOLVED_VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX)) {
         const scope = id.slice(RESOLVED_VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX.length);
         decodeScopeId(scope);
-        applicationForScope(bundlerManifest, scope);
+        messagesForScope(bundlerManifest, scope);
         return renderVirtualLocaleRegistryModule(bundlerManifest, scope);
       }
       const { scope, value: message } = decodeScopedVirtualParts(
         id.slice(RESOLVED_VIRTUAL_MESSAGE_PREFIX.length),
         "message"
       );
-      if (
-        scope &&
-        !applicationMessageNames(applicationForScope(bundlerManifest, scope)).includes(
-          message
-        )
-      ) {
+      if (scope && !messagesForScope(bundlerManifest, scope).includes(message)) {
         throw new Error(`Linguini application scope ${scope} does not use message ${message}`);
       }
       const dynamicClient = shouldUseDynamicLocaleLoading(this,options);
@@ -706,7 +704,7 @@ function comparePaths(left, right) {
   return left.replaceAll("\\", "/").localeCompare(right.replaceAll("\\", "/"), "en");
 }
 
-async function readBundlerManifest(layout, adapter, build) {
+async function readBundlerManifest(layout, adapter, build, localeGroup) {
   if (!layout.bundlerEnabled) {
     return undefined;
   }
@@ -732,10 +730,10 @@ async function readBundlerManifest(layout, adapter, build) {
   if (raw.version !== 1) {
     throw new Error(`unsupported Linguini bundler manifest version ${raw.version}`);
   }
-  return validateManifest(raw, layout, manifestPath, adapter, build);
+  return validateManifest(raw, layout, manifestPath, adapter, build, localeGroup);
 }
 
-function validateManifest(raw, layout, manifestPath, adapter, build) {
+function validateManifest(raw, layout, manifestPath, adapter, build, localeGroup) {
   const context = `Linguini bundler manifest ${manifestPath}`;
   const localeLoading = validateLocaleLoading(raw.locale_loading, `${context}.locale_loading`);
   if (layout.localeLoading !== localeLoading) {
@@ -866,7 +864,7 @@ function validateManifest(raw, layout, manifestPath, adapter, build) {
   const applicationsByFile = new Map();
   const applicationFiles = [];
   const applicationSourceIds = new Set();
-  const applicationScopes = new Set();
+  const applicationScopes = new Map();
   for (const [relative, rawApplication] of Object.entries(raw.applications)) {
     const file = resolveProjectPath(layout.projectRoot, relative, `${context}.applications`);
     const application = validateApplication(
@@ -885,11 +883,16 @@ function validateManifest(raw, layout, manifestPath, adapter, build) {
       throw new Error(`${context}.applications has duplicate normalized path ${relative}`);
     }
     applicationSourceIds.add(rawApplication.source_id);
-    applicationScopes.add(scope);
+    applicationScopes.set(scope, applicationMessageNames(application));
     applicationsByFile.set(key, application);
     applicationFiles.push(file);
   }
+  const groupedScopes = build && localeLoading === "dynamic" && localeGroup && localeHelper && !adapter.pageMessages
+    ? groupLocaleScopes(applicationScopes, localeGroup)
+    : new Map();
   return Object.freeze({
+    applicationScopes,
+    groupedScopes,
     version: raw.version,
     localeLoading,
     manifestPath,
@@ -1768,7 +1771,8 @@ async function transformApplication(
   }
 
   const magic = new MagicString(code);
-  const scopeId = applicationScopeId(application);
+  const sourceScope = applicationScopeId(application);
+  const scopeId = dynamicClient ? manifest.groupedScopes.get(sourceScope) ?? sourceScope : sourceScope;
   const scopes = new Map();
   const bindingScopes = new Map();
   for (const operation of operations) {
@@ -2071,14 +2075,14 @@ function renderVirtualMessageModule(manifest, canonical, dynamicClient = false, 
   ].join("\n");
 }
 
-function renderVirtualLocaleModule(manifest, locale, application, scope) {
+function renderVirtualLocaleModule(manifest, locale, scope) {
   if (!manifest.effectiveLocales.includes(locale)) {
     throw new Error(`unknown Linguini locale ${locale}`);
   }
   const imports = [];
   const entries = [];
-  const messages = application
-    ? applicationMessageNames(application)
+  const messages = scope
+    ? messagesForScope(manifest, scope)
     : bundledMessageNames(manifest);
   for (const [index, canonical] of messages.entries()) {
     const message = manifest.messages.get(canonical);
@@ -2165,6 +2169,17 @@ function renderVirtualLocaleRegistryModule(manifest, scope) {
     `const __linguini_base_locale = ${JSON.stringify(manifest.baseLocale)};`,
     "const __linguini_prepared = new Map();",
     "const __linguini_pending = new Map();",
+    "async function __linguini_fetch(locale, loader) {",
+    "  const module = await loader();",
+    "  const messages = module?.messages ?? module?.default;",
+    ...(scoped
+      ? ["  if (!Array.isArray(messages)) {"]
+      : ["  if (!messages || typeof messages !== \"object\") {"]),
+    "    throw new Error(`Linguini locale module for ${locale} does not export messages`);",
+    "  }",
+    "  __linguini_prepared.set(locale, messages);",
+    "  return messages;",
+    "}",
     "function __linguini_load(locale) {",
     "  if (__linguini_prepared.has(locale)) return Promise.resolve(__linguini_prepared.get(locale));",
     "  const pending = __linguini_pending.get(locale);",
@@ -2173,18 +2188,7 @@ function renderVirtualLocaleRegistryModule(manifest, scope) {
     "    ? __linguini_loaders[locale]",
     "    : undefined;",
     "  if (!loader) return Promise.resolve(undefined);",
-    "  const task = Promise.resolve()",
-    "    .then(() => loader())",
-    "    .then((module) => module?.messages ?? module?.default)",
-    "    .then((messages) => {",
-    ...(scoped
-      ? ["      if (!Array.isArray(messages)) {"]
-      : ["      if (!messages || typeof messages !== \"object\") {"]),
-    "        throw new Error(`Linguini locale module for ${locale} does not export messages`);",
-    "      }",
-    "      __linguini_prepared.set(locale, messages);",
-    "      return messages;",
-    "    })",
+    "  const task = __linguini_fetch(locale, loader)",
     "    .finally(() => {",
     "      __linguini_pending.delete(locale);",
     "    });",
@@ -2247,11 +2251,11 @@ function renderDynamicVirtualMessageModule(manifest, canonical, message, scope) 
     `import { getLocaleMessage } from ${JSON.stringify(virtualLocaleRegistryId(scope))};`
   ];
   const index = scope
-    ? applicationMessageNames(applicationForScope(manifest, scope)).indexOf(canonical)
+    ? messagesForScope(manifest, scope).indexOf(canonical)
     : undefined;
   return [
     ...imports,
-    "export function message(...args) {",
+    `export function message(${message.arity === 0 ? "" : "...args"}) {`,
     "  const selectedLocale = getCurrentLocale();",
     `  const selected = getLocaleMessage(selectedLocale, ${scope ? index : JSON.stringify(canonical)});`,
     message.arity === 0 ? "  return selected;" : "  return selected(...args);",
@@ -2305,12 +2309,29 @@ function applicationScopeId(application) {
   return Buffer.from(application.relative.normalize("NFC"), "utf8").toString("hex");
 }
 
-function applicationForScope(manifest, scope) {
-  decodeScopeId(scope);
-  for (const application of manifest.applicationsByFile.values()) {
-    if (applicationScopeId(application) === scope) return application;
+function groupLocaleScopes(applicationScopes, localeGroup) {
+  const groupedScopes = new Map();
+  const groups = new Map();
+  for (const [scope, names] of applicationScopes) {
+    if (!names.length) continue;
+    const source = decodeScopeId(scope);
+    const group = localeGroup(source);
+    if (group === undefined) continue;
+    if (typeof group !== "string" || !group) throw new TypeError(`Invalid Linguini locale group for ${source}`);
+    // NUL keeps group identifiers disjoint from all legal source paths.
+    const id = Buffer.from("\0" + group).toString("hex");
+    groupedScopes.set(scope, id);
+    if (!groups.has(id)) groups.set(id, new Set());
+    for (const name of names) groups.get(id).add(name);
   }
-  throw new Error(`unknown Linguini application scope ${scope}`);
+  for (const [id, names] of groups) applicationScopes.set(id, [...names].sort(comparePaths));
+  return groupedScopes;
+}
+
+function messagesForScope(manifest, scope) {
+  const names = manifest.applicationScopes.get(scope);
+  if (!names) throw new Error(`unknown Linguini application scope ${scope}`);
+  return names;
 }
 
 function decodeScopeId(encoded) {
