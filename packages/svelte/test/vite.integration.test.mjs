@@ -283,8 +283,9 @@ for (const [kind, localeLoading] of [
     const itemsOwner = chunks.find((chunk) => Object.keys(chunk.modules).includes(itemsModule));
     assert.ok(titleOwner && !titleOwner.isEntry, "shared title message must own a shared chunk");
     assert.ok(itemsOwner?.isEntry, "route-only items message must stay with one entry");
-    if (kind === "ecmascript") {
-      assert.doesNotMatch(combined, /FORBIDDEN_FR_|__linguiniEffects|getCurrentLocale|registerLocaleLoader|\bawait\b/);
+    if (kind === "ecmascript") assert.doesNotMatch(combined, /__linguiniEffects/);
+    if (kind !== "custom") {
+      assert.doesNotMatch(combined, /FORBIDDEN_FR_|getCurrentLocale|registerLocaleLoader|\bawait\b/);
       assert.ok(chunks.every(chunk => chunk.dynamicImports.length === 0));
       for (const chunk of chunks) {
         for (const [id, details] of Object.entries(chunk.modules)) {
@@ -315,10 +316,12 @@ for (const [kind, localeLoading] of [
   });
 }
 
-for (const [stateless, style] of [false, true].flatMap(stateless =>
-  ["named", "namespace", "namespace-with-control"].map(style => [stateless, style])
+for (const [mode, style] of ["stateful", "fixed", "stateless"].flatMap(mode =>
+  ["named", "namespace", "namespace-with-control"].map(style => [mode, style])
 )) {
-  test(`real Vite ${stateless ? "stateless" : "stateful"} ${style} build executes finite dynamic refs without eager barrel`, async (context) => {
+  const stateless = mode === "stateless";
+  const locales = mode === "stateful" ? ["en", "fr"] : ["en"];
+  test(`real Vite ${mode} ${style} build executes finite dynamic refs without eager barrel`, async (context) => {
     const imported = stateless ? "lgl" : "l";
     const namespace = style !== "named";
     const retain = style === "namespace-with-control";
@@ -436,8 +439,8 @@ for (const [stateless, style] of [false, true].flatMap(stateless =>
       version: 1,
       locale_loading: "eager",
       base_locale: "en",
-      configured_locales: ["en"],
-      effective_locales: ["en"],
+      configured_locales: locales,
+      effective_locales: locales,
       sources: [{ id: 1, path: "linguini/schema/main.lgs" }],
       runtime_helpers: stateless ? {} : {
         svelte_locale: {
@@ -459,9 +462,9 @@ for (const [stateless, style] of [false, true].flatMap(stateless =>
           }
         }
       },
-      message_runtimes: {
-        en: { module: "locales/en/_runtime.js", source_ids: [1] }
-      },
+      message_runtimes: Object.fromEntries(locales.map(locale => [
+        locale, { module: `locales/${locale}/_runtime.js`, source_ids: [1] }
+      ])),
       message_semantics: [],
       applications: {
         "entry.js": {
@@ -535,7 +538,7 @@ for (const [stateless, style] of [false, true].flatMap(stateless =>
     const modules = chunks.flatMap((chunk) => Object.keys(chunk.modules));
     assert.ok(modules.includes(titleModule));
     assert.ok(modules.includes(itemsModule));
-    if (stateless) {
+    if (mode !== "stateful") {
       assert.doesNotMatch(combined, /getCurrentLocale|registerLocaleLoader/);
       for (const chunk of chunks) {
         for (const [id, details] of Object.entries(chunk.modules)) {

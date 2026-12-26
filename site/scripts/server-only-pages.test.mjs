@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {execFile} from 'node:child_process';
-import {cp,mkdir,mkdtemp,readFile,readdir,rm,symlink} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from 'node:fs/promises';
 import {join,resolve,relative} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
@@ -20,17 +20,75 @@ async function assertFormattedPage(page,locale) {
   }
 }
 
-test('CSR-disabled pages render localization without client payloads, and children can re-enable hydration', {timeout:60_000}, async context => {
+async function buildFixture(context,single=false) {
   await mkdir(join(repository,'target'),{recursive:true});
   const root=await mkdtemp(join(repository,'target','kit-server-only-'));
   context.after(()=>rm(root,{recursive:true,force:true}));
   await cp(join(repository,'tests/fixtures/sveltekit-csr'),root,{recursive:true});
+  if(single) {
+    await rm(join(root,'linguini/locale/main/fr.lgl'));
+    const config=join(root,'linguini.toml');
+    await writeFile(config,(await readFile(config,'utf8')).replace('["en", "fr"]','["en"]'));
+  }
   await symlink(join(repository,'site/node_modules'),join(root,'node_modules'),process.platform==='win32'?'junction':'dir');
   const compiler=process.env.LINGUINI_TEST_COMPILER ? resolve(process.env.LINGUINI_TEST_COMPILER)
     : join(repository,'target/debug',process.platform==='win32'?'linguini.exe':'linguini');
   await run(process.execPath,[join(repository,'site/node_modules/vite/bin/vite.js'),'build'],{
-    cwd:root,env:{...process.env,LINGUINI_COMMAND:compiler},maxBuffer:4*1024*1024,
+    cwd:root,env:{...process.env,LINGUINI_COMMAND:compiler,LINGUINI_FIXTURE_SINGLE:single?'1':'0'},maxBuffer:4*1024*1024,
   });
+  return {root,compiler};
+}
+
+test('one locale binds static messages directly and preserves exact deferred selections', {timeout:60_000}, async context => {
+  const {root}=await buildFixture(context,true);
+  const outputRoot=join(root,'build');
+  const {payloads}=await import(pathToFileURL(join(root,'.svelte-kit/output/server/linguini-page-manifest.js')).href);
+  assert.equal(payloads['/hydrated'],undefined);
+  assert.equal(payloads['/variants'],undefined);
+  const shared=payloads['/formatters'].en;
+  assert.equal(payloads['/variants-prepared'].en,shared);
+  const {messages}=await import(pathToFileURL(join(outputRoot,shared)).href);
+  assert.deepEqual(Object.values(messages).sort(),['EN_NESTED','EN_SERVER_ONLY']);
+  const browser=await chromium.launch();
+  context.after(()=>browser.close());
+  for(const live of [false,true]) {
+    const origin=await serve(context,{outputRoot,ssr:live?await createSsrServer(root):undefined});
+    const page=await browser.newPage();
+    try {
+      const errors=[],requests=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      page.on('console',message=>{if(/hydration_/i.test(message.text())) errors.push(message.text());});
+      page.on('request',request=>{if(request.url().includes('/assets/linguini/')) requests.push(request.url());});
+      const response=await page.goto(origin+'/en/hydrated/');
+      assert.doesNotMatch((response.headers().link??'')+await response.text(),/assets\/linguini\//);
+      assert.equal(await page.locator('h1').textContent(),'EN_CLIENT_PAGE');
+      await page.getByRole('button',{name:'Clicks 0'}).click();
+      assert.equal(await page.getByRole('button').textContent(),'Clicks 1');
+      assert.deepEqual(requests,[]);
+      await page.goto(origin+'/en/variants/');
+      for(const [name,value,count] of [
+        ['One','EN_CLIENT_PAGE:1',0],
+        ['Two','EN_SERVER_ONLY:2',1],
+        ['Both','EN_SERVER_ONLY/EN_NESTED:3',2],
+        ['Two','EN_SERVER_ONLY:4',2],
+      ]) {
+        await page.getByRole('button',{name,exact:true}).click();
+        await page.locator('[data-variant]').filter({hasText:value}).waitFor();
+        assert.equal(requests.length,count);
+      }
+      assert.equal(requests[1],origin+'/'+shared);
+      requests.length=0;
+      await page.goto(origin+'/en/formatters/');
+      await page.getByRole('button',{name:'Clicks 0'}).click();
+      await assertFormattedPage(page,'en');
+      assert.deepEqual(requests,[origin+'/'+shared]);
+      assert.deepEqual(errors,[]);
+    } finally {await page.close();}
+  }
+});
+
+test('CSR-disabled pages render localization without client payloads, and children can re-enable hydration', {timeout:60_000}, async context => {
+  const {root,compiler}=await buildFixture(context);
   const generated=join(root,'src/lib/generated/linguini');
   const manifestPath=join(generated,'bundler/manifest.json');
   const initialManifest=await readFile(manifestPath,'utf8');

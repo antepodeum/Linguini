@@ -15,13 +15,15 @@ export interface LinguiniFrameworkAdapter {
   readonly messageExports: readonly string[];
   /** Select a stateful locale runtime; omission binds messages to the project's base locale. */
   readonly localeHelper?: string;
+  /** Allow production builds with one effective locale to bypass reactive locale reads. */
+  readonly inlineSingleLocale?: boolean;
   readonly effectsHelper?: string;
   /** A host that prepares the complete page catalog before publishing its state. */
   readonly pageMessages?: {
     readonly module: string;
     readonly export: string;
-    /** Select a demand-specific runtime after the integration has planned its page graph. */
-    readonly resolve?: (canonical: string) => Promise<{module:string;export:string}>;
+    /** Select a runtime after planning the page graph. Return null for directMessages only. */
+    readonly resolve?: (canonical: string) => Promise<{module:string;export:string} | null>;
     /** Model integration-only modules whose runtime implementation awaits this analysis. */
     readonly analysisModule?: (id:string) => string | undefined;
   };
@@ -96,6 +98,8 @@ export declare function analyzeDeferredImports(
   isPreloadHelper?: (source:string,exportName:string) => boolean,
 ): LinguiniDeferredImport[];
 export interface LinguiniPageBundles {
+  /** Fixed-locale bindings that the adapter can resolve directly by returning null. */
+  readonly directMessages?: ReadonlySet<string>;
   readonly pages: Record<string,Record<string,LinguiniPagePayload>>;
   readonly deferred: Record<string,Record<string,Record<string,LinguiniPagePayload>>>;
   /** Opt-in, call-site-selected export payloads; an empty payload map needs no preparation. */

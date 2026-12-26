@@ -51,7 +51,9 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
     pageMessages: {
       module:'@antepodeum/linguini-sveltekit/client',export:'getPageMessage',
       async resolve(canonical) {
-        return (await demand).has(canonical)
+        const deferred = await demand;
+        if (compilation?.directMessages?.has(canonical)) return null;
+        return deferred.has(canonical)
           ? {module:'@antepodeum/linguini-sveltekit/internal/deferred',export:'getDeferredPageMessage'}
           : {module:'@antepodeum/linguini-sveltekit/client',export:'getPageMessage'};
       },
@@ -118,7 +120,10 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
     if (!owners.has(owner)) return 'export {};';
     return sharedRuntime ? `import ${JSON.stringify(SHARED_RUNTIME)};` : runtimeSource();
   },runtimeSource);
-  const loader = clientLoad(async () => (await demand).size > 0, () => !compilation || !!coverage);
+  const loader = clientLoad(async () => {
+    if ((await demand).size) return 'deferred';
+    return compilation && !Object.keys(compilation.pages).length ? 'direct' : 'initial';
+  }, () => !compilation || !!coverage);
   return [core,loader,entry,nodes,deferredImports(() => compilation,target => hosts.get(target) ?? '',() => pageRoots,() => coverage), {
     name: 'linguini-sveltekit-pages',
     configResolved(value) { config = value; },

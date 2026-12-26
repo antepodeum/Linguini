@@ -49,7 +49,7 @@ export function linguini(options = {}) {
 
   async function reloadManifest() {
     const previous = bundlerManifest;
-    const next = await readBundlerManifest(layout, adapter);
+    const next = await readBundlerManifest(layout, adapter, viteConfig?.command === "build");
     bundlerManifest = next;
     return { previous, next };
   }
@@ -425,7 +425,8 @@ export function linguini(options = {}) {
       const pageMessages = viteConfig?.command === 'build' ? adapter.pageMessages : undefined;
       if (dynamicClient && pageMessages?.resolve) {
         return Promise.resolve(pageMessages.resolve(message)).then(runtime => renderVirtualMessageModule(
-          bundlerManifest,message,dynamicClient,scope,validatePageRuntime(runtime)
+          bundlerManifest,message,dynamicClient,scope,
+          runtime === null && bundlerManifest.inlineSingleLocale ? null : validatePageRuntime(runtime)
         ));
       }
       return renderVirtualMessageModule(
@@ -660,7 +661,7 @@ function comparePaths(left, right) {
   return left.replaceAll("\\", "/").localeCompare(right.replaceAll("\\", "/"), "en");
 }
 
-async function readBundlerManifest(layout, adapter) {
+async function readBundlerManifest(layout, adapter, build) {
   if (!layout.bundlerEnabled) {
     return undefined;
   }
@@ -686,10 +687,10 @@ async function readBundlerManifest(layout, adapter) {
   if (raw.version !== 1) {
     throw new Error(`unsupported Linguini bundler manifest version ${raw.version}`);
   }
-  return validateManifest(raw, layout, manifestPath, adapter);
+  return validateManifest(raw, layout, manifestPath, adapter, build);
 }
 
-function validateManifest(raw, layout, manifestPath, adapter) {
+function validateManifest(raw, layout, manifestPath, adapter, build) {
   const context = `Linguini bundler manifest ${manifestPath}`;
   const localeLoading = validateLocaleLoading(raw.locale_loading, `${context}.locale_loading`);
   if (layout.localeLoading !== localeLoading) {
@@ -852,6 +853,7 @@ function validateManifest(raw, layout, manifestPath, adapter) {
     baseLocale,
     configuredLocales,
     effectiveLocales,
+    inlineSingleLocale: build && adapter.inlineSingleLocale === true && effectiveLocales.length === 1,
     localeHelper,
     effectsHelper,
     sourceIdsByFile,
@@ -1773,6 +1775,9 @@ async function transformApplication(
   };
 
   const transformedCounts = new Map();
+  const directValues = usesDirectValues(manifest, dynamicClient, pageMessages);
+  const fixedPage = pageMessages && dynamicClient && manifest.inlineSingleLocale;
+  const readValue = alias => fixedPage ? `(${alias}_direct ? ${alias} : ${alias}())` : `${alias}()`;
   for (const operation of operations) {
     const scope = scopes.get(bindingScopes.get(operation.bindingId));
     const start = byteOffset(byteToUtf16, operation.start, application.relative);
@@ -1782,7 +1787,7 @@ async function transformApplication(
       magic.overwrite(
         start,
         end,
-        operation.reference.kind === "value" && operation.reference.arity === 0 && manifest.localeHelper ? `${alias}()` : alias
+        operation.reference.kind === "value" && operation.reference.arity === 0 && !directValues ? readValue(alias) : alias
       );
     } else {
       const signature = JSON.stringify(
@@ -1846,20 +1851,20 @@ async function transformApplication(
   for (const scope of scopes.values()) {
     const insertion = byteOffset(byteToUtf16, scope.insertionByte, application.relative);
     const imports = [...scope.imports]
-      .map(
-        ([message, alias]) =>
-          `import { message as ${alias} } from ${JSON.stringify(virtualMessageId(message, scopeId))};\n`
-      )
+      .map(([message,alias]) => {
+        const flag = fixedPage && !manifest.messages.get(message).arity ? `, direct as ${alias}_direct` : "";
+        return `import { message as ${alias}${flag} } from ${JSON.stringify(virtualMessageId(message, scopeId))};\n`;
+      })
       .join("");
     const dispatches = [...scope.dispatches.values()]
-      .map((dispatch) => renderDynamicDispatch(dispatch.alias, dispatch.entries, !manifest.localeHelper))
+      .map((dispatch) => renderDynamicDispatch(dispatch.alias, dispatch.entries, directValues, readValue))
       .join("");
     magic.prependLeft(insertion, `${imports}${dispatches}`);
   }
   if (linkOperations.length > 0) {
     adapter.applyStaticLinks(magic, code, application.relative, generatedRoot, linkOperations, linkModule);
   }
-  if (dynamicClient && manifest.localeLoading === "dynamic" && manifest.localeHelper && !pageMessages) {
+  if (dynamicClient && manifest.localeLoading === "dynamic" && !directValues && !pageMessages) {
     injectLocaleLoaderLifecycle(magic, code, application, scopeId, allocateAlias, adapter);
   }
   return {
@@ -1884,12 +1889,12 @@ function transformStaticLinks(code, id, generatedRoot, adapter, linkModule) {
   };
 }
 
-function renderDynamicDispatch(alias, entries, directValues = false) {
+function renderDynamicDispatch(alias, entries, directValues, readValue) {
   const descriptors = entries
     .map(({ key, arity, alias: messageAlias }) => {
       const value =
         arity === 0 && !directValues
-          ? `{ enumerable: true, get: () => ${messageAlias}() }`
+          ? `{ enumerable: true, get: () => ${readValue(messageAlias)} }`
           : `{ enumerable: true, value: ${messageAlias} }`;
       return `[${JSON.stringify(key)}]: ${value}`;
     })
@@ -1960,21 +1965,30 @@ function shouldUseDynamicLocaleLoading(context, options) {
   return options?.ssr !== true;
 }
 
+function usesDirectValues(manifest, dynamicClient, pageMessages) {
+  return !manifest.localeHelper || (manifest.inlineSingleLocale && !(dynamicClient && pageMessages));
+}
+
 function renderVirtualMessageModule(manifest, canonical, dynamicClient = false, scope, pageMessages) {
   const message = manifest.messages.get(canonical);
   if (!message) {
     throw new Error(`unknown Linguini message ${canonical}`);
   }
-  if (!manifest.localeHelper) {
+  if (usesDirectValues(manifest,dynamicClient,pageMessages)) {
     const entry = message.locales.get(manifest.baseLocale);
     if (!entry) throw new Error(`Linguini message ${canonical} has no base-locale implementation`);
     const effects = manifest.effectsHelper
       ? `import ${JSON.stringify(toVitePath(manifest.effectsHelper.file))};\n`
       : "";
-    return `${effects}export { message } from ${JSON.stringify(toVitePath(entry.module))};\n`;
+    const source = JSON.stringify(toVitePath(entry.module));
+    if (pageMessages === null && !message.arity) {
+      return `${effects}export const direct = true;\nexport { message } from ${source};\n`;
+    }
+    return `${effects}export { message } from ${source};\n`;
   }
   if (dynamicClient && pageMessages) {
     return [
+      ...(manifest.inlineSingleLocale && !message.arity ? ["export const direct = false;"] : []),
       ...(manifest.effectsHelper ? [`import ${JSON.stringify(toVitePath(manifest.effectsHelper.file))};`] : []),
       `import { ${pageMessages.export} as getPageMessage } from ${JSON.stringify(pageMessages.module)};`,
       `import { getCurrentLocale } from ${JSON.stringify(toVitePath(manifest.localeHelper.file))};`,

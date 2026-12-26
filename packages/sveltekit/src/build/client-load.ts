@@ -6,8 +6,14 @@ export const CLIENT_LOAD = '\0linguini-kit-client-load.js';
 // Keep the real loader's promise and an opaque result while demand is being planned.
 export const CLIENT_LOAD_MODEL = 'export function createClientLoad() {return async event => globalThis.__linguiniAnalysisLoad(event);}';
 
+const loaders = {
+  direct: '../direct-load.js',
+  initial: '../load.js',
+  deferred: '../deferred-load.js',
+} as const;
+
 /** Select optional navigation work after page demand is known, before tree shaking. */
-export function clientLoad(deferred:()=>Promise<boolean>,coverage:()=>boolean = () => true): Plugin {
+export function clientLoad(select:()=>Promise<keyof typeof loaders>,coverage:()=>boolean = () => true): Plugin {
   let config: ResolvedConfig;
   const capabilities = normalizePath(fileURLToPath(new URL('../deferred-capabilities.js',import.meta.url)));
   return {
@@ -22,7 +28,7 @@ export function clientLoad(deferred:()=>Promise<boolean>,coverage:()=>boolean = 
         return 'export const coverageEnabled = false;';
       }
       if (id !== CLIENT_LOAD) return;
-      const source = await deferred() ? '../deferred-load.js' : '../load.js';
+      const source = loaders[await select()];
       const file = normalizePath(fileURLToPath(new URL(source,import.meta.url)));
       return `export {createClientLoad} from ${JSON.stringify(file)};`;
     },

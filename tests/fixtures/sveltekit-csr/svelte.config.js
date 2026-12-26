@@ -1,8 +1,15 @@
 import adapter from '@sveltejs/adapter-static';
 
+const single = process.env.LINGUINI_FIXTURE_SINGLE === '1';
+const locales = single ? ['en'] : ['en', 'fr'];
+const routes = ['server-only', 'hydrated', 'explicit-off', 'formatters', 'variants', 'variants-prepared'];
+
 export default {
   kit: {
     adapter: adapter(),
-    prerender: {entries:['/en/server-only/','/fr/server-only/','/en/hydrated/','/fr/hydrated/','/en/explicit-off/','/fr/explicit-off/','/en/formatters/','/fr/formatters/','/en/variants/','/fr/variants/','/en/variants-prepared/','/fr/variants-prepared/']},
+    prerender: {
+      entries: locales.flatMap(locale => routes.map(route => `/${locale}/${route}/`)),
+      crawl: !single,
+    },
   },
 };

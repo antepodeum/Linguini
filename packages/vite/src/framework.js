@@ -26,7 +26,13 @@ export function frameworkAdapter(value = ecmascript) {
   if (value.entrySideEffects !== undefined && typeof value.entrySideEffects !== 'boolean') {
     throw new TypeError('Linguini adapter.entrySideEffects must be boolean');
   }
+  if (value.inlineSingleLocale !== undefined && typeof value.inlineSingleLocale !== 'boolean') {
+    throw new TypeError('Linguini adapter.inlineSingleLocale must be boolean');
+  }
   if (value.pageMessages !== undefined) {
+    if (value.inlineSingleLocale && !value.pageMessages.resolve) {
+      throw new TypeError('Linguini adapter.inlineSingleLocale requires pageMessages.resolve for page delivery');
+    }
     validatePageRuntime(value.pageMessages);
     if (value.pageMessages.resolve !== undefined && typeof value.pageMessages.resolve !== 'function') {
       throw new TypeError('Linguini adapter.pageMessages.resolve must be a function');

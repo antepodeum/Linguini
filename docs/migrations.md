@@ -4,6 +4,14 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Single-locale Svelte builds
+
+Rebuild the client and server together with matching Vite, Svelte and SvelteKit
+adapters. A page can now have no payload URL when all its messages are linked
+directly. Custom adapters using a locale helper keep their current behavior unless
+they opt into `inlineSingleLocale`. With page delivery enabled, return `null` from
+`pageMessages.resolve` for names in the compiled `directMessages` set.
+
 ## SvelteKit layout loading
 
 Rebuild the client and server together. The root layout can now include its loader

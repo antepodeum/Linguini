@@ -8,6 +8,7 @@ import { openingTags, instanceScript } from "./vite/source.js";
 export const svelteAdapter: Readonly<LinguiniFrameworkAdapter> = Object.freeze({
   entry: "svelte.js",
   entrySideEffects: false,
+  inlineSingleLocale: true,
   messageExports: Object.freeze(["l", "messages"]),
   localeHelper: "svelte_locale",
   effectsHelper: "svelte_effects",

@@ -61,6 +61,11 @@ use the same compiled formatters in SSR and hydration. A sparse message can inhe
 text while its formatters follow the request locale; its dependencies are folded into that
 page's selected payload.
 
+With one effective locale, the production build imports static messages directly into the
+application. A page using only those bindings makes no translation request. Messages also
+needed by a lazy action on another page stay in the payload so that the action can load just
+its selection. A page with those shared messages receives one file containing only that subset.
+
 The root server load supplies only the selected payload URL alongside request metadata. The
 universal root load prepares that payload before SvelteKit publishes the incoming page, including
 cross-page/cross-locale navigation. Explicit locale changes prepare the same page's new locale

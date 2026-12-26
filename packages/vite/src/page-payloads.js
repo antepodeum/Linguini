@@ -42,6 +42,9 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
   const deferredVariants = Object.create(null);
   const deferredImports = Object.create(null);
   const deferredRemainders = Object.create(null);
+  const fixed = allowDeferred && manifest.inlineSingleLocale;
+  const initialNames = new Map();
+  const lazyNames = new Set();
   const cache = new Map();
   async function compile(names,label) {
     const key = JSON.stringify(names);
@@ -56,7 +59,10 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     if (missing.length && !allowDeferred) {
       throw new Error(`Linguini cannot yet prepare deferred messages ${missing.join(', ')} for page ${page.id}`);
     }
-    if (usage.messages.length) initial[page.id] = await compile(usage.messages,page.id);
+    if (fixed) {
+      initialNames.set(page.id, usage.messages);
+      for (const name of missing) lazyNames.add(name);
+    } else if (usage.messages.length) initial[page.id] = await compile(usage.messages,page.id);
     const seen = new Set();
     for (const boundary of usage.deferred) {
       for (const {full,parent,remaining} of boundary.remainders ?? []) {
@@ -85,7 +91,19 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
       entries[page.id] = await compile(names,`${page.id} deferred ${boundary.id}`);
     }
   }
-  return {pages:initial,deferred,...(Object.keys(deferredVariants).length ? {deferredVariants} : {}),
+  // A virtual message can be shared by an eager route and an action on another
+  // route. Keep those records in the payload protocol on both paths.
+  const directMessages = new Set();
+  for (const [page,names] of initialNames) {
+    const shared = [];
+    for (const name of names) {
+      if (lazyNames.has(name)) shared.push(name);
+      else directMessages.add(name);
+    }
+    if (shared.length) initial[page] = await compile(shared,page);
+  }
+  return {pages:initial,deferred,...(fixed ? {directMessages} : {}),
+    ...(Object.keys(deferredVariants).length ? {deferredVariants} : {}),
     ...(Object.keys(deferredRemainders).length ? {deferredRemainders} : {}),
     deferredImports,localeModule:manifest.localeHelper && toVitePath(manifest.localeHelper.file)};
 }
