@@ -103,8 +103,7 @@ export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin
   function runtimeSource() {
     if (!compilation?.localeModule) throw new Error('Deferred messages require a locale runtime');
     return [
-        'import {prepareDeferredPageMessages,prepareDeferredCurrentPageMessages,prepareDeferredNavigation} from "@antepodeum/linguini-sveltekit/internal/deferred";',
-        'import {registerPagePreparation} from "@antepodeum/linguini-sveltekit/internal/deferred-load";',
+        'import {prepareDeferredPageMessages,prepareDeferredCurrentPageMessages,prepareDeferredNavigation,registerPagePreparation} from "@antepodeum/linguini-sveltekit/internal/deferred";',
         `import {getCurrentLocale,registerLocaleLoader} from ${JSON.stringify(compilation.localeModule)};`,
         'registerLocaleLoader(prepareDeferredCurrentPageMessages);',
         'registerPagePreparation(prepareDeferredNavigation);',

@@ -3,6 +3,8 @@ import {coverageEnabled} from './deferred-capabilities.js';
 import {getPageMessage,preparePageMessages} from './page.svelte.js';
 import type {PageMessages} from './message-payload.js';
 
+export {registerPagePreparation} from './message-payload.js';
+
 interface RequestContext {locale:string}
 interface DeferredDirectory {
   ready:string|false;

@@ -69,7 +69,7 @@ test('build-selected loaders omit unused deferred work and preserve initial, enh
     const capability = enabled && !ssr;
     assert.equal(Object.hasOwn(chunk.modules,enhanced),capability);
     if (!enabled) assert.equal(chunk.code,reference.code,'a project without additional messages must emit the unchanged base loader');
-    if (!capability) assert.doesNotMatch(chunk.code,/preparation|preparedRoute|registerPagePreparation/);
+    if (!capability) assert.doesNotMatch(chunk.code,/preparation|prepareNavigation|preparedRoute|registerPagePreparation/);
     const module = await import('data:text/javascript;base64,' + Buffer.from(chunk.code).toString('base64'));
     const load = module.createClientLoad();
     let reads = 0;

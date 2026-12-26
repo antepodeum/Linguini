@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## SvelteKit layout loading
+
+Rebuild the client and server together. The root layout can now include its loader
+directly. If you preload a separate loader chunk by filename, remove that preload
+and let SvelteKit use the client manifest.
+
 ## Localized URLs
 
 Locale links, switch targets and canonical redirects now keep the input path's

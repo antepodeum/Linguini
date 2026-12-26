@@ -3319,6 +3319,26 @@ each Vite version. Output hashes matched for every UTC hour from 1970 through
 their size. This comparison measures the optimization within the corrected
 implementation. Supporting qualifiers costs additional bytes where they occur.
 
+## SvelteKit layout loader
+
+The root layout and deferred actions share a navigation callback in the payload
+module. Lazy route code can register the callback without importing the root
+loader. Vite 8.0.13 then kept the loader in the root layout.
+
+Cold Chromium traces for English and Russian gave the following changes in
+JavaScript requests and summed per-file body sizes. The counts include SvelteKit
+and application code. Live SSR and prerendered pages gave the same script totals.
+
+| Route | Requests | Raw bytes saved | Gzip saved | Brotli saved |
+| --- | ---: | ---: | ---: | ---: |
+| `/` | 17 → 16 | 59 | 87 | 32 |
+| `/chunk-lab` | 21 → 20 | 77 | 88 | 113 |
+| `/message-lab` | 19 → 18 | 77 | 91 | 77 |
+
+Each route loaded one translation file. With scripting disabled, all three
+loaded zero scripts. The two routes with lazy actions still shared a separate
+121-byte module for deferred preparation.
+
 ## Repeated argument keys and bounded plural comparisons
 
 A locale module stores one array per ordered list of parameter names. Two messages

@@ -269,6 +269,12 @@ assert.equal(virtualLocaleModuleIds.size, 0, 'source-scoped locale registries mu
 // Resolve the lab node back to its source import so this check stays stable
 // across route-node numbering changes.
 const clientOptimizedNodeRoot = join(siteRoot, '.svelte-kit/generated/client-optimized/nodes');
+const layoutNode = filesUnder(clientOptimizedNodeRoot)
+  .find(file => readFileSync(file, 'utf8').includes('src/routes/+layout.ts'));
+assert.ok(layoutNode, 'root layout has no client node');
+const layoutEntry = clientManifest[siteRelative(layoutNode)];
+assert.match(readFileSync(join(clientOutputRoot, layoutEntry.file), 'utf8'), /linguiniMessages/,
+  'the root loader must stay in the layout instead of requiring a separate script request');
 const chunkLabNodeFiles = filesUnder(clientOptimizedNodeRoot).filter((file) => file.endsWith('.js'))
   .filter((file) => readFileSync(file, 'utf8').includes('src/routes/chunk-lab/+page.svelte'));
 assert.equal(chunkLabNodeFiles.length, 1, 'chunk-lab has no unique generated client route node');
