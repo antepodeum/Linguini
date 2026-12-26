@@ -84,6 +84,17 @@ test('server switching uses the shared route policy and Kit redirects/cookies', 
   assert.equal(request.cookieWrites[0].value,'fr');
 });
 
+test('Kit leaves excluded switch destinations unprefixed', async () => {
+  const web=createWebLocaleI18n(runtime,{
+    routing:{localePrefix:'always'},locale:{sources:[pathLocale(),cookieLocale()]},
+    routes:{exclude:['/app/api/**']},
+  },environment);
+  const handle=createHandle(web,{switchRoute:{path:'/locale/{locale}'}});
+  const request=event('/app/locale/fr?return='+encodeURIComponent('/app/api/items?q=1#item'));
+  await expectRedirect(handle({event:request,resolve(){throw Error('unexpected render');}}),303,'/app/api/items?q=1#item');
+  assert.equal(request.cookieWrites[0].value,'fr');
+});
+
 test('Kit cookie state precedes raw request headers and is visible during rendering', async () => {
   const web=createWebLocaleI18n(runtime,{routing:{localePrefix:'never'},locale:{sources:[cookieLocale({name:'LANG'})]}},environment);
   const request=event('/app/page',{cookie:'LANG=en'});

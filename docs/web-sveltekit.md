@@ -286,6 +286,9 @@ No routes are excluded by default. String patterns match the pathname exactly,
 including the application base. A terminal `/**` includes the parent and all
 descendants, so `/api/**` matches `/api` and `/api/items` but leaves `/apix`
 alone. Regular expressions test the pathname. A predicate receives a URL.
+An excluded switch endpoint falls through to the application. When a switch
+returns to an excluded path, the path stays unchanged. Browser controls also
+skip navigation on excluded pages. Configured persistence still applies.
 
 ### Request hooks
 

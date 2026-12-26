@@ -24,6 +24,7 @@ export function persistLocaleCookie<Locale extends string>(web: LinguiniWebLocal
 export function createLocaleSwitchHandler<Locale extends string>(web: LinguiniWebLocale<Locale>, options: LocaleSwitchRouteOptions = {}): (event: { url: URL; request: Request }) => Response | undefined {
     const resolveSwitch = createLocaleSwitchResolver(web, options);
     return event => {
+        if (web.shouldExclude(event.url)) return;
         const selected = resolveSwitch(event);
         if (!selected) return;
         const response = new Response(null, { status: selected.status, headers: { location: selected.location } });

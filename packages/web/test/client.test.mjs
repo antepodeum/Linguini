@@ -9,7 +9,7 @@ const runtime = {
   getTextDirection: locale => locale === 'ar' ? 'rtl' : 'ltr',
 };
 
-function fixture(context, {browser = true, httpOnly = false, persistLocale, rejectPrepare = false, denied = false, getRequestIdentity} = {}) {
+function fixture(context, {browser = true, httpOnly = false, persistLocale, rejectPrepare = false, denied = false, getRequestIdentity, exclude} = {}) {
   const events = [];
   let locale = 'en';
   let release;
@@ -51,6 +51,7 @@ function fixture(context, {browser = true, httpOnly = false, persistLocale, reje
   };
   const web = createWebLocaleI18n(runtime, {
     routing: {localePrefix: 'always'},
+    routes: {exclude},
     cookie: {name: 'LANG', httpOnly},
     localStorage: {key: 'LANG'},
     locale: {switch: {writesPath: true, writesCookie: true, writesLocalStorage: true}},
@@ -83,6 +84,13 @@ test('client controls preload before publishing, persist, navigate, and forward 
   assert.equal(controls.localizeHref('/app/en/cart'), '/app/ar/cart');
   controls.destroy();
   assert.deepEqual(events.at(-1), ['destroy']);
+});
+
+test('switching on an excluded page changes the locale without rewriting the URL', async context => {
+  const {events, release, controls} = fixture(context, {exclude: ['/app/en/shop']});
+  release();
+  assert.equal(await controls.setLocale('fr'), 'fr');
+  assert.deepEqual(events.map(event => event[0]), ['prepare', 'publish', 'storage', 'cookie', 'refresh']);
 });
 
 test('server controls prepare without publishing, persistence, navigation, or effects', async context => {

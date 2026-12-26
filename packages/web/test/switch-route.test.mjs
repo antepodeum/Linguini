@@ -6,6 +6,27 @@ import {createLocaleSwitchHandler, persistLocaleCookie} from '../dist/server.js'
 const origin = 'https://app.example';
 const runtime = {locales: ['en', 'fr'], baseLocale: 'en'};
 
+test('switches skip excluded endpoints and preserve excluded destinations', () => {
+  const web = createWebLocaleI18n(runtime, {
+    routing: {localePrefix: 'always'},
+    locale: {switch: {writesPath: true, writesCookie: true, writesLocalStorage: false}},
+    routes: {exclude: ['/app/switch/en', /^\/app\/api(?:\/|$)/g]},
+  }, {base: '/app', origin});
+  const handle = createLocaleSwitchHandler(web, {path: '/switch/{locale}'});
+  function request(locale, target, referer) {
+    const url = new URL('/app/switch/' + locale, origin);
+    if (target) url.searchParams.set('return', target);
+    return handle({url, request: new Request(url, {headers: referer ? {referer} : {}})});
+  }
+  assert.equal(request('en', '/app/shop'), undefined);
+  const target = '/app/api/orders?q=1#item';
+  for (const response of [request('fr', target), request('fr', undefined, origin + target)]) {
+    assert.equal(response.headers.get('location'), target);
+    assert.match(response.headers.get('set-cookie'), /^LINGUINI_LOCALE=fr;/);
+  }
+  assert.equal(request('fr', '/app/apix').headers.get('location'), '/app/fr/apix');
+});
+
 for (const base of ['', '/app']) {
   for (const [suffix, query, status] of [['', 'return', 307], ['/set', 'next', 303]]) {
     test(`switch route keeps the base, status, and selected transports (${base || '/'} / ${status})`, () => {

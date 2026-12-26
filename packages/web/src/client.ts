@@ -99,8 +99,10 @@ function localeControl<Locale extends string, NavigationState extends object>(
     }
     state.setCurrentLocale(locale);
     persistence?.commit?.(locale, input);
-    if (input.navigate !== false && web.options.locale.switch.writesPath) {
-      const href = web.localizeHref(window.location.href, locale);
+    const current = input.navigate !== false && web.options.locale.switch.writesPath
+      ? window.location.href : undefined;
+    if (current && !web.shouldExclude(current)) {
+      const href = web.localizeHref(current, locale);
       if (options.navigate) {
         await options.navigate(href, input);
         if (destroyed || change !== latestChange) return state.getCurrentLocale();

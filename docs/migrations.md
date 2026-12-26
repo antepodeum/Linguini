@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Excluded switch paths
+
+Keep the switch endpoint outside `routes.exclude`. Excluded endpoints now
+fall through in the standalone web handler as they do in SvelteKit. Both
+handlers preserve excluded return paths. Browser controls can still change
+the locale and persist it on an excluded page without navigating.
+
 ## Native language server startup
 
 Rust callers of `linguini_lsp::run_stdio_blocking()` must handle its

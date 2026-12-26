@@ -49,7 +49,9 @@ export function createLocaleSwitchResolver<Locale extends string>(web: import('.
             ?? sameOriginPath(request.headers.get('referer'), url.origin)
             ?? (web.options.environment.base || '/');
         const input = { url, currentUrl: url, origin: url.origin, headers: request.headers };
-        const location = web.options.locale.switch.writesPath ? web.localizeHref(target, locale, input) : target;
+        const location = web.options.locale.switch.writesPath && !web.shouldExclude(target, input)
+            ? web.localizeHref(target, locale, input)
+            : target;
         return { locale, location, status };
     };
 }
