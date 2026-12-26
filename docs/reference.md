@@ -353,6 +353,8 @@ rendering; module order, literal escaping, and source-map line positions remain 
 Rust codegen integrations can call `generate_schema_files` to obtain the schema-owned
 `shared.js` checked-JavaScript runtime and `messages.js` type boundary together with their `.d.ts`
 declaration companions. `EcmaGeneratedFile` records each generated path and its contents.
+This API includes the entire schema. For a project with an explicit message selection,
+use the project's `messages.js` and `messages.d.ts` to keep the selected namespace shape.
 Runtime compilers emit JavaScript; TypeScript consumers use adjacent declarations from the same
 semantic type and signature models. Separate TS implementation emitters have been removed.
 Physical message compilers reuse the project emitter's constant/function templates, and module

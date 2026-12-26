@@ -820,6 +820,15 @@ fn project_codegen_always_emits_schema_owned_messages_type_module() {
         &project_options("en"),
     )
     .expect("declaration project");
+    for file in crate::generate_schema_files(&schema) {
+        assert!(with_declarations.contains(&file), "{}", file.path);
+        assert_eq!(
+            without_declarations.contains(&file),
+            file.path.ends_with(".js"),
+            "{}",
+            file.path
+        );
+    }
     assert!(with_declarations
         .iter()
         .any(|file| file.path == "messages.js"));

@@ -55,8 +55,7 @@ use self::formatters::{formatter_requirements, plural_required};
 use self::names::{
     form_binding_name, portable_path_component_error, safe_file_stem, safe_identifier,
 };
-use self::shared::generate_shared_module;
-use crate::ecmascript::{EcmaImport, EcmaModuleOutput, EcmaNamedImport};
+use crate::ecmascript::{EcmaImport, EcmaNamedImport};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct EcmaOptions {
@@ -361,7 +360,7 @@ pub use message::{
 pub use plural_runtime::{
     compile_plural_runtime_variants, EcmaPluralRuntimePlan, EcmaPluralRuntimeVariant,
 };
-pub use project_output::compile_ecmascript_project_files;
+pub use project_output::{compile_ecmascript_project_files, generate_schema_files};
 pub use runtime::{compile_locale_runtime_artifact_module, CompiledEcmaLocaleRuntimeModule};
 pub use semantic::{
     compile_bundler_semantic_module, CompiledEcmaSemanticModule, EcmaSemanticArtifact,
@@ -724,53 +723,6 @@ pub fn generate_project_files(
     project: &ValidatedEcmaProject<'_>,
 ) -> Result<Vec<EcmaGeneratedFile>, EcmaCodegenError> {
     project_output::generate_project_files(project)
-}
-
-/// Generates the schema-owned JavaScript/JSDoc root and its TypeScript declaration companions.
-///
-/// Locale and project runtime artifacts use the same canonical JavaScript module model.
-pub fn generate_schema_files(schema: &SchemaIr) -> Vec<EcmaGeneratedFile> {
-    let module = schema.as_module();
-    vec![
-        EcmaGeneratedFile {
-            path: "shared.js".to_owned(),
-            contents: generate_shared_module(
-                module,
-                EcmaModuleOutput::new(
-                    EcmaModuleKind::JavaScript,
-                    "shared.js",
-                    Some("shared.d.ts".to_owned()),
-                ),
-            ),
-        },
-        EcmaGeneratedFile {
-            path: "messages.js".to_owned(),
-            contents: messages::generate_messages_module(
-                module,
-                EcmaModuleOutput::new(
-                    EcmaModuleKind::JavaScript,
-                    "messages.js",
-                    Some("messages.d.ts".to_owned()),
-                ),
-                "./shared.js",
-            ),
-        },
-        EcmaGeneratedFile {
-            path: "shared.d.ts".to_owned(),
-            contents: generate_shared_module(
-                module,
-                EcmaModuleOutput::new(EcmaModuleKind::Declaration, "shared.d.ts", None),
-            ),
-        },
-        EcmaGeneratedFile {
-            path: "messages.d.ts".to_owned(),
-            contents: messages::generate_messages_module(
-                module,
-                EcmaModuleOutput::new(EcmaModuleKind::Declaration, "messages.d.ts", None),
-                "./shared.js",
-            ),
-        },
-    ]
 }
 
 fn validate_generated_output_collisions(

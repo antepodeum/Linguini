@@ -4,6 +4,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use linguini_codegen::{plural_category_demand, PluralCategoryDemand};
 
+use crate::ecmascript::{EcmaModule, EcmaModuleKind, EcmaModuleOutput, EcmaStatement};
+
 use super::{
     project_locale_options, EcmaCodegenError, EcmaGeneratedFile, EcmaLocaleRuntimeArtifact,
     ValidatedEcmaProject,
@@ -102,18 +104,21 @@ pub fn compile_plural_runtime_variants(
                 selected.join("-")
             };
             let export = super::ValueExport::plural(&options.plural_function);
-            let mut contents = crate::plural::generate_plural_function_for_demand(
+            let mut module = EcmaModule::new(EcmaModuleOutput::new(
+                EcmaModuleKind::JavaScript,
+                format!("bundler/plurals/{}/{stem}.js", artifact.locale),
+                None,
+            ));
+            let classifier = crate::plural::generate_plural_function_for_demand(
                 &export.binding,
                 rules,
                 &PluralCategoryDemand::Categories(demand),
             );
-            contents.push_str(&export.statement(false));
+            module.push_statement(EcmaStatement::generated(classifier));
+            module.push_statement(EcmaStatement::generated(export.statement(false)));
             EcmaPluralRuntimeVariant {
                 categories: selected,
-                file: EcmaGeneratedFile {
-                    path: format!("bundler/plurals/{}/{stem}.js", artifact.locale),
-                    contents,
-                },
+                file: super::project_output::source_only(module),
             }
         })
         .collect();

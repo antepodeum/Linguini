@@ -15,14 +15,6 @@ use super::tree::{nested_message_tree, MessageTree, MessageTreeMessage};
 /// values and may contain a different inferred shape (for example, because a locale source
 /// omits an implementation that is supplied by fallback composition), while `LinguiniMessages`
 /// describes the complete schema contract exposed to application code.
-pub fn generate_messages_module(
-    schema: &IrModule,
-    output: EcmaModuleOutput,
-    shared_import_path: &str,
-) -> String {
-    messages_module(schema, output, shared_import_path).render_code()
-}
-
 pub(super) fn messages_module(
     schema: &IrModule,
     output: EcmaModuleOutput,

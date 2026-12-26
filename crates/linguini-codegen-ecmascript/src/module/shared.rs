@@ -9,10 +9,6 @@ use super::provenance::DeclarationOrigins;
 use super::shared_runtime::{shared_declarations, shared_runtime};
 use super::type_model::{render_jsdoc_type, render_string_union, TypeModel};
 
-pub fn generate_shared_module(schema: &IrModule, output: EcmaModuleOutput) -> String {
-    shared_module(schema, output).render_code()
-}
-
 pub(super) fn shared_module(schema: &IrModule, output: EcmaModuleOutput) -> EcmaModule {
     let target = output.target();
     let mut module = EcmaModule::new(output);
@@ -135,7 +131,7 @@ mod tests {
 
     use crate::ecmascript::{EcmaModuleKind, EcmaModuleOutput};
 
-    use super::generate_shared_module;
+    use super::shared_module;
 
     #[test]
     fn record_named_source_types_preserve_shared_helpers_and_public_names() {
@@ -185,14 +181,15 @@ console.log('ok');
             &parse_schema("/// Tone docs\nenum Tone { warm, cool }\ntype Amount = Number\n")
                 .expect("schema"),
         );
-        let output = generate_shared_module(
+        let output = shared_module(
             schema.as_module(),
             EcmaModuleOutput::new(
                 EcmaModuleKind::JavaScript,
                 "shared.js",
                 Some("shared.d.ts".to_owned()),
             ),
-        );
+        )
+        .render_code();
 
         assert!(output.contains("@typedef {\"warm\" | \"cool\"} Tone"));
         assert!(output.contains("@typedef {number | bigint | string} Amount"));

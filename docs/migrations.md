@@ -2204,8 +2204,11 @@ Keep application TypeScript source files and ordinary TypeScript compiler settin
 
 For Rust integrations, replace paired `compile_typescript_*` / `compile_javascript_*` functions
 with `compile_*`. Replace `generate_typescript_project_files` with `generate_project_files`, and
-`generate_javascript_schema_files` with `generate_schema_files`. Backend model names now use the
-`Ecma` prefix: `EcmaProjectOptions`, `ValidatedEcmaProject`, `EcmaLocaleModule`, and
+`generate_javascript_schema_files` with `generate_schema_files`. If you already generate a
+complete project, use its `shared.js`, `messages.js` and declaration companions directly.
+Generating the schema separately would overwrite the project's selected message types.
+Backend model names now use the `Ecma` prefix, including `EcmaProjectOptions`,
+`ValidatedEcmaProject`, `EcmaLocaleModule`, and
 `CompiledEcma*Module`. Use `EcmaGeneratedFile` directly; the TypeScript alias is removed.
 `compile_ecmascript_project_files(project, sources)` no longer accepts a runtime target.
 `EcmaModuleKind::{JavaScript, Declaration}` distinguishes JS grammar from `.d.ts` grammar and

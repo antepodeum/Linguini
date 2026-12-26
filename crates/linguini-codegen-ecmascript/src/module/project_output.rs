@@ -8,6 +8,7 @@ use super::{
 use crate::ecmascript::{
     EcmaModule, EcmaModuleKind, EcmaModuleOutput, EcmaSource, RenderedEcmaModule,
 };
+use linguini_ir::{IrModule, SchemaIr};
 use linguini_syntax::SourceId;
 
 pub(super) enum ProjectFile {
@@ -18,13 +19,17 @@ pub(super) enum ProjectFile {
     Data(EcmaGeneratedFile),
 }
 
+pub(super) fn source_only(module: EcmaModule) -> EcmaGeneratedFile {
+    EcmaGeneratedFile {
+        path: module.output().path().to_owned(),
+        contents: module.render_code(),
+    }
+}
+
 impl ProjectFile {
     fn source_only(self) -> EcmaGeneratedFile {
         match self {
-            Self::Module { module, .. } => EcmaGeneratedFile {
-                path: module.output().path().to_owned(),
-                contents: module.render_code(),
-            },
+            Self::Module { module, .. } => source_only(module),
             Self::Data(file) => file,
         }
     }
@@ -120,6 +125,31 @@ fn project_files(project: &ValidatedEcmaProject<'_>) -> Result<Vec<ProjectFile>,
     Ok(files)
 }
 
+/// Generate the schema-owned JavaScript/JSDoc root and its declaration companions.
+pub fn generate_schema_files(schema: &SchemaIr) -> Vec<EcmaGeneratedFile> {
+    let schema = schema.as_module();
+    [EcmaModuleKind::JavaScript, EcmaModuleKind::Declaration]
+        .into_iter()
+        .flat_map(|kind| schema_modules(schema, schema, kind))
+        .map(source_only)
+        .collect()
+}
+
+fn schema_modules(schema: &IrModule, visible: &IrModule, kind: EcmaModuleKind) -> [EcmaModule; 2] {
+    let output = |stem: &str| match kind {
+        EcmaModuleKind::JavaScript => javascript_output(stem),
+        EcmaModuleKind::Declaration => EcmaModuleOutput::new(kind, format!("{stem}.d.ts"), None),
+    };
+    [
+        shared::shared_module(schema, output("shared")),
+        messages::messages_module(
+            visible,
+            output("messages"),
+            &javascript_import_path("./shared"),
+        ),
+    ]
+}
+
 fn append_schema(project: &ValidatedEcmaProject<'_>, files: &mut Vec<ProjectFile>) {
     let options = &project.options;
     let schema = project.schema.as_module();
@@ -134,20 +164,9 @@ fn append_schema(project: &ValidatedEcmaProject<'_>, files: &mut Vec<ProjectFile
             ..Default::default()
         },
     );
-    module(
-        files,
-        shared::shared_module(schema, javascript_output("shared")),
-        vec![],
-    );
-    module(
-        files,
-        messages::messages_module(
-            &selected_schema,
-            javascript_output("messages"),
-            &javascript_import_path("./shared"),
-        ),
-        vec![],
-    );
+    for item in schema_modules(schema, &selected_schema, EcmaModuleKind::JavaScript) {
+        module(files, item, vec![]);
+    }
     if options.gitignore {
         data(
             files,
@@ -156,23 +175,9 @@ fn append_schema(project: &ValidatedEcmaProject<'_>, files: &mut Vec<ProjectFile
         );
     }
     if options.declaration {
-        module(
-            files,
-            shared::shared_module(
-                schema,
-                EcmaModuleOutput::new(EcmaModuleKind::Declaration, "shared.d.ts", None),
-            ),
-            vec![],
-        );
-        module(
-            files,
-            messages::messages_module(
-                &selected_schema,
-                EcmaModuleOutput::new(EcmaModuleKind::Declaration, "messages.d.ts", None),
-                &javascript_import_path("./shared"),
-            ),
-            vec![],
-        );
+        for item in schema_modules(schema, &selected_schema, EcmaModuleKind::Declaration) {
+            module(files, item, vec![]);
+        }
     }
 }
 
