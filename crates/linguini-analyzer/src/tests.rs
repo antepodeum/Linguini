@@ -1165,6 +1165,65 @@ fn nested_message_groups_use_canonical_paths_and_recursive_stubs() {
 }
 
 #[test]
+fn fallback_cycle_reports_each_edge_at_its_own_source() {
+    let base =
+        linguini_syntax::parse_locale_in("let a = {b}\nlet b = base\n", SourceId(11)).unwrap();
+    let child = linguini_syntax::parse_locale_in("override let b = {a}\n", SourceId(12)).unwrap();
+    let diagnostics = crate::analyze_locale_project_with_fallbacks(
+        &[],
+        &child,
+        &[&base],
+        LocaleCoverageOptions::default(),
+    );
+    let [cycle] = diagnostics.as_slice() else {
+        panic!("{diagnostics:?}");
+    };
+    assert_eq!(cycle.code, "linguini.reference_cycle");
+    assert_eq!(cycle.source_span.unwrap().source, SourceId(12));
+    assert_eq!(cycle.related.len(), 2);
+    assert_eq!(cycle.related[0].span, Span::in_source(SourceId(11), 9, 10));
+    assert_eq!(cycle.related[1].span, Span::in_source(SourceId(12), 18, 19));
+    let parent =
+        linguini_syntax::parse_locale_in("let a = {b}\nlet b = {a}\n", SourceId(11)).unwrap();
+    let empty = linguini_syntax::parse_locale_in("", SourceId(12)).unwrap();
+    assert!(crate::analyze_locale_project_with_fallbacks(
+        &[],
+        &empty,
+        &[&parent],
+        LocaleCoverageOptions::default(),
+    )
+    .is_empty());
+}
+
+#[test]
+fn cycle_reports_real_edges_without_inventing_alphabetical_paths() {
+    let nodes = [("a", "c"), ("b", "a"), ("c", "b"), ("a", "b")]
+        .into_iter()
+        .enumerate()
+        .map(|(i, (source, target))| {
+            let span = Span::in_source(SourceId(10 + i as u32), 0, 1);
+            ReferenceNode::new(source, vec![NamedSpan::new(target, span)], span)
+        })
+        .collect::<Vec<_>>();
+    let diagnostics = detect_reference_cycles(&nodes);
+    let [duplicate, cycle] = diagnostics.as_slice() else {
+        panic!("{diagnostics:?}");
+    };
+    assert_eq!(duplicate.code, "linguini.duplicate_reference_node");
+    assert_eq!(duplicate.source_span, Some(nodes[3].span));
+    assert_eq!(duplicate.related[0].span, nodes[0].span);
+    assert_eq!(cycle.message, "cyclic reference component `a, b, c`");
+    assert_eq!(cycle.related.len(), 3);
+    for (edge, node) in cycle.related.iter().zip(&nodes) {
+        assert_eq!(edge.span, node.span);
+        assert_eq!(
+            edge.message,
+            format!("`{}` references `{}`", node.name, node.references[0].name)
+        );
+    }
+}
+
+#[test]
 fn reference_cycle_analysis_reports_one_scc_with_all_edges() {
     let diagnostics = detect_reference_cycles(&[
         ReferenceNode::new(

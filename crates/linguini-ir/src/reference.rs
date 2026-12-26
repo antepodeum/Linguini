@@ -1,8 +1,11 @@
+mod cycles;
+
 use crate::model::{
     IrExpression, IrExpressionKind, IrForm, IrFormEntry, IrFunction, IrFunctionBranch,
     IrFunctionBranchValue, IrInlineFunctionInput, IrModule, IrText, IrTextPart, IrValue, LocaleIr,
     SchemaIr,
 };
+use cycles::{FormPath, References, Symbol};
 use linguini_core::{is_plural_intrinsic, FormatterKind, TypeKind, PLURAL_TYPE_NAME};
 use linguini_syntax::Span;
 use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
@@ -89,10 +92,10 @@ pub fn validate_ir<'a>(
     validate_structure("schema", schema, &mut errors);
     validate_structure("locale", locale, &mut errors);
 
-    let context = ReferenceContext::new(schema, locale, &mut errors);
+    let mut context = ReferenceContext::new(schema, locale, &mut errors);
     validate_schema_types(schema, &context, &mut errors);
-    validate_locale(schema, locale, &context, &mut errors);
-    validate_reference_cycles(locale, &context, &mut errors);
+    validate_locale(schema, locale, &mut context, &mut errors);
+    context.references.validate(locale, &mut errors);
 
     if errors.is_empty() {
         Ok(ValidatedIr { schema, locale })
@@ -528,6 +531,7 @@ fn value_span(value: &IrValue) -> Option<Span> {
 }
 
 struct ReferenceContext<'a> {
+    references: References,
     messages: BTreeMap<&'a str, &'a crate::IrMessage>,
     functions: BTreeMap<&'a str, &'a IrFunction>,
     forms: BTreeMap<&'a str, &'a IrForm>,
@@ -561,6 +565,7 @@ impl<'a> ReferenceContext<'a> {
         }
 
         Self {
+            references: References::default(),
             messages: first_wins(
                 schema
                     .messages
@@ -664,10 +669,20 @@ fn validate_schema_types(
     }
 }
 
+pub(crate) fn global_cycles(schema: &IrModule, globals: &IrModule) -> Vec<IrReferenceError> {
+    let mut errors = Vec::new();
+    let mut context = ReferenceContext::new(schema, globals, &mut errors);
+    validate_locale(schema, globals, &mut context, &mut errors);
+    // The source analyzer owns type and coverage diagnostics for incomplete documents.
+    let mut cycles = Vec::new();
+    context.references.validate(globals, &mut cycles);
+    cycles
+}
+
 fn validate_locale(
     schema: &IrModule,
     locale: &IrModule,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) {
     let global_variables = global_variables(context);
@@ -706,6 +721,9 @@ fn validate_locale(
     }
 
     for variable in &locale.variables {
+        context
+            .references
+            .begin(Symbol::Variable(variable.name.clone()));
         check_text(
             &variable.value,
             &global_variables,
@@ -716,6 +734,9 @@ fn validate_locale(
     }
 
     for function in &locale.functions {
+        context
+            .references
+            .begin(Symbol::Function(function.name.clone()));
         let mut variables = global_variables.clone();
         let mut capture_candidates = BTreeMap::new();
         for parameter in &function.parameters {
@@ -759,7 +780,7 @@ fn validate_locale(
     for form in &locale.forms {
         for variant in &form.variants {
             check_form_entries(
-                &form.name,
+                &FormPath::new(&form.name, &[]),
                 &variant.entries,
                 &global_variables,
                 &no_capture_candidates,
@@ -782,7 +803,7 @@ fn check_function_branch(
     branch: &IrFunctionBranch,
     variables: &BTreeMap<String, String>,
     capture_candidates: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) {
     match &branch.value {
@@ -798,13 +819,14 @@ fn check_function_branch(
 }
 
 fn check_form_entries(
-    owner: &str,
+    parent: &FormPath,
     entries: &[IrFormEntry],
     variables: &BTreeMap<String, String>,
     capture_candidates: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) {
+    let owner = &parent.owner;
     let direct_branches = entries
         .iter()
         .filter_map(|entry| match entry {
@@ -870,6 +892,7 @@ fn check_form_entries(
                     errors,
                 );
                 check_value(
+                    &parent.child(name),
                     value,
                     &attribute_variables,
                     &attribute_capture_candidates,
@@ -878,6 +901,7 @@ fn check_form_entries(
                 );
             }
             IrFormEntry::Branch(branch) => {
+                context.references.begin(Symbol::Form(parent.clone()));
                 check_text(
                     &branch.value,
                     variables,
@@ -1042,12 +1066,14 @@ fn validate_dispatch_coverage<'a>(
 }
 
 fn check_value(
+    path: &FormPath,
     value: &IrValue,
     variables: &BTreeMap<String, String>,
     capture_candidates: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) {
+    context.references.begin(Symbol::Form(path.clone()));
     match value {
         IrValue::Text(text) => check_text(text, variables, capture_candidates, context, errors),
         IrValue::Map(branches) => {
@@ -1063,7 +1089,7 @@ fn check_value(
         }
         IrValue::Object(entries) => {
             check_form_entries(
-                "nested",
+                path,
                 entries,
                 variables,
                 capture_candidates,
@@ -1078,7 +1104,7 @@ fn check_text(
     text: &IrText,
     variables: &BTreeMap<String, String>,
     capture_candidates: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) {
     for part in &text.parts {
@@ -1092,7 +1118,7 @@ fn infer_expression(
     expression: &IrExpression,
     variables: &BTreeMap<String, String>,
     capture_candidates: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) -> Option<String> {
     let ty =
@@ -1119,7 +1145,7 @@ fn infer_unformatted_expression(
     expression: &IrExpression,
     variables: &BTreeMap<String, String>,
     capture_candidates: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) -> Option<String> {
     let argument_types = expression
@@ -1145,7 +1171,17 @@ fn infer_unformatted_expression(
             ));
             None
         }
-        IrExpressionKind::Reference => infer_reference(expression, variables, context, errors),
+        IrExpressionKind::Reference => {
+            let name = expression.path.join(".");
+            if !capture_candidates.contains_key(&name)
+                && context.variables.contains_key(name.as_str())
+            {
+                context
+                    .references
+                    .record(Symbol::Variable(name), expression.span);
+            }
+            infer_reference(expression, variables, context, errors)
+        }
         IrExpressionKind::Call if expression.path.is_empty() => {
             errors.push(IrReferenceError::at(
                 "IR012",
@@ -1210,7 +1246,7 @@ fn infer_inline_inputs(
     inputs: &[IrInlineFunctionInput],
     variables: &BTreeMap<String, String>,
     capture_candidates: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) -> (
     Vec<String>,
@@ -1344,7 +1380,7 @@ fn validate_typed_dispatch_coverage(
 fn infer_reference(
     expression: &IrExpression,
     variables: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) -> Option<String> {
     let full_path = expression.path.join(".");
@@ -1389,7 +1425,7 @@ fn infer_call(
     expression: &IrExpression,
     argument_types: &[Option<String>],
     variables: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     errors: &mut Vec<IrReferenceError>,
 ) -> Option<String> {
     let full_path = expression.path.join(".");
@@ -1408,6 +1444,9 @@ fn infer_call(
     }
 
     if let Some(function) = context.functions.get(full_path.as_str()) {
+        context
+            .references
+            .record(Symbol::Function(full_path), expression.span);
         validate_arity(
             &function.name,
             function.parameters.len(),
@@ -1483,11 +1522,11 @@ fn resolve_form_path(
     called: bool,
     argument_types: &[Option<String>],
     variables: &BTreeMap<String, String>,
-    context: &ReferenceContext<'_>,
+    context: &mut ReferenceContext<'_>,
     span: Span,
     errors: &mut Vec<IrReferenceError>,
 ) -> Option<String> {
-    let resolved_type = context.resolve_alias(root_type).unwrap_or(root_type);
+    let resolved_type = context.aliases.resolve(root_type).unwrap_or(root_type);
     let Some(form) = context.forms.get(resolved_type) else {
         errors.push(IrReferenceError::at(
             "IR017",
@@ -1497,6 +1536,9 @@ fn resolve_form_path(
         return None;
     };
 
+    context
+        .references
+        .record(Symbol::Form(FormPath::new(resolved_type, path)), span);
     if path.is_empty() {
         if !called {
             return Some(root_type.to_owned());
@@ -1813,199 +1855,6 @@ fn validate_formatters(
                     span,
                 ));
             }
-        }
-    }
-}
-
-fn validate_reference_cycles(
-    locale: &IrModule,
-    context: &ReferenceContext<'_>,
-    errors: &mut Vec<IrReferenceError>,
-) {
-    let mut graph = BTreeMap::<String, Vec<(String, Span)>>::new();
-    for variable in &locale.variables {
-        let edges = graph.entry(variable.name.clone()).or_default();
-        collect_text_edges(&variable.value, context, edges);
-    }
-    for function in &locale.functions {
-        let edges = graph.entry(function.name.clone()).or_default();
-        let local_names = function
-            .parameters
-            .iter()
-            .filter_map(|parameter| parameter.name.clone())
-            .collect::<BTreeSet<_>>();
-        for branch in &function.branches {
-            collect_function_edges_scoped(branch, context, &local_names, edges);
-        }
-    }
-
-    let mut visited = BTreeSet::new();
-    let mut order = Vec::new();
-    for node in graph.keys() {
-        finish_order(node, &graph, &mut visited, &mut order);
-    }
-    let reverse = reverse_graph(&graph);
-    visited.clear();
-    while let Some(node) = order.pop() {
-        if visited.contains(&node) {
-            continue;
-        }
-        let mut component = Vec::new();
-        collect_component(&node, &reverse, &mut visited, &mut component);
-        component.sort();
-        let component_set = component
-            .iter()
-            .map(String::as_str)
-            .collect::<BTreeSet<_>>();
-        let self_cycle = component.len() == 1
-            && graph
-                .get(&component[0])
-                .is_some_and(|edges| edges.iter().any(|(target, _)| target == &component[0]));
-        if component.len() <= 1 && !self_cycle {
-            continue;
-        }
-
-        let primary = component.first().and_then(|name| origin_span(locale, name));
-        let mut error = IrReferenceError::new(
-            "IR033",
-            format!("cyclic reference component `{}`", component.join(" -> ")),
-            primary,
-        );
-        for source in &component {
-            if let Some(edges) = graph.get(source) {
-                for (target, span) in edges {
-                    if component_set.contains(target.as_str()) {
-                        error = error.related(*span, format!("`{source}` references `{target}`"));
-                    }
-                }
-            }
-        }
-        errors.push(error);
-    }
-}
-
-fn collect_function_edges_scoped(
-    branch: &IrFunctionBranch,
-    context: &ReferenceContext<'_>,
-    local_names: &BTreeSet<String>,
-    edges: &mut Vec<(String, Span)>,
-) {
-    match &branch.value {
-        IrFunctionBranchValue::Text(text) => {
-            collect_text_edges_scoped(text, context, local_names, edges);
-        }
-        IrFunctionBranchValue::Dispatch(children) => {
-            for child in children {
-                collect_function_edges_scoped(child, context, local_names, edges);
-            }
-        }
-    }
-}
-
-fn collect_text_edges(
-    text: &IrText,
-    context: &ReferenceContext<'_>,
-    edges: &mut Vec<(String, Span)>,
-) {
-    collect_text_edges_scoped(text, context, &BTreeSet::new(), edges);
-}
-
-fn collect_text_edges_scoped(
-    text: &IrText,
-    context: &ReferenceContext<'_>,
-    local_names: &BTreeSet<String>,
-    edges: &mut Vec<(String, Span)>,
-) {
-    for part in &text.parts {
-        if let IrTextPart::Placeholder(expression) = part {
-            collect_expression_edges(expression, context, local_names, edges);
-        }
-    }
-}
-
-fn collect_expression_edges(
-    expression: &IrExpression,
-    context: &ReferenceContext<'_>,
-    local_names: &BTreeSet<String>,
-    edges: &mut Vec<(String, Span)>,
-) {
-    if let Some(root) = expression.path.first() {
-        if !local_names.contains(root)
-            && (context.variables.contains_key(root.as_str())
-                || context.functions.contains_key(root.as_str()))
-        {
-            edges.push((root.clone(), expression.span));
-        }
-    }
-    for argument in &expression.arguments {
-        collect_expression_edges(argument, context, local_names, edges);
-    }
-    if let IrExpressionKind::InlineFunction { inputs, branches } = &expression.kind {
-        for input in inputs {
-            let value = match input {
-                IrInlineFunctionInput::Binding { value, .. }
-                | IrInlineFunctionInput::Selector { value, .. } => value,
-            };
-            collect_expression_edges(value, context, local_names, edges);
-        }
-        let mut inline_names = local_names.clone();
-        inline_names.extend(inputs.iter().filter_map(|input| match input {
-            IrInlineFunctionInput::Binding { name, .. } => Some(name.clone()),
-            IrInlineFunctionInput::Selector { .. } => None,
-        }));
-        for branch in branches {
-            collect_function_edges_scoped(branch, context, &inline_names, edges);
-        }
-    }
-}
-
-fn finish_order(
-    node: &str,
-    graph: &BTreeMap<String, Vec<(String, Span)>>,
-    visited: &mut BTreeSet<String>,
-    order: &mut Vec<String>,
-) {
-    if !visited.insert(node.to_owned()) {
-        return;
-    }
-    if let Some(edges) = graph.get(node) {
-        for (target, _) in edges {
-            if graph.contains_key(target) {
-                finish_order(target, graph, visited, order);
-            }
-        }
-    }
-    order.push(node.to_owned());
-}
-
-fn reverse_graph(graph: &BTreeMap<String, Vec<(String, Span)>>) -> BTreeMap<String, Vec<String>> {
-    let mut reverse = graph
-        .keys()
-        .map(|node| (node.clone(), Vec::new()))
-        .collect::<BTreeMap<_, _>>();
-    for (source, edges) in graph {
-        for (target, _) in edges {
-            if let Some(incoming) = reverse.get_mut(target) {
-                incoming.push(source.clone());
-            }
-        }
-    }
-    reverse
-}
-
-fn collect_component(
-    node: &str,
-    graph: &BTreeMap<String, Vec<String>>,
-    visited: &mut BTreeSet<String>,
-    output: &mut Vec<String>,
-) {
-    if !visited.insert(node.to_owned()) {
-        return;
-    }
-    output.push(node.to_owned());
-    if let Some(edges) = graph.get(node) {
-        for target in edges {
-            collect_component(target, graph, visited, output);
         }
     }
 }

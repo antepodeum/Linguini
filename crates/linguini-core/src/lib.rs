@@ -4,6 +4,9 @@
 //!
 //! Source validation, semantic IR, code generation, and tooling consume these definitions.
 
+mod cycles;
+pub use cycles::reference_cycles;
+
 mod aliases;
 pub use aliases::TypeAliases;
 

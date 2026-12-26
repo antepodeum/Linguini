@@ -80,6 +80,7 @@ pub fn analyze_locale_file(locale: &LocaleFile) -> Vec<Diagnostic> {
     let mut diagnostics = analyze_locale_branch_coverage(None, locale);
     context::check_local_overrides(locale, &mut diagnostics);
     diagnostics.extend(analyze_function_patterns(locale));
+    diagnostics.extend(crate::reference::global_cycles(&[], locale, &[]));
     diagnostics
 }
 
@@ -139,6 +140,7 @@ pub fn analyze_locale_project_with_fallbacks(
     diagnostics.extend(crate::expression::analyze_project_expressions_with_globals(
         schemas, locale, &inherited,
     ));
+    diagnostics.extend(crate::reference::global_cycles(schemas, locale, &inherited));
     diagnostics
 }
 

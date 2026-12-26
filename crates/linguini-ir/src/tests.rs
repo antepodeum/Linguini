@@ -694,6 +694,41 @@ fn validated_ir_walks_form_text_and_nested_objects() {
 }
 
 #[test]
+fn cycles_follow_resolved_form_properties_and_inline_calls_only() {
+    let schema =
+        lower_schema(&parse_schema("enum Fruit { apple }\ntype Produce = Fruit\n").unwrap());
+    let source = "fn Echo(item: Produce) { _ => {item.label(item)} }\n\
+                  impl Fruit { apple {\n\
+                    form label(next: Fruit) { _ => {fn(value: next) { _ => {Echo(value)} }} }\n\
+                    short = Apple\n\
+                  } }\n";
+    let locale = lower_locale(
+        &linguini_syntax::parse_locale_in(source, linguini_syntax::SourceId(37)).unwrap(),
+    );
+    let errors = validate_ir(&schema, &locale).expect_err("form calls back into Echo");
+    let [error] = errors.as_slice() else {
+        panic!("{errors:?}");
+    };
+    assert_eq!(error.code, "IR033");
+    assert_eq!(error.span.unwrap().source, linguini_syntax::SourceId(37));
+    assert_eq!(error.related.len(), 2);
+    for (edge, expression) in error
+        .related
+        .iter()
+        .zip(["item.label(item)", "Echo(value)"])
+    {
+        assert_eq!(edge.span.source, linguini_syntax::SourceId(37));
+        assert_eq!(&source[edge.span.start..edge.span.end], expression);
+        assert!(edge.message.contains("Fruit.label"));
+        assert!(edge.message.contains("Echo()"));
+    }
+
+    let acyclic = source.replace("item.label(item)", "item.short");
+    let locale = lower_locale(&parse_locale(&acyclic).unwrap());
+    validate_ir(&schema, &locale).expect("a sibling property does not call Echo");
+}
+
+#[test]
 fn validated_ir_reports_variable_cycle_once_with_edges() {
     let schema = lower_schema(&parse_schema("").expect("schema parses"));
     let locale = lower_locale(&parse_locale("let a = {b}\nlet b = {a}\n").expect("locale parses"));

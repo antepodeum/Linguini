@@ -1622,6 +1622,10 @@ line/column ranges, related locations, notes, and quick fixes. SARIF replacement
 properties. Machine-readable diagnostics are written to stdout even when diagnostics make the
 command exit unsuccessfully, so redirected output remains a complete JSON document.
 
+`linguini.reference_cycle` lists the declarations in a cycle. Each related
+location identifies an actual reference, including references in fallback
+locales. A call to one form property only depends on that property.
+
 ---
 
 ## Lints (`linguini check`)

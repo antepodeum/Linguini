@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Recursive references
+
+`check` and the language server report recursive references before generation.
+Break the cycle at one of the reported locations. Check inherited declarations
+when an override introduces a cycle.
+
 ## Form coverage
 
 Replace misspelled plural categories and unknown enum keys in form maps.

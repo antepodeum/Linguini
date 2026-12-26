@@ -6,7 +6,9 @@ mod reference;
 
 pub use formatter::IrFormatter;
 pub use linguini_core::{is_plural_intrinsic, PLURAL_TYPE_NAME};
-pub use lower::{lower_locale, lower_locale_typed, lower_schema, lower_schema_typed};
+pub use lower::{
+    global_reference_cycles, lower_locale, lower_locale_typed, lower_schema, lower_schema_typed,
+};
 pub use model::{
     IrBranch, IrEnum, IrExpression, IrExpressionKind, IrForm, IrFormEntry, IrFormVariant,
     IrFormatterArgument, IrFormatterKind, IrFunction, IrFunctionBranch, IrFunctionBranchValue,

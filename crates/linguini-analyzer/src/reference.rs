@@ -1,6 +1,6 @@
 use crate::{Diagnostic, NamedSpan};
-use linguini_syntax::Span;
-use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
+use linguini_syntax::{LocaleDeclaration, LocaleFile, SchemaFile, Span};
+use std::collections::{btree_map::Entry, BTreeMap};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ReferenceNode {
@@ -17,6 +17,38 @@ impl ReferenceNode {
             span,
         }
     }
+}
+
+pub(crate) fn global_cycles(
+    schemas: &[SchemaFile],
+    locale: &LocaleFile,
+    inherited: &[&LocaleDeclaration],
+) -> Vec<Diagnostic> {
+    let declarations = locale
+        .declarations()
+        .iter()
+        .chain(inherited.iter().copied());
+    let local = locale.span().source;
+    linguini_ir::global_reference_cycles(schemas, declarations)
+        .into_iter()
+        .filter_map(|cycle| {
+            // Report a mixed cycle on a local edge even when its first member is
+            // inherited. A wholly inherited cycle belongs to its original locale.
+            let span = cycle.span.filter(|span| span.source == local).or_else(|| {
+                cycle
+                    .related
+                    .iter()
+                    .find(|edge| edge.span.source == local)
+                    .map(|edge| edge.span)
+            })?;
+            let mut diagnostic =
+                Diagnostic::error(cycle.message, span).with_code("linguini.reference_cycle");
+            for edge in cycle.related {
+                diagnostic = diagnostic.with_related(edge.span, edge.message);
+            }
+            Some(diagnostic)
+        })
+        .collect()
 }
 
 pub fn detect_reference_cycles(nodes: &[ReferenceNode]) -> Vec<Diagnostic> {
@@ -38,52 +70,31 @@ pub fn detect_reference_cycles(nodes: &[ReferenceNode]) -> Vec<Diagnostic> {
         }
     }
 
-    let mut visited = BTreeSet::new();
-    let mut finish = Vec::new();
-    for name in graph.keys() {
-        finish_order(name, &graph, &mut visited, &mut finish);
-    }
-
-    let mut reverse = graph
-        .keys()
-        .map(|name| (*name, Vec::<&str>::new()))
-        .collect::<BTreeMap<_, _>>();
-    for (source, node) in &graph {
-        for reference in &node.references {
-            if let Some(incoming) = reverse.get_mut(reference.name.as_str()) {
-                incoming.push(source);
-            }
-        }
-    }
-
-    visited.clear();
-    while let Some(name) = finish.pop() {
-        if visited.contains(name) {
-            continue;
-        }
-        let mut component = Vec::new();
-        collect_component(name, &reverse, &mut visited, &mut component);
-        component.sort_unstable();
-        let self_cycle = component.len() == 1
-            && graph[component[0]]
-                .references
-                .iter()
-                .any(|reference| reference.name == component[0]);
-        if component.len() == 1 && !self_cycle {
-            continue;
-        }
-
-        let mut cycle = component.clone();
-        cycle.push(component[0]);
-        let component_names = component.iter().copied().collect::<BTreeSet<_>>();
-        let mut diagnostic = Diagnostic::error(
-            format!("cyclic reference `{}`", cycle.join(" -> ")),
-            graph[component[0]].span,
-        )
-        .with_code("linguini.reference_cycle");
+    let adjacency = graph
+        .iter()
+        .map(|(&source, node)| {
+            (
+                source,
+                node.references
+                    .iter()
+                    .map(|target| target.name.as_str())
+                    .collect(),
+            )
+        })
+        .collect();
+    for component in linguini_core::reference_cycles(&adjacency) {
+        let first = *component.first().expect("cycle has at least one node");
+        let message = if component.len() == 1 {
+            format!("cyclic reference `{first} -> {first}`")
+        } else {
+            let names = component.iter().copied().collect::<Vec<_>>().join(", ");
+            format!("cyclic reference component `{names}`")
+        };
+        let mut diagnostic =
+            Diagnostic::error(message, graph[first].span).with_code("linguini.reference_cycle");
         for source in &component {
             for reference in &graph[source].references {
-                if component_names.contains(reference.name.as_str()) {
+                if component.contains(reference.name.as_str()) {
                     diagnostic = diagnostic.with_related(
                         reference.span,
                         format!("`{source}` references `{}`", reference.name),
@@ -94,40 +105,4 @@ pub fn detect_reference_cycles(nodes: &[ReferenceNode]) -> Vec<Diagnostic> {
         diagnostics.push(diagnostic);
     }
     diagnostics
-}
-
-fn finish_order<'a>(
-    name: &'a str,
-    graph: &BTreeMap<&'a str, &'a ReferenceNode>,
-    visited: &mut BTreeSet<&'a str>,
-    finish: &mut Vec<&'a str>,
-) {
-    if !visited.insert(name) {
-        return;
-    }
-    if let Some(node) = graph.get(name) {
-        for reference in &node.references {
-            if let Some((target, _)) = graph.get_key_value(reference.name.as_str()) {
-                finish_order(target, graph, visited, finish);
-            }
-        }
-    }
-    finish.push(name);
-}
-
-fn collect_component<'a>(
-    name: &'a str,
-    graph: &BTreeMap<&'a str, Vec<&'a str>>,
-    visited: &mut BTreeSet<&'a str>,
-    output: &mut Vec<&'a str>,
-) {
-    if !visited.insert(name) {
-        return;
-    }
-    output.push(name);
-    if let Some(sources) = graph.get(name) {
-        for source in sources {
-            collect_component(source, graph, visited, output);
-        }
-    }
 }

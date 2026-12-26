@@ -121,6 +121,40 @@ fn lower_schema_group(group: &MessageGroup, namespace: Option<&str>, module: &mu
     }
 }
 
+/// Check globals visible in one locale, including selected inherited declarations.
+/// Messages cannot be referenced by globals and are deliberately left out.
+pub fn global_reference_cycles<'a>(
+    schemas: &[SchemaFile],
+    declarations: impl Iterator<Item = &'a LocaleDeclaration>,
+) -> Vec<crate::IrReferenceError> {
+    let mut globals = IrModule::default();
+    for declaration in declarations {
+        let mut inner = declaration;
+        while let LocaleDeclaration::Override(item) = inner {
+            inner = item;
+        }
+        if !matches!(
+            inner,
+            LocaleDeclaration::Message(_) | LocaleDeclaration::Group(_)
+        ) {
+            lower_locale_declaration(declaration, None, false, &mut globals);
+        }
+    }
+    if globals.variables.is_empty() && globals.functions.is_empty() && globals.forms.is_empty() {
+        return Vec::new();
+    }
+    let mut types = IrModule::default();
+    for declaration in schemas.iter().flat_map(|schema| schema.declarations()) {
+        if matches!(
+            declaration,
+            SchemaDeclaration::Enum(_) | SchemaDeclaration::TypeAlias(_)
+        ) {
+            lower_schema_declaration(declaration, None, &mut types);
+        }
+    }
+    crate::reference::global_cycles(&types, &globals)
+}
+
 pub fn lower_locale(locale: &LocaleFile) -> IrModule {
     let mut module = IrModule::default();
     for declaration in locale.declarations() {

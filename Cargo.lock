@@ -711,6 +711,7 @@ version = "0.1.0-alpha.4"
 dependencies = [
  "ariadne",
  "linguini-core",
+ "linguini-ir",
  "linguini-syntax",
 ]
 
