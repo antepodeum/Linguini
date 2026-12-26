@@ -5,7 +5,10 @@ mod integral;
 pub(crate) use decimal::project_decimal_plural;
 pub use decimal::DecimalPluralBranches;
 
-use linguini_cldr::{Operand, OperandExpression, PluralCategoryRule, PluralRules, Relation};
+use linguini_cldr::{
+    Operand, OperandExpression, PluralCategoryRule, PluralOperands, PluralRule, PluralRules,
+    Relation,
+};
 
 /// Ordered category decisions with a shared conjunction prefix evaluated once.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -111,16 +114,14 @@ impl PluralDecisionPlan {
     /// Only integer operands with nonzero moduli form the finite domain used here.
     /// Large periods and other operands conservatively retain the fallback test.
     pub fn has_exhaustive_integer_categories(&self) -> bool {
-        let Some(period) = integer_category_period(&self.categories) else {
-            return false;
-        };
-        let mut operands = linguini_cldr::PluralOperands::parse("0").expect("valid zero operand");
-        (0..period).all(|integer| {
-            operands.i = integer;
-            self.categories
-                .iter()
-                .any(|category| category.rule.matches(&operands))
-        })
+        all_integer_residues(
+            self.categories.iter().map(|category| &category.rule),
+            |operands| {
+                self.categories
+                    .iter()
+                    .any(|category| category.rule.matches(operands))
+            },
+        )
     }
 
     pub fn for_rules(rules: &PluralRules) -> Self {
@@ -208,7 +209,7 @@ fn project_fraction_zero_tests(categories: &mut [PluralCategoryRule]) {
     }
 }
 
-fn rules_are_disjoint(a: &linguini_cldr::PluralRule, b: &linguini_cldr::PluralRule) -> bool {
+fn rules_are_disjoint(a: &PluralRule, b: &PluralRule) -> bool {
     use linguini_cldr::RelationOperator::{Equal, In, Within};
     a.conditions.iter().all(|a| {
         b.conditions.iter().all(|b| {
@@ -226,14 +227,32 @@ fn rules_are_disjoint(a: &linguini_cldr::PluralRule, b: &linguini_cldr::PluralRu
                 })
             })
         })
+    }) || all_integer_residues([a, b], |operands| {
+        !a.matches(operands) || !b.matches(operands)
     })
 }
 
-fn integer_category_period(categories: &[PluralCategoryRule]) -> Option<u64> {
+// A complete period also covers exclusions and comparisons with different moduli.
+// If the rules depend on anything else, keep the original ordered decisions.
+fn all_integer_residues<'a>(
+    rules: impl IntoIterator<Item = &'a PluralRule>,
+    mut predicate: impl FnMut(&PluralOperands) -> bool,
+) -> bool {
+    let Some(period) = integer_period(rules) else {
+        return false;
+    };
+    let mut operands = PluralOperands::parse("0").expect("valid zero operand");
+    (0..period).all(|integer| {
+        operands.i = integer;
+        predicate(&operands)
+    })
+}
+
+fn integer_period<'a>(rules: impl IntoIterator<Item = &'a PluralRule>) -> Option<u64> {
     let mut period = 1_u64;
-    for relation in categories
-        .iter()
-        .flat_map(|category| &category.rule.conditions)
+    for relation in rules
+        .into_iter()
+        .flat_map(|rule| &rule.conditions)
         .flat_map(|condition| &condition.relations)
     {
         if relation.expression.operand != Operand::I {
@@ -470,6 +489,17 @@ mod tests {
             ["one"]
         );
         assert_eq!(plan.integer_input_suffix_modulus(), Some(100));
+    }
+
+    #[test]
+    fn disjoint_integer_rules_respect_exclusions_and_the_full_joint_period() {
+        let rule = |source| linguini_cldr::parse_plural_rule(source).unwrap();
+        let few = rule("i % 10 = 2..4 and i % 100 != 12..14");
+        assert!(rules_are_disjoint(&few, &rule("i % 100 = 12..14")));
+        assert!(!rules_are_disjoint(&few, &rule("i % 100 = 92..94")));
+        assert!(!rules_are_disjoint(&rule("i % 4 = 3"), &rule("i % 5 = 4")));
+        assert!(!rules_are_disjoint(&few, &rule("v = 1")));
+        assert!(!rules_are_disjoint(&few, &rule("i % 10000 = 11")));
     }
 
     #[test]
