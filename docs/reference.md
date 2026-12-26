@@ -1634,6 +1634,9 @@ command exit unsuccessfully, so redirected output remains a complete JSON docume
 location identifies an actual reference, including references in fallback
 locales. A call to one form property only depends on that property.
 
+Display ranges are bounded by UTF-8 character boundaries. An edit with an
+invalid range or an unavailable target document is omitted.
+
 ---
 
 ## Lints (`linguini check`)

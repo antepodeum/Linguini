@@ -25,6 +25,12 @@ pub(crate) fn analyzer_quick_fix_actions(
         let mut first_replacement = None;
         for mut quick_fix in diagnostic.quick_fixes {
             if let QuickFixAction::Replace { replacement, .. } = &mut quick_fix.action {
+                let span = replacement.span;
+                if span.source != document.source_id
+                    || document.text.get(span.start..span.end).is_none()
+                {
+                    continue;
+                }
                 replacement.text = replacement.text_for_source(&document.text);
                 let edit = TextEdit {
                     range: to_range(document, replacement.span),
@@ -284,6 +290,33 @@ mod tests {
     use tower_lsp_server::lsp_types::{
         CodeActionOrCommand, Diagnostic, DiagnosticSeverity, Position, Range, TextEdit, Url as Uri,
     };
+
+    #[test]
+    fn diagnostic_actions_skip_foreign_or_invalid_edits() {
+        let document = LinguiniDocument::new("file:///shop.lgl", "linguini-locale", "🍎");
+        let uri = "file:///shop.lgl".parse::<Uri>().unwrap();
+        let range = Range::new(Position::new(0, 0), Position::new(0, 2));
+        let valid = Span::in_source(document.source_id, 0, 4);
+        for span in [
+            Span { start: 1, ..valid },
+            Span {
+                source: linguini_syntax::SourceId(document.source_id.0 ^ 1),
+                ..valid
+            },
+        ] {
+            let diagnostic =
+                AnalyzerDiagnostic::error("example", valid).with_quick_fix(QuickFix::replacement(
+                    "replace",
+                    Replacement {
+                        span,
+                        text: "ok".into(),
+                    },
+                ));
+            assert!(
+                super::analyzer_quick_fix_actions(&uri, &document, range, [diagnostic]).is_empty()
+            );
+        }
+    }
 
     #[test]
     fn missing_branch_action_keeps_the_documents_indent_and_line_endings() {

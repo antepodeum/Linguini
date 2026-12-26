@@ -321,7 +321,7 @@ pub fn render_diagnostics_with_sources_and_color(
             report_kind(diagnostic.severity),
             (
                 primary_path.to_owned(),
-                span_range(primary_span, primary_source.len()),
+                primary_span.display_range(primary_source),
             ),
         )
         .with_config(config)
@@ -329,7 +329,7 @@ pub fn render_diagnostics_with_sources_and_color(
         .with_label(
             Label::new((
                 primary_path.to_owned(),
-                span_range(primary_span, primary_source.len()),
+                primary_span.display_range(primary_source),
             ))
             .with_color(label_color(diagnostic.severity))
             .with_message(&diagnostic.message),
@@ -349,7 +349,7 @@ pub fn render_diagnostics_with_sources_and_color(
             builder = builder.with_label(
                 Label::new((
                     related_path.to_owned(),
-                    span_range(related.span, related_source.len()),
+                    related.span.display_range(related_source),
                 ))
                 .with_color(Color::Cyan)
                 .with_message(&related.message),
@@ -465,10 +465,4 @@ fn label_color(severity: DiagnosticSeverity) -> Color {
         DiagnosticSeverity::Warning => Color::Yellow,
         DiagnosticSeverity::Advice => Color::Blue,
     }
-}
-
-fn span_range(span: Span, source_length: usize) -> std::ops::Range<usize> {
-    let start = span.start.min(source_length);
-    let end = span.end.max(start).min(source_length);
-    start..end
 }

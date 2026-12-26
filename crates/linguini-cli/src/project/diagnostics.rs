@@ -216,7 +216,7 @@ impl ProjectDiagnostics {
         let fixes = diagnostic
             .quick_fixes
             .iter()
-            .map(|fix| self.json_quick_fix(fix, fallback))
+            .filter_map(|fix| self.json_quick_fix(fix, fallback))
             .collect::<Vec<_>>();
 
         let mut value = Map::new();
@@ -249,7 +249,7 @@ impl ProjectDiagnostics {
         Value::Object(value)
     }
 
-    fn json_quick_fix(&self, fix: &QuickFix, fallback: &SourceDocument) -> Value {
+    fn json_quick_fix(&self, fix: &QuickFix, fallback: &SourceDocument) -> Option<Value> {
         let mut value = Map::new();
         value.insert("title".to_owned(), json!(fix.title));
         match &fix.action {
@@ -261,7 +261,7 @@ impl ProjectDiagnostics {
                 value.insert("id".to_owned(), json!(id));
             }
             QuickFixAction::Replace { id, replacement } => {
-                let document = self.document_for_span(replacement.span, fallback);
+                let document = self.edit_document(replacement.span, fallback)?;
                 value.insert("kind".to_owned(), json!("replace"));
                 if let Some(id) = id {
                     value.insert("id".to_owned(), json!(id));
@@ -277,7 +277,7 @@ impl ProjectDiagnostics {
                 );
             }
         }
-        Value::Object(value)
+        Some(Value::Object(value))
     }
 
     fn sarif_document(&self, failed: bool) -> Value {
@@ -376,7 +376,7 @@ impl ProjectDiagnostics {
         let quick_fixes = diagnostic
             .quick_fixes
             .iter()
-            .map(|fix| self.json_quick_fix(fix, fallback))
+            .filter_map(|fix| self.json_quick_fix(fix, fallback))
             .collect::<Vec<_>>();
 
         let mut properties = Map::new();
@@ -419,7 +419,7 @@ impl ProjectDiagnostics {
         let QuickFixAction::Replace { id, replacement } = &fix.action else {
             return None;
         };
-        let document = self.document_for_span(replacement.span, fallback);
+        let document = self.edit_document(replacement.span, fallback)?;
         let mut value = Map::new();
         value.insert("description".to_owned(), json!({ "text": fix.title }));
         value.insert(
@@ -430,6 +430,20 @@ impl ProjectDiagnostics {
             value.insert("properties".to_owned(), json!({ "id": id }));
         }
         Some(Value::Object(value))
+    }
+
+    fn edit_document<'a>(
+        &'a self,
+        span: Span,
+        fallback: &'a SourceDocument,
+    ) -> Option<&'a SourceDocument> {
+        let document = if span.source == SourceId::default() {
+            fallback
+        } else {
+            self.sources.get(&span.source)?
+        };
+        document.source.get(span.start..span.end)?;
+        Some(document)
     }
 
     fn document_for_span<'a>(
@@ -514,20 +528,11 @@ struct SourceRange {
 }
 
 fn source_range(source: &str, span: Span) -> SourceRange {
-    let start = clamp_char_boundary(source, span.start);
-    let end = clamp_char_boundary(source, span.end.max(start));
+    let range = span.display_range(source);
     SourceRange {
-        start: source_position(source, start),
-        end: source_position(source, end),
+        start: source_position(source, range.start),
+        end: source_position(source, range.end),
     }
-}
-
-fn clamp_char_boundary(source: &str, offset: usize) -> usize {
-    let mut offset = offset.min(source.len());
-    while !source.is_char_boundary(offset) {
-        offset -= 1;
-    }
-    offset
 }
 
 fn source_position(source: &str, offset: usize) -> SourcePosition {
@@ -612,6 +617,31 @@ mod tests {
         assert!(rendered.contains("schema/first.lgs"));
         assert!(rendered.contains("first declaration is here"));
         assert!(!rendered.contains("related source #"));
+    }
+
+    #[test]
+    fn diagnostic_fixes_do_not_repair_invalid_byte_offsets() {
+        let project = ProjectDiagnostics::default();
+        let document = super::SourceDocument {
+            path: "en.lgl".into(),
+            source: "🍎".into(),
+        };
+        for span in [
+            Span::new(1, 4),
+            Span::new(4, 3),
+            Span::new(4, 5),
+            Span::in_source(SourceId(7), 0, 4),
+        ] {
+            let fix = super::QuickFix::replacement(
+                "replace",
+                super::Replacement {
+                    span,
+                    text: "OK".into(),
+                },
+            );
+            assert!(project.json_quick_fix(&fix, &document).is_none());
+            assert!(project.sarif_fix(&fix, &document).is_none());
+        }
     }
 
     #[test]

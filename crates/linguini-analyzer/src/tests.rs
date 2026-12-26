@@ -72,6 +72,30 @@ fn overrides_can_replace_inherited_but_not_local_declarations() {
 }
 
 #[test]
+fn terminal_labels_use_display_width_and_tolerate_invalid_byte_ranges() {
+    let marker_column = |prefix: &str| {
+        let source = format!("{prefix}X\n");
+        let diagnostic = Diagnostic::error("problem", Span::new(prefix.len(), prefix.len() + 1));
+        let rendered = render_diagnostics("text.lgl", &source, &[diagnostic]).unwrap();
+        rendered
+            .lines()
+            .find(|line| line.contains("╰") && line.contains("problem"))
+            .unwrap_or_else(|| panic!("{rendered}"))
+            .find('╰')
+            .unwrap()
+    };
+    assert_eq!(marker_column("界"), marker_column("ab"));
+    assert_eq!(marker_column("e\u{301}"), marker_column("e"));
+    let diagnostic = Diagnostic::error("bad range", Span::new(1, usize::MAX))
+        .with_related(Span::new(4, 2), "backwards");
+    let rendered = render_diagnostics("text.lgl", "🍎x\n", &[diagnostic]).unwrap();
+    assert!(
+        rendered.contains("bad range") && rendered.contains("backwards"),
+        "{rendered}"
+    );
+}
+
+#[test]
 fn renders_primary_span_related_span_note_and_quick_fix() {
     let diagnostic = Diagnostic::error("unknown type `Color`", Span::new(13, 18))
         .with_related(Span::new(0, 5), "while checking this message")

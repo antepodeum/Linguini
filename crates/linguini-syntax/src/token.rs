@@ -23,6 +23,20 @@ impl Span {
         Self { source, start, end }
     }
 
+    /// Return a display range bounded by UTF-8 character boundaries in this source.
+    /// A reversed range collapses to its start. Never use a repaired range for edits.
+    pub fn display_range(self, source: &str) -> std::ops::Range<usize> {
+        let boundary = |offset: usize| {
+            let mut offset = offset.min(source.len());
+            while !source.is_char_boundary(offset) {
+                offset -= 1;
+            }
+            offset
+        };
+        let start = boundary(self.start);
+        start..boundary(self.end).max(start)
+    }
+
     pub const fn shift(self, offset: usize) -> Self {
         Self {
             source: self.source,

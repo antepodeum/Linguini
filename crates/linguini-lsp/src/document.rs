@@ -251,7 +251,10 @@ impl LinguiniDocument {
     }
 
     pub fn range(&self, span: Span) -> ((u32, u32), (u32, u32)) {
-        (self.position(span.start), self.position(span.end))
+        (
+            self.position(span.start),
+            self.position(span.end.max(span.start)),
+        )
     }
 }
 
