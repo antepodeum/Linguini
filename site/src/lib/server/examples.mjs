@@ -1,12 +1,5 @@
-const schemaExample = `enum Fruit {
-  apple,
-  pear
-}
-
-enum Size {
-  small,
-  big
-}
+const schemaExample = `enum Fruit { apple, pear }
+enum Size { small, big }
 
 type Money = Decimal @currency(code = USD)
 
@@ -19,8 +12,6 @@ checkout(
 
 const localeExample = `impl Fruit {
   apple {
-    Gender = neuter
-
     form nom(Plural) {
       one => apple
       _ => apples
@@ -28,18 +19,11 @@ const localeExample = `impl Fruit {
   }
 
   pear {
-    Gender = female
-
     form nom(Plural) {
       one => pear
       _ => pears
     }
   }
-}
-
-enum Gender {
-  female,
-  neuter
 }
 
 form SizeWord(Size) {
@@ -56,7 +40,12 @@ const sveltekitExample = `<script lang="ts">
 </script>
 
 <a href="/checkout">
-  {l.main.checkout({ count: 3, fruit: "apple", size: "big", total: 1234 })}
+  {l.main.checkout({
+    count: 3,
+    fruit: "apple",
+    size: "big",
+    total: 1234
+  })}
 </a>
 
 {#each locales as locale}

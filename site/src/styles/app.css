@@ -87,7 +87,7 @@ nav, footer a:not(.brand), .tools > a, .actions > a:last-child { color: #c3c2c6;
   height: 46px;
   width: 100%;
   min-width: 0;
-  border: 1px solid #57575b;
+  border: 1px solid #7c7c82;
   border-radius: 8px;
   margin-top: .42rem;
 }
@@ -102,7 +102,7 @@ nav, footer a:not(.brand), .tools > a, .actions > a:last-child { color: #c3c2c6;
 .switches { display: flex; padding-inline: .75rem; }
 .switches button { padding: 1rem; border-bottom: 2px solid transparent; }
 .switches button[aria-pressed=true] { border-color: var(--ink); color: var(--ink); }
-.shiki-wrap pre { padding: 1.5rem; overflow: auto; height: 26rem; font: .9rem/1.55 var(--mono); background: transparent !important; }
+.shiki-wrap pre { padding: 1.5rem; overflow: auto; height: 26rem; white-space: pre-wrap; overflow-wrap: anywhere; font: .9rem/1.55 var(--mono); background: transparent !important; }
 .frame ul { margin-block: 1.5rem; }
 .frame li { padding-block: .85rem; border-bottom: 1px solid var(--line); }
 .examples p { color: var(--ink); font: italic 470 2rem/1.25 var(--serif); overflow-wrap: anywhere; }
