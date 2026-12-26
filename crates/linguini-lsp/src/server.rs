@@ -1,10 +1,10 @@
 #![allow(deprecated)]
 
+mod workspace;
+
 #[cfg(not(target_arch = "wasm32"))]
 use crate::host::NativeHost;
-use crate::host::{
-    uri_to_file_path, ProjectContext, WorkspaceHost, WorkspaceIndex, MAX_DOCUMENT_BYTES,
-};
+use crate::host::{uri_to_file_path, WorkspaceHost, WorkspaceIndex, MAX_DOCUMENT_BYTES};
 use crate::{
     code_action::{
         analyzer_quick_fix_actions, missing_message_edits, to_lsp_diagnostic_with_workspace,
@@ -17,7 +17,7 @@ use crate::{
 };
 use linguini_format::FormatOptions;
 use std::collections::{HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::time::Duration;
@@ -136,73 +136,6 @@ impl Backend {
         Ok(diagnostics.clone())
     }
 
-    // A schema or inherited locale can change fixes on other, unchanged buffers
-    // before their debounced diagnostics are published.
-    fn invalidate_related(&self, document: &LinguiniDocument) {
-        let path = document_file_path(document);
-        let context = path
-            .as_deref()
-            .and_then(|path| self.project_context_for_path(path));
-        write_lock(&self.diagnostic_cache).retain(|uri, _| {
-            let other = uri_to_file_path(uri);
-            path.is_some()
-                && other.is_some()
-                && other
-                    .as_deref()
-                    .and_then(|path| self.project_context_for_path(path))
-                    != context
-        });
-    }
-
-    fn workspace_documents_for(&self, document: &LinguiniDocument) -> Vec<LinguiniDocument> {
-        let open_documents = self.open_documents();
-        let Some(path) = document_file_path(document) else {
-            return open_documents;
-        };
-        let Some(context) = self.project_context_for_path(&path) else {
-            return open_documents
-                .into_iter()
-                .filter(|candidate| {
-                    document_file_path(candidate)
-                        .and_then(|candidate_path| self.project_context_for_path(&candidate_path))
-                        .is_none()
-                })
-                .collect();
-        };
-
-        let mut documents = read_lock(&self.workspace_index)
-            .projects
-            .iter()
-            .find(|project| project.context == context)
-            .map(|project| project.documents.clone())
-            .unwrap_or_default();
-        let open_by_path = open_documents
-            .iter()
-            .filter_map(|open| document_file_path(open).map(|path| (path, open.clone())))
-            .collect::<HashMap<_, _>>();
-        for indexed in &mut documents {
-            let Some(path) = document_file_path(indexed) else {
-                continue;
-            };
-            if let Some(open) = open_by_path.get(&path) {
-                *indexed = open.clone();
-            }
-        }
-        let mut seen = documents
-            .iter()
-            .filter_map(document_file_path)
-            .collect::<HashSet<_>>();
-        for open in open_documents {
-            let Some(path) = document_file_path(&open) else {
-                continue;
-            };
-            if path_matches_context(&path, &context) && seen.insert(path) {
-                documents.push(open);
-            }
-        }
-        documents
-    }
-
     fn all_workspace_documents(&self) -> Vec<LinguiniDocument> {
         let mut documents = read_lock(&self.workspace_index)
             .projects
@@ -228,24 +161,6 @@ impl Backend {
                 .filter(|document| seen.insert(document.uri.clone())),
         );
         documents
-    }
-
-    fn related_open_documents(&self, document: &LinguiniDocument) -> Vec<LinguiniDocument> {
-        let open_documents = self.open_documents();
-        let Some(path) = document_file_path(document) else {
-            return vec![document.clone()];
-        };
-        let context = self.project_context_for_path(&path);
-
-        open_documents
-            .into_iter()
-            .filter(|candidate| {
-                let Some(candidate_path) = document_file_path(candidate) else {
-                    return false;
-                };
-                self.project_context_for_path(&candidate_path) == context
-            })
-            .collect()
     }
 
     fn open_documents(&self) -> Vec<LinguiniDocument> {
@@ -280,33 +195,6 @@ impl Backend {
             self.host.default_roots()
         } else {
             roots.clone()
-        }
-    }
-
-    fn project_context_for_path(&self, path: &Path) -> Option<ProjectContext> {
-        read_lock(&self.workspace_index)
-            .projects
-            .iter()
-            .map(|project| &project.context)
-            .filter(|context| path_matches_context(path, context))
-            .max_by_key(|context| context.root.components().count())
-            .cloned()
-    }
-
-    fn enrich_document(&self, document: &mut LinguiniDocument) {
-        let Some(path) = document_file_path(document) else {
-            return;
-        };
-        let indexed = read_lock(&self.workspace_index)
-            .projects
-            .iter()
-            .flat_map(|project| project.documents.iter())
-            .find(|candidate| document_file_path(candidate).as_ref() == Some(&path))
-            .cloned();
-        if let Some(indexed) = indexed {
-            document.copy_source_context(&indexed);
-        } else {
-            document.clear_source_context();
         }
     }
 
@@ -1031,15 +919,6 @@ fn workspace_roots_from_initialize(params: &InitializeParams) -> Vec<PathBuf> {
     roots.sort();
     roots.dedup();
     roots
-}
-
-fn path_matches_context(path: &Path, context: &ProjectContext) -> bool {
-    path.starts_with(&context.schema_root) || path.starts_with(&context.locale_root)
-}
-
-fn document_file_path(document: &LinguiniDocument) -> Option<PathBuf> {
-    let uri = document.uri.parse::<Uri>().ok()?;
-    uri_to_file_path(&uri)
 }
 
 fn workspace_file_operation_capabilities() -> WorkspaceFileOperationsServerCapabilities {

@@ -302,6 +302,26 @@ async fn exercise<S: LanguageServer>(
         .error()
         .is_some());
     results.push(changes.clone());
+    // Files outside the configured roots can share a standalone directory,
+    // but must not import declarations from unrelated open buffers.
+    let scratch = path_to_uri(&root.join("first/scratch.lgs")).unwrap();
+    notify(&mut service, "textDocument/didOpen", json!({
+        "textDocument":{"uri":scratch,"languageId":"linguini-schema","version":1,"text":"unrelated\n"}
+    })).await;
+    for (folder, related) in [("second", false), ("first", true)] {
+        let uri = path_to_uri(&root.join(folder).join("en.lgl")).unwrap();
+        notify(&mut service, "textDocument/didOpen", json!({
+            "textDocument":{"uri":uri,"languageId":"linguini-locale","version":1,"text":"hello = Hello\n"}
+        })).await;
+        let event = next_diagnostics(&mut notifications, uri.as_str(), 1).await;
+        assert_eq!(
+            event["params"]["diagnostics"]
+                .to_string()
+                .contains("unrelated"),
+            related
+        );
+        results.push(event);
+    }
     request(&mut service, "shutdown", json!(null)).await;
     notify(&mut service, "exit", json!(null)).await;
     pump.abort();
