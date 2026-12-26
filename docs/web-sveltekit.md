@@ -247,6 +247,8 @@ selects `writesPath`, `writesCookie` and `writesLocalStorage`. Without it,
 `createWebLocaleI18n` infers the three flags from the configured sources.
 `createWebRouting` takes no resolvers and defaults all three to false.
 The optional switch route can apply the path and cookie parts of the plan.
+A pathless switch endpoint requires `writesCookie: true`, even when the plan
+also enables path or storage writes.
 A server cannot read or write local storage. Without JavaScript, a choice kept
 only in local storage cannot persist across requests.
 

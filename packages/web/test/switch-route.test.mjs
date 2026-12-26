@@ -6,6 +6,24 @@ import {createLocaleSwitchHandler, persistLocaleCookie} from '../dist/server.js'
 const origin = 'https://app.example';
 const runtime = {locales: ['en', 'fr'], baseLocale: 'en'};
 
+test('a pathless switch endpoint needs cookie persistence', () => {
+  for (const writesCookie of [false, true]) {
+    const web = createWebLocaleI18n(runtime, {
+      routing: {localePrefix: 'never'},
+      locale: {switch: {writesPath: true, writesCookie, writesLocalStorage: true}},
+    });
+    const create = () => createLocaleSwitchHandler(web);
+    if (!writesCookie) {
+      assert.throws(create, /path or cookie/);
+      continue;
+    }
+    const url = new URL('/_linguini/locale/fr?return=/shop', origin);
+    const response = create()({url, request: new Request(url)});
+    assert.equal(response.headers.get('location'), '/shop');
+    assert.match(response.headers.get('set-cookie'), /^LINGUINI_LOCALE=fr;/);
+  }
+});
+
 test('switches skip excluded endpoints and preserve excluded destinations', () => {
   const web = createWebLocaleI18n(runtime, {
     routing: {localePrefix: 'always'},

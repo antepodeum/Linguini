@@ -71,6 +71,21 @@ test('runtime sources are explicit, ordered capabilities independent of message 
   assert.equal(createWebLocaleI18n(runtime,{locale:{sources:[localStorageLocale()]}}).resolveLocaleSync({localStorage:{getItem(){throw Error('denied');}}}), 'en');
 });
 
+test('JavaScript policies reject malformed switches, storage keys and exclusions at setup', () => {
+  const plan = {writesCookie: true, writesLocalStorage: false, writesPath: false};
+  for (const create of [createWebRouting, createWebLocaleI18n]) {
+    for (const value of [null, {}, ...Object.keys(plan).map(key => ({...plan, [key]: 'false'}))]) {
+      assert.throws(() => create(runtime, {locale: {switch: value}}), /switch plan/);
+    }
+    for (const key of [42, {}, '', 'line\nbreak']) {
+      assert.throws(() => create(runtime, {localStorage: {key}}), /storage key/);
+    }
+    for (const exclude of ['/api', [null], [false], [{}], ['api'], ['//api'], ['/api?x']]) {
+      assert.throws(() => create(runtime, {routes: {exclude}}), /Route exclusions/);
+    }
+  }
+});
+
 test('path resolution and link generation share a normalized mount point', () => {
   for (const base of ['app', '/app', '/app/', '//app///']) {
     const web = createWebLocaleI18n(runtime, {locale:{sources:[pathLocale()]}}, {...environment,base});

@@ -25,7 +25,8 @@ export function createLocaleSwitchResolver<Locale extends string>(web: import('.
         || ![301, 302, 303, 307, 308].includes(status)) {
         throw new TypeError('Invalid locale switch route');
     }
-    if (!web.options.locale.switch.writesPath && !web.options.locale.switch.writesCookie) {
+    const writesPath = web.options.locale.switch.writesPath && web.options.routing.localePrefix !== 'never';
+    if (!writesPath && !web.options.locale.switch.writesCookie) {
         throw new TypeError('A locale switch endpoint requires path or cookie persistence');
     }
     const prefix = web.options.environment.base + path.slice(0, position);
@@ -49,7 +50,7 @@ export function createLocaleSwitchResolver<Locale extends string>(web: import('.
             ?? sameOriginPath(request.headers.get('referer'), url.origin)
             ?? (web.options.environment.base || '/');
         const input = { url, currentUrl: url, origin: url.origin, headers: request.headers };
-        const location = web.options.locale.switch.writesPath && !web.shouldExclude(target, input)
+        const location = writesPath && !web.shouldExclude(target, input)
             ? web.localizeHref(target, locale, input)
             : target;
         return { locale, location, status };

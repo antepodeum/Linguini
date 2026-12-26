@@ -65,15 +65,24 @@ export function validateOptions(options: LinguiniWebOptions, cookie: CookieOptio
         }
         validateCookieAttributes(cookie);
     }
-    if (storage?.key !== undefined && (!storage.key || /[\x00-\x1f\x7f-\x9f]/.test(storage.key))) {
+    const plan = options.locale?.switch;
+    if (plan !== undefined && (!plan || typeof plan.writesPath !== 'boolean'
+        || typeof plan.writesCookie !== 'boolean' || typeof plan.writesLocalStorage !== 'boolean')) {
+        throw new TypeError('Invalid locale switch plan');
+    }
+    if (storage.key !== undefined && (typeof storage.key !== 'string' || !storage.key || /[\x00-\x1f\x7f-\x9f]/.test(storage.key))) {
         throw new TypeError('Invalid locale storage key');
     }
     if (options.links?.mode !== undefined && !['manual', 'runtime', 'transform'].includes(options.links.mode)) {
         throw new TypeError('Invalid link localization mode');
     }
-    for (const pattern of options.routes?.exclude ?? []) {
-        if (typeof pattern === 'string' && (!pattern.startsWith('/') || pattern.startsWith('//') || /[?#]/.test(pattern))) {
-            throw new TypeError('Route exclusions must be absolute paths');
+    const exclude = options.routes?.exclude;
+    if (exclude === undefined) return;
+    if (!Array.isArray(exclude)) throw new TypeError('Route exclusions must be an array');
+    for (const pattern of exclude) {
+        if (typeof pattern === 'function' || pattern instanceof RegExp) continue;
+        if (typeof pattern !== 'string' || !pattern.startsWith('/') || pattern.startsWith('//') || /[?#]/.test(pattern)) {
+            throw new TypeError('Route exclusions must be absolute paths, regular expressions or predicates');
         }
     }
 }

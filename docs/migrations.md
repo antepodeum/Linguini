@@ -11,6 +11,12 @@ fall through in the standalone web handler as they do in SvelteKit. Both
 handlers preserve excluded return paths. Browser controls can still change
 the locale and persist it on an excluded page without navigating.
 
+For `localePrefix: "never"`, enable cookie writes or remove the switch endpoint.
+JavaScript callers must provide all three boolean flags when setting
+`locale.switch`. Pass a string for `localStorage.key` and an array of absolute
+paths, regular expressions or predicates for `routes.exclude`. Invalid options
+now fail when creating the adapter.
+
 ## Native language server startup
 
 Rust callers of `linguini_lsp::run_stdio_blocking()` must handle its
