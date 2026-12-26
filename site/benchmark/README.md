@@ -14,7 +14,6 @@ Build the [workspace compiler](../README.md) and install the workspace package
 dependencies first. From the repository root, run
 
 ```sh
-pnpm --dir packages/vite build
 pnpm --dir packages/svelte build
 pnpm --dir site benchmark
 ```
