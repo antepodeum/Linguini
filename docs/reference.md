@@ -1147,6 +1147,9 @@ case-insensitively for portable output, while a schema and its locale directory
 must use the same exact spelling. Prefer `lowercase_snake_case` filesystem
 components for readable generated properties. Locale file stems must be valid
 BCP 47 tags and use the canonical spelling configured in `project.locales`.
+The lexer recognizes the same hyphenated tags, including grandfathered tags
+such as `i-klingon`, and preserves their spelling. A bare name like `en`
+remains an identifier in source code.
 
 #### Group and declaration collisions
 

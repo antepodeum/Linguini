@@ -1,6 +1,5 @@
 #[cfg(test)]
 use std::cell::Cell;
-use std::collections::BTreeSet;
 
 use crate::{SourceId, Span, Token, TokenKind};
 
@@ -854,100 +853,8 @@ fn is_identifier_continue(ch: char) -> bool {
 }
 
 fn is_locale_tag(value: &str) -> bool {
-    let subtags: Vec<_> = value.split('-').collect();
-    if subtags.len() < 2 || subtags.iter().any(|part| part.is_empty()) {
-        return false;
-    }
-    if subtags[0].eq_ignore_ascii_case("x") {
-        return subtags[1..].iter().all(|part| {
-            (1..=8).contains(&part.len()) && part.chars().all(|ch| ch.is_ascii_alphanumeric())
-        });
-    }
-    if !(2..=8).contains(&subtags[0].len())
-        || !subtags[0].chars().all(|ch| ch.is_ascii_alphabetic())
-    {
-        return false;
-    }
-
-    let mut index = 1;
-    if subtags[0].len() <= 3 {
-        let mut extlangs = 0;
-        while index < subtags.len()
-            && extlangs < 3
-            && subtags[index].len() == 3
-            && subtags[index].chars().all(|ch| ch.is_ascii_alphabetic())
-        {
-            index += 1;
-            extlangs += 1;
-        }
-    }
-    if subtags
-        .get(index)
-        .is_some_and(|part| part.len() == 4 && part.chars().all(|ch| ch.is_ascii_alphabetic()))
-    {
-        index += 1;
-    }
-    if subtags.get(index).is_some_and(|part| {
-        (part.len() == 2 && part.chars().all(|ch| ch.is_ascii_alphabetic()))
-            || (part.len() == 3 && part.chars().all(|ch| ch.is_ascii_digit()))
-    }) {
-        index += 1;
-    }
-
-    let mut variants = BTreeSet::new();
-    while index < subtags.len()
-        && ((5..=8).contains(&subtags[index].len())
-            && subtags[index].chars().all(|ch| ch.is_ascii_alphanumeric())
-            || (subtags[index].len() == 4
-                && subtags[index]
-                    .chars()
-                    .next()
-                    .is_some_and(|ch| ch.is_ascii_digit())
-                && subtags[index].chars().all(|ch| ch.is_ascii_alphanumeric())))
-    {
-        if !variants.insert(subtags[index].to_ascii_lowercase()) {
-            return false;
-        }
-        index += 1;
-    }
-
-    let mut extensions = BTreeSet::new();
-    while index < subtags.len()
-        && subtags[index].len() == 1
-        && subtags[index].chars().all(|ch| ch.is_ascii_alphanumeric())
-        && !subtags[index].eq_ignore_ascii_case("x")
-    {
-        if !extensions.insert(subtags[index].to_ascii_lowercase()) {
-            return false;
-        }
-        index += 1;
-        let start = index;
-        while index < subtags.len()
-            && (2..=8).contains(&subtags[index].len())
-            && subtags[index].chars().all(|ch| ch.is_ascii_alphanumeric())
-        {
-            index += 1;
-        }
-        if index == start {
-            return false;
-        }
-    }
-
-    if index < subtags.len() && subtags[index].eq_ignore_ascii_case("x") {
-        index += 1;
-        let start = index;
-        while index < subtags.len()
-            && (1..=8).contains(&subtags[index].len())
-            && subtags[index].chars().all(|ch| ch.is_ascii_alphanumeric())
-        {
-            index += 1;
-        }
-        if index == start {
-            return false;
-        }
-    }
-
-    index == subtags.len()
+    // A single language subtag is also an ordinary identifier.
+    value.contains('-') && linguini_core::normalize_locale_tag(value).is_some()
 }
 
 #[cfg(test)]

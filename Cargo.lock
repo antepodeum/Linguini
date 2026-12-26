@@ -810,6 +810,7 @@ dependencies = [
 name = "linguini-config"
 version = "0.1.0-alpha.4"
 dependencies = [
+ "linguini-core",
  "proptest",
  "serde",
  "serde_json",

@@ -7,6 +7,9 @@
 mod aliases;
 pub use aliases::TypeAliases;
 
+mod locale_tag;
+pub use locale_tag::normalize_locale_tag;
+
 mod samples;
 pub use samples::PrimitiveExample;
 

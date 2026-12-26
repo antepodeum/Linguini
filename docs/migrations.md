@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Locale tokens
+
+Tools that match lexer tokens should handle grandfathered tags such as
+`en-GB-oed` as `TokenKind::LocaleTag`. Their original spelling is preserved.
+Project configuration and locale filenames keep the same validation rules.
+
 ## Shared lazy messages
 
 Deploy the rebuilt client and locale assets together. Actions in separate lazy

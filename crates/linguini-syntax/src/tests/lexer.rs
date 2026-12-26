@@ -3,6 +3,18 @@ use crate::{lex, lex_schema, lex_with_recovery, Span, TokenKind};
 use super::common::{assert_snapshot, render_tokens};
 
 #[test]
+fn locale_tokens_preserve_spelling_and_leave_plain_identifiers_alone() {
+    for value in ["i-Klingon", "en-GB-oed", "sgn-BE-FR", "es-419", "x-private"] {
+        let tokens = lex(value).unwrap();
+        assert_eq!(tokens[0].kind, TokenKind::LocaleTag(value.into()));
+    }
+    for value in ["title", "en", "en-u", "de-1901-1901"] {
+        let tokens = lex(value).unwrap();
+        assert_eq!(tokens[0].kind, TokenKind::Ident(value.into()));
+    }
+}
+
+#[test]
 fn lexes_schema_fixture_tokens() {
     let source = include_str!("../../../../tests/fixtures/golden/schema/shop.lgs");
     let tokens = lex_schema(source).expect("schema fixture lexes");
