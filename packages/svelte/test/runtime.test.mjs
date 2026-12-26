@@ -18,6 +18,32 @@ async function compiledState(generate, fixture = '') {
   return import('data:text/javascript;base64,'+Buffer.from(code+'\n// instance '+nonce++).toString('base64'));
 }
 
+test('standalone storage waits for a single loader and only publishes on client commit', async context=>{
+  const server=await compiledState('server');
+  const isolated=server.createLocaleStore('en');
+  isolated.set('fr');
+  assert.equal(isolated.getCurrentLocale(),'en');
+
+  const client=await compiledState('client');
+  const previous=Object.getOwnPropertyDescriptor(globalThis,'window');
+  Object.defineProperty(globalThis,'window',{configurable:true,value:{}});
+  context.after(()=>{if(previous)Object.defineProperty(globalThis,'window',previous);else delete globalThis.window;});
+  const store=client.createLocaleStore('en');
+  const gate=Promise.withResolvers();
+  const dispose=store.registerLocaleLoader(locale=>{
+    assert.equal(locale,'fr');
+    return gate.promise;
+  });
+  const change=store.prepare('fr').then(store.set);
+  await Promise.resolve();
+  assert.equal(store.getCurrentLocale(),'en');
+  gate.resolve();
+  assert.equal(await change,'fr');
+  assert.equal(store.getCurrentLocale(),'fr');
+  dispose();
+  assert.equal(await store.prepare('en'),'en');
+});
+
 test('real Svelte server compilation reads each request and never publishes client overrides', async()=>{
   const {createLocaleState}=await compiledState('server');
   const requests=new AsyncLocalStorage();
@@ -38,6 +64,8 @@ test('real Svelte client compilation preserves preparation, loader snapshots, di
   context.after(()=>{if(previous)Object.defineProperty(globalThis,'window',previous);else delete globalThis.window;});
   let requestLocale='fr';
   const state=createLocaleState(runtime,{getRequestLocale:()=>requestLocale});
+  const invalid=createLocaleState({...runtime,normalizeLocale(){throw Error('invalid locale');}});
+  await assert.rejects(invalid.prepareLocale('fr'),/invalid locale/);
   assert.equal(state.getCurrentLocale(),'fr');
   state.setCurrentLocale('en');
   assert.equal(state.getCurrentLocale(),'en');

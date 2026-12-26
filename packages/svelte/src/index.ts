@@ -2,7 +2,7 @@ import type {MessageRuntime,LocaleState,LinguiniRune,LinguiniRuneOptions} from '
 import {createLocaleSetter} from './locale-change.js';
 export {createLocaleSetter} from './locale-change.js';
 export type * from './types.js';
-export {createLocaleState} from './state.svelte.js';
+export {createLocaleState,createLocaleStore} from './state.svelte.js';
 
 export function createLinguiniRune<Locale extends string, Messages>(runtime: MessageRuntime<Locale, Messages>, state: LocaleState<Locale>, options: LinguiniRuneOptions<Locale> = {}): LinguiniRune<Locale, Messages> {
   const messages = runtime.createLinguiniProvider({getLocale:()=>state.getCurrentLocale()});

@@ -1,4 +1,24 @@
-export const localeState = createLocaleState(locale{% if request_locale %}, { getRequestLocale }{% endif %});
-export const setLocale = /* @__PURE__ */ createLocaleSetter(localeState);
+{% if request_locale %}export const localeState = createLocaleState(locale, { getRequestLocale });
 {% for name in ["getCurrentLocale", "setCurrentLocale", "initializeCurrentLocale", "clearCurrentLocaleOverride", "prepareLocale", "registerLocaleLoader"] %}export const {{ name }} = localeState.{{ name }};
-{% endfor %}
+{% endfor %}{% else %}const store = /* @__PURE__ */ createLocaleStore(/** @type {import("./locale.js").Locale} */ (locale.baseLocale));
+export const getCurrentLocale = store.getCurrentLocale;
+export const registerLocaleLoader = store.registerLocaleLoader;
+/** @param {unknown} value */
+function resolve(value) {
+  return locale.normalizeLocale(value) ?? locale.baseLocale;
+}
+/** @param {unknown} value */
+export function setCurrentLocale(value) {
+  return store.set(resolve(value));
+}
+export const initializeCurrentLocale = setCurrentLocale;
+export function clearCurrentLocaleOverride() {}
+/** @param {unknown} value */
+export function prepareLocale(value) {
+  return store.prepare(resolve(value));
+}
+export const localeState = {
+  getCurrentLocale, setCurrentLocale, initializeCurrentLocale,
+  clearCurrentLocaleOverride, prepareLocale, registerLocaleLoader
+};
+{% endif %}export const setLocale = /* @__PURE__ */ createLocaleSetter(localeState);

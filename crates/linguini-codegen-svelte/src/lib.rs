@@ -97,6 +97,9 @@ mod tests {
                         files["svelte-locale.svelte.js"].contains("{ getRequestLocale }"),
                         host.is_some()
                     );
+                    let binding = files["svelte-locale.svelte.js"];
+                    assert_eq!(binding.contains("createLocaleStore("), host.is_none());
+                    assert_eq!(binding.contains("createLocaleState("), host.is_some());
                     assert!(files["svelte.js"].contains("export { locales } from \"./locale.js\""));
                     if declaration {
                         assert!(files["svelte.d.ts"].contains("LinguiniRune<Locale, Linguini>"));
