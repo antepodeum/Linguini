@@ -677,14 +677,17 @@ fn validate_schema_types(
     }
 }
 
-pub(crate) fn global_cycles(schema: &IrModule, globals: &IrModule) -> Vec<IrReferenceError> {
+pub(crate) fn global_reference_errors(
+    schema: &IrModule,
+    globals: &IrModule,
+) -> Vec<IrReferenceError> {
     let mut errors = Vec::new();
     let mut context = ReferenceContext::new(schema, globals, &mut errors);
     validate_locale(schema, globals, &mut context, &mut errors);
     // The source analyzer owns type and coverage diagnostics for incomplete documents.
-    let mut cycles = Vec::new();
-    context.references.validate(globals, &mut cycles);
-    cycles
+    errors.retain(|error| error.code == "IR040");
+    context.references.validate(globals, &mut errors);
+    errors
 }
 
 fn validate_locale(
@@ -862,6 +865,20 @@ fn check_form_entries(
                 parameters,
                 value,
             } => {
+                if let IrValue::Text(text) = value {
+                    if let Some(ty) = relative_enum_type(name, owner, context) {
+                        let resolved = context.resolve_alias(&ty).unwrap_or(&ty);
+                        let variants = &context.enums[resolved].variants;
+                        if !matches!(text.parts.as_slice(), [IrTextPart::Text(literal)] if variants.contains(literal))
+                        {
+                            errors.push(IrReferenceError::at(
+                                "IR040",
+                                format!("form field `{owner}.{name}` requires a declared `{resolved}` variant"),
+                                text.span,
+                            ));
+                        }
+                    }
+                }
                 let mut attribute_variables = variables.clone();
                 let mut attribute_capture_candidates = BTreeMap::new();
                 for parameter in parameters {

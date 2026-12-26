@@ -12,6 +12,10 @@ when an override introduces a cycle.
 
 ## Form coverage
 
+Check enum-valued fields such as `Gender = neuter` for misspellings. Use a
+declared variant directly. Interpolations and arbitrary text in these fields
+now fail validation.
+
 Replace misspelled plural categories and unknown enum keys in form maps.
 An exhaustive enum map no longer needs a fallback. Only use `other` as an
 enum key if the enum declares it. For a catch-all branch, put `_` last.

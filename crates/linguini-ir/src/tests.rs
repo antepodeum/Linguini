@@ -694,6 +694,27 @@ fn validated_ir_walks_form_text_and_nested_objects() {
 }
 
 #[test]
+fn qualified_enum_fields_reject_undeclared_variants() {
+    let mut schema = lower_schema(
+        &parse_schema("enum Fruit { apple }\nenum Tone { formal }\ntype Voice = Tone\n").unwrap(),
+    );
+    qualify_module(&mut schema, "shop");
+    for value in ["formal", "bogus"] {
+        let source = format!("impl Fruit {{ apple {{ Voice = {value} }} }}\n");
+        let mut locale = lower_locale(&parse_locale(&source).unwrap());
+        qualify_module(&mut locale, "shop");
+        let result = validate_ir(&schema, &locale);
+        if value == "formal" {
+            result.unwrap();
+        } else {
+            let errors = result.unwrap_err();
+            assert_eq!(errors.len(), 1);
+            assert_eq!(errors[0].code, "IR040");
+        }
+    }
+}
+
+#[test]
 fn local_enum_can_have_exactly_one_implementation_in_either_order() {
     let schema = lower_schema(&parse_schema("").unwrap());
     let ty = "enum Size { small }\n";

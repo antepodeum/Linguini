@@ -123,7 +123,7 @@ fn lower_schema_group(group: &MessageGroup, namespace: Option<&str>, module: &mu
 
 /// Check globals visible in one locale, including selected inherited declarations.
 /// Messages cannot be referenced by globals and are deliberately left out.
-pub fn global_reference_cycles<'a>(
+pub fn global_reference_errors<'a>(
     schemas: &[SchemaFile],
     declarations: impl Iterator<Item = &'a LocaleDeclaration>,
 ) -> Vec<crate::IrReferenceError> {
@@ -152,7 +152,7 @@ pub fn global_reference_cycles<'a>(
             lower_schema_declaration(declaration, None, &mut types);
         }
     }
-    crate::reference::global_cycles(&types, &globals)
+    crate::reference::global_reference_errors(&types, &globals)
 }
 
 pub fn lower_locale(locale: &LocaleFile) -> IrModule {

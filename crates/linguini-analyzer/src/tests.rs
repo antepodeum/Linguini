@@ -639,6 +639,35 @@ fn message_coverage_reports_unknown_public_message() {
 }
 
 #[test]
+fn enum_form_fields_validate_variants_and_keep_typed_stubs() {
+    let schema = parse_schema(
+        "enum Tone { formal, casual }\ntype Voice = Tone\nenum Fruit { apple, pear }\n",
+    )
+    .unwrap();
+    for (field, valid) in [("Voice", "formal"), ("Mood", "happy")] {
+        let source = |value: &str| {
+            format!("enum Mood {{ happy }}\nimpl Fruit {{\n  apple {{\n    {field} = {value}\n  }}\n}}\n")
+        };
+        let invalid = parse_locale(&source("typo")).unwrap();
+        let diagnostics = analyze_locale_coverage(&schema, &invalid);
+        assert!(diagnostics
+            .iter()
+            .any(|d| d.code == "linguini.unknown_enum_variant"));
+        assert!(diagnostics.iter().all(|d| d.quick_fixes.is_empty()));
+        let mut fixed = source(valid);
+        let locale = parse_locale(&fixed).unwrap();
+        let diagnostics = analyze_locale_coverage(&schema, &locale);
+        let [missing] = diagnostics.as_slice() else {
+            panic!("{diagnostics:?}");
+        };
+        let edit = missing.quick_fixes[0].action.replacement().unwrap();
+        assert!(edit.text.contains(&format!("{field} = {valid}")));
+        fixed.insert_str(edit.span.start, &edit.text_for_source(&fixed));
+        assert!(analyze_locale_coverage(&schema, &parse_locale(&fixed).unwrap()).is_empty());
+    }
+}
+
+#[test]
 fn map_coverage_checks_every_key_against_its_selector() {
     let schema = parse_schema(
         "enum Size { small, large }\ntype Fit = Size\ntype Cut = Fit\nenum Fruit { apple }\n",

@@ -19,7 +19,7 @@ impl ReferenceNode {
     }
 }
 
-pub(crate) fn global_cycles(
+pub(crate) fn global_reference_errors(
     schemas: &[SchemaFile],
     locale: &LocaleFile,
     inherited: &[&LocaleDeclaration],
@@ -29,9 +29,17 @@ pub(crate) fn global_cycles(
         .iter()
         .chain(inherited.iter().copied());
     let local = locale.span().source;
-    linguini_ir::global_reference_cycles(schemas, declarations)
+    linguini_ir::global_reference_errors(schemas, declarations)
         .into_iter()
-        .filter_map(|cycle| {
+        .filter_map(|error| {
+            if error.code == "IR040" {
+                let span = error.span.filter(|span| span.source == local)?;
+                return Some(
+                    Diagnostic::error(error.message, span)
+                        .with_code("linguini.unknown_enum_variant"),
+                );
+            }
+            let cycle = error;
             // Report a mixed cycle on a local edge even when its first member is
             // inherited. A wholly inherited cycle belongs to its original locale.
             let span = cycle.span.filter(|span| span.source == local).or_else(|| {

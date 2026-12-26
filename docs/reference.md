@@ -1351,6 +1351,10 @@ An enum defined in the locale can have one `impl` in the same file. The
 declaration and implementation may appear in either order. Other top-level
 declarations must have distinct names.
 
+A text field named after an enum or an alias of that enum takes a literal
+variant. For example, `Gender = neuter` requires `neuter` in `Gender`. When
+adding a missing variant, review any category values copied from its neighbor.
+
 ```lgl
 enum Gender { masculine, feminine, neuter, other }
 

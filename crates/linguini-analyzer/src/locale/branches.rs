@@ -220,6 +220,7 @@ fn validate_impl_variants(
         variants,
         &branches,
         form,
+        enum_variants,
     ));
 
     for variant in &form.variants {
@@ -241,6 +242,7 @@ fn analyze_impl_coverage(
     variants: &[NamedSpan],
     branches: &[NamedSpan],
     form: &FormDeclaration,
+    enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
 ) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();
     let variant_names = variants
@@ -307,7 +309,7 @@ fn analyze_impl_coverage(
                 .as_lint("incomplete_impl")
                 .with_related(variant.span, "enum variant is declared here");
 
-                match impl_variant_insertion(form, &variant.name) {
+                match impl_variant_insertion(form, &variant.name, enum_variants) {
                     Some(replacement) => diagnostic.with_quick_fix(QuickFix::replacement(
                         format!("add variant `{}`", variant.name),
                         replacement,
@@ -320,11 +322,15 @@ fn analyze_impl_coverage(
     diagnostics
 }
 
-fn impl_variant_insertion(form: &FormDeclaration, variant_name: &str) -> Option<Replacement> {
+fn impl_variant_insertion(
+    form: &FormDeclaration,
+    variant_name: &str,
+    enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
+) -> Option<Replacement> {
     let last_variant = form.variants.last()?;
     let mut text = format!("\n\n{variant_name} {{");
     if let Some(example) = form.variants.iter().rev().find(|v| !v.entries.is_empty()) {
-        stub_entries(&example.entries, &mut text, "  ")?;
+        stub_entries(&example.entries, &mut text, "  ", enum_variants)?;
     } else {
         text.push_str("\n  // TODO");
     }
@@ -337,7 +343,12 @@ fn impl_variant_insertion(form: &FormDeclaration, variant_name: &str) -> Option<
 }
 
 // Preserve the neighboring variant's callable shape, without copying translations.
-fn stub_entries(entries: &[FormEntry], text: &mut String, indent: &str) -> Option<()> {
+fn stub_entries(
+    entries: &[FormEntry],
+    text: &mut String,
+    indent: &str,
+    enum_variants: &BTreeMap<String, Vec<NamedSpan>>,
+) -> Option<()> {
     entries.first()?;
     let mut has_fallback = false;
     for entry in entries {
@@ -350,7 +361,21 @@ fn stub_entries(entries: &[FormEntry], text: &mut String, indent: &str) -> Optio
         };
         let name = &attribute.name.value;
         match &attribute.value {
-            LocaleValue::Text(_) => text.push_str(&format!("\n{indent}{name} = TODO")),
+            LocaleValue::Text(pattern) => {
+                let value = if let Some(variants) = enum_variants.get(name) {
+                    let [linguini_syntax::TextPart::Text(literal)] = pattern.parts.as_slice()
+                    else {
+                        return None;
+                    };
+                    &variants
+                        .iter()
+                        .find(|variant| variant.name == literal.value)?
+                        .name
+                } else {
+                    "TODO"
+                };
+                text.push_str(&format!("\n{indent}{name} = {value}"));
+            }
             LocaleValue::Map(_) => {
                 let [parameter] = attribute.parameters.as_slice() else {
                     return None;
@@ -366,7 +391,7 @@ fn stub_entries(entries: &[FormEntry], text: &mut String, indent: &str) -> Optio
             }
             LocaleValue::Object(children) => {
                 text.push_str(&format!("\n{indent}{name} {{"));
-                stub_entries(children, text, &format!("{indent}  "))?;
+                stub_entries(children, text, &format!("{indent}  "), enum_variants)?;
                 text.push_str(&format!("\n{indent}}}"));
             }
         }
