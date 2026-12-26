@@ -55,7 +55,7 @@ export async function activateWith(context: vscode.ExtensionContext, create: Cli
     vscode.workspace.onDidChangeWorkspaceFolders(scheduleRestart),
     {
       dispose() {
-        restarter?.dispose();
+        void restarter?.dispose();
       }
     }
   );
@@ -68,22 +68,30 @@ export async function activateWith(context: vscode.ExtensionContext, create: Cli
 }
 
 export async function deactivate(): Promise<void> {
-  await restarter?.flush();
-  restarter?.dispose();
+  const queue = restarter;
   restarter = undefined;
+  await queue?.dispose();
+  await disposeActiveClient();
+}
+
+async function disposeClient(instance: ClientInstance): Promise<void> {
+  try {
+    await instance.client.dispose();
+  } finally {
+    instance.dispose?.();
+  }
+}
+
+async function disposeActiveClient(): Promise<void> {
   markdownHighlighting?.dispose();
   markdownHighlighting = undefined;
   const previous = active;
   active = undefined;
-  try { await previous?.client.stop(); } finally { previous?.dispose?.(); }
+  if (previous) await disposeClient(previous);
 }
 
 async function replaceClient(context: vscode.ExtensionContext): Promise<void> {
-  markdownHighlighting?.dispose();
-  markdownHighlighting = undefined;
-  const previous = active;
-  active = undefined;
-  try { await previous?.client.stop(); } finally { previous?.dispose?.(); }
+  await disposeActiveClient();
 
   const options: LanguageClientOptions = {
     documentSelector,
@@ -101,8 +109,7 @@ async function replaceClient(context: vscode.ExtensionContext): Promise<void> {
     markdownHighlighting = await registerMarkdownHighlighting(next.client, isSemanticHighlightingEnabled);
     active = next;
   } catch (error) {
-    await next.client.stop().catch(() => undefined);
-    next.dispose?.();
+    await disposeClient(next).catch(() => undefined);
     throw error;
   }
 }

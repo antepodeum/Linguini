@@ -42,25 +42,17 @@ export class DebouncedSerialTask {
     return promise;
   }
 
-  public async flush(): Promise<void> {
-    if (this.timer !== undefined) {
-      clearTimeout(this.timer);
-      this.timer = undefined;
-      this.launch();
-    }
-    await this.chain;
-  }
-
-  public dispose(): void {
+  /** Cancel pending restarts and wait for any active replacement to finish. */
+  public dispose(): Promise<void> {
     this.disposed = true;
     if (this.timer !== undefined) {
       clearTimeout(this.timer);
       this.timer = undefined;
     }
-    const error = new Error('restart queue is disposed');
     for (const waiter of this.waiters.splice(0)) {
-      waiter.reject(error);
+      waiter.resolve();
     }
+    return this.chain;
   }
 
   private launch(): void {
@@ -68,7 +60,9 @@ export class DebouncedSerialTask {
     if (waiters.length === 0) {
       return;
     }
-    const execution = this.chain.catch(() => undefined).then(this.task);
+    const execution = this.chain.then(() => {
+      if (!this.disposed) return this.task();
+    });
     this.chain = execution.catch(() => undefined);
     void execution.then(
       () => {
