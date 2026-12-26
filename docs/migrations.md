@@ -2126,6 +2126,37 @@ Remove `[web]` and `targets.ts.framework` from neutral TOML. The temporary
 SDK entries have been removed. Native generation does not evaluate runtime configuration.
 See [Web and SvelteKit](./web-sveltekit.md) for the current application setup.
 
+### Moving flat web settings into application code
+
+Pass these options to the web factories in your application. If you already
+use nested TOML, move each section into the corresponding TypeScript object
+and convert durations such as `"1d"` to seconds.
+
+| Former setting | Current application setting |
+| --- | --- |
+| `strategy` | Preserve order in `locale.sources`. Replace `url`, `cookie`, `localStorage` and `header` with `pathLocale()`, `cookieLocale()`, `localStorageLocale()` and `requestLanguage()` respectively. The base locale is the implicit fallback. |
+| `global_variable_name` | Remove it. Choose a supported resolver instead of a global variable, `preferredLanguage`, `navigator` or a custom strategy name. |
+| `cookie_name`, `cookie_path`, `cookie_domain` | `cookie.name`, `cookie.path`, `cookie.domain` |
+| `cookie_max_age` | `cookie.maxAge` in seconds, for example `86400` for one day |
+| `cookie_same_site`, `cookie_secure`, `cookie_http_only` | `cookie.sameSite`, `cookie.secure`, `cookie.httpOnly` |
+| `local_storage_key` | `localStorage.key` |
+| `prefix_default_locale` | `routing.localePrefix` is `"always"` for true and `"except-default"` for false. Use `"never"` for pathless routing. |
+| `redirect` | `routing.canonical` is `"redirect"` for true and `"preserve"` for false. |
+| `exclude` | `routes.exclude` |
+| `localize_links` | `links.mode` is `"runtime"` for true and `"manual"` for false. For static links, configure the [Svelte transform](./web-sveltekit.md#links-and-excluded-routes). |
+| `base_path`, `origin`, `trailing_slash` | Use SvelteKit's `$app/paths`, request or browser origin, and the route's `trailingSlash`. |
+| `targets.ts.module` | Remove it. Generated modules use ESM. |
+
+For applications using the former flat JavaScript options, the same mapping
+applies to `cookieName`, `cookiePath`, `cookieDomain`, `cookieMaxAge`,
+`cookieSameSite`, `cookieSecure`, `cookieHttpOnly`, `localStorageKey`,
+`globalVariableName`, `prefixDefaultLocale`, `localizeLinks` and `trailingSlash`.
+Move `sources` to `locale.sources`, `localeSwitch` to `locale.switch`, and
+`localePrefix` to `routing.localePrefix`. Outside SvelteKit, pass `basePath`
+and `origin` as `{ base, origin }` in the factory's third argument.
+
+### Build adapters
+
 SvelteKit projects import the build adapter from `@antepodeum/linguini-sveltekit/vite`.
 Standalone Svelte uses `@antepodeum/linguini-svelte/vite`. These adapters share the Vite core;
 web/server handling remains in the runtime packages. Direct native builds can request thin

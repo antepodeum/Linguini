@@ -228,11 +228,38 @@ omit both transports. Cookie policy remains part of the application's normalized
 Unsupported values continue to the next resolver and finally to the base locale. Runtime adapters
 parse actual URLs, headers, and cookies; they do not interpret CLDR formatting patterns.
 
-Routing accepts `always`, `except-default`, or `never` locale prefixes and `redirect` or `preserve`
-canonical handling. Cookie options include `name`, `path`, `domain`, positive `maxAge` in seconds,
-`sameSite`, `secure`, and `httpOnly`. `auto` cookie paths follow SvelteKit's base. `SameSite=None`
-requires a secure cookie. HttpOnly browser switching needs a server persistence callback or the
-switch endpoint. Read sources and write transports are separate runtime choices.
+### Choosing a locale policy
+
+`routing.localePrefix` defaults to `"except-default"`, which leaves the base locale
+unprefixed. Use `"always"` to prefix every locale or `"never"` to keep locale names
+out of URLs. Canonical handling defaults to `"redirect"`. Use `"preserve"` to keep
+the requested URL.
+
+| Policy | `localePrefix` | `locale.sources` in request order | Writes when switching |
+| --- | --- | --- | --- |
+| Path only | `"always"` | `[pathLocale()]` | Path |
+| Cookie only | `"never"` | `[cookieLocale()]` | Cookie |
+| Hybrid (above) | `"except-default"` | `[pathLocale(), cookieLocale(), requestLanguage()]` | Path and cookie |
+| [Pathless with negotiation](./examples/sveltekit-locale-provider.md) | `"never"` | `[cookieLocale(), requestLanguage()]` | Cookie |
+
+Use the same `locale.switch` object on the server and client. This `LocaleSwitchPlan`
+selects `writesPath`, `writesCookie` and `writesLocalStorage`. Without it,
+`createWebLocaleI18n` infers the three flags from the configured sources.
+`createWebRouting` takes no resolvers and defaults all three to false.
+The optional switch route can apply the path and cookie parts of the plan.
+A server cannot read or write local storage. Without JavaScript, a choice kept
+only in local storage cannot persist across requests.
+
+### Persistence defaults
+
+The cookie defaults to `LINGUINI_LOCALE`, a path of `"auto"` (the application base
+or `/`), no domain attribute, `maxAge: 31536000` seconds, `sameSite: "lax"`,
+`secure: "auto"` and `httpOnly: false`. Use a valid cookie name, an absolute
+path or `"auto"`, and a positive integer lifetime. `sameSite: "none"` requires
+`secure: true`. HttpOnly browser switching needs a server persistence callback
+or the switch endpoint. The local storage key defaults to `LINGUINI_LOCALE`
+and must be nonempty and free of control characters. Setting a key or cookie
+name alone enables neither reading nor writing.
 With `secure: "auto"`, persistence uses the per-call origin, then the configured environment
 origin, then browser location. Both transports accept `CookieWriteOptions` with `origin`,
 `maxAge`, `secure`, and `httpOnly`. An explicit secure flag overrides protocol detection.
@@ -241,6 +268,26 @@ Passing `secure: false` for `sameSite: "none"` or a nonpositive, fractional, or 
 An optional `environment.origin` must be an absolute HTTP(S) string or URL object without
 credentials. Both web factories reject invalid configured origins at construction. Leave it
 unset to use request/browser defaults; per-request URL inputs keep their existing handling.
+
+### Links and excluded routes
+
+Use `localizeHref` for a programmatic link in any mode. It localizes the URL
+explicitly. For automatic handling, the link helpers also check `links.mode`,
+anchor attributes and `routes.exclude`.
+
+- `"manual"` leaves automatic links alone, as in the example above.
+- `"runtime"` (default) supports DOM updates through `startRuntimeLinkLocalization`
+  from `@antepodeum/linguini-web/runtime-links`.
+- `"transform"` supports rewriting static Svelte anchors. Pass the application
+  module exporting `localizeTransformedHref` as `linkModule` to the Vite adapter.
+  Changing the runtime policy alone does not run a build transform.
+
+No routes are excluded by default. String patterns match the pathname exactly,
+including the application base. A terminal `/**` includes the parent and all
+descendants, so `/api/**` matches `/api` and `/api/items` but leaves `/apix`
+alone. Regular expressions test the pathname. A predicate receives a URL.
+
+### Request hooks
 
 The SvelteKit adapter reads and writes through `event.cookies`. Cookie changes from earlier
 hooks are visible to locale resolution, and configured persistence happens before route loads.
@@ -318,7 +365,9 @@ locale override. The callback is read only for active client overrides; SSR uses
 locale resolution. A later override can select the same locale again and still update reactive
 consumers. Omitting the callback retains the existing override behavior.
 
-SvelteKit owns the base path, request origin, and matched route's trailing-slash policy.
+Use `base` from `$app/paths` for the deployment path. The current origin comes
+from `event.url.origin` on the server and `window.location.origin` in the browser.
+The matched SvelteKit route owns its trailing-slash policy.
 Pass the route's trailing slash to `localizeHref`. For example, with
 `trailingSlash = "always"`, use `localizeHref("/shop/", "fr")` to link directly
 to `/fr/shop/` without an extra redirect.
