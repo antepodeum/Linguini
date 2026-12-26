@@ -274,6 +274,11 @@
         "acceptance": "Inspect real hosted npm package installation and execution results, binary identity, packaging, lock and launcher tests for every supported native target on the candidate. Cross-check common loader and npm names locally.",
         "task": "launchers"
       },
+      "ledger": {
+        "id": "ledger",
+        "acceptance": "Independently extract all IDs from both 647b160 audit sources, validate all 369 findings, 199 named checks and ten exits exactly once, verify current source paths and referenced tests or direct observations, repair mismatches. Reconcile all 14 historical open or partial marks, explicitly mark missing release and acceptance evidence. Verify code, observations and CI refer to the same candidate, rerun affected gates after repairs.",
+        "task": "ledger"
+      },
       "linkedhelpers": {
         "id": "linkedhelpers",
         "acceptance": "Rebuild supported consumers. Inspect delivered code, source map modes, ownership and execution in production, SSR, prerender and hydration across Vite versions. Prove constant-only and unrelated routes omit all formatter, plural and inactive locale helpers. Measure any retained implementation overhead.",
@@ -363,6 +368,16 @@
         "id": "pluginscope",
         "acceptance": "Read each original finding 318–346 and matching checklist entry at 647b160. Map individually to current vite and vs code sources and concrete tests or direct observations on the candidate. Record gaps explicitly, including any external publication or acceptance still missing.",
         "task": "pluginscope"
+      },
+      "recheckhosted": {
+        "id": "recheckhosted",
+        "acceptance": "Fast-forward push dev after local checks. Verify exact source SHA and every required job and status including Windows watch tests, Rust stable and MSRV, three OS workspace results, dependency, packaging, strict TypeScript, coverage, semver, site, Vite 5–8, WASM and six VSIX targets. Distinguish intentional PR-only skips and publication. Repair failures and refresh affected checks.",
+        "task": "recheckhosted"
+      },
+      "rechecklocal": {
+        "id": "rechecklocal",
+        "acceptance": "Compare all 43 full-profile task IDs against successful local results on unchanged inputs or rerun affected tasks. Keep both VS Code tasks in hosted CI only. Check locked Rust, strict Clippy and features, pinned CLDR, generated JS and declarations, packed tsc and adapters, all docs, production, dev and browser observations. Distinguish application warnings and measure any changed delivery costs.",
+        "task": "rechecklocal"
       },
       "registries": {
         "id": "registries",
@@ -1335,6 +1350,30 @@
         "apiscope",
         "exitscope"
       ]
+    },
+    {
+      "id": "rechecklocal",
+      "title": "Refresh local gates after the inspection repairs",
+      "check": "Compare all 43 full-profile task IDs against successful local results on unchanged inputs or rerun affected tasks. Keep both VS Code tasks in hosted CI only. Check locked Rust, strict Clippy and features, pinned CLDR, generated JS and declarations, packed tsc and adapters, all docs, production, dev and browser observations. Distinguish application warnings and measure any changed delivery costs.",
+      "parent": "inventorymatch"
+    },
+    {
+      "id": "recheckhosted",
+      "title": "Verify the repaired dev source on hosted runners",
+      "check": "Fast-forward push dev after local checks. Verify exact source SHA and every required job and status including Windows watch tests, Rust stable and MSRV, three OS workspace results, dependency, packaging, strict TypeScript, coverage, semver, site, Vite 5–8, WASM and six VSIX targets. Distinguish intentional PR-only skips and publication. Repair failures and refresh affected checks.",
+      "parent": "inventorymatch",
+      "after": [
+        "rechecklocal"
+      ]
+    },
+    {
+      "id": "ledger",
+      "title": "Compare source records and final candidate evidence",
+      "check": "Independently extract all IDs from both 647b160 audit sources, validate all 369 findings, 199 named checks and ten exits exactly once, verify current source paths and referenced tests or direct observations, repair mismatches. Reconcile all 14 historical open or partial marks, explicitly mark missing release and acceptance evidence. Verify code, observations and CI refer to the same candidate, rerun affected gates after repairs.",
+      "parent": "inventorymatch",
+      "after": [
+        "recheckhosted"
+      ]
     }
   ],
   "results": {
@@ -1348,12 +1387,22 @@
       "blocked": false,
       "retries": 0
     },
+    "apiscope": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "arguments": {
       "result": "pass",
       "blocked": false,
       "retries": 0
     },
     "attestations": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "backendscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1494,6 +1543,11 @@
       "retries": 0
     },
     "era": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "exitscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1688,6 +1742,11 @@
       "blocked": false,
       "retries": 0
     },
+    "rechecklocal": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "registries": {
       "result": null,
       "blocked": true,
@@ -1724,6 +1783,11 @@
       "retries": 0
     },
     "skeletons": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "specialscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
