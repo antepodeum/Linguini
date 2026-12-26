@@ -68,7 +68,8 @@ for (const strategy of ['static', 'dynamic']) {
   pkg.name = 'vite-svelte-linguini-' + strategy;
   delete pkg.scripts['compile:paraglide'];
   pkg.scripts.build = 'vite build';
-  delete pkg.dependencies['@inlang/paraglide-js'];
+  delete pkg.devDependencies['@inlang/paraglide-js'];
+  delete pkg.devDependencies['@inlang/plugin-message-format'];
   delete pkg.devDependencies['@inlang/paraglide-vite'];
   pkg.dependencies['@antepodeum/linguini-svelte'] = version;
   put('package.json', JSON.stringify(pkg, null, 2));

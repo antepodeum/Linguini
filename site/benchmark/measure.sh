@@ -4,7 +4,7 @@ cd "${BLOOM:?}"
 export ITERATIONS=15 CI=true
 base=vite-svelte-base-app
 timing() {
-  bun run test:reactivity
+  bun run test:reactivity || return 1
   bun run test:rendering
 }
 
