@@ -6,6 +6,49 @@ use linguini_syntax::{
 };
 use std::collections::BTreeSet;
 
+/// Move only variant tokens. Keep commas and whitespace in their original slots.
+pub(crate) fn sort_enum_variants(
+    item: &EnumDeclaration,
+    tokens: &mut [Token],
+) -> Result<(), FormatError> {
+    if item
+        .variants
+        .windows(2)
+        .all(|pair| pair[0].value <= pair[1].value)
+    {
+        return Ok(());
+    }
+    let start = tokens.partition_point(|token| token.span.end <= item.name.span.end);
+    let end = tokens.partition_point(|token| token.span.start < item.span.end);
+    let body = &mut tokens[start..end];
+    if body
+        .iter()
+        .any(|token| matches!(token.kind, TokenKind::Comment(_) | TokenKind::DocComment(_)))
+    {
+        return Ok(());
+    }
+    let slots = body
+        .iter_mut()
+        .filter(|token| matches!(token.kind, TokenKind::Ident(_)))
+        .collect::<Vec<_>>();
+    if !slots
+        .iter()
+        .map(|token| token.span)
+        .eq(item.variants.iter().map(|variant| variant.span))
+    {
+        return Err(FormatError::SyntaxMismatch(
+            "enum variants disagree with their source tokens".into(),
+        ));
+    }
+    let mut sorted = item.variants.iter().collect::<Vec<_>>();
+    sorted.sort_unstable_by_key(|variant| &variant.value);
+    for (slot, variant) in slots.into_iter().zip(sorted) {
+        slot.span = variant.span;
+        slot.kind = TokenKind::Ident(variant.value.clone());
+    }
+    Ok(())
+}
+
 #[derive(Debug, Clone, Copy)]
 struct PatternSpan {
     span: Span,

@@ -1597,6 +1597,21 @@ form F(Gender) {
 
 ---
 
+## Formatting source files
+
+`linguini format` formats `.lgs` and `.lgl` files. Use `--check` to report
+changes without writing them. The formatter preserves the first newline style
+and leaves invalid source untouched.
+
+Rust callers can set `linguini_format::FormatOptions`. The defaults use two
+spaces per level and a preferred width of 100 display columns. Set
+`max_line_width` to `0` to disable wrapping. Comments, message text, strings,
+and individual tokens can exceed the preferred width.
+
+Set `sort_enum_variants` to `true` to sort schema and locale enum variants
+alphabetically. Enums with comments inside the declaration keep their order
+so the comments stay with their variants. Sorting is off by default.
+
 ## Errors and warnings
 
 ### Errors (block codegen)

@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Rust formatter options
+
+When constructing `linguini_format::FormatOptions` with a struct literal, add
+`sort_enum_variants: false` or use `..FormatOptions::default()` to preserve
+the current variant order.
+
 ## Recursive references
 
 `check` and the language server report recursive references before generation.

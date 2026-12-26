@@ -173,6 +173,14 @@ fn formats_zero_input_binding_only_and_nested_inline_inputs_idempotently() {
 }
 
 #[test]
+fn long_trivia_runs_preserve_header_and_comment_boundaries() {
+    let gap = " \n".repeat(8192);
+    let source = format!("enum{gap}Size {{ small, large }}\n{gap}// Keep\nlabel\n{gap}");
+    let formatted = format_source(SourceKind::Schema, &source, &FormatOptions::default()).unwrap();
+    assert_eq!(formatted, "enum Size { small, large }\n\n// Keep\nlabel\n");
+}
+
+#[test]
 fn collapses_multiple_blank_lines_to_one_blank_line() {
     let source = "first = One\n\n\nsecond = Two\n";
     let formatted =
@@ -347,15 +355,40 @@ fn aligns_using_display_columns() {
 }
 
 #[test]
+fn sorts_only_uncommented_enum_variants_when_requested() {
+    let options = FormatOptions {
+        sort_enum_variants: true,
+        ..FormatOptions::default()
+    };
+    for kind in [SourceKind::Schema, SourceKind::Locale] {
+        let source = "/// Order\r\nenum Size { zebra, a, medium, }\r\nenum Mark {\r\n  red\r\n  blue\r\n}\r\nenum Note {\r\n  z, // attached\r\n  a\r\n}\r\n";
+        let default = format_source(kind, source, &FormatOptions::default()).unwrap();
+        let sorted = format_source(kind, source, &options).unwrap();
+        assert!(default.contains("zebra, a, medium"), "{default}");
+        let expected = default
+            .replace("zebra, a, medium", "a, medium, zebra")
+            .replace("red\r\n  blue", "blue\r\n  red");
+        assert_eq!(sorted, expected);
+        assert!(sorted.contains("blue\r\n  red"));
+        assert!(sorted.contains("z, // attached\r\n  a"));
+        assert_eq!(format_source(kind, &sorted, &options).unwrap(), sorted);
+    }
+    let source = "override enum Size { z, a }\nmessage = enum Size {z}\n";
+    let sorted = format_source(SourceKind::Locale, source, &options).unwrap();
+    assert!(sorted.contains("a, z"));
+    assert!(sorted.ends_with("message = enum Size {z}\n"));
+}
+
+#[test]
 fn rejects_pathological_options() {
     for options in [
         FormatOptions {
             indent_width: usize::MAX,
-            max_line_width: 100,
+            ..FormatOptions::default()
         },
         FormatOptions {
-            indent_width: 2,
             max_line_width: usize::MAX,
+            ..FormatOptions::default()
         },
     ] {
         let error = format_source(SourceKind::Locale, "message = text\n", &options)

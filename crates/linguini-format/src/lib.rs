@@ -18,6 +18,9 @@ pub enum SourceKind {
 
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub struct FormatOptions {
+    /// Sort variants alphabetically, except when the enum body contains comments.
+    /// Disabled by default to preserve the author's order.
+    pub sort_enum_variants: bool,
     /// Number of ASCII spaces emitted for each structural indentation level.
     ///
     /// `0` disables indentation. Values greater than 64 are rejected to bound allocations.
@@ -76,6 +79,7 @@ impl std::error::Error for FormatError {}
 impl Default for FormatOptions {
     fn default() -> Self {
         Self {
+            sort_enum_variants: false,
             indent_width: 2,
             max_line_width: 100,
         }
@@ -122,13 +126,30 @@ pub fn format_source(
     validate_options(options)?;
     let (tokens, semantics) = match kind {
         SourceKind::Schema => {
-            let parsed = parse_schema_with_tokens(source).map_err(FormatError::Parse)?;
+            let mut parsed = parse_schema_with_tokens(source).map_err(FormatError::Parse)?;
             let semantics = FormatSemantics::schema(&parsed.ast, source)?;
+            if options.sort_enum_variants {
+                for declaration in parsed.ast.declarations() {
+                    if let linguini_syntax::SchemaDeclaration::Enum(item) = declaration {
+                        semantics::sort_enum_variants(item, &mut parsed.tokens)?;
+                    }
+                }
+            }
             (parsed.tokens, semantics)
         }
         SourceKind::Locale => {
-            let parsed = parse_locale_with_tokens(source).map_err(FormatError::Parse)?;
+            let mut parsed = parse_locale_with_tokens(source).map_err(FormatError::Parse)?;
             let semantics = FormatSemantics::locale(&parsed.ast, source)?;
+            if options.sort_enum_variants {
+                for mut declaration in parsed.ast.declarations() {
+                    while let linguini_syntax::LocaleDeclaration::Override(inner) = declaration {
+                        declaration = inner;
+                    }
+                    if let linguini_syntax::LocaleDeclaration::Enum(item) = declaration {
+                        semantics::sort_enum_variants(item, &mut parsed.tokens)?;
+                    }
+                }
+            }
             (parsed.tokens, semantics)
         }
     };

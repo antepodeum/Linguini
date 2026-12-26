@@ -26,14 +26,23 @@ fn lower_tokens(
     let mut pending_space = false;
     let mut paren_depth = 0usize;
     let mut brace_stack = Vec::new();
+    let mut lookahead = 0;
 
     for (index, token) in tokens.iter().enumerate() {
-        let next = next_significant_token(tokens, index + 1);
         match &token.kind {
             TokenKind::Whitespace => {
                 pending_space = true;
             }
             TokenKind::Newline => {
+                // Every newline in a run of trivia has the same next token.
+                lookahead = lookahead.max(index + 1);
+                while matches!(
+                    tokens.get(lookahead).map(|token| &token.kind),
+                    Some(TokenKind::Whitespace | TokenKind::Newline)
+                ) {
+                    lookahead += 1;
+                }
+                let next = tokens.get(lookahead);
                 if should_collapse_newline(previous, next, paren_depth, semantics) {
                     pending_space = true;
                 } else {
@@ -131,13 +140,6 @@ fn lower_tokens(
     }
 
     Ok(ir)
-}
-
-fn next_significant_token(tokens: &[Token], start: usize) -> Option<&Token> {
-    tokens
-        .iter()
-        .skip(start)
-        .find(|token| !matches!(token.kind, TokenKind::Whitespace | TokenKind::Newline))
 }
 
 fn should_collapse_newline(
