@@ -206,11 +206,11 @@ jobs:
         run: cargo +stable install cargo-msrv --version 0.19.6 --locked
       - name: Verify workspace on declared minimum
         run: >-
-          cargo +stable msrv verify --rust-version "${{ steps.minimum.outputs.version }}"
+          bash .github/scripts/verify-msrv.sh --rust-version "${{ steps.minimum.outputs.version }}"
           -- cargo check --locked --workspace --all-targets
       - name: Verify WASM server on declared minimum
         run: >-
-          cargo +stable msrv verify --rust-version "${{ steps.minimum.outputs.version }}"
+          bash .github/scripts/verify-msrv.sh --rust-version "${{ steps.minimum.outputs.version }}"
           --target wasm32-unknown-unknown
           -- cargo check --locked -p linguini-lsp-wasm --target wasm32-unknown-unknown
 
