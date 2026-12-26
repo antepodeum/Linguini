@@ -20,7 +20,7 @@
   let table = $state(false);
   const libraries = $derived<Record<string, { name: string; color: string; icon?: string }>>({
     base: { name: l.main.comparison.base_app, color: '#7286a1' },
-    linguini: { name: 'Linguini', color: '#b7dca3', icon: 'favicon.svg' },
+    linguini: { name: 'Linguini', color: '#b7dca3', icon: 'favicon.svg?v=2' },
     intlayer: { name: 'Intlayer', color: '#dadade', icon: 'benchmark/intlayer.svg' },
     '@intlayer/svelte-i18n': { name: '@intlayer/svelte-i18n', color: '#b69bff', icon: 'benchmark/intlayer.svg' },
     'paraglide-js': { name: 'Paraglide JS', color: '#e5a839', icon: 'benchmark/paraglide.webp' },
@@ -204,6 +204,8 @@
     background: color-mix(in srgb, var(--color) 13%, var(--paper));
   }
   .icon img { object-fit: contain; }
+  [data-library="linguini"] .icon { background: transparent; }
+  [data-library="linguini"] img { width: 90%; height: 90%; }
   .name { min-width: 0; font-size: .87rem; font-weight: 510; overflow-wrap: anywhere; }
   li .identity { flex-direction: column; padding: .85rem .22rem 0; }
   small { display: block; font: .74rem/1.5 var(--mono); color: var(--quiet); }

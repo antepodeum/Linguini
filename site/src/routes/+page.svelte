@@ -35,7 +35,7 @@
 
 {#snippet brand()}
   <a href="#top" class="brand">
-    <img src="{base}/icons/favicon.svg" alt="" width="40" height="40" />
+    <img src="{base}/icons/favicon.svg?v=2" alt="" width="40" height="40" />
     {l.main.hero.title}
   </a>
 {/snippet}

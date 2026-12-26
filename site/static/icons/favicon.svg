@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144" width="144" height="144">
-  <rect x="2" y="2" width="140" height="140" rx="32" fill="#303034" stroke="#505054" stroke-width="4"/>
-  <g fill="none" stroke="#e1e1e3" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 8 120 120" width="120" height="120" color="#e1e1e3">
+  <style>@media (prefers-color-scheme: light) { svg { color: #39393e; } }</style>
+  <g fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
     <path d="M53 31C75 57 34 63 53 112C76 100 85 102 98 110"/>
     <path d="M84 49C88 60 74 66 78 80"/>
   </g>
-  <circle cx="87" cy="24" r="9" fill="#e1e1e3"/>
+  <circle cx="87" cy="24" r="9" fill="currentColor"/>
 </svg>
