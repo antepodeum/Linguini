@@ -184,11 +184,29 @@ impl MessageToAnalyze {
 }
 
 pub fn analyze_expressions(input: ExpressionAnalysis) -> Vec<Diagnostic> {
-    analyze_expressions_with_enums(
+    let mut diagnostics = Vec::new();
+    let mut globals = BTreeMap::new();
+    for variable in &input.variables {
+        match globals.entry(&variable.name) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(variable.span);
+            }
+            std::collections::btree_map::Entry::Occupied(first) => diagnostics.push(
+                Diagnostic::error(
+                    format!("duplicate global variable `{}`", variable.name),
+                    variable.span,
+                )
+                .with_code("linguini.duplicate_declaration")
+                .with_related(*first.get(), "first declaration is here"),
+            ),
+        }
+    }
+    diagnostics.extend(analyze_expressions_with_enums(
         input,
         &BTreeMap::new(),
         &linguini_core::TypeAliases::default(),
-    )
+    ));
+    diagnostics
 }
 
 fn analyze_expressions_with_enums(
@@ -219,9 +237,9 @@ fn analyze_expressions_with_enums(
             .iter()
             .chain(message.variables.iter())
             .collect::<Vec<_>>();
-        let mut variables = BTreeMap::new();
-        for variable in &all_variables {
-            if let Some(previous) = variables.insert(variable.name.as_str(), *variable) {
+        let mut variables = global_variables.clone();
+        for variable in &message.variables {
+            if let Some(previous) = variables.insert(variable.name.as_str(), variable) {
                 diagnostics.push(
                     Diagnostic::error(
                         format!(
@@ -260,7 +278,14 @@ pub fn analyze_project_expressions_from_files(
     schemas: &[SchemaFile],
     locale: &LocaleFile,
 ) -> Vec<Diagnostic> {
-    analyze_project_expressions_with_globals(schemas, locale, &[])
+    let mut diagnostics = Vec::new();
+    crate::locale::context::check_local_declarations(locale, &mut diagnostics);
+    diagnostics.extend(analyze_project_expressions_with_globals(
+        schemas,
+        locale,
+        &[],
+    ));
+    diagnostics
 }
 
 pub(crate) fn analyze_project_expressions_with_globals(

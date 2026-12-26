@@ -11,6 +11,36 @@ use super::{
 use linguini_syntax::{parse_locale, parse_schema, SourceId, Span};
 
 #[test]
+fn local_name_conflicts_are_reported_once_at_the_second_declaration() {
+    let schema = parse_schema("greet\n").unwrap();
+    for pair in [
+        "let a = First\nlet a = Second\n",
+        "fn Echo() { _ => First }\nfn Echo() { _ => Second }\n",
+        "enum Echo { first }\nfn Echo() { _ => Second }\n",
+        "let greet = First\n",
+    ] {
+        let locale = parse_locale(&format!("{pair}greet = Hello\n")).unwrap();
+        let errors = analyze_locale_coverage(&schema, &locale)
+            .into_iter()
+            .filter(|item| item.severity == DiagnosticSeverity::Error)
+            .collect::<Vec<_>>();
+        let [error] = errors.as_slice() else {
+            panic!("{pair}\n{errors:?}");
+        };
+        assert_eq!(error.code, "linguini.duplicate_declaration");
+        assert_eq!(error.source_span, Some(locale.declarations()[1].span()));
+        assert_eq!(error.related[0].span, locale.declarations()[0].span());
+    }
+
+    let schema = parse_schema("greet(label: String)\n").unwrap();
+    let locale = parse_locale("let label = First\ngreet = {label}\n").unwrap();
+    let errors = analyze_locale_coverage(&schema, &locale);
+    assert_eq!(errors.len(), 1);
+    assert_eq!(errors[0].code, "linguini.shadowed_name");
+    assert_eq!(errors[0].related.len(), 1);
+}
+
+#[test]
 fn overrides_can_replace_inherited_but_not_local_declarations() {
     let original = "fn Label() { _ => First }\n";
     let replacement = "override fn Label() { _ => Second }\n";

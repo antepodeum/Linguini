@@ -1347,6 +1347,10 @@ example deals only with integers.
 to one variant and may contain typed fields, `form` declarations, and static
 string blocks.
 
+An enum defined in the locale can have one `impl` in the same file. The
+declaration and implementation may appear in either order. Other top-level
+declarations must have distinct names.
+
 ```lgl
 enum Gender { masculine, feminine, neuter, other }
 

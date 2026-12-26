@@ -694,6 +694,26 @@ fn validated_ir_walks_form_text_and_nested_objects() {
 }
 
 #[test]
+fn local_enum_can_have_exactly_one_implementation_in_either_order() {
+    let schema = lower_schema(&parse_schema("").unwrap());
+    let ty = "enum Size { small }\n";
+    let implementation = "impl Size { small { label = Small } }\n";
+    for pair in [
+        format!("{ty}{implementation}"),
+        format!("{implementation}{ty}"),
+    ] {
+        let locale = lower_locale(&parse_locale(&pair).unwrap());
+        crate::validate_locale_origins(&locale).unwrap();
+        validate_ir(&schema, &locale).unwrap();
+        for extra in [ty, implementation, "fn Size() { _ => Other }\n"] {
+            let invalid = lower_locale(&parse_locale(&format!("{pair}{extra}")).unwrap());
+            assert!(crate::validate_locale_origins(&invalid).is_err());
+            assert!(validate_ir(&schema, &invalid).is_err());
+        }
+    }
+}
+
+#[test]
 fn cycles_follow_resolved_form_properties_and_inline_calls_only() {
     let schema =
         lower_schema(&parse_schema("enum Fruit { apple }\ntype Produce = Fruit\n").unwrap());

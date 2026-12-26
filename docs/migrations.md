@@ -24,6 +24,9 @@ or `linguini.duplicate_parameter`. Parse errors still use `linguini.syntax`.
 
 ## Local declarations
 
+Rename colliding top-level variables, functions, groups, or messages before
+running `check`. The diagnostic links to the first declaration.
+
 If a locale file declares a name and then uses `override` for the same name,
 keep only the intended declaration. Overrides of inherited declarations still
 work. The checker also reports invalid declaration names before a build.

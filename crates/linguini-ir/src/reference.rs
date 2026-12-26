@@ -137,7 +137,9 @@ fn check_origins(
     allow_overlays: bool,
     errors: &mut Vec<IrReferenceError>,
 ) {
+    use crate::IrSymbolKind::{Enum, Form};
     let mut origin_names = BTreeMap::new();
+    let mut pairs = BTreeSet::new();
     for origin in &module.origins {
         match origin_names.entry(origin.name.as_str()) {
             Entry::Vacant(entry) => {
@@ -146,6 +148,10 @@ fn check_origins(
             Entry::Occupied(mut first) if allow_overlays && origin.is_override => {
                 first.insert((origin.kind, origin.span));
             }
+            Entry::Occupied(first)
+                if matches!((first.get().0, origin.kind), (Enum, Form) | (Form, Enum))
+                    && !origin.is_override
+                    && pairs.insert(origin.name.as_str()) => {}
             Entry::Occupied(first) => errors.push(
                 IrReferenceError::at(
                     "IR000",
@@ -276,6 +282,8 @@ fn validate_structure(label: &str, module: &IrModule, errors: &mut Vec<IrReferen
                 Entry::Vacant(entry) => {
                     entry.insert((kind, span));
                 }
+                // A locale enum is a type. Its impl supplies the runtime properties.
+                Entry::Occupied(first) if first.get().0 == "enum" && kind == "form" => {}
                 Entry::Occupied(first) if first.get().0 != kind => {
                     let mut error = IrReferenceError::new(
                         "IR002",

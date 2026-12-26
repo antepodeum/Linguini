@@ -56,36 +56,50 @@ fn declaration_name(declaration: &LocaleDeclaration) -> &str {
     }
 }
 
-pub(super) fn check_local_overrides(locale: &LocaleFile, diagnostics: &mut Vec<Diagnostic>) {
-    let declarations = locale.declarations();
-    if !declarations
-        .iter()
-        .any(|item| matches!(item, LocaleDeclaration::Override(_)))
-    {
-        return;
-    }
+pub(crate) fn check_local_declarations(locale: &LocaleFile, diagnostics: &mut Vec<Diagnostic>) {
+    use LocaleDeclaration::{Enum, Form, Message, Override};
 
     let mut first = BTreeMap::new();
-    for declaration in declarations {
+    let mut pairs = BTreeSet::new();
+    for declaration in locale.declarations() {
         let name = declaration_name(declaration);
-        match first.entry(name) {
+        let item = match declaration {
+            Override(inner) => inner.as_ref(),
+            item => item,
+        };
+        let original = match first.entry(name) {
             std::collections::btree_map::Entry::Vacant(slot) => {
-                slot.insert(declaration.span());
+                slot.insert(item);
+                continue;
             }
-            std::collections::btree_map::Entry::Occupied(slot)
-                if matches!(declaration, LocaleDeclaration::Override(_)) =>
+            std::collections::btree_map::Entry::Occupied(slot) => *slot.get(),
+        };
+        let diagnostic = if matches!(declaration, Override(_)) {
+            Diagnostic::error(
+                format!("cannot override `{name}` in the same locale file"),
+                declaration.span(),
+            )
+            .with_code("linguini.local_override")
+        } else {
+            // Enum and message repetitions have their own coverage diagnostics.
+            if matches!(
+                (original, item),
+                (Enum(_), Enum(_)) | (Message(_), Message(_))
+            ) {
+                continue;
+            }
+            if matches!((original, item), (Enum(_), Form(_)) | (Form(_), Enum(_)))
+                && pairs.insert(name)
             {
-                diagnostics.push(
-                    Diagnostic::error(
-                        format!("cannot override `{name}` in the same locale file"),
-                        declaration.span(),
-                    )
-                    .with_code("linguini.local_override")
-                    .with_related(*slot.get(), "first declaration is here"),
-                );
+                continue;
             }
-            _ => {}
-        }
+            Diagnostic::error(
+                format!("duplicate locale declaration `{name}`"),
+                declaration.span(),
+            )
+            .with_code("linguini.duplicate_declaration")
+        };
+        diagnostics.push(diagnostic.with_related(original.span(), "first declaration is here"));
     }
 }
 
