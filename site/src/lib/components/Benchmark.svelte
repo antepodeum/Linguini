@@ -200,7 +200,6 @@
     background: color-mix(in srgb, var(--color) 13%, var(--paper));
   }
   .icon img { object-fit: contain; }
-  [data-library="linguini"] .icon { background: transparent; }
   [data-library="linguini"] img { width: 90%; height: 90%; }
   .name { min-width: 0; font-size: .87rem; font-weight: 510; overflow-wrap: anywhere; }
   li .identity { flex-direction: column; padding: .85rem .22rem 0; }

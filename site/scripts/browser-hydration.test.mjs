@@ -291,7 +291,11 @@ test('phone playground preserves inputs on language change and displays the meas
     }
     assert.equal(new Set(colors.values()).size, 8);
     assert.equal(await chart.locator('.icon img').count(), apps.size - 1);
+    const tile = chart.locator('[data-library="linguini"] .icon');
+    const tileColor = await tile.evaluate(node => getComputedStyle(node).backgroundColor);
+    assert.notEqual(tileColor, 'rgba(0, 0, 0, 0)');
     await chart.locator('.toggle').press('Enter');
+    assert.equal(await tile.evaluate(node => getComputedStyle(node).backgroundColor), tileColor);
     const activeColumnVisible = () => chart.locator('th[aria-sort]').evaluate(column => {
       const bounds = column.getBoundingClientRect();
       const left = column.parentElement.cells[0].getBoundingClientRect().right;
