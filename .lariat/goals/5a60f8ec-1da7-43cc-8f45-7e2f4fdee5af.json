@@ -13,10 +13,25 @@
   "inputs": "97c037c9ba21ac431e73669f6fdce6904900e7fb007a7d28b67595217e49fba1",
   "scope": {
     "requirements": {
+      "critical": {
+        "id": "critical",
+        "acceptance": "Reproduce pinned Bloom Vite Svelte builds, identify avoidable critical path work and preserve active-only locale loading.",
+        "task": "critical"
+      },
       "imports": {
         "id": "imports",
         "acceptance": "Check literal message pruning and compare physical bundle bytes for combined vs split imports and omitted locales. Update examples and displayed site snippet, keep existing consumers working.",
         "task": "imports"
+      },
+      "improve": {
+        "id": "improve",
+        "acceptance": "Verify a real production optimization with before/after size, request and timing evidence. Test affected callers including SSR, retry, translation correctness, switching and standalone builds without changing Bloom workload.",
+        "task": "improve"
+      },
+      "inspect": {
+        "id": "inspect",
+        "acceptance": "Check desktop, narrow and phone before and after, keyboard, reduced motion and responsive controls with independent UI review.",
+        "task": "inspect"
       },
       "loading": {
         "id": "loading",
@@ -78,6 +93,16 @@
         "acceptance": "Verify updated rankings, ranges, modes and ties against raw observations, truthful limitations, no cherry picking, no probe changes, browser validation and no generated build artifacts committed.",
         "task": "publish"
       },
+      "ranking": {
+        "id": "ranking",
+        "acceptance": "Compare displayed chart and table order and trophies against the screenshot, every mode and metric, preserving ties, baseline and availability of all measured data.",
+        "task": "ranking"
+      },
+      "refresh": {
+        "id": "refresh",
+        "acceptance": "Check all eight metrics in both modes against eligible peers, verify content, sample counts, honest losses and paired timings and publish current measured rows on the site with production tests.",
+        "task": "refresh"
+      },
       "size": {
         "id": "size",
         "acceptance": "Reduce library, component, page or off-route costs wherever possible in actual production output. Keep public typing, message content and loading contracts.",
@@ -87,6 +112,11 @@
         "id": "switching",
         "acceptance": "Eliminate unnecessary state work and delays without speculative locale fetches or early completion. Test active change, concurrent navigation and post-switch content.",
         "task": "switching"
+      },
+      "tile": {
+        "id": "tile",
+        "acceptance": "Verify Linguini uses the same tinted icon container as its peers in both chart and table, desktop and phone. Preserve transparent Li artwork and header/favicon. Rerender and review the changed views.",
+        "task": "tile"
       },
       "trace": {
         "id": "trace",
@@ -220,10 +250,65 @@
       "after": [
         "locales"
       ]
+    },
+    {
+      "id": "ranking",
+      "title": "Clarify winner eligibility",
+      "check": "Compare displayed chart and table order and trophies against the screenshot, every mode and metric, preserving ties, baseline and availability of all measured data."
+    },
+    {
+      "id": "inspect",
+      "title": "Check ranking presentation",
+      "check": "Check desktop, narrow and phone before and after, keyboard, reduced motion and responsive controls with independent UI review.",
+      "after": [
+        "ranking"
+      ]
+    },
+    {
+      "id": "critical",
+      "title": "Trace dynamic startup",
+      "check": "Reproduce pinned Bloom Vite Svelte builds, identify avoidable critical path work and preserve active-only locale loading."
+    },
+    {
+      "id": "improve",
+      "title": "Reduce dynamic delivery cost",
+      "check": "Verify a real production optimization with before/after size, request and timing evidence. Test affected callers including SSR, retry, translation correctness, switching and standalone builds without changing Bloom workload.",
+      "after": [
+        "critical"
+      ]
+    },
+    {
+      "id": "refresh",
+      "title": "Recheck measured results",
+      "check": "Check all eight metrics in both modes against eligible peers, verify content, sample counts, honest losses and paired timings and publish current measured rows on the site with production tests.",
+      "after": [
+        "improve",
+        "ranking"
+      ]
+    },
+    {
+      "id": "tile",
+      "title": "Match benchmark icon backgrounds",
+      "check": "Verify Linguini uses the same tinted icon container as its peers in both chart and table, desktop and phone. Preserve transparent Li artwork and header/favicon. Rerender and review the changed views."
     }
   ],
   "results": {
+    "critical": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "imports": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "improve": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "inspect": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -264,8 +349,8 @@
       "retries": 0
     },
     "metric5": {
-      "result": null,
-      "blocked": true,
+      "result": "pass",
+      "blocked": false,
       "retries": 0
     },
     "metric6": {
@@ -288,12 +373,27 @@
       "blocked": false,
       "retries": 0
     },
+    "ranking": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "refresh": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "size": {
       "result": "pass",
       "blocked": false,
       "retries": 0
     },
     "switching": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tile": {
       "result": "pass",
       "blocked": false,
       "retries": 0
