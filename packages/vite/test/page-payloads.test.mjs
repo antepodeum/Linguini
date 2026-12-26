@@ -115,20 +115,20 @@ test('deferred boundaries cannot silently omit new messages or widen the initial
   for (const sameMessage of [true,false]) {
     await writeFile(path.join(root,'entry.js'), `export {message as render} from ${JSON.stringify(virtual(sameMessage ? 'later' : 'first'))}; export async function action() { const {render} = await import('./deferred.js'); return render; }`);
     let receipt;
-    const run = (prepareDeferred = false) => build({
+    const run = (prepareDeferred = false, entries = ["entry.js", "entry.js"]) => build({
       configFile:false,root,logLevel:'silent',
       plugins:[{
         name:'deferred-fixture',
         resolveId(id) {if (id.startsWith('virtual:')) return '\0' + id;},
         load(id) {if (id.startsWith('\0virtual:')) return 'export const message = globalThis.unknown;';},
         async generateBundle() {
-          const pages = (prepareDeferred ? ['/','/copy'] : ['/']).map(id => ({id,entries:[path.join(root,'entry.js')]}));
+          const pages = (prepareDeferred ? ['/','/copy'] : ['/']).map((id,i) => ({id,entries:[path.join(root,entries[i])]}));
           receipt = await (prepareDeferred ? compilePageBundles : compilePagePayloads)(this,pages,
             {messages,messageRuntimes,baseLocale:'en',effectiveLocales:['en']},
             {root,build:{target:'es2022',minify:true,assetsDir:'assets'}});
         },
       }],
-      build:{write:false,rollupOptions:{input:path.join(root,'entry.js'),preserveEntrySignatures:'strict'}},
+      build:{write:false,rollupOptions:{input:[...new Set(entries)].map(file => path.join(root,file)),preserveEntrySignatures:'strict'}},
     });
     if (sameMessage) {
       await run();
@@ -184,6 +184,16 @@ test('deferred boundaries cannot silently omit new messages or widen the initial
     assert.match((await load(child)).messages[1](2), /^BSHARED_PARSER2/);
     assert.match((await load(parent)).messages[0](1), /^ASHARED_PARSER1/);
 
+    await writeFile(path.join(root, 'other.js'),
+      "export async function action() { const {render} = await import('./deferred.js'); return render; }");
+    for (const entries of [['entry.js', 'other.js'], ['other.js', 'entry.js']]) {
+      const assets = (await run(true, entries)).output.filter(item => item.type === 'asset');
+      const routes = Object.values(receipt.deferred)[0];
+      assert.equal(routes['/'].en.file, routes['/copy'].en.file);
+      const common = assets.find(item => item.fileName === routes['/'].en.file);
+      assert.match(common.source, /SHARED_PARSER/);
+      assert.doesNotMatch(common.source, /\bimport\b/);
+    }
   }
 });
 

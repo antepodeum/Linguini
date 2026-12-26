@@ -54,6 +54,12 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     if (!cache.has(key)) cache.set(key,await compileClosure(context,names,manifest,config,label,calls,sharing,page));
     return cache.get(key);
   }
+  // The same lazy set can serve multiple routes. A page-relative import would
+  // split its URL and force a second download when those routes have different
+  // initial code or formatter exports. Keep those sets independently cacheable.
+  const plans = [];
+  const owners = new Map();
+  const standalone = new Set();
   for (const page of pages) {
     const usage = await pageMessagePlan(context,page.entries,config);
     deferredImports[page.id] = usage.deferred.map(boundary => boundary.id);
@@ -62,8 +68,26 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     if (missing.length && !allowDeferred) {
       throw new Error(`Linguini cannot yet prepare deferred messages ${missing.join(', ')} for page ${page.id}`);
     }
-    const sharing = fixed ? new Map() : await planFormatterSharing(context,manifest,usage.messages,missing);
+    const sets = [];
+    plans.push({page, usage, sets, missing});
+    if (fixed || !missing.length) continue;
+    const owner = JSON.stringify([usage.messages, [...usage.literals], missing]);
+    for (const boundary of usage.deferred) {
+      if (boundary.messageVariants) sets.push(...boundary.messageVariants.map(v => v.additional));
+      else sets.push(boundary.additional);
+      for (const {full, parent, remaining} of boundary.remainders ?? []) sets.push(full, parent, remaining);
+    }
+    for (const names of sets) {
+      const key = JSON.stringify(names);
+      if (!owners.has(key)) owners.set(key, owner);
+      else if (owners.get(key) !== owner) standalone.add(key);
+    }
+  }
+  for (const {page, usage, sets, missing} of plans) {
+    const linked = new Set(sets.filter(names => !standalone.has(JSON.stringify(names))).flat());
+    const sharing = await planFormatterSharing(context, manifest, usage.messages, [...linked]);
     function lazy(names,label) {
+      if (standalone.has(JSON.stringify(names))) return compile(names,label);
       return compile(names,label,undefined,sharing,sharing.size ? initial[page.id] : undefined);
     }
     if (fixed) {
