@@ -177,6 +177,12 @@ unused = UNUSED_MESSAGE
         // Vite 8 preserves JSDoc import types. The payload compiler checks executable
         // imports through its parser; executing this self-contained data URL checks linking.
         assert.doesNotMatch(code,/UNUSED_ATTRIBUTE|UNUSED_MESSAGE/);
+        if (page === "mixed") {
+          assert.equal(code.match(/\[\s*["'`]value["'`]\s*\]/g)?.length, 1,
+            "one and few share the same ordered argument keys");
+          assert.equal(code.match(/\[\s*["'`]fruit["'`]\s*,\s*["'`]value["'`]\s*\]/g)?.length, 1,
+            "named and direct share a separate pair of keys");
+        }
         if (!legacy && !minify && page === "one" && locale.startsWith("ru")) {
           assert.doesNotMatch(code,/FEW_SELECTED|APPLE_ONE|DIRECT_ONE|EXPLICIT_OTHER|return "few"|return "many"/);
           assert.match(code,/ONE_SELECTED/);

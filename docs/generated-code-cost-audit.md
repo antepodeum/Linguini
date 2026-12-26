@@ -3326,6 +3326,13 @@ can share `["left", "right"]` even if their parameter types differ. A message
 that reads `right` first needs its own array because a getter can observe that
 order. Each independently importable message still owns its keys.
 
+When Vite links a page, it shares identical ordered key lists across the selected
+message files. The number and date calls on `/message-lab` now use one
+`["value"]` array even though the date message comes from the fallback locale.
+Across the nine locale files, Vite 8.0.13 reduced the total from 31,233 to
+31,089 minified bytes, 13,852 to 13,794 gzip bytes and 12,388 to 12,361 Brotli
+bytes. The home page and the constant-only page kept their original sizes.
+
 The following ES2022 builds used Node 24.13.1. The 36-message namespace contains
 five distinct signatures and inherits 35 messages from its parent locale. Each
 cell gives minified, gzip and Brotli bytes, in that order.

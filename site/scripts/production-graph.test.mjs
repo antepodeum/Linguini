@@ -421,6 +421,8 @@ for (const [route,expected] of [['/chunk-lab',chunkLabExpectedMessages],['/',mai
       assert.equal(Object.hasOwn(messages,messageIds.get('main.codegen.intro')), false, 'unused shared export leaked another page’s message');
     }
     if (route === '/message-lab') {
+      assert.equal(source.match(/\[\s*["'`]value["'`]\s*\]/g)?.length, 1,
+        'the base-locale date and localized number share one named argument key list');
       const native = (await import(pathToFileURL(join(generatedRoot,`locales/${locale}/main.js`)).href)).main;
       assert.equal(messages[messageIds.get('main.hero.title')],native.hero.title);
       assert.equal(messages[messageIds.get('main.hero.tagline')],native.hero.tagline);

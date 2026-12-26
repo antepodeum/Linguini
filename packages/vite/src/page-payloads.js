@@ -5,6 +5,7 @@ import { build, version as viteVersion } from "vite";
 import { toVitePath } from "./paths.js";
 import { pagePluralPlugin } from "./plural-payloads.js";
 import { pageFormPlugin } from "./form-payloads.js";
+import { pageArgumentPlugin } from "./argument-payloads.js";
 
 const singleChunk = Number(viteVersion.split(".")[0]) >= 8
   ? { codeSplitting: false }
@@ -93,19 +94,21 @@ async function compileClosure(context,names,manifest,config,label) {
   const locales = Object.create(null);
   const compiled = new Map();
   for (const locale of manifest.effectiveLocales) {
-    const imports = names.map((name, index) => {
+    const leaves = names.map(name => {
       const message = manifest.messages.get(name);
       if (!message) throw new Error(`Linguini page ${label} uses unknown message ${name}`);
       const leaf = message.locales.get(locale) ?? message.locales.get(manifest.baseLocale);
       if (!leaf) throw new Error(`Linguini page ${label} has no implementation of ${name} for ${locale}`);
-      return `import { message as m${index} } from ${JSON.stringify(toVitePath(leaf.module))};`;
+      return { file: leaf.module, arity: message.arity };
     });
+    const imports = leaves.map(({file}, index) =>
+      `import { message as m${index} } from ${JSON.stringify(toVitePath(file))};`);
     const source = imports.join("\n") + "\nexport const messages = {" + names.map((name, index) => `${pageMessageIndex(manifest, name)}:m${index}`).join(",") + "};\n";
     const result = await build({
       configFile: false,
       root: config.root,
       logLevel: "silent",
-      plugins: [pagePluralPlugin(manifest,names,locale), pageFormPlugin(manifest,names,locale), {
+      plugins: [pagePluralPlugin(manifest,names,locale), pageFormPlugin(manifest,names,locale), pageArgumentPlugin(leaves), {
         name: "linguini-page-payload",
         resolveId(id) { if (id === ENTRY) return id; },
         load(id) { if (id === ENTRY) return source; }
