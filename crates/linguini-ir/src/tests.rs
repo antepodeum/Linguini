@@ -1020,6 +1020,12 @@ fn override_resolution_replaces_value_but_preserves_provenance() {
         .origins
         .last()
         .is_some_and(|origin| origin.is_override));
+
+    let errors = crate::validate_locale_origins(&module)
+        .expect_err("same-source overrides cannot reach code generation");
+    let conflict = errors.iter().find(|error| error.code == "IR000").unwrap();
+    assert_eq!(conflict.span, Some(module.origins[1].span));
+    assert_eq!(conflict.related[0].span, module.origins[0].span);
 }
 
 #[test]

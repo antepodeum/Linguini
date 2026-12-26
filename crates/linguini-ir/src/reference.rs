@@ -116,14 +116,31 @@ pub fn ensure_no_unresolved_references(
     validate_ir(schema, locale).map(|_| ())
 }
 
-fn validate_structure(label: &str, module: &IrModule, errors: &mut Vec<IrReferenceError>) {
+/// Check a single locale's declarations before fallback resolution can mask a duplicate.
+/// Different source modules may use the same anonymous source ID.
+pub fn validate_locale_origins(module: &IrModule) -> Result<(), Vec<IrReferenceError>> {
+    let mut errors = Vec::new();
+    check_origins("locale", module, false, &mut errors);
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors)
+    }
+}
+
+fn check_origins(
+    label: &str,
+    module: &IrModule,
+    allow_overlays: bool,
+    errors: &mut Vec<IrReferenceError>,
+) {
     let mut origin_names = BTreeMap::new();
     for origin in &module.origins {
         match origin_names.entry(origin.name.as_str()) {
             Entry::Vacant(entry) => {
                 entry.insert((origin.kind, origin.span));
             }
-            Entry::Occupied(mut first) if origin.is_override => {
+            Entry::Occupied(mut first) if allow_overlays && origin.is_override => {
                 first.insert((origin.kind, origin.span));
             }
             Entry::Occupied(first) => errors.push(
@@ -141,7 +158,10 @@ fn validate_structure(label: &str, module: &IrModule, errors: &mut Vec<IrReferen
             ),
         }
     }
+}
 
+fn validate_structure(label: &str, module: &IrModule, errors: &mut Vec<IrReferenceError>) {
+    check_origins(label, module, true, errors);
     unique_named(
         label,
         "enum",

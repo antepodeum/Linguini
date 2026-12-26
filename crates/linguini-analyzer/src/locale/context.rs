@@ -1,6 +1,6 @@
 //! Borrow inherited global declarations without changing source roots or translation coverage.
 
-use crate::NamedSpan;
+use crate::{Diagnostic, NamedSpan};
 use linguini_syntax::{LocaleDeclaration, LocaleFile};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -53,6 +53,39 @@ fn declaration_name(declaration: &LocaleDeclaration) -> &str {
         LocaleDeclaration::Message(item) => &item.name.value,
         LocaleDeclaration::Group(item) => &item.name.value,
         LocaleDeclaration::Override(inner) => declaration_name(inner),
+    }
+}
+
+pub(super) fn check_local_overrides(locale: &LocaleFile, diagnostics: &mut Vec<Diagnostic>) {
+    let declarations = locale.declarations();
+    if !declarations
+        .iter()
+        .any(|item| matches!(item, LocaleDeclaration::Override(_)))
+    {
+        return;
+    }
+
+    let mut first = BTreeMap::new();
+    for declaration in declarations {
+        let name = declaration_name(declaration);
+        match first.entry(name) {
+            std::collections::btree_map::Entry::Vacant(slot) => {
+                slot.insert(declaration.span());
+            }
+            std::collections::btree_map::Entry::Occupied(slot)
+                if matches!(declaration, LocaleDeclaration::Override(_)) =>
+            {
+                diagnostics.push(
+                    Diagnostic::error(
+                        format!("cannot override `{name}` in the same locale file"),
+                        declaration.span(),
+                    )
+                    .with_code("linguini.local_override")
+                    .with_related(*slot.get(), "first declaration is here"),
+                );
+            }
+            _ => {}
+        }
     }
 }
 

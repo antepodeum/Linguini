@@ -78,6 +78,7 @@ impl Default for LocaleCoverageOptions {
 
 pub fn analyze_locale_file(locale: &LocaleFile) -> Vec<Diagnostic> {
     let mut diagnostics = analyze_locale_branch_coverage(None, locale);
+    context::check_local_overrides(locale, &mut diagnostics);
     diagnostics.extend(analyze_function_patterns(locale));
     diagnostics
 }
@@ -130,6 +131,7 @@ pub fn analyze_locale_project_with_fallbacks(
         locale.span(),
         options,
     );
+    context::check_local_overrides(locale, &mut diagnostics);
     diagnostics.extend(branches::analyze_locale_branch_coverage_with_globals(
         schemas, locale, &inherited,
     ));

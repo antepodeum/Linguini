@@ -392,6 +392,11 @@ impl<'a> ValidatedEcmaProject<'a> {
         let empty_locale = LocaleIr::default();
         validate_typed_codegen_ir(schema, &empty_locale, "schema")?;
 
+        for locale in locales {
+            linguini_ir::validate_locale_origins(locale.module.as_module()).map_err(|errors| {
+                EcmaCodegenError::invalid_ir(format!("locale `{}`", locale.locale), errors)
+            })?;
+        }
         let locales = fallback_locale_modules(locales, options.base_locale.as_deref());
         for locale in &locales {
             validate_typed_codegen_ir(

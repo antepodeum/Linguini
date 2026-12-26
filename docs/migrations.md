@@ -4,6 +4,12 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Local declarations
+
+If a locale file declares a name and then uses `override` for the same name,
+keep only the intended declaration. Overrides of inherited declarations still
+work. The checker also reports invalid declaration names before a build.
+
 ## Locale tokens
 
 Tools that match lexer tokens should handle grandfathered tags such as

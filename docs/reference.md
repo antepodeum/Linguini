@@ -167,6 +167,8 @@ Native `check`, `build`, and `generate` also resolve globals inherited from that
 A locale can use an inherited form, enum, variable, or function without redeclaring it. A nearer
 source owns the whole declaration; missing form attributes are not merged from lower-priority
 sources. Translation coverage still describes messages present in the current source file.
+`override` can replace an inherited declaration. Repeating a declaration with
+`override` in the same locale file is an error, even if its kind changes.
 `SchemaDatabase::analyze_locale_with_fallbacks` accepts ordered fallback ASTs as signature context
 while diagnosing the current source. Each fallback source must also be checked independently.
 `linguini_analyzer::inherited_locale_globals` exposes that same borrowed declaration selection

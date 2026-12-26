@@ -24,6 +24,25 @@ mod skeleton_widths;
 mod type_keywords;
 mod year_width;
 
+#[test]
+fn local_overrides_fail_before_fallback_composition() {
+    let schema = lower_schema(&parse_schema("message\n").unwrap());
+    let source =
+        "fn Label() { _ => First }\noverride fn Label() { _ => Second }\nmessage = {Label()}\n";
+    let locales = [EcmaLocaleModule {
+        locale: "en".into(),
+        module: lower_locale(&parse_locale(source).unwrap()),
+    }];
+    let error = ValidatedEcmaProject::try_new(&schema, &locales, &project_options("en"))
+        .expect_err("a local override cannot be resolved as fallback");
+    let EcmaCodegenError::InvalidIr { errors, .. } = error else {
+        panic!("{error:?}");
+    };
+    assert_eq!(errors[0].code, "IR000");
+    assert!(errors[0].message.contains("Label"));
+    assert_eq!(errors[0].related.len(), 1);
+}
+
 fn generate_project_files(
     schema: &linguini_ir::SchemaIr,
     locales: &[EcmaLocaleModule],

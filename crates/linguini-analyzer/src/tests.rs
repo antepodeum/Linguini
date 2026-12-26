@@ -11,6 +11,37 @@ use super::{
 use linguini_syntax::{parse_locale, parse_schema, SourceId, Span};
 
 #[test]
+fn overrides_can_replace_inherited_but_not_local_declarations() {
+    let original = "fn Label() { _ => First }\n";
+    let replacement = "override fn Label() { _ => Second }\n";
+    for first in [original, "enum Label { first }\n"] {
+        let local = parse_locale(&format!("{first}{replacement}")).unwrap();
+        let diagnostics = analyze_locale_file(&local);
+        let conflict = diagnostics
+            .iter()
+            .find(|d| d.code == "linguini.local_override")
+            .unwrap();
+        assert_eq!(conflict.source_span, Some(local.declarations()[1].span()));
+        assert_eq!(conflict.related[0].span, local.declarations()[0].span());
+    }
+
+    let parent = parse_locale(original).unwrap();
+    let child = parse_locale(replacement).unwrap();
+    let diagnostics = crate::analyze_locale_project_with_fallbacks(
+        &[],
+        &child,
+        &[&parent],
+        LocaleCoverageOptions::default(),
+    );
+    assert!(
+        !diagnostics
+            .iter()
+            .any(|d| d.severity == DiagnosticSeverity::Error),
+        "{diagnostics:?}"
+    );
+}
+
+#[test]
 fn renders_primary_span_related_span_note_and_quick_fix() {
     let diagnostic = Diagnostic::error("unknown type `Color`", Span::new(13, 18))
         .with_related(Span::new(0, 5), "while checking this message")
