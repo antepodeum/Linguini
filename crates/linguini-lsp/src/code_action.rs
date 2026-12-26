@@ -8,6 +8,31 @@ use tower_lsp_server::lsp_types::{
     WorkspaceEdit,
 };
 
+pub(crate) const ADD_MISSING_MESSAGES: &str = "linguini.addMissingLocaleMessages";
+
+/// Only use edits computed by the analyzer for the open document, never client-supplied text.
+pub(crate) fn missing_message_edits(
+    document: &LinguiniDocument,
+    diagnostics: &[AnalyzerDiagnostic],
+) -> Option<Vec<TextEdit>> {
+    let mut edits = Vec::new();
+    for fix in diagnostics.iter().flat_map(|d| &d.quick_fixes) {
+        if fix.action.id() != Some(ADD_MISSING_MESSAGES) {
+            continue;
+        }
+        let replacement = fix.action.replacement()?;
+        let span = replacement.span;
+        if span.source != document.source_id || document.text.get(span.start..span.end).is_none() {
+            return None;
+        }
+        edits.push(TextEdit {
+            range: to_range(document, span),
+            new_text: replacement.text_for_source(&document.text),
+        });
+    }
+    normalize_non_overlapping(edits)
+}
+
 pub(crate) fn analyzer_quick_fix_actions(
     uri: &Uri,
     document: &LinguiniDocument,
@@ -22,7 +47,7 @@ pub(crate) fn analyzer_quick_fix_actions(
             continue;
         }
         let lsp_diagnostic = to_lsp_diagnostic(document, &diagnostic);
-        let mut first_replacement = None;
+        let mut preferred = Vec::new();
         for mut quick_fix in diagnostic.quick_fixes {
             if let QuickFixAction::Replace { replacement, .. } = &mut quick_fix.action {
                 let span = replacement.span;
@@ -40,7 +65,9 @@ pub(crate) fn analyzer_quick_fix_actions(
                     .entry(quick_fix_group_title(&quick_fix.title))
                     .or_default()
                     .push(edit.clone());
-                first_replacement.get_or_insert(edit);
+                if preferred.is_empty() || quick_fix.action.id() == Some(ADD_MISSING_MESSAGES) {
+                    preferred.push(edit);
+                }
             }
             if let Some(action) =
                 quick_fix_code_action(uri, document, lsp_diagnostic.clone(), quick_fix)
@@ -48,9 +75,7 @@ pub(crate) fn analyzer_quick_fix_actions(
                 actions.push(action);
             }
         }
-        if let Some(edit) = first_replacement {
-            all_replacements.push(edit);
-        }
+        all_replacements.extend(preferred);
     }
 
     for (title, edits) in grouped_replacements {
@@ -152,9 +177,8 @@ fn diagnostic_has_action_for_range(
     if diagnostic.quick_fixes.is_empty() {
         return false;
     }
-    let Some(primary_span) = diagnostic.source_span else {
-        return false;
-    };
+    // Source-less coverage diagnostics are published at the start of the file.
+    let primary_span = diagnostic.source_span.unwrap_or_else(|| Span::new(0, 0));
     if primary_span.start == primary_span.end {
         let point = to_range(document, primary_span).start;
         return range.start <= point && point <= range.end;

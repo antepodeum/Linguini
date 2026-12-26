@@ -98,11 +98,20 @@ async fn exercise<S: LanguageServer>(
     root: &Path,
 ) -> Vec<Value> {
     let (captured, mut notifications) = mpsc::unbounded();
+    let (applied, mut edits) = mpsc::unbounded();
     let pump = tokio::spawn(async move {
         let (mut stream, mut sink) = socket.split();
         while let Some(message) = stream.next().await {
             if let Some(id) = message.id() {
-                sink.send(Response::from_ok(id.clone(), Value::Null))
+                let result = if message.method() == "workspace/applyEdit" {
+                    applied
+                        .unbounded_send(serde_json::to_value(&message).unwrap())
+                        .unwrap();
+                    json!({"applied":false,"failureReason":"declined"})
+                } else {
+                    Value::Null
+                };
+                sink.send(Response::from_ok(id.clone(), result))
                     .await
                     .unwrap();
             } else {
@@ -119,7 +128,10 @@ async fn exercise<S: LanguageServer>(
         request(
             &mut service,
             "initialize",
-            json!({"capabilities":{}, "workspaceFolders":[{"uri":root_uri,"name":"shop"}]}),
+            json!({
+                "capabilities":{"workspace":{"applyEdit":true,"workspaceEdit":{"documentChanges":true}}},
+                "workspaceFolders":[{"uri":root_uri,"name":"shop"}]
+            }),
         )
         .await,
     ];
@@ -209,6 +221,87 @@ async fn exercise<S: LanguageServer>(
     results.push(json!([initial, broken, recovered]));
     assert!(results[2].to_string().contains("Delivery label"));
     assert!(results[3].to_string().contains(schema_uri.as_str()));
+    assert_eq!(
+        results[0]["capabilities"]["executeCommandProvider"]["commands"],
+        json!(["linguini.addMissingLocaleMessages"])
+    );
+    notify(&mut service, "textDocument/didOpen", json!({
+        "textDocument":{"uri":schema_uri,"languageId":"linguini-schema","version":1,"text":format!("{SCHEMA}first_missing\n")}
+    })).await;
+    let origin = json!({"line":0,"character":0});
+    let actions = request(&mut service, "textDocument/codeAction", json!({
+        "textDocument":document,"range":{"start":origin,"end":origin},"context":{"diagnostics":[]}
+    })).await;
+    assert!(
+        actions.to_string().contains("first_missing = TODO"),
+        "{actions}"
+    );
+
+    // Ask before the debounced publish. Only the new schema may supply edits.
+    notify(
+        &mut service,
+        "textDocument/didChange",
+        json!({
+            "textDocument":{"uri":schema_uri,"version":2},
+            "contentChanges":[{"text":format!("{SCHEMA}second_missing\n")}]
+        }),
+    )
+    .await;
+    let execute = "workspace/executeCommand";
+    let command = |version| {
+        json!({
+            "command":"linguini.addMissingLocaleMessages","arguments":[{"uri":locale_uri,"version":version}]
+        })
+    };
+    let stale = request_response(&mut service, execute, command(2)).await;
+    assert_eq!(stale.error().unwrap().code.code(), -32801);
+    let mut forged = command(3);
+    forged["command"] = json!("linguini.unknown");
+    assert!(request_response(&mut service, execute, forged)
+        .await
+        .error()
+        .is_some());
+    let response = request(&mut service, execute, command(3)).await;
+    assert_eq!(
+        response,
+        json!({"applied":false,"failureReason":"declined"})
+    );
+    let edit = tokio::time::timeout(Duration::from_secs(5), edits.next())
+        .await
+        .unwrap()
+        .unwrap();
+    let changes = &edit["params"]["edit"]["documentChanges"];
+    assert_eq!(changes.as_array().unwrap().len(), 1);
+    assert_eq!(
+        changes[0]["textDocument"],
+        json!({"uri":locale_uri,"version":3})
+    );
+    assert!(changes.to_string().contains("second_missing = TODO"));
+    assert!(!changes.to_string().contains("first_missing"));
+    notify(
+        &mut service,
+        "textDocument/didChange",
+        json!({
+            "textDocument":{"uri":schema_uri,"version":3},
+            "contentChanges":[{"text":format!("{SCHEMA}second_missing\nsecond_missing\n")}]
+        }),
+    )
+    .await;
+    assert!(request_response(&mut service, execute, command(3))
+        .await
+        .error()
+        .is_some());
+    notify(
+        &mut service,
+        "textDocument/didClose",
+        json!({"textDocument":{"uri":schema_uri}}),
+    )
+    .await;
+    assert!(request_response(&mut service, execute, command(3))
+        .await
+        .error()
+        .is_some());
+    results.push(changes.clone());
     request(&mut service, "shutdown", json!(null)).await;
     notify(&mut service, "exit", json!(null)).await;
     pump.abort();

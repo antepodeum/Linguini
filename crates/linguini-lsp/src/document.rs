@@ -204,6 +204,13 @@ impl LinguiniDocument {
         self.locale_fallbacks = source.locale_fallbacks.clone();
     }
 
+    pub(crate) fn clear_source_context(&mut self) {
+        self.set_source_id(SourceId::default());
+        self.namespace = None;
+        self.locale = None;
+        self.locale_fallbacks.clear();
+    }
+
     pub fn with_source_id(mut self, source_id: SourceId) -> Self {
         self.set_source_id(source_id);
         self
@@ -346,27 +353,49 @@ pub fn diagnostics_with_workspace(
                     .cloned(),
             );
             let fallback_asts = matching_locale_fallbacks(document, &workspace);
+            let mut can_insert = parsed.errors.is_empty() && validation.is_empty();
             let schema_asts = schemas
                 .iter()
                 .filter_map(|schema_document| {
-                    parsed_schema(schema_document).and_then(|parsed| parsed.ast.clone())
+                    let parsed = parsed_schema(schema_document)?;
+                    can_insert &= parsed.errors.is_empty();
+                    parsed.ast.clone()
                 })
                 .collect::<Vec<_>>();
 
             if schema_asts.is_empty() {
                 diagnostics.extend(analyze_locale_file(locale));
             } else {
-                diagnostics.extend(
-                    SchemaDatabase::build_from_files(&schema_asts).analyze_locale_with_fallbacks(
-                        locale,
-                        &fallback_asts,
-                        LocaleCoverageOptions {
-                            missing_message_severity: DiagnosticSeverity::Warning,
-                            subject: "locale".to_owned(),
-                            quick_fix_id: Some("linguini.addMissingLocaleMessages".to_owned()),
-                        },
-                    ),
+                let schema = SchemaDatabase::build_from_files(&schema_asts);
+                can_insert &= schema_asts.len() == schemas.len()
+                    && schema_asts
+                        .iter()
+                        .all(|ast| validate_schema_ast(ast).is_empty())
+                    && !schema
+                        .diagnostics()
+                        .iter()
+                        .any(|d| d.severity == DiagnosticSeverity::Error);
+                let mut analysis = schema.analyze_locale_with_fallbacks(
+                    locale,
+                    &fallback_asts,
+                    LocaleCoverageOptions {
+                        missing_message_severity: DiagnosticSeverity::Warning,
+                        subject: "locale".to_owned(),
+                        quick_fix_id: Some(crate::code_action::ADD_MISSING_MESSAGES.to_owned()),
+                    },
                 );
+                // Recovered trees still supply diagnostics, but their insertion
+                // points and missing declarations may change after recovery.
+                if !can_insert {
+                    for diagnostic in &mut analysis {
+                        if diagnostic.quick_fixes.iter().any(|fix| {
+                            fix.action.id() == Some(crate::code_action::ADD_MISSING_MESSAGES)
+                        }) {
+                            diagnostic.quick_fixes.clear();
+                        }
+                    }
+                }
+                diagnostics.extend(analysis);
             }
             diagnostics
         }

@@ -1862,6 +1862,13 @@ Parse errors use `linguini.syntax`. Semantic diagnostics carry the analyzer's co
 such as `linguini.incomplete_match` for missing branches.
 
 The `linguini-lsp` crate separates protocol handlers and compiler semantics from host services.
+To add all missing messages to an open locale, clients that support
+`workspace.applyEdit` and `workspace.workspaceEdit.documentChanges` can invoke
+`linguini.addMissingLocaleMessages` through `workspace/executeCommand`. Pass a single
+argument containing the document's `uri` and `version`. The server checks the version,
+computes insertions in the existing groups and returns the client's `workspace/applyEdit`
+result. Check `applied` before reporting success.
+
 Native stdio uses filesystem discovery and Tokio scheduling. Embedders can supply saved files
 through `MemoryWorkspace`, then call its `service` method with an `LspScheduler`. Both hosts use
 the same configuration parser, namespace checks, source identities, index budgets, document

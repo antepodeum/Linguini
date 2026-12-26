@@ -6,7 +6,10 @@ use crate::host::{
     uri_to_file_path, ProjectContext, WorkspaceHost, WorkspaceIndex, MAX_DOCUMENT_BYTES,
 };
 use crate::{
-    code_action::{analyzer_quick_fix_actions, to_lsp_diagnostic_with_workspace},
+    code_action::{
+        analyzer_quick_fix_actions, missing_message_edits, to_lsp_diagnostic_with_workspace,
+        ADD_MISSING_MESSAGES,
+    },
     completion_candidates_with_workspace, definition_at_with_workspace, diagnostics_with_workspace,
     document_symbols, format_document_with_options, hover_at_with_workspace, prepare_rename_at,
     references_at_with_workspace, rename_workspace_edits, semantic_tokens, LinguiniDocument,
@@ -16,7 +19,7 @@ use linguini_format::FormatOptions;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, RwLock, RwLockReadGuard, RwLockWriteGuard};
+use std::sync::{Arc, OnceLock, RwLock, RwLockReadGuard, RwLockWriteGuard};
 use std::time::Duration;
 use tower_lsp_server::{
     jsonrpc::{Error, Result},
@@ -25,12 +28,8 @@ use tower_lsp_server::{
 };
 type Uri = Url;
 
-#[derive(Debug, Clone)]
-struct CachedDiagnostics {
-    version: Option<i32>,
-    text: String,
-    diagnostics: Vec<linguini_analyzer::Diagnostic>,
-}
+type Diagnostics = Vec<linguini_analyzer::Diagnostic>;
+type DiagnosticSlot = Arc<OnceLock<Diagnostics>>;
 
 #[derive(Debug, Clone)]
 pub(crate) struct Backend {
@@ -39,8 +38,9 @@ pub(crate) struct Backend {
     documents: Arc<RwLock<HashMap<Uri, LinguiniDocument>>>,
     workspace_roots: Arc<RwLock<Vec<PathBuf>>>,
     workspace_index: Arc<RwLock<WorkspaceIndex>>,
-    diagnostic_cache: Arc<RwLock<HashMap<Uri, CachedDiagnostics>>>,
+    diagnostic_cache: Arc<RwLock<HashMap<Uri, DiagnosticSlot>>>,
     workspace_refresh_generation: Arc<AtomicU64>,
+    versioned_edits: Arc<OnceLock<bool>>,
 }
 
 impl Backend {
@@ -53,30 +53,26 @@ impl Backend {
             workspace_index: Arc::new(RwLock::new(WorkspaceIndex::default())),
             diagnostic_cache: Arc::new(RwLock::new(HashMap::new())),
             workspace_refresh_generation: Arc::new(AtomicU64::new(0)),
+            versioned_edits: Arc::new(OnceLock::new()),
         }
     }
 
     async fn publish(&self, document: &LinguiniDocument) {
-        let workspace = self.workspace_documents_for(document);
-        let analyzer_diagnostics = diagnostics_with_workspace(document, workspace.clone());
-        let diagnostics = analyzer_diagnostics
-            .iter()
-            .map(|diagnostic| to_lsp_diagnostic_with_workspace(document, diagnostic, &workspace))
-            .collect::<Vec<_>>();
         let Ok(uri) = document.uri.parse::<Uri>() else {
             return;
         };
-        if !self.document_is_current(&uri, document) {
+        let Some(slot) = self.diagnostic_slot(&uri, document) else {
+            return;
+        };
+        let workspace = self.workspace_documents_for(document);
+        let diagnostics = slot
+            .get_or_init(|| diagnostics_with_workspace(document, workspace.clone()))
+            .iter()
+            .map(|diagnostic| to_lsp_diagnostic_with_workspace(document, diagnostic, &workspace))
+            .collect::<Vec<_>>();
+        if !self.slot_is_current(&uri, &slot) {
             return;
         }
-        write_lock(&self.diagnostic_cache).insert(
-            uri.clone(),
-            CachedDiagnostics {
-                version: document.version,
-                text: document.text.clone(),
-                diagnostics: analyzer_diagnostics,
-            },
-        );
         self.client
             .publish_diagnostics(uri, diagnostics, document.version)
             .await;
@@ -109,30 +105,53 @@ impl Backend {
         );
     }
 
+    fn diagnostic_slot(&self, uri: &Uri, document: &LinguiniDocument) -> Option<DiagnosticSlot> {
+        let slot = write_lock(&self.diagnostic_cache)
+            .entry(uri.clone())
+            .or_default()
+            .clone();
+        self.document_is_current(uri, document).then_some(slot)
+    }
+
+    fn slot_is_current(&self, uri: &Uri, slot: &DiagnosticSlot) -> bool {
+        read_lock(&self.diagnostic_cache)
+            .get(uri)
+            .is_some_and(|current| Arc::ptr_eq(current, slot))
+    }
+
     fn cached_diagnostics_for(
         &self,
         uri: &Uri,
         document: &LinguiniDocument,
-    ) -> Vec<linguini_analyzer::Diagnostic> {
-        if let Some(diagnostics) = read_lock(&self.diagnostic_cache)
-            .get(uri)
-            .filter(|cached| cached.version == document.version && cached.text == document.text)
-            .map(|cached| cached.diagnostics.clone())
-        {
-            return diagnostics;
+    ) -> Result<Diagnostics> {
+        let slot = self
+            .diagnostic_slot(uri, document)
+            .ok_or_else(Error::content_modified)?;
+        let diagnostics = slot.get_or_init(|| {
+            diagnostics_with_workspace(document, self.workspace_documents_for(document))
+        });
+        if !self.slot_is_current(uri, &slot) {
+            return Err(Error::content_modified());
         }
+        Ok(diagnostics.clone())
+    }
 
-        let diagnostics =
-            diagnostics_with_workspace(document, self.workspace_documents_for(document));
-        write_lock(&self.diagnostic_cache).insert(
-            uri.clone(),
-            CachedDiagnostics {
-                version: document.version,
-                text: document.text.clone(),
-                diagnostics: diagnostics.clone(),
-            },
-        );
-        diagnostics
+    // A schema or inherited locale can change fixes on other, unchanged buffers
+    // before their debounced diagnostics are published.
+    fn invalidate_related(&self, document: &LinguiniDocument) {
+        let path = document_file_path(document);
+        let context = path
+            .as_deref()
+            .and_then(|path| self.project_context_for_path(path));
+        write_lock(&self.diagnostic_cache).retain(|uri, _| {
+            let other = uri_to_file_path(uri);
+            path.is_some()
+                && other.is_some()
+                && other
+                    .as_deref()
+                    .and_then(|path| self.project_context_for_path(path))
+                    != context
+        });
     }
 
     fn workspace_documents_for(&self, document: &LinguiniDocument) -> Vec<LinguiniDocument> {
@@ -286,6 +305,8 @@ impl Backend {
             .cloned();
         if let Some(indexed) = indexed {
             document.copy_source_context(&indexed);
+        } else {
+            document.clear_source_context();
         }
     }
 
@@ -312,22 +333,12 @@ impl Backend {
         }
         let errors = index.errors.clone();
         *write_lock(&self.workspace_index) = index;
-        write_lock(&self.diagnostic_cache).clear();
         {
             let mut documents = write_lock(&self.documents);
             for document in documents.values_mut() {
-                let Some(path) = document_file_path(document) else {
-                    continue;
-                };
-                if let Some(indexed) = read_lock(&self.workspace_index)
-                    .projects
-                    .iter()
-                    .flat_map(|project| project.documents.iter())
-                    .find(|candidate| document_file_path(candidate).as_ref() == Some(&path))
-                {
-                    document.copy_source_context(indexed);
-                }
+                self.enrich_document(document);
             }
+            write_lock(&self.diagnostic_cache).clear();
         }
         for error in errors.into_iter().take(20) {
             self.client.log_message(MessageType::WARNING, error).await;
@@ -373,6 +384,19 @@ fn protocol_version_response() -> serde_json::Value {
 #[tower_lsp_server::async_trait]
 impl LanguageServer for Backend {
     async fn initialize(&self, params: InitializeParams) -> Result<InitializeResult> {
+        let versioned_edits = params
+            .capabilities
+            .workspace
+            .as_ref()
+            .is_some_and(|workspace| {
+                workspace.apply_edit == Some(true)
+                    && workspace
+                        .workspace_edit
+                        .as_ref()
+                        .and_then(|edit| edit.document_changes)
+                        == Some(true)
+            });
+        let _ = self.versioned_edits.set(versioned_edits);
         self.set_workspace_roots(workspace_roots_from_initialize(&params));
         let _ = self.refresh_workspace_index().await;
 
@@ -403,6 +427,10 @@ impl LanguageServer for Backend {
                 document_symbol_provider: Some(OneOf::Left(true)),
                 workspace_symbol_provider: Some(OneOf::Left(true)),
                 code_action_provider: Some(CodeActionProviderCapability::Simple(true)),
+                execute_command_provider: versioned_edits.then(|| ExecuteCommandOptions {
+                    commands: vec![ADD_MISSING_MESSAGES.to_owned()],
+                    work_done_progress_options: Default::default(),
+                }),
                 document_formatting_provider: Some(OneOf::Left(true)),
                 rename_provider: Some(OneOf::Right(RenameOptions {
                     prepare_provider: Some(true),
@@ -491,12 +519,15 @@ impl LanguageServer for Backend {
             return;
         };
         document.version = Some(params.text_document.version);
-        self.enrich_document(&mut document);
         let Ok(uri) = document.uri.parse::<Uri>() else {
             return;
         };
-        write_lock(&self.documents).insert(uri.clone(), document.clone());
-        write_lock(&self.diagnostic_cache).remove(&uri);
+        {
+            let mut documents = write_lock(&self.documents);
+            self.enrich_document(&mut document);
+            documents.insert(uri, document.clone());
+            self.invalidate_related(&document);
+        }
         self.schedule_publish_related(document);
     }
 
@@ -537,16 +568,31 @@ impl LanguageServer for Backend {
         ) else {
             return;
         };
-        document.copy_source_context(&previous);
         document.version = Some(params.text_document.version);
-        write_lock(&self.documents).insert(params.text_document.uri.clone(), document.clone());
-        write_lock(&self.diagnostic_cache).remove(&params.text_document.uri);
+        {
+            let mut documents = write_lock(&self.documents);
+            let Some(current) = documents.get_mut(&params.text_document.uri) else {
+                return;
+            };
+            if current.version >= document.version {
+                return;
+            }
+            document.copy_source_context(current);
+            *current = document.clone();
+            self.invalidate_related(&document);
+        }
         self.schedule_publish_related(document);
     }
 
     async fn did_close(&self, params: DidCloseTextDocumentParams) {
-        let closed = write_lock(&self.documents).remove(&params.text_document.uri);
-        write_lock(&self.diagnostic_cache).remove(&params.text_document.uri);
+        let closed = {
+            let mut documents = write_lock(&self.documents);
+            let closed = documents.remove(&params.text_document.uri);
+            if let Some(document) = &closed {
+                self.invalidate_related(document);
+            }
+            closed
+        };
         self.client
             .publish_diagnostics(params.text_document.uri, Vec::new(), None)
             .await;
@@ -756,9 +802,53 @@ impl LanguageServer for Backend {
             &params.text_document.uri,
             &document,
             params.range,
-            self.cached_diagnostics_for(&params.text_document.uri, &document),
+            self.cached_diagnostics_for(&params.text_document.uri, &document)?,
         );
         Ok(Some(actions))
+    }
+
+    async fn execute_command(
+        &self,
+        params: ExecuteCommandParams,
+    ) -> Result<Option<serde_json::Value>> {
+        if params.command != ADD_MISSING_MESSAGES || self.versioned_edits.get() != Some(&true) {
+            return Err(Error::invalid_params("unsupported Linguini command"));
+        }
+        let [argument] = params.arguments.as_slice() else {
+            return Err(Error::invalid_params(
+                "expected one versioned document identifier",
+            ));
+        };
+        let target: VersionedTextDocumentIdentifier = serde_json::from_value(argument.clone())
+            .map_err(|_| Error::invalid_params("expected a document URI and version"))?;
+        let document = self
+            .document(&target.uri)
+            .ok_or_else(Error::content_modified)?;
+        if document.version != Some(target.version) {
+            return Err(Error::content_modified());
+        }
+        let diagnostics = self.cached_diagnostics_for(&target.uri, &document)?;
+        let edits = missing_message_edits(&document, &diagnostics)
+            .filter(|edits| !edits.is_empty())
+            .ok_or_else(|| Error::invalid_params("no applicable missing message edits"))?;
+        if !self.document_is_current(&target.uri, &document) {
+            return Err(Error::content_modified());
+        }
+        let change = TextDocumentEdit {
+            text_document: OptionalVersionedTextDocumentIdentifier {
+                uri: target.uri,
+                version: document.version,
+            },
+            edits: edits.into_iter().map(OneOf::Left).collect(),
+        };
+        let result = self
+            .client
+            .apply_edit(WorkspaceEdit {
+                document_changes: Some(DocumentChanges::Edits(vec![change])),
+                ..Default::default()
+            })
+            .await?;
+        Ok(Some(serde_json::json!(result)))
     }
 
     async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {
