@@ -1,6 +1,6 @@
 import type { LinguiniLocaleRequestContext } from '@antepodeum/linguini-web';
 import type { SerializedLinguiniContext } from '@antepodeum/linguini-sveltekit';
-import type { Locale } from './lib/generated/linguini/locale.js';
+import type { Locale } from '$linguini/locale.js';
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces

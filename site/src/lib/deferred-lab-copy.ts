@@ -1,4 +1,4 @@
-import {l} from '$lib/generated/linguini/svelte';
+import {l} from '$linguini';
 
 export function additionalCopy() {
   return {

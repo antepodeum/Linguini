@@ -14,13 +14,13 @@ in plain Vite, React and Vue, or `import { l } from "$linguini"` in Svelte. Gene
 submodules such as `$linguini/locale.js` resolve relative to `targets.ts.out`.
 
 For TypeScript outside SvelteKit, match the output directory in `tsconfig.json`.
-For standalone Svelte, replace `index.js` with `svelte.js`.
+For standalone Svelte, replace `index` with `svelte`.
 
 ```json
 {
   "compilerOptions": {
     "paths": {
-      "$linguini": ["./generated/linguini/index.js"],
+      "$linguini": ["./generated/linguini/index"],
       "$linguini/*": ["./generated/linguini/*"]
     }
   }

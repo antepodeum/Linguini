@@ -1,3 +1,4 @@
+import { linguiniAliases } from '@antepodeum/linguini-sveltekit/vite';
 import adapter from '@sveltejs/adapter-static';
 
 const basePath = normalizeBasePath(process.env.BASE_PATH ?? '');
@@ -10,6 +11,7 @@ const config = {
 	},
 	kit: {
 		adapter: adapter(),
+		alias: await linguiniAliases(),
 		paths: {
 			base: basePath
 		}

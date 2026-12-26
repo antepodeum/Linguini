@@ -1,5 +1,5 @@
 import { createClientLoad } from '@antepodeum/linguini-sveltekit/load';
-import type { Locale } from '$lib/generated/linguini/locale.js';
+import type { Locale } from '$linguini/locale.js';
 
 export const load = createClientLoad<Locale>();
 export const prerender = true;

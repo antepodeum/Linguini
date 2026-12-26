@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import MagicString from 'magic-string';
-import viteLinguini from '@antepodeum/linguini-vite';
+import viteLinguini, { readProjectLayout } from '@antepodeum/linguini-vite';
 import { svelteAdapter } from '@antepodeum/linguini-svelte/vite';
 import type { LinguiniViteOptions,LinguiniPageBundles,LinguiniPage } from '@antepodeum/linguini-vite';
 import type { Plugin, ResolvedConfig } from 'vite';
@@ -18,6 +18,15 @@ import {sharedPreparedRoutes} from './build/prepared-routes.js';
 const PAGE_MANIFEST = 'virtual:linguini/page-manifest';
 
 export type LinguiniSvelteKitOptions = Omit<LinguiniViteOptions,'adapter'>;
+
+/** Share the compiler output path with Kit's generated TypeScript configuration. */
+export async function linguiniAliases(options: Pick<LinguiniSvelteKitOptions, 'root' | 'configFile'> = {}) {
+  const { generatedRoot } = await readProjectLayout(options.root ?? process.cwd(), options.configFile);
+  return {
+    '$linguini': path.join(generatedRoot, path.parse(svelteAdapter.entry).name),
+    '$linguini/*': path.join(generatedRoot, '*'),
+  };
+}
 
 export default function linguini(options: LinguiniSvelteKitOptions = {}): Plugin[] {
   let compilation: LinguiniPageBundles | undefined;

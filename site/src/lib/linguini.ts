@@ -1,7 +1,7 @@
 import { browser } from '$app/environment';
 import { createControls } from '@antepodeum/linguini-sveltekit/client';
 import { startRuntimeLinkLocalization } from '@antepodeum/linguini-web/runtime-links';
-import * as localeState from '$lib/generated/linguini/svelte-locale.svelte.js';
+import * as localeState from '$linguini/svelte-locale.svelte.js';
 import { web } from './linguini-web.js';
 
 const effects = browser ? startRuntimeLinkLocalization(web, localeState.getCurrentLocale) : undefined;

@@ -33,10 +33,10 @@
   import ZigIcon from '@iconify-svelte/skill-icons/zig-dark';
   import Button from '$lib/components/button.svelte';
   import CodeBlock from '$lib/components/code-block.svelte';
-  import { l } from '$lib/generated/linguini/svelte';
+  import { l } from '$linguini';
   import { linguini, setLocale } from '$lib/linguini';
-  import { locales, type Locale } from '$lib/generated/linguini/locale';
-  import type { Fruit, Size } from '$lib/generated/linguini/locales/en';
+  import { locales, type Locale } from '$linguini/locale';
+  import type { Fruit, Size } from '$linguini/locales/en';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();

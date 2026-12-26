@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { l } from '$lib/generated/linguini/svelte';
+  import { l } from '$linguini';
   import { labTagline } from '$lib/chunk-lab-copy.js';
 </script>
 

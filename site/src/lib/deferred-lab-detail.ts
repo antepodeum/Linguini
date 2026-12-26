@@ -1,4 +1,4 @@
-import * as catalog from '$lib/generated/linguini/svelte';
+import * as catalog from '$linguini';
 
 export function additionalDetails() {
   return {

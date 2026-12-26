@@ -1,5 +1,5 @@
-import { l } from "$lib/generated/linguini/svelte";
-import type { Fruit, Size } from "$lib/generated/linguini/locales/en";
+import { l } from "$linguini";
+import type { Fruit, Size } from "$linguini/locales/en";
 
 declare const fruit: Fruit;
 declare const size: Size;

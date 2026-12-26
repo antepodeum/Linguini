@@ -179,7 +179,7 @@ for (const [applicationId, application] of Object.entries(generatedManifest.appl
     usedMessages.add(reference.message);
     assert.ok(bindings.has(reference.binding_id), `${applicationId} reference binding is not exact`);
     assert.equal(reference.provenance?.kind, 'imported');
-    assert.equal(reference.provenance?.module_specifier, '$lib/generated/linguini/svelte');
+    assert.equal(reference.provenance?.module_specifier, '$linguini');
     assert.ok(Number.isInteger(reference.start) && Number.isInteger(reference.end));
     assert.ok(reference.start < reference.end, `${applicationId} has an invalid reference span`);
   }

@@ -3,8 +3,8 @@
   import ChunkLabCopy from '$lib/components/ChunkLabCopy.svelte';
   import AdditionalCopyProbe from '$lib/components/AdditionalCopyProbe.svelte';
   import { localizeHref, linguini, setLocale } from '$lib/linguini';
-  import { locales } from '$lib/generated/linguini/locale.js';
-  import { l } from '$lib/generated/linguini/svelte';
+  import { locales } from '$linguini/locale.js';
+  import { l } from '$linguini';
   import type {PageData} from './$types';
 
   let {data}: {data:PageData} = $props();

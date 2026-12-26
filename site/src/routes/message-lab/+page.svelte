@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { l } from '$lib/generated/linguini/svelte';
-  import { locales } from '$lib/generated/linguini/locale.js';
+  import { l } from '$linguini';
+  import { locales } from '$linguini/locale.js';
   import { localizeHref } from '$lib/linguini.js';
   import AdditionalCopyProbe from '$lib/components/AdditionalCopyProbe.svelte';
 
