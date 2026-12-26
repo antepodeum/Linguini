@@ -2,14 +2,16 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import MagicString from "magic-string";
 import { DEFAULT_CONFIG_FILE, DEFAULT_PATHS, resolveProjectPath as resolveWithin } from "@antepodeum/linguini-project";
 import { readEcmascriptProject, validateLocaleLoading, isDynamicMessagePath } from "@antepodeum/linguini-project/ecmascript";
 import { localeBuildConfig } from "./build-target.js";
 import { frameworkAdapter,validatePageRuntime } from "./framework.js";
 import { compilePagePayloads, compilePageBundles, pageMessageIndex } from "./page-payloads.js";
-import { toVitePath, scopedPhysicalModuleId, resolvePayloadDependency } from "./paths.js";
+import {
+  fileKey, normalizeGraphFileId, normalizeResolvedFileId, resolvePayloadDependency,
+  scopedPhysicalModuleId, stripQueryAndHash, toVitePath
+} from "./paths.js";
 import { validatePluralRuntimes } from "./plural-payloads.js";
 import { validateFormTables } from "./form-payloads.js";
 export {analyzeDeferredImports} from './import-demand.js';
@@ -125,8 +127,8 @@ export function linguini(options = {}) {
       next?.generatedRoot
     ]);
     const applicationFiles = new Set([
-      ...(previous?.applicationFiles ?? []),
-      ...(next?.applicationFiles ?? [])
+      ...(previous?.applicationsByFile.keys() ?? []),
+      ...(next?.applicationsByFile.keys() ?? [])
     ]);
     const modules = invalidateMatchingModules(server, timestamp, (id) => {
       if (
@@ -245,7 +247,7 @@ export function linguini(options = {}) {
       }
     }
     const wasApplication =
-      bundlerManifest?.applicationsByFile.has(absolute) ||
+      bundlerManifest?.applicationsByFile.has(fileKey(absolute)) ||
       isBundlerApplicationSource(absolute, previousLayout, adapter);
     const relevant =
       wasWatched ||
@@ -474,9 +476,9 @@ export function linguini(options = {}) {
       if (!bundlerManifest || !isRawApplicationModule(id, adapter)) {
         return undefined;
       }
-      const file = path.resolve(stripQueryAndHash(id));
+      const file = normalizeResolvedFileId(id);
       if (adapter.entrySideEffects === false
-        && normalizeResolvedFileId(file) === normalizeResolvedFileId(path.resolve(layout.generatedRoot,adapter.entry))) {
+        && file === fileKey(path.resolve(layout.generatedRoot, adapter.entry))) {
         return {code,moduleSideEffects:false};
       }
       const application = bundlerManifest.applicationsByFile.get(file);
@@ -619,8 +621,8 @@ function isGeneratedModule(id, generatedRoot, options) {
   if (!generatedRoot || id.includes("\0")) {
     return false;
   }
-  const file = id.split("?", 1)[0];
-  return path.isAbsolute(file) && isWithin(generatedRoot, path.resolve(file));
+  const file = normalizeGraphFileId(id);
+  return file !== undefined && isWithin(generatedRoot, file);
 }
 
 function createGeneratedWatchIgnored(generatedRoot) {
@@ -751,7 +753,6 @@ function validateManifest(raw, layout, manifestPath, adapter, build) {
     throw new Error(`${context}.sources must be an array`);
   }
   const sourceIds = new Set();
-  const sourcePaths = new Set();
   const sourceIdsByFile = new Map();
   for (const [index, source] of raw.sources.entries()) {
     if (!isRecord(source) || !isNonnegativeInteger(source.id)) {
@@ -761,15 +762,12 @@ function validateManifest(raw, layout, manifestPath, adapter, build) {
       source.path,
       `${context}.sources.${index}.path`
     );
-    if (sourceIds.has(source.id) || sourcePaths.has(sourcePath)) {
+    const key = fileKey(resolveProjectPath(layout.projectRoot, sourcePath, `${context}.sources.${index}.path`));
+    if (sourceIds.has(source.id) || sourceIdsByFile.has(key)) {
       throw new Error(`${context}.sources must have unique ids and paths`);
     }
     sourceIds.add(source.id);
-    sourcePaths.add(sourcePath);
-    sourceIdsByFile.set(
-      resolveProjectPath(layout.projectRoot, sourcePath, `${context}.sources.${index}.path`),
-      source.id
-    );
+    sourceIdsByFile.set(key, source.id);
   }
   const messageRuntimes = validateMessageRuntimes(
     raw.message_runtimes,
@@ -857,6 +855,7 @@ function validateManifest(raw, layout, manifestPath, adapter, build) {
     throw new Error(`${context}.applications must be an object`);
   }
   const applicationsByFile = new Map();
+  const applicationFiles = [];
   const applicationSourceIds = new Set();
   const applicationScopes = new Set();
   for (const [relative, rawApplication] of Object.entries(raw.applications)) {
@@ -872,12 +871,14 @@ function validateManifest(raw, layout, manifestPath, adapter, build) {
       throw new Error(`${context}.applications has duplicate source_id ${rawApplication.source_id}`);
     }
     const scope = applicationScopeId(application);
-    if (applicationScopes.has(scope)) {
+    const key = fileKey(file);
+    if (applicationScopes.has(scope) || applicationsByFile.has(key)) {
       throw new Error(`${context}.applications has duplicate normalized path ${relative}`);
     }
     applicationSourceIds.add(rawApplication.source_id);
     applicationScopes.add(scope);
-    applicationsByFile.set(file, application);
+    applicationsByFile.set(key, application);
+    applicationFiles.push(file);
   }
   return Object.freeze({
     version: raw.version,
@@ -897,7 +898,7 @@ function validateManifest(raw, layout, manifestPath, adapter, build) {
     messageSemantics,
     messages,
     applicationsByFile,
-    applicationFiles: Object.freeze([...applicationsByFile.keys()].sort(comparePaths))
+    applicationFiles: Object.freeze(applicationFiles.sort(comparePaths))
   });
 }
 
@@ -1418,7 +1419,7 @@ function messageDescriptorFingerprint(message) {
 function manifestDelta(previous, next, changedFile) {
   const changedSourceIds = new Set();
   if (changedFile) {
-    const normalized = path.resolve(changedFile);
+    const normalized = fileKey(path.resolve(changedFile));
     const previousId = previous.sourceIdsByFile.get(normalized);
     const nextId = next.sourceIdsByFile.get(normalized);
     if (previousId !== undefined) {
@@ -1468,10 +1469,10 @@ function manifestDelta(previous, next, changedFile) {
       ) {
         localesChanged.add(locale);
         if (previousLocale) {
-          physicalFiles.add(previousLocale.module);
+          physicalFiles.add(fileKey(previousLocale.module));
         }
         if (nextLocale) {
-          physicalFiles.add(nextLocale.module);
+          physicalFiles.add(fileKey(nextLocale.module));
         }
       }
     }
@@ -1500,10 +1501,10 @@ function manifestDelta(previous, next, changedFile) {
     }
     localesChanged.add(locale);
     if (previousRuntime) {
-      physicalFiles.add(previousRuntime.module);
+      physicalFiles.add(fileKey(previousRuntime.module));
     }
     if (nextRuntime) {
-      physicalFiles.add(nextRuntime.module);
+      physicalFiles.add(fileKey(nextRuntime.module));
     }
   }
   const semanticDescriptors = new Set([
@@ -1533,10 +1534,10 @@ function manifestDelta(previous, next, changedFile) {
       localesChanged.add(nextDescriptor.locale);
     }
     if (previousDescriptor) {
-      physicalFiles.add(previousDescriptor.module);
+      physicalFiles.add(fileKey(previousDescriptor.module));
     }
     if (nextDescriptor) {
-      physicalFiles.add(nextDescriptor.module);
+      physicalFiles.add(fileKey(nextDescriptor.module));
     }
   }
   const applicationFiles = new Set();
@@ -1561,7 +1562,7 @@ function manifestDelta(previous, next, changedFile) {
     }
   }
   if (changedFile) {
-    applicationFiles.delete(path.resolve(changedFile));
+    applicationFiles.delete(fileKey(path.resolve(changedFile)));
   }
   return { messages, locales: localesChanged, physicalFiles, applicationFiles };
 }
@@ -2394,40 +2395,6 @@ const JS_TS_EXTENSIONS = new Set([
   ".cts",
   ".tsx"
 ]);
-
-function stripQueryAndHash(id) {
-  return id.split(/[?#]/, 1)[0];
-}
-
-function normalizeResolvedFileId(id) {
-  if (typeof id !== "string" || id.length === 0 || id.includes("\0")) {
-    return undefined;
-  }
-  if (id !== stripQueryAndHash(id)) {
-    return undefined;
-  }
-  let file = id;
-  if (file.startsWith("file:")) {
-    try {
-      file = fileURLToPath(file);
-    } catch {
-      return undefined;
-    }
-  }
-  if (!path.isAbsolute(file)) {
-    return undefined;
-  }
-  const normalized = path.normalize(file).replaceAll("\\", "/");
-  return process.platform === "win32" ? normalized.toLowerCase() : normalized;
-}
-
-function normalizeGraphFileId(id) {
-  if (typeof id !== "string" || id.length === 0 || id.includes("\0")) {
-    return undefined;
-  }
-  const exact = stripQueryAndHash(id);
-  return normalizeResolvedFileId(exact);
-}
 
 function resolveGeneratedPath(root, value, field) {
   const relative = validatePortableRelativePath(value, field);

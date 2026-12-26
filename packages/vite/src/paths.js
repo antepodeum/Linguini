@@ -1,5 +1,46 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { realpathSync } from "node:fs";
+
+export function stripQueryAndHash(id) {
+  return id.split(/[?#]/, 1)[0];
+}
+
+export function normalizeResolvedFileId(id, platform = path) {
+  if (typeof id !== "string" || id.length === 0 || id.includes("\0")) {
+    return undefined;
+  }
+  if (id !== stripQueryAndHash(id)) {
+    return undefined;
+  }
+  let file = id.startsWith("/@fs/") ? id.slice(5) : id;
+  if (file.startsWith("file:")) {
+    try {
+      file = fileURLToPath(file);
+    } catch {
+      return undefined;
+    }
+  }
+  if (!platform.isAbsolute(file)) {
+    return undefined;
+  }
+  return fileKey(file, platform);
+}
+
+// Filesystem operations keep the native path. Only lookup keys for the module
+// graph fold Windows drive and filename case and normalize separators.
+export function fileKey(file, platform = path) {
+  const normalized = platform.normalize(file);
+  return platform === path.win32 ? normalized.toLowerCase().replaceAll("\\", "/") : normalized;
+}
+
+export function normalizeGraphFileId(id, platform = path) {
+  if (typeof id !== "string" || id.length === 0 || id.includes("\0")) {
+    return undefined;
+  }
+  const exact = stripQueryAndHash(id);
+  return normalizeResolvedFileId(exact, platform);
+}
 
 export function toVitePath(file) {
   const normalized = file.replaceAll(path.sep, "/");

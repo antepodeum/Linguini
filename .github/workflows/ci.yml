@@ -364,6 +364,12 @@ jobs:
       - name: Test native compiler integration
         working-directory: packages/tsc
         run: pnpm test
+      - name: Test Vite watcher paths on Windows
+        if: runner.os == 'Windows'
+        working-directory: packages/vite
+        run: |
+          node ../scripts/install-project-dependencies.mjs
+          node --test test/watch.test.mjs
 
   site:
     name: SvelteKit site

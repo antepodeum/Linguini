@@ -3,8 +3,29 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { pathToFileURL } from "node:url";
 
 import { linguini } from "../src/index.js";
+import { fileKey, normalizeGraphFileId, normalizeResolvedFileId } from "../src/paths.js";
+
+test("Windows watcher, manifest and Vite graph paths use one lookup key", () => {
+  const native = String.raw`C:\Work\Linguini\generated\ru.js`;
+  const key = fileKey(native, path.win32);
+  assert.equal(key, "c:/work/linguini/generated/ru.js");
+  for (const id of [
+    native,
+    "c:/work/linguini/generated/ru.js",
+    "/@fs/C:/Work/Linguini/generated/ru.js?linguini-scope=global-7275",
+    "C:/Work/Linguini/generated/ru.js#part"
+  ]) {
+    assert.equal(normalizeGraphFileId(id, path.win32), key);
+  }
+  assert.notEqual(normalizeGraphFileId("D:/Work/Linguini/generated/ru.js", path.win32), key);
+  assert.equal(normalizeResolvedFileId(native + "?raw", path.win32), undefined);
+  assert.equal(normalizeGraphFileId("\0virtual:linguini/message", path.win32), undefined);
+  assert.notEqual(fileKey("/App/a.js", path.posix), fileKey("/app/a.js", path.posix));
+  assert.notEqual(fileKey("/app/a\\b.js", path.posix), fileKey("/app/a/b.js", path.posix));
+});
 
 async function watcher(context, build) {
   const root = await mkdtemp(path.join(tmpdir(), "linguini-watch-"));
@@ -17,6 +38,7 @@ async function watcher(context, build) {
   const builds = [];
   const events = [];
   const modules = ["first/api.js", "next/api.js", "other.js"].map(file);
+  modules.push(pathToFileURL(file("next/api.js")).href + "?import");
   const server = {
     watcher: {
       on(event, handler) {
@@ -113,6 +135,8 @@ test("config changes move source watches and invalidation even without a bundler
   assert.equal(ignored(file("first/api.js")), false);
   assert.ok(!watched.has(file("catalog/shop/label.lgs")));
   assert.ok(watched.has(file("translations/shop/label.lgs")));
-  assert.deepEqual(invalidated, new Set([file("first/api.js"), file("next/api.js")]));
+  assert.deepEqual(invalidated, new Set([
+    file("first/api.js"), file("next/api.js"), pathToFileURL(file("next/api.js")).href + "?import"
+  ]));
   assert.ok(!events.some((event) => event.type === "error"));
 });
