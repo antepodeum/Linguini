@@ -9,6 +9,11 @@
   "accepted": false,
   "scope": {
     "requirements": {
+      "arguments": {
+        "id": "arguments",
+        "acceptance": "Measure repeated and distinct parameter shapes. Reuse equal metadata only within the right output scope when beneficial. Verify positional and named arguments, own keys, getters, collisions, source maps, fallback, strict types and tree shaking. Compare raw and compressed complete consumer costs.",
+        "task": "arguments"
+      },
       "attestations": {
         "id": "attestations",
         "acceptance": "Verify checksums and workflow identity for npm and VSIX archives, the shared WASM input, native targets and checksum manifest using trusted release evidence.",
@@ -54,10 +59,20 @@
         "acceptance": "Verify Vite 5–8, production SvelteKit, npm launchers and installed native and WASM VSIX integration on the candidate.",
         "task": "consumers"
       },
+      "conversions": {
+        "id": "conversions",
+        "acceptance": "Trace repeated primitive and object normalization, coercion order, lazy forms and unselected branches. Inspect numeric, plural and date slices and temporary records under representative and boundary inputs. Address confirmed avoidable work and prove parity with independently derived observations.",
+        "task": "conversions"
+      },
       "cost": {
         "id": "cost",
         "acceptance": "Measure current production output and attribute repeated conversions, arrays, slices and temporary records. Preserve observable coercion order and lazy branch behavior.",
         "task": "cost"
+      },
+      "costconsumer": {
+        "id": "costconsumer",
+        "acceptance": "Repeat the measurements on real production and mixed consumers and inspect what remains. Attribute raw, gzip and Brotli differences and runtime operations to the relevant changes, verify outputs and document material size or execution tradeoffs.",
+        "task": "costconsumer"
       },
       "deferred": {
         "id": "deferred",
@@ -114,6 +129,11 @@
         "acceptance": "Inspect supported Vite 5–8, Svelte, SvelteKit, React and Vue fixture builds and inventory. Test independent imports, route ownership and no-message paths. Check adapter boundaries and reject unsafe escapes. Cover available version matrices without rewriting workspace installs.",
         "task": "integrations"
       },
+      "inventory": {
+        "id": "inventory",
+        "acceptance": "Inventory the current standalone, ordinary, physical and production page code for argument arrays, selector conversions, operands, decimal and date temporaries, slices and copied data. Identify concrete hot paths with counts and separate initialization from per-call work.",
+        "task": "inventory"
+      },
       "languages": {
         "id": "languages",
         "acceptance": "Run formatter and parser properties, inspect generated snapshots and mappings, and verify checked JS, JSDoc, declarations and executable documentation.",
@@ -153,6 +173,11 @@
         "id": "numeric",
         "acceptance": "Inspect real ECMAScript output and Rust plans for grouping, sign, padding, rounding, scaled numbers, significant digits, localized digits and exponents. Exercise integer and fractional boundaries, negatives and large exact values against native and independent expectations, including strict types.",
         "task": "numeric"
+      },
+      "outcomes": {
+        "id": "outcomes",
+        "acceptance": "Inspect equal and distinct plural outcomes in public and internal classifiers. Prove equivalent categories merge and irrelevant rules and operands disappear. Keep raw numeric counts distinct from classified values and preserve public plural names. Measure whole consumer costs before retaining any numeric representation.",
+        "task": "outcomes"
       },
       "ownership": {
         "id": "ownership",
@@ -226,6 +251,7 @@
         "id": "compiletime",
         "acceptance": "Use shared typed plans and canonical fragments. Inspect the emitted closure for unnecessary runtime work and data.",
         "targets": [
+          "cost",
           "formatters",
           "generated",
           "helpers",
@@ -237,6 +263,7 @@
         "id": "fragments",
         "acceptance": "Inspect readable emitted code and selected template fragments for boilerplate, raw CLDR data or runtime pattern interpretation. Retain source maps, types and observable semantics.",
         "targets": [
+          "cost",
           "formatters",
           "generated",
           "ownership"
@@ -379,12 +406,55 @@
       "id": "cost",
       "title": "Audit allocation and representation costs (OPT-A7)",
       "check": "Measure current production output and attribute repeated conversions, arrays, slices and temporary records. Preserve observable coercion order and lazy branch behavior.",
-      "decompose": true,
       "finding": "ca8f63bda815ddc5",
       "requires": [
         "baseline",
         "measurements",
         "semantics"
+      ]
+    },
+    {
+      "id": "inventory",
+      "title": "Locate repeated work in the emitted JavaScript",
+      "check": "Inventory the current standalone, ordinary, physical and production page code for argument arrays, selector conversions, operands, decimal and date temporaries, slices and copied data. Identify concrete hot paths with counts and separate initialization from per-call work.",
+      "parent": "cost"
+    },
+    {
+      "id": "arguments",
+      "title": "Eliminate duplicate argument metadata where observable behavior permits",
+      "check": "Measure repeated and distinct parameter shapes. Reuse equal metadata only within the right output scope when beneficial. Verify positional and named arguments, own keys, getters, collisions, source maps, fallback, strict types and tree shaking. Compare raw and compressed complete consumer costs.",
+      "parent": "cost",
+      "after": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "conversions",
+      "title": "Check selector, decimal and date work per call",
+      "check": "Trace repeated primitive and object normalization, coercion order, lazy forms and unselected branches. Inspect numeric, plural and date slices and temporary records under representative and boundary inputs. Address confirmed avoidable work and prove parity with independently derived observations.",
+      "parent": "cost",
+      "after": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "outcomes",
+      "title": "Compile selector results from reachable alternatives",
+      "check": "Inspect equal and distinct plural outcomes in public and internal classifiers. Prove equivalent categories merge and irrelevant rules and operands disappear. Keep raw numeric counts distinct from classified values and preserve public plural names. Measure whole consumer costs before retaining any numeric representation.",
+      "parent": "cost",
+      "after": [
+        "inventory"
+      ]
+    },
+    {
+      "id": "costconsumer",
+      "title": "Remeasure complete consumers after cost changes",
+      "check": "Repeat the measurements on real production and mixed consumers and inspect what remains. Attribute raw, gzip and Brotli differences and runtime operations to the relevant changes, verify outputs and document material size or execution tradeoffs.",
+      "parent": "cost",
+      "after": [
+        "arguments",
+        "conversions",
+        "outcomes"
       ]
     },
     {
@@ -739,6 +809,11 @@
     }
   ],
   "results": {
+    "arguments": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "attestations": {
       "result": "pass",
       "blocked": false,
@@ -775,6 +850,21 @@
       "retries": 0
     },
     "composed": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "conversions": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "cost": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "costconsumer": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -834,6 +924,11 @@
       "blocked": false,
       "retries": 0
     },
+    "inventory": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "midnight": {
       "result": "pass",
       "blocked": false,
@@ -860,6 +955,11 @@
       "retries": 0
     },
     "numeric": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "outcomes": {
       "result": "pass",
       "blocked": false,
       "retries": 0

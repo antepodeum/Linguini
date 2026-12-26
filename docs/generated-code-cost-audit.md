@@ -3318,3 +3318,49 @@ each Vite version. Output hashes matched for every UTC hour from 1970 through
 2050, covering 21,301,200 results. Twenty-four bundles shrank and six retained
 their size. This comparison measures the optimization within the corrected
 implementation. Supporting qualifiers costs additional bytes where they occur.
+
+## Repeated argument keys and bounded plural comparisons
+
+A locale module stores one array per ordered list of parameter names. Two messages
+can share `["left", "right"]` even if their parameter types differ. A message
+that reads `right` first needs its own array because a getter can observe that
+order. Each independently importable message still owns its keys.
+
+The following ES2022 builds used Node 24.13.1. The 36-message namespace contains
+five distinct signatures and inherits 35 messages from its parent locale. Each
+cell gives minified, gzip and Brotli bytes, in that order.
+
+| Consumer | Vite | Before sharing | After sharing |
+| --- | --- | ---: | ---: |
+| Namespace | 7.3.3 | 3,150 / 850 / 622 | 2,777 / 711 / 525 |
+| Namespace | 8.0.13 | 3,068 / 838 / 624 | 2,695 / 698 / 517 |
+| One inherited message | 7.3.3 | 495 / 353 / 287 | 495 / 353 / 287 |
+| One inherited message | 8.0.13 | 478 / 339 / 280 | 478 / 339 / 280 |
+
+In a separate 38-locale project with 138 messages per namespace, the number of
+key arrays fell from 5,244 to 38. Replacing nested arrow functions with direct
+method bodies increased the 36-message bundle by 29 and 43 Brotli bytes. Nested
+calls retain the array adapter. Physical message functions use direct reads.
+
+For a rule such as `i = 1 and v = 0`, a native number can be compared directly.
+The compiler requires bounded integer comparisons and excludes modulo operations.
+The string path still distinguishes `1` from `1.0` and validates compact exponents.
+A repeated selector on a primitive number performed zero string conversions,
+regular expression matches or slices. An object with an observable conversion
+still received both calls in source order.
+
+The mixed consumer exposes the public category, individual and paired selectors,
+a shared result for `one` and `few`, and an all-equal result. Across 19 locales,
+802,332 comparisons matched the previous public classifier and the independently
+specified branch results. The seven affected locales saved 37–38 Brotli bytes
+each on Vite 7 and 34 each on Vite 8. The other twelve runtimes were unchanged.
+These measurements count emitted arrays, executed operations and transfer bytes.
+They do not estimate retained heap or elapsed time.
+
+Across the nine home page locale files, the Vite 8 production build fell from
+76,065 to 75,913 minified bytes, 33,699 to 33,664 gzip bytes and 29,482 to 29,423
+Brotli bytes. Each visit uses only its selected locale. Both lab routes retained
+their payload sizes. The separate variants test measured the full initial client
+graph, including application scripts. Its 18 responses grew by seven Brotli
+bytes in the same comparison, from 35,193 to 35,200. A smaller locale file
+does not guarantee a smaller compressed application graph.
