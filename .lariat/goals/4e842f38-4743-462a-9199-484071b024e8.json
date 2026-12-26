@@ -1403,6 +1403,11 @@
       "blocked": false,
       "retries": 0
     },
+    "commandscope": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "compact": {
       "result": "pass",
       "blocked": false,
@@ -1464,6 +1469,11 @@
       "retries": 0
     },
     "docgate": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "editorscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
