@@ -30,6 +30,7 @@ narrow_currency = {value @currency(code = "CAD", display = "narrowSymbol")}
 standard_currency = {value @currency(code = "USD")}
 precise_stamp = {value}
 buddhist_stamp = {value @date(calendar = "buddhist", skeleton = "GyyyyMMdd")}
+indian_stamp = {value @date(calendar = indian, style = long)}
 roc_stamp = {value @date(calendar = "roc", skeleton = "Gy")}
 japanese_stamp = {value @date(calendar = "japanese", skeleton = "Gy")}
 cash_currency = {value}

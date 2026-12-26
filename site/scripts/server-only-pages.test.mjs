@@ -180,15 +180,15 @@ test('CSR-disabled pages render localization without client payloads, and childr
     const payload=await import(pathToFileURL(payloadFile).href);
     assert.deepEqual(Object.values(payload.messages).sort(),[locale.toUpperCase()+'_CLIENT_PAGE',locale.toUpperCase()+'_LAYOUT'].sort());
     const code=await readFile(payloadFile,'utf8');
-    assert.doesNotMatch(code,/SERVER_ONLY|parseGeneratedDecimal|coerceDate|DKK|Reiwa|Heisei|平成|令和|DO_NOT_SHIP/);
+    assert.doesNotMatch(code,/SERVER_ONLY|parseGeneratedDecimal|coerceDate|DKK|Reiwa|Heisei|平成|令和|Chaitra|chaitra|Śaka|DO_NOT_SHIP/);
     const preparedPayload=await import(pathToFileURL(join(outputRoot,payloads['/variants-prepared'][locale])).href);
     assert.deepEqual(Object.values(preparedPayload.messages).sort(),['LAYOUT','CLIENT_PAGE','SERVER_ONLY','NESTED'].map(value=>locale.toUpperCase()+'_'+value).sort());
     const preparedCode=await readFile(join(outputRoot,payloads['/variants-prepared'][locale]));
     context.diagnostic(JSON.stringify({page:'variants-prepared',locale,raw:preparedCode.length,gzip:gzipSync(preparedCode).length,brotli:brotliCompressSync(preparedCode).length,messages:4}));
     const formatterFile=join(outputRoot,payloads['/formatters'][locale]);
     const formatterPayload=await import(pathToFileURL(formatterFile).href);
-    assert.equal(Object.keys(formatterPayload.messages).length,28);
-    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,25);
+    assert.equal(Object.keys(formatterPayload.messages).length,29);
+    assert.equal(Object.values(formatterPayload.messages).filter(value=>typeof value==='function').length,26);
     const {main}=await import(pathToFileURL(join(generated,'locales',locale,'main.js')).href);
     assert.deepEqual(evaluateCopy(main),expectedCopy(locale));
     const pageMain={nested:{}};
