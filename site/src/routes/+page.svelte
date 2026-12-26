@@ -102,7 +102,7 @@
     </div>
   </section>
 
-  <Benchmark report={data.benchmark} method={repo + '/blob/dev/site/README.md#translation-benchmark'} />
+  <Benchmark report={data.benchmark} method={repo + '/blob/dev/site/benchmark/README.md'} />
 
   <section id="codegen" class="split">
     <div>

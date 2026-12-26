@@ -237,25 +237,77 @@ test('phone playground preserves inputs on language change and displays the meas
     if (path.includes('/assets/linguini/')) requests.push(path);
   });
   const {payloads} = await import('../.svelte-kit/output/server/linguini-page-manifest.js');
-  const {default:report} = await import('../.svelte-kit/linguini/benchmark.json', {with:{type:'json'}});
+  const {default:report} = await import('../benchmark/svelte.json', {with:{type:'json'}});
   await page.goto(origin + '/en/', {waitUntil:'networkidle'});
   const bounds = await page.locator('.controls select').boundingBox();
   assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 844);
   await page.locator('#quantity').fill('2');
   await page.locator('.controls select').selectOption('pear');
   assert.equal(await page.locator('output').textContent(), 'Cart has 2 pears');
-  await page.locator('summary').press('Enter');
+  await page.locator('header summary').press('Enter');
   await page.locator('a[lang=ru]').press('Enter');
   await page.waitForURL('**/ru/');
   await page.getByText('В корзине 2 груши', {exact:true}).waitFor();
   const chart = page.locator('#benchmarks');
-  for (const {size,rows} of report.results) {
-    await chart.getByRole('button',{name:String(size),exact:true}).click();
-    for (const [i,key] of ['gzip','br','bytes','ms'].entries()) {
-      await chart.locator('.options > .buttons button').nth(i).click();
-      assert.deepEqual(await chart.locator('.measurement span').allTextContents(),
-        rows.map(row => row[key] + (key === 'ms' ? ' ms' : ' B')));
+  const units = ['KB','KB','KB','%','%','ms','ms','ms'];
+  const colors = new Map();
+  for (const [index,mode] of ['static','dynamic'].entries()) {
+    await chart.locator('.strategy button').nth(index).press('Enter');
+    const apps = new Map();
+    for (const row of report.rows) {
+      if (row.mode === mode || !apps.has(row.id)) apps.set(row.id, row);
     }
+    assert.equal(apps.size, 8);
+    const winners = units.map((_, i) => {
+      const ranked = report.rows.filter(row => row.mode === mode && row.id !== 'base' && row.values[i])
+        .sort((a,b) => a.values[i][0] - b.values[i][0]);
+      return ranked.filter(row => row.values[i][0] === ranked[0].values[i][0]).map(row => row.id).sort();
+    });
+    for (const [i,unit] of units.entries()) {
+      await chart.locator('.metrics button').nth(i).press('Space');
+      const readings = await chart.locator('li').evaluateAll(nodes => nodes.map(node => [
+        node.dataset.library,
+        node.querySelector('.reading > span:last-of-type').textContent,
+        node.querySelector('.reading small').textContent,
+        node.querySelector('.name small').textContent,
+        getComputedStyle(node.querySelector('.bar')).backgroundColor,
+        node.querySelector('.winner')?.getAttribute('aria-label')
+      ]));
+      assert.deepEqual(readings.map(row => row[0]).sort(), [...apps.keys()].sort());
+      assert.deepEqual(readings.filter(row => row[5]).map(row => row[0]).sort(), winners[i]);
+      for (const [id,label,range,version,color] of readings) {
+        if (!colors.has(id)) colors.set(id, color);
+        assert.equal(color, colors.get(id));
+        const row = apps.get(id);
+        const value = row.values[i];
+        assert.equal(label, value ? value[0] + ' ' + unit : '—');
+        assert.equal(range, value && value[2] !== value[1] ? value[1] + '–' + value[2] : '');
+        assert.equal(version, row.version ?? 'Svelte ' + report.svelte);
+      }
+    }
+    assert.equal(new Set(colors.values()).size, apps.size);
+    assert.equal(await chart.locator('.icon img').count(), apps.size - 1);
+    await chart.locator('.toggle').press('Enter');
+    const activeColumnVisible = () => chart.locator('th[aria-sort]').evaluate(column => {
+      const bounds = column.getBoundingClientRect();
+      const left = column.parentElement.cells[0].getBoundingClientRect().right;
+      const right = column.closest('.scroll').getBoundingClientRect().right;
+      return bounds.left >= left - 1 && bounds.right <= right + 1;
+    });
+    assert.ok(await activeColumnVisible(), 'locale switch column on opening the table');
+    await chart.locator('.metrics button').first().press('Enter');
+    assert.ok(await activeColumnVisible(), 'library column after changing the metric');
+    await chart.locator('thead button').nth(2).press('Enter');
+    assert.ok(await activeColumnVisible(), 'page column after sorting from the header');
+    const table = await chart.locator('tbody tr').evaluateAll(nodes => nodes.map(node => [
+      node.dataset.library, Array.from(node.querySelectorAll('td'), cell => [
+        cell.textContent.trim(), !!cell.querySelector('.winner')
+      ])
+    ]));
+    const expected = [...apps.values()].sort((a,b) => a.values[2][0] - b.values[2][0]);
+    assert.deepEqual(table, expected.map(row => [row.id, row.values.map((v,i) =>
+      [String(v?.[0] ?? '—'), winners[i].includes(row.id)])]));
+    await chart.locator('.toggle').press('Enter');
   }
   assert.deepEqual(requests,['/' + payloads['/'].en,'/' + payloads['/'].ru]);
 });

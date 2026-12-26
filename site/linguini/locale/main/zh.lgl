@@ -44,7 +44,7 @@ hero {
   eyebrow = 面向产品团队的类型化本地化
   title = Linguini
   tagline = 编译时类型安全的国际化。
-  copy = 按每种语言的语法编写译文。Linguini 将译文编译成类型安全的函数，每个页面只加载所需的消息。
+  copy = 按每种语言的语法编写译文。Linguini 将译文编译成类型安全的函数。SvelteKit 只加载当前页面需要的消息。
   term = /lɪŋˈɡwiːni/
   term_kind = 名词
   term_hint = 细长扁平的意式面
@@ -118,16 +118,36 @@ site {
   how = 工作原理
   one_call = 一次调用，多种语言。
   adjust = 调整参数，查看不同语言的语法、数字和日期格式。
-  cost = 翻译的成本
-  samples = 每页英文消息数
-  pages = 其他页面
-  languages = 其他语言
-  renders = 渲染 250 次
-  scoped = 按需
-  all = 全部
   method = 方法与源码
-  explanation = 数值越小越好。各版本输出相同的文本。耗时取 Node 预热后七轮测试的中位数。
-  native = 原生 JavaScript
   output = 输出
   switch_language = 切换语言
+}
+
+comparison {
+  library = 库
+  component = 组件
+  page = 页面
+  unused = 其他语言
+  other_pages = 其他页面
+  load = 页面加载
+  hydration = 水合
+  switch_time = 切换语言
+  strategy = 加载策略
+  eager = 静态
+  lazy = 动态
+  table = 表格
+  plot = 图表
+  details = 指标说明
+  base_app = 基础应用
+  caveat = Intlayer 的英文 About 页面匹配率为 79%，Bloom 要求达到 90%。
+  variance = 每个应用至少有一项计时的变异系数超过 15%。数值越低越好。
+  library_desc = 使用该库的最小组件经 gzip 压缩后的 JS 大小。
+  component_desc = 33 个独立组件经 gzip 压缩后的平均 JS 大小。
+  page_desc = 英语和法语共 10 个路由请求的 JS 经 gzip 压缩后的平均大小。
+  best = 当前模式下的最低值
+  unused_desc = Bloom 在下载的代码中查找英语和法语各自特有的短语，再用另一种语言的匹配数除以总匹配数。如果两次访问都加载两种语言，平均值就是 50%。
+  pages_desc = 此页面代码中检测到的其他页面文本指纹占比。
+  load_desc = 从导航开始到触发 load 事件的用时，包含子资源。
+  hydration_desc = Bloom 从客户端启动到挂载的用时。这里使用的是 Svelte 客户端应用。
+  switch_desc = 从切换语言到 DOM 显示新语言的用时。
 }

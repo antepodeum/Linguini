@@ -74,7 +74,7 @@ hero {
   eyebrow = Typisierte Lokalisierung für Produktteams
   title = Linguini
   tagline = Typisiert und übersetzt.
-  copy = Jede Sprache hat ihre eigene Grammatik. Linguini kompiliert Übersetzungen in typisierte Funktionen und lädt nur die Texte der jeweiligen Seite.
+  copy = Jede Sprache hat ihre eigene Grammatik. Linguini kompiliert Übersetzungen in typisierte Funktionen. SvelteKit lädt nur die Texte der jeweiligen Seite.
   term = /lɪŋˈɡwiːni/
   term_kind = NOMEN
   term_hint = lange, schmale Pastabänder
@@ -148,16 +148,36 @@ site {
   how = Funktionsweise
   one_call = Ein Aufruf für alle Sprachen.
   adjust = Ändere die Werte und vergleiche Grammatik, Zahlen und Datumsangaben je nach Sprache.
-  cost = Aufwand für Übersetzungen
-  samples = Englische Texte pro Seite
-  pages = Andere Seiten
-  languages = Andere Sprachen
-  renders = 250 Durchläufe
-  scoped = Auswahl
-  all = Alle Texte
   method = Methode und Code
-  explanation = Kleinere Werte sind besser. Alle Varianten liefern denselben Text. Die Zeit ist der Median von sieben Durchläufen in Node nach der Aufwärmphase.
-  native = Reines JavaScript
   output = Ausgabe
   switch_language = Sprache ändern
+}
+
+comparison {
+  library = Bibliothek
+  component = Komponente
+  page = Seite
+  unused = Andere Sprachen
+  other_pages = Andere Seiten
+  load = Ladezeit
+  hydration = Hydration
+  switch_time = Sprachwechsel
+  strategy = Ladestrategie
+  eager = Statisch
+  lazy = Dynamisch
+  table = Tabelle
+  plot = Diagramm
+  details = Über die Metrik
+  base_app = Basis-App
+  caveat = Intlayer erreichte auf der englischen About-Seite 79% Übereinstimmung. Bloom verlangt 90%.
+  variance = Bei jeder App schwankte mindestens eine Zeitmessung um mehr als 15%. Kleinere Werte sind besser.
+  library_desc = JS einer minimalen Komponente mit Bibliothek nach gzip.
+  component_desc = Mittlere JS-Größe nach gzip für 33 einzeln gebaute Komponenten.
+  page_desc = Mittlere JS-Größe nach gzip für zehn Routen auf Englisch und Französisch.
+  best = Niedrigster Wert im Modus
+  unused_desc = Bloom sucht im Download nach eindeutigen englischen und französischen Texten. Der Anteil der Treffer in der jeweils anderen Sprache beträgt im Mittel 50 %, wenn beide Besuche beide Sprachen laden.
+  pages_desc = Anteil der Textmuster anderer Seiten im Seitenpaket.
+  load_desc = Von Beginn der Navigation bis zum load-Ereignis, einschließlich Ressourcen.
+  hydration_desc = Zeit zwischen Start und Montage im Browser. Bloom misst hier eine clientseitige Svelte-App.
+  switch_desc = Vom Sprachwechsel bis zur Anzeige der neuen Sprache im DOM.
 }

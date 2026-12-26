@@ -1,4 +1,4 @@
-import benchmark from '../../.svelte-kit/linguini/benchmark.json';
+import benchmark from '../../benchmark/svelte.json';
 import { highlightedExamples } from '$lib/server/highlight';
 
 export function load() {

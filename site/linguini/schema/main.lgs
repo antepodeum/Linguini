@@ -91,16 +91,36 @@ site {
   how
   one_call
   adjust
-  cost
-  samples
-  pages
-  languages
-  renders
-  scoped
-  all
   method
-  explanation
-  native
   output
   switch_language
+}
+
+comparison {
+  library
+  component
+  page
+  unused
+  other_pages
+  load
+  hydration
+  switch_time
+  strategy
+  eager
+  lazy
+  table
+  plot
+  details
+  base_app
+  caveat
+  variance
+  best
+  library_desc
+  component_desc
+  page_desc
+  unused_desc
+  pages_desc
+  load_desc
+  hydration_desc
+  switch_desc
 }

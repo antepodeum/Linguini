@@ -47,7 +47,7 @@ hero {
   eyebrow = Typed localization for product teams
   title = Linguini
   tagline = Type-safe i18n, compiled.
-  copy = Write translations in their own grammar. Linguini turns them into typed functions and ships only the messages each page uses.
+  copy = Write translations in their own grammar. Linguini compiles them into typed functions. SvelteKit loads just the messages your page uses.
   term = /lɪŋˈɡwiːni/
   term_kind = NOUN
   term_hint = long, narrow ribbons of pasta
@@ -133,16 +133,36 @@ site {
   how = How it works
   one_call = One call, every language.
   adjust = Change the inputs to see how agreement, numbers and dates follow the active locale.
-  cost = Translation cost
-  samples = English messages per page
-  pages = Other pages
-  languages = Other locales
-  renders = 250 renders
-  scoped = Scoped
-  all = All resources
   method = Method and source
-  explanation = Smaller values are better. Each build renders the same text. Timing is the median of seven warm runs in Node.
-  native = Plain JavaScript
   output = Output
   switch_language = Change language
+}
+
+comparison {
+  library = Library
+  component = Component
+  page = Page
+  unused = Unused locales
+  other_pages = Other pages
+  load = Page load
+  hydration = Hydration
+  switch_time = Locale switch
+  strategy = Loading strategy
+  eager = Static
+  lazy = Dynamic
+  table = Table
+  plot = Chart
+  details = About this metric
+  base_app = Base app
+  caveat = Intlayer matched 79% of the English About page. Bloom requires 90%.
+  variance = Every app had timing variation above 15% in at least one test. Lower values are better.
+  library_desc = Gzipped JS for a minimal component using the library.
+  component_desc = Average gzipped JS per isolated component across 33 components.
+  page_desc = Average gzipped JavaScript requested on 10 routes in English and French.
+  best = Lowest in this mode
+  unused_desc = Bloom counts distinct English and French phrases in the download. It divides matches in the other language by all matches. Loading both languages on both visits averages 50%.
+  pages_desc = Share of text fingerprints from other routes found in the page bundle.
+  load_desc = Browser navigation start to the load event, including subresources.
+  hydration_desc = Time between Bloom’s client startup and mount marks. Svelte mounts a client app here.
+  switch_desc = From changing the locale selector to seeing the new language in the DOM.
 }
