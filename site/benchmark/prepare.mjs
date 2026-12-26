@@ -17,9 +17,11 @@ const identifier = key => key.replace(/[A-Z]/g, c => '_' + c.toLowerCase()).repl
 function component(source) {
   return source
     .replace(/import \{ m \} from "[^"]+\/paraglide\/messages";/, 'import { l } from "$linguini";')
-    .replace(/  import .*setParaglideLocale.*\n/, '')
+    .replace(/  import .*setParaglideLocale.*\n/, '  import { getCurrentLocale } from "$linguini/svelte-locale.svelte.js";\n')
     .replace(/  \/\/ Paraglide messages[^;]+;\n/, '')
     .replace(/ +setParaglideLocale\(locale, .*\n/g, '')
+    // The URL can change before the selected translations finish loading.
+    .replace('document.documentElement.lang = locale;', 'if (getCurrentLocale() === locale) document.documentElement.lang = locale;')
     .replace(/  const faqNums =[^]*?\n  \}\)\);/, () => {
       const pairs = Array.from({ length: 8 }, (_, i) =>
         '    { q: l.main.faq_list_q' + (i + 1) + ', a: l.main.faq_list_a' + (i + 1) + ' }');
@@ -62,7 +64,10 @@ for (const strategy of ['static', 'dynamic']) {
   for (const item of ['src', 'scripts', 'public', 'index.html', 'svelte.config.js', 'playwright.config.ts',
     'tsconfig.json', 'tsconfig.node.json', 'tsconfig.app.json', 'content-consistency.test.ts',
     'pages.test.ts', 'reactivity.test.ts', 'rendering.test.ts']) {
-    cpSync(join(template, item), join(dir, item), { recursive: true });
+    cpSync(join(template, item), join(dir, item), {
+      recursive: true,
+      filter: file => file !== join(template, 'src/paraglide')
+    });
   }
   const pkg = JSON.parse(read(join(template, 'package.json')));
   pkg.name = 'vite-svelte-linguini-' + strategy;
@@ -85,7 +90,15 @@ for (const strategy of ['static', 'dynamic']) {
   for (const item of ['dist', 'package.json']) cpSync(join(packageRoot, item), join(adapter, item), { recursive: true });
   put('vite.config.ts', 'import linguini from ' + JSON.stringify(join(packageRoot, 'dist/vite.js')) + ';\n' +
     read(join(root, 'vite-svelte-static/svelte-i18n-app/vite.config.ts'))
-      .replace('tailwindcss(), svelte()', 'tailwindcss(), linguini({buildOnStart:false}), svelte()'));
+      .replace('tailwindcss(), svelte()', `tailwindcss(), linguini({
+    buildOnStart: false,
+    localeGroup(source) {
+      // App imports Home, NotFound and the layout eagerly. Shared lazy components stay independent.
+      if (['src/pages/NotFound.svelte', 'src/components/Header.svelte',
+        'src/components/Footer.svelte', 'src/components/ThemeToggle.svelte'].includes(source)) return 'home';
+      if (source.startsWith('src/components/pages/')) return source.split('/')[3];
+    }
+  }), svelte()`));
   for (const file of readdirSync(join(dir, 'src'), { recursive: true })) {
     if (!file.endsWith('.svelte')) continue;
     const source = component(read(join(dir, 'src', file)));
@@ -97,8 +110,13 @@ for (const strategy of ['static', 'dynamic']) {
   put('src/language.ts', `import { initializeCurrentLocale, setLocale } from "$linguini/svelte-locale.svelte.js";
 import { pathname } from "./lib/routerStore";
 
-initializeCurrentLocale(location.pathname.split("/")[1]);
-pathname.subscribe(path => { void setLocale(path.split("/")[1]); });
+let previous: string | undefined;
+pathname.subscribe(path => {
+  const locale = path.split("/")[1] || "en";
+  if (previous === undefined) initializeCurrentLocale(locale);
+  else if (locale !== previous) void setLocale(locale);
+  previous = locale;
+});
 `);
   for (const script of ['pages.test.ts', 'reactivity.test.ts', 'rendering.test.ts',
     'scripts/measure-svelte-components.ts', 'scripts/measure-lib-size.ts']) {

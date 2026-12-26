@@ -29,7 +29,10 @@ absolute path for a new directory. Running the site build alone uses the recorde
 [Preparation](prepare.mjs) adapts Bloom’s Paraglide Svelte application for Linguini,
 preserving its markup, router and lazy components. Both modes compile 267 messages
 in ten languages. The adapter compares every compiled message with the source.
-Static mode loads translations eagerly. Dynamic mode loads the selected locale on demand.
+Static mode loads translations eagerly. Dynamic mode groups components by their
+loading boundary and requests only the active language.
+Bloom imports Home on every route, so its text counts toward other pages on
+visits to the nine remaining routes.
 
 [The probes](measure.sh) cover the base application, seven static implementations
 and four dynamic implementations. Each visits ten routes in English and French.
@@ -56,7 +59,7 @@ is a triple of value, minimum and maximum in the following column order.
 | Other pages | Matches for other routes divided by all matched route-specific phrases |
 | Page load | Navigation start to the browser load event |
 | Hydration | Client startup to mount in this Svelte fixture |
-| Locale switch | Changing the locale selector to translated text appearing in the DOM |
+| Locale switch | Changing the locale selector to the document's lang attribute updating |
 
 Sizes use 1,024 bytes per KB. Timings use milliseconds. The two percentages count
 distinct text matches. On the Linguini static homepage, Bloom found 18 English and
@@ -64,6 +67,9 @@ distinct text matches. On the Linguini static homepage, Bloom found 18 English a
 were 19/37 and 18/37, averaging 50%. Dynamic loading had zero inactive matches.
 The [matching algorithm](https://github.com/intlayer-org/benchmark-i18n/blob/3e4a14302e6d8e2ee625326b9c4b989d11bea07a/test-utils/src/pages-test.ts#L242-L272)
 does not measure wasted bytes or check every language in the catalog.
+
+Bloom watches the document language, which can change before the visible text.
+The Linguini adapter waits for the selected messages before publishing the language.
 
 Every app had at least one timing probe with a coefficient of variation above 15%.
 Treat timing differences cautiously. In both modes the Intlayer fixture matched
