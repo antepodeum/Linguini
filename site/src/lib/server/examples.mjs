@@ -1,24 +1,3 @@
-const heroLocaleCode = `impl Fruit {
-  apple {
-    Gender = neuter
-    emoji = 🍎
-
-    form nom(Plural) {
-      one => apple
-      _ => apples
-    }
-  }
-
-  ...
-}
-
-form SizeWord(Size) {
-  small => compact
-  big => full-size
-}
-
-cart_summary = Cart has {count} {SizeWord(size)} {fruit.nom(count)}`;
-
 const schemaExample = `enum Fruit {
   apple,
   pear
@@ -29,7 +8,7 @@ enum Size {
   big
 }
 
-type Money = Decimal @currency(code = "USD")
+type Money = Decimal @currency(code = USD)
 
 checkout(
   count: Number,
@@ -90,7 +69,6 @@ const sveltekitExample = `<script lang="ts">
 {/each}`;
 
 export const examples = {
-  heroLocale: { source: heroLocaleCode, language: 'linguini-locale' },
   schema: { source: schemaExample, language: 'linguini-schema' },
   locale: { source: localeExample, language: 'linguini-locale' },
   sveltekit: { source: sveltekitExample, language: 'svelte' }

@@ -90,8 +90,8 @@ nav {
 hero {
   eyebrow = Localização tipada para equipas de produto
   title = Linguini
-  tagline = Internacionalização para todos nós
-  copy = Localização tipada com mensagens e formatação CLDR compiladas e adaptadores web e de frameworks reutilizáveis.
+  tagline = Traduções com tipos.
+  copy = Escreva segundo a gramática de cada idioma. O Linguini compila as traduções em funções tipadas e envia apenas as mensagens usadas em cada página.
   term = /lɪŋˈɡwiːni/
   term_kind = NOME
   term_hint = tiras longas e estreitas de massa
@@ -158,4 +158,23 @@ playground {
   override_format = Locale override: {amount @number} / {date @date(style = "long")}
 
   size_line = {size_form_label}: {SizeWord(size)}
+}
+
+site {
+  benchmarks = Desempenho
+  how = Como funciona
+  one_call = Uma chamada para cada idioma.
+  adjust = Altere os valores e veja a concordância, os números e as datas em cada idioma.
+  cost = O custo das traduções
+  samples = Mensagens em inglês por página
+  pages = Outras páginas
+  languages = Outros idiomas
+  renders = 250 execuções
+  scoped = Por chave
+  all = Tudo
+  method = Método e código
+  explanation = Quanto menor, melhor. Cada versão produz o mesmo texto. O tempo é a mediana de sete testes em Node após o aquecimento.
+  native = JavaScript puro
+  output = Resultado
+  switch_language = Mudar idioma
 }

@@ -463,7 +463,7 @@ const serverPageText = readFileSync(serverPagePath, 'utf8');
 assert.doesNotMatch(serverPageText, /registerLocaleLoader|__linguini_loaders/);
 
 assert.match(english, /<title>Linguini \| typed localization language<\/title>/);
-assert.match(english, /Internationalization for the rest of us/);
+assert.match(english, /Type-safe i18n, compiled\./);
 assert.doesNotMatch(output, /l\.main\.hero\.title\.toUpperCase/);
 
 // The transformed message graph imports only the exact virtual message modules.

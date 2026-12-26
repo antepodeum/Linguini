@@ -1,136 +1,30 @@
 <script lang="ts">
   import { base } from '$app/paths';
+  import { ArrowRight, ArrowUpRight, ChevronDown, Minus, Plus } from '@lucide/svelte';
   import { codegenIntroduction } from '$lib/chunk-lab-copy.js';
-  import {
-    ArrowRight,
-    Code2,
-    Cookie,
-    Route,
-  } from '@lucide/svelte';
-  import CsharpIcon from '@iconify-svelte/skill-icons/cs';
-  import AngularIcon from '@iconify-svelte/skill-icons/angular-dark';
-  import AstroIcon from '@iconify-svelte/skill-icons/astro';
-  import DartIcon from '@iconify-svelte/skill-icons/dart-dark';
-  import ElixirIcon from '@iconify-svelte/skill-icons/elixir-dark';
-  import FlutterIcon from '@iconify-svelte/skill-icons/flutter-dark';
-  import GoIcon from '@iconify-svelte/skill-icons/golang';
-  import JavaIcon from '@iconify-svelte/skill-icons/java-dark';
-  import KotlinIcon from '@iconify-svelte/skill-icons/kotlin-dark';
-  import NextIcon from '@iconify-svelte/skill-icons/nextjs-dark';
-  import NodeIcon from '@iconify-svelte/skill-icons/nodejs-dark';
-  import NuxtIcon from '@iconify-svelte/skill-icons/nuxtjs-dark';
-  import PhpIcon from '@iconify-svelte/skill-icons/php-dark';
-  import PythonIcon from '@iconify-svelte/skill-icons/python-dark';
-  import ReactIcon from '@iconify-svelte/skill-icons/react-dark';
-  import RustIcon from '@iconify-svelte/skill-icons/rust';
-  import SolidIcon from '@iconify-svelte/skill-icons/solidjs-dark';
-  import SvelteIcon from '@iconify-svelte/skill-icons/svelte';
-  import SwiftIcon from '@iconify-svelte/skill-icons/swift';
-  import TypeScriptIcon from '@iconify-svelte/skill-icons/typescript';
-  import VueIcon from '@iconify-svelte/skill-icons/vuejs-dark';
-  import VscodeIcon from '@iconify-svelte/skill-icons/vscode-dark';
-  import VscodiumIcon from '@iconify-svelte/skill-icons/vscodium-dark';
-  import ZigIcon from '@iconify-svelte/skill-icons/zig-dark';
   import Button from '$lib/components/button.svelte';
   import CodeBlock from '$lib/components/code-block.svelte';
+  import FruitIcon from '$lib/components/Fruit.svelte';
+  import LocaleMenu from '$lib/components/LocaleMenu.svelte';
+  import { linguini } from '$lib/linguini';
   import { l } from '$linguini';
-  import { linguini, setLocale } from '$lib/linguini';
-  import { locales, type Locale } from '$linguini/locale';
   import type { Fruit, Size } from '$linguini/locales/en';
   import type { PageData } from './$types';
 
   let { data }: { data: PageData } = $props();
 
-  let count = $state(3);
+  const repo = 'https://github.com/antepodeum/Linguini';
+  const docs = repo + '/blob/dev/docs/';
+  const files = { schema: 'main.lgs', locale: 'en.lgl', sveltekit: '+page.svelte' };
+  let file = $state<keyof typeof files>('schema');
+  let quantity = $state<number | undefined>(3);
+  let count = $derived(Math.trunc(Math.max(0, Math.min(999, quantity ?? 0))));
   let fruit = $state<Fruit>('apple');
   let size = $state<Size>('small');
-  let amount = $state(1299.5);
-  let dateInput = $state('2026-05-19');
+  let price = $state<number | undefined>(1299.5);
+  let amount = $derived(price ?? 0);
+  let date = $state('2026-05-19');
 
-  const dateValue = $derived(dateInput);
-  const heroTitle = $derived(l.main.hero.title);
-  const localizedRoot = $derived(linguini.localizeHref('/'));
-
-  const nav = $derived([
-    { id: 'why', label: l.main.nav.why },
-    { id: 'codegen', label: l.main.nav.codegen },
-    { id: 'web', label: l.main.nav.web }
-  ]);
-
-  const shippedTargets = $derived([
-    {
-      icon: TypeScriptIcon,
-      title: l.main.codegen.ts_title,
-      description: l.main.codegen.ts_desc
-    },
-    {
-      icon: SvelteIcon,
-      title: l.main.codegen.svelte_title,
-      description: l.main.codegen.svelte_desc
-    }
-  ]);
-
-  const plannedTargets = $derived([
-    { icon: RustIcon, label: l.main.codegen.rust },
-    { icon: SwiftIcon, label: l.main.codegen.swift },
-    { icon: GoIcon, label: l.main.codegen.go },
-    { icon: CsharpIcon, label: l.main.codegen.csharp },
-    { icon: KotlinIcon, label: l.main.codegen.kotlin },
-    { icon: PythonIcon, label: l.main.codegen.python },
-    { icon: JavaIcon, label: 'Java' },
-    { icon: PhpIcon, label: 'PHP' },
-    { icon: DartIcon, label: 'Dart' },
-    { icon: ElixirIcon, label: 'Elixir' },
-    { icon: ZigIcon, label: 'Zig' },
-    { icon: NodeIcon, label: 'Node.js' },
-    { icon: ReactIcon, label: 'React' },
-    { icon: VueIcon, label: 'Vue' },
-    { icon: AngularIcon, label: 'Angular' },
-    { icon: SolidIcon, label: 'Solid' },
-    { icon: NextIcon, label: 'Next.js' },
-    { icon: NuxtIcon, label: 'Nuxt' },
-    { icon: AstroIcon, label: 'Astro' },
-    { icon: FlutterIcon, label: 'Flutter' }
-  ]);
-
-  const fruitOptions = $derived([
-    { value: 'apple' as const, label: l.main.playground.fruit_apple_label },
-    { value: 'pear' as const, label: l.main.playground.fruit_pear_label },
-    { value: 'orange' as const, label: l.main.playground.fruit_orange_label }
-  ]);
-
-  const sizeOptions = $derived([
-    { value: 'small' as const, label: l.main.playground.size_small_label },
-    { value: 'big' as const, label: l.main.playground.size_big_label }
-  ]);
-
-  const numberFormatter = l.main.playground.number_format;
-
-  const playgroundLines = $derived([
-    l.main.playground.sentence({ fruit, size, count, amount, date: dateValue }),
-    l.main.playground.cart_summary(count, fruit),
-    numberFormatter({ value: amount }),
-    l.main.playground.currency_format(amount),
-    l.main.playground.date_format({ date: dateValue }),
-    l.main.playground.override_format({ date: dateValue, amount }),
-    l.main.playground.size_line(size)
-  ]);
-
-  function localeHref(locale: Locale) {
-    return linguini.localizeHref('/', locale);
-  }
-
-  function localeLabel(locale: Locale) {
-    return locale === 'pt-BR' ? 'PT-BR' : locale.toUpperCase();
-  }
-
-  function chooseLocaleFromSelect(event: Event) {
-    chooseLocale((event.currentTarget as HTMLSelectElement).value as Locale);
-  }
-
-  async function chooseLocale(locale: Locale) {
-    await setLocale(locale);
-  }
 </script>
 
 <svelte:head>
@@ -138,298 +32,154 @@
   <meta name="description" content={l.main.hero.copy} />
 </svelte:head>
 
-<div class="grain"></div>
+{#snippet brand()}
+  <a href="#top" class="brand">
+    <img src="{base}/icons/favicon.svg" alt="" width="40" height="40" />
+    {l.main.hero.title}
+  </a>
+{/snippet}
 
-<main class="relative overflow-visible">
-  <nav class="sticky top-0 z-50 border-b border-border/70 bg-background/90 backdrop-blur-xl">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-8 sm:py-4">
-    <a href={localizedRoot} class="flex min-w-0 items-center gap-2.5 font-semibold tracking-normal sm:gap-3">
-      <span class="brand-nav-mark">
-        <img src={`${base}/icons/favicon.svg`} alt="linguini logo" />
-      </span>
-      <span class="truncate text-base tracking-[0.18em] sm:text-lg sm:tracking-[0.28em]">{heroTitle.toUpperCase()}</span>
-    </a>
-
-    <div class="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
-      {#each nav as item (item.id)}
-        <a href={`#${item.id}`} class="transition hover:text-foreground">{item.label}</a>
-      {/each}
-    </div>
-
-    <div class="locale-nav flex shrink-0 items-center">
-      <label for="locale-select" class="locale-label px-2 text-xs text-muted-foreground sm:px-3">{l.main.nav.locale_label}</label>
-      <select
-        id="locale-select"
-        class="locale-select sm:hidden"
-        aria-label={l.main.nav.locale_label}
-        value={linguini.locale}
-        onchange={chooseLocaleFromSelect}
-      >
-        {#each locales as item (item)}
-          <option value={item}>{localeLabel(item)}</option>
-        {/each}
-      </select>
-      <div class="locale-links hidden items-center sm:flex">
-        {#each locales as item (item)}
-          <a
-            href={localeHref(item)}
-            aria-current={linguini.locale === item ? 'page' : undefined}
-            data-linguini-no-localize
-            class={[
-              'flex h-8 cursor-pointer appearance-none items-center bg-transparent px-2.5 text-xs font-medium transition sm:px-3 sm:text-sm',
-              linguini.locale === item
-                ? 'text-primary'
-                : 'text-muted-foreground hover:text-foreground'
-            ]}
-            onclick={(event) => {
-              event.preventDefault();
-              chooseLocale(item);
-            }}
-          >
-            {localeLabel(item)}
-          </a>
-        {/each}
-      </div>
-    </div>
-    </div>
+<header id="top" class="frame">
+  {@render brand()}
+  <nav>
+    <a href="#codegen">{l.main.site.how}</a>
+    <a href="#web">SvelteKit</a>
   </nav>
+  <div class="tools">
+    <a href={repo}>GitHub <ArrowUpRight size={16}/></a>
+    <LocaleMenu label={l.main.site.switch_language}/>
+  </div>
+</header>
 
-  <section class="hero-shell mx-auto min-h-[calc(100vh-4.5rem)] max-w-7xl px-5 pb-20 pt-10 sm:px-8 lg:pt-14">
-    <svg class="brand-waves" viewBox="0 0 1400 390" aria-hidden="true">
-      <path d="M-80 76C92 72 156 162 323 154C486 147 528 82 686 65C856 47 948 87 1119 66C1267 48 1340 12 1480 -3" />
-      <path d="M-90 151C71 134 158 225 314 225C486 225 531 157 692 134C862 111 952 138 1119 120C1278 103 1349 76 1484 58" />
-      <path d="M-92 285C73 264 176 288 323 237C480 183 545 134 711 142C886 151 991 206 1152 246C1289 280 1362 282 1482 270" />
-      <path d="M-82 340C92 321 179 350 336 300C489 252 563 202 731 216C901 230 997 286 1165 322C1300 351 1373 344 1480 323" />
-    </svg>
-
-    <div class="brand-stage">
-      <div class="brand-panel">
-        <div class="brand-icon" aria-hidden="true">
-          <img src={`${base}/icons/favicon.svg`} alt="linguini logo" />
-        </div>
-
-        <div class="brand-copy">
-          <h1>{l.main.hero.title}</h1>
-          <p class="brand-subtitle">{l.main.hero.tagline}</p>
-        </div>
-      </div>
-
-      <div class="brand-code-card">
-        <div class="mb-3 flex items-center justify-between gap-3 border-b border-border/70 pb-3">
-          <span class="font-mono text-xs text-muted-foreground">linguini/locale/main/en.lgl</span>
-        </div>
-        <CodeBlock html={data.codeBlocks.heroLocale} />
+<main class="frame">
+  <section class="hero">
+    <div class="pitch">
+      <img src="{base}/fork.svg" class="fork" width="216" height="78" alt="" />
+      <h1>{l.main.hero.tagline}</h1>
+      <p>{l.main.hero.copy}</p>
+      <div class="actions">
+        <Button href={docs + 'getting-started.md'}>{l.main.hero.primary_cta} <ArrowRight size={17}/></Button>
+        <a href="#playground">{l.main.playground.kicker} <ChevronDown size={16}/></a>
       </div>
     </div>
 
-    <div class="hero-explain">
-      <div>
-        <div class="term-line">
-          <span>{l.main.hero.term}</span>
-          <b>{l.main.hero.term_kind}</b>
-          <p>{l.main.hero.term_hint}</p>
-        </div>
-        <p class="explain-copy">{l.main.hero.intro}</p>
+    <div class="editor">
+      <div class="file">
+        <span><b>TS</b> cart.ts</span>
+        <span class="live">{l.main.playground.kicker}</span>
       </div>
+      <code class="call"><span>import</span> {'{ l }'} <span>from</span> <em>'$linguini'</em>;<br/>
+        l.main.playground.<strong>cart_summary</strong>(<i>{count}</i>, <em>'{fruit}'</em>);</code>
 
-      <div class="mt-8 flex flex-col gap-3 sm:flex-row lg:mt-0">
-        <Button href="https://github.com/antepodeum/Linguini/blob/main/docs/getting-started.md">
-          {l.main.hero.primary_cta}
-          <ArrowRight size={17} />
-        </Button>
-        <Button href="https://github.com/antepodeum/Linguini" variant="secondary">
-          <Code2 size={17} />
-          {l.main.hero.secondary_cta}
-        </Button>
-        <Button
-          href="https://marketplace.visualstudio.com/items?itemName=antepod.linguini-vscode"
-          variant="secondary"
-          rel="external noopener"
-        >
-          <VscodeIcon width="17" height="17" />
-          VS Code
-        </Button>
-        <Button
-          href="https://open-vsx.org/extension/antepod/linguini-vscode"
-          variant="ghost"
-          rel="external noopener"
-        >
-          <VscodiumIcon width="17" height="17" />
-          Open VSX
-        </Button>
-      </div>
-    </div>
-  </section>
-
-  <section id="why" class="border-y border-border/80 bg-muted/20">
-    <div class="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-      <header class="section-heading">
-        <p>01</p>
-        <h2>{l.main.nav.why}</h2>
-      </header>
-      <h3 class="mt-8 max-w-3xl font-serif text-4xl font-semibold leading-tight sm:text-5xl">{l.main.hero.tagline}</h3>
-      <p class="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">{l.main.hero.intro}</p>
-    </div>
-  </section>
-
-  <section id="codegen" class="mx-auto max-w-7xl px-5 py-16 sm:px-8">
-    <header class="section-heading mb-8">
-      <p>02</p>
-      <h2>{l.main.nav.codegen}</h2>
-    </header>
-    <div class="mb-10">
-      <p class="text-sm font-semibold uppercase tracking-wide text-primary">{l.main.codegen.kicker}</p>
-      <h3 class="mt-3 max-w-3xl font-serif text-4xl font-semibold leading-tight sm:text-5xl">{l.main.codegen.title}</h3>
-      <p class="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">{codegenIntroduction()}</p>
-    </div>
-
-    <div class="pipeline">
-      <article class="pipeline-panel">
-        <p class="pipeline-label">schema (/linguini/schema/main.lgs)</p>
-        <CodeBlock html={data.codeBlocks.schema} />
-      </article>
-
-      <article class="pipeline-panel">
-        <p class="pipeline-label">locale (/linguini/locale/main/en.lgl)</p>
-        <CodeBlock html={data.codeBlocks.locale} />
-      </article>
-
-      <article class="pipeline-panel pipeline-panel-output">
-        <p class="pipeline-label">SvelteKit (/src/+page.svelte)</p>
-        <CodeBlock html={data.codeBlocks.sveltekit} />
-      </article>
-    </div>
-
-    <div class="grid gap-4 lg:grid-cols-2">
-      {#each shippedTargets as target (target.title)}
-        {@const Icon = target.icon}
-        <article class="group rounded-2xl border border-border bg-muted/25 p-6 transition hover:border-primary/30 hover:bg-muted/40">
-          <div class="mb-5 flex items-start justify-between gap-4">
-            <span class="flex h-12 w-12 items-center justify-center">
-              <Icon width="40" height="40" />
-            </span>
+      <div class="preview">
+        <div class="result">
+          <div class="fruit"><FruitIcon {fruit}/></div>
+          <div>
+            <span class="caption">{l.main.site.output} · {linguini.locale}</span>
+            <output aria-live="polite">{l.main.playground.cart_summary(count, fruit)}</output>
           </div>
-          <h3 class="text-xl font-semibold">{target.title}</h3>
-          <p class="mt-3 leading-7 text-muted-foreground">{target.description}</p>
-        </article>
-      {/each}
+        </div>
+        <div class="controls">
+          <div>
+            <label for="quantity">{l.main.playground.count_label}</label>
+            <div class="stepper">
+              <button aria-label={'−1 ' + l.main.playground.count_label} disabled={!count} onclick={() => quantity = count - 1}><Minus size={16}/></button>
+              <input id="quantity" type="number" min="0" max="999" bind:value={quantity} onblur={() => quantity = count} />
+              <button aria-label={'+1 ' + l.main.playground.count_label} disabled={count >= 999} onclick={() => quantity = count + 1}><Plus size={16}/></button>
+            </div>
+          </div>
+          <label>{l.main.playground.fruit_label}
+            <select bind:value={fruit}>
+              <option value="apple">{l.main.playground.fruit_apple_label}</option>
+              <option value="pear">{l.main.playground.fruit_pear_label}</option>
+              <option value="orange">{l.main.playground.fruit_orange_label}</option>
+            </select>
+          </label>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <div class="mt-10 planned-strip">
-      <p class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{l.main.codegen.planned_title}</p>
-      <p class="mt-2 max-w-3xl text-sm text-muted-foreground">{l.main.codegen.planned_intro}</p>
-      <div class="planned-icons" aria-label={l.main.codegen.planned_title}>
-        {#each plannedTargets as target, index (target.label)}
-          {@const Icon = target.icon}
-          <span
-            class="planned-icon"
-            title={target.label}
-            aria-label={target.label}
-            style:z-index={plannedTargets.length - index}
-          >
-            <Icon width="34" height="34" />
-          </span>
+  <section id="codegen" class="split">
+    <div>
+      <div class="caption">{l.main.site.how}</div>
+      <h2>{l.main.codegen.title}</h2>
+      <p>{codegenIntroduction()}</p>
+      <h3>{l.main.codegen.ts_title}</h3>
+      <p>{l.main.codegen.ts_desc}</p>
+      <h3>{l.main.codegen.svelte_title}</h3>
+      <p>{l.main.codegen.svelte_desc}</p>
+      <h3>{l.main.codegen.planned_title}</h3>
+      <p>Rust · Kotlin · Swift · Go · Python · C#</p>
+    </div>
+    <div class="editor">
+      <div class="switches">
+        {#each Object.entries(files) as [key, name] (key)}
+          <button aria-pressed={file === key} onclick={() => file = key as keyof typeof files}>{name}</button>
         {/each}
       </div>
+      <CodeBlock html={data.codeBlocks[file]} />
     </div>
   </section>
 
-  <section id="web" class="border-t border-border/80">
-    <div class="mx-auto max-w-7xl px-5 py-16 sm:px-8">
-      <header class="section-heading mb-8">
-        <p>03</p>
-        <h2>{l.main.nav.web}</h2>
-      </header>
-      <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <p class="text-sm font-semibold uppercase tracking-wide text-primary">{l.main.web.kicker}</p>
-          <h3 class="mt-3 font-serif text-4xl font-semibold sm:text-5xl">{l.main.web.title}</h3>
-          <p class="mt-4 max-w-3xl text-lg leading-8 text-muted-foreground">{l.main.web.intro}</p>
-        </div>
-        <Button href="https://github.com/antepodeum/Linguini/blob/main/docs/web-sveltekit.md" variant="ghost">
-          {l.main.hero.primary_cta}
-          <ArrowRight size={17} />
-        </Button>
+  <section id="playground" class="split">
+    <div>
+      <div class="caption">{l.main.playground.kicker}</div>
+      <h2>{l.main.site.one_call}</h2>
+      <p>{l.main.site.adjust}</p>
+      <div class="fields">
+        <label>{l.main.playground.size_label}
+          <select bind:value={size}>
+            <option value="small">{l.main.playground.size_small_label}</option>
+            <option value="big">{l.main.playground.size_big_label}</option>
+          </select>
+        </label>
+        <label>{l.main.playground.amount_label}<input type="number" step="0.01" bind:value={price}/></label>
+        <label>{l.main.playground.date_label}<input type="date" min="0001-01-01" max="9999-12-31" bind:value={date}/></label>
       </div>
-
-      <div class="web-grid">
-        <article>
-          <p>01</p>
-          <h3>{l.main.web.routing}</h3>
-        </article>
-        <article>
-          <p>02</p>
-          <h3>{l.main.web.cookie}</h3>
-        </article>
-        <article>
-          <p>03</p>
-          <h3>{l.main.web.fallback}</h3>
-        </article>
-        <article>
-          <p>04</p>
-          <h3>{l.main.web.reactivity}</h3>
-        </article>
-        <article>
-          <p>05</p>
-          <h3>{l.main.web.links}</h3>
-        </article>
-      </div>
+    </div>
+    <div class="examples" aria-live="polite">
+      {#if date}
+        <p>{l.main.playground.sentence({ fruit, size, count, amount, date })}</p>
+      {/if}
+      <ul>
+        <li>{l.main.playground.size_line(size)}</li>
+        <li>{l.main.playground.number_format({ value: amount })}</li>
+        <li>{l.main.playground.currency_format(amount)}</li>
+        {#if date}
+          <li>{l.main.playground.date_format({ date })}</li>
+          <li>{l.main.playground.override_format({ date, amount })}</li>
+        {/if}
+      </ul>
     </div>
   </section>
 
-  <section class="border-t border-border bg-muted/30 px-5 py-16 sm:px-8">
-    <div class="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-      <div>
-        <p class="text-sm font-semibold uppercase tracking-wide text-primary">{l.main.playground.kicker}</p>
-        <h3 class="mt-3 font-serif text-4xl font-semibold sm:text-5xl">{l.main.playground.title}</h3>
-        <div class="mt-8 grid gap-3 text-sm text-muted-foreground">
-          <p class="flex items-center gap-2"><Route size={16} class="text-primary" /> {l.main.playground.route_label}: {localizedRoot}</p>
-          <p class="flex items-center gap-2"><Cookie size={16} class="text-primary" /> {l.main.playground.cookie_label}: LINGUINI_SITE_LOCALE={linguini.locale}</p>
-        </div>
-      </div>
-
-      <div class="grid gap-4">
-        <div class="grid gap-3 rounded-3xl border border-border bg-background/50 p-5 sm:grid-cols-2 lg:grid-cols-3">
-          <label class="grid gap-2 text-sm">
-            {l.main.playground.count_label}
-            <input class="rounded-2xl border border-border bg-muted/40 px-3 py-2 text-foreground" type="number" min="0" bind:value={count} />
-          </label>
-          <label class="grid gap-2 text-sm">
-            {l.main.playground.fruit_label}
-            <select class="rounded-2xl border border-border bg-muted/40 px-3 py-2 text-foreground" bind:value={fruit}>
-              {#each fruitOptions as option (option.value)}
-                <option value={option.value}>{option.label}</option>
-              {/each}
-            </select>
-          </label>
-          <label class="grid gap-2 text-sm">
-            {l.main.playground.size_label}
-            <select class="rounded-2xl border border-border bg-muted/40 px-3 py-2 text-foreground" bind:value={size}>
-              {#each sizeOptions as option (option.value)}
-                <option value={option.value}>{option.label}</option>
-              {/each}
-            </select>
-          </label>
-          <label class="grid gap-2 text-sm">
-            {l.main.playground.amount_label}
-            <input class="rounded-2xl border border-border bg-muted/40 px-3 py-2 text-foreground" type="number" step="0.01" bind:value={amount} />
-          </label>
-          <label class="grid gap-2 text-sm">
-            {l.main.playground.date_label}
-            <input class="rounded-2xl border border-border bg-muted/40 px-3 py-2 text-foreground" type="date" bind:value={dateInput} />
-          </label>
-        </div>
-
-        <div class="rounded-3xl border border-border bg-background/50 p-5">
-          <p class="mb-4 text-sm uppercase tracking-wide text-muted-foreground">{l.main.playground.localized_path_label}</p>
-          <p class="mb-6 font-mono text-sm text-primary">{localizedRoot}</p>
-          <div class="grid gap-3">
-            {#each playgroundLines as line (line)}
-              <p class="px-1 py-1 text-foreground">{line}</p>
-            {/each}
-          </div>
-        </div>
+  <section id="web" class="split">
+    <div>
+      <div class="caption">{l.main.web.kicker}</div>
+      <h2>{l.main.web.title}</h2>
+      <a class="guide" href={docs + 'web-sveltekit.md'}>{l.main.hero.primary_cta} <ArrowUpRight size={17}/></a>
+    </div>
+    <div>
+      <p>{l.main.web.intro}</p>
+      <ul>
+        <li>{l.main.web.routing}</li>
+        <li>{l.main.web.cookie}</li>
+        <li>{l.main.web.fallback}</li>
+        <li>{l.main.web.reactivity}</li>
+        <li>{l.main.web.links}</li>
+      </ul>
+      <div class="metadata">
+        <span>{l.main.playground.localized_path_label} <code>{linguini.localizeHref('/')}</code></span>
+        <span>{l.main.playground.cookie_label} <code>LINGUINI_SITE_LOCALE={linguini.locale}</code></span>
       </div>
     </div>
   </section>
 </main>
+
+<footer class="frame">
+  {@render brand()}
+  <a href="https://marketplace.visualstudio.com/items?itemName=antepod.linguini-vscode">VS Code <ArrowUpRight size={15}/></a>
+  <a href="https://open-vsx.org/extension/antepod/linguini-vscode">Open VSX <ArrowUpRight size={15}/></a>
+  <a href={repo}>GitHub <ArrowUpRight size={15}/></a>
+</footer>

@@ -73,8 +73,8 @@ nav {
 hero {
   eyebrow = Typisierte Lokalisierung für Produktteams
   title = Linguini
-  tagline = Internationalisierung für uns alle
-  copy = Typisierte Lokalisierung mit kompilierten Nachrichten und CLDR-Formatierung sowie wiederverwendbaren Web- und Framework-Adaptern.
+  tagline = Typisiert und übersetzt.
+  copy = Jede Sprache hat ihre eigene Grammatik. Linguini kompiliert Übersetzungen in typisierte Funktionen und lädt nur die Texte der jeweiligen Seite.
   term = /lɪŋˈɡwiːni/
   term_kind = NOMEN
   term_hint = lange, schmale Pastabänder
@@ -141,4 +141,23 @@ playground {
   override_format = Locale override: {amount @number} / {date @date(style = "long")}
 
   size_line = {size_form_label}: {SizeWord(size)}
+}
+
+site {
+  benchmarks = Benchmarks
+  how = Funktionsweise
+  one_call = Ein Aufruf für alle Sprachen.
+  adjust = Ändere die Werte und vergleiche Grammatik, Zahlen und Datumsangaben je nach Sprache.
+  cost = Aufwand für Übersetzungen
+  samples = Englische Texte pro Seite
+  pages = Andere Seiten
+  languages = Andere Sprachen
+  renders = 250 Durchläufe
+  scoped = Auswahl
+  all = Alle Texte
+  method = Methode und Code
+  explanation = Kleinere Werte sind besser. Alle Varianten liefern denselben Text. Die Zeit ist der Median von sieben Durchläufen in Node nach der Aufwärmphase.
+  native = Reines JavaScript
+  output = Ausgabe
+  switch_language = Sprache ändern
 }

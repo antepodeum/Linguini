@@ -85,3 +85,22 @@ playground {
   override_format(amount: Money, date: ShortDate)
   size_line(size: Size)
 }
+
+site {
+  benchmarks
+  how
+  one_call
+  adjust
+  cost
+  samples
+  pages
+  languages
+  renders
+  scoped
+  all
+  method
+  explanation
+  native
+  output
+  switch_language
+}

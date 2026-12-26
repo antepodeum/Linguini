@@ -46,8 +46,8 @@ nav {
 hero {
   eyebrow = Typed localization for product teams
   title = Linguini
-  tagline = Internationalization for the rest of us
-  copy = Typed localization with compiled messages and CLDR formatting, plus reusable web and framework adapters.
+  tagline = Type-safe i18n, compiled.
+  copy = Write translations in their own grammar. Linguini turns them into typed functions and ships only the messages each page uses.
   term = /lɪŋˈɡwiːni/
   term_kind = NOUN
   term_hint = long, narrow ribbons of pasta
@@ -109,11 +109,11 @@ playground {
   sentence = Delivered {count} {SizeWord(size)} {fruit.nom(count)}. Total {amount}; ship date {date}.
   cart_summary = {fn(fruit, Plural(count)) {
     apple {
-      one => Cart has {count} {fruit.nom(count)}
+      one   => Cart has {count} {fruit.nom(count)}
       other => Cart has {count} {fruit.nom(count)}
     }
     _ {
-      one => Cart has {count} {fruit.nom(count)}
+      one   => Cart has {count} {fruit.nom(count)}
       other => Cart has {count} {fruit.nom(count)}
     }
   }}
@@ -124,6 +124,25 @@ playground {
 
   size_line = {fn(size, label: SizeWord(size)) {
     small => {size_form_label}: {label}
-    _ => {size_form_label}: {label}
+    _     => {size_form_label}: {label}
   }}
+}
+
+site {
+  benchmarks = Benchmarks
+  how = How it works
+  one_call = One call, every language.
+  adjust = Change the inputs to see how agreement, numbers and dates follow the active locale.
+  cost = Translation cost
+  samples = English messages per page
+  pages = Other pages
+  languages = Other locales
+  renders = 250 renders
+  scoped = Scoped
+  all = All resources
+  method = Method and source
+  explanation = Smaller values are better. Each build renders the same text. Timing is the median of seven warm runs in Node.
+  native = Plain JavaScript
+  output = Output
+  switch_language = Change language
 }

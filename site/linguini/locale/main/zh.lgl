@@ -43,8 +43,8 @@ nav {
 hero {
   eyebrow = 面向产品团队的类型化本地化
   title = Linguini
-  tagline = 为每个人而做的国际化
-  copy = 类型安全的本地化：编译消息与 CLDR 格式化，并提供可复用的 Web 和框架适配器。
+  tagline = 编译时类型安全的国际化。
+  copy = 按每种语言的语法编写译文。Linguini 将译文编译成类型安全的函数，每个页面只加载所需的消息。
   term = /lɪŋˈɡwiːni/
   term_kind = 名词
   term_hint = 细长扁平的意式面
@@ -111,4 +111,23 @@ playground {
   override_format = Locale override: {amount @number} / {date @date(style = "long")}
 
   size_line = {size_form_label}: {SizeWord(size)}
+}
+
+site {
+  benchmarks = 基准测试
+  how = 工作原理
+  one_call = 一次调用，多种语言。
+  adjust = 调整参数，查看不同语言的语法、数字和日期格式。
+  cost = 翻译的成本
+  samples = 每页英文消息数
+  pages = 其他页面
+  languages = 其他语言
+  renders = 渲染 250 次
+  scoped = 按需
+  all = 全部
+  method = 方法与源码
+  explanation = 数值越小越好。各版本输出相同的文本。耗时取 Node 预热后七轮测试的中位数。
+  native = 原生 JavaScript
+  output = 输出
+  switch_language = 切换语言
 }
