@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Rust plural parsing
+
+`PluralRules::category_for` and `CompiledPluralRules::category_for` return
+`PluralParseError` on invalid input. Use `error.kind` and `error.offset` for diagnostics,
+or `error.to_string()` where a string is required. Offsets count bytes from the start
+of the input. Plural rules reject missing clauses and descending ranges.
+
 ## Cookie writes
 
 Pass `CookieWriteOptions` to `serializeLocaleCookie` and `persistLocaleCookie`.

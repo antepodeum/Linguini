@@ -104,6 +104,7 @@ pub struct Range {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PluralParseError {
     pub kind: PluralParseErrorKind,
+    /// Byte offset in the original input, including leading whitespace.
     pub offset: usize,
     pub message: String,
 }
@@ -126,46 +127,39 @@ impl Display for PluralParseError {
 impl std::error::Error for PluralParseError {}
 
 pub fn parse_plural_rule(source: &str) -> Result<PluralRule, PluralParseError> {
-    let rule = source.split('@').next().unwrap_or(source).trim();
-    if rule.is_empty() {
-        return Ok(PluralRule { conditions: vec![] });
-    }
-
+    let rule = source.split_once('@').map_or(source, |(rule, _)| rule);
+    let mut cursor = Cursor::new(rule);
     let mut conditions = Vec::new();
-    for condition in split_keyword(rule, "or") {
-        let mut relations = Vec::new();
-        for relation in split_keyword(condition, "and") {
-            relations.push(parse_relation(relation.trim())?);
+    if cursor.peek().is_some() {
+        loop {
+            let mut relations = vec![parse_relation(&mut cursor)?];
+            while cursor.consume("and") {
+                relations.push(parse_relation(&mut cursor)?);
+            }
+            conditions.push(Condition { relations });
+            if !cursor.consume("or") {
+                break;
+            }
         }
-        conditions.push(Condition { relations });
     }
-
+    if let Some(token) = cursor.peek() {
+        return Err(cursor.error(format!("unexpected token `{token}`")));
+    }
     Ok(PluralRule { conditions })
 }
 
-fn parse_relation(source: &str) -> Result<Relation, PluralParseError> {
-    let tokens = tokenize(source);
-    let mut cursor = Cursor::new(tokens);
-    let expression = parse_operand_expression(&mut cursor)?;
-    let operator = parse_operator(&mut cursor)?;
-    let ranges = parse_range_list(&mut cursor)?;
-
-    if cursor.peek().is_some() {
-        return Err(error(format!(
-            "unexpected token `{}`",
-            cursor.peek().unwrap()
-        )));
-    }
-
+fn parse_relation(cursor: &mut Cursor<'_>) -> Result<Relation, PluralParseError> {
     Ok(Relation {
-        expression,
-        operator,
-        ranges,
+        expression: parse_operand_expression(cursor)?,
+        operator: parse_operator(cursor)?,
+        ranges: parse_range_list(cursor)?,
     })
 }
 
-fn parse_operand_expression(cursor: &mut Cursor) -> Result<OperandExpression, PluralParseError> {
-    let operand = match cursor.next().as_deref() {
+fn parse_operand_expression(
+    cursor: &mut Cursor<'_>,
+) -> Result<OperandExpression, PluralParseError> {
+    let operand = match cursor.peek() {
         Some("n") => Operand::N,
         Some("i") => Operand::I,
         Some("v") => Operand::V,
@@ -174,12 +168,13 @@ fn parse_operand_expression(cursor: &mut Cursor) -> Result<OperandExpression, Pl
         Some("t") => Operand::T,
         Some("c") => Operand::C,
         Some("e") => Operand::E,
-        Some(token) => return Err(error(format!("expected plural operand, got `{token}`"))),
-        None => return Err(error("expected plural operand")),
+        Some(token) => return Err(cursor.error(format!("expected plural operand, got `{token}`"))),
+        None => return Err(cursor.error("expected plural operand")),
     };
 
+    cursor.advance();
     let modulo = if cursor.consume("%") || cursor.consume("mod") {
-        Some(parse_number(cursor.next().as_deref())?)
+        Some(cursor.number()?)
     } else {
         None
     };
@@ -187,8 +182,15 @@ fn parse_operand_expression(cursor: &mut Cursor) -> Result<OperandExpression, Pl
     Ok(OperandExpression { operand, modulo })
 }
 
-fn parse_operator(cursor: &mut Cursor) -> Result<RelationOperator, PluralParseError> {
-    if cursor.consume("=") || cursor.consume("is") {
+fn parse_operator(cursor: &mut Cursor<'_>) -> Result<RelationOperator, PluralParseError> {
+    if cursor.consume("is") {
+        return Ok(if cursor.consume("not") {
+            RelationOperator::NotEqual
+        } else {
+            RelationOperator::Equal
+        });
+    }
+    if cursor.consume("=") {
         return Ok(RelationOperator::Equal);
     }
 
@@ -206,7 +208,7 @@ fn parse_operator(cursor: &mut Cursor) -> Result<RelationOperator, PluralParseEr
         if cursor.consume("within") {
             return Ok(RelationOperator::NotWithin);
         }
-        return Err(error("expected relation operator after `not`"));
+        return Err(cursor.error("expected relation operator after `not`"));
     }
 
     if cursor.consume("in") {
@@ -217,15 +219,24 @@ fn parse_operator(cursor: &mut Cursor) -> Result<RelationOperator, PluralParseEr
         return Ok(RelationOperator::Within);
     }
 
-    Err(error("expected relation operator"))
+    Err(cursor.error("expected relation operator"))
 }
 
-fn parse_range_list(cursor: &mut Cursor) -> Result<RangeList, PluralParseError> {
+fn parse_range_list(cursor: &mut Cursor<'_>) -> Result<RangeList, PluralParseError> {
     let mut ranges = Vec::new();
     loop {
-        let start = parse_number(cursor.next().as_deref())?;
+        let start = cursor.number()?;
         let end = if cursor.consume("..") {
-            parse_number(cursor.next().as_deref())?
+            let offset = cursor.offset();
+            let end = cursor.number()?;
+            if end < start {
+                return Err(error_at(
+                    PluralParseErrorKind::InvalidRule,
+                    offset,
+                    "range end precedes start",
+                ));
+            }
+            end
         } else {
             start
         };
@@ -237,79 +248,6 @@ fn parse_range_list(cursor: &mut Cursor) -> Result<RangeList, PluralParseError> 
     }
 
     Ok(RangeList { ranges })
-}
-
-fn split_keyword<'a>(source: &'a str, keyword: &str) -> Vec<&'a str> {
-    let mut parts = Vec::new();
-    let mut start = 0;
-    let mut index = 0;
-
-    while let Some(relative) = source[index..].find(keyword) {
-        let absolute = index + relative;
-        let before = source[..absolute].chars().last();
-        let after = source[absolute + keyword.len()..].chars().next();
-        let bounded_before = before.is_none_or(char::is_whitespace);
-        let bounded_after = after.is_none_or(char::is_whitespace);
-
-        if bounded_before && bounded_after {
-            parts.push(source[start..absolute].trim());
-            start = absolute + keyword.len();
-        }
-
-        index = absolute + keyword.len();
-    }
-
-    parts.push(source[start..].trim());
-    parts.into_iter().filter(|part| !part.is_empty()).collect()
-}
-
-fn tokenize(source: &str) -> Vec<String> {
-    let mut tokens = Vec::new();
-    let mut current = String::new();
-    let mut chars = source.chars().peekable();
-
-    while let Some(character) = chars.next() {
-        match character {
-            ' ' | '\t' | '\n' | '\r' => push_current(&mut tokens, &mut current),
-            ',' | '%' | '=' => {
-                push_current(&mut tokens, &mut current);
-                tokens.push(character.to_string());
-            }
-            '!' if chars.peek() == Some(&'=') => {
-                chars.next();
-                push_current(&mut tokens, &mut current);
-                tokens.push("!=".to_owned());
-            }
-            '.' if chars.peek() == Some(&'.') => {
-                chars.next();
-                push_current(&mut tokens, &mut current);
-                tokens.push("..".to_owned());
-            }
-            _ => current.push(character),
-        }
-    }
-
-    push_current(&mut tokens, &mut current);
-    tokens
-}
-
-fn push_current(tokens: &mut Vec<String>, current: &mut String) {
-    if !current.is_empty() {
-        tokens.push(std::mem::take(current));
-    }
-}
-
-fn parse_number(value: Option<&str>) -> Result<u64, PluralParseError> {
-    let Some(value) = value else {
-        return Err(error("expected number"));
-    };
-    value
-        .parse()
-        .map_err(|_| error(format!("expected number, got `{value}`")))
-}
-
-pub(crate) fn error(message: impl Into<String>) -> PluralParseError {
-    error_at(PluralParseErrorKind::InvalidRule, 0, message)
 }
 
 pub(crate) fn error_at(
@@ -324,35 +262,75 @@ pub(crate) fn error_at(
     }
 }
 
-struct Cursor {
-    tokens: Vec<String>,
-    index: usize,
+struct Cursor<'a> {
+    len: usize,
+    rest: &'a str,
+    token: Option<&'a str>,
 }
 
-impl Cursor {
-    fn new(tokens: Vec<String>) -> Self {
-        Self { tokens, index: 0 }
-    }
-
-    fn peek(&self) -> Option<&str> {
-        self.tokens.get(self.index).map(String::as_str)
-    }
-
-    fn next(&mut self) -> Option<String> {
-        let value = self.tokens.get(self.index).cloned();
-        if value.is_some() {
-            self.index += 1;
+impl<'a> Cursor<'a> {
+    fn new(rule: &'a str) -> Self {
+        let rest = rule.trim_start();
+        Self {
+            len: rule.len(),
+            rest,
+            token: Self::first_token(rest),
         }
-        value
+    }
+
+    fn offset(&self) -> usize {
+        self.len - self.rest.len()
+    }
+
+    fn error(&self, message: impl Into<String>) -> PluralParseError {
+        error_at(PluralParseErrorKind::InvalidRule, self.offset(), message)
+    }
+
+    fn peek(&self) -> Option<&'a str> {
+        self.token
+    }
+
+    fn first_token(rest: &'a str) -> Option<&'a str> {
+        let len = match rest.as_bytes() {
+            [] => return None,
+            [b'!', b'=', ..] | [b'.', b'.', ..] => 2,
+            [b',' | b'%' | b'=' | b'!' | b'.', ..] => 1,
+            _ => rest
+                .find(|c: char| c.is_whitespace() || matches!(c, ',' | '%' | '=' | '!' | '.'))
+                .unwrap_or(rest.len()),
+        };
+        Some(&rest[..len])
+    }
+
+    fn advance(&mut self) {
+        if let Some(token) = self.peek() {
+            self.rest = self.rest[token.len()..].trim_start();
+            self.token = Self::first_token(self.rest);
+        }
     }
 
     fn consume(&mut self, expected: &str) -> bool {
-        if self.peek() == Some(expected) {
-            self.index += 1;
-            true
-        } else {
-            false
+        if self.peek() != Some(expected) {
+            return false;
         }
+        self.advance();
+        true
+    }
+
+    fn number(&mut self) -> Result<u64, PluralParseError> {
+        let token = self.peek().ok_or_else(|| self.error("expected number"))?;
+        if !token.bytes().all(|byte| byte.is_ascii_digit()) {
+            return Err(self.error(format!("expected number, got `{token}`")));
+        }
+        let value = token.parse().map_err(|_| {
+            error_at(
+                PluralParseErrorKind::NumericOverflow,
+                self.offset(),
+                "plural rule number exceeds u64",
+            )
+        })?;
+        self.advance();
+        Ok(value)
     }
 }
 
@@ -407,6 +385,48 @@ mod tests {
             rule.conditions[0].relations[1].operator,
             RelationOperator::NotWithin
         );
+    }
+
+    #[test]
+    fn reports_rule_byte_offsets_and_rejects_empty_clauses() {
+        for marked in [
+            "  |or i=1",
+            "i=1 and |",
+            "i=1 or |@integer 1",
+            "i=1 or |or v=0",
+            "i=1 and |and v=0",
+            "i=1 or n % |x = 2",
+            "  n |! 2",
+            "n not |other 3",
+            "v = 1, |",
+            "n within 3..|",
+            "n in 3..|2",
+            "n = |+1",
+            "n = 1 |extra",
+            "n = 1 or\u{2003}|я = 2",
+        ] {
+            let (before, after) = marked.split_once('|').unwrap();
+            let err = parse_plural_rule(&format!("{before}{after}")).unwrap_err();
+            assert_eq!(err.kind, PluralParseErrorKind::InvalidRule, "{marked}");
+            assert_eq!(err.offset, before.len(), "{marked}");
+        }
+        for prefix in ["n % ", "i = 1 or v = 2.."] {
+            let err = parse_plural_rule(&format!("{prefix}18446744073709551616")).unwrap_err();
+            assert_eq!(err.kind, PluralParseErrorKind::NumericOverflow);
+            assert_eq!(err.offset, prefix.len());
+        }
+    }
+
+    #[test]
+    fn keeps_conjunction_precedence_and_ignores_samples() {
+        let rule = parse_plural_rule(" n is not 1 and v=0 or i%10=3 @integer 3, 13").unwrap();
+        assert_eq!(
+            rule,
+            parse_plural_rule("n!=1 and v = 0 or i mod 10 = 3").unwrap()
+        );
+        for (input, expected) in [("1", false), ("2", true), ("2.1", false), ("3.1", true)] {
+            assert_eq!(evaluate_plural_rule(&rule, input).unwrap(), expected);
+        }
     }
 
     #[test]

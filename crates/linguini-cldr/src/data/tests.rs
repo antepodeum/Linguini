@@ -80,6 +80,17 @@ fn compiled_plural_rules_need_no_runtime_json() {
 }
 
 #[test]
+fn category_lookup_preserves_operand_error_kind_and_position() {
+    let rules = built_in_plural_rules("en").unwrap();
+    let compiled = compiled_plural_rules("en").unwrap();
+    for sample in ["", "  +-1", "3.1c", "18446744073709551616"] {
+        let expected = PluralOperands::parse(sample).unwrap_err();
+        assert_eq!(rules.category_for(sample).unwrap_err(), expected);
+        assert_eq!(compiled.category_for(sample).unwrap_err(), expected);
+    }
+}
+
+#[test]
 fn compiled_predicates_preserve_exact_plural_operands() {
     let inputs = [
         "0",

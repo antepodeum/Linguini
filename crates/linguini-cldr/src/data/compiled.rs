@@ -14,8 +14,8 @@ use super::{
     NumberPatternPart, PluralCategoryRule, PluralRules, TimeZoneFormatData, WeekData,
 };
 use crate::plural::{
-    CardinalCategory, Condition, Operand, OperandExpression, PluralOperands, PluralRule, Range,
-    RangeList, Relation, RelationOperator,
+    CardinalCategory, Condition, Operand, OperandExpression, PluralOperands, PluralParseError,
+    PluralRule, Range, RangeList, Relation, RelationOperator,
 };
 use crate::{canonicalize_locale, locale_fallback_chain_for, LocaleFallbackComponent};
 
@@ -26,8 +26,8 @@ pub struct CompiledPluralRules {
 }
 
 impl CompiledPluralRules {
-    pub fn category_for(&self, sample: &str) -> Result<&'static str, String> {
-        let operands = PluralOperands::parse(sample).map_err(|error| error.to_string())?;
+    pub fn category_for(&self, sample: &str) -> Result<&'static str, PluralParseError> {
+        let operands = PluralOperands::parse(sample)?;
         Ok(self.category_for_operands(&operands))
     }
 

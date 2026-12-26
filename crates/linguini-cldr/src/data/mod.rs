@@ -4,7 +4,7 @@ mod currency_units;
 mod date_append;
 mod hour_preferences;
 
-use crate::plural::{PluralOperands, PluralRule};
+use crate::plural::{PluralOperands, PluralParseError, PluralRule};
 
 /// The pinned currency and city tables store UTF-8 byte boundaries as big-endian u16s.
 fn indexed_name(names: &'static str, offsets: &[u8], index: usize) -> &'static str {
@@ -47,8 +47,8 @@ pub struct PluralRules {
 }
 
 impl PluralRules {
-    pub fn category_for(&self, sample: &str) -> Result<&str, String> {
-        let operands = PluralOperands::parse(sample).map_err(|error| error.to_string())?;
+    pub fn category_for(&self, sample: &str) -> Result<&str, PluralParseError> {
+        let operands = PluralOperands::parse(sample)?;
         Ok(self.category_for_operands(&operands))
     }
 
