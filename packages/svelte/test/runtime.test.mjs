@@ -29,15 +29,16 @@ test('standalone storage waits for a single loader and only publishes on client 
   Object.defineProperty(globalThis,'window',{configurable:true,value:{}});
   context.after(()=>{if(previous)Object.defineProperty(globalThis,'window',previous);else delete globalThis.window;});
   const store=client.createLocaleStore('en');
-  const gate=Promise.withResolvers();
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
   const dispose=store.registerLocaleLoader(locale=>{
     assert.equal(locale,'fr');
-    return gate.promise;
+    return gate;
   });
   const change=store.prepare('fr').then(store.set);
   await Promise.resolve();
   assert.equal(store.getCurrentLocale(),'en');
-  gate.resolve();
+  release();
   assert.equal(await change,'fr');
   assert.equal(store.getCurrentLocale(),'fr');
   dispose();
