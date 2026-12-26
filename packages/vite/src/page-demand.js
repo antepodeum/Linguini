@@ -1,3 +1,4 @@
+import {literalDemand} from "./literal-demand.js";
 import path from "node:path";
 import { build, version as viteVersion } from "vite";
 import {planDeferredVariants} from './deferred-plan.js';
@@ -27,7 +28,7 @@ export async function pageMessageUsage(context, entries, config, followDeferred 
 export async function pageMessagePlan(context,entries,config) {
   const initial = await analyzePage(context,entries,config,false);
   if (!initial.deferred.some(id => graphHasMessages(context,id))) {
-    return {messages:initial.messages,deferred:[]};
+    return {messages:initial.messages,deferred:[], literals: initial.literals};
   }
   const complete = await analyzePage(context,entries,config,true);
   const deferred = [];
@@ -52,7 +53,9 @@ export async function pageMessagePlan(context,entries,config) {
     throw new Error(`Linguini cannot determine deferred boundaries for ${unmapped.join(', ')}`);
   }
   const prepared = planDeferredVariants(initial,deferred,demands,config);
-  return {messages:initial.messages,deferred:prepared};
+  // An eager record can be called again from a lazy module with different arguments.
+  for (const boundary of deferred) for (const name of boundary.messages) initial.literals.delete(name);
+  return {messages:initial.messages,deferred:prepared,literals:initial.literals};
 }
 
 async function analyzePage(context, entries, config, followDeferred, receivers) {
@@ -190,7 +193,9 @@ async function analyzePage(context, entries, config, followDeferred, receivers) 
       }
     }
   }
-  return {messages:[...used].sort(),deferred:[...deferred].sort(),calls,
+  const literals = !followDeferred && chunks.size === 1 && !receivers
+    ? literalDemand(context.parse(chunks.values().next().value.code), MESSAGE) : new Map();
+  return {literals,messages:[...used].sort(),deferred:[...deferred].sort(),calls,
     boundaries:[...boundaries.values()].sort((left,right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0)};
 }
 

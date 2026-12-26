@@ -1,3 +1,4 @@
+import {pageLiteralPlugin} from "./literal-payloads.js";
 import { createHash } from "node:crypto";
 import path from "node:path";
 import { build, version as viteVersion } from "vite";
@@ -46,9 +47,10 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
   const initialNames = new Map();
   const lazyNames = new Set();
   const cache = new Map();
-  async function compile(names,label) {
-    const key = JSON.stringify(names);
-    if (!cache.has(key)) cache.set(key,await compileClosure(context,names,manifest,config,label));
+  async function compile(names,label,literals = new Map()) {
+    const calls = new Map([...literals].map(([name,args]) => [pageMessageIndex(manifest,name),args]));
+    const key = JSON.stringify([names,[...calls]], (_,value) => value instanceof Map ? [...value] : value);
+    if (!cache.has(key)) cache.set(key,await compileClosure(context,names,manifest,config,label,calls));
     return cache.get(key);
   }
   for (const page of pages) {
@@ -62,7 +64,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     if (fixed) {
       initialNames.set(page.id, usage.messages);
       for (const name of missing) lazyNames.add(name);
-    } else if (usage.messages.length) initial[page.id] = await compile(usage.messages,page.id);
+    } else if (usage.messages.length) initial[page.id] = await compile(usage.messages,page.id,usage.literals);
     const seen = new Set();
     for (const boundary of usage.deferred) {
       for (const {full,parent,remaining} of boundary.remainders ?? []) {
@@ -108,7 +110,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     deferredImports,localeModule:manifest.localeHelper && toVitePath(manifest.localeHelper.file)};
 }
 
-async function compileClosure(context,names,manifest,config,label) {
+async function compileClosure(context,names,manifest,config,label,calls) {
   const locales = Object.create(null);
   const compiled = new Map();
   for (const locale of manifest.effectiveLocales) {
@@ -126,7 +128,7 @@ async function compileClosure(context,names,manifest,config,label) {
       configFile: false,
       root: config.root,
       logLevel: "silent",
-      plugins: [pagePluralPlugin(manifest,names,locale), pageFormPlugin(manifest,names,locale), pageArgumentPlugin(leaves), {
+      plugins: [pageLiteralPlugin(calls), pagePluralPlugin(manifest,names,locale), pageFormPlugin(manifest,names,locale), pageArgumentPlugin(leaves), {
         name: "linguini-page-payload",
         resolveId(id) { if (id === ENTRY) return id; },
         load(id) { if (id === ENTRY) return source; }

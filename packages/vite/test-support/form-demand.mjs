@@ -95,6 +95,21 @@ locale_loading = "dynamic"
       await writeFile(entry, names.map((name,index) => `import {message as m${index}} from "virtual:linguini/message/${Buffer.from(name).toString('hex')}"; export {m${index}};`).join('\n'));
       pages.push({id:'/' + name,entries:[entry]});
     }
+    const consumers = {
+      literal: 'm("pear", n)',
+      named: 'm({count:n,fruit:"pear"})',
+      dynamic: 'm(fruit, n)',
+      varied: '[m("pear", n), m("apple", n)]',
+      escaped: '[m("pear", n), m]',
+      spread: 'm({fruit:"pear", ...options})',
+    };
+    for (const [id, expression] of Object.entries(consumers)) {
+      const entry = path.join(root, 'src', id + '.js');
+      const message = Buffer.from('main.nom').toString('hex');
+      await writeFile(entry, `import {message as m} from "virtual:linguini/message/${message}";
+        export const render = (fruit, n, options) => ${expression};`);
+      pages.push({id:'/' + id, entries:[entry]});
+    }
     await run(compiler, ['build'], {cwd:root});
     const first = await readFile(path.join(root, 'generated/bundler/manifest.json'), 'utf8');
     await run(compiler, ['build'], {cwd:root});
@@ -128,7 +143,21 @@ locale_loading = "dynamic"
     });
     assert.deepEqual(Object.keys(receipt.deferred), []);
     const assets = result.output.filter(item => item.type === 'asset' && item.fileName.endsWith('.js'));
-    assert.equal(assets.length, 16, 'one self-contained payload per page and locale');
+    assert.equal(assets.length, 18, 'one extra specialized closure per locale');
+    for (const page of Object.keys(consumers)) {
+      for (const locale of ['en','fr']) {
+        const {file} = receipt.pages['/' + page][locale];
+        const code = String(assets.find(asset => asset.fileName === file).source);
+        const specialized = page === 'literal' || page === 'named';
+        assert.equal(code.includes('apples'), !specialized, page + '/' + locale);
+        const output = path.join(root, page + '-' + locale + '.js');
+        await writeFile(output, code);
+        const nom = (await import(pathToFileURL(output).href)).messages[names.indexOf('main.nom')];
+        assert.equal(nom('pear', 1), 'pear');
+        assert.equal(nom({count:2,fruit:'pear'}), 'pears');
+        if (!specialized) assert.equal(nom('apple', 2), 'apples');
+      }
+    }
     for (const [page,selected] of selections) {
       for (const locale of ['en','fr']) {
         const ref = receipt.pages['/' + page][locale];
