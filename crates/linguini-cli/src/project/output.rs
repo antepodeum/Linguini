@@ -1,14 +1,13 @@
+mod transaction;
+
 use crate::{CliError, CliResult};
 use std::collections::BTreeSet;
 use std::fs::{self, OpenOptions};
 use std::io::{ErrorKind, Write};
 use std::path::{Component, Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 const MANIFEST_NAME: &str = ".linguini-generated-manifest";
 const MANIFEST_HEADER: &str = "linguini-generated-v1";
-static NEXT_TRANSACTION_ID: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) struct GeneratedFile<'a> {
     pub(crate) path: PathBuf,
@@ -141,22 +140,8 @@ pub(crate) fn replace_owned_files_in_scope(
         return Ok(());
     }
 
-    let transaction = TransactionDir::create(
-        output
-            .path()
-            .parent()
-            .expect("validated output has a parent"),
-    )?;
-    let staged_root = transaction.path().join("new");
-    let backup_root = transaction.path().join("backup");
-    fs::create_dir(&staged_root).map_err(|source| CliError::Io {
-        path: staged_root.clone(),
-        source,
-    })?;
-    fs::create_dir(&backup_root).map_err(|source| CliError::Io {
-        path: backup_root.clone(),
-        source,
-    })?;
+    let transaction = transaction::Transaction::new(output.path())?;
+    let staged_root = transaction.staging();
 
     for file in files {
         if changed_paths.contains(&file.path) {
@@ -167,63 +152,10 @@ pub(crate) fn replace_owned_files_in_scope(
         write_staged_file(&staged_root.join(MANIFEST_NAME), manifest.as_bytes())?;
     }
 
-    let mut backed_up = Vec::new();
-    for relative in &affected {
-        let current = output.path().join(relative);
-        if !path_exists(&current)? {
-            continue;
-        }
-        let backup = backup_root.join(relative);
-        create_parent_directories(&backup)?;
-        if let Err(source) = fs::rename(&current, &backup) {
-            let primary = CliError::Io {
-                path: current,
-                source,
-            };
-            return Err(rollback(
-                output.path(),
-                &backup_root,
-                &[],
-                &backed_up,
-                primary,
-            ));
-        }
-        backed_up.push(relative.clone());
-    }
-
-    let mut installed = Vec::new();
-    let mut install_paths = changed_paths.into_iter().collect::<Vec<_>>();
-    if manifest_changed {
-        install_paths.push(PathBuf::from(MANIFEST_NAME));
-    }
-    for relative in install_paths {
-        let staged = staged_root.join(&relative);
-        let destination = output.path().join(&relative);
-        if let Err(error) = create_parent_directories(&destination) {
-            return Err(rollback(
-                output.path(),
-                &backup_root,
-                &installed,
-                &backed_up,
-                error,
-            ));
-        }
-        if let Err(source) = fs::rename(&staged, &destination) {
-            let primary = CliError::Io {
-                path: destination,
-                source,
-            };
-            return Err(rollback(
-                output.path(),
-                &backup_root,
-                &installed,
-                &backed_up,
-                primary,
-            ));
-        }
-        installed.push(relative);
-    }
-
+    let install = changed_paths
+        .into_iter()
+        .chain(manifest_changed.then(|| PathBuf::from(MANIFEST_NAME)));
+    transaction.commit(affected, install)?;
     prune_empty_owned_directories(output.path(), &old_paths, &new_paths);
     Ok(())
 }
@@ -531,45 +463,6 @@ fn create_parent_directories(path: &Path) -> CliResult<()> {
     Ok(())
 }
 
-fn rollback(
-    output_root: &Path,
-    backup_root: &Path,
-    installed: &[PathBuf],
-    backed_up: &[PathBuf],
-    primary: CliError,
-) -> CliError {
-    let mut failures = Vec::new();
-    for relative in installed.iter().rev() {
-        let path = output_root.join(relative);
-        if let Err(error) = fs::remove_file(&path) {
-            if error.kind() != ErrorKind::NotFound {
-                failures.push(format!("remove {}: {error}", path.display()));
-            }
-        }
-    }
-    for relative in backed_up.iter().rev() {
-        let backup = backup_root.join(relative);
-        let destination = output_root.join(relative);
-        if let Err(error) = create_parent_directories(&destination).and_then(|()| {
-            fs::rename(&backup, &destination).map_err(|source| CliError::Io {
-                path: destination.clone(),
-                source,
-            })
-        }) {
-            failures.push(error.to_string());
-        }
-    }
-
-    if failures.is_empty() {
-        primary
-    } else {
-        CliError::Diagnostics(format!(
-            "{primary}\nrollback also failed:\n{}\n",
-            failures.join("\n")
-        ))
-    }
-}
-
 fn prune_empty_owned_directories(
     output_root: &Path,
     old_paths: &BTreeSet<PathBuf>,
@@ -620,46 +513,6 @@ fn unsafe_generated_path(path: &Path, reason: &str) -> CliError {
         "codegen returned unsafe output path `{}`: {reason}\n",
         path.display()
     ))
-}
-
-struct TransactionDir {
-    path: PathBuf,
-}
-
-impl TransactionDir {
-    fn create(parent: &Path) -> CliResult<Self> {
-        let timestamp = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|duration| duration.as_nanos())
-            .unwrap_or_default();
-
-        for _ in 0..128 {
-            let id = NEXT_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed);
-            let path = parent.join(format!(
-                ".linguini-transaction-{}-{timestamp}-{id}",
-                std::process::id()
-            ));
-            match fs::create_dir(&path) {
-                Ok(()) => return Ok(Self { path }),
-                Err(error) if error.kind() == ErrorKind::AlreadyExists => continue,
-                Err(source) => return Err(CliError::Io { path, source }),
-            }
-        }
-
-        Err(CliError::Diagnostics(
-            "could not allocate a unique Linguini output transaction directory\n".to_owned(),
-        ))
-    }
-
-    fn path(&self) -> &Path {
-        &self.path
-    }
-}
-
-impl Drop for TransactionDir {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.path);
-    }
 }
 
 #[cfg(test)]
