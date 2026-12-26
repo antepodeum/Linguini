@@ -3339,6 +3339,25 @@ Each route loaded one translation file. With scripting disabled, all three
 loaded zero scripts. The two routes with lazy actions still shared a separate
 121-byte module for deferred preparation.
 
+## Fixed locales and partially overlapping actions
+
+In the SvelteKit fixture with one effective locale, the hydrated page went from
+one translation request to zero. The formatter page shared two records with lazy
+actions on a different route. Its measured payload loads and message lookups fell
+from 33 to three, one load and two lookups. Removing the lazy routes left both
+pages with zero translation requests and lookups in live SSR and prerendered
+Chromium sessions. The mixed fixture still loaded one file per additional
+selection and reused the loaded records on repeat.
+
+For two sibling imports with sets `[a, c]` and `[b, c]`, Vite 8 emitted seven
+application chunks both times. The second request after `[a, c]` supplied only
+`[b]`. Reversing the order in a different locale fetched only `[a]` on the second
+request. The extra selection code has a measurable cost for small messages.
+In the linked fixture with three short labels, summed application bytes grew
+by 283 raw, 105 gzip and 108 Brotli. The second payload saved 13 raw, six gzip
+and 13 Brotli. Both paths still needed two requests. The production site's
+disjoint actions ship no partial selection code.
+
 ## Repeated argument keys and bounded plural comparisons
 
 A locale module stores one array per ordered list of parameter names. Two messages

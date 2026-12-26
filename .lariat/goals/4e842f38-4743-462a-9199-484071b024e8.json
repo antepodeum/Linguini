@@ -24,6 +24,11 @@
         "acceptance": "Map every original finding and architecture requirement to a final production path and current evidence. Reopen any unresolved requirement and rerun affected checks.",
         "task": "audit"
       },
+      "bindings": {
+        "id": "bindings",
+        "acceptance": "Inspect and execute static value and call consumers against reactive and switchable controls. Require direct bindings where known. Identify and remove avoidable locale or payload lookups, wrappers, dispatch and allocations. Measure per-render and per-switch work and preserve shared typed plans, canonical output, readability, SSR and observable order.",
+        "task": "bindings"
+      },
       "calcontract": {
         "id": "calcontract",
         "acceptance": "Verify documented examples, style and skeleton matrix, locale exclusions, diagnostics, field semantics and strict generated consumers for every supported policy.",
@@ -53,6 +58,11 @@
         "id": "compact",
         "acceptance": "Inspect selected decimal and currency compact tier boundaries, carry, zero, sign, category and literal choices. Compare executed output with independent examples and the native formatter. Exclude runtime parsing, redundant choices and unrelated forms.",
         "task": "compact"
+      },
+      "comparison": {
+        "id": "comparison",
+        "acceptance": "Repeat affected client, SSR, Vite 5–8 and browser checks. Compare complete initial, transition, lazy and cached graphs including application chunk count, collocation, requests, bytes and operation counts against the baseline. Explain measured tradeoffs and diagnose unsupported shapes. Reopen unexplained regressions.",
+        "task": "comparison"
       },
       "composed": {
         "id": "composed",
@@ -184,6 +194,11 @@
         "acceptance": "Exercise initial SSR-only lazy reads, browser clicks, nested actions, repeated use, locale changes and movement between owners. Compare payload order to the live page state and verify no unrequested messages or duplicate imports.",
         "task": "nested"
       },
+      "network": {
+        "id": "network",
+        "acceptance": "Inventory all files charged on cold live SSR and prerendered pages, initial scripts and shared runtime, with and without hydration. Check preloads, sentinels, selected locale, fallback, no-message and CSR-disabled routes. Count requests, executed operations and per-file raw/gzip/Brotli including client scaffolding.",
+        "task": "network"
+      },
       "noscript": {
         "id": "noscript",
         "acceptance": "Follow actual page and locale links on prerendered and live responses with scripting disabled. Check language and selected text, localized paths, and no localization network traffic, including CSR-disabled routes.",
@@ -218,6 +233,16 @@
         "id": "registries",
         "acceptance": "Use existing authorized release receipts and public registry metadata to match the npm and extension packages to attested artifacts. Record a blocker if publication evidence is unavailable.",
         "task": "registries"
+      },
+      "reload": {
+        "id": "reload",
+        "acceptance": "Check HMR, delayed and failed preloads, stale replacements, same-page locale changes, cross-page navigations, disabled scripting, sparse fallback and cached revisits. Measure request, transfer and execution deltas including prepared subsets and supersets on real SSR/prerender clients.",
+        "task": "reload"
+      },
+      "reuse": {
+        "id": "reuse",
+        "acceptance": "Exercise repeated, nested, ignored, shared and split lazy consumers, including partial overlaps, completed or pending supersets, concurrent activation, errors and retries. Inspect per-route plans, imports, merges, identity, exact deltas, no empty payloads and no capability work on unrelated paths. Fix measurable excess work without compromising supported behavior.",
+        "task": "reuse"
       },
       "selection": {
         "id": "selection",
@@ -480,7 +505,6 @@
       "id": "payload",
       "title": "Verify transfer size and runtime work (OPT-A8)",
       "check": "Compare production request counts, compressed bytes and executed work on initial loads, nested actions and transitions. Verify reuse of prepared supersets without shipping unused or empty payloads.",
-      "decompose": true,
       "finding": "22fb625c616e80aa",
       "after": [
         "helpers",
@@ -490,6 +514,50 @@
         "traffic",
         "sizes",
         "runtime"
+      ]
+    },
+    {
+      "id": "network",
+      "title": "Measure cold delivery, execution and shared client costs",
+      "check": "Inventory all files charged on cold live SSR and prerendered pages, initial scripts and shared runtime, with and without hydration. Check preloads, sentinels, selected locale, fallback, no-message and CSR-disabled routes. Count requests, executed operations and per-file raw/gzip/Brotli including client scaffolding.",
+      "parent": "payload"
+    },
+    {
+      "id": "reuse",
+      "title": "Minimize nested and overlapping action work",
+      "check": "Exercise repeated, nested, ignored, shared and split lazy consumers, including partial overlaps, completed or pending supersets, concurrent activation, errors and retries. Inspect per-route plans, imports, merges, identity, exact deltas, no empty payloads and no capability work on unrelated paths. Fix measurable excess work without compromising supported behavior.",
+      "parent": "payload",
+      "after": [
+        "network"
+      ]
+    },
+    {
+      "id": "reload",
+      "title": "Verify switching, revisits and dev refresh",
+      "check": "Check HMR, delayed and failed preloads, stale replacements, same-page locale changes, cross-page navigations, disabled scripting, sparse fallback and cached revisits. Measure request, transfer and execution deltas including prepared subsets and supersets on real SSR/prerender clients.",
+      "parent": "payload",
+      "after": [
+        "network"
+      ]
+    },
+    {
+      "id": "bindings",
+      "title": "Specialize known values and calls without stateful dispatch",
+      "check": "Inspect and execute static value and call consumers against reactive and switchable controls. Require direct bindings where known. Identify and remove avoidable locale or payload lookups, wrappers, dispatch and allocations. Measure per-render and per-switch work and preserve shared typed plans, canonical output, readability, SSR and observable order.",
+      "parent": "payload",
+      "after": [
+        "network"
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Compare full delivery costs and retained overhead",
+      "check": "Repeat affected client, SSR, Vite 5–8 and browser checks. Compare complete initial, transition, lazy and cached graphs including application chunk count, collocation, requests, bytes and operation counts against the baseline. Explain measured tradeoffs and diagnose unsupported shapes. Reopen unexplained regressions.",
+      "parent": "payload",
+      "after": [
+        "reuse",
+        "reload",
+        "bindings"
       ]
     },
     {
@@ -872,6 +940,11 @@
       "blocked": false,
       "retries": 0
     },
+    "bindings": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "calcontract": {
       "result": "pass",
       "blocked": false,
@@ -903,6 +976,11 @@
       "retries": 0
     },
     "compact": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "comparison": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1027,6 +1105,11 @@
       "blocked": false,
       "retries": 0
     },
+    "network": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "noscript": {
       "result": "pass",
       "blocked": false,
@@ -1042,6 +1125,11 @@
       "blocked": false,
       "retries": 0
     },
+    "payload": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "pending": {
       "result": "pass",
       "blocked": false,
@@ -1050,6 +1138,16 @@
     "registries": {
       "result": null,
       "blocked": true,
+      "retries": 0
+    },
+    "reload": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reuse": {
+      "result": "pass",
+      "blocked": false,
       "retries": 0
     },
     "selection": {
