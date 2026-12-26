@@ -73,7 +73,9 @@ before publishing the client override. Browser module caching reuses already loa
 The hook adds a preload beside SvelteKit's hydration preloads, guarded by `(scripting: enabled)`.
 For live SSR it adds the selected file to SvelteKit's HTTP `Link` hints; prerendered HTML
 receives the matching link tag. Both paths preserve streaming and avoid a message request
-when scripting is disabled.
+when scripting is disabled. The server looks for a hydration link only inside the first
+262,144 UTF-16 code units of the document and stops at the end of the head. If it finds no
+link in that window, the root loader still prepares the messages without an early HTML hint.
 Pages with an effective [`csr = false`](https://svelte.dev/docs/kit/page-options#csr) render
 their messages on the server without a localization preload or browser message request. This
 applies to inherited and page-level options, for prerendered HTML and live SSR. A child that

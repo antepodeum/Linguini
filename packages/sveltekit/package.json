@@ -66,6 +66,7 @@
   "dependencies": {
     "@antepodeum/linguini-svelte": "0.1.0-alpha.4",
     "@antepodeum/linguini-web": "0.1.0-alpha.4",
+    "htmlparser2": "10.1.0",
     "magic-string": "0.30.21"
   },
   "peerDependencies": {

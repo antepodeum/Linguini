@@ -43,3 +43,33 @@ test('live SSR preload headers require a Kit hydration hint and escape URL delim
   assert.match(pagePreloadHeader({url:'https://cdn.example/assets/fr.js'},hint,request),
     /^<https:\/\/cdn\.example\/assets\/fr\.js>;/);
 });
+
+test('only active hydration tags trigger preloading, even across arbitrary chunk boundaries', () => {
+  const hint = '<link rel="modulepreload" href="/app/immutable/entry/start.js">';
+  const decoys = [
+    `<!-- ${hint} -->`,
+    `<script>const text = '${hint}';</script>`,
+    `<style>head::after {content:'${hint}'}</style>`,
+    `<meta content='${hint}'>`,
+    `<template><template>${hint}</template>${hint}</template>`,
+    `<noscript>${hint}</noscript>`,
+    '<link data-rel="modulepreload" data-href="/app/immutable/entry/start.js">',
+    '<link rel="modulepreload" href="other.js?path=/immutable/entry/start.js">',
+  ].join('');
+  const real = '<LINK title="a > b" href="/app/immutable/entry/start.js?x=1&amp;y=2" REL="modulepreload"/>';
+  const expected = '<link rel="modulepreload" media="(scripting: enabled)" href="/fr.js">';
+  for (const size of [1, 21, 8192]) {
+    const transform = createPagePreload({url:'/fr.js'});
+    const input = '<head>' + decoys + real + hint + '</head>';
+    let output = '';
+    for (let i=0; i<input.length; i+=size) {
+      output += transform({html:input.slice(i,i+size),done:i+size>=input.length});
+    }
+    assert.equal(output, '<head>' + decoys + real + expected + hint + '</head>');
+  }
+  for (const prefix of ['<head></head>', '<body>', '<link href="' + 'x'.repeat(1024*1024)]) {
+    const transform = createPagePreload({url:'/fr.js'});
+    assert.equal(transform({html:prefix, done:false}), prefix);
+    assert.equal(transform({html:hint, done:true}), hint);
+  }
+});
