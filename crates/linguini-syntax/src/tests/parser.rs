@@ -82,6 +82,33 @@ fn parses_syntax_coverage_fixtures() {
 }
 
 #[test]
+fn file_spans_include_leading_and_trailing_trivia_in_both_parser_modes() {
+    let id = SourceId(12);
+    for source in ["// 🌍\r\nmessage\r\n// end\r\n", "// empty\n"] {
+        let expected = crate::Span::in_source(id, 0, source.len());
+        assert_eq!(crate::parse_schema_in(source, id).unwrap().span(), expected);
+        assert_eq!(
+            crate::parse_schema_with_recovery_in(source, id)
+                .ast
+                .unwrap()
+                .span(),
+            expected
+        );
+    }
+    for source in ["// 🌍\r\nmessage = Text\r\n// end\r\n", "// empty\n"] {
+        let expected = crate::Span::in_source(id, 0, source.len());
+        assert_eq!(crate::parse_locale_in(source, id).unwrap().span(), expected);
+        assert_eq!(
+            crate::parse_locale_with_recovery_in(source, id)
+                .ast
+                .unwrap()
+                .span(),
+            expected
+        );
+    }
+}
+
+#[test]
 fn parsed_file_roots_expose_immutable_declaration_and_span_views() {
     let source_id = SourceId(17);
     let schema = crate::parse_schema_in("message\n", source_id).expect("schema parses");

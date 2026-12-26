@@ -11,6 +11,7 @@ use crate::{
 use super::{annotation, doc_comment, enum_declaration, keyword, name, Extra};
 
 pub(super) fn locale_parser<'tokens, I>(
+    span: Span,
 ) -> impl Parser<'tokens, I, LocaleFile, Extra<'tokens>> + Clone
 where
     I: ValueInput<'tokens, Token = TokenKind, Span = Span>,
@@ -20,10 +21,7 @@ where
         .repeated()
         .collect::<Vec<_>>()
         .then_ignore(end())
-        .map_with(|declarations, extra| LocaleFile {
-            declarations,
-            span: extra.span(),
-        })
+        .map(move |declarations| LocaleFile { declarations, span })
 }
 
 fn declaration<'tokens, I>() -> impl Parser<'tokens, I, LocaleDeclaration, Extra<'tokens>> + Clone

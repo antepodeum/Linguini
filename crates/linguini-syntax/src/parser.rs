@@ -69,7 +69,7 @@ pub fn parse_locale_with_tokens_in(
     })?;
     let syntax_tokens = strip_trivia(&tokens);
     let eof = Span::in_source(source_id, source.len(), source.len());
-    let (ast, errors) = locale_parser::locale_parser()
+    let (ast, errors) = locale_parser::locale_parser(Span::in_source(source_id, 0, source.len()))
         .parse(syntax_tokens.as_slice().split_token_span(eof))
         .into_output_errors();
 
@@ -108,9 +108,10 @@ pub fn parse_locale_with_recovery_in(source: &str, source_id: SourceId) -> Parse
         .collect();
     let syntax_tokens = strip_trivia(&lexed.tokens);
     let eof = Span::in_source(source_id, source.len(), source.len());
-    let (ast, parse_errors) = locale_parser::locale_parser()
-        .parse(syntax_tokens.as_slice().split_token_span(eof))
-        .into_output_errors();
+    let (ast, parse_errors) =
+        locale_parser::locale_parser(Span::in_source(source_id, 0, source.len()))
+            .parse(syntax_tokens.as_slice().split_token_span(eof))
+            .into_output_errors();
 
     extend_unique_errors(
         &mut errors,
@@ -145,7 +146,7 @@ pub fn parse_schema_with_tokens_in(
     })?;
     let syntax_tokens = strip_trivia(&tokens);
     let eof = Span::in_source(source_id, source.len(), source.len());
-    let (ast, errors) = schema_parser()
+    let (ast, errors) = schema_parser(Span::in_source(source_id, 0, source.len()))
         .parse(syntax_tokens.as_slice().split_token_span(eof))
         .into_output_errors();
 
@@ -184,7 +185,7 @@ pub fn parse_schema_with_recovery_in(source: &str, source_id: SourceId) -> Parse
         .collect();
     let syntax_tokens = strip_trivia(&lexed.tokens);
     let eof = Span::in_source(source_id, source.len(), source.len());
-    let (ast, parse_errors) = schema_parser()
+    let (ast, parse_errors) = schema_parser(Span::in_source(source_id, 0, source.len()))
         .parse(syntax_tokens.as_slice().split_token_span(eof))
         .into_output_errors();
 
@@ -285,7 +286,9 @@ fn strip_trivia(tokens: &[Token]) -> Vec<(TokenKind, Span)> {
     output
 }
 
-fn schema_parser<'tokens, I>() -> impl Parser<'tokens, I, SchemaFile, Extra<'tokens>> + Clone
+fn schema_parser<'tokens, I>(
+    span: Span,
+) -> impl Parser<'tokens, I, SchemaFile, Extra<'tokens>> + Clone
 where
     I: ValueInput<'tokens, Token = TokenKind, Span = Span>,
 {
@@ -296,10 +299,7 @@ where
         .repeated()
         .collect::<Vec<_>>()
         .then_ignore(end())
-        .map_with(|declarations, extra| SchemaFile {
-            declarations,
-            span: extra.span(),
-        })
+        .map(move |declarations| SchemaFile { declarations, span })
 }
 
 fn declaration_parser<'tokens, I>(
