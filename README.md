@@ -187,19 +187,17 @@ locale directory. See the [namespace contract](./docs/reference.md#namespaces-an
 
 ## CLI
 
-For JavaScript projects, install the native CLI launcher as a development
-dependency. It selects the matching platform package without downloading code
-at first run:
+For JavaScript projects, use the [npm launcher](./packages/cli/README.md) with a
+published release. It selects a native package for your platform.
+
+This checkout targets `@antepodeum/linguini@0.1.0-alpha.4`, which is not yet
+available on npm. The crates.io build with the same version uses the older
+TypeScript backend. To try this preview, run the following from the repository
+root with Rust 1.87 or newer.
 
 ```bash
-npm install --save-dev @antepodeum/linguini@0.1.0-alpha.4
-npx linguini check
-```
-
-Rust users may instead install the same CLI through Cargo with Rust 1.87 or newer:
-
-```bash
-cargo install linguini-cli --version 0.1.0-alpha.4
+cargo install --locked --path crates/linguini-cli
+linguini --version
 ```
 
 Desktop VS Code packages bundle a matching native language server and a WASM worker fallback.

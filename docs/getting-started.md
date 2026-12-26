@@ -10,14 +10,20 @@ Projects created by this release use the frozen [v0.1 language contract](./langu
 
 ## Install the CLI
 
+For JavaScript projects, use the [npm launcher](../packages/cli/README.md) with a
+published release. It selects a native package for your platform.
+
+This checkout targets `@antepodeum/linguini@0.1.0-alpha.4`, which is not yet
+available on npm. The crates.io build with the same version uses the older
+TypeScript backend. To try this preview, run the following from the repository
+root with Rust 1.87 or newer.
+
 ```bash
-npm install --save-dev @antepodeum/linguini@0.1.0-alpha.4
-npx linguini check
+cargo install --locked --path crates/linguini-cli
+linguini --version
 ```
 
-The npm launcher selects its bundled native package for the current platform.
-Rust users may instead run
-`cargo install linguini-cli --version 0.1.0-alpha.4`.
+Change to your application directory before running the next command.
 
 ## Scaffold a project
 
@@ -204,10 +210,10 @@ generates matching `.d.ts` overloads from the same signature model. In
 Svelte/Vite projects, static message paths can be transformed to the exact
 generated module for each message.
 
-Bundler mode is configured under `[targets.ts.bundler]` (and requires a Svelte
-or SvelteKit framework target). The default dynamic-access policy is strict:
-computed message paths fail the build. If a finite dynamic escape is required,
-list canonical message paths explicitly:
+Configure bundler mode under `[targets.ts.bundler]`. The base Vite plugin
+uses the project's default locale. Use the Svelte or SvelteKit adapter for
+locale switching. Computed message paths fail the build by default. To allow
+a finite set of keys, list their canonical paths explicitly.
 
 ```toml fragment=bundler-policy
 [targets.ts]
@@ -233,17 +239,17 @@ not pull all locale modules into the initial graph.
 
 ## VS Code extension
 
-Install the extension from the marketplace for inline diagnostics, completions,
-hover, go-to-definition, and code actions — all backed by the same analyzer
-the CLI uses. Install Linguini CLI separately; the extension runs `linguini lsp`
-from PATH by default.
+Use a VSIX from the same build as the CLI for diagnostics, completions,
+hover, go-to-definition, and code actions. Platform packages bundle a native
+server and a WASM fallback. The universal package runs the WASM server.
 
-Or run it locally from source:
+To run the [extension from source](../editors/vscode/README.md), prepare the
+WASM build tools listed there and run the following from the repository root.
 
 ```bash
 cd editors/vscode
 pnpm install --frozen-lockfile
-pnpm run compile
+pnpm run bundle
 pnpm run open:dev
 ```
 

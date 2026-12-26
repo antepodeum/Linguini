@@ -64,16 +64,20 @@ for (const [name, version] of nativeDependencies) {
   }
 }
 
-const documentedInstallCommands = [
-  ["README.md", `@antepodeum/linguini@${expected}`, `linguini-cli --version ${expected}`],
-  ["docs/getting-started.md", `@antepodeum/linguini@${expected}`, `linguini-cli --version ${expected}`]
-];
-for (const [relative, ...required] of documentedInstallCommands) {
+for (const relative of ["README.md", "docs/getting-started.md"]) {
   const source = await readFile(path.join(root, relative), "utf8");
+  const required = [
+    `@antepodeum/linguini@${expected}`,
+    "cargo install --locked --path crates/linguini-cli",
+    "linguini --version"
+  ];
   for (const value of required) {
     if (!source.includes(value)) {
       throw new Error(`${relative}: missing release-synchronized text ${JSON.stringify(value)}`);
     }
+  }
+  if (/\b(?:cargo install linguini-cli|npm install .*@antepodeum\/linguini@)/.test(source)) {
+    throw new Error(`${relative}: the preview requires the CLI from this checkout`);
   }
 }
 

@@ -1,7 +1,9 @@
 # TypeScript build integration
 
 Build Linguini messages with an ordinary TypeScript application, without enabling `allowJs`.
-Install the native Linguini CLI separately and make `linguini` available on `PATH`.
+Install the [native CLI](./getting-started.md#install-the-cli) and make `linguini`
+available on `PATH`. Use the [local adapter](../packages/tsc) for the source preview.
+The registry install command requires a published release.
 
 ```sh
 pnpm add -D @antepodeum/linguini-tsc typescript

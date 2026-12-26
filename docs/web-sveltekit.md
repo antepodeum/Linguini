@@ -2,7 +2,10 @@
 
 Web routing and SvelteKit hooks are reusable TypeScript runtime packages. Configure them in
 application modules. Native codegen compiles messages, CLDR operations, types/maps, and small
-project bindings; routing, request-language, and persistence options remain application code.
+project bindings. Routing, request-language, and persistence options remain application code.
+
+For the source preview, use the local packages as shown in the
+[site project](../site/package.json). The following commands require a published release.
 
 ```sh
 npm install @antepodeum/linguini-web @antepodeum/linguini-sveltekit

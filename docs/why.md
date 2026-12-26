@@ -136,37 +136,33 @@ active locale apply automatically. No wrapper function, no explicit conversion.
 `linguini check` and `linguini build` block missing implementations and missing
 branches in enum/`Plural` dispatches the analyzer can resolve. They also reject
 arity and type mismatches in locale function/form calls when both sides have a
-known type. Generated TypeScript exposes schema argument types to the host type
-checker. When `[analysis.unused_messages]` explicitly defines application
+known type. When `[analysis.unused_messages]` explicitly defines application
 source roots, both commands also perform a conservative project scan and warn
 for schema messages that have no static, dynamic-prefix, or ignored use. These
 checks remain bounded and are not a whole-program proof.
 
-**Generated TypeScript carries schema signatures.**
+**TypeScript checks application calls against the schema.**
 
-Messages compile to typed TypeScript functions and declarations, allowing a
-host TypeScript checker to validate application call arguments. There is no
-runtime message parser.
+The compiler emits JavaScript functions with JSDoc and matching `.d.ts`
+declarations. TypeScript checks argument names and types with `allowJs`
+disabled. The functions run without a message parser.
 
-For Svelte/Vite targets, the bundler transform rewrites static message paths to
-imports of the exact generated module each path uses. Because the browser graph
-uses those per-message imports instead of the eager message barrel, standard
-bundler tree-shaking can leave unrelated message modules out of the bundle.
+### What a SvelteKit page loads
 
-### Exact browser module graph
+The Vite plugin resolves each static message path to a generated ESM module.
+For example, reading `l.account.title` adds a dependency on `title` and the
+messages and helpers it calls. It doesn't import every message in `account`.
+Vite tree-shakes the graph and chooses the final chunk names and preload links.
 
-Linguini supplies module boundaries; Vite and Rollup decide final chunk names,
-merging, preload, and transport. For each configured application source scope,
-the plugin records the canonical static message leaves used by that scope and
-rewrites them to physical per-message ESM modules. Computed access is rejected
-unless its exact allowed leaves are configured.
+The server renders messages for the selected locale. With JavaScript disabled,
+the browser needs no message files. For hydration, the SvelteKit adapter combines
+the messages used by the page and its layouts with their formatting dependencies
+in one payload for that locale. A page with no client messages needs no payload.
+Single-locale builds can inline direct calls.
 
-With dynamic locale loading, each application scope exposes one virtual locale
-entry per effective locale. The route has one literal dynamic-import edge to
-each entry, and that locale payload indexes only the messages referenced by the
-scope. Locale formatter code is shared instead of copied into every message.
-This is the graph checked by the production-site manifest test; it is not a
-promise that every bundler version will choose identical output files.
+Messages used only by a lazy component load when the component does. A locale
+switch can fetch another payload. The [SvelteKit guide](./web-sveltekit.md)
+explains how to declare a finite set of keys for computed access.
 
 ### Evidence and payload claims
 
