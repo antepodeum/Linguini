@@ -218,6 +218,9 @@ Custom backends can use `PluralDecisionPlan::starts_with_integral_guard()` to re
 `other` before constructing a large integer. Validate the numeric input before taking that exit.
 For rules that require zero visible fraction digits, `zero_visible_fraction_guard()` identifies
 the guard satisfied when the expanded decimal point reaches or passes the last input digit.
+Evaluate `PluralDecisionPlan::guards` even when the plan has just one category.
+For English, the plan now checks `v = 0` before testing `i = 1`. Skipping the
+guard would incorrectly classify `"1.0"` as `one`.
 
 ## Lazy imports with promise handlers
 
