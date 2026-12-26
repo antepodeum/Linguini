@@ -7,6 +7,37 @@ fn locale(tag: &str, text: &str, fallbacks: &[&str]) -> LinguiniDocument {
 }
 
 #[test]
+fn recovered_fallback_cannot_shadow_a_valid_ancestor() {
+    let schema = LinguiniDocument::new(
+        "file:///schema/main.lgs",
+        "linguini-schema",
+        "summary(count: Number)\n",
+    )
+    .with_source_identity("main", None);
+    let base = locale("en", "fn render(count: Number) { _ => {count} }\n", &[]);
+    let child = locale("en-AU", "summary = {render(count)}\n", &["en-001", "en"]);
+    for invalid in ["#", "let override = invalid"] {
+        let parent = locale(
+            "en-001",
+            &format!(
+                "let local = First\n{invalid}\nfn render(count: String) {{ _ => {{count}} }}\n"
+            ),
+            &["en"],
+        );
+        assert!(!diagnostics(&parent).is_empty());
+        assert!(document_symbols(&parent)
+            .iter()
+            .any(|symbol| symbol.name == "render"));
+        let workspace = [schema.clone(), base.clone(), parent, child.clone()];
+        let offset = child.text.find("render").unwrap();
+        let definition = definition_at_with_workspace(&child, offset, workspace.clone()).unwrap();
+        assert_eq!(definition.0, base.uri);
+        let errors = diagnostics_with_workspace(&child, workspace);
+        assert!(errors.is_empty(), "{errors:?}");
+    }
+}
+
+#[test]
 fn inherited_values_and_calls_keep_the_selected_declaration_owner() {
     // Deliberately share default SourceId(0): ownership must retain the source, not guess
     // from numeric IDs or overlapping declaration spans.

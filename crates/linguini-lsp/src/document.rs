@@ -33,7 +33,10 @@ const MAX_NESTING_DEPTH: usize = 256;
 #[derive(Debug, Clone, Eq, PartialEq)]
 enum ParsedDocument {
     Schema(ParseOutput<SchemaFile>),
-    Locale(ParseOutput<LocaleFile>),
+    Locale {
+        parsed: ParseOutput<LocaleFile>,
+        validation: Vec<linguini_syntax::ParseError>,
+    },
 }
 
 #[derive(Debug, Clone, Eq, PartialEq)]
@@ -262,23 +265,28 @@ fn parsed_document(document: &LinguiniDocument) -> &ParsedDocument {
             &document.text,
             document.source_id,
         )),
-        SourceKind::Locale => ParsedDocument::Locale(parse_locale_with_recovery_in(
-            &document.text,
-            document.source_id,
-        )),
+        SourceKind::Locale => {
+            let parsed = parse_locale_with_recovery_in(&document.text, document.source_id);
+            let validation = parsed
+                .ast
+                .as_ref()
+                .map(validate_locale_ast)
+                .unwrap_or_default();
+            ParsedDocument::Locale { parsed, validation }
+        }
     })
 }
 
 fn parsed_schema(document: &LinguiniDocument) -> Option<&ParseOutput<SchemaFile>> {
     match parsed_document(document) {
         ParsedDocument::Schema(parsed) => Some(parsed),
-        ParsedDocument::Locale(_) => None,
+        ParsedDocument::Locale { .. } => None,
     }
 }
 
 fn parsed_locale(document: &LinguiniDocument) -> Option<&ParseOutput<LocaleFile>> {
     match parsed_document(document) {
-        ParsedDocument::Locale(parsed) => Some(parsed),
+        ParsedDocument::Locale { parsed, .. } => Some(parsed),
         ParsedDocument::Schema(_) => None,
     }
 }
@@ -303,9 +311,8 @@ pub fn diagnostics_with_workspace(
             Span::new(0, end),
         )];
     }
-    match document.kind {
-        SourceKind::Schema => {
-            let parsed = parsed_schema(document).expect("schema document has schema parse cache");
+    match parsed_document(document) {
+        ParsedDocument::Schema(parsed) => {
             let mut diagnostics = parse_diagnostics("schema", "syntax", parsed.errors.clone());
             if let Some(schema) = parsed.ast.as_ref() {
                 diagnostics.extend(parse_diagnostics(
@@ -317,8 +324,7 @@ pub fn diagnostics_with_workspace(
             }
             deduplicate_diagnostics(diagnostics)
         }
-        SourceKind::Locale => {
-            let parsed = parsed_locale(document).expect("locale document has locale parse cache");
+        ParsedDocument::Locale { parsed, validation } => {
             let mut diagnostics = parse_diagnostics("locale", "syntax", parsed.errors.clone());
             let Some(locale) = parsed.ast.as_ref() else {
                 return diagnostics;
@@ -326,7 +332,7 @@ pub fn diagnostics_with_workspace(
             diagnostics.extend(parse_diagnostics(
                 "locale",
                 "validation",
-                validate_locale_ast(locale),
+                validation.clone(),
             ));
             let workspace = workspace.into_iter().collect::<Vec<_>>();
             let schemas = matching_schema_documents(

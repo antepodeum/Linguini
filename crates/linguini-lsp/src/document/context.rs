@@ -1,6 +1,6 @@
 //! Namespace-scoped fallback source selection shared by diagnostics and navigation.
 
-use super::LinguiniDocument;
+use super::{parsed_document, LinguiniDocument, ParsedDocument};
 use linguini_format::SourceKind;
 use std::collections::BTreeMap;
 
@@ -37,7 +37,16 @@ impl<'a> LocaleSources<'a> {
                     .copied()
                     .filter(|source| source.uri != document.uri);
                 let source = candidates.next()?;
-                candidates.next().is_none().then_some(source)
+                if candidates.next().is_some() {
+                    return None;
+                }
+                // Keep recovered declarations available in their own editor, but never
+                // let them displace a valid declaration in another locale.
+                let ParsedDocument::Locale { parsed, validation } = parsed_document(source) else {
+                    return None;
+                };
+                (parsed.ast.is_some() && parsed.errors.is_empty() && validation.is_empty())
+                    .then_some(source)
             })
             .collect()
     }
