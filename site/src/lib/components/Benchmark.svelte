@@ -29,22 +29,17 @@
     wuchale: { name: 'Wuchale', color: '#80dcd1', icon: 'benchmark/wuchale.webp' }
   });
 
-  // Like Bloom, retain the static implementation when a library has no dynamic fixture.
-  const rows = $derived.by(() => {
-    const apps = report.rows.filter(item => item.mode === 'static');
-    const variants = dynamic ? report.rows.filter(item => item.mode === 'dynamic') : [];
-    return apps.map(app => variants.find(v => v.id === app.id) ?? app).sort((a, b) => {
-      if (!table && a.id === 'base') return 1;
-      if (!table && b.id === 'base') return -1;
-      return (a.values[metric]?.[0] ?? Infinity) - (b.values[metric]?.[0] ?? Infinity);
-    });
-  });
+  const mode = $derived(dynamic ? 'dynamic' : 'static');
+  const competitors = $derived(report.rows.filter(row => row.mode === mode && row.id !== 'base'));
+  const baseline = $derived(report.rows.filter(row => row.id === 'base'));
+  const rows = $derived(competitors.toSorted((a, b) =>
+    (a.values[metric]?.[0] ?? Infinity) - (b.values[metric]?.[0] ?? Infinity)
+  ).concat(baseline));
   const maximum = $derived(Math.max(1, ...rows.map(row => row.values[metric]?.[0] ?? 0)));
-  const competitors = $derived(rows.filter(row => row.id !== 'base' && row.mode === (dynamic ? 'dynamic' : 'static')));
   const lowest = $derived(metrics.map((_, i) => Math.min(...competitors.map(row => row.values[i]?.[0] ?? Infinity))));
 
   function wins(row: PageData['benchmark']['rows'][number], i: number) {
-    return competitors.includes(row) && row.values[i]?.[0] === lowest[i];
+    return row.id !== 'base' && row.values[i]?.[0] === lowest[i];
   }
 
   function revealColumn(column: HTMLTableCellElement) {
@@ -93,7 +88,7 @@
     </button>
   </div>
 
-  {#snippet name(id: string, version: string | null, mode: string)}
+  {#snippet name(id: string, version: string | null)}
     {@const library = libraries[id]}
     <span class="identity">
       <span class="icon" aria-hidden="true">
@@ -106,7 +101,6 @@
       <span class="name">
         {library.name}{id === 'intlayer' ? ' *' : ''}
         <small>{version ?? 'Svelte ' + report.svelte}</small>
-        {#if dynamic && mode === 'static' && id !== 'base'}<small>{l.main.comparison.eager}</small>{/if}
       </span>
     </span>
   {/snippet}
@@ -128,7 +122,7 @@
         <tbody>
           {#each rows as row (row.id)}
             <tr data-library={row.id} style:--color={libraries[row.id].color}>
-              <th scope="row">{@render name(row.id, row.version, row.mode)}</th>
+              <th scope="row">{@render name(row.id, row.version)}</th>
               {#each row.values as value, i (i)}
                 <td class:selected={i === metric} class:best={wins(row, i)}>
                   {#if wins(row, i)}{@render trophy()}{/if}{value?.[0] ?? '—'}
@@ -151,7 +145,7 @@
             </span>
             <div class="bar" style:--fraction={(value?.[0] ?? 0) / maximum}></div>
           </div>
-          {@render name(row.id, row.version, row.mode)}
+          {@render name(row.id, row.version)}
         </li>
       {/each}
     </ol>
@@ -188,12 +182,14 @@
   .strategy button { border-radius: 7px; padding: .35rem .85rem; }
   .strategy button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
   .toggle { padding: .4rem; border-radius: 6px; }
-  ol { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); margin-block: 2rem; }
+  ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); margin-block: 2rem; }
   section ol li { display: flex; flex-direction: column; padding: 0; border: 0; text-align: center; }
+  li[data-library="base"] { border-inline-start: 1px solid var(--line); }
+  tr[data-library="base"] { border-top: 2px solid var(--line); }
   .column { height: 255px; display: flex; flex-direction: column; justify-content: end; align-items: center; border-bottom: 1px solid var(--line); }
   .reading { font: .9rem/1.5 var(--mono); white-space: nowrap; padding-bottom: .65rem; }
   .reading small { min-height: 1.5em; }
-  .bar { width: 52%; height: calc(var(--fraction) * 195px); background: var(--color); border-radius: 5px 5px 0 0; }
+  .bar { width: min(52%, 6rem); height: calc(var(--fraction) * 195px); background: var(--color); border-radius: 5px 5px 0 0; }
   .best, .legend { color: #ffda84; }
   .best { font-weight: 650; }
   .winner { display: inline-flex; vertical-align: -.14em; margin-right: .35rem; }
@@ -229,6 +225,7 @@
     .metrics { grid-template-columns: repeat(4,1fr); }
     ol { display: block; }
     section ol li { flex-direction: row-reverse; align-items: center; padding: .7rem 0; text-align: left; border-bottom: 1px solid var(--line); }
+    li[data-library="base"] { border-inline-start: 0; margin-top: .65rem; }
     li .identity { flex-direction: row; width: 33%; padding: 0 .45rem 0 0; }
     .column { flex: 1; flex-direction: row-reverse; justify-content: space-between; height: auto; border: 0; }
     .reading { padding: 0; text-align: right; min-width: 12ch; }

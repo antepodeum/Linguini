@@ -255,9 +255,12 @@ test('phone playground preserves inputs on language change and displays the meas
     await chart.locator('.strategy button').nth(index).press('Enter');
     const apps = new Map();
     for (const row of report.rows) {
-      if (row.mode === mode || !apps.has(row.id)) apps.set(row.id, row);
+      if (row.mode === mode || row.id === 'base') apps.set(row.id, row);
     }
-    assert.equal(apps.size, 8);
+    assert.equal(apps.size, mode === 'static' ? 8 : 5);
+    const order = i => [...apps.values()].filter(row => row.id !== 'base')
+      .sort((a,b) => (a.values[i]?.[0] ?? Infinity) - (b.values[i]?.[0] ?? Infinity))
+      .concat(apps.get('base'));
     const winners = units.map((_, i) => {
       const ranked = report.rows.filter(row => row.mode === mode && row.id !== 'base' && row.values[i])
         .sort((a,b) => a.values[i][0] - b.values[i][0]);
@@ -273,7 +276,8 @@ test('phone playground preserves inputs on language change and displays the meas
         getComputedStyle(node.querySelector('.bar')).backgroundColor,
         node.querySelector('.winner')?.getAttribute('aria-label')
       ]));
-      assert.deepEqual(readings.map(row => row[0]).sort(), [...apps.keys()].sort());
+      assert.deepEqual(readings.map(row => row[0]), order(i).map(row => row.id));
+      assert.ok(readings[0][5], 'the first bar is a winner in the selected mode');
       assert.deepEqual(readings.filter(row => row[5]).map(row => row[0]).sort(), winners[i]);
       for (const [id,label,range,version,color] of readings) {
         if (!colors.has(id)) colors.set(id, color);
@@ -285,7 +289,7 @@ test('phone playground preserves inputs on language change and displays the meas
         assert.equal(version, row.version ?? 'Svelte ' + report.svelte);
       }
     }
-    assert.equal(new Set(colors.values()).size, apps.size);
+    assert.equal(new Set(colors.values()).size, 8);
     assert.equal(await chart.locator('.icon img').count(), apps.size - 1);
     await chart.locator('.toggle').press('Enter');
     const activeColumnVisible = () => chart.locator('th[aria-sort]').evaluate(column => {
@@ -304,7 +308,7 @@ test('phone playground preserves inputs on language change and displays the meas
         cell.textContent.trim(), !!cell.querySelector('.winner')
       ])
     ]));
-    const expected = [...apps.values()].sort((a,b) => a.values[2][0] - b.values[2][0]);
+    const expected = order(2);
     assert.deepEqual(table, expected.map(row => [row.id, row.values.map((v,i) =>
       [String(v?.[0] ?? '—'), winners[i].includes(row.id)])]));
     await chart.locator('.toggle').press('Enter');

@@ -44,8 +44,9 @@ page-specific translation chunks are outside this comparison.
 
 Each bar shows the reported value with its observed minimum and maximum underneath.
 A trophy marks the lowest displayed value among libraries measured in that mode.
-Ties share the marker. The base app has no translation library. Dynamic mode also
-shows static-only libraries for context, labelled Static. A dash means no measurement.
+Ties share the marker. Each mode lists only libraries measured in that mode.
+The base app has no translation library and appears last for reference.
+A dash means no measurement.
 
 [The report](report.mjs) uses Bloom’s summaries. Each measurement in the data file
 is a triple of value, minimum and maximum in the following column order.
