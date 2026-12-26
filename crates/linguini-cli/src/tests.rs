@@ -614,6 +614,33 @@ fn check_keeps_independent_project_diagnostics_after_syntax_errors() {
 }
 
 #[test]
+fn check_and_build_validate_schema_and_locale_names() {
+    let project = temp_project_dir("name_validation").unwrap();
+    let root = project.path();
+    init_project(root).unwrap();
+    fs::create_dir_all(root.join("locales/shop")).unwrap();
+    for (schema, locale, expected) in [
+        (
+            "enum color { red }\ngreet\n",
+            "greet = Hello\n",
+            "must use PascalCase",
+        ),
+        (
+            "greet\n",
+            "let override = Hi\ngreet = Hello\n",
+            "name `override` is reserved",
+        ),
+    ] {
+        fs::write(root.join("schema/shop.lgs"), schema).unwrap();
+        fs::write(root.join("locales/shop/en.lgl"), locale).unwrap();
+        for result in [check_project(root), build_project(root)] {
+            let error = result.unwrap_err().to_string();
+            assert!(error.contains(expected), "{error}");
+        }
+    }
+}
+
+#[test]
 fn check_blocks_locale_semantic_errors() {
     let project =
         temp_project_dir("check_blocks_locale_semantic_errors").expect("create temporary project");

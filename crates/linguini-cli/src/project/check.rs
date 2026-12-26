@@ -8,7 +8,10 @@ use linguini_config::{
     discover_application_source_files, discover_locale_files, discover_schema_files, LinguiniConfig,
 };
 use linguini_schema::SchemaDatabase;
-use linguini_syntax::{parse_locale_with_recovery_in, parse_schema_with_recovery_in, Span};
+use linguini_syntax::{
+    parse_locale_with_recovery_in, parse_schema_with_recovery_in, validate_locale_ast,
+    validate_schema_ast, Span,
+};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -50,7 +53,10 @@ pub(crate) fn check_project_with_options(
         let source = read_file(&file.path)?;
         let source_id = project_source_id(SourceKind::Schema, index)?;
         diagnostics.register_source(source_id, root, &file.path, &source);
-        let parsed = parse_schema_with_recovery_in(&source, source_id);
+        let mut parsed = parse_schema_with_recovery_in(&source, source_id);
+        if let Some(ast) = &parsed.ast {
+            parsed.errors.extend(validate_schema_ast(ast));
+        }
         let has_syntax_errors = !parsed.errors.is_empty();
         if has_syntax_errors {
             diagnostics.push_parse_errors(
@@ -84,7 +90,10 @@ pub(crate) fn check_project_with_options(
         let source = read_file(&file.path)?;
         let source_id = project_source_id(SourceKind::Locale, index)?;
         diagnostics.register_source(source_id, root, &file.path, &source);
-        let parsed = parse_locale_with_recovery_in(&source, source_id);
+        let mut parsed = parse_locale_with_recovery_in(&source, source_id);
+        if let Some(ast) = &parsed.ast {
+            parsed.errors.extend(validate_locale_ast(ast));
+        }
         let has_syntax_errors = !parsed.errors.is_empty();
         if has_syntax_errors {
             invalid_locale_keys.insert((file.namespace.clone(), file.locale.clone()));
