@@ -194,6 +194,33 @@ test('deferred boundaries cannot silently omit new messages or widen the initial
       assert.match(common.source, /SHARED_PARSER/);
       assert.doesNotMatch(common.source, /\bimport\b/);
     }
+
+    // Both routes use the same message, but specialize it with different arguments.
+    await writeFile(path.join(root, 'first.js'), `
+      import { formatA } from "./runtime.js";
+      const __lgl_attr_gender = {apple:{gender:"neuter"}, pear:{gender:"female"}};
+      export function message() {
+        const __lgl_named_args = typeof arguments[0] === 'object' ? arguments[0] : null;
+        const fruit = __lgl_named_args ? __lgl_named_args.fruit : arguments[0];
+        return formatA(__lgl_attr_gender[fruit].gender);
+      }
+    `);
+    for (const fruit of ['apple','pear']) {
+      await writeFile(path.join(root, fruit + '.js'), `
+        import {message} from ${JSON.stringify(virtual('first'))};
+        export function render() { return message("${fruit}"); }
+        export async function action() { const {render} = await import('./deferred.js'); return render; }
+      `);
+    }
+    const specialized = (await run(true, ['apple.js','pear.js'])).output.filter(item => item.type === 'asset');
+    const initial = route => specialized.find(item => item.fileName === receipt.pages[route].en.file).source;
+    assert.doesNotMatch(initial('/'), /female/);
+    assert.doesNotMatch(initial('/copy'), /neuter/);
+    assert.match(initial('/'), /neuter/);
+    assert.match(initial('/copy'), /female/);
+    const routes = Object.values(receipt.deferred)[0];
+    assert.equal(routes['/'].en.file, routes['/copy'].en.file);
+    assert.equal(specialized.length, 3);
   }
 });
 

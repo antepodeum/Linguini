@@ -14,6 +14,12 @@ const singleChunk = Number(viteVersion.split(".")[0]) >= 8
   : { inlineDynamicImports: true };
 
 const indices = new WeakMap();
+
+// Each message can have multiple calls, each with its own map of literal arguments.
+function payloadKey(parts) {
+  return JSON.stringify(parts, (_, value) => value instanceof Map ? [...value] : value);
+}
+
 export function pageMessageIndex(manifest, canonical) {
   let known = indices.get(manifest);
   if (!known) {
@@ -50,7 +56,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
   const cache = new Map();
   async function compile(names,label,literals = new Map(),sharing = new Map(),page) {
     const calls = new Map([...literals].map(([name,args]) => [pageMessageIndex(manifest,name),args]));
-    const key = JSON.stringify([names,calls,sharing,page], (_,value) => value instanceof Map ? [...value] : value);
+    const key = payloadKey([names,calls,sharing,page]);
     if (!cache.has(key)) cache.set(key,await compileClosure(context,names,manifest,config,label,calls,sharing,page));
     return cache.get(key);
   }
@@ -71,7 +77,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     const sets = [];
     plans.push({page, usage, sets, missing});
     if (fixed || !missing.length) continue;
-    const owner = JSON.stringify([usage.messages, [...usage.literals], missing]);
+    const owner = payloadKey([usage.messages, usage.literals, missing]);
     for (const boundary of usage.deferred) {
       if (boundary.messageVariants) sets.push(...boundary.messageVariants.map(v => v.additional));
       else sets.push(boundary.additional);
