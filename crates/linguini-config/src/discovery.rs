@@ -160,7 +160,7 @@ pub fn discover_application_source_files_with_fields(
         }
         reject_symlink_components(&root, &relative)?;
         let path = root.join(&relative);
-        let metadata = fs::symlink_metadata(&path).map_err(|error| io_error(&path, error))?;
+        let metadata = fs::symlink_metadata(&path).map_err(io_error(&path, "read metadata"))?;
         if metadata.file_type().is_symlink() {
             return Err(ConfigError::UnsupportedSymlink(path));
         }
@@ -268,7 +268,8 @@ impl DiscoveryState {
                 limit: MAX_DISCOVERY_DEPTH,
             });
         }
-        let canonical = fs::canonicalize(directory).map_err(|error| io_error(directory, error))?;
+        let canonical =
+            fs::canonicalize(directory).map_err(io_error(directory, "canonicalize directory"))?;
         if !canonical.starts_with(&self.root) {
             return Err(ConfigError::PathOutsideRoot {
                 root: self.root.clone(),
@@ -294,7 +295,7 @@ impl DiscoveryState {
             return Ok(());
         }
         require_utf8_component(&path)?;
-        fs::File::open(&path).map_err(|error| io_error(&path, error))?;
+        fs::File::open(&path).map_err(io_error(&path, "open application source"))?;
         self.application_files.insert(path);
         Ok(())
     }
@@ -310,7 +311,9 @@ fn collect_schema_files(
     for entry in read_directory(directory)? {
         state.count_entry()?;
         let path = entry.path();
-        let file_type = entry.file_type().map_err(|error| io_error(&path, error))?;
+        let file_type = entry
+            .file_type()
+            .map_err(io_error(&path, "read entry type"))?;
         if file_type.is_symlink() {
             return Err(ConfigError::UnsupportedSymlink(path));
         }
@@ -336,7 +339,9 @@ fn collect_locale_files(
     for entry in read_directory(directory)? {
         state.count_entry()?;
         let path = entry.path();
-        let file_type = entry.file_type().map_err(|error| io_error(&path, error))?;
+        let file_type = entry
+            .file_type()
+            .map_err(io_error(&path, "read entry type"))?;
         if file_type.is_symlink() {
             return Err(ConfigError::UnsupportedSymlink(path));
         }
@@ -374,7 +379,9 @@ fn collect_application_source_files(
         if path_is_excluded(relative, exclude) {
             continue;
         }
-        let file_type = entry.file_type().map_err(|error| io_error(&path, error))?;
+        let file_type = entry
+            .file_type()
+            .map_err(io_error(&path, "read entry type"))?;
         if file_type.is_symlink() {
             return Err(ConfigError::UnsupportedSymlink(path));
         }
@@ -445,7 +452,8 @@ fn reject_symlink_components(root: &Path, relative: &Path) -> ConfigResult<()> {
             });
         };
         current.push(component);
-        let metadata = fs::symlink_metadata(&current).map_err(|error| io_error(&current, error))?;
+        let metadata =
+            fs::symlink_metadata(&current).map_err(io_error(&current, "read metadata"))?;
         if metadata.file_type().is_symlink() {
             return Err(ConfigError::UnsupportedSymlink(current));
         }
@@ -460,7 +468,7 @@ fn is_application_source_file(path: &Path) -> bool {
 }
 
 fn prepare_root(path: &Path) -> ConfigResult<PathBuf> {
-    let metadata = fs::symlink_metadata(path).map_err(|error| io_error(path, error))?;
+    let metadata = fs::symlink_metadata(path).map_err(io_error(path, "read metadata"))?;
     if metadata.file_type().is_symlink() {
         return Err(ConfigError::UnsupportedSymlink(path.to_path_buf()));
     }
@@ -471,14 +479,14 @@ fn prepare_root(path: &Path) -> ConfigResult<PathBuf> {
             message: "source root is not a directory".to_owned(),
         });
     }
-    fs::canonicalize(path).map_err(|error| io_error(path, error))
+    fs::canonicalize(path).map_err(io_error(path, "canonicalize directory"))
 }
 
 fn read_directory(path: &Path) -> ConfigResult<Vec<fs::DirEntry>> {
     let mut entries = fs::read_dir(path)
-        .map_err(|error| io_error(path, error))?
+        .map_err(io_error(path, "open directory"))?
         .collect::<Result<Vec<_>, _>>()
-        .map_err(|error| io_error(path, error))?;
+        .map_err(io_error(path, "read directory entry"))?;
     entries.sort_by(|left, right| {
         left.file_name()
             .to_string_lossy()
@@ -557,11 +565,14 @@ fn ensure_case_distinct<'a, V: AsRef<str> + 'a>(
     Ok(())
 }
 
-fn io_error(path: &Path, error: std::io::Error) -> ConfigError {
-    ConfigError::Io {
+fn io_error<'a>(
+    path: &'a Path,
+    operation: &'a str,
+) -> impl FnOnce(std::io::Error) -> ConfigError + 'a {
+    move |error| ConfigError::Io {
         path: path.to_path_buf(),
         kind: error.kind(),
-        message: error.to_string(),
+        message: format!("could not {operation}: {error}"),
     }
 }
 
@@ -868,13 +879,22 @@ mod tests {
         let error = discover_application_source_files(root.path(), &["missing.ts".to_owned()], &[])
             .expect_err("missing source rejected");
 
-        assert!(matches!(
-            error,
-            ConfigError::Io {
-                kind: std::io::ErrorKind::NotFound,
-                ..
-            }
-        ));
+        let missing = root.path().canonicalize().unwrap().join("missing.ts");
+        let directory_error = super::read_directory(&missing).unwrap_err();
+        for (error, operation) in [
+            (error, "read metadata"),
+            (directory_error, "open directory"),
+        ] {
+            assert!(matches!(
+                &error,
+                ConfigError::Io {
+                    path,
+                    kind: std::io::ErrorKind::NotFound,
+                    ..
+                } if path == &missing
+            ));
+            assert!(error.to_string().contains(operation), "{error}");
+        }
     }
 
     #[test]
