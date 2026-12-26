@@ -301,6 +301,13 @@ pub(super) fn argument_keys_binding_name(name: &str) -> String {
     scoped_binding_name("__lgl_keys_", name)
 }
 
+pub(super) fn shared_argument_keys_binding_name(keys: &[&str]) -> Option<String> {
+    // Keep the first message's binding when a key contains a path separator.
+    keys.iter()
+        .all(|key| !key.contains('.'))
+        .then(|| scoped_binding_name("__lgl_shared_keys_", &keys.join(".")))
+}
+
 fn scoped_binding_name(prefix: &str, name: &str) -> String {
     if is_identifier_text(name) && !name.contains('$') {
         return format!("{prefix}{name}");

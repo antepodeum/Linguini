@@ -77,3 +77,38 @@ console.log('ok');
         "ok"
     );
 }
+
+#[test]
+fn argument_keys_are_shared_by_ordered_source_names_within_each_module() {
+    let schema = "root(left: String, right: String)\ncopy(left: Number, right: String)\nreverse(right: String, left: String)\naccount {\n first(left: String, right: String)\n second(left: String, right: String)\n}\n";
+    let locale = "root = {left}|{right}\ncopy = {left}|{right}\nreverse = {left}|{right}\naccount {\n first = {left}|{right}\n second = {right}|{left}\n}\n";
+    let (files, _) = root_project_files("en", schema, locale);
+    let module = |path: &str| &files.iter().find(|f| f.path == path).unwrap().contents;
+    for path in ["locales/en.js", "locales/en/account.js", "standalone.js"] {
+        let code = module(path);
+        assert_eq!(code.matches(r#"= ["left", "right"];"#).count(), 1, "{path}");
+    }
+    assert!(module("locales/en.js").contains(r#"= ["right", "left"];"#));
+    assert!(module("locales/en.js").contains("const __lgl_shared_keys_left$right ="));
+    assert_eq!(
+        execute_project(
+            &files,
+            r#"
+import assert from 'node:assert/strict';
+import {root, copy, reverse, account} from './locales/en.js';
+const order = [];
+const args = {get left(){order.push('left'); return 7;},get right(){order.push('right'); return 'r';}};
+for(const fn of [root, copy, reverse, account.first, account.second]){
+  order.length = 0;
+  assert.equal(fn(args),fn === account.second ? 'r|7' : '7|r');
+  assert.deepEqual(order,fn === reverse ? ['right','left'] : ['left','right']);
+  assert.throws(()=>fn({...args,extra:1}),/unknown keys: extra/);
+}
+assert.equal(reverse('r','l'),'l|r');
+assert.equal(account.second('l','r'),'r|l');
+console.log('ok');
+"#
+        ),
+        "ok"
+    );
+}

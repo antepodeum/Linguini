@@ -7,7 +7,7 @@
 
 use crate::templates::signature;
 use linguini_ir::IrMessage;
-use std::collections::BTreeSet;
+use std::collections::{btree_map::Entry, BTreeMap, BTreeSet};
 
 use super::names::{
     argument_keys_binding_name, emit_docs_with_tags, property_access, property_key,
@@ -29,6 +29,57 @@ impl MessageCallParameter {
     /// The TypeScript object-property spelling for the original source name.
     pub(crate) fn property_key(&self) -> String {
         property_key(&self.source_name)
+    }
+}
+
+/// A named call reads its keys in schema order, independently of parameter types.
+/// Physical leaves own their declarations and never share bindings across files.
+#[derive(Default)]
+pub(super) struct ArgumentKeyBindings<'a>(BTreeMap<Vec<&'a str>, ArgumentKeyBinding<'a>>);
+
+struct ArgumentKeyBinding<'a> {
+    owner: &'a str,
+    name: String,
+}
+
+fn argument_keys(message: &IrMessage) -> Vec<&str> {
+    message.parameters.iter().map(|p| p.name.as_str()).collect()
+}
+
+impl<'a> ArgumentKeyBindings<'a> {
+    pub(super) fn register(&mut self, message: &'a IrMessage) {
+        if message.parameters.is_empty() {
+            return;
+        }
+        match self.0.entry(argument_keys(message)) {
+            Entry::Vacant(entry) => {
+                entry.insert(ArgumentKeyBinding {
+                    owner: &message.name,
+                    name: argument_keys_binding_name(&message.name),
+                });
+            }
+            Entry::Occupied(mut entry) => {
+                if let Some(shared) = super::names::shared_argument_keys_binding_name(entry.key()) {
+                    entry.get_mut().name = shared;
+                }
+            }
+        }
+    }
+
+    pub(super) fn bind(
+        &self,
+        message: &IrMessage,
+        signature: &mut MessageCallSignature,
+        output: &mut String,
+    ) {
+        if !signature.is_parameterized() {
+            return;
+        }
+        let binding = &self.0[&argument_keys(message)];
+        signature.keys_binding.clone_from(&binding.name);
+        if message.name == binding.owner {
+            output.push_str(&signature.argument_keys_declaration());
+        }
     }
 }
 

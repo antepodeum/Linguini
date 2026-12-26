@@ -18,7 +18,7 @@ use super::names::{
     emit_docs, emit_docs_with_tags, private_value_name, property_key, safe_type_identifier,
     ts_type, JsDocTag,
 };
-use super::signature::MessageCallSignature;
+use super::signature::{ArgumentKeyBindings, MessageCallSignature};
 use super::tree::{nested_message_tree, MessageTree};
 use super::type_model::{render_jsdoc_type, render_string_union, TypeModel};
 use super::EcmaOptions;
@@ -323,59 +323,54 @@ pub(super) fn emit_messages(
     output: &mut String,
     facts: &ExpressionFacts,
 ) -> ModuleExports {
+    let mut keys = ArgumentKeyBindings::default();
+    let mut implementations = BTreeMap::new();
+    for message in locale.messages() {
+        implementations
+            .entry(message.name.as_str())
+            .or_insert(message);
+    }
+    let mut implemented = Vec::new();
     for signature in schema.messages() {
-        if !signature.parameters.is_empty()
-            && message_implementation(locale, &signature.name).is_some()
-        {
-            output.push_str(
-                &MessageCallSignature::from_message(signature).argument_keys_declaration(),
-            );
+        if let Some(&implementation) = implementations.get(signature.name.as_str()) {
+            keys.register(signature);
+            implemented.push((signature, implementation));
         }
     }
-    let nested = nested_message_tree(schema);
+    let mut functions = String::new();
+    let mut properties = BTreeMap::new();
     let mut exports = ModuleExports {
         top_level: Vec::new(),
         groups: Vec::new(),
     };
-
-    for signature in schema.messages() {
+    for (signature, implementation) in implemented {
+        let mut call = implementation_signature(signature, options, facts);
+        keys.bind(signature, &mut call, output);
+        let body = message_body(schema, signature, implementation, options, facts, &call);
         if signature.name.contains('.') {
-            continue;
-        }
-        if emit_message_function(schema, signature, locale, options, output, facts) {
-            exports.top_level.push(ValueExport::new(&signature.name));
+            properties.insert(signature.name.as_str(), group_property_value(&call, body));
+        } else {
+            let export = ValueExport::new(&signature.name);
+            emit_message_function(signature, &export, &call, body, &mut functions);
+            exports.top_level.push(export);
         }
     }
-
-    for (group, messages) in nested.children {
-        emit_message_object(schema, &group, &messages, locale, options, output, facts);
-        exports.groups.push(ValueExport::new(&group));
+    output.push_str(&functions);
+    for (group, messages) in nested_message_tree(schema).children {
+        let export = ValueExport::new(&group);
+        emit_message_object(&export, &messages, &properties, output);
+        exports.groups.push(export);
     }
-
     exports
 }
 
 fn emit_message_function(
-    schema: &IrModule,
     signature: &IrMessage,
-    locale: &IrModule,
-    options: &EcmaOptions,
+    export: &ValueExport,
+    call_signature: &MessageCallSignature,
+    body: MessageBody,
     output: &mut String,
-    facts: &ExpressionFacts,
-) -> bool {
-    let Some(implementation) = message_implementation(locale, &signature.name) else {
-        return false;
-    };
-    let call_signature = implementation_signature(signature, options, facts);
-    let body = message_body(
-        schema,
-        signature,
-        implementation,
-        options,
-        facts,
-        &call_signature,
-    );
-    let export = ValueExport::new(&signature.name);
+) {
     let name = &export.binding;
     if !call_signature.is_parameterized() {
         emit_docs(&signature.docs, "", output);
@@ -384,9 +379,7 @@ fn emit_message_function(
             minijinja::context! { exported => export.is_direct(), name, value => body.expression, blank_line => export.is_direct() },
         ));
     } else {
-        {
-            output.push_str(&call_signature.javascript_implementation_docs(&signature.docs));
-        }
+        output.push_str(&call_signature.javascript_implementation_docs(&signature.docs));
         output.push_str(&crate::templates::render(
             "module/message",
             minijinja::context! {
@@ -397,21 +390,16 @@ fn emit_message_function(
         ));
     }
     export.append_alias(output, true);
-    true
 }
 
 fn emit_message_object(
-    schema: &IrModule,
-    name: &str,
+    export: &ValueExport,
     tree: &MessageTree,
-    locale: &IrModule,
-    options: &EcmaOptions,
+    properties: &BTreeMap<&str, String>,
     output: &mut String,
-    facts: &ExpressionFacts,
 ) {
     emit_docs(&tree.docs, "", output);
-    let export = ValueExport::new(name);
-    let value = object_literal(schema, tree, locale, options, 0, facts);
+    let value = object_literal(tree, properties, 0);
     output.push_str(&crate::templates::render(
         "module/constant",
         minijinja::context! {
@@ -421,28 +409,21 @@ fn emit_message_object(
     export.append_alias(output, true);
 }
 
-fn object_literal(
-    schema: &IrModule,
-    tree: &MessageTree,
-    locale: &IrModule,
-    options: &EcmaOptions,
-    depth: usize,
-    facts: &ExpressionFacts,
-) -> String {
+fn object_literal(tree: &MessageTree, properties: &BTreeMap<&str, String>, depth: usize) -> String {
     let indent = "  ".repeat(depth);
     let child_indent = "  ".repeat(depth + 1);
     let mut fields = Vec::new();
     for entry in &tree.messages {
-        if let Some(implementation) = message_implementation(locale, &entry.signature.name) {
+        if let Some(value) = properties.get(entry.signature.name.as_str()) {
             let mut docs = String::new();
             emit_docs(&entry.signature.docs, &child_indent, &mut docs);
-            fields.push(minijinja::context! { docs, key => property_key(&entry.property), value => group_property_value(schema, &entry.signature, implementation, options, facts) });
+            fields.push(minijinja::context! { docs, key => property_key(&entry.property), value });
         }
     }
     for (name, child) in &tree.children {
         let mut docs = String::new();
         emit_docs(&child.docs, &child_indent, &mut docs);
-        fields.push(minijinja::context! { docs, key => property_key(name), value => object_literal(schema, child, locale, options, depth + 1, facts) });
+        fields.push(minijinja::context! { docs, key => property_key(name), value => object_literal(child, properties, depth + 1) });
     }
     crate::templates::render(
         "module/object",
@@ -452,22 +433,7 @@ fn object_literal(
     .to_owned()
 }
 
-fn group_property_value(
-    schema: &IrModule,
-    signature: &IrMessage,
-    implementation: &IrMessage,
-    options: &EcmaOptions,
-    facts: &ExpressionFacts,
-) -> String {
-    let call_signature = implementation_signature(signature, options, facts);
-    let body = message_body(
-        schema,
-        signature,
-        implementation,
-        options,
-        facts,
-        &call_signature,
-    );
+fn group_property_value(call_signature: &MessageCallSignature, body: MessageBody) -> String {
     if !call_signature.is_parameterized() {
         body.expression
     } else {

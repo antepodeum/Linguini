@@ -3,11 +3,7 @@ import { formatNumber } from "./en/_runtime.js";
 
 /** @typedef {import("../shared.js").Choice} Choice */
 
-const __lgl_keys_formatNumber = ["value"];
-const __lgl_keys_normalizeMessageArgs = ["value"];
-const __lgl_keys_namedMessageArgs = ["value"];
-const __lgl_keys_message = ["value"];
-const __lgl_keys_String = ["value"];
+const __lgl_shared_keys_value = ["value"];
 /**
  * @overload
  * @param {number | bigint | string} value
@@ -20,7 +16,7 @@ const __lgl_keys_String = ["value"];
  */
 /** @returns {string} */
 function __lgl_name_$formatNumber() {
-  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_formatNumber);
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_shared_keys_value);
   const value = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
   return formatNumber(value);
 }
@@ -38,7 +34,7 @@ export { __lgl_name_$formatNumber as formatNumber };
  */
 /** @returns {string} */
 function __lgl_name_$normalizeMessageArgs() {
-  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_normalizeMessageArgs);
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_shared_keys_value);
   const value = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
   return formatNumber(value);
 }
@@ -56,7 +52,7 @@ export { __lgl_name_$normalizeMessageArgs as normalizeMessageArgs };
  */
 /** @returns {string} */
 function __lgl_name_$namedMessageArgs() {
-  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_namedMessageArgs);
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_shared_keys_value);
   const value = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
   return formatNumber(value);
 }
@@ -74,7 +70,7 @@ export { __lgl_name_$namedMessageArgs as namedMessageArgs };
  */
 /** @returns {string} */
 export function message() {
-  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_message);
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_shared_keys_value);
   const value = /** @type {number | bigint | string} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
   return formatNumber(value);
 }
@@ -91,7 +87,7 @@ export function message() {
  */
 /** @returns {string} */
 function __lgl_name_$String() {
-  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_keys_String);
+  const __lgl_named_args = namedMessageArgs(arguments.length, arguments[0], __lgl_shared_keys_value);
   const value = /** @type {Choice} */ (__lgl_named_args ? __lgl_named_args.value : arguments[0]);
   return String(value);
 }
