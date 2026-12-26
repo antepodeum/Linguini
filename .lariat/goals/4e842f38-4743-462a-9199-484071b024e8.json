@@ -29,6 +29,11 @@
         "acceptance": "Verify documented examples, style and skeleton matrix, locale exclusions, diagnostics, field semantics and strict generated consumers for every supported policy.",
         "task": "calcontract"
       },
+      "categoryclosure": {
+        "id": "categoryclosure",
+        "acceptance": "Compare actual page and deferred classifier unions, form attributes and captured dependencies to independent source demand. Include reused and independent selectors, observable public names, equal and opaque forms, ordered side effects, repeated normalization, excluded categories and data, sparse fallback and shared ownership.",
+        "task": "categoryclosure"
+      },
       "civil": {
         "id": "civil",
         "acceptance": "Check signed and related years, leap and ordinary years, local ordinal, month lengths, quarter and day against ICU including boundaries and a full leap cycle.",
@@ -104,6 +109,16 @@
         "acceptance": "Check emitted JS against independent ICU results in all source paths and strict TypeScript. Inspect single-field and mixed output for unused calculations and duplicate reads, leaving other calendars unchanged.",
         "task": "generated"
       },
+      "helperclosure": {
+        "id": "helperclosure",
+        "acceptance": "Inspect numeric, compact, currency, date, week, digit and zone closures for unused or duplicated helpers, data and adapters. Compare single and merged formatter consumers and pages including dynamic and nested loads. Address unnecessary repeated argument metadata across physical leaves where this can be done without inflated transfer or side effects.",
+        "task": "helperclosure"
+      },
+      "helperinventory": {
+        "id": "helperinventory",
+        "acceptance": "Derive expected data and helper demand from source and dependencies across static, mixed, partial and lazy consumers. Inspect generated ordinary, standalone, physical and page outputs, including parents, nested calls, fallback ownership, exact locale and mixed direction metadata.",
+        "task": "helperinventory"
+      },
       "helpers": {
         "id": "helpers",
         "acceptance": "Prove emitted helpers, plural categories and locale data match the transitive requirements of real composed pages. Shared operations are deduplicated and absent on unrelated routes.",
@@ -138,6 +153,11 @@
         "id": "languages",
         "acceptance": "Run formatter and parser properties, inspect generated snapshots and mappings, and verify checked JS, JSDoc, declarations and executable documentation.",
         "task": "languages"
+      },
+      "linkedhelpers": {
+        "id": "linkedhelpers",
+        "acceptance": "Rebuild supported consumers. Inspect delivered code, source map modes, ownership and execution in production, SSR, prerender and hydration across Vite versions. Prove constant-only and unrelated routes omit all formatter, plural and inactive locale helpers. Measure any retained implementation overhead.",
+        "task": "linkedhelpers"
       },
       "matrix": {
         "id": "matrix",
@@ -395,7 +415,6 @@
       "id": "helpers",
       "title": "Limit helpers to reachable operations (OPT-A4)",
       "check": "Prove emitted helpers, plural categories and locale data match the transitive requirements of real composed pages. Shared operations are deduplicated and absent on unrelated routes.",
-      "decompose": true,
       "finding": "f574f7427e713c80",
       "after": [
         "delivery",
@@ -806,6 +825,40 @@
         "compact",
         "temporal"
       ]
+    },
+    {
+      "id": "helperinventory",
+      "title": "Map composed consumers to required operations",
+      "check": "Derive expected data and helper demand from source and dependencies across static, mixed, partial and lazy consumers. Inspect generated ordinary, standalone, physical and page outputs, including parents, nested calls, fallback ownership, exact locale and mixed direction metadata.",
+      "parent": "helpers"
+    },
+    {
+      "id": "categoryclosure",
+      "title": "Verify page plural and callable form specialization",
+      "check": "Compare actual page and deferred classifier unions, form attributes and captured dependencies to independent source demand. Include reused and independent selectors, observable public names, equal and opaque forms, ordered side effects, repeated normalization, excluded categories and data, sparse fallback and shared ownership.",
+      "parent": "helpers",
+      "after": [
+        "helperinventory"
+      ]
+    },
+    {
+      "id": "helperclosure",
+      "title": "Keep only selected formatter and argument helpers",
+      "check": "Inspect numeric, compact, currency, date, week, digit and zone closures for unused or duplicated helpers, data and adapters. Compare single and merged formatter consumers and pages including dynamic and nested loads. Address unnecessary repeated argument metadata across physical leaves where this can be done without inflated transfer or side effects.",
+      "parent": "helpers",
+      "after": [
+        "helperinventory"
+      ]
+    },
+    {
+      "id": "linkedhelpers",
+      "title": "Verify exact linked page dependencies and isolation",
+      "check": "Rebuild supported consumers. Inspect delivered code, source map modes, ownership and execution in production, SSR, prerender and hydration across Vite versions. Prove constant-only and unrelated routes omit all formatter, plural and inactive locale helpers. Measure any retained implementation overhead.",
+      "parent": "helpers",
+      "after": [
+        "categoryclosure",
+        "helperclosure"
+      ]
     }
   ],
   "results": {
@@ -825,6 +878,11 @@
       "retries": 0
     },
     "calendars": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "categoryclosure": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -909,6 +967,21 @@
       "blocked": false,
       "retries": 0
     },
+    "helperclosure": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "helperinventory": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "helpers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "initialpage": {
       "result": "pass",
       "blocked": false,
@@ -925,6 +998,11 @@
       "retries": 0
     },
     "inventory": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "linkedhelpers": {
       "result": "pass",
       "blocked": false,
       "retries": 0
