@@ -1169,7 +1169,7 @@ test("build errors become Vite overlay errors", async (context) => {
   assert.match(harness.events.at(-1).err.message, /schema build failed/);
 });
 
-test("unlink rebuilds and removes obsolete watches", async (context) => {
+test("unlink rebuilds, accepts a restored file and drops watches on a config move", async (context) => {
   const root = await fixture();
   context.after(() => rm(root, { recursive: true, force: true }));
   const removedFile = path.join(root, "src/locale/shop/ru.lgl");
@@ -1190,7 +1190,19 @@ test("unlink rebuilds and removes obsolete watches", async (context) => {
   await harness.handlers.get("unlink")(removedFile);
 
   assert.equal(builds, 1);
+  assert.ok(!harness.removed.includes(removedFile));
+  await writeFile(removedFile, "title = Restored\n");
+  await harness.handlers.get("add")(removedFile);
+  assert.equal(builds, 2);
+  assert.equal(harness.added.filter((file) => file === removedFile).length, 2);
+
+  const config = path.join(root, "linguini.toml");
+  await writeFile(config, '[paths]\nlocale = "new-locale"\n');
+  await plugin.handleHotUpdate({ file: config, server: harness.server, timestamp: 3 });
+  assert.equal(builds, 3);
   assert.ok(harness.removed.includes(removedFile));
+  await harness.handlers.get("unlink")(removedFile);
+  assert.equal(builds, 3);
 });
 
 test("transforms Unicode Svelte source and loads exact virtual module", async (context) => {

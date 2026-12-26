@@ -1,0 +1,118 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import test from "node:test";
+
+import { linguini } from "../src/index.js";
+
+async function watcher(context, build) {
+  const root = await mkdtemp(path.join(tmpdir(), "linguini-watch-"));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  const file = (name) => path.join(root, name);
+  const config = file("linguini.toml");
+  const handlers = new Map();
+  const watched = new Set();
+  const invalidated = new Set();
+  const builds = [];
+  const events = [];
+  const modules = ["first/api.js", "next/api.js", "other.js"].map(file);
+  const server = {
+    watcher: {
+      on(event, handler) {
+        handlers.set(event, (name) => {
+          if (event === "unlinkDir") {
+            for (const source of watched) {
+              if (source.startsWith(name + path.sep)) watched.delete(source);
+            }
+          }
+          return handler(name);
+        });
+      },
+      add: (files) => files.forEach((name) => watched.add(name)),
+      unwatch: (files) => files.forEach((name) => watched.delete(name)),
+    },
+    moduleGraph: {
+      idToModuleMap: new Map(modules.map((id) => [id, { id }])),
+      invalidateModule: (module) => invalidated.add(module.id),
+    },
+    ws: { send: (event) => events.push(event) },
+  };
+  const plugin = linguini({
+    root, debounceMs: 0, buildOnStart: false,
+    build({ reason }) {
+      builds.push(reason);
+      return build?.(reason);
+    },
+  });
+  const ignored = (await plugin.config({ root })).server.watch.ignored[0];
+  await plugin.configResolved({ root });
+  await plugin.configureServer(server);
+  assert.ok(!watched.has(config));
+  async function configure(source, out) {
+    await mkdir(file(source + "/shop"), { recursive: true });
+    await writeFile(file(source + "/shop/label.lgs"), "title\n");
+    await writeFile(config, `[paths]\nschema = "${source}"\n[targets.ts]\nout = "${out}"\n`);
+    if (watched.has(config)) {
+      await plugin.handleHotUpdate({ server, file: config, timestamp: Date.now() });
+    } else {
+      await handlers.get("add")(config);
+    }
+    assert.ok(watched.has(config));
+  }
+  return { file, configure, handlers, builds, watched, invalidated, events, ignored };
+}
+
+test("directory removal alone drops source watches and rebuilds only the affected project", async (context) => {
+  const { file, configure, handlers, watched, builds } = await watcher(context);
+  await configure("catalog", "first");
+  const remove = handlers.get("unlinkDir");
+  await remove(file("catalogue/shop"));
+  assert.deepEqual(builds, ["source-added"]);
+  await rm(file("catalog/shop"), { recursive: true });
+  await remove(file("catalog/shop"));
+  await handlers.get("unlink")(file("catalog/shop/label.lgs"));
+  assert.deepEqual(builds, ["source-added", "source-directory-removed"]);
+  assert.ok(!watched.has(file("catalog/shop/label.lgs")));
+  await mkdir(file("catalog/shop"));
+  await writeFile(file("catalog/shop/label.lgs"), "restored\n");
+  await handlers.get("add")(file("catalog/shop/label.lgs"));
+  assert.ok(watched.has(file("catalog/shop/label.lgs")));
+  assert.deepEqual(builds, ["source-added", "source-directory-removed", "source-added"]);
+});
+
+test("deleting an invalid addition recovers from its failed build", async (context) => {
+  let fail = false;
+  const { file, configure, handlers, builds, events } = await watcher(context, async () => {
+    if (fail) throw new Error("invalid schema");
+  });
+  await configure("catalog", "first");
+  const source = file("catalog/broken.lgs");
+  await writeFile(source, "{");
+  fail = true;
+  await handlers.get("add")(source);
+  assert.equal(events.at(-1).type, "error");
+  assert.match(events.at(-1).err.message, /invalid schema/);
+  fail = false;
+  await rm(source);
+  await handlers.get("unlink")(source);
+  assert.equal(builds.at(-1), "source-removed");
+  assert.equal(events.at(-2).event, "linguini:update");
+  assert.equal(events.at(-2).data.file, source);
+  assert.equal(events.at(-1).type, "full-reload");
+});
+
+test("config changes move source watches and invalidation even without a bundler manifest", async (context) => {
+  const { file, configure, watched, ignored, invalidated, events } = await watcher(context);
+  await configure("catalog", "first");
+  assert.equal(ignored(file("first/api.js")), true);
+  invalidated.clear();
+  await configure("translations", "next");
+  assert.equal(ignored(file("next/api.js")), true);
+  assert.equal(ignored(file("next/bundler/manifest.json")), false);
+  assert.equal(ignored(file("first/api.js")), false);
+  assert.ok(!watched.has(file("catalog/shop/label.lgs")));
+  assert.ok(watched.has(file("translations/shop/label.lgs")));
+  assert.deepEqual(invalidated, new Set([file("first/api.js"), file("next/api.js")]));
+  assert.ok(!events.some((event) => event.type === "error"));
+});

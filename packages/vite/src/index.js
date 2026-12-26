@@ -34,6 +34,8 @@ export function linguini(options = {}) {
   let viteConfig;
   let projectRoot = process.cwd();
   let layout;
+  let ignoreGenerated;
+  let previousOutput;
   let linkModule;
   let pendingBuild;
   let buildDirty = false;
@@ -42,7 +44,13 @@ export function linguini(options = {}) {
   let bundlerManifest;
 
   async function refreshLayout() {
-    layout = await readProjectLayout(projectRoot, options.configFile);
+    const next = await readProjectLayout(projectRoot, options.configFile);
+    if (layout && layout.generatedRoot !== next.generatedRoot) {
+      // Keep the last working output through failed builds and config retries.
+      previousOutput ??= layout.generatedRoot;
+    }
+    layout = next;
+    ignoreGenerated = createGeneratedWatchIgnored(layout.generatedRoot);
     linkModule = options.linkModule === undefined ? undefined : toVitePath(resolveWithin(projectRoot, options.linkModule, "linkModule"));
     return layout;
   }
@@ -112,6 +120,7 @@ export function linguini(options = {}) {
   function invalidateBroad(server, previous, next, timestamp = Date.now()) {
     const generatedRoots = new Set([
       layout?.generatedRoot,
+      previousOutput,
       previous?.generatedRoot,
       next?.generatedRoot
     ]);
@@ -119,7 +128,7 @@ export function linguini(options = {}) {
       ...(previous?.applicationFiles ?? []),
       ...(next?.applicationFiles ?? [])
     ]);
-    return invalidateMatchingModules(server, timestamp, (id) => {
+    const modules = invalidateMatchingModules(server, timestamp, (id) => {
       if (
         id.startsWith(RESOLVED_VIRTUAL_MESSAGE_PREFIX) ||
         id.startsWith(RESOLVED_VIRTUAL_LOCALE_PREFIX) ||
@@ -139,12 +148,14 @@ export function linguini(options = {}) {
       const file = normalizeGraphFileId(id);
       return file !== undefined && applicationFiles.has(file);
     });
+    previousOutput = undefined;
+    return modules;
   }
 
   function invalidateDelta(server, transition, changedFile, timestamp, forceBroad = false) {
     const { previous, next } = transition;
     if (
-      forceBroad ||
+      forceBroad || previousOutput ||
       !previous ||
       !next ||
       manifestContractFingerprint(previous) !== manifestContractFingerprint(next)
@@ -220,7 +231,19 @@ export function linguini(options = {}) {
         propagate: Boolean(transition.previous || transition.next)
       };
     }
-    const wasWatched = watchedFiles.has(absolute);
+    // The shared watcher drops deleted paths itself. Calling unwatch on them
+    // also ignores future additions at those paths, including restored files.
+    let wasWatched = watchedFiles.has(absolute);
+    if (reason === "source-removed") {
+      watchedFiles.delete(absolute);
+    } else if (reason === "source-directory-removed") {
+      for (const watched of watchedFiles) {
+        if (isWithin(absolute, watched)) {
+          watchedFiles.delete(watched);
+          wasWatched = true;
+        }
+      }
+    }
     const wasApplication =
       bundlerManifest?.applicationsByFile.has(absolute) ||
       isBundlerApplicationSource(absolute, previousLayout, adapter);
@@ -233,8 +256,19 @@ export function linguini(options = {}) {
     }
 
     const configChanged = absolute === previousLayout.configPath;
+    // Chokidar can deliver child unlinks after unlinkDir has already rebuilt
+    // the whole directory. A missing input then has no further effect.
+    if (reason === "source-removed" && !wasWatched && !configChanged && !wasApplication) {
+      return undefined;
+    }
     if (configChanged || reason !== "hot-update") {
       await refreshLayout();
+    }
+    // Remember new sources even if their first build fails. Removing an
+    // invalid file must trigger a new build and clear the error overlay.
+    if (reason === "source-added" && !wasWatched) {
+      server.watcher.add([absolute]);
+      watchedFiles.add(absolute);
     }
     const transition = await runBuild(reason);
     await reconcileWatches(server);
@@ -297,8 +331,7 @@ export function linguini(options = {}) {
     async config(config) {
       const root = path.resolve(options.root ?? config.root ?? process.cwd());
       const projectLayout = await readProjectLayout(root, options.configFile);
-      const generatedRoot = projectLayout.generatedRoot;
-      const manifestPath = path.join(generatedRoot, MANIFEST_RELATIVE_PATH);
+      ignoreGenerated = createGeneratedWatchIgnored(projectLayout.generatedRoot);
       return {
         ...(adapter.localeHelper === undefined || adapter.pageMessages
           ? {}
@@ -307,7 +340,7 @@ export function linguini(options = {}) {
           watch: {
             // Keep this as an array so Vite's normal config merge composes it
             // with user and framework-provided ignored matchers.
-            ignored: [createGeneratedWatchIgnored(generatedRoot, manifestPath)]
+            ignored: [(file) => ignoreGenerated(file)]
           }
         }
       };
@@ -590,7 +623,8 @@ function isGeneratedModule(id, generatedRoot, options) {
   return path.isAbsolute(file) && isWithin(generatedRoot, path.resolve(file));
 }
 
-function createGeneratedWatchIgnored(generatedRoot, manifestPath) {
+function createGeneratedWatchIgnored(generatedRoot) {
+  const manifestPath = path.join(generatedRoot, MANIFEST_RELATIVE_PATH);
   const bundlerRoot = path.dirname(manifestPath);
   const transactionParent = path.dirname(generatedRoot);
   return (file) => {
