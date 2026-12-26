@@ -1,0 +1,471 @@
+{
+  "id": "d80e5173-f625-4198-9ef9-f78c1dadccd3",
+  "title": "Redesign the site and optimize page translations",
+  "acceptance": "The redesigned site demonstrates typed translation interactively on first view with the Li identity, publishes measured benchmark comparisons, uses a typed Vite alias, and produces smaller correct localized payloads.",
+  "initiative": "Developer experience",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "eb7a56b8-0e0f-45b5-87f2-381b1c3648c4",
+  "scope": {
+    "requirements": {
+      "alias": {
+        "id": "alias",
+        "acceptance": "Build real framework and plain Vite consumers using the short import, preserve legacy imports and verify message selection.",
+        "task": "alias"
+      },
+      "bench": {
+        "id": "bench",
+        "acceptance": "Use a pinned Benchmark Bloom checkout, its Svelte workload, real Linguini app and same-run comparable Svelte implementations and base. Verify real output and record all eight upstream metrics, runner constraints, provenance.",
+        "task": "bench"
+      },
+      "cache": {
+        "id": "cache",
+        "acceptance": "Production site exposed repeated lazy requests between distinct initial page payloads. Keep cross-route caching and existing tests for self-contained shared actions while preserving formatter reuse within a page.",
+        "task": "cache"
+      },
+      "charts": {
+        "id": "charts",
+        "acceptance": "Replace microbenchmark with Intlayer-style Svelte comparison. Show per-metric rankings, a table, versions, loading strategy, metric explanations and methodology. Validate mobile, desktop and locales.",
+        "task": "charts"
+      },
+      "custom": {
+        "id": "custom",
+        "acceptance": "Verify optional custom routing, cookie preferences, locale sources, existing hooks and explicit options still work.",
+        "task": "custom"
+      },
+      "demo": {
+        "id": "demo",
+        "acceptance": "Inspect developer demo before scrolling; change inputs and language, verify localized live output on desktop and phone.",
+        "task": "demo"
+      },
+      "end": {
+        "id": "end",
+        "acceptance": "Verify final setup and all localized routes, SSR without scripts, build, no leftover generated-path callers, migrated site typechecks, and clear visual review.",
+        "task": "end"
+      },
+      "formatters": {
+        "id": "formatters",
+        "acceptance": "Measure a cart and deferred receipt with repeated formatting, verify standalone and deferred behavior, no added initial requests.",
+        "task": "formatters"
+      },
+      "home": {
+        "id": "home",
+        "acceptance": "A usable translation example is visible above the fold, interactive controls, content, documentation, locales and presentation work at all sizes.",
+        "task": "home"
+      },
+      "identities": {
+        "id": "identities",
+        "acceptance": "Compare with Intlayer's palette and logo treatment. Confirm stable, distinct library colors and recognizable icons across chart and table, metric and loading changes, including mobile and accessible labels.",
+        "task": "identities"
+      },
+      "integration": {
+        "id": "integration",
+        "acceptance": "Review desktop, narrow and phone views, keyboard, locale switching, SSR, lazy requests and production build checks with all changes together.",
+        "task": "integration"
+      },
+      "kit": {
+        "id": "kit",
+        "acceptance": "Run a minimal Kit setup with automatic page selection, override sources and persistence, verify isolation, retain low-level APIs.",
+        "task": "kit"
+      },
+      "mark": {
+        "id": "mark",
+        "acceptance": "User refined the Li palette to dark grays with soft contrast. Preserve curved Li shape and check SVG, PNG and ICO at header and favicon sizes.",
+        "task": "mark"
+      },
+      "plain": {
+        "id": "plain",
+        "acceptance": "Strict TS accepts generated shapes and rejects wrong arguments with $linguini root and locale subpaths outside Kit; check Vite development, watch and legacy behavior.",
+        "task": "plain"
+      },
+      "ratio": {
+        "id": "ratio",
+        "acceptance": "Make the denominator and EN/FR sampling clear in localized help and back the 50 percent explanation with observed counts.",
+        "task": "ratio"
+      },
+      "release-check": {
+        "id": "release-check",
+        "acceptance": "Check actual site using simplified defaults and overrides with typed imports and no obsolete configuration.",
+        "task": "release-check"
+      },
+      "reproduce": {
+        "id": "reproduce",
+        "acceptance": "Reproduce the original runner on final adapter. Check published snapshot against raw results, fixture equality, library versions, methods and measurement caveats; avoid unrequested external publication.",
+        "task": "reproduce"
+      },
+      "setup": {
+        "id": "setup",
+        "acceptance": "Show a working minimal Svelte Vite and Kit setup with fewer required wiring parameters and defaults, document the short path.",
+        "task": "setup"
+      },
+      "size": {
+        "id": "size",
+        "acceptance": "Measure final consumer raw and compressed deltas, unique helpers, no eager leaks or new requests for literal vs named/mixed/dynamic controls, standalone, lazy and locale switching.",
+        "task": "size"
+      },
+      "snippet": {
+        "id": "snippet",
+        "acceptance": "Show a copyable, self-contained Svelte translation example using the package alias without an undeclared $lib dependency. Explain when the optional site routing helper differs from the generated setter, keep the page switcher functional.",
+        "task": "snippet"
+      },
+      "svelte": {
+        "id": "svelte",
+        "acceptance": "Run smallest Svelte-only Vite adapter with generated bindings, verify adapter argument defaults and overrides with no Kit dependency.",
+        "task": "svelte"
+      },
+      "transparent": {
+        "id": "transparent",
+        "acceptance": "Inspect header, footer, benchmark and browser icons for bare Li, with no background, border or CSS wrapper tile. Check small raster alpha, recognizability and browser cache version.",
+        "task": "transparent"
+      },
+      "types": {
+        "id": "types",
+        "acceptance": "SvelteKit sync and strict type checking resolve $linguini with generated completions and SSR uses it.",
+        "task": "types"
+      },
+      "variants": {
+        "id": "variants",
+        "acceptance": "Inspect a production payload for absence of unused forms and gender choices, verify dynamic, mixed, and named calls stay correct.",
+        "task": "variants"
+      },
+      "visual": {
+        "id": "visual",
+        "acceptance": "Compare before/after page components on desktop, narrow and phone, exercise keyboard, focus, interruption and reduced motion. Provide renders to independent reviewer, address findings, rerender and repeat until clear.",
+        "task": "visual"
+      },
+      "winners": {
+        "id": "winners",
+        "acceptance": "Mark each selected metric's best values and ties visibly and accessibly in the chart and all table columns. Independently test both modes, ignoring the base app, missing values and out-of-mode fallback rows.",
+        "task": "winners"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "alias",
+      "title": "Resolve $linguini in Vite",
+      "check": "Build real framework and plain Vite consumers using the short import, preserve legacy imports and verify message selection."
+    },
+    {
+      "id": "types",
+      "title": "Wire typed imports into the site",
+      "check": "SvelteKit sync and strict type checking resolve $linguini with generated completions and SSR uses it.",
+      "after": [
+        "alias"
+      ]
+    },
+    {
+      "id": "variants",
+      "title": "Specialize literal enum arguments",
+      "check": "Inspect a production payload for absence of unused forms and gender choices, verify dynamic, mixed, and named calls stay correct."
+    },
+    {
+      "id": "formatters",
+      "title": "Reduce redundant formatting across payloads",
+      "check": "Measure a cart and deferred receipt with repeated formatting, verify standalone and deferred behavior, no added initial requests."
+    },
+    {
+      "id": "bench",
+      "title": "Measure comparable i18n loads",
+      "check": "Reproduce actual comparative figures for identical workloads, inspect emitted assets, page and locale leaks, document method and assess Intlayer upstream compatibility."
+    },
+    {
+      "id": "mark",
+      "title": "Redesign Li identity",
+      "check": "Check original Li silhouette and simplified palette at header and favicon sizes, including raster variants."
+    },
+    {
+      "id": "home",
+      "title": "Rebuild developer landing page",
+      "check": "A usable translation example is visible above the fold, interactive controls, content, documentation, locales and presentation work at all sizes.",
+      "after": [
+        "mark"
+      ]
+    },
+    {
+      "id": "charts",
+      "title": "Publish benchmark comparisons on site",
+      "check": "Responsive localized comparisons show reproducible measured values and methodology.",
+      "after": [
+        "bench",
+        "home"
+      ]
+    },
+    {
+      "id": "integration",
+      "title": "Review full site and compiler delivery",
+      "check": "Review desktop, narrow and phone views, keyboard, locale switching, SSR, lazy requests and production build checks with all changes together.",
+      "after": [
+        "types",
+        "variants",
+        "formatters",
+        "charts"
+      ]
+    },
+    {
+      "id": "setup",
+      "title": "Simplify Svelte and Kit setup",
+      "check": "Show a working minimal Svelte Vite and Kit setup with fewer required wiring parameters and defaults, document the short path."
+    },
+    {
+      "id": "custom",
+      "title": "Preserve advanced Kit controls",
+      "check": "Verify optional custom routing, cookie preferences, locale sources, existing hooks and explicit options still work.",
+      "after": [
+        "setup"
+      ]
+    },
+    {
+      "id": "release-check",
+      "title": "Verify the simplified setup on the redesigned site",
+      "check": "Check actual site using simplified defaults and overrides with typed imports and no obsolete configuration.",
+      "after": [
+        "integration",
+        "custom"
+      ]
+    },
+    {
+      "id": "plain",
+      "title": "Check vanilla and Vue typing",
+      "check": "Strict TS accepts generated shapes and rejects wrong arguments with $linguini root and locale subpaths outside Kit; check Vite development, watch and legacy behavior.",
+      "after": [
+        "alias"
+      ]
+    },
+    {
+      "id": "svelte",
+      "title": "Verify plain Svelte defaults",
+      "check": "Run smallest Svelte-only Vite adapter with generated bindings, verify adapter argument defaults and overrides with no Kit dependency.",
+      "after": [
+        "alias"
+      ]
+    },
+    {
+      "id": "kit",
+      "title": "Check minimal Kit and custom request isolation",
+      "check": "Run a minimal Kit setup with automatic page selection, override sources and persistence, verify isolation, retain low-level APIs.",
+      "after": [
+        "setup"
+      ]
+    },
+    {
+      "id": "size",
+      "title": "Compare shipped payloads against baseline",
+      "check": "Measure final consumer raw and compressed deltas, unique helpers, no eager leaks or new requests for literal vs named/mixed/dynamic controls, standalone, lazy and locale switching.",
+      "after": [
+        "variants",
+        "formatters"
+      ]
+    },
+    {
+      "id": "reproduce",
+      "title": "Reproduce comparison on final code",
+      "check": "Verify chart data on the optimized implementation with equal workload, commands, versions and assets, record upstream decision locally.",
+      "after": [
+        "size",
+        "charts"
+      ]
+    },
+    {
+      "id": "demo",
+      "title": "Verify above-fold interaction",
+      "check": "Inspect developer demo before scrolling; change inputs and language, verify localized live output on desktop and phone.",
+      "after": [
+        "home"
+      ]
+    },
+    {
+      "id": "visual",
+      "title": "Review redesigned pages independently",
+      "check": "Compare before/after page components on desktop, narrow and phone, exercise keyboard, focus, interruption and reduced motion. Provide renders to independent reviewer, address findings, rerender and repeat until clear.",
+      "after": [
+        "demo",
+        "charts"
+      ]
+    },
+    {
+      "id": "end",
+      "title": "Check final integrated changes",
+      "check": "Verify final setup and all localized routes, SSR without scripts, build, no leftover generated-path callers, migrated site typechecks, and clear visual review.",
+      "after": [
+        "plain",
+        "svelte",
+        "kit",
+        "visual",
+        "release-check",
+        "reproduce"
+      ]
+    },
+    {
+      "id": "cache",
+      "title": "Preserve reuse across routes",
+      "check": "Production site exposed repeated lazy requests between distinct initial page payloads. Keep cross-route caching and existing tests for self-contained shared actions while preserving formatter reuse within a page.",
+      "after": [
+        "formatters"
+      ]
+    },
+    {
+      "id": "snippet",
+      "title": "Clarify generated imports and application policy",
+      "check": "Show a copyable, self-contained Svelte translation example using the package alias without an undeclared $lib dependency. Explain when the optional site routing helper differs from the generated setter, keep the page switcher functional."
+    },
+    {
+      "id": "identities",
+      "title": "Distinguish benchmark libraries",
+      "check": "Compare with Intlayer's palette and logo treatment. Confirm stable, distinct library colors and recognizable icons across chart and table, metric and loading changes, including mobile and accessible labels."
+    },
+    {
+      "id": "winners",
+      "title": "Mark the best measured values",
+      "check": "Mark each selected metric's best values and ties visibly and accessibly in the chart and all table columns. Independently test both modes, ignoring the base app, missing values and out-of-mode fallback rows."
+    },
+    {
+      "id": "ratio",
+      "title": "Explain the locale metric",
+      "check": "Make the denominator and EN/FR sampling clear in localized help and back the 50 percent explanation with observed counts."
+    },
+    {
+      "id": "transparent",
+      "title": "Keep only the Li strokes",
+      "check": "Inspect header, footer, benchmark and browser icons for bare Li, with no background, border or CSS wrapper tile. Check small raster alpha, recognizability and browser cache version.",
+      "after": [
+        "mark"
+      ]
+    }
+  ],
+  "results": {
+    "alias": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "bench": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "cache": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "charts": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "custom": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "demo": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "end": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "formatters": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "home": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "identities": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "integration": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "kit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "mark": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "plain": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "ratio": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "release-check": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reproduce": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "setup": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "size": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "snippet": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "transparent": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "types": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "variants": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "visual": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "winners": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
