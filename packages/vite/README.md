@@ -37,6 +37,11 @@ facades disappear during bundling. A stateful adapter selects a `localeHelper` d
 for its runtime. The native Svelte manifest uses the Svelte adapter; the core does not
 infer an adapter from TOML.
 
+Page builds can narrow a grammatical table when all surviving calls use the same literal
+variant. Calls that accept dynamic values or share a message with a lazy import keep the
+general implementation. A lazy payload can import shared number and date helpers from
+its page's already loaded locale module. Deploy the hashed asset directories together.
+
 Namespace imports use the same exact selection: `catalog.lgl.main.title` for the base-locale
 entry, or `catalog.l.main.title` and `catalog.messages.main.title` for Svelte. Quoted members,
 callable leaves, and finite computed access follow the same rules as named imports. Separate

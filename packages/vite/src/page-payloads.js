@@ -1,3 +1,4 @@
+import {formatterBindings, planFormatterSharing} from "./formatter-sharing.js";
 import {pageLiteralPlugin} from "./literal-payloads.js";
 import { createHash } from "node:crypto";
 import path from "node:path";
@@ -47,10 +48,10 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
   const initialNames = new Map();
   const lazyNames = new Set();
   const cache = new Map();
-  async function compile(names,label,literals = new Map()) {
+  async function compile(names,label,literals = new Map(),sharing = new Map(),page) {
     const calls = new Map([...literals].map(([name,args]) => [pageMessageIndex(manifest,name),args]));
-    const key = JSON.stringify([names,[...calls]], (_,value) => value instanceof Map ? [...value] : value);
-    if (!cache.has(key)) cache.set(key,await compileClosure(context,names,manifest,config,label,calls));
+    const key = JSON.stringify([names,calls,sharing,page], (_,value) => value instanceof Map ? [...value] : value);
+    if (!cache.has(key)) cache.set(key,await compileClosure(context,names,manifest,config,label,calls,sharing,page));
     return cache.get(key);
   }
   for (const page of pages) {
@@ -61,10 +62,14 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     if (missing.length && !allowDeferred) {
       throw new Error(`Linguini cannot yet prepare deferred messages ${missing.join(', ')} for page ${page.id}`);
     }
+    const sharing = fixed ? new Map() : await planFormatterSharing(context,manifest,usage.messages,missing);
+    function lazy(names,label) {
+      return compile(names,label,undefined,sharing,sharing.size ? initial[page.id] : undefined);
+    }
     if (fixed) {
       initialNames.set(page.id, usage.messages);
       for (const name of missing) lazyNames.add(name);
-    } else if (usage.messages.length) initial[page.id] = await compile(usage.messages,page.id,usage.literals);
+    } else if (usage.messages.length) initial[page.id] = await compile(usage.messages,page.id,usage.literals,sharing);
     const seen = new Set();
     for (const boundary of usage.deferred) {
       for (const {full,parent,remaining} of boundary.remainders ?? []) {
@@ -73,7 +78,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
         seen.add(key);
         const label = `${page.id} deferred ${boundary.id}`;
         (deferredRemainders[page.id] ??= []).push({
-          full:await compile(full,label),parent:await compile(parent,label),remaining:await compile(remaining,label),
+          full:await lazy(full,label),parent:await lazy(parent,label),remaining:await lazy(remaining,label),
           supplied:full.filter(name=>!remaining.includes(name)).map(name=>pageMessageIndex(manifest,name)),
         });
       }
@@ -83,14 +88,14 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
         for (const variant of boundary.messageVariants) {
           const names = variant.additional;
           routes[page.id].push({exports:variant.exports,payloads:names.length
-            ? await compile(names,`${page.id} deferred ${boundary.id}`) : Object.create(null)});
+            ? await lazy(names,`${page.id} deferred ${boundary.id}`) : Object.create(null)});
         }
         continue;
       }
       const names = boundary.additional;
       if (!names.length) continue;
       const entries = deferred[boundary.id] ??= Object.create(null);
-      entries[page.id] = await compile(names,`${page.id} deferred ${boundary.id}`);
+      entries[page.id] = await lazy(names,`${page.id} deferred ${boundary.id}`);
     }
   }
   // A virtual message can be shared by an eager route and an action on another
@@ -110,7 +115,7 @@ async function compileBundles(context,pages,manifest,config,allowDeferred) {
     deferredImports,localeModule:manifest.localeHelper && toVitePath(manifest.localeHelper.file)};
 }
 
-async function compileClosure(context,names,manifest,config,label,calls) {
+async function compileClosure(context,names,manifest,config,label,calls,sharing,page) {
   const locales = Object.create(null);
   const compiled = new Map();
   for (const locale of manifest.effectiveLocales) {
@@ -123,12 +128,13 @@ async function compileClosure(context,names,manifest,config,label,calls) {
     });
     const imports = leaves.map(({file}, index) =>
       `import { message as m${index} } from ${JSON.stringify(toVitePath(file))};`);
-    const source = imports.join("\n") + "\nexport const messages = {" + names.map((name, index) => `${pageMessageIndex(manifest, name)}:m${index}`).join(",") + "};\n";
+    const bindings = formatterBindings(sharing.get(locale),page?.[locale]);
+    const source = (bindings.entry ?? "") + imports.join("\n") + "\nexport const messages = {" + names.map((name, index) => `${pageMessageIndex(manifest, name)}:m${index}`).join(",") + "};\n";
     const result = await build({
       configFile: false,
       root: config.root,
       logLevel: "silent",
-      plugins: [pageLiteralPlugin(calls), pagePluralPlugin(manifest,names,locale), pageFormPlugin(manifest,names,locale), pageArgumentPlugin(leaves), {
+      plugins: [bindings.plugin, pageLiteralPlugin(calls), pagePluralPlugin(manifest,names,locale), pageFormPlugin(manifest,names,locale), pageArgumentPlugin(leaves), {
         name: "linguini-page-payload",
         resolveId(id) { if (id === ENTRY) return id; },
         load(id) { if (id === ENTRY) return source; }
@@ -148,8 +154,8 @@ async function compileClosure(context,names,manifest,config,label,calls) {
       }
     });
     const chunks = result.output.filter(output => output.type === "chunk");
-    if (chunks.length !== 1 || emittedImports(context,chunks[0].code).length) {
-      throw new Error(`Linguini page ${label}/${locale} is not a self-contained payload`);
+    if (chunks.length !== 1 || emittedImports(context,chunks[0].code).some(item => !bindings.source || item.dynamic || item.source?.value !== bindings.source)) {
+      throw new Error(`Linguini page ${label}/${locale} imports a dependency outside its page`);
     }
     let code = chunks[0].code.replace(/\n?\/\/# sourceMappingURL=[^\n]*\n?$/, "\n");
     let map;

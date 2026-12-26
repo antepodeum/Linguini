@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -110,7 +111,8 @@ test('deferred boundaries cannot silently omit new messages or widen the initial
   const messages = new Map(['first','later','unused'].map(name => [name,{locales:new Map([
     ['en',{module:path.join(root,name + '.js')}]]
   )}]));
-  for (const sameMessage of [false,true]) {
+  const messageRuntimes = new Map();
+  for (const sameMessage of [true,false]) {
     await writeFile(path.join(root,'entry.js'), `export {message as render} from ${JSON.stringify(virtual(sameMessage ? 'later' : 'first'))}; export async function action() { const {render} = await import('./deferred.js'); return render; }`);
     let receipt;
     const run = (prepareDeferred = false) => build({
@@ -122,7 +124,7 @@ test('deferred boundaries cannot silently omit new messages or widen the initial
         async generateBundle() {
           const pages = (prepareDeferred ? ['/','/copy'] : ['/']).map(id => ({id,entries:[path.join(root,'entry.js')]}));
           receipt = await (prepareDeferred ? compilePageBundles : compilePagePayloads)(this,pages,
-            {messages,baseLocale:'en',effectiveLocales:['en']},
+            {messages,messageRuntimes,baseLocale:'en',effectiveLocales:['en']},
             {root,build:{target:'es2022',minify:true,assetsDir:'assets'}});
         },
       }],
@@ -155,6 +157,33 @@ test('deferred boundaries cannot silently omit new messages or widen the initial
       values.push(...Object.values(module.messages));
     }
     assert.deepEqual(values.sort(),sameMessage ? ['LATER'] : ['FIRST','LATER']);
+    if (sameMessage) continue;
+    const runtime = path.join(root, 'runtime.js');
+    messageRuntimes.set('en', {module:runtime});
+    await writeFile(path.join(root, 'package.json'), '{"type":"module"}');
+    await writeFile(runtime, `
+      function parseAmount(value) { return "SHARED_PARSER" + value + "${'x'.repeat(260)}"; }
+      export function formatA(value) { return "A" + parseAmount(value); }
+      export function formatB(value) { return "B" + parseAmount(value); }
+    `);
+    for (const [file, format] of [['first', 'formatA'], ['later', 'formatB']]) {
+      await writeFile(path.join(root, file + '.js'), `import { ${format} } from "./runtime.js";
+        export function message(value) { return ${format}(value); }`);
+    }
+    const linked = (await run(true)).output.filter(item => item.type === 'asset');
+    assert.equal(linked.length, 2);
+    const parent = receipt.pages['/'].en.file;
+    for (const asset of linked) {
+      assert.equal(asset.source.includes('SHARED_PARSER'), asset.fileName === parent);
+      const target = path.join(root, asset.fileName);
+      await mkdir(path.dirname(target), {recursive:true});
+      await writeFile(target, asset.source);
+    }
+    const child = Object.values(receipt.deferred)[0]['/'].en.file;
+    const load = file => import(pathToFileURL(path.join(root, file)).href);
+    assert.match((await load(child)).messages[1](2), /^BSHARED_PARSER2/);
+    assert.match((await load(parent)).messages[0](1), /^ASHARED_PARSER1/);
+
   }
 });
 
