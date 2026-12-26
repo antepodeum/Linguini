@@ -144,9 +144,10 @@ for (const [kind, localeLoading] of [
       await writeFile(path.join(generated, "bundler/messages/main/title/fr.js"), 'export const message = "FORBIDDEN_FR_TITLE";\n');
       await writeFile(path.join(generated, "bundler/messages/main/items/fr.js"), 'export function message(count) { return `FORBIDDEN_FR_ITEMS:${count}`; }\n');
     }
+    const specifier = (file) => file === "entry-one.js" ? "$linguini" : `./generated/linguini/${entry}`;
     const sources = {
       "entry-one.js": [
-        `import { ${importedNames[0]} as l } from "./generated/linguini/${entry}";`,
+        `import { ${importedNames[0]} as l } from "${specifier("entry-one.js")}";`,
         "export const title = l.main.title;",
         "export const items = l.main.items(2);",
         ""
@@ -181,7 +182,7 @@ for (const [kind, localeLoading] of [
             local: "l",
             provenance: {
               kind: "imported",
-              module_specifier: `./generated/linguini/${entry}`,
+              module_specifier: specifier(file),
               symbol: imported
             },
             arity,
@@ -200,7 +201,7 @@ for (const [kind, localeLoading] of [
         imports: [
           {
             binding_id: `${file}:binding`,
-            module_specifier: `./generated/linguini/${entry}`,
+            module_specifier: specifier(file),
             imported,
             local: "l",
             declaration_start: declarationStart,

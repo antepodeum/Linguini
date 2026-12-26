@@ -31,6 +31,10 @@ const RESOLVED_VIRTUAL_LOCALE_REGISTRY_ID = `\0${VIRTUAL_LOCALE_REGISTRY_ID}`;
 const VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX = `${VIRTUAL_LOCALE_REGISTRY_ID}/`;
 const RESOLVED_VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX = `\0${VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX}`;
 
+function isLinguiniImport(id) {
+  return id === "$linguini" || /^\$linguini\/(?:[\w$-]+\/)*[\w$-]+(?:\.[\w-]+)*$/.test(id);
+}
+
 export function linguini(options = {}) {
   const adapter = frameworkAdapter(options.adapter);
   let viteConfig;
@@ -395,6 +399,11 @@ export function linguini(options = {}) {
       }
     },
     async resolveId(id, importer) {
+      // Read the live layout so changing targets.ts.out also moves the alias.
+      if (layout && isLinguiniImport(id)) {
+        const file = id === "$linguini" ? adapter.entry : id.slice("$linguini/".length);
+        return this.resolve(toVitePath(path.resolve(layout.generatedRoot, file)), importer, { skipSelf: true });
+      }
       const dependency = await resolvePayloadDependency(id, importer, layout?.generatedRoot,
         (source, parent) => this.resolve(source, parent, { skipSelf: true }));
       if (dependency) return dependency;
@@ -1695,7 +1704,7 @@ async function transformApplication(
     let resolved;
     try {
       resolved = await this.resolve(binding.moduleSpecifier, stripQueryAndHash(id), {
-        skipSelf: true
+        skipSelf: !isLinguiniImport(binding.moduleSpecifier)
       });
     } catch (error) {
       if (dynamicBindingIds.has(bindingId)) {

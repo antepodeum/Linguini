@@ -15,7 +15,7 @@ before(buildNativeCompiler);
 
 test("React TSX preserves exact native message leaves in client and SSR builds", async (context) => {
   const components = {
-    Page: `import { lgl } from '../generated/index.js';
+    Page: `import { lgl } from '$linguini';
 import Child from './Child';
 export default function Page() { return <main><h1>{lgl.main.title}</h1><Child /></main>; }
 `,

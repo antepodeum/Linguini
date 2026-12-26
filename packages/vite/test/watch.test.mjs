@@ -82,8 +82,21 @@ async function watcher(context, build) {
     }
     assert.ok(watched.has(config));
   }
-  return { file, configure, handlers, builds, watched, invalidated, events, ignored };
+  return { file, configure, handlers, builds, watched, invalidated, events, ignored, plugin };
 }
+
+test("generated aliases follow the active output without claiming other modules", async (context) => {
+  const { file, configure, plugin } = await watcher(context);
+  const resolve = (id) => plugin.resolveId.call({ resolve: (target) => target }, id);
+  for (const root of ["first", "next"]) {
+    await configure("catalog", root);
+    assert.equal(await resolve("$linguini"), file(root + "/index.js").replaceAll("\\", "/"));
+    assert.equal(await resolve("$linguini/locale.js"), file(root + "/locale.js").replaceAll("\\", "/"));
+  }
+  for (const id of ["$linguini-other", "$linguini/../private", "$linguini//absolute"]) {
+    assert.equal(await resolve(id), undefined);
+  }
+});
 
 test("directory removal alone drops source watches and rebuilds only the affected project", async (context) => {
   const { file, configure, handlers, watched, builds } = await watcher(context);

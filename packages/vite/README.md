@@ -9,6 +9,24 @@ Vue uses `@antepodeum/linguini-vue/vite`; React uses this package directly along
 its official Vite plugin. Framework syntax and lifecycle implementations live in their
 owning packages.
 
+Import the adapter's generated entry as `$linguini`. Use `import { lgl } from "$linguini"`
+in plain Vite, React and Vue, or `import { l } from "$linguini"` in Svelte. Generated
+submodules such as `$linguini/locale.js` resolve relative to `targets.ts.out`.
+
+For TypeScript outside SvelteKit, match the output directory in `tsconfig.json`.
+For standalone Svelte, replace `index.js` with `svelte.js`.
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "$linguini": ["./generated/linguini/index.js"],
+      "$linguini/*": ["./generated/linguini/*"]
+    }
+  }
+}
+```
+
 The main package entry exports the Vite core without framework imports or syntax. Its
 `adapter` option selects generated entry/export names, runtime-helper descriptors, additional
 source extensions, and optional scope/link/lifecycle hooks. Other integrations can supply a

@@ -18,7 +18,7 @@ for (const mode of ["setup", "script", "attribute", "attribute-partial"]) {
     const components = {
       Page: `<!-- 😀 script offsets must remain UTF-8 safe -->
 <script setup lang="ts">
-import { lgl } from '../generated/index.js';
+import { lgl } from '$linguini';
 import Child from './Child.vue';
 </script>
 <template><main><h1>{{ lgl.main.title }}</h1><Child /></main></template>
