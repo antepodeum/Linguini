@@ -1632,6 +1632,11 @@
       "blocked": false,
       "retries": 0
     },
+    "inspection": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "integrations": {
       "result": "pass",
       "blocked": false,
@@ -1642,12 +1647,22 @@
       "blocked": false,
       "retries": 0
     },
+    "inventorymatch": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "languages": {
       "result": "pass",
       "blocked": false,
       "retries": 0
     },
     "launchers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "ledger": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -1738,6 +1753,11 @@
       "retries": 0
     },
     "pluginscope": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "recheckhosted": {
       "result": "pass",
       "blocked": false,
       "retries": 0
