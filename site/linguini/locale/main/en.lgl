@@ -155,14 +155,14 @@ comparison {
   details = About this metric
   base_app = Base app
   caveat = Intlayer matched 79% of the English About page. Bloom requires 90%.
-  variance = Every app had timing variation above 15% in at least one test. Lower values are better.
-  library_desc = Gzipped JS for a minimal component using the library.
+  variance = Timing variation exceeded 15% in 11 of 12 apps. Lower values are better.
+  library_desc = Gzipped JS for a minimal component using the library. Bloom reports one library size for both loading modes.
   component_desc = Average gzipped JS per isolated component across 33 components.
   page_desc = Average gzipped JavaScript requested on 10 routes in English and French.
   best = Lowest in this mode
   unused_desc = Bloom counts distinct English and French phrases in the download. It divides matches in the other language by all matches. Loading both languages on both visits averages 50%.
-  pages_desc = Share of text fingerprints from other routes found in the page bundle.
+  pages_desc = Share of text fingerprints from other routes found in the page bundle. Bloom loads the homepage code on every route.
   load_desc = Browser navigation start to the load event, including subresources.
   hydration_desc = Time between Bloom’s client startup and mount marks. Svelte mounts a client app here.
-  switch_desc = From changing the locale selector to seeing the new language in the DOM.
+  switch_desc = From selecting a language to the document’s lang attribute changing.
 }

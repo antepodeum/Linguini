@@ -140,14 +140,14 @@ comparison {
   details = 指标说明
   base_app = 基础应用
   caveat = Intlayer 的英文 About 页面匹配率为 79%，Bloom 要求达到 90%。
-  variance = 每个应用至少有一项计时的变异系数超过 15%。数值越低越好。
-  library_desc = 使用该库的最小组件经 gzip 压缩后的 JS 大小。
+  variance = 12 个应用中有 11 个的计时变异系数超过 15%。数值越低越好。
+  library_desc = 使用该库的最小组件经 gzip 压缩后的 JS 大小。Bloom 为两种加载模式显示同一个库大小。
   component_desc = 33 个独立组件经 gzip 压缩后的平均 JS 大小。
   page_desc = 英语和法语共 10 个路由请求的 JS 经 gzip 压缩后的平均大小。
   best = 当前模式下的最低值
   unused_desc = Bloom 在下载的代码中查找英语和法语各自特有的短语，再用另一种语言的匹配数除以总匹配数。如果两次访问都加载两种语言，平均值就是 50%。
-  pages_desc = 此页面代码中检测到的其他页面文本指纹占比。
+  pages_desc = 此页面代码中检测到的其他页面文本指纹占比。Bloom 在每条路由上都会加载首页代码。
   load_desc = 从导航开始到触发 load 事件的用时，包含子资源。
   hydration_desc = Bloom 从客户端启动到挂载的用时。这里使用的是 Svelte 客户端应用。
-  switch_desc = 从切换语言到 DOM 显示新语言的用时。
+  switch_desc = 从选择语言到文档的 lang 属性更新所需的时间。
 }

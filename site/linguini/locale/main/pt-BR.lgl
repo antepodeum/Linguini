@@ -187,14 +187,14 @@ comparison {
   details = Sobre a métrica
   base_app = App base
   caveat = O Intlayer reproduziu 79% da página About em inglês. O Bloom exige 90%.
-  variance = Cada aplicativo teve pelo menos um tempo com variação superior a 15%. Quanto menor, melhor.
-  library_desc = JS após gzip de um componente mínimo com a biblioteca.
+  variance = A variação dos tempos ultrapassou 15% em 11 dos 12 aplicativos. Quanto menor, melhor.
+  library_desc = JS após gzip de um componente mínimo com a biblioteca. O Bloom usa o mesmo valor para os dois modos de carregamento.
   component_desc = Tamanho médio do JS após gzip de 33 componentes isolados.
   page_desc = Média de JS após gzip em 10 rotas em inglês e francês.
   best = Mínimo neste modo
   unused_desc = O Bloom procura frases distintas em inglês e francês e divide as correspondências no outro idioma pelo total. Se as duas visitas carregarem ambos os idiomas, a média é de 50%.
-  pages_desc = Proporção de trechos de outras páginas no código da página.
+  pages_desc = Proporção de trechos de outras páginas no código da página. O Bloom carrega o código da página inicial em todas as rotas.
   load_desc = Do início da navegação ao evento load, incluindo recursos.
   hydration_desc = Entre o início e a montagem registrados pelo Bloom. O Svelte monta o aplicativo no navegador.
-  switch_desc = Da seleção do idioma à tradução no DOM.
+  switch_desc = Da seleção do idioma à atualização do atributo lang do documento.
 }

@@ -61,7 +61,11 @@ is a triple of value, minimum and maximum in the following column order.
 | Hydration | Client startup to mount in this Svelte fixture |
 | Locale switch | Changing the locale selector to the document's lang attribute updating |
 
-Sizes use 1,024 bytes per KB. Timings use milliseconds. The two percentages count
+Sizes use 1,024 bytes per KB. Bloom reports one library size per framework,
+using the [first successful library probe](https://github.com/intlayer-org/benchmark-i18n/blob/3e4a14302e6d8e2ee625326b9c4b989d11bea07a/report/scripts/summarize.ts#L1398-L1401)
+for both loading modes. Component and page sizes are measured separately in each mode.
+
+Timings use milliseconds. The two percentages count
 distinct text matches. On the Linguini static homepage, Bloom found 18 English and
 19 French phrases in the same JavaScript on both visits. The inactive fractions
 were 19/37 and 18/37, averaging 50%. Dynamic loading had zero inactive matches.
@@ -71,7 +75,7 @@ does not measure wasted bytes or check every language in the catalog.
 Bloom watches the document language, which can change before the visible text.
 The Linguini adapter waits for the selected messages before publishing the language.
 
-Every app had at least one timing probe with a coefficient of variation above 15%.
+Eleven of the twelve apps had at least one timing probe with a coefficient of variation above 15%.
 Treat timing differences cautiously. In both modes the Intlayer fixture matched
 79% of the expected English About text, below Bloom’s 90% threshold. Its values
 remain visible with an asterisk. Both Linguini variants passed all 20 content checks.
