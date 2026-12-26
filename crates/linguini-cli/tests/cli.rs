@@ -1573,3 +1573,57 @@ console.log('verified');
         );
     }
 }
+
+#[test]
+fn fix_extends_existing_groups_without_duplicating_or_reformatting_them() {
+    let project = TempDir::new().unwrap();
+    let root = project.path();
+    linguini().current_dir(root).arg("init").assert().success();
+    fs::create_dir_all(root.join("locales/shop")).unwrap();
+    let schema = root.join("schema/shop.lgs");
+    let locale = root.join("locales/shop/en.lgl");
+    fs::write(
+        &schema,
+        "cart { title details { price tax } more { a b } }\nbye\n",
+    )
+    .unwrap();
+    let original = "cart {\r\n  details {\r\n    price = Old\r\n  }\r\n}\r\n";
+    fs::write(&locale, original).unwrap();
+    linguini()
+        .current_dir(root)
+        .args(["fix", "--all"])
+        .assert()
+        .success();
+    let updated = fs::read_to_string(&locale).unwrap();
+    assert!(
+        updated.starts_with("cart {\r\n  details {\r\n    price = Old\r\n    tax = TODO\r\n  }")
+    );
+    assert_eq!(updated.matches("cart {").count(), 1);
+    assert_eq!(updated.matches("details {").count(), 1);
+    assert!(updated.contains("  more {\r\n    a = TODO\r\n    b = TODO\r\n  }"));
+    assert!(updated.contains("  title = TODO\r\n"));
+    assert!(updated.ends_with("bye = TODO\r\n"));
+    assert!(!updated.replace("\r\n", "").contains('\n'));
+    linguini().current_dir(root).arg("check").assert().success();
+    linguini()
+        .current_dir(root)
+        .args(["fix", "--all"])
+        .assert()
+        .success();
+    assert_eq!(fs::read_to_string(&locale).unwrap(), updated);
+    for (signature, text) in [
+        ("cart { title }", "cart = Existing"),
+        ("cart", "let cart = Existing"),
+        ("cart", "cart { title = Existing\n}"),
+        ("cart\ncart", "old = Existing"),
+    ] {
+        fs::write(&schema, format!("{signature}\n")).unwrap();
+        fs::write(&locale, text).unwrap();
+        linguini()
+            .current_dir(root)
+            .args(["fix", "--all"])
+            .assert()
+            .failure();
+        assert_eq!(fs::read_to_string(&locale).unwrap(), text);
+    }
+}

@@ -44,7 +44,7 @@ pub fn inherited_locale_globals<'a>(
     inherited
 }
 
-fn declaration_name(declaration: &LocaleDeclaration) -> &str {
+pub(super) fn declaration_name(declaration: &LocaleDeclaration) -> &str {
     match declaration {
         LocaleDeclaration::Enum(item) => &item.name.value,
         LocaleDeclaration::Variable(item) => &item.name.value,

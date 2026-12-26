@@ -1,5 +1,5 @@
 use crate::{CliError, CliResult, FixArgs};
-use linguini_analyzer::locale_public_messages;
+use linguini_analyzer::{locale_message_stub_edits, locale_public_messages, DiagnosticSeverity};
 use linguini_config::LinguiniConfig;
 use linguini_schema::SchemaDatabase;
 use std::collections::{BTreeMap, BTreeSet};
@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use super::io::{
     atomic_write_file_if_unchanged, create_new_file, path_for_output, read_project_config,
+    source_digest,
 };
 use super::sources::{
     expected_locale_path, load_locale_sources, load_schema_sources, locale_index,
@@ -26,9 +27,9 @@ enum FixOperation {
         path: PathBuf,
         contents: String,
     },
-    AppendFile {
+    UpdateFile {
         path: PathBuf,
-        expected: String,
+        expected: [u8; 32],
         contents: String,
     },
 }
@@ -42,7 +43,7 @@ impl ProjectFix {
 
     fn path(&self) -> &Path {
         match &self.operation {
-            FixOperation::CreateFile { path, .. } | FixOperation::AppendFile { path, .. } => path,
+            FixOperation::CreateFile { path, .. } | FixOperation::UpdateFile { path, .. } => path,
         }
     }
 }
@@ -89,7 +90,19 @@ fn available_project_fixes(root: &Path, config: &LinguiniConfig) -> CliResult<Ve
     let mut fixes = Vec::new();
 
     for schema_file in &schema_files {
-        let schema_messages = SchemaDatabase::build(&schema_file.ast).public_messages();
+        let schema = SchemaDatabase::build(&schema_file.ast);
+        if let Some(error) = schema
+            .diagnostics()
+            .iter()
+            .find(|d| d.severity == DiagnosticSeverity::Error)
+        {
+            return Err(CliError::Diagnostics(format!(
+                "{}: {}\n",
+                schema_file.file.path.display(),
+                error.message
+            )));
+        }
+        let schema_messages = schema.public_messages();
         let schema_message_names = schema_messages
             .iter()
             .map(|message| message.name.clone())
@@ -112,10 +125,14 @@ fn available_project_fixes(root: &Path, config: &LinguiniConfig) -> CliResult<Ve
                             pluralize(missing.len(), "stub", "stubs"),
                             path_for_output(root, &locale_file.file.path)
                         ),
-                        operation: FixOperation::AppendFile {
+                        operation: FixOperation::UpdateFile {
                             path: locale_file.file.path.clone(),
-                            expected: locale_file.source.clone(),
-                            contents: append_stub_text(&locale_file.source, &missing),
+                            expected: source_digest(&locale_file.source),
+                            contents: updated_locale(
+                                Some(&locale_file.ast),
+                                &locale_file.source,
+                                &missing,
+                            )?,
                         },
                     });
                 }
@@ -127,7 +144,7 @@ fn available_project_fixes(root: &Path, config: &LinguiniConfig) -> CliResult<Ve
                         title: format!("create locale file {}", path_for_output(root, &path)),
                         operation: FixOperation::CreateFile {
                             path,
-                            contents: locale_stub_text(&schema_message_names),
+                            contents: updated_locale(None, "", &schema_message_names)?,
                         },
                     });
                 }
@@ -154,7 +171,9 @@ fn select_fixes(root: &Path, fixes: &[ProjectFix], args: &FixArgs) -> CliResult<
         .collect::<Vec<_>>();
 
     if args.all && args.types.is_empty() && args.ids.is_empty() {
-        return Ok(candidates.into_iter().cloned().collect());
+        let all: Vec<_> = candidates.into_iter().cloned().collect();
+        reject_conflicting_fixes(&all)?;
+        return Ok(all);
     }
 
     let by_id = candidates
@@ -245,14 +264,12 @@ fn apply_project_fix(root: &Path, fix: &ProjectFix, output: &mut String) -> CliR
                 path_for_output(root, path)
             ));
         }
-        FixOperation::AppendFile {
+        FixOperation::UpdateFile {
             path,
             expected,
             contents,
         } => {
-            let mut updated = expected.clone();
-            updated.push_str(contents);
-            atomic_write_file_if_unchanged(path, expected, &updated)?;
+            atomic_write_file_if_unchanged(path, *expected, contents)?;
             output.push_str(&format!(
                 "applied {}: updated {}\n",
                 fix.id,
@@ -279,58 +296,18 @@ fn missing_schema_message_names(
         .collect()
 }
 
-fn append_stub_text(existing: &str, names: &[String]) -> String {
-    let mut output = String::new();
-    if !existing.is_empty() && !existing.ends_with('\n') {
-        output.push('\n');
+fn updated_locale(
+    file: Option<&linguini_syntax::LocaleFile>,
+    source: &str,
+    names: &[String],
+) -> CliResult<String> {
+    let names = names.iter().map(String::as_str).collect::<Vec<_>>();
+    let edits = locale_message_stub_edits(file, &names).map_err(CliError::Diagnostics)?;
+    let mut updated = source.to_owned();
+    for edit in edits {
+        updated.insert_str(edit.span.start, &edit.text_for_source(source));
     }
-    if !existing.is_empty() {
-        output.push('\n');
-    }
-    output.push_str(&locale_stub_text(names));
-    output
-}
-
-fn locale_stub_text(names: &[String]) -> String {
-    let mut root = StubGroup::default();
-    for name in names {
-        root.insert(name);
-    }
-    let mut output = String::new();
-    root.render(0, &mut output);
-    output
-}
-
-#[derive(Default)]
-struct StubGroup {
-    messages: BTreeSet<String>,
-    groups: BTreeMap<String, StubGroup>,
-}
-
-impl StubGroup {
-    fn insert(&mut self, qualified_name: &str) {
-        let mut segments = qualified_name.split('.').peekable();
-        let mut group = self;
-        while let Some(segment) = segments.next() {
-            if segments.peek().is_none() {
-                group.messages.insert(segment.to_owned());
-            } else {
-                group = group.groups.entry(segment.to_owned()).or_default();
-            }
-        }
-    }
-
-    fn render(&self, indent: usize, output: &mut String) {
-        let padding = " ".repeat(indent);
-        for message in &self.messages {
-            output.push_str(&format!("{padding}{message} = TODO\n"));
-        }
-        for (name, group) in &self.groups {
-            output.push_str(&format!("{padding}{name} {{\n"));
-            group.render(indent + 2, output);
-            output.push_str(&format!("{padding}}}\n"));
-        }
-    }
+    Ok(updated)
 }
 
 pub(crate) fn missing_locale_fix_id(namespace: &str, locale: &str) -> String {
@@ -355,7 +332,7 @@ fn fix_id_namespace(namespace: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{apply_project_fix, locale_stub_text, select_fixes, FixOperation, ProjectFix};
+    use super::{apply_project_fix, select_fixes, updated_locale, FixOperation, ProjectFix};
     use crate::FixArgs;
     use std::fs;
     use std::path::PathBuf;
@@ -369,13 +346,13 @@ mod tests {
         let fix = ProjectFix {
             id: "missing-messages:root:en".to_owned(),
             title: "append stub".to_owned(),
-            operation: FixOperation::AppendFile {
+            operation: FixOperation::UpdateFile {
                 path: path.clone(),
-                expected: "message = Original\n".to_owned(),
-                contents: "\nmissing = TODO\n".to_owned(),
+                expected: super::source_digest("message = Original\n"),
+                contents: "message = Original\n\nmissing = TODO\n".to_owned(),
             },
         };
-        fs::write(&path, "message = Edited\n").expect("concurrent edit");
+        fs::write(&path, "message = Modified\n").expect("concurrent edit");
 
         let error = apply_project_fix(root.path(), &fix, &mut String::new())
             .expect_err("stale fix must fail");
@@ -383,7 +360,7 @@ mod tests {
         assert!(error.to_string().contains("concurrently changed"));
         assert_eq!(
             fs::read_to_string(path).expect("source"),
-            "message = Edited\n"
+            "message = Modified\n"
         );
     }
 
@@ -442,11 +419,16 @@ mod tests {
 
     #[test]
     fn nested_stub_text_preserves_every_group_segment() {
-        let output = locale_stub_text(&[
-            "shop.main.title".to_owned(),
-            "shop.cart.items".to_owned(),
-            "plain".to_owned(),
-        ]);
+        let output = updated_locale(
+            None,
+            "",
+            &[
+                "shop.main.title".to_owned(),
+                "shop.cart.items".to_owned(),
+                "plain".to_owned(),
+            ],
+        )
+        .unwrap();
 
         assert_eq!(
             output,

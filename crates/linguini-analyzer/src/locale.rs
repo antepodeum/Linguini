@@ -1,4 +1,4 @@
-use crate::{analyze_function_patterns, Diagnostic, DiagnosticSeverity, QuickFix, Replacement};
+use crate::{analyze_function_patterns, Diagnostic, DiagnosticSeverity, QuickFix};
 use linguini_syntax::{
     DocComment, LocaleDeclaration, LocaleFile, MessageGroup, MessageImplementationGroup,
     SchemaDeclaration, SchemaFile, Span,
@@ -7,13 +7,14 @@ use linguini_syntax::{
 mod branches;
 pub(crate) mod context;
 mod messages;
+mod stubs;
+
+pub use stubs::locale_message_stub_edits;
 
 pub use context::{inherited_locale_globals, InheritedLocaleGlobal};
 
 use self::branches::analyze_locale_branch_coverage;
-use self::messages::{
-    format_name_list, locale_message_map, missing_message_stub_text, pluralize, schema_message_map,
-};
+use self::messages::{format_name_list, locale_message_map, pluralize, schema_message_map};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RequiredLocaleMessage {
@@ -126,10 +127,11 @@ pub fn analyze_locale_project_with_fallbacks(
         .into_iter()
         .map(|global| global.declaration)
         .collect::<Vec<_>>();
-    let mut diagnostics = analyze_locale_message_coverage_with_options(
+    let mut diagnostics = message_coverage(
         &schema_public_messages_from_files(schemas),
         &locale_public_messages(locale),
         locale.span(),
+        Some(locale),
         options,
     );
     context::check_local_declarations(locale, &mut diagnostics);
@@ -165,6 +167,16 @@ pub fn analyze_locale_message_coverage_with_options(
     locale_span: Span,
     options: LocaleCoverageOptions,
 ) -> Vec<Diagnostic> {
+    message_coverage(schema_messages, locale_messages, locale_span, None, options)
+}
+
+fn message_coverage(
+    schema_messages: &[RequiredLocaleMessage],
+    locale_messages: &[ImplementedLocaleMessage],
+    locale_span: Span,
+    file: Option<&LocaleFile>,
+    options: LocaleCoverageOptions,
+) -> Vec<Diagnostic> {
     let schema = schema_message_map(schema_messages);
     let locale = locale_message_map(locale_messages);
     let missing = schema_messages
@@ -175,13 +187,31 @@ pub fn analyze_locale_message_coverage_with_options(
     diagnostics.extend(duplicate_implemented_messages(locale_messages));
 
     if !missing.is_empty() {
-        diagnostics.push(missing_messages_diagnostic(
+        let mut diagnostic = missing_messages_diagnostic(
             &missing,
             locale_span,
+            file,
             options.missing_message_severity,
             &options.subject,
             options.quick_fix_id.as_deref(),
-        ));
+        );
+        // A flat symbol list has no closing-brace offsets for existing groups.
+        if file.is_none() && !locale.is_empty() {
+            let existing = locale
+                .keys()
+                .filter_map(|name| name.split('.').next())
+                .collect::<std::collections::BTreeSet<_>>();
+            if missing.iter().any(|message| {
+                message
+                    .name
+                    .split('.')
+                    .next()
+                    .is_some_and(|root| existing.contains(root))
+            }) {
+                diagnostic.quick_fixes.clear();
+            }
+        }
+        diagnostics.push(diagnostic);
     }
 
     let unknown = locale_messages
@@ -221,6 +251,7 @@ pub fn locale_public_messages(locale: &LocaleFile) -> Vec<ImplementedLocaleMessa
 fn missing_messages_diagnostic(
     missing: &[&RequiredLocaleMessage],
     locale_span: Span,
+    file: Option<&LocaleFile>,
     severity: DiagnosticSeverity,
     subject: &str,
     quick_fix_id: Option<&str>,
@@ -243,27 +274,31 @@ fn missing_messages_diagnostic(
     .without_source()
     .with_note("add implementations for the missing schema messages");
 
-    let quick_fix = QuickFix::replacement(
-        "add missing locale message stubs",
-        Replacement {
-            span: Span::in_source(locale_span.source, locale_span.end, locale_span.end),
-            text: missing_message_stub_text(&names),
-        },
-    );
-
-    let mut diagnostic = match quick_fix_id {
-        Some(id) => diagnostic.with_quick_fix(quick_fix.with_id(id)),
-        None => diagnostic.with_quick_fix(quick_fix),
+    let mut diagnostic = diagnostic;
+    let Ok(groups) = stubs::plan(file, locale_span, &names) else {
+        return diagnostic;
     };
-
-    for name in names {
-        diagnostic = diagnostic.with_quick_fix(QuickFix::replacement(
-            format!("add locale message stub `{name}`"),
-            Replacement {
-                span: Span::in_source(locale_span.source, locale_span.end, locale_span.end),
-                text: missing_message_stub_text(&[name]),
-            },
-        ));
+    let title = "add missing locale message stubs";
+    let multiple = groups.len() > 1;
+    for group in &groups {
+        let label = if multiple {
+            format!("{title} in `{}`", group.scope())
+        } else {
+            title.to_owned()
+        };
+        let mut fix = QuickFix::replacement(label, group.replacement());
+        if let Some(id) = quick_fix_id {
+            fix = fix.with_id(id);
+        }
+        diagnostic = diagnostic.with_quick_fix(fix);
+    }
+    for group in groups {
+        for (name, replacement) in group.individual() {
+            diagnostic = diagnostic.with_quick_fix(QuickFix::replacement(
+                format!("add locale message stub `{name}`"),
+                replacement,
+            ));
+        }
     }
 
     diagnostic

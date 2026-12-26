@@ -1,6 +1,7 @@
 use crate::{CliError, CliResult};
 use linguini_analyzer::{render_diagnostics_with_color, Diagnostic};
 use linguini_config::{parse_config, DEFAULT_CONFIG_FILE};
+use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::{ErrorKind, Write};
 use std::path::Path;
@@ -13,7 +14,7 @@ pub fn init_project(root: &Path) -> CliResult<String> {
 
     let config_path = root.join(DEFAULT_CONFIG_FILE);
     let config_created = if !config_path.exists() {
-        write_file(&config_path, default_config())?;
+        create_new_file(&config_path, default_config())?;
         true
     } else {
         false
@@ -98,11 +99,15 @@ pub(crate) fn read_file(path: &Path) -> CliResult<String> {
     })
 }
 
-pub(crate) fn write_file(path: &Path, contents: &str) -> CliResult<()> {
-    atomic_write_file(path, contents.as_bytes())
+pub(crate) fn source_digest(source: &str) -> [u8; 32] {
+    Sha256::digest(source.as_bytes()).into()
 }
 
-pub(crate) fn atomic_write_file(path: &Path, contents: &[u8]) -> CliResult<()> {
+pub(crate) fn atomic_write_file_if_unchanged(
+    path: &Path,
+    expected: [u8; 32],
+    contents: &str,
+) -> CliResult<()> {
     let parent = path.parent().ok_or_else(|| {
         CliError::Diagnostics(format!(
             "cannot atomically write `{}` without a parent\n",
@@ -126,7 +131,7 @@ pub(crate) fn atomic_write_file(path: &Path, contents: &[u8]) -> CliResult<()> {
         source,
     })?;
     temporary
-        .write_all(contents)
+        .write_all(contents.as_bytes())
         .and_then(|()| temporary.as_file().sync_all())
         .map_err(|source| CliError::Io {
             path: temporary.path().to_path_buf(),
@@ -138,6 +143,13 @@ pub(crate) fn atomic_write_file(path: &Path, contents: &[u8]) -> CliResult<()> {
             source,
         })?;
     }
+    // Compare the entire original snapshot after staging and syncing the new file.
+    if source_digest(&read_file(path)?) != expected {
+        return Err(CliError::Diagnostics(format!(
+            "refusing to overwrite concurrently changed file `{}`\n",
+            path.display()
+        )));
+    }
     temporary
         .persist(path)
         .map(|_| ())
@@ -145,21 +157,6 @@ pub(crate) fn atomic_write_file(path: &Path, contents: &[u8]) -> CliResult<()> {
             path: path.to_path_buf(),
             source: error.error,
         })
-}
-
-pub(crate) fn atomic_write_file_if_unchanged(
-    path: &Path,
-    expected: &str,
-    contents: &str,
-) -> CliResult<()> {
-    let current = read_file(path)?;
-    if current != expected {
-        return Err(CliError::Diagnostics(format!(
-            "refusing to overwrite concurrently changed file `{}`\n",
-            path.display()
-        )));
-    }
-    atomic_write_file(path, contents.as_bytes())
 }
 
 pub(crate) fn create_new_file(path: &Path, contents: &str) -> CliResult<()> {

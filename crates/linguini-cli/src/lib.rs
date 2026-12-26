@@ -213,7 +213,11 @@ fn format_project(root: &std::path::Path, args: &FormatArgs) -> CliResult<String
         if formatted != source {
             changed.push(project::path_for_output(&canonical_root, &path));
             if !args.check {
-                project::atomic_write_file(&path, formatted.as_bytes())?;
+                project::atomic_write_file_if_unchanged(
+                    &path,
+                    project::source_digest(&source),
+                    &formatted,
+                )?;
             }
         }
     }

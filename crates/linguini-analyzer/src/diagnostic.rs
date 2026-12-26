@@ -60,15 +60,30 @@ impl Replacement {
         };
         let newline = if source.contains("\r\n") {
             "\r\n"
+        } else if source.contains('\r') && !source.contains('\n') {
+            "\r"
         } else {
             "\n"
         };
-        if self.text.ends_with('\n') {
-            // Missing messages are inserted at the top level, even after an indented group.
-            return self.text.replace('\n', newline);
-        }
-        let line = before.rsplit('\n').next().unwrap_or_default();
+        let line = before.rsplit(['\n', '\r']).next().unwrap_or_default();
         let indent = &line[..line.len() - line.trim_start_matches([' ', '\t']).len()];
+        if self.text.ends_with('\n') {
+            if !source[self.span.start..].starts_with('}') {
+                let body = if before.is_empty() || before.ends_with(['\r', '\n']) {
+                    &self.text[1..]
+                } else {
+                    &self.text
+                };
+                return body.replace('\n', newline);
+            }
+            // Existing whitespace before the closing brace already indents the first line.
+            let body = if line == indent {
+                &self.text[1..]
+            } else {
+                &self.text
+            };
+            return body.replace('\n', &format!("{newline}{indent}"));
+        }
         let mut result = String::new();
         for line in self.text[1..].split('\n') {
             result.push_str(newline);

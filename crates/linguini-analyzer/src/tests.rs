@@ -603,7 +603,13 @@ fn locale_coverage_groups_missing_grouped_schema_messages() {
         .action
         .replacement()
         .expect("quick fix replacement");
-    assert!(replacement.text.contains("email_input {"));
+    let mut fixed = "email_input {\n  label = Email\n}\n".to_owned();
+    fixed.insert_str(replacement.span.start, &replacement.text_for_source(&fixed));
+    assert_eq!(
+        fixed,
+        "email_input {\n  label = Email\n  error = TODO\n  placeholder = TODO\n}\n"
+    );
+    assert!(analyze_locale_coverage(&schema, &parse_locale(&fixed).unwrap()).is_empty());
     assert!(replacement.text.contains("  placeholder = TODO"));
     assert!(replacement.text.contains("  error = TODO"));
 }
@@ -1229,6 +1235,28 @@ fn complete_enum_with_wildcard_reports_redundant_wildcard_lint() {
 }
 
 #[test]
+fn stub_planning_rejects_conflicting_paths_and_needs_existing_group_offsets() {
+    use crate::locale::{
+        analyze_locale_message_coverage, locale_message_stub_edits, ImplementedLocaleMessage,
+        RequiredLocaleMessage,
+    };
+    for paths in [&["a", "a.b"], &["a.b", "a"], &["a", "a"], &["a..b", "c"]] {
+        assert!(locale_message_stub_edits(None, paths).is_err());
+    }
+    let span = Span::new(0, 8);
+    let diagnostics = analyze_locale_message_coverage(
+        &[
+            RequiredLocaleMessage::new("cart.item", span),
+            RequiredLocaleMessage::new("cart.total", span),
+        ],
+        &[ImplementedLocaleMessage::new("cart.item", span)],
+        span,
+    );
+    assert_eq!(diagnostics.len(), 1);
+    assert!(diagnostics[0].quick_fixes.is_empty());
+}
+
+#[test]
 fn nested_message_groups_use_canonical_paths_and_recursive_stubs() {
     let schema = parse_schema("shop { main { title subtitle } }\n").expect("nested schema parses");
     let locale = parse_locale("shop { main { title = Shop } }\n").expect("nested locale parses");
@@ -1242,9 +1270,12 @@ fn nested_message_groups_use_canonical_paths_and_recursive_stubs() {
         .action
         .replacement()
         .expect("recursive stub replacement");
-    assert!(replacement
-        .text
-        .contains("shop {\n  main {\n    subtitle = TODO\n  }\n}"));
+    let mut fixed = "shop { main { title = Shop } }\n".to_owned();
+    fixed.insert_str(replacement.span.start, &replacement.text_for_source(&fixed));
+    assert_eq!(fixed.matches("shop {").count(), 1);
+    assert_eq!(fixed.matches("main {").count(), 1);
+    assert!(fixed.contains("subtitle = TODO"));
+    assert!(analyze_locale_coverage(&schema, &parse_locale(&fixed).unwrap()).is_empty());
 }
 
 #[test]
