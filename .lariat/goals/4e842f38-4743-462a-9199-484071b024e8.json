@@ -1608,6 +1608,11 @@
       "blocked": false,
       "retries": 0
     },
+    "manualscope": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "matrix": {
       "result": "pass",
       "blocked": false,
@@ -1678,6 +1683,11 @@
       "blocked": false,
       "retries": 0
     },
+    "pluginscope": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "registries": {
       "result": null,
       "blocked": true,
@@ -1719,6 +1729,11 @@
       "retries": 0
     },
     "ssr": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "supplyscope": {
       "result": "pass",
       "blocked": false,
       "retries": 0
