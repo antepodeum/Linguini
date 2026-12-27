@@ -1,0 +1,278 @@
+{
+  "id": "8b95e535-7133-4a7e-9b83-42d25088f48f",
+  "title": "Reduce message bytes across framework integrations",
+  "acceptance": "Reproduce the difference, eliminate avoidable message imports in production and demonstrate delivery effects with unchanged probes and rankings.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "0e55707b-3c47-437e-8461-11c7f333aee0",
+  "scope": {
+    "requirements": {
+      "complete": {
+        "id": "complete",
+        "acceptance": "Verify published reports including Svelte and each ranked and supplemental host after delivery checks.",
+        "task": "complete"
+      },
+      "nextjs": {
+        "id": "nextjs",
+        "acceptance": "Compare unchanged Bloom static and dynamic contracts for nextjs and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+        "task": "nextjs"
+      },
+      "nuxt": {
+        "id": "nuxt",
+        "acceptance": "Trace nuxt imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+        "task": "nuxt"
+      },
+      "rank": {
+        "id": "rank",
+        "acceptance": "Check updated site reports and all same-mode placements against raw records. Preserve losses, mode eligibility and unmodified competitor metrics.",
+        "task": "rank"
+      },
+      "react": {
+        "id": "react",
+        "acceptance": "Compare unchanged Bloom static and dynamic contracts for react and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+        "task": "react"
+      },
+      "react-page": {
+        "id": "react-page",
+        "acceptance": "Trace react-page imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+        "task": "react-page"
+      },
+      "select": {
+        "id": "select",
+        "acceptance": "Shared reusable production mechanism keeps provider state independent from message payload and supports page imports, typed calls, locale switch, async and SSR contracts without hardcoded measured strings.",
+        "task": "select"
+      },
+      "solid": {
+        "id": "solid",
+        "acceptance": "Compare unchanged Bloom static and dynamic contracts for solid and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+        "task": "solid"
+      },
+      "svelte": {
+        "id": "svelte",
+        "acceptance": "Trace svelte imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+        "task": "svelte"
+      },
+      "svelte-page": {
+        "id": "svelte-page",
+        "acceptance": "Trace svelte-page imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+        "task": "svelte-page"
+      },
+      "sveltekit": {
+        "id": "sveltekit",
+        "acceptance": "Trace sveltekit imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+        "task": "sveltekit"
+      },
+      "tanstack": {
+        "id": "tanstack",
+        "acceptance": "Compare unchanged Bloom static and dynamic contracts for tanstack and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+        "task": "tanstack"
+      },
+      "trace": {
+        "id": "trace",
+        "acceptance": "Trace imports and actual raw page and component bytes for React, Next, Solid, TanStack, Vue and Svelte vs Paraglide, separating locale and page leakage.",
+        "task": "trace"
+      },
+      "vue": {
+        "id": "vue",
+        "acceptance": "Compare unchanged Bloom static and dynamic contracts for vue and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+        "task": "vue"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "trace",
+      "title": "Explain the static bundle gaps",
+      "check": "Trace imports and actual raw page and component bytes for React, Next, Solid, TanStack, Vue and Svelte vs Paraglide, separating locale and page leakage."
+    },
+    {
+      "id": "select",
+      "title": "Select only referenced messages",
+      "check": "Shared reusable production mechanism keeps provider state independent from message payload and supports page imports, typed calls, locale switch, async and SSR contracts without hardcoded measured strings.",
+      "after": [
+        "trace"
+      ]
+    },
+    {
+      "id": "react",
+      "title": "Verify react selection and delivery",
+      "check": "Compare unchanged Bloom static and dynamic contracts for react and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "nextjs",
+      "title": "Verify nextjs selection and delivery",
+      "check": "Compare unchanged Bloom static and dynamic contracts for nextjs and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "solid",
+      "title": "Verify solid selection and delivery",
+      "check": "Compare unchanged Bloom static and dynamic contracts for solid and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "tanstack",
+      "title": "Verify tanstack selection and delivery",
+      "check": "Compare unchanged Bloom static and dynamic contracts for tanstack and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "vue",
+      "title": "Verify vue selection and delivery",
+      "check": "Compare unchanged Bloom static and dynamic contracts for vue and scoped variants where applicable. Verify content, real production imports, switch and SSR where supported and rerun affected measurements with baselines.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "rank",
+      "title": "Publish measured changes",
+      "check": "Check updated site reports and all same-mode placements against raw records. Preserve losses, mode eligibility and unmodified competitor metrics.",
+      "after": [
+        "react",
+        "nextjs",
+        "solid",
+        "tanstack",
+        "vue"
+      ]
+    },
+    {
+      "id": "svelte",
+      "title": "Check svelte coverage",
+      "check": "Trace svelte imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "react-page",
+      "title": "Check react-page coverage",
+      "check": "Trace react-page imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "svelte-page",
+      "title": "Check svelte-page coverage",
+      "check": "Trace svelte-page imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "nuxt",
+      "title": "Check nuxt coverage",
+      "check": "Trace nuxt imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "sveltekit",
+      "title": "Check sveltekit coverage",
+      "check": "Trace sveltekit imports and compare measured payload with previous results. Rerun if delivery changed and keep supplemental results outside ranked modes.",
+      "after": [
+        "select"
+      ]
+    },
+    {
+      "id": "complete",
+      "title": "Review all modes",
+      "check": "Verify published reports including Svelte and each ranked and supplemental host after delivery checks.",
+      "after": [
+        "rank",
+        "svelte",
+        "react-page",
+        "svelte-page",
+        "nuxt",
+        "sveltekit"
+      ]
+    }
+  ],
+  "results": {
+    "complete": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nuxt": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "rank": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react-page": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "select": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte-page": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "sveltekit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "trace": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

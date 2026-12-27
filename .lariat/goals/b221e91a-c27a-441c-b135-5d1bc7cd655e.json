@@ -1,0 +1,506 @@
+{
+  "id": "b221e91a-c27a-441c-b135-5d1bc7cd655e",
+  "title": "Correct Intlayer rendering in benchmark applications",
+  "acceptance": "Make the affected Intlayer comparisons render their real translations and pass original content checks with fresh honest measurements.",
+  "initiative": "Developer experience",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "eec408b3-c53a-4892-a1dc-3548d424981e",
+  "scope": {
+    "requirements": {
+      "discrepancies": {
+        "id": "discrepancies",
+        "acceptance": "Identify the failed text, wrong configuration or build failure in each affected Intlayer application against the original reference.",
+        "task": "discrepancies"
+      },
+      "peer0": {
+        "id": "peer0",
+        "acceptance": "Verify nextjs-dynamic/next-i18next-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer0"
+      },
+      "peer1": {
+        "id": "peer1",
+        "acceptance": "Verify nextjs-static/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer1"
+      },
+      "peer2": {
+        "id": "peer2",
+        "acceptance": "Verify nextjs-dynamic/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer2"
+      },
+      "peer3": {
+        "id": "peer3",
+        "acceptance": "Verify nextjs-scoped-static/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer3"
+      },
+      "peer4": {
+        "id": "peer4",
+        "acceptance": "Verify nextjs-scoped-dynamic/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer4"
+      },
+      "peer5": {
+        "id": "peer5",
+        "acceptance": "Verify tanstack-start-react-static/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer5"
+      },
+      "peer6": {
+        "id": "peer6",
+        "acceptance": "Verify tanstack-start-react-dynamic/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer6"
+      },
+      "peer7": {
+        "id": "peer7",
+        "acceptance": "Verify tanstack-start-react-scoped-static/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer7"
+      },
+      "peer8": {
+        "id": "peer8",
+        "acceptance": "Verify tanstack-start-react-scoped-dynamic/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+        "task": "peer8"
+      },
+      "repairnextjs": {
+        "id": "repairnextjs",
+        "acceptance": "Repair affected Intlayer applications for nextjs and all affected same-cause peer fixtures without changing the validation bar, check real production text, SSR where supported and both languages. Remeasure changed clients with the paired probes.",
+        "task": "repairnextjs"
+      },
+      "repairnextjs0": {
+        "id": "repairnextjs0",
+        "acceptance": "Verify @intlayer/lingui:static in nextjs against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairnextjs0"
+      },
+      "repairnextjs1": {
+        "id": "repairnextjs1",
+        "acceptance": "Verify @intlayer/lingui:dynamic in nextjs against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairnextjs1"
+      },
+      "repairnextjs2": {
+        "id": "repairnextjs2",
+        "acceptance": "Verify @intlayer/next-i18next:dynamic in nextjs against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairnextjs2"
+      },
+      "repairsvelte": {
+        "id": "repairsvelte",
+        "acceptance": "Repair affected Intlayer applications for svelte and all affected same-cause peer fixtures without changing the validation bar, check real production text, SSR where supported and both languages. Remeasure changed clients with the paired probes.",
+        "task": "repairsvelte"
+      },
+      "repairsvelte0": {
+        "id": "repairsvelte0",
+        "acceptance": "Verify intlayer:static in svelte against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairsvelte0"
+      },
+      "repairsvelte1": {
+        "id": "repairsvelte1",
+        "acceptance": "Verify intlayer:dynamic in svelte against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairsvelte1"
+      },
+      "repairtanstack": {
+        "id": "repairtanstack",
+        "acceptance": "Repair affected Intlayer applications for tanstack and all affected same-cause peer fixtures without changing the validation bar, check real production text, SSR where supported and both languages. Remeasure changed clients with the paired probes.",
+        "task": "repairtanstack"
+      },
+      "repairtanstack0": {
+        "id": "repairtanstack0",
+        "acceptance": "Verify @intlayer/lingui:static in tanstack against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairtanstack0"
+      },
+      "repairtanstack1": {
+        "id": "repairtanstack1",
+        "acceptance": "Verify @intlayer/lingui:dynamic in tanstack against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairtanstack1"
+      },
+      "repairtanstack2": {
+        "id": "repairtanstack2",
+        "acceptance": "Verify @intlayer/react-i18next:static in tanstack against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairtanstack2"
+      },
+      "repairtanstack3": {
+        "id": "repairtanstack3",
+        "acceptance": "Verify @intlayer/react-i18next:dynamic in tanstack against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairtanstack3"
+      },
+      "repairvue": {
+        "id": "repairvue",
+        "acceptance": "Repair affected Intlayer applications for vue and all affected same-cause peer fixtures without changing the validation bar, check real production text, SSR where supported and both languages. Remeasure changed clients with the paired probes.",
+        "task": "repairvue"
+      },
+      "repairvue0": {
+        "id": "repairvue0",
+        "acceptance": "Verify intlayer:static in vue against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairvue0"
+      },
+      "repairvue1": {
+        "id": "repairvue1",
+        "acceptance": "Verify intlayer:dynamic in vue against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairvue1"
+      },
+      "repairvue2": {
+        "id": "repairvue2",
+        "acceptance": "Verify @intlayer/vue-i18n:static in vue against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+        "task": "repairvue2"
+      },
+      "results": {
+        "id": "results",
+        "acceptance": "Recompute all changed reports from captured data. Check peer identities, scoring, reproducibility, chart and table, retain raw measurements and report actual unresolved issues.",
+        "task": "results"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "discrepancies",
+      "title": "Reproduce current failures",
+      "check": "Identify the failed text, wrong configuration or build failure in each affected Intlayer application against the original reference."
+    },
+    {
+      "id": "repairsvelte",
+      "title": "Correct svelte workloads",
+      "check": "Repair affected Intlayer applications for svelte and all affected same-cause peer fixtures without changing the validation bar, check real production text, SSR where supported and both languages. Remeasure changed clients with the paired probes.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairvue",
+      "title": "Correct vue workloads",
+      "check": "Repair affected Intlayer applications for vue and all affected same-cause peer fixtures without changing the validation bar, check real production text, SSR where supported and both languages. Remeasure changed clients with the paired probes.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairnextjs",
+      "title": "Correct nextjs workloads",
+      "check": "Repair affected Intlayer applications for nextjs and all affected same-cause peer fixtures without changing the validation bar, check real production text, SSR where supported and both languages. Remeasure changed clients with the paired probes.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairtanstack",
+      "title": "Correct tanstack workloads",
+      "check": "Repair affected Intlayer applications for tanstack and all affected same-cause peer fixtures without changing the validation bar, check real production text, SSR where supported and both languages. Remeasure changed clients with the paired probes.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "results",
+      "title": "Publish verified benchmark results locally",
+      "check": "Recompute all changed reports from captured data. Check peer identities, scoring, reproducibility, chart and table, retain raw measurements and report actual unresolved issues.",
+      "after": [
+        "repairsvelte",
+        "repairvue",
+        "repairnextjs",
+        "repairtanstack"
+      ]
+    },
+    {
+      "id": "repairsvelte0",
+      "title": "svelte intlayer:static",
+      "check": "Verify intlayer:static in svelte against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairsvelte1",
+      "title": "svelte intlayer:dynamic",
+      "check": "Verify intlayer:dynamic in svelte against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairvue0",
+      "title": "vue intlayer:static",
+      "check": "Verify intlayer:static in vue against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairvue1",
+      "title": "vue intlayer:dynamic",
+      "check": "Verify intlayer:dynamic in vue against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairvue2",
+      "title": "vue @intlayer/vue-i18n:static",
+      "check": "Verify @intlayer/vue-i18n:static in vue against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairnextjs0",
+      "title": "nextjs @intlayer/lingui:static",
+      "check": "Verify @intlayer/lingui:static in nextjs against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairnextjs1",
+      "title": "nextjs @intlayer/lingui:dynamic",
+      "check": "Verify @intlayer/lingui:dynamic in nextjs against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairnextjs2",
+      "title": "nextjs @intlayer/next-i18next:dynamic",
+      "check": "Verify @intlayer/next-i18next:dynamic in nextjs against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairtanstack0",
+      "title": "tanstack @intlayer/lingui:static",
+      "check": "Verify @intlayer/lingui:static in tanstack against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairtanstack1",
+      "title": "tanstack @intlayer/lingui:dynamic",
+      "check": "Verify @intlayer/lingui:dynamic in tanstack against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairtanstack2",
+      "title": "tanstack @intlayer/react-i18next:static",
+      "check": "Verify @intlayer/react-i18next:static in tanstack against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "repairtanstack3",
+      "title": "tanstack @intlayer/react-i18next:dynamic",
+      "check": "Verify @intlayer/react-i18next:dynamic in tanstack against unchanged upstream reference on all ten English and French production routes. Check SSR if supported, ensure genuine active language rendering before measurement.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer0",
+      "title": "Check nextjs-dynamic/next-i18next-app",
+      "check": "Verify nextjs-dynamic/next-i18next-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer1",
+      "title": "Check nextjs-static/lingui-app",
+      "check": "Verify nextjs-static/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer2",
+      "title": "Check nextjs-dynamic/lingui-app",
+      "check": "Verify nextjs-dynamic/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer3",
+      "title": "Check nextjs-scoped-static/lingui-app",
+      "check": "Verify nextjs-scoped-static/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer4",
+      "title": "Check nextjs-scoped-dynamic/lingui-app",
+      "check": "Verify nextjs-scoped-dynamic/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer5",
+      "title": "Check tanstack-start-react-static/lingui-app",
+      "check": "Verify tanstack-start-react-static/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer6",
+      "title": "Check tanstack-start-react-dynamic/lingui-app",
+      "check": "Verify tanstack-start-react-dynamic/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer7",
+      "title": "Check tanstack-start-react-scoped-static/lingui-app",
+      "check": "Verify tanstack-start-react-scoped-static/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "peer8",
+      "title": "Check tanstack-start-react-scoped-dynamic/lingui-app",
+      "check": "Verify tanstack-start-react-scoped-dynamic/lingui-app against pinned EN/FR products, careers and settings and original checks. Align matching omissions only, remeasure any change with fresh baseline and record independent failures without adjusting scores.",
+      "after": [
+        "discrepancies"
+      ]
+    }
+  ],
+  "results": {
+    "discrepancies": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer6": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "peer8": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairnextjs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairnextjs0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairnextjs1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairnextjs2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairsvelte": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairsvelte0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairsvelte1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairtanstack": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairtanstack0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairtanstack1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairtanstack2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairtanstack3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairvue": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairvue0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairvue1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "repairvue2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "results": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
