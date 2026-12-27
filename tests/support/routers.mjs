@@ -156,6 +156,24 @@ test('Nuxt prepares only the current route and hydrates callable messages', asyn
 
 async function nuxtTransitions(t, dir, origin) {
   const browser = await launchBrowser(t, dir);
+  await t.test('Nuxt prefetches app imports without fetching unrelated catalogs', async t => {
+    const { page, errors } = await openPage(browser);
+    t.after(() => page.close());
+    const scripts = new Set();
+    page.on('request', request => {
+      if (new URL(request.url()).pathname.endsWith('.js')) scripts.add(request.url());
+    });
+    await page.goto(origin + '/fr', { waitUntil: 'networkidle' });
+    // Prefetched scripts can have resource type "other" and no readable response body.
+    const files = await Promise.all([...scripts].map(async url => (await fetch(url)).text()));
+    assert.ok(files.some(code => code.includes('App-owned locale details')));
+    assert.equal(files.filter(code => code.includes('Bonjour ')).length, 1);
+    assert.doesNotMatch(files.join('\n'), /Hello |Product |Produit |HIDDEN_EN|HIDDEN_FR/);
+    await page.locator('summary').click();
+    await page.locator('details[open]').filter({ hasText: 'App-owned locale details' }).waitFor();
+    assert.deepEqual(errors, []);
+  });
+
   async function visit(t, path) {
     const { page, errors, payloads } = await openPage(browser);
     t.after(() => page.close());

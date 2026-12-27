@@ -29,4 +29,22 @@ test("the Nuxt module resolves custom bindings and installs the runtime plugin",
   assert.equal(nuxt.options.alias["#linguini/config"], file.replaceAll("\\", "/"));
   assert.ok(nuxt.options.build.transpile.includes("@antepodeum/linguini-nuxt"));
   assert.ok(nuxt.options.plugins.some(plugin => plugin.src?.endsWith("/dist/plugin.js")));
+
+  const generated = join(cwd, "app", "translations");
+  mkdirSync(generated);
+  writeFileSync(join(generated, ".linguini-generated-manifest"),
+    "linguini-generated-v1\r\nlocales/fr/cart.js\r\nlocales/en.js\r\n");
+  const manifest = {
+    entry: { dynamicImports: ["cart", "language", "picker", "tool", "other", "virtual"], imports: ["cart"] },
+    cart: { src: "translations/locales/fr/cart.js", preload: true, imports: ["formatter"] },
+    language: { src: join(generated, "locales/en.js") },
+    picker: { src: "translations/locales/picker.js" },
+    tool: { src: "tools/lazy.js" },
+    other: { src: "locales/fr/cart.js" },
+  };
+  await nuxt.callHook("build:manifest", manifest);
+  assert.deepEqual(manifest.entry.dynamicImports, ["picker", "tool", "other", "virtual"]);
+  assert.deepEqual(manifest.entry.imports, ["cart"]);
+  assert.equal(manifest.cart.preload, true);
+  assert.deepEqual(manifest.cart.imports, ["formatter"]);
 });
