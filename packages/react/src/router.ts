@@ -11,22 +11,30 @@ type Navigation<Locale extends string> = {
 export function createRouterLinguini<Locale extends string, Messages>(catalog: RoutedCatalog<Locale, Messages>) {
   type Value = Navigation<Locale> & { l: Messages };
   const Context = createContext<Value | undefined>(undefined);
-  const resources = new Map<Locale, Promise<Messages>>();
+  type Source = RoutedCatalog<Locale, Messages>;
+  const catalogs = new WeakMap<Source, Map<Locale, Promise<Messages>>>();
 
-  function prepare(locale: Locale) {
+  function prepare(locale: Locale, source: Source = catalog) {
+    let resources = catalogs.get(source);
+    if (!resources) {
+      resources = new Map();
+      catalogs.set(source, resources);
+    }
     const cached = resources.get(locale);
     if (cached) return cached;
-    if (!catalog.locales.includes(locale)) throw new RangeError(`Unknown locale: ${locale}`);
-    const resource = catalog.prepareLinguini
-      ? catalog.prepareLinguini(locale)
-      : Promise.resolve(catalog.createLinguini(locale));
+    if (!source.locales.includes(locale)) throw new RangeError(`Unknown locale: ${locale}`);
+    const resource = source.prepareLinguini
+      ? source.prepareLinguini(locale)
+      : Promise.resolve(source.createLinguini(locale));
     resources.set(locale, resource);
     resource.catch(() => resources.delete(locale));
     return resource;
   }
 
-  function LinguiniProvider({ locale, setLocale, children }: Navigation<Locale> & { children?: ReactNode }) {
-    const l = use(prepare(locale));
+  function LinguiniProvider(
+    { locale, setLocale, source, children }: Navigation<Locale> & { source?: Source; children?: ReactNode },
+  ) {
+    const l = use(prepare(locale, source));
     const value = useMemo(() => ({ locale, l, setLocale }), [locale, l, setLocale]);
     return createElement(Context.Provider, { value }, children);
   }

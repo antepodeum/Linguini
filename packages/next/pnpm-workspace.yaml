@@ -1,0 +1,3 @@
+overrides:
+  '@antepodeum/linguini-web': file:../web
+  '@antepodeum/linguini-react': file:../react

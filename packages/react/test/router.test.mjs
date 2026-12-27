@@ -30,3 +30,14 @@ test("routed renders share compiled modules without sharing the active route", a
   assert.deepEqual(await Promise.all(["en", "fr", "en"].map(render)), [en, '<p lang="fr">Bonjour</p>', en]);
   assert.equal(tries, 2);
 });
+
+test("route catalogs with the same locale cannot reuse each other's messages", async () => {
+  const page = title => createCatalog("en", { en: () => ({ title }) });
+  const home = page("Home");
+  const about = page("About");
+  const { prepare } = createRouterLinguini(home);
+  assert.notEqual(prepare("en"), prepare("en", about));
+  assert.equal(prepare("en"), prepare("en", home));
+  assert.equal((await prepare("en", about)).title, "About");
+  assert.equal((await prepare("en")).title, "Home");
+});
