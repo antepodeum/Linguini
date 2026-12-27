@@ -1,0 +1,95 @@
+{
+  "id": "87848fd1-3015-4e84-a549-80960f1d3b1f",
+  "title": "Verify static integration fixture types",
+  "acceptance": "Generated bindings, probes and adapted components have no new TypeScript diagnostics in the five affected hosts, with baseline issues identified separately.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "45d00fb8-2411-42a1-b02c-bed0040944c8",
+  "scope": {
+    "requirements": {
+      "nextjs": {
+        "id": "nextjs",
+        "acceptance": "Run type checking on nextjs static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure.",
+        "task": "nextjs"
+      },
+      "react": {
+        "id": "react",
+        "acceptance": "Run type checking on react static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure.",
+        "task": "react"
+      },
+      "solid": {
+        "id": "solid",
+        "acceptance": "Run type checking on solid static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure.",
+        "task": "solid"
+      },
+      "tanstack": {
+        "id": "tanstack",
+        "acceptance": "Run type checking on tanstack static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure.",
+        "task": "tanstack"
+      },
+      "vue": {
+        "id": "vue",
+        "acceptance": "Run type checking on vue static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure.",
+        "task": "vue"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "react",
+      "title": "Check react benchmark types",
+      "check": "Run type checking on react static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure."
+    },
+    {
+      "id": "solid",
+      "title": "Check solid benchmark types",
+      "check": "Run type checking on solid static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure."
+    },
+    {
+      "id": "vue",
+      "title": "Check vue benchmark types",
+      "check": "Run type checking on vue static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure."
+    },
+    {
+      "id": "tanstack",
+      "title": "Check tanstack benchmark types",
+      "check": "Run type checking on tanstack static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure."
+    },
+    {
+      "id": "nextjs",
+      "title": "Check nextjs benchmark types",
+      "check": "Run type checking on nextjs static app sources. Remove any adapter or fixture-generated diagnostics without changing workload or runtime output. Separate unmodified upstream errors. Confirm generated JS equivalence or remeasure."
+    }
+  ],
+  "results": {
+    "nextjs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

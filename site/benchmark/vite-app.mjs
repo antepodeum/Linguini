@@ -12,6 +12,8 @@ function layout(code, host) {
   }
   if (host === 'react') {
     return code.replace(/import .*paraglide\/runtime.*\n/, 'import { useLinguini } from "../bindings";\n')
+      .replace('const { locale = "en" } = useParams();',
+        'const { locale = "en" } = useParams<{ locale: import("../messages").Locale }>();')
       .replace(/  \/\/ Paraglide messages.*\n  setLocale.*\n/, `  const { locale: active, setLocale } = useLinguini();
   useEffect(() => { void setLocale(locale); }, [locale, setLocale]);
 `)
@@ -20,6 +22,7 @@ function layout(code, host) {
       .replace('key={locale}', 'key={active}');
   }
   return code.replace(/import .*paraglide\/runtime.*\n/, 'import { useLinguini } from "../bindings";\n')
+    .replace('import { useParams } from "@solidjs/router";\n', '')
     .replace('const params = useParams<{ locale: string }>();', 'const current = useLinguini();')
     .replace(/    const loc = params.locale[^]*?setParaglideLocale.*\n/, '    document.documentElement.lang = current().locale;\n');
 }
@@ -27,6 +30,7 @@ function layout(code, host) {
 function wireRouter({ host, put, read }, mode) {
   if (host === 'vue') {
     put('src/router/index.ts', 'import { pageStore } from "../client";\n' +
+      'declare module "vue-router" { interface RouteMeta { i18n: Awaited<ReturnType<typeof pageStore>> } }\n' +
       read('src/router/index.ts').replace('export default router;', `router.beforeResolve(async to => {
   to.meta.i18n = await pageStore(to.path);
 });
@@ -68,6 +72,7 @@ export function linkVite(app, keys, mode) {
     put('src/bindings.ts', fixture('bindings.ts').replaceAll('HOST', title)
       .replace('ADAPTER', host).replace('PROVIDER', host === 'vue' ? 'provideLinguini' : 'LinguiniProvider'));
   }
+  if (mode === 'scoped-dynamic') put('src/scope.ts', fixture('scope.ts'));
   const sources = new Map();
   for (const file of readdirSync(join(dir, 'src'), { recursive: true })) {
     if (!/\.(tsx|vue)$/.test(file)) continue;
@@ -77,7 +82,8 @@ export function linkVite(app, keys, mode) {
     else code = linkComponent(code, host, keys)
       .replace('from "../paraglide/runtime"', 'from "../messages"');
     if (scopedReact && file === 'components/Layout.tsx') {
-      code = code.replace(/  const \{ locale = "en" \}[^]*?\[locale, setLocale\]\);/,
+      code = code.replace('import { Outlet, useParams }', 'import { Outlet }')
+        .replace(/  const \{ locale = "en" \}[^]*?\[locale, setLocale\]\);/,
         '  const { locale: active } = useLinguini();');
     }
     if (scopedReact && file === 'components/LocaleSwitcher.tsx') {
@@ -85,6 +91,18 @@ export function linkVite(app, keys, mode) {
         .replace(/  const \{ locale = "en" \}[^]*?useLocation\(\);/, '  const { locale, setLocale } = useLinguini();')
         .replace(/  const handleLocaleChange[^]*?\n  \};\n/, '')
         .replace('handleLocaleChange(e.target.value)', 'setLocale(e.target.value as typeof locale)');
+    }
+    if (mode === 'scoped-dynamic' && code.includes('useLinguini()')) {
+      const page = file.startsWith('components/MockBanner.') ? 'banner'
+        : file.startsWith('pages/NotFound.') ? 'not_found' : file.match(/^components\/pages\/(\w+)\//)?.[1];
+      if (page) {
+        const scope = `{ l: Scope["${page}"] }`;
+        const state = host === 'solid' ? `(() => ${scope})`
+          : host === 'vue' ? `import("vue").ShallowRef<${scope}>` : scope;
+        code = code.replace(/import \{ useLinguini \} from "(.*)bindings";/,
+          '$&\nimport type { Scope } from "$1scope";')
+          .replace('useLinguini();', `useLinguini() as ${state} & ReturnType<typeof useLinguini>;`);
+      }
     }
     assert.doesNotMatch(code, /paraglide|\bm\["|\bm\.\w+\(/i, file);
     put(filename, code);

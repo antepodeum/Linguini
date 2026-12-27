@@ -127,6 +127,6 @@ export function pageKey(path: string) {
     `export const locales = ${JSON.stringify(locales)} as const;`,
     'export type Locale = typeof locales[number];',
     'export type Page = ReturnType<typeof pageKey>;',
-    `export async function messages(key: Page, locale: Locale) { return ${select}[locale](); }`,
+    `export async function messages(${scoped ? 'key' : '_key'}: Page, locale: Locale) { return ${select}[locale](); }`,
   ].join('\n')]];
 }

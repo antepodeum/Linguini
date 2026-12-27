@@ -28,12 +28,12 @@ const current = provideLinguini();
     return;
   }
   if (host === 'react') {
-    put('scripts/LibWrapper.tsx', 'export default function Wrapper({ children }) { return <>{children}</>; }');
+    put('scripts/LibWrapper.tsx', 'export default function Wrapper({ children }: React.PropsWithChildren) { return <>{children}</>; }');
     if (mode === 'scoped-dynamic') {
       put('scripts/Wrapper.tsx', `import { BrowserRouter } from "react-router-dom";
 import { prepareRoute, RouteProvider } from "../src/bindings";
 await prepareRoute(location.pathname);
-export default function Wrapper({ children }) {
+export default function Wrapper({ children }: React.PropsWithChildren) {
   return <BrowserRouter><RouteProvider>{children}</RouteProvider></BrowserRouter>;
 }`);
       put('scripts/EmptyComponent.tsx', `import { createRouterLinguini } from "@antepodeum/linguini-react/router";
@@ -62,7 +62,7 @@ export default function EmptyComponent() {
   put('scripts/Wrapper.tsx', `import { LinguiniProvider } from "../src/bindings";
 import { pageStore } from "../src/client";
 const store = await pageStore(location.pathname);
-export default function Wrapper(props) {
+export default function Wrapper(props: ${host === 'solid' ? 'import("solid-js").ParentProps' : 'React.PropsWithChildren'}) {
   return <LinguiniProvider store={store}>{props.children}</LinguiniProvider>;
 }`);
   if (host === 'solid') {
