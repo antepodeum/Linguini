@@ -4,6 +4,7 @@ use linguini_cldr::built_in_text_direction;
 
 use crate::ecmascript::{EcmaModule, EcmaModuleKind, EcmaModuleOutput, EcmaStatement};
 
+pub(super) mod catalog;
 mod index;
 mod locale;
 

@@ -190,6 +190,9 @@ fn append_locales(
     let runtimes = project.locale_runtime_artifacts()?;
     let globals = project.locale_globals_artifacts()?;
     let locales = project.locale_artifacts()?;
+    for catalog in entry::catalog::modules(&locales, options) {
+        module(files, catalog, vec![]);
+    }
     for locale in &project.locales {
         let runtime_artifact = runtimes
             .iter()

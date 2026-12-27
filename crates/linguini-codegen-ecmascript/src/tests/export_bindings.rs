@@ -2,6 +2,45 @@ use super::*;
 use linguini_ir::{IrModuleBuilder, IrTextPart, LocaleIr, SchemaIr};
 
 #[test]
+fn namespace_loaders_preserve_callable_then_and_skip_unselected_modules() {
+    let schema =
+        lower_schema(&parse_schema("group { then(value: String) }\nother { label }\n").unwrap());
+    let locales = [("en", "Hello"), ("fr-CA", "Allô")].map(|(locale, greeting)| {
+        let text =
+            format!("group {{\n then = {greeting} {{value}}\n}}\nother {{ label = Hidden }}\n");
+        EcmaLocaleModule {
+            locale: locale.into(),
+            module: lower_locale(&parse_locale(&text).unwrap()),
+        }
+    });
+    let mut options = project_options("fr-CA");
+    options.tree_shaking = true;
+    options.included_messages = vec!["group.then".into()];
+    let mut files = generate_project_files(&schema, &locales, &options).unwrap();
+    assert!(!files
+        .iter()
+        .any(|file| file.path.starts_with("catalogs/other.")));
+    // Omit every other locale and the main provider to catch eager dependencies.
+    files.retain(|file| file.path != "index.js" && !file.path.starts_with("locales/en/"));
+    assert_eq!(
+        execute_project(
+            &files,
+            r#"
+import assert from "node:assert/strict";
+import catalog from "./catalogs/group.js";
+assert.equal(catalog.baseLocale, "fr-CA");
+assert.deepEqual(Object.keys(catalog.sources).sort(), ["en", "fr-CA"]);
+assert.equal(catalog.sources.es, undefined);
+const {default: messages} = await catalog.sources["fr-CA"]();
+assert.equal(messages.group.then("Ada"), "Allô Ada");
+console.log("verified");
+"#
+        ),
+        "verified"
+    );
+}
+
+#[test]
 fn selected_callable_root_then_is_rejected_before_catalog_emission() {
     let schema = lower_schema(&parse_schema("root\nthen(value: String)\n").unwrap());
     let locales = [EcmaLocaleModule {

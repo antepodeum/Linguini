@@ -1,0 +1,6 @@
+export default /** @type {const} */ ({
+  baseLocale: {{ base_locale }},
+  sources: {
+{% for source in sources %}    {{ source.property }}: () => import({{ source.path }}),
+{% endfor %}  },
+});

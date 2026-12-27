@@ -1,0 +1,7 @@
+declare const catalog: {
+  readonly baseLocale: {{ base_locale }};
+  readonly sources: {
+{% for source in sources %}    readonly {{ source.property }}: () => Promise<typeof import({{ source.path }})>;
+{% endfor %}  };
+};
+export default catalog;

@@ -238,6 +238,8 @@ fn environment() -> &'static EcmaTemplateEngine {
             "project/locale",
             "project/locale_declarations",
             "project/index",
+            "project/catalog",
+            "project/catalog_declarations",
             "number_rounding",
             "plural/operands/whole_integer_tail",
             "number_helpers",
