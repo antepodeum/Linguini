@@ -35,7 +35,7 @@ async function start(t, cwd, args) {
   slot.close();
   await once(slot, 'close');
   const origin = 'http://127.0.0.1:' + port;
-  const server = spawn(process.execPath, args, {
+  const server = spawn(process.execPath, args.map(value => value === 'PORT' ? port : value), {
     cwd, stdio: 'inherit',
     env: { ...process.env, HOST: '127.0.0.1', PORT: port, NEXT_TELEMETRY_DISABLED: '1' },
   });
@@ -52,11 +52,11 @@ async function start(t, cwd, args) {
   throw new Error('Production server failed to start');
 }
 
-async function navigation(t, dir, origin) {
+async function navigation(t, dir, origin, path = '') {
   const locales = ['en', 'fr'];
   const greeting = { en: 'Hello Ada', fr: 'Bonjour Ada' };
   const reverse = { en: 'fr', fr: 'en' };
-  const response = await Promise.all([...locales, ...locales].map(locale => fetch(origin + '/' + locale)));
+  const response = await Promise.all([...locales, ...locales].map(locale => fetch(origin + '/' + locale + path)));
   for (const [i, res] of response.entries()) {
     const locale = locales[i % 2];
     const html = await res.text();
@@ -93,7 +93,7 @@ async function navigation(t, dir, origin) {
       });
       observer.observe(document, { childList: true, subtree: true });
     });
-    const suffix = '?view=full#details';
+    const suffix = path + '?view=full#details';
     await page.goto(origin + '/' + locale + suffix, {waitUntil: 'networkidle'});
     const button = page.getByRole('button');
     assert.equal(await button.evaluate(element => element === window.originalButton), true);
@@ -132,4 +132,14 @@ test('Next App Router renders server and client messages and navigates by locale
     assert.doesNotMatch(html, /HIDDEN_EN|HIDDEN_FR/);
   }));
   await navigation(t, dir, origin);
+});
+
+test('TanStack Start loads the locale per request and navigates with the router', async t => {
+  const dir = project(t, 'tanstack', 'tanstack-start-react-base-app', ['web', 'react', 'tanstack-start']);
+  const vite = 'node_modules/vite/bin/vite.js';
+  execFileSync(process.execPath, [vite, 'build'], { cwd: dir, stdio: 'inherit' });
+  execFileSync(join(dir, 'node_modules/.bin/tsc'), ['--noEmit'], { cwd: dir, stdio: 'inherit' });
+  const origin = await start(t, dir, [vite, 'preview', '--host', '127.0.0.1', '--port', 'PORT', '--strictPort']);
+  await navigation(t, dir, origin);
+  await navigation(t, dir, origin, '/products/Ada');
 });

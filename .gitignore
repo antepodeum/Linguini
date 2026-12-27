@@ -11,6 +11,7 @@ crates/linguini-cldr-macros/vendor/
 /packages/svelte/dist/
 /packages/vue/dist/
 /packages/react/dist/
+/packages/tanstack-start/dist/
 /packages/next/dist/
 /packages/solid/dist/
 
