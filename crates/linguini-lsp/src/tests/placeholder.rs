@@ -28,6 +28,9 @@ fn nested_message_parameters_are_available_while_typing() {
         "raw\"\"\"\n 🙂{cu|stomer}\n\"\"\"",
         "{fn(Plural(count)) {\n one => {c|ustomer}\n _ => text\n}}",
         "{fn(Plural(count)) {\n one => {|",
+        "\"\"\"\n{fn(Plural(count)) {\n one => {cu|\n _ => text\n}}\n\"\"\"",
+        "raw\"\"\"\n{fn(Plural(count)) {\n one => {|}\n _ => text\n}}\n\"\"\"",
+        "{fn(Plural(count)) {\n one => \"\"\"\n {cu|\n\"\"\"\n _ => text\n}}",
     ] {
         let source = format!(
             "title = {{artist}}\nouter {{\n inner {{\n title = {body}\n desc = {{day}}\n }}\n}}\n"
@@ -61,6 +64,8 @@ fn literal_braces_and_closed_placeholders_do_not_request_parameters() {
         "title = {artist} {{|",
         "title = {artist}|",
         "title = \"brace {|\"",
+        "title = {some(\"open {|",
+        "title = {some(\"open {|\")}",
         "title = raw\"\"\"\n {{|\n\"\"\"",
         "// {|\ntitle = {artist}",
     ] {

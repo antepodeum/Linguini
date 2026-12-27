@@ -45,6 +45,7 @@ pub(super) fn at(document: &LinguiniDocument, offset: usize) -> Option<Scope<'_>
     let before = &tokens[..cursor];
     if before.last().is_some_and(|token| {
         matches!(token.kind, TokenKind::Comment(_) | TokenKind::DocComment(_))
+            || matches!(&token.kind, TokenKind::Error(text) if text.starts_with('"'))
             || (matches!(token.kind, TokenKind::String(_)) && offset < token.span.end)
     }) {
         return None;
@@ -52,18 +53,29 @@ pub(super) fn at(document: &LinguiniDocument, offset: usize) -> Option<Scope<'_>
 
     // Escaped braces and braces inside literals are already opaque to the lexer.
     // A group or dispatch block opens after a name or parameter list.
-    let mut opens = Vec::new();
+    let mut opens: Vec<usize> = Vec::new();
     for (index, token) in before.iter().enumerate() {
         match token.kind {
             TokenKind::LBrace => opens.push(index),
             TokenKind::RBrace => {
                 opens.pop();
             }
+            TokenKind::TripleQuote | TokenKind::RawTripleQuote => {
+                if opens
+                    .last()
+                    .is_some_and(|&open| before[open].kind == token.kind)
+                {
+                    opens.pop();
+                } else {
+                    opens.push(index);
+                }
+            }
             _ => {}
         }
     }
     let is_placeholder = |&index: &usize| {
         index > 0
+            && before[index].kind == TokenKind::LBrace
             && matches!(
                 before[index - 1].kind,
                 TokenKind::Equals
@@ -78,14 +90,13 @@ pub(super) fn at(document: &LinguiniDocument, offset: usize) -> Option<Scope<'_>
     if !is_placeholder(opens.last()?) {
         return None;
     }
-    let depth = opens.iter().position(is_placeholder)?;
-    let first = opens[depth];
+    let &first = opens.iter().find(|index| is_placeholder(index))?;
     let parsed = parsed_locale(document)?;
     let repaired;
     let (locale, symbols) = if let Some(locale) = &parsed.ast {
         (locale, Cow::Borrowed(occurrences(document)))
     } else {
-        repaired = repair(document, &before[..=*opens.last()?], opens.len() - 1)?;
+        repaired = repair(document, before, &opens)?;
         // Ignore the synthetic reference used to complete the placeholder.
         let mut symbols = locale_occurrences(&repaired);
         symbols.retain(|item| item.declaration);
@@ -135,16 +146,16 @@ fn parameter_range(prefix: &[Token]) -> Option<std::ops::Range<usize>> {
 
 // Complete an unfinished placeholder only for lookup. Keep all earlier spans
 // so the parser can identify the enclosing message and lexical bindings.
-fn repair(document: &LinguiniDocument, prefix: &[Token], depth: usize) -> Option<LocaleFile> {
-    let mut source = document.text[..prefix.last()?.span.end].to_owned();
+fn repair(document: &LinguiniDocument, tokens: &[Token], opens: &[usize]) -> Option<LocaleFile> {
+    let (&inner, outer) = opens.split_last()?;
+    let mut source = document.text[..tokens[inner].span.end].to_owned();
     source.push_str("x}");
-    let delimiters = prefix
-        .iter()
-        .filter(|t| matches!(t.kind, TokenKind::TripleQuote | TokenKind::RawTripleQuote))
-        .count();
-    if delimiters % 2 == 1 {
-        source.push_str("\n\"\"\"");
+    for &open in outer.iter().rev() {
+        source.push_str(match tokens[open].kind {
+            TokenKind::LBrace => "\n}",
+            TokenKind::TripleQuote | TokenKind::RawTripleQuote => "\n\"\"\"",
+            _ => return None,
+        });
     }
-    source.push_str(&"\n}".repeat(depth));
     parse_locale_with_recovery_in(&source, document.source_id).ast
 }
