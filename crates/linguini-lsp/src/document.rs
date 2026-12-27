@@ -249,11 +249,9 @@ impl LinguiniDocument {
 
     pub fn offset(&self, line: u32, character: u32) -> usize {
         let line = line as usize;
-        let line_start = self
-            .line_starts
-            .get(line)
-            .copied()
-            .unwrap_or(self.text.len());
+        let Some(&line_start) = self.line_starts.get(line) else {
+            return self.text.len();
+        };
         let line_end = line_end(&self.text, &self.line_starts, line);
         utf16_column_to_offset(&self.text, line_start, line_end, character as usize)
     }
@@ -1148,7 +1146,10 @@ fn utf16_column_to_offset(
 }
 
 fn line_end(source: &str, line_starts: &[usize], line: usize) -> usize {
-    let mut end = line_starts.get(line + 1).copied().unwrap_or(source.len());
+    // The final line has no terminator of its own, even when it is empty.
+    let Some(mut end) = line_starts.get(line + 1).copied() else {
+        return source.len();
+    };
     let bytes = source.as_bytes();
     if end > 0 && bytes[end - 1] == b'\n' {
         end -= 1;

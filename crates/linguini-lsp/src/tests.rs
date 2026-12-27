@@ -1105,6 +1105,26 @@ fn parser_highlighting_preserves_quoting_blocks_unicode_and_recovery() {
 }
 
 #[test]
+fn cursor_offsets_clamp_to_the_current_line_or_end_of_file() {
+    let empty = LinguiniDocument::new("linguini:empty", "lgl", "");
+    assert_eq!(empty.offset(0, 0), 0);
+    assert_eq!(empty.offset(u32::MAX, u32::MAX), 0);
+    for newline in ["\n", "\r\n", "\r"] {
+        let text = format!("🍎a{newline}{newline}");
+        let document = LinguiniDocument::new("linguini:cursor", "lgl", &text);
+        assert_eq!(document.offset(0, 1), 0);
+        assert_eq!(document.offset(0, 2), "🍎".len());
+        assert_eq!(document.offset(0, u32::MAX), "🍎a".len());
+        assert_eq!(document.offset(1, 1), "🍎a".len() + newline.len());
+        for line in [2, 3, u32::MAX] {
+            assert_eq!(document.offset(line, 0), text.len());
+            assert_eq!(document.offset(line, u32::MAX), text.len());
+        }
+        assert_eq!(document.position(text.len()), (2, 0));
+    }
+}
+
+#[test]
 fn highlight_positions_agree_for_lf_crlf_and_cr_line_endings() {
     let source = "plain = 🍎 {name}\nblock = \"\"\"\n  text {name}\n\"\"\"\n";
     let expected = semantic_tokens(&LinguiniDocument::new("linguini:lf", "lgl", source));
