@@ -31,7 +31,7 @@ for (const name of ['react', 'solid', 'vue']) test(name + ' production SSR and h
   put('index.html', '<!DOCTYPE html><html lang="LANG"><head><meta charset="utf-8"></head><body><main>SSR</main><script>window.original=document.querySelector("button")</script>' +
     '<script type="module" src="/client.' + ext + '"></script></body></html>');
   if (name === 'solid') put('vite.config.ts', 'import solid from "vite-plugin-solid"; export default { plugins: [solid({ ssr: true })] };');
-  runCompiler(['build'], { cwd: dir });
+  runCompiler(['build', '--no-bundler'], { cwd: dir });
   function run(tool, ...args) {
     execFileSync(join(dir, 'node_modules/.bin', tool), args, { cwd: dir, stdio: 'inherit' });
   }

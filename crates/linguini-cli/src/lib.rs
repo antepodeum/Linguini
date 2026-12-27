@@ -82,7 +82,7 @@ enum CliCommand {
     Lsp,
 }
 
-#[derive(Debug, Clone, Eq, PartialEq, Args)]
+#[derive(Debug, Clone, Eq, PartialEq, Args, Default)]
 pub(crate) struct BuildArgs {
     #[command(flatten)]
     diagnostics: DiagnosticArgs,
@@ -92,6 +92,9 @@ pub(crate) struct BuildArgs {
     /// Update declarations in an additional build output directory (repeatable)
     #[arg(long = "emit-declaration-dir", value_name = "DIRECTORY")]
     emit_declaration_dirs: Vec<PathBuf>,
+    /// Skip the Vite manifest and individual message modules
+    #[arg(long)]
+    no_bundler: bool,
     /// Emit project-specific Svelte message and locale bindings
     #[arg(long)]
     svelte: bool,
@@ -115,7 +118,7 @@ pub(crate) struct FixArgs {
     pub(crate) ids: Vec<String>,
 }
 
-#[derive(Debug, Clone, Eq, PartialEq, Args)]
+#[derive(Debug, Clone, Eq, PartialEq, Args, Default)]
 pub(crate) struct DiagnosticArgs {
     /// Exit unsuccessfully when the project emits any warning
     #[arg(long)]
@@ -125,8 +128,9 @@ pub(crate) struct DiagnosticArgs {
     pub(crate) format: DiagnosticFormat,
 }
 
-#[derive(Debug, Clone, Copy, Eq, PartialEq, ValueEnum)]
+#[derive(Debug, Clone, Copy, Eq, PartialEq, ValueEnum, Default)]
 pub(crate) enum DiagnosticFormat {
+    #[default]
     Human,
     Json,
     Sarif,
@@ -158,15 +162,7 @@ pub fn run(
             project::check_project_with_options(&root, args.deny_warnings, args.format)
         }
         CliCommand::Fix(args) => project::fix_project(&root, &args),
-        CliCommand::Build(args) => project::build_project_with_emissions(
-            &root,
-            args.diagnostics.deny_warnings,
-            args.diagnostics.format,
-            &args.emit_dirs,
-            &args.emit_declaration_dirs,
-            args.svelte,
-            args.svelte_host_module.as_deref(),
-        ),
+        CliCommand::Build(args) => project::build_project_with_emissions(&root, &args),
         CliCommand::Generate => project::generate_project_data(&root),
         CliCommand::Format(args) => format_project(&root, &args),
         CliCommand::Highlight { path } => highlight::highlight_file(&root, &path),

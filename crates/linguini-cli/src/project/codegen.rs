@@ -17,7 +17,7 @@ use linguini_config::{
 use linguini_syntax::SourceId;
 use sha2::{Digest, Sha256};
 
-use crate::{CliError, CliResult, DiagnosticFormat};
+use crate::{BuildArgs, CliError, CliResult, DiagnosticFormat};
 
 use super::check::check_project_with_options;
 use super::io::{canonical_project_root, path_for_output, read_file, read_project_config};
@@ -28,30 +28,16 @@ use super::output::{
 use super::{ParsedLocaleSource, ParsedSchemaSource};
 
 pub fn build_project(root: &Path) -> CliResult<String> {
-    build_project_with_emissions(root, false, DiagnosticFormat::Human, &[], &[], false, None)
+    build_project_with_emissions(root, &BuildArgs::default())
 }
 
-pub(crate) fn build_project_with_emissions(
-    root: &Path,
-    deny_warnings: bool,
-    format: DiagnosticFormat,
-    emit_dirs: &[PathBuf],
-    emit_declaration_dirs: &[PathBuf],
-    svelte: bool,
-    host_module: Option<&str>,
-) -> CliResult<String> {
+pub(crate) fn build_project_with_emissions(root: &Path, args: &BuildArgs) -> CliResult<String> {
     let canonical_root = canonical_project_root(root)?;
     let root = canonical_root.as_path();
-    let check_output = check_project_with_options(root, deny_warnings, format)?;
+    let format = args.diagnostics.format;
+    let check_output = check_project_with_options(root, args.diagnostics.deny_warnings, format)?;
     let config = read_project_config(root)?;
-    let codegen_output = generate_project(
-        root,
-        &config,
-        emit_dirs,
-        emit_declaration_dirs,
-        svelte,
-        host_module,
-    )?;
+    let codegen_output = generate_project(root, &config, args)?;
 
     if format == DiagnosticFormat::Human {
         Ok(format!("{check_output}{codegen_output}build: ok\n"))
@@ -60,21 +46,14 @@ pub(crate) fn build_project_with_emissions(
     }
 }
 
-fn generate_project(
-    root: &Path,
-    config: &LinguiniConfig,
-    emit_dirs: &[PathBuf],
-    emit_declaration_dirs: &[PathBuf],
-    svelte: bool,
-    host_module: Option<&str>,
-) -> CliResult<String> {
-    if config.targets().typescript().is_none() && svelte {
-        return Err(CliError::Diagnostics(
-            "Svelte bindings require an ECMAScript codegen target\n".to_owned(),
-        ));
-    }
+fn generate_project(root: &Path, config: &LinguiniConfig, args: &BuildArgs) -> CliResult<String> {
     let Some(target) = config.targets().typescript() else {
-        if !emit_dirs.is_empty() || !emit_declaration_dirs.is_empty() {
+        if args.svelte {
+            return Err(CliError::Diagnostics(
+                "Svelte bindings require an ECMAScript codegen target\n".to_owned(),
+            ));
+        }
+        if !args.emit_dirs.is_empty() || !args.emit_declaration_dirs.is_empty() {
             return Err(CliError::Diagnostics(
                 "additional emission requires a configured codegen target\n".to_owned(),
             ));
@@ -82,32 +61,18 @@ fn generate_project(
         return Ok("codegen targets: none\n".to_owned());
     };
 
-    generate_target(
-        root,
-        config,
-        target,
-        emit_dirs,
-        emit_declaration_dirs,
-        svelte,
-        host_module,
-    )
-}
-
-fn generate_target(
-    root: &Path,
-    config: &LinguiniConfig,
-    target: &TypeScriptTargetConfig,
-    emit_dirs: &[PathBuf],
-    emit_declaration_dirs: &[PathBuf],
-    svelte: bool,
-    host_module: Option<&str>,
-) -> CliResult<String> {
-    if !emit_declaration_dirs.is_empty() && !target.declaration() {
+    if !args.emit_declaration_dirs.is_empty() && !target.declaration() {
         return Err(CliError::Diagnostics(
             "--emit-declaration-dir requires declarations to be enabled\n".to_owned(),
         ));
     }
-    let outputs = codegen_output_roots(root, config, target, emit_dirs, emit_declaration_dirs)?;
+    let outputs = codegen_output_roots(
+        root,
+        config,
+        target,
+        &args.emit_dirs,
+        &args.emit_declaration_dirs,
+    )?;
     let output_paths = outputs
         .iter()
         .map(|output| output.directory.clone())
@@ -148,18 +113,18 @@ fn generate_target(
             })?;
         let mut files = compile_ecmascript_project_files(&project, &project_sources)
             .map_err(|error| CliError::Diagnostics(format!("{error}\n")))?;
-        if svelte {
+        if args.svelte {
             files.extend(linguini_codegen_svelte::generate_project_files(
                 &linguini_codegen_svelte::SvelteProjectOptions {
                     declaration: options.declaration,
-                    host_module: host_module.map(str::to_owned),
+                    host_module: args.svelte_host_module.clone(),
                 },
                 true,
             ));
         }
         if declarations_only {
             files.retain(|file| is_declaration_artifact(Path::new(&file.path)));
-        } else {
+        } else if !args.no_bundler {
             files.extend(generate_bundler_files(
                 root,
                 &project,
@@ -171,7 +136,7 @@ fn generate_target(
                 },
                 config.project().locales(),
                 config.project().default_locale(),
-                svelte,
+                args.svelte,
             )?);
         }
         plans.push((output, files, declarations_only));

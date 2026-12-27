@@ -25,12 +25,10 @@ fn temp_project_dir(name: &str) -> std::io::Result<TempDir> {
 fn build_svelte_project(root: &std::path::Path) -> super::CliResult<String> {
     super::project::build_project_with_emissions(
         root,
-        false,
-        super::DiagnosticFormat::Human,
-        &[],
-        &[],
-        true,
-        None,
+        &super::BuildArgs {
+            svelte: true,
+            ..Default::default()
+        },
     )
 }
 
@@ -900,6 +898,48 @@ fn build_replaces_owned_files_and_preserves_unowned_files() {
 }
 
 #[test]
+fn modules_only_build_preserves_runtime_and_declarations_and_retires_owned_vite_files() {
+    let project = temp_project_dir("modules-only").unwrap();
+    let root = project.path();
+    init_project(root).unwrap();
+    fs::create_dir_all(root.join("locales/main")).unwrap();
+    fs::write(root.join("schema/main.lgs"), "hello(name: String)\n").unwrap();
+    fs::write(root.join("locales/main/en.lgl"), "hello = Hello {name}\n").unwrap();
+    build_project(root).unwrap();
+    let out = root.join("src/generated/linguini");
+    let manifest = out.join("bundler/manifest.json");
+    let original = fs::read(&manifest).unwrap();
+    let runtime = fs::read(out.join("locales/en/main.js")).unwrap();
+    let types = fs::read(out.join("index.d.ts")).unwrap();
+    fs::write(out.join("bundler/custom.txt"), "keep").unwrap();
+
+    let options = super::BuildArgs {
+        no_bundler: true,
+        emit_dirs: vec!["copy".into()],
+        emit_declaration_dirs: vec!["types".into()],
+        ..Default::default()
+    };
+    super::project::build_project_with_emissions(root, &options).unwrap();
+    assert!(!manifest.exists());
+    assert_eq!(
+        fs::read_to_string(out.join("bundler/custom.txt")).unwrap(),
+        "keep"
+    );
+    for folder in [out, root.join("copy")] {
+        assert_eq!(
+            fs::read(folder.join("locales/en/main.js")).unwrap(),
+            runtime
+        );
+        assert_eq!(fs::read(folder.join("index.d.ts")).unwrap(), types);
+        assert!(!folder.join("bundler/manifest.json").exists());
+    }
+    assert!(root.join("types/index.d.ts").is_file());
+    assert!(!root.join("types/index.js").exists());
+    build_project(root).unwrap();
+    assert_eq!(fs::read(&manifest).unwrap(), original);
+}
+
+#[test]
 fn bundler_artifacts_are_deterministic_fallback_aware_and_transaction_owned() {
     let long_message = "message_name_longer_than_one_chunk";
     let project = temp_project_dir("bundler_artifacts").expect("create temporary project");
@@ -1665,12 +1705,11 @@ allow = ["main.title", "main.items"]
     for request_module in [None, Some("@antepodeum/linguini-sveltekit/client")] {
         super::project::build_project_with_emissions(
             project.path(),
-            false,
-            super::DiagnosticFormat::Human,
-            &[],
-            &[],
-            true,
-            request_module,
+            &super::BuildArgs {
+                svelte: true,
+                svelte_host_module: request_module.map(str::to_owned),
+                ..Default::default()
+            },
         )
         .expect("Svelte bindings");
         let manifest: serde_json::Value =

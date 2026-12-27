@@ -414,6 +414,11 @@ ownership manifest. Text-only message edits therefore do not invalidate TypeScri
 Changed and stale files still use the ownership-checked transaction and rollback; missing owned
 files are restored on the next build.
 
+`linguini build --no-bundler` emits the regular ECMAScript entry points, locale modules,
+source maps and configured declarations. Use it when your app imports compiled modules
+directly. It skips application scanning and removes previously generated Vite artifacts
+from the full output roots. Run a normal build before using the Linguini Vite plugin.
+
 `linguini build --emit-declaration-dir DIRECTORY` updates only `.d.ts` artifacts and their maps
 in an additional output root. It retains existing owned runtime artifacts there, removes stale
 owned declarations, and preserves unowned files. This lets a compiler integration prepare types
