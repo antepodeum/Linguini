@@ -113,9 +113,10 @@ The same correction applies to every library and the base application.
 ### Content checks
 
 The [fixture corrections](align-content.mjs) run in the temporary Bloom checkout
-before measurement. Svelte and Vue use Bloom’s reference About text. Vue
-Intlayer uses explicit dictionaries with automatic extraction disabled because
-the compiler rewrote a performance marker before the translation binding existed.
+before measurement. Svelte and Vue use Bloom’s reference About text and their
+existing Intlayer dictionaries. Automatic extraction of the `Hero` performance
+label could replace Svelte’s homepage dictionary or read a Vue binding before
+initialization.
 
 The Next.js and TanStack Start fixtures share the missing career listings,
 product labels and settings text with their corresponding translated examples.

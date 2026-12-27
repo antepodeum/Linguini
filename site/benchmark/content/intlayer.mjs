@@ -32,17 +32,17 @@ export function alignIntlayer(host) {
   for (const mode of ['static', 'dynamic']) {
     const app = join(root, 'apps-benchmark', 'vite-' + host + '-' + mode, host + '-intlayer-app');
     alignAbout('vite-' + host, app);
+    // Both apps declare dictionaries. Extracting the "Hero" performance mark
+    // can replace Svelte's hero dictionary or read Vue's binding too early.
+    replace(
+      join(app, 'intlayer.config.ts'),
+      'compiler: {\n    enabled: true',
+      'compiler: {\n    enabled: false'
+    );
   }
   if (host !== 'vue') return;
   for (const mode of ['static', 'dynamic']) {
     const vue = join(apps, 'vite-vue-' + mode, 'vue-intlayer-app');
-    // Dictionaries already exist. Automatic extraction rewrites performance marks
-    // like "Hero" to a translation binding before its declaration.
-    replace(
-      join(vue, 'intlayer.config.ts'),
-      'compiler: {\n    enabled: true',
-      'compiler: {\n    enabled: false'
-    );
     replace(
       join(vue, 'src/components/pages/settings/PreferencesSection.content.ts'),
       'Chinese (zh)',
