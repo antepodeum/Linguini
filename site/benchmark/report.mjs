@@ -62,7 +62,8 @@ const rows = inventory.map(({ name, mode, path }) => {
   if (exists(directory + '/components-failed')) values[1] = null;
   if (exists(directory + '/library-failed')) values[0] = null;
   const failed = exists(directory + '/content-failed');
-  let version = global.version;
+  // Bloom can report the manifest tag even when the probe resolved the package.
+  let version = read(directory + '/rendering-en.json').packages[id] ?? global.version;
   if (id === 'linguini') {
     const versions = read(directory + '/components-size.json').packages;
     version = versions['@antepodeum/linguini-' + (host === 'svelte' ? 'svelte' : 'web')];
