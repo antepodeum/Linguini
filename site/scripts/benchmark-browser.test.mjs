@@ -198,6 +198,13 @@ test('each integration shows its own consumer, adapter and setup guide', async c
   assert.equal(await guide.locator('pre').textContent(), examples['svelte-ts'].source);
   for (const width of [1440, 760, 375]) {
     await page.setViewportSize({ width, height: 900 });
+    const labels = await page.locator('.controls, .fields').evaluateAll(groups =>
+      groups.map(group => document.getElementById(group.getAttribute('aria-labelledby')).innerText));
+    assert.equal(new Set(labels).size, 2);
+    await guide.locator('.switches button').first().press('Enter');
+    await page.locator('.hero .file a').press('Enter');
+    await page.waitForURL('**/#web');
+    assert.equal(await guide.locator('.switches button').last().getAttribute('aria-pressed'), 'true');
     const height = (await guide.boundingBox()).height;
     for (const language of ['js', 'ts']) {
       await guide.locator('.languages button').nth(Number(language === 'ts')).press('Space');

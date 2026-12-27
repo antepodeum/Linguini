@@ -7,15 +7,15 @@
   import ExampleLanguage from './ExampleLanguage.svelte';
   import FrameworkPicker from './FrameworkPicker.svelte';
 
-  let { repo, introduction, blocks, selected = $bindable(), language = $bindable() }: {
+  let { repo, introduction, blocks, file = $bindable(), selected = $bindable(), language = $bindable() }: {
     repo: string;
     introduction: string;
     blocks: Record<string, string>;
+    file: string;
     selected: string;
     language: string;
   } = $props();
 
-  let file = $state('consumer');
   const integration = $derived(integrations[selected]);
   const files = $derived({ schema: 'main.lgs', locale: 'en.lgl', consumer: filename(selected, language) });
   const block = $derived(file === 'consumer' ? selected + '-' + language : file);

@@ -21,6 +21,7 @@
   const docs = repo + '/blob/dev/docs/';
   let language = $state('ts');
   let selected = $state('svelte');
+  let file = $state('consumer');
   const vue = $derived(selected === 'vue' || selected === 'nuxt');
   const svelte = $derived(selected === 'svelte' || selected === 'sveltekit');
   const prefix = $derived(selected === 'solid' ? 'current().' : vue || selected === 'svelte' ? 'current.' : '');
@@ -81,7 +82,7 @@
   <section class="hero">
     <div class="pitch">
       <img src="{base}/fork.svg" class="fork" width="216" height="78" alt="" />
-      <h1>{l.main.hero.tagline}</h1>
+      <h1 id="demo-heading">{l.main.hero.tagline}</h1>
       <p>{l.main.hero.copy}</p>
       <div class="actions">
         <Button href={docs + 'getting-started.md'}>{l.main.hero.primary_cta} <ArrowRight size={17}/></Button>
@@ -97,7 +98,7 @@
             <option value={id}>{label}</option>
           {/each}
         </select>
-        <span>{filename(selected, language)}</span>
+        <a href="#web" onclick={() => file = 'consumer'}>{filename(selected, language)}</a>
       </div>
       {#key selected}
         <code class="call reveal">
@@ -120,7 +121,7 @@
             </output>
           </div>
         </div>
-        <div class="controls">
+        <div class="controls" role="group" aria-labelledby="demo-heading">
           {@render fruitControls('quantity')}
         </div>
       </div>
@@ -129,14 +130,14 @@
 
   <Benchmark report={data.benchmark} method={repo + '/blob/dev/site/benchmark/README.md'} />
 
-  <Integrations {repo} introduction={codegenIntroduction()} blocks={data.codeBlocks} bind:language bind:selected />
+  <Integrations {repo} introduction={codegenIntroduction()} blocks={data.codeBlocks} bind:language bind:selected bind:file />
 
   <section id="playground" class="split">
     <div>
       <div class="caption">{l.main.playground.kicker}</div>
-      <h2>{l.main.site.one_call}</h2>
+      <h2 id="playground-heading">{l.main.site.one_call}</h2>
       <p>{l.main.site.adjust}</p>
-      <div class="fields">
+      <div class="fields" role="group" aria-labelledby="playground-heading">
         {@render fruitControls('playground-quantity')}
         <label>{l.main.playground.size_label}
           <select bind:value={size}>

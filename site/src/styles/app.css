@@ -169,6 +169,10 @@ nav, footer a:not(.brand), .tools > a, .actions > a:last-child { color: #c3c2c6;
   font: inherit; margin: 0 auto 0 0; border-color: transparent; padding-inline: .25rem;
   width: min(45%, 11rem); background: transparent;
 }
+.hero .file a {
+  min-height: 44px; color: var(--ink); text-decoration: underline;
+  text-decoration-color: var(--quiet); text-underline-offset: .3em;
+}
 .hero .file select:hover { background: var(--wash); }
 .hero .call { min-height: calc(3lh + 40px); padding-block: 1.2rem; }
 .hero .call b { font-weight: inherit; white-space: nowrap; }
@@ -178,7 +182,7 @@ nav, footer a:not(.brand), .tools > a, .actions > a:last-child { color: #c3c2c6;
   .hero .call { min-height: calc(4lh + 40px); }
   .hero .file { gap: .3rem; padding-inline: .4rem .8rem; }
   .hero .file select { width: min(44%, 9rem); }
-  .hero .file span { letter-spacing: -.05em; }
+  .hero .file a { letter-spacing: -.05em; }
   .fields { gap: .7rem; }
   .switches button { flex: auto; padding-inline: .25rem; }
 }
