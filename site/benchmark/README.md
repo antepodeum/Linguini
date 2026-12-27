@@ -49,6 +49,36 @@ row from `pnpm --dir site benchmark react` or `pnpm --dir site benchmark svelte`
 Page size measures downloaded JavaScript. The component probe includes the
 router wrapper and all emitted chunks, including those for other routes.
 
+## SvelteKit and Nuxt
+
+These two comparisons measure the cost of adding Linguini to a server-rendered
+application. Each pairs the adapter with the same framework running the base
+app without a translation library. Bloom has no peer suites for these hosts
+at the pinned revision, so neither view awards rankings.
+
+After preparing the runtime packages, run these commands from the repository root.
+
+```sh
+node packages/scripts/install-project-dependencies.mjs site
+pnpm --dir site benchmark sveltekit
+pnpm --dir site benchmark nuxt
+```
+
+The [SvelteKit](ssr/kit.mjs) and [Nuxt](ssr/nuxt.mjs) workloads use Bloom’s
+Svelte and Vue pages and their original timing markers. Each route dynamically
+loads its own translations for the active locale. A [separate check](ssr/check.ts)
+compares the server’s page text with the hydrated DOM and switches languages
+in both directions. The base app keeps the same English copy under both URL
+prefixes. Its switch measures navigation alone, and its two text-match
+percentages are left blank.
+
+The first three columns show the gzipped HTML document, the number of JavaScript
+files and their combined gzipped size. Each is averaged over 20 visits across
+ten routes in English and French. File counts include framework and application
+code. The base app’s timing samples come from its paired run immediately before
+the adapter. The [report](ssr/report.mjs) uses the same timing and variation
+rules as the other comparisons.
+
 ## Workload
 
 [The Svelte fixture](prepare.mjs) and [the other fixtures](prepare-host.mjs)
@@ -97,7 +127,7 @@ is a triple of value, minimum and maximum in the following column order.
 | Hydration | Time between the application’s startup and mount markers |
 | Locale switch | Changing the locale selector to the document's lang attribute updating |
 
-Sizes use 1,024 bytes per KB. Each strategy is summarized separately so the
+Sizes use 1,024 bytes per KiB. Each strategy is summarized separately so the
 [library probe](https://github.com/intlayer-org/benchmark-i18n/blob/3e4a14302e6d8e2ee625326b9c4b989d11bea07a/report/scripts/summarize.ts#L1398-L1401)
 can only use that strategy’s result. A missing dynamic application stays absent
 even if Bloom supplies a static fallback. A failed application has no readings.

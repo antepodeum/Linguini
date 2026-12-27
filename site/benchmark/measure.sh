@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "${BLOOM:?}"
-export ITERATIONS=15 CI=true NEXT_TELEMETRY_DISABLED=1
+export ITERATIONS=15 CI=true NEXT_TELEMETRY_DISABLED=1 NUXT_TELEMETRY_DISABLED=1
 unset BASELINE_RESULTS_DIR
 
 timing() {
@@ -43,19 +43,23 @@ for app in "$@"; do
   (
     cd "$dir"
     bun run test:pages
-    log=$(mktemp "$BLOOM/components.XXXXXX")
-    bun run test:components 2>&1 | tee "$log"
-    if grep -q 'Failed to build ' "$log" || [[ ! -s $BLOOM/results/$name/components-size.json ]]; then
-      echo "$name has incomplete component measurements" >&2
-      touch "$BLOOM/results/$name/components-failed"
-      [[ $name != *linguini* ]] || exit 1
-    fi
-    if node -e "process.exit(require('./package.json').scripts['test:lib-size'] ? 0 : 1)"; then
-      bun run test:lib-size
-      if [[ ! -s $BLOOM/results/$name/empty-component-size.json ]]; then
-        echo "$name has no library measurement" >&2
-        touch "$BLOOM/results/$name/library-failed"
+    if [[ $app == sveltekit-* || $app == nuxt-* ]]; then
+      bun run test:ssr
+    else
+      log=$(mktemp "$BLOOM/components.XXXXXX")
+      bun run test:components 2>&1 | tee "$log"
+      if grep -q 'Failed to build ' "$log" || [[ ! -s $BLOOM/results/$name/components-size.json ]]; then
+        echo "$name has incomplete component measurements" >&2
+        touch "$BLOOM/results/$name/components-failed"
         [[ $name != *linguini* ]] || exit 1
+      fi
+      if node -e "process.exit(require('./package.json').scripts['test:lib-size'] ? 0 : 1)"; then
+        bun run test:lib-size
+        if [[ ! -s $BLOOM/results/$name/empty-component-size.json ]]; then
+          echo "$name has no library measurement" >&2
+          touch "$BLOOM/results/$name/library-failed"
+          [[ $name != *linguini* ]] || exit 1
+        fi
       fi
     fi
     if ! bun run test:content; then

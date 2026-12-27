@@ -1,0 +1,126 @@
+{
+  "id": "6a9a1be6-2855-437a-9555-bc50e209f08d",
+  "title": "Measure the Nuxt and SvelteKit SSR adapters on Bloom pages",
+  "acceptance": "Report measured production data and caveats for each working SSR host, isolate supplemental results, leave any incomplete host open and keep all six ranked reports intact.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "b7b3d1fc-f69f-47f9-b18f-5fde54fa85fe",
+  "scope": {
+    "requirements": {
+      "design": {
+        "id": "design",
+        "acceptance": "Check pinned examples, SSR compatibility, rendering and timing definitions, wrapper resolution, versioned runtimes and failure behavior. Decide which measurements are valid independently of peer inventory.",
+        "task": "design"
+      },
+      "kit": {
+        "id": "kit",
+        "acceptance": "Adapt original Svelte application with the SvelteKit integration, preserve relevant markup, content and timing markers, use real compiled catalogs and correct route and language. Verify SSR, hydration, navigation and delivery.",
+        "task": "kit"
+      },
+      "kitsample": {
+        "id": "kitsample",
+        "acceptance": "Collect and validate ten English and French production pages, 15 samples per language and content checks. Report relevant byte measurements, hydration, page load and switch, baseline and any differences from upstream probes.",
+        "task": "kitsample"
+      },
+      "nuxt": {
+        "id": "nuxt",
+        "acceptance": "Use the original Vue application content in Nuxt with module registration, compiled catalogs, preserved markers and language switching. Verify SSR, hydration, navigation and delivery.",
+        "task": "nuxt"
+      },
+      "nuxtsample": {
+        "id": "nuxtsample",
+        "acceptance": "Collect and validate ten English and French production pages, 15 samples per language and content checks. Report relevant byte measurements, hydration, page load and switch, baseline and any differences from upstream probes.",
+        "task": "nuxtsample"
+      },
+      "reports": {
+        "id": "reports",
+        "acceptance": "Check reporting, isolation, reproducible commands and raw artifacts per host and confirm ranked results unchanged. Record limitations.",
+        "task": "reports"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "design",
+      "title": "Determine reusable probes and fixtures",
+      "check": "Check pinned examples, SSR compatibility, rendering and timing definitions, wrapper resolution, versioned runtimes and failure behavior. Decide which measurements are valid independently of peer inventory."
+    },
+    {
+      "id": "kit",
+      "title": "Build the SvelteKit workload",
+      "check": "Adapt original Svelte application with the SvelteKit integration, preserve relevant markup, content and timing markers, use real compiled catalogs and correct route and language. Verify SSR, hydration, navigation and delivery.",
+      "after": [
+        "design"
+      ]
+    },
+    {
+      "id": "nuxt",
+      "title": "Build the Nuxt workload",
+      "check": "Use the original Vue application content in Nuxt with module registration, compiled catalogs, preserved markers and language switching. Verify SSR, hydration, navigation and delivery.",
+      "after": [
+        "design"
+      ]
+    },
+    {
+      "id": "kitsample",
+      "title": "Measure Kit",
+      "check": "Collect and validate ten English and French production pages, 15 samples per language and content checks. Report relevant byte measurements, hydration, page load and switch, baseline and any differences from upstream probes.",
+      "after": [
+        "kit"
+      ]
+    },
+    {
+      "id": "nuxtsample",
+      "title": "Measure Nuxt",
+      "check": "Collect and validate ten English and French production pages, 15 samples per language and content checks. Report relevant byte measurements, hydration, page load and switch, baseline and any differences from upstream probes.",
+      "after": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "reports",
+      "title": "Preserve independent results",
+      "check": "Check reporting, isolation, reproducible commands and raw artifacts per host and confirm ranked results unchanged. Record limitations.",
+      "after": [
+        "kitsample",
+        "nuxtsample"
+      ]
+    }
+  ],
+  "results": {
+    "design": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "kit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "kitsample": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nuxt": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nuxtsample": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reports": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

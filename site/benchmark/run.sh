@@ -3,14 +3,18 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 host=${1:-svelte}
-framework=$(node --input-type=module -e '
+case "$host" in
+  sveltekit) framework=vite-svelte ;;
+  nuxt) framework=vite-vue ;;
+  *) framework=$(node --input-type=module -e '
   import { hosts } from "./hosts.mjs";
   const host = process.argv[1];
   if (!Object.hasOwn(hosts, host)) {
-    console.error("Choose " + Object.keys(hosts).join(", "));
+    console.error("Choose " + [...Object.keys(hosts), "sveltekit", "nuxt"].join(", "));
     process.exit(1);
   }
-  console.log(hosts[host][0]);' -- "$host")
+  console.log(hosts[host][0]);' -- "$host") ;;
+esac
 revision=3e4a14302e6d8e2ee625326b9c4b989d11bea07a
 export BLOOM
 BLOOM=$(mktemp -d)
@@ -32,27 +36,36 @@ git -C "$BLOOM" checkout --quiet --detach "$revision"
   bun install --frozen-lockfile --filter 'vite-*' --filter 'nextjs-*' --filter 'tanstack-*' --filter test-utils
   "apps-benchmark/$framework-base-app/node_modules/.bin/playwright" install --only-shell chromium
 )
-node component-probe.mjs
-if [[ $host == svelte || $host == svelte-page ]]; then
-  node prepare.mjs "$host"
-elif [[ $host == react-page ]]; then
-  node prepare-host.mjs react-page
-else
-  node prepare-host.mjs "$framework"
-fi
-node --input-type=module -e '
+compare() {
+  node component-probe.mjs
+  if [[ $host == svelte || $host == svelte-page ]]; then
+    node prepare.mjs "$host"
+  elif [[ $host == react-page ]]; then
+    node prepare-host.mjs react-page
+  else
+    node prepare-host.mjs "$framework"
+  fi
+  node --input-type=module -e '
   import { applications } from "./hosts.mjs";
   for (const app of applications(process.argv[1])) console.log(app.path, app.name);
 ' "$host" > "$BLOOM/queue"
-while read -r app name; do
-  if ! bash measure.sh "$app"; then
-    if [[ $app == *-base-app || $app == */linguini-app ]]; then exit 1; fi
-    echo "$name unavailable" >&2
-    mkdir -p "$BLOOM/results/$name"
-    touch "$BLOOM/results/$name/run-failed"
-  fi
-done < "$BLOOM/queue"
-node report.mjs "$host" > "$BLOOM/$host.json"
+  while read -r app name; do
+    if ! bash measure.sh "$app"; then
+      if [[ $app == *-base-app || $app == */linguini-app ]]; then exit 1; fi
+      echo "$name unavailable" >&2
+      mkdir -p "$BLOOM/results/$name"
+      touch "$BLOOM/results/$name/run-failed"
+    fi
+  done < "$BLOOM/queue"
+}
+if [[ $host == sveltekit || $host == nuxt ]]; then
+  node "ssr/${host/sveltekit/kit}.mjs"
+  bash measure.sh "$host-base-app" "$host-linguini"
+  node ssr/report.mjs "$host" > "$BLOOM/$host.json"
+else
+  compare
+  node report.mjs "$host" > "$BLOOM/$host.json"
+fi
 cat "$BLOOM/$host.json"
 if [[ -n ${BLOOM_OUTPUT:-} ]]; then
   mkdir "$BLOOM_OUTPUT"
