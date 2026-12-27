@@ -1,0 +1,736 @@
+{
+  "id": "6c0681f6-64be-4c82-85ce-0a49b5bb5dfc",
+  "title": "Expand framework support and production benchmarks",
+  "acceptance": "Real supported framework integrations and measured comparisons across pinned Benchmark Bloom hosts with accurate method, transparent gaps, verified code quality improvements and syntax review.",
+  "initiative": "Developer experience",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "7718f5ff-4b32-4fe6-9b7c-217be11ff5b0",
+  "scope": {
+    "requirements": {
+      "allhosts": {
+        "id": "allhosts",
+        "acceptance": "Verify Nuxt distribution alongside all other packages, account for the original scope and corrections, and verify all production adapter app checks and benchmark delivery.",
+        "task": "allhosts"
+      },
+      "comparison": {
+        "id": "comparison",
+        "acceptance": "Verify chart, table, typography, logos, ties and disclosures against raw data at desktop and phone widths, with independent review.",
+        "task": "comparison"
+      },
+      "final": {
+        "id": "final",
+        "acceptance": "Reconcile all new adapters, measurements, documentation, production interface and compiler changes against the requests. Record limitations and clean temporary build outputs.",
+        "task": "final"
+      },
+      "language": {
+        "id": "language",
+        "acceptance": "Inspect string, escape, multiline and formatter syntax across compiler and editor. Reproduce a concrete ambiguity or bug before changing behavior. Check compatibility, docs and focused regression tests.",
+        "task": "language"
+      },
+      "nextjs": {
+        "id": "nextjs",
+        "acceptance": "Verify a typed public adapter with real nextjs usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. Exercise App Router server boundaries.",
+        "task": "nextjs"
+      },
+      "nextjsapp": {
+        "id": "nextjsapp",
+        "acceptance": "Validate nextjs as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+        "task": "nextjsapp"
+      },
+      "nextjsfixture": {
+        "id": "nextjsfixture",
+        "acceptance": "Build actual nextjs benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+        "task": "nextjsfixture"
+      },
+      "nextjspeers": {
+        "id": "nextjspeers",
+        "acceptance": "Run base and reference apps from nextjs in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+        "task": "nextjspeers"
+      },
+      "nextjsresults": {
+        "id": "nextjsresults",
+        "acceptance": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for nextjs from real runs.",
+        "task": "nextjsresults"
+      },
+      "nuxt": {
+        "id": "nuxt",
+        "acceptance": "Provide installable Nuxt support with Vue integration, request-scoped SSR, route locale resolution, hydration, locale changes and page-scope loading in a built app.",
+        "task": "nuxt"
+      },
+      "nuxtapp": {
+        "id": "nuxtapp",
+        "acceptance": "Validate nuxt as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+        "task": "nuxtapp"
+      },
+      "pack": {
+        "id": "pack",
+        "acceptance": "Test package exports and built types, version checks, install, release and CI paths, and public usage docs for every new or changed adapter.",
+        "task": "pack"
+      },
+      "react": {
+        "id": "react",
+        "acceptance": "Verify a typed public adapter with real vite-react usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. ",
+        "task": "react"
+      },
+      "reactapp": {
+        "id": "reactapp",
+        "acceptance": "Validate react as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+        "task": "reactapp"
+      },
+      "reactfixture": {
+        "id": "reactfixture",
+        "acceptance": "Build actual vite-react benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+        "task": "reactfixture"
+      },
+      "reactpeers": {
+        "id": "reactpeers",
+        "acceptance": "Run base and reference apps from vite-react in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+        "task": "reactpeers"
+      },
+      "reactresults": {
+        "id": "reactresults",
+        "acceptance": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for vite-react from real runs.",
+        "task": "reactresults"
+      },
+      "report": {
+        "id": "report",
+        "acceptance": "Keep unused framework data out of initial delivery. Confirm selected data corresponds to the requested framework and category. Verify import errors, missing cells, winners and reproducibility.",
+        "task": "report"
+      },
+      "runner": {
+        "id": "runner",
+        "acceptance": "Verify isolated production build and 15-sample probes against the pinned upstream, fresh baseline pairing, failure reporting and category recognition for all five new hosts. Never substitute sample data or another mode.",
+        "task": "runner"
+      },
+      "runtime": {
+        "id": "runtime",
+        "acceptance": "Trace real client and SSR workloads for avoidable work and errors. Verify a correction or measured improvement and preserve lazy loading, types and request isolation.",
+        "task": "runtime"
+      },
+      "selector": {
+        "id": "selector",
+        "acceptance": "Verify host and available strategy controls using keyboard, SSR and hydration at desktop and small widths.",
+        "task": "selector"
+      },
+      "site": {
+        "id": "site",
+        "acceptance": "Verify site integration across all six hosts, valid modes, library identities, localized explanations, accurate rankings and mobile experience.",
+        "task": "site"
+      },
+      "solid": {
+        "id": "solid",
+        "acceptance": "Verify a typed public adapter with real vite-solid usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. ",
+        "task": "solid"
+      },
+      "solidapp": {
+        "id": "solidapp",
+        "acceptance": "Validate solid as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+        "task": "solidapp"
+      },
+      "solidfixture": {
+        "id": "solidfixture",
+        "acceptance": "Build actual vite-solid benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+        "task": "solidfixture"
+      },
+      "solidpeers": {
+        "id": "solidpeers",
+        "acceptance": "Run base and reference apps from vite-solid in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+        "task": "solidpeers"
+      },
+      "solidresults": {
+        "id": "solidresults",
+        "acceptance": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for vite-solid from real runs.",
+        "task": "solidresults"
+      },
+      "svelteapp": {
+        "id": "svelteapp",
+        "acceptance": "Validate svelte as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+        "task": "svelteapp"
+      },
+      "sveltekitapp": {
+        "id": "sveltekitapp",
+        "acceptance": "Validate sveltekit as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+        "task": "sveltekitapp"
+      },
+      "tanstack": {
+        "id": "tanstack",
+        "acceptance": "Verify a typed public adapter with real tanstack-start-react usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. Exercise route loading and React reuse.",
+        "task": "tanstack"
+      },
+      "tanstackapp": {
+        "id": "tanstackapp",
+        "acceptance": "Validate tanstack as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+        "task": "tanstackapp"
+      },
+      "tanstackfixture": {
+        "id": "tanstackfixture",
+        "acceptance": "Build actual tanstack-start-react benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+        "task": "tanstackfixture"
+      },
+      "tanstackpeers": {
+        "id": "tanstackpeers",
+        "acceptance": "Run base and reference apps from tanstack-start-react in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+        "task": "tanstackpeers"
+      },
+      "tanstackresults": {
+        "id": "tanstackresults",
+        "acceptance": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for tanstack-start-react from real runs.",
+        "task": "tanstackresults"
+      },
+      "vue": {
+        "id": "vue",
+        "acceptance": "Verify a typed public adapter with real vite-vue usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. ",
+        "task": "vue"
+      },
+      "vueapp": {
+        "id": "vueapp",
+        "acceptance": "Validate vue as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+        "task": "vueapp"
+      },
+      "vuefixture": {
+        "id": "vuefixture",
+        "acceptance": "Build actual vite-vue benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+        "task": "vuefixture"
+      },
+      "vuepeers": {
+        "id": "vuepeers",
+        "acceptance": "Run base and reference apps from vite-vue in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+        "task": "vuepeers"
+      },
+      "vueresults": {
+        "id": "vueresults",
+        "acceptance": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for vite-vue from real runs.",
+        "task": "vueresults"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "runner",
+      "title": "Generalize Bloom probes",
+      "check": "Verify isolated production build and 15-sample probes against the pinned upstream, fresh baseline pairing, failure reporting and category recognition for all five new hosts. Never substitute sample data or another mode."
+    },
+    {
+      "id": "reactpeers",
+      "title": "Measure vite-react peers",
+      "check": "Run base and reference apps from vite-react in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+      "after": [
+        "runner"
+      ]
+    },
+    {
+      "id": "react",
+      "title": "Provide vite-react integration",
+      "check": "Verify a typed public adapter with real vite-react usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. "
+    },
+    {
+      "id": "reactfixture",
+      "title": "Prepare vite-react workloads",
+      "check": "Build actual vite-react benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+      "after": [
+        "react",
+        "runner"
+      ]
+    },
+    {
+      "id": "reactresults",
+      "title": "Compare vite-react production results",
+      "check": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for vite-react from real runs.",
+      "after": [
+        "reactpeers",
+        "reactfixture"
+      ]
+    },
+    {
+      "id": "vuepeers",
+      "title": "Measure vite-vue peers",
+      "check": "Run base and reference apps from vite-vue in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+      "after": [
+        "runner"
+      ]
+    },
+    {
+      "id": "vue",
+      "title": "Provide vite-vue integration",
+      "check": "Verify a typed public adapter with real vite-vue usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. "
+    },
+    {
+      "id": "vuefixture",
+      "title": "Prepare vite-vue workloads",
+      "check": "Build actual vite-vue benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+      "after": [
+        "vue",
+        "runner"
+      ]
+    },
+    {
+      "id": "vueresults",
+      "title": "Compare vite-vue production results",
+      "check": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for vite-vue from real runs.",
+      "after": [
+        "vuepeers",
+        "vuefixture"
+      ]
+    },
+    {
+      "id": "solidpeers",
+      "title": "Measure vite-solid peers",
+      "check": "Run base and reference apps from vite-solid in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+      "after": [
+        "runner"
+      ]
+    },
+    {
+      "id": "solid",
+      "title": "Provide vite-solid integration",
+      "check": "Verify a typed public adapter with real vite-solid usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. "
+    },
+    {
+      "id": "solidfixture",
+      "title": "Prepare vite-solid workloads",
+      "check": "Build actual vite-solid benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+      "after": [
+        "solid",
+        "runner"
+      ]
+    },
+    {
+      "id": "solidresults",
+      "title": "Compare vite-solid production results",
+      "check": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for vite-solid from real runs.",
+      "after": [
+        "solidpeers",
+        "solidfixture"
+      ]
+    },
+    {
+      "id": "tanstackpeers",
+      "title": "Measure tanstack-start-react peers",
+      "check": "Run base and reference apps from tanstack-start-react in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+      "after": [
+        "runner"
+      ]
+    },
+    {
+      "id": "tanstack",
+      "title": "Provide tanstack-start-react integration",
+      "check": "Verify a typed public adapter with real tanstack-start-react usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. Exercise route loading and React reuse.",
+      "after": [
+        "react"
+      ]
+    },
+    {
+      "id": "tanstackfixture",
+      "title": "Prepare tanstack-start-react workloads",
+      "check": "Build actual tanstack-start-react benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+      "after": [
+        "tanstack",
+        "runner"
+      ]
+    },
+    {
+      "id": "tanstackresults",
+      "title": "Compare tanstack-start-react production results",
+      "check": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for tanstack-start-react from real runs.",
+      "after": [
+        "tanstackpeers",
+        "tanstackfixture"
+      ]
+    },
+    {
+      "id": "nextjspeers",
+      "title": "Measure nextjs peers",
+      "check": "Run base and reference apps from nextjs in the upstream strategy directories. Keep failed, missing and noisy measurements visible and retain raw results.",
+      "after": [
+        "runner"
+      ]
+    },
+    {
+      "id": "nextjs",
+      "title": "Provide nextjs integration",
+      "check": "Verify a typed public adapter with real nextjs usage, function messages, locale reactivity, SSR isolation, and minimal app config. Share existing behavior across packages. Exercise App Router server boundaries.",
+      "after": [
+        "react"
+      ]
+    },
+    {
+      "id": "nextjsfixture",
+      "title": "Prepare nextjs workloads",
+      "check": "Build actual nextjs benchmark apps with compiled Linguini translations. Preserve upstream pages, catalogs, markup and probes. Check static and dynamic behavior and route scope where available.",
+      "after": [
+        "nextjs",
+        "runner"
+      ]
+    },
+    {
+      "id": "nextjsresults",
+      "title": "Compare nextjs production results",
+      "check": "Run, verify and report all eight comparable metrics, modes, timing samples, content parity and gaps for nextjs from real runs.",
+      "after": [
+        "nextjspeers",
+        "nextjsfixture"
+      ]
+    },
+    {
+      "id": "pack",
+      "title": "Integrate package distribution",
+      "check": "Test package exports and built types, version checks, install, release and CI paths, and public usage docs for every new or changed adapter.",
+      "after": [
+        "react",
+        "solid",
+        "nextjs",
+        "vue",
+        "tanstack"
+      ]
+    },
+    {
+      "id": "report",
+      "title": "Verify benchmark data delivery",
+      "check": "Keep unused framework data out of initial delivery. Confirm selected data corresponds to the requested framework and category. Verify import errors, missing cells, winners and reproducibility.",
+      "after": [
+        "runner"
+      ]
+    },
+    {
+      "id": "site",
+      "title": "Extend benchmark interface",
+      "check": "Verify site integration across all six hosts, valid modes, library identities, localized explanations, accurate rankings and mobile experience.",
+      "after": [
+        "reactresults",
+        "vueresults",
+        "solidresults",
+        "tanstackresults",
+        "nextjsresults",
+        "report"
+      ]
+    },
+    {
+      "id": "selector",
+      "title": "Review selector",
+      "check": "Verify host and available strategy controls using keyboard, SSR and hydration at desktop and small widths.",
+      "parent": "site",
+      "requires": [
+        "before",
+        "after",
+        "visual",
+        "interaction"
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "Review comparison",
+      "check": "Verify chart, table, typography, logos, ties and disclosures against raw data at desktop and phone widths, with independent review.",
+      "parent": "site",
+      "requires": [
+        "before",
+        "after",
+        "visual",
+        "interaction"
+      ]
+    },
+    {
+      "id": "language",
+      "title": "Review syntax and diagnostics",
+      "check": "Inspect string, escape, multiline and formatter syntax across compiler and editor. Reproduce a concrete ambiguity or bug before changing behavior. Check compatibility, docs and focused regression tests."
+    },
+    {
+      "id": "runtime",
+      "title": "Investigate runtime correctness and delivery cost",
+      "check": "Trace real client and SSR workloads for avoidable work and errors. Verify a correction or measured improvement and preserve lazy loading, types and request isolation."
+    },
+    {
+      "id": "final",
+      "title": "Audit the completed delivery",
+      "check": "Reconcile all new adapters, measurements, documentation, production interface and compiler changes against the requests. Record limitations and clean temporary build outputs.",
+      "after": [
+        "pack",
+        "site",
+        "runtime",
+        "language"
+      ]
+    },
+    {
+      "id": "nuxt",
+      "title": "Integrate Nuxt",
+      "check": "Provide installable Nuxt support with Vue integration, request-scoped SSR, route locale resolution, hydration, locale changes and page-scope loading in a built app.",
+      "after": [
+        "vue"
+      ]
+    },
+    {
+      "id": "reactapp",
+      "title": "Verify react adapter in production",
+      "check": "Validate react as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+      "after": [
+        "react"
+      ]
+    },
+    {
+      "id": "vueapp",
+      "title": "Verify vue adapter in production",
+      "check": "Validate vue as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+      "after": [
+        "vue"
+      ]
+    },
+    {
+      "id": "solidapp",
+      "title": "Verify solid adapter in production",
+      "check": "Validate solid as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+      "after": [
+        "solid"
+      ]
+    },
+    {
+      "id": "nextjsapp",
+      "title": "Verify nextjs adapter in production",
+      "check": "Validate nextjs as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+      "after": [
+        "nextjs"
+      ]
+    },
+    {
+      "id": "tanstackapp",
+      "title": "Verify tanstack adapter in production",
+      "check": "Validate tanstack as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+      "after": [
+        "tanstack"
+      ]
+    },
+    {
+      "id": "svelteapp",
+      "title": "Verify svelte adapter in production",
+      "check": "Validate svelte as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter."
+    },
+    {
+      "id": "sveltekitapp",
+      "title": "Verify sveltekit adapter in production",
+      "check": "Validate sveltekit as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter."
+    },
+    {
+      "id": "nuxtapp",
+      "title": "Verify nuxt adapter in production",
+      "check": "Validate nuxt as a real adapter in a production application. Test server output and independent requests with function messages, verify hydration and locale navigation in a browser. Check active page loading, type safety and setup docs. Correct gaps in the adapter.",
+      "after": [
+        "nuxt"
+      ]
+    },
+    {
+      "id": "allhosts",
+      "title": "Audit complete adapter coverage",
+      "check": "Verify Nuxt distribution alongside all other packages, account for the original scope and corrections, and verify all production adapter app checks and benchmark delivery.",
+      "after": [
+        "final",
+        "reactapp",
+        "vueapp",
+        "solidapp",
+        "nextjsapp",
+        "tanstackapp",
+        "svelteapp",
+        "sveltekitapp",
+        "nuxtapp"
+      ]
+    }
+  ],
+  "results": {
+    "allhosts": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "comparison": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "final": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "language": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjsapp": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjsfixture": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjspeers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjsresults": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nuxt": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nuxtapp": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "pack": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reactapp": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reactfixture": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reactpeers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reactresults": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "report": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "runner": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "runtime": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "selector": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "site": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solidapp": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solidfixture": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solidpeers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solidresults": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelteapp": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "sveltekitapp": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstackapp": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstackfixture": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstackpeers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstackresults": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vueapp": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vuefixture": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vuepeers": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vueresults": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
