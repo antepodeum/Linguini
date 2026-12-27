@@ -1,4 +1,4 @@
-//! Lazy, framework-independent entry points for the selected namespaces.
+//! Lazy and static entry points for the selected namespaces.
 
 use std::collections::BTreeMap;
 
@@ -33,13 +33,23 @@ pub(in crate::module) fn modules(
     let mut modules = Vec::new();
     for (namespace, sources) in namespaces {
         let stem = safe_file_stem(namespace);
-        let values = context! { base_locale => string_literal(base), sources };
+        let values = context! { base_locale => string_literal(base), namespace => string_literal(namespace), sources };
         for (kind, extension, template) in [
             (EcmaModuleKind::JavaScript, "js", "project/catalog"),
             (
                 EcmaModuleKind::Declaration,
                 "d.ts",
                 "project/catalog_declarations",
+            ),
+            (
+                EcmaModuleKind::JavaScript,
+                "static.js",
+                "project/static_catalog",
+            ),
+            (
+                EcmaModuleKind::Declaration,
+                "static.d.ts",
+                "project/static_catalog_declarations",
             ),
         ] {
             if kind.is_declaration() && !options.declaration {

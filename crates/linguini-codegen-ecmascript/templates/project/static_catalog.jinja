@@ -1,0 +1,5 @@
+{% for source in sources %}import locale{{ loop.index }} from {{ source.path }};
+{% endfor %}
+export default /** @type {const} */ ({
+{% for source in sources %}  {{ source.property }}: locale{{ loop.index }}[{{ namespace }}],
+{% endfor %}});

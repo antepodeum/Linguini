@@ -17,9 +17,25 @@ fn namespace_loaders_preserve_callable_then_and_skip_unselected_modules() {
     options.tree_shaking = true;
     options.included_messages = vec!["group.then".into()];
     let mut files = generate_project_files(&schema, &locales, &options).unwrap();
-    assert!(!files
-        .iter()
-        .any(|file| file.path.starts_with("catalogs/other.")));
+    assert!(
+        !files
+            .iter()
+            .any(|file| file.path.starts_with("catalogs/other."))
+    );
+    assert_eq!(
+        execute_project(
+            &files,
+            r#"
+import assert from "node:assert/strict";
+import messages from "./catalogs/group.static.js";
+assert.deepEqual(Object.keys(messages).sort(), ["en", "fr-CA"]);
+assert.equal(messages.en.then("Ada"), "Hello Ada");
+assert.equal(messages["fr-CA"].then("Ada"), "Allô Ada");
+console.log("verified");
+"#
+        ),
+        "verified"
+    );
     // Omit every other locale and the main provider to catch eager dependencies.
     files.retain(|file| file.path != "index.js" && !file.path.starts_with("locales/en/"));
     assert_eq!(
@@ -52,7 +68,10 @@ fn selected_callable_root_then_is_rejected_before_catalog_emission() {
         options.included_messages = included;
         let error = ValidatedEcmaProject::try_new(&schema, &locales, &options).unwrap_err();
         assert_eq!(error, EcmaCodegenError::CallableRootThen);
-        assert_eq!(error.to_string(), "ECMAScript catalogs cannot expose a callable root message `then`: JavaScript treats it as a Promise callback; place the message in a namespace");
+        assert_eq!(
+            error.to_string(),
+            "ECMAScript catalogs cannot expose a callable root message `then`: JavaScript treats it as a Promise callback; place the message in a namespace"
+        );
     }
     options.tree_shaking = true;
     options.included_messages = vec!["then".into()];

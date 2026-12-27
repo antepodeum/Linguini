@@ -1,6 +1,7 @@
 import { createLinguini } from "./plain/javascript/index.js";
 import type { Linguini, Locale } from "./plain/javascript/index.js";
 import section from "./plain/javascript/catalogs/section.js";
+import staticSection from "./plain/javascript/catalogs/section.static.js";
 
 const locale: Locale = "fr";
 const messages: Linguini = createLinguini(locale);
@@ -28,3 +29,10 @@ async function loadSection(language: Locale) {
   void [base, text];
 }
 void loadSection;
+
+const staticTitle: string = staticSection[locale].title;
+// @ts-expect-error A static catalog exposes only messages from its namespace.
+staticSection.en.hello("Ada");
+// @ts-expect-error The locale must be in the project.
+staticSection.de.title;
+void staticTitle;

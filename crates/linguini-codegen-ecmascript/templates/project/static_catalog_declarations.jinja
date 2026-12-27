@@ -1,0 +1,4 @@
+declare const messages: {
+{% for source in sources %}  readonly {{ source.property }}: typeof import({{ source.path }}).default[{{ namespace }}];
+{% endfor %}};
+export default messages;

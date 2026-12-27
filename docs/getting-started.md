@@ -195,6 +195,21 @@ the application root. For localized routes, follow the
 or [Nuxt](../packages/nuxt/README.md) guide. Each shows how to load a single
 namespace for the current locale.
 
+For instant language switching within a component, you can import a static
+namespace. A lazy route loads the namespace along with its component. All
+languages for that namespace are available synchronously.
+
+```ts
+import shop from "./generated/catalogs/shop.static.js";
+import type { Locale } from "./generated/locale.js";
+
+export function title(locale: Locale) {
+  return shop[locale].title;
+}
+```
+
+Use `catalogs/shop.js` with `createPageCatalog` to load only the active language.
+
 For direct framework-agnostic use:
 
 ```ts
