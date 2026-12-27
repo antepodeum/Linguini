@@ -1,0 +1,89 @@
+{
+  "id": "658379e0-c0f1-4a26-9cf5-21431a297e64",
+  "title": "Measure route-scoped translation delivery for standalone Svelte",
+  "acceptance": "Provide a reproducible unranked Svelte page-loader experiment using public typed adapters and the pinned app. Preserve the existing ranked builds. Measure page text, network and interaction costs without implying an unmeasured win.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "03fdc254-5f54-41ea-8cfa-f6918f7c855d",
+  "scope": {
+    "requirements": {
+      "browser": {
+        "id": "browser",
+        "acceptance": "Validate direct visits, one translation module per selected route and language, actual source inclusion and inactive text exclusion, language changes, retained state, revisits, overlaps and a delayed response. Check SSR coverage or explain Vite SPA limitations.",
+        "task": "browser"
+      },
+      "layout": {
+        "id": "layout",
+        "acceptance": "Inspect source ownership, lazy imports, route, language timing and the original build. Identify which translation files and messages each route needs independently of the payload probes.",
+        "task": "layout"
+      },
+      "sample": {
+        "id": "sample",
+        "acceptance": "Run the pinned paired measurement and all content probes on the new production application, check reported values against raw data, preserve ranked results unchanged and retain raw results independently.",
+        "task": "sample"
+      },
+      "variant": {
+        "id": "variant",
+        "acceptance": "Use the public Svelte integration and shared benchmark tooling, preserve original components, eager and lazy imports and browser markers. Exercise functional arguments and check page scopes. Keep independent and ranked inventories separate.",
+        "task": "variant"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "layout",
+      "title": "Check upstream app and measurement boundaries",
+      "check": "Inspect source ownership, lazy imports, route, language timing and the original build. Identify which translation files and messages each route needs independently of the payload probes."
+    },
+    {
+      "id": "variant",
+      "title": "Bind Svelte to the active page catalog",
+      "check": "Use the public Svelte integration and shared benchmark tooling, preserve original components, eager and lazy imports and browser markers. Exercise functional arguments and check page scopes. Keep independent and ranked inventories separate.",
+      "after": [
+        "layout"
+      ]
+    },
+    {
+      "id": "browser",
+      "title": "Exercise real browser delivery and navigation",
+      "check": "Validate direct visits, one translation module per selected route and language, actual source inclusion and inactive text exclusion, language changes, retained state, revisits, overlaps and a delayed response. Check SSR coverage or explain Vite SPA limitations.",
+      "after": [
+        "variant"
+      ]
+    },
+    {
+      "id": "sample",
+      "title": "Run and account for all measurements",
+      "check": "Run the pinned paired measurement and all content probes on the new production application, check reported values against raw data, preserve ranked results unchanged and retain raw results independently.",
+      "after": [
+        "browser"
+      ]
+    }
+  ],
+  "results": {
+    "browser": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "layout": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "sample": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "variant": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
