@@ -1,0 +1,12 @@
+[project]
+name = "provider-test"
+default_locale = "en"
+locales = ["en", "fr"]
+
+[paths]
+schema = "schema"
+locale = "locales"
+
+[targets.ts]
+out = "generated"
+gitignore = false

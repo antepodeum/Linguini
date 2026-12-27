@@ -1,7 +1,7 @@
 {
   "name": "@antepodeum/linguini-vue",
   "version": "0.1.0-alpha.4",
-  "description": "Vue build integration for Linguini",
+  "description": "Vue integration for Linguini",
   "type": "module",
   "license": "Apache-2.0",
   "sideEffects": false,
@@ -19,6 +19,10 @@
     "src"
   ],
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./vite": {
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
@@ -31,6 +35,7 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
+    "@antepodeum/linguini-web": "0.1.0-alpha.4",
     "@antepodeum/linguini-vite": "0.1.0-alpha.4"
   },
   "peerDependencies": {

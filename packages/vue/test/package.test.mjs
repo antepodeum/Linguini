@@ -19,7 +19,7 @@ test("packed framework adapters preserve strict types and framework ownership", 
   // Temporary consumers may live on a different filesystem with a different default store.
   const store = pnpm(["store", "path"], fileURLToPath(new URL("../", import.meta.url))).trim();
   const overrides = {};
-  for (const name of ["project", "vite", "svelte", "vue"]) {
+  for (const name of ["project", "web", "vite", "svelte", "vue"]) {
     const archive = path.join(root, `${name}.tgz`);
     pnpm(["pack", "--out", archive], fileURLToPath(new URL(`../../${name}/`, import.meta.url)));
     overrides[`@antepodeum/linguini-${name}`] = `file:${archive.replaceAll("\\", "/")}`;

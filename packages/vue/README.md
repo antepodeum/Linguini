@@ -1,6 +1,35 @@
 # @antepodeum/linguini-vue
 
-Linguini integration for Vue 3.5 projects using Vite.
+Use a generated Linguini catalog in Vue 3.5. Create the bindings once.
+
+```ts
+// i18n.ts
+import { createVueLinguini } from "@antepodeum/linguini-vue";
+import * as catalog from "./generated/index.js";
+
+export const { provideLinguini, useLinguini } = createVueLinguini(catalog);
+```
+
+Call `provideLinguini()` in the root component’s setup. Descendants receive
+a shallow ref with the current locale, typed messages and locale setter.
+
+```vue
+<script setup lang="ts">
+import { useLinguini } from "./i18n";
+const i18n = useLinguini();
+</script>
+
+<template>
+  <button @click="i18n.setLocale('fr')">{{ i18n.l.main.greet("Ada") }}</button>
+</template>
+```
+
+For SSR, await `catalog.prepareLinguini(locale)` per request and before
+hydration, then call `provideLinguini(locale)`. A ref or getter can select
+an already prepared route locale. You can also supply a request-local store
+from a [route-specific catalog](../web/README.md#route-specific-catalogs).
+
+## Fixed-locale Vite builds
 
 ```ts
 import { defineConfig } from "vite";
@@ -15,5 +44,4 @@ interpolations or bound attributes. Configure application source roots under
 `targets.ts.bundler.sources`. Client and SSR builds retain
 only the page's used messages and their function dependencies in one composed chunk.
 
-Messages use the project's base locale. Request-specific locales and runtime locale switching
-are not supported by this integration yet.
+Direct `lgl` imports with this plugin use the project's base locale. Use the provider above for request-specific or switchable locales.
