@@ -1,0 +1,86 @@
+import { probes } from './probes.mjs';
+import assert from 'node:assert/strict';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { catalogSource, compileCatalogs, identifier, pages, readCatalogs } from './catalog.mjs';
+import { installAdapter } from './workspace.mjs';
+import { linkVite } from './vite-app.mjs';
+
+const root = join(process.env.BLOOM, 'apps-benchmark');
+const version = JSON.parse(readFileSync(new URL('../../packages/web/package.json', import.meta.url))).version;
+
+function scopeKeys(keys, sources) {
+  const groups = {};
+  for (const page of [...pages, 'not_found']) {
+    const used = new Set();
+    const usesBanner = [...sources].some(([file, code]) =>
+      file.startsWith('components/pages/' + page + '/') && code.includes('<MockBanner'));
+    for (const [file, code] of sources) {
+      if (file.startsWith('components/pages/') && !file.startsWith('components/pages/' + page + '/')) continue;
+      if (file.startsWith('pages/NotFound') && page !== 'not_found') continue;
+      if (file.startsWith('components/MockBanner') && !usesBanner) continue;
+      for (const match of code.matchAll(/\bl\.(\w+)/g)) used.add(match[1]);
+      if (code.includes('faq_list_q${i}')) {
+        for (let i = 1; i <= 8; i++) for (const k of ['q', 'a']) used.add('faq_list_' + k + i);
+      }
+    }
+    groups[page] = keys.filter(key => used.has(identifier(key)));
+    assert.ok(groups[page].length > 0 && groups[page].length < keys.length, page);
+  }
+  return groups;
+}
+
+function copyApp(framework, mode, templateName, adapters) {
+  const template = join(root, framework + '-static', templateName);
+  const dir = join(root, framework + '-' + mode, 'linguini-app');
+  mkdirSync(dir);
+  const read = path => readFileSync(join(dir, path), 'utf8');
+  const put = (path, code) => writeFileSync(join(dir, path), code);
+  const pkg = JSON.parse(readFileSync(join(template, 'package.json')));
+  const name = framework + '-linguini-' + mode;
+  for (const file of ['src', 'scripts', 'public', 'index.html', 'vite.config.ts', 'playwright.config.ts',
+    'tsconfig.json', 'tsconfig.node.json', 'tsconfig.app.json', 'content-consistency.test.ts',
+    'pages.test.ts', 'reactivity.test.ts', 'rendering.test.ts']) {
+    if (!existsSync(join(template, file))) continue;
+    cpSync(join(template, file), join(dir, file), {
+      recursive: true,
+      filter: path => !path.includes('.wrapper.') && path !== join(template, 'src/paraglide'),
+    });
+  }
+  for (const file of ['pages.test.ts', 'reactivity.test.ts', 'rendering.test.ts',
+    'scripts/measure-components.ts', 'scripts/measure-lib-size.ts']) {
+    put(file, read(file).replaceAll(framework + '-static', framework + '-' + mode));
+  }
+  put('vite.config.ts', read('vite.config.ts').replaceAll(pkg.name, name)
+    .replace(/import .*from "@inlang\/[^"]+";\n/g, '')
+    .replace(/    paraglideVitePlugin\(\{[^]*?\}\),\n/, ''));
+  pkg.name = name;
+  delete pkg.scripts['compile:paraglide'];
+  pkg.scripts.build = pkg.scripts.build.split(' && ').at(-1);
+  for (const dependencies of [pkg.dependencies, pkg.devDependencies]) {
+    for (const key of Object.keys(dependencies)) if (key.startsWith('@inlang/')) delete dependencies[key];
+  }
+  for (const adapter of adapters) pkg.dependencies['@antepodeum/linguini-' + adapter] = version;
+  put('package.json', JSON.stringify(pkg, null, 2));
+  installAdapter(dir, template, adapters);
+  return { dir, template, read, put, host: framework.slice(5) };
+}
+
+for (const framework of process.argv.slice(2)) {
+  const host = framework.slice(5);
+  assert.ok(['react', 'solid', 'vue'].includes(host));
+  const react = host === 'react';
+  for (const mode of ['static', 'dynamic', 'scoped-static', 'scoped-dynamic']) {
+    if (!existsSync(join(root, framework + '-' + mode))) continue;
+    const app = copyApp(framework, mode, react ? 'paraglide-app' : 'paraglide-js-app', ['web', host]);
+    const catalogs = readCatalogs(join(app.template, react ? 'messages' : 'locales'));
+    const sources = linkVite(app, catalogs.keys);
+    const groups = mode.startsWith('scoped-') ? scopeKeys(catalogs.keys, sources) : {main: catalogs.keys};
+    await compileCatalogs(app.dir, catalogs, groups);
+    for (const [path, code] of catalogSource(Object.keys(catalogs.inputs), Object.keys(groups), mode)) {
+      app.put('src/' + path, code);
+    }
+    probes(app);
+    console.log(framework, mode, Object.values(groups).map(keys => keys.length));
+  }
+}
