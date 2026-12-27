@@ -1,0 +1,71 @@
+{
+  "id": "8ad5136f-4461-49b8-86cc-292dd967aa50",
+  "title": "Reduce Vite source transform memory and CPU cost",
+  "acceptance": "Measure current cost then reduce conversion overhead, check arbitrary offsets and rejection, compare production emitted code and verify supported integrations.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "6ac511cf-f99c-46ee-8294-ede8b8db28f9",
+  "scope": {
+    "requirements": {
+      "baseline": {
+        "id": "baseline",
+        "acceptance": "Capture a production reference build before edits and compare the old implementation on ASCII, mixed and Unicode inputs including long modules.",
+        "task": "baseline"
+      },
+      "builds": {
+        "id": "builds",
+        "acceptance": "Run real Vite and Svelte integration checks and compare emitted application assets with the reference build. Check packing and document changes to timings or byte counts.",
+        "task": "builds"
+      },
+      "index": {
+        "id": "index",
+        "acceptance": "Remove per-scalar Map allocation, keep stale-manifest and invalid UTF-8 boundary checks. Differentially test valid and invalid positions and profile time and storage on the same machine.",
+        "task": "index"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "baseline",
+      "title": "Measure conversion in representative files",
+      "check": "Capture a production reference build before edits and compare the old implementation on ASCII, mixed and Unicode inputs including long modules."
+    },
+    {
+      "id": "index",
+      "title": "Reuse verified source bytes for position lookups",
+      "check": "Remove per-scalar Map allocation, keep stale-manifest and invalid UTF-8 boundary checks. Differentially test valid and invalid positions and profile time and storage on the same machine.",
+      "after": [
+        "baseline"
+      ]
+    },
+    {
+      "id": "builds",
+      "title": "Verify the transformed applications",
+      "check": "Run real Vite and Svelte integration checks and compare emitted application assets with the reference build. Check packing and document changes to timings or byte counts.",
+      "after": [
+        "index"
+      ]
+    }
+  ],
+  "results": {
+    "baseline": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "builds": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "index": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
