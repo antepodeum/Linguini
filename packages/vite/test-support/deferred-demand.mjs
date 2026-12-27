@@ -10,16 +10,21 @@ export async function verifyDeferredDemand({build,pageMessagePlan,compilePageBun
   try {
     const virtual = name => 'virtual:linguini/message/' + Buffer.from(name).toString('hex');
     const files = {
+      'eager.txt':'page data',
+      'lazy.txt':'deferred data',
       'shared.js':['first','one','two','unused'].map(name =>
         `import {message as ${name}Message} from ${JSON.stringify(virtual(name))}; export function ${name}(){ return ${name}Message(); }`).join('\n'),
       'one.js':`import {one} from './shared.js'; import {message} from ${JSON.stringify(virtual('effect'))};
+        import url from './lazy.txt?url';
         globalThis.effect = message();
-        export async function render(){ const {message} = await import('./later.js'); return one() + message(); }
+        export async function render(){ const {message} = await import('./later.js'); return url + one() + message(); }
         export {unused as debug} from './shared.js'; export async function dead(){ return import('./never.js'); }`,
       'two.js':'export {two as default,unused as debug} from "./shared.js";',
       'never.js':`export {message} from ${JSON.stringify(virtual('never'))};`,
       'later.js':`export {message} from ${JSON.stringify(virtual('later'))};`,
-      'entry.js':`export {first as render} from './shared.js';
+      'entry.js':`import {first} from './shared.js';
+        import url from './eager.txt?url';
+        export function render(){ return url + first(); }
         export async function one(){ const {render} = await import('./one.js'); return render(); }
         export async function two(){ return (await import('./two.js')).default(); }
         export async function escape(){ return import('./two.js'); }`,
@@ -39,13 +44,25 @@ export async function verifyDeferredDemand({build,pageMessagePlan,compilePageBun
             {root,build:{target}});
           },
         }],
-        build:{write:false,rollupOptions:{input:path.join(root,'entry.js'),preserveEntrySignatures:'strict'}},
+        build:{write:false,assetsInlineLimit:0,rollupOptions:{input:path.join(root,'entry.js'),preserveEntrySignatures:'strict'}},
       });
       if (escape === 'mixed') {
         await assert.rejects(run,/require different message sets; adapter must enable call-site preparation/);
         continue;
       }
-      await run();
+      const {output} = await run();
+      const assets = output.filter(file => file.type === 'asset' && file.fileName.endsWith('.txt'));
+      assert.equal(assets.length,2);
+      const chunks = new Map(output.filter(file => file.type === 'chunk').map(file => [file.fileName,file]));
+      const eager = new Set(output.filter(file => file.isEntry).map(file => file.fileName));
+      for (const name of eager) {
+        for (const dependency of chunks.get(name).imports) eager.add(dependency);
+      }
+      for (const asset of assets) {
+        const owners = output.filter(file => file.type === 'chunk' && file.code.includes(asset.fileName));
+        assert.equal(owners.length,1,asset.fileName);
+        assert.equal(eager.has(owners[0].fileName),asset.fileName.includes('eager'));
+      }
       assert.deepEqual(receipt.messages,['first']);
       assert.deepEqual(receipt.deferred.map(boundary => ({
         id:path.basename(boundary.id),exports:boundary.exports,messages:boundary.messages,deferred:boundary.deferred.map(id => path.basename(id)),

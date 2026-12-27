@@ -72,6 +72,14 @@ async function analyzePage(context, entries, config, followDeferred, receivers) 
     plugins: [{
       name: "linguini-page-analysis",
       enforce: "pre",
+      renderChunk(code) {
+        // Transformed modules still reference assets registered by the outer build.
+        // Mask those references after tree shaking, before Vite resolves them
+        // against the empty asset registry of this analysis-only build.
+        if (code.includes('__VITE_')) {
+          return code.replace(/__VITE_((?:PUBLIC_|WORKER_)?ASSET__)/g, '__PAGE_$1');
+        }
+      },
       async resolveId(source, importer) {
         if (source === ENTRY || source.startsWith(GRAPH) || source.startsWith(BOUNDARY)) return source;
         const parent = importer?.startsWith(GRAPH) ? importer.slice(GRAPH.length) : undefined;
