@@ -1,0 +1,71 @@
+{
+  "id": "81e935da-f86e-45b8-b082-8e9436613f35",
+  "title": "Keep lazy Svelte translations correct across revisits",
+  "acceptance": "Verify lazy message remounts after locale navigation and correct any stale translations without preloading unused locales. Keep unrelated routes, release and SSR behavior intact.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "a5b72293-636b-4a96-a1f9-72deb88a440e",
+  "scope": {
+    "requirements": {
+      "lifecycle": {
+        "id": "lifecycle",
+        "acceptance": "Fix any confirmed gap in lifecycle and readiness. Verify current-locale messages and function calls on reentry, no inactive loads, cache reuse, cleanup and concurrent changes. Retain regression coverage.",
+        "task": "lifecycle"
+      },
+      "revisit": {
+        "id": "revisit",
+        "acceptance": "Open a production lazy route in one locale, leave it, switch, return before a full page reload. Match rendered output and observed payloads against a fresh view in the target locale.",
+        "task": "revisit"
+      },
+      "sitecheck": {
+        "id": "sitecheck",
+        "acceptance": "Verify a built browser application across revisits, SSR hydration, relevant package and production graph tests. Account for changes to benchmark artifacts in the measurements.",
+        "task": "sitecheck"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "revisit",
+      "title": "Reproduce a locale change while a route is unmounted",
+      "check": "Open a production lazy route in one locale, leave it, switch, return before a full page reload. Match rendered output and observed payloads against a fresh view in the target locale."
+    },
+    {
+      "id": "lifecycle",
+      "title": "Ensure lazy reentry loads only the current locale",
+      "check": "Fix any confirmed gap in lifecycle and readiness. Verify current-locale messages and function calls on reentry, no inactive loads, cache reuse, cleanup and concurrent changes. Retain regression coverage.",
+      "after": [
+        "revisit"
+      ]
+    },
+    {
+      "id": "sitecheck",
+      "title": "Check client and server integrations with the fix",
+      "check": "Verify a built browser application across revisits, SSR hydration, relevant package and production graph tests. Account for changes to benchmark artifacts in the measurements.",
+      "after": [
+        "lifecycle"
+      ]
+    }
+  ],
+  "results": {
+    "lifecycle": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "revisit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "sitecheck": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

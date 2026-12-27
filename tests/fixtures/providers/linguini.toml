@@ -10,3 +10,7 @@ locale = "locales"
 [targets.ts]
 out = "generated"
 gitignore = false
+
+[targets.ts.bundler]
+sources = ["src"]
+locale_loading = "dynamic"

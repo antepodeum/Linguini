@@ -15,6 +15,9 @@ export interface LinguiniFrameworkAdapter {
   readonly messageExports: readonly string[];
   /** Select a stateful locale runtime; omission binds messages to the project's base locale. */
   readonly localeHelper?: string;
+  /** Absolute path to a module whose default factory tracks deferred reads on remount. */
+  readonly localeObserver?: string;
+  lazyImports?(code: string, filename: string): readonly { start: number; end: number; source: string }[];
   /** Allow production builds with one effective locale to bypass reactive locale reads. */
   readonly inlineSingleLocale?: boolean;
   readonly effectsHelper?: string;

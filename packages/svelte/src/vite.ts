@@ -1,8 +1,10 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type MagicString from "magic-string";
 import type { LinguiniFrameworkAdapter, LinguiniViteOptions, LinguiniVitePlugin, LinguiniStaticLink } from "@antepodeum/linguini-vite";
 import { linguini as viteLinguini } from "@antepodeum/linguini-vite";
 import { openingTags, instanceScript } from "./vite/source.js";
+import { lazyImports } from "./vite/lazy.js";
 
 /** Svelte syntax and component lifecycle, composed with the framework-neutral Vite core. */
 export const svelteAdapter: Readonly<LinguiniFrameworkAdapter> = Object.freeze({
@@ -11,6 +13,8 @@ export const svelteAdapter: Readonly<LinguiniFrameworkAdapter> = Object.freeze({
   inlineSingleLocale: true,
   messageExports: Object.freeze(["l", "messages"]),
   localeHelper: "svelte_locale",
+  localeObserver: fileURLToPath(new URL("./locale-observer.js", import.meta.url)),
+  lazyImports,
   effectsHelper: "svelte_effects",
   extensions: Object.freeze([".svelte"]),
   applicationScope,

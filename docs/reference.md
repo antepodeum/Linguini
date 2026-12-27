@@ -1793,6 +1793,15 @@ compact-exponent semantics without separate TypeScript and JavaScript implementa
 for the selected locale chunk before switching locales. SSR keeps synchronous,
 static locale imports. Omit the field for eager loading.
 
+In standalone Svelte, unmounting the last component in a group releases its
+locale loader. In a production build, a literal `import("./Greeting.svelte")`
+inside a Svelte component waits for the imported component's messages in the
+active language, including on return visits. If you cache the component yourself
+and mount it without calling `import()` again, use a template expression or
+`$derived` for text that must follow the locale. These reads show empty text
+while a missing translation chunk loads. A plain `const` captures the value
+at initialization.
+
 The generated runtime index imports only the base locale statically. Direct
 synchronous use of `createLinguini()` for another locale requires an earlier
 `await prepareLinguini(locale)`; otherwise it fails with a preparation error.

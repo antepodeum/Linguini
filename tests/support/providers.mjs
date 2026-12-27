@@ -73,3 +73,67 @@ for (const name of ['react', 'solid', 'vue', 'svelte']) test(name + ' production
     await page.close();
   }
 });
+
+test('Svelte remounts a cached lazy route after an inactive locale switch', async t => {
+  const dir = project(t, 'svelte-lazy', ['--svelte']);
+  execFileSync(join(dir, 'node_modules/.bin/vite'), ['build'], { cwd: dir, stdio: 'inherit' });
+  const assets = join(dir, 'dist/assets');
+  const french = readdirSync(assets).filter(name => readFileSync(join(assets, name), 'utf8').includes('HIDDEN_FR'));
+  assert.equal(french.length, 1);
+  const origin = await serve(t, { outputRoot: join(dir, 'dist') });
+  const { chromium } = createRequire(join(dir, 'package.json'))('@playwright/test');
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  for (const scenario of ['normal', 'interrupt', 'cached']) {
+    const interrupt = scenario === 'interrupt';
+    const page = await browser.newPage();
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const pending = Promise.withResolvers();
+    let requests = 0;
+    await page.route('**/' + french[0], async route => {
+      requests++;
+      await pending.promise;
+      await route.continue();
+    });
+    const click = name => page.getByRole('button', { name }).click();
+    await page.goto(scenario === 'cached' ? origin + '?cached' : origin);
+    await page.getByText('Hello Ada', { exact: true }).waitFor();
+    await click('Toggle');
+    await page.locator('p').waitFor({ state: 'detached' });
+    await click('French');
+    await page.waitForLoadState('networkidle');
+    assert.equal(requests, 0, 'unmounted messages stay unloaded');
+
+    const loading = page.waitForRequest('**/' + french[0]);
+    await click('Toggle');
+    await loading;
+    if (scenario === 'cached') {
+      assert.equal(await page.locator('p').textContent(), '');
+      assert.equal(await page.locator('small').textContent(), '');
+    } else {
+      assert.equal(await page.locator('p, small, output').count(), 0);
+    }
+    if (interrupt) await click('English');
+    const received = page.waitForResponse('**/' + french[0]);
+    pending.resolve();
+    await received;
+    if (interrupt) {
+      await page.waitForLoadState('networkidle');
+      assert.equal(await page.locator('p').textContent(), 'Hello Ada');
+      assert.equal(await page.locator('output').textContent(), 'Hello Ada / HIDDEN_EN');
+      await click('French');
+    }
+    await page.getByText('Bonjour Ada', { exact: true }).waitFor();
+    assert.equal(await page.locator('small').textContent(), 'HIDDEN_FR');
+    if (scenario === 'normal') assert.equal(await page.locator('output').textContent(), 'Bonjour Ada / HIDDEN_FR');
+    await click('Toggle');
+    await click('English');
+    await click('Toggle');
+    await page.getByText('Hello Ada', { exact: true }).waitFor();
+    assert.equal(requests, 1);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});

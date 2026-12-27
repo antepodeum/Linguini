@@ -12,7 +12,24 @@ import {
   linguini as viteLinguini,
   readProjectLayout
 } from "@antepodeum/linguini-vite";
-import { linguini } from "../dist/vite.js";
+import { linguini, svelteAdapter } from "../dist/vite.js";
+
+test("lazy imports track component expressions and scripts without treating text or types as imports", () => {
+  const code = `<script lang="ts">
+    type Page = typeof import("./Type.svelte");
+    const example = 'import("./Text.svelte")';
+    const page = () => import /* route */ ("./Page.svelte");
+    const data = () => import("./data.js");
+    const custom = () => import(path);
+  </script>
+  <!-- import("./Comment.svelte") -->
+  🥐 {#await import("./Dialog.svelte") then component}{component}{/await}`;
+  const imports = svelteAdapter.lazyImports(code, "App.svelte");
+  assert.deepEqual(imports.map(item => code.slice(item.start, item.end)).sort(), [
+    'import /* route */ ("./Page.svelte")',
+    'import("./Dialog.svelte")'
+  ]);
+});
 
 async function fixture({ bundler = false } = {}) {
   const root = await mkdtemp(path.join(tmpdir(), "linguini-vite-"));
@@ -2020,6 +2037,7 @@ test("scopes dynamic Svelte facades and loader lifetime to one application", asy
   assert.match(registry, new RegExp(`virtual:linguini/locale/${scope}/656e`));
   assert.doesNotMatch(registry, /__linguini_required_message_count|__linguini_initial_complete|__linguini_has_all_messages/);
   assert.match(registry, /createLocaleRegistry\(loaders, getCurrentLocale, "en", Array\.isArray\)/);
+  assert.doesNotMatch(registry, /createObserver/);
   assert.doesNotMatch(registry, /main\.title|__linguini_required_messages/);
 
   const scopedMessageId = `virtual:linguini/message/${scope}/${message}`;
@@ -2118,7 +2136,7 @@ test("scoped locale payloads keep sorted indices across sparse message entries",
     await plugin.resolveId(`virtual:linguini/locale-registry/${scope}`)
   );
   assert.doesNotMatch(registry, /__linguini_required_message_count|__linguini_initial_complete|__linguini_has_all_messages/);
-  assert.match(registry, /createLocaleRegistry\(loaders, getCurrentLocale, "en", Array\.isArray\)/);
+  assert.match(registry, /createLocaleRegistry\(loaders, getCurrentLocale, "en", Array\.isArray, createObserver\(\)\)/);
   assert.doesNotMatch(registry, /main\.title|main\.items|main\.unused|__linguini_required_messages/);
 });
 

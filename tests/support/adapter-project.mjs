@@ -5,7 +5,7 @@ import { runCompiler } from '../../site/scripts/compiler.mjs';
 
 const fixture = fileURLToPath(new URL('../fixtures/providers/', import.meta.url));
 
-export function project(t, name) {
+export function project(t, name, args = ['--no-bundler']) {
   const consumer = process.env.LINGUINI_CONSUMER;
   if (!consumer) throw new Error('Run node packages/scripts/check-packed-adapters.mjs');
   const dir = mkdtempSync(join(consumer, name + '-'));
@@ -17,6 +17,6 @@ export function project(t, name) {
     cpSync(join(fixture, file), join(dir, file), { recursive: true });
   }
   cpSync(join(fixture, name), dir, { recursive: true });
-  runCompiler(['build', '--no-bundler'], { cwd: dir });
+  runCompiler(['build', ...args], { cwd: dir });
   return dir;
 }

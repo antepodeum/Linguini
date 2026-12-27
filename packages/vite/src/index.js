@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import MagicString from "magic-string";
 import { DEFAULT_CONFIG_FILE, DEFAULT_PATHS, resolveProjectPath as resolveWithin } from "@antepodeum/linguini-project";
 import { readEcmascriptProject, validateLocaleLoading, isDynamicMessagePath } from "@antepodeum/linguini-project/ecmascript";
+import { lazyComponents } from "./lazy-components.js";
 import { localeBuildConfig } from "./build-target.js";
 import { frameworkAdapter,validatePageRuntime } from "./framework.js";
 import { compilePagePayloads, compilePageBundles, pageMessageIndex } from "./page-payloads.js";
@@ -52,6 +53,13 @@ export function linguini(options = {}) {
   let buildReasons = new Set();
   let watchedFiles = new Set();
   let bundlerManifest;
+  const lazy = lazyComponents(
+    RESOLVED_VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX,
+    id => {
+      const file = normalizeResolvedFileId(id);
+      return file !== undefined && isBundlerApplicationSource(file, layout, adapter);
+    }
+  );
 
   async function refreshLayout() {
     const next = await readProjectLayout(projectRoot, options.configFile);
@@ -404,6 +412,7 @@ export function linguini(options = {}) {
       }
     },
     async resolveId(id, importer) {
+      if (lazy.has(id)) return `\0${id}`;
       // Read the live layout so changing targets.ts.out also moves the alias.
       if (layout && isLinguiniImport(id)) {
         const file = id === "$linguini" ? adapter.entry : id.slice("$linguini/".length);
@@ -430,6 +439,7 @@ export function linguini(options = {}) {
       return `\0${id}`;
     },
     load(id, options) {
+      if (id.startsWith("\0") && lazy.has(id.slice(1))) return lazy.load(this, id.slice(1));
       if (
         !id.startsWith(RESOLVED_VIRTUAL_MESSAGE_PREFIX) &&
         id !== RESOLVED_VIRTUAL_LOCALE_REGISTRY_ID &&
@@ -455,7 +465,8 @@ export function linguini(options = {}) {
         const scope = id.slice(RESOLVED_VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX.length);
         decodeScopeId(scope);
         messagesForScope(bundlerManifest, scope);
-        return renderVirtualLocaleRegistryModule(bundlerManifest, scope);
+        const observer = bundlerManifest.effectiveLocales.length > 1 ? adapter.localeObserver : undefined;
+        return renderVirtualLocaleRegistryModule(bundlerManifest, scope, observer);
       }
       const { scope, value: message } = decodeScopedVirtualParts(
         id.slice(RESOLVED_VIRTUAL_MESSAGE_PREFIX.length),
@@ -490,10 +501,18 @@ export function linguini(options = {}) {
         return {code,moduleSideEffects:false};
       }
       const application = bundlerManifest.applicationsByFile.get(file);
+      const dynamic = shouldUseDynamicLocaleLoading(this, transformOptions);
+      let edits;
+      if (dynamic && viteConfig?.command === "build" && adapter.lazyImports && !adapter.pageMessages
+        && bundlerManifest.localeLoading === "dynamic" && !bundlerManifest.inlineSingleLocale
+        && isBundlerApplicationSource(file, layout, adapter)) {
+        edits = await lazy.rewrite(this, code, id, adapter.lazyImports(code, file), layout.projectRoot);
+      }
       if (!application) {
-        return linkModule !== undefined
-          ? transformStaticLinks(code, id, layout.generatedRoot, adapter, linkModule)
-          : undefined;
+        if (linkModule !== undefined) {
+          return transformStaticLinks(code, id, layout.generatedRoot, adapter, linkModule, edits);
+        }
+        return edits && transformedSource(edits, id);
       }
       return transformApplication.call(
         this,
@@ -502,10 +521,11 @@ export function linguini(options = {}) {
         application,
         bundlerManifest,
         layout.generatedRoot,
-        shouldUseDynamicLocaleLoading(this, transformOptions),
+        dynamic,
         linkModule,
         adapter,
-        viteConfig?.command === "build" && Boolean(adapter.pageMessages)
+        viteConfig?.command === "build" && Boolean(adapter.pageMessages),
+        edits
       );
     }
   };
@@ -1638,7 +1658,8 @@ async function transformApplication(
   dynamicClient = false,
   linkModule,
   adapter,
-  pageMessages = false
+  pageMessages = false,
+  edits
 ) {
   const bytes = Buffer.from(code, "utf8");
   const digest = createHash("sha256").update(bytes).digest("hex");
@@ -1768,10 +1789,10 @@ async function transformApplication(
     ? adapter.findStaticLinks?.(code, application.relative) ?? []
     : [];
   if (operations.length === 0 && linkOperations.length === 0) {
-    return undefined;
+    return edits && transformedSource(edits, id);
   }
 
-  const magic = new MagicString(code);
+  const magic = edits ?? new MagicString(code);
   const sourceScope = applicationScopeId(application);
   const scopeId = dynamicClient ? manifest.groupedScopes.get(sourceScope) ?? sourceScope : sourceScope;
   const scopes = new Map();
@@ -1916,6 +1937,10 @@ async function transformApplication(
   if (dynamicClient && manifest.localeLoading === "dynamic" && !directValues && !pageMessages) {
     injectLocaleLoaderLifecycle(magic, code, application, scopeId, allocateAlias, adapter);
   }
+  return transformedSource(magic, id);
+}
+
+function transformedSource(magic, id) {
   return {
     code: magic.toString(),
     map: magic.generateMap({
@@ -1926,16 +1951,13 @@ async function transformApplication(
   };
 }
 
-function transformStaticLinks(code, id, generatedRoot, adapter, linkModule) {
+function transformStaticLinks(code, id, generatedRoot, adapter, linkModule, edits) {
   const sourceName = stripQueryAndHash(id);
   const operations = adapter.findStaticLinks?.(code, sourceName) ?? [];
-  if (operations.length === 0) return undefined;
-  const magic = new MagicString(code);
+  if (operations.length === 0) return edits && transformedSource(edits, id);
+  const magic = edits ?? new MagicString(code);
   adapter.applyStaticLinks(magic, code, sourceName, generatedRoot, operations, linkModule);
-  return {
-    code: magic.toString(),
-    map: magic.generateMap({ hires: true, source: sourceName, includeContent: true })
-  };
+  return transformedSource(magic, id);
 }
 
 function renderDynamicDispatch(alias, entries, directValues, readValue) {
@@ -2148,7 +2170,7 @@ function isResolvedScopedVirtualId(id) {
   return false;
 }
 
-function renderVirtualLocaleRegistryModule(manifest, scope) {
+function renderVirtualLocaleRegistryModule(manifest, scope, observer) {
   const imports = [
     `import { getCurrentLocale, registerLocaleLoader } from ${JSON.stringify(
       toVitePath(manifest.localeHelper.file)
@@ -2156,6 +2178,9 @@ function renderVirtualLocaleRegistryModule(manifest, scope) {
   ];
   if (manifest.effectsHelper) {
     imports.push(`import ${JSON.stringify(toVitePath(manifest.effectsHelper.file))};`);
+  }
+  if (observer) {
+    imports.push(`import createObserver from ${JSON.stringify(toVitePath(observer))};`);
   }
   const loaders = manifest.effectiveLocales.map(
     (locale) =>
@@ -2170,10 +2195,12 @@ function renderVirtualLocaleRegistryModule(manifest, scope) {
     ...imports,
     `import { ${helpers} } from ${JSON.stringify(runtime)};`,
     `const loaders = { __proto__: null, ${loaders.join(", ")} };`,
-    `const registry = createLocaleRegistry(loaders, getCurrentLocale, ${JSON.stringify(manifest.baseLocale)}, ${valid});`,
+    `const registry = createLocaleRegistry(loaders, getCurrentLocale, ${JSON.stringify(manifest.baseLocale)}, ${valid}${observer ? ", createObserver()" : ""});`,
     "await registry.ready;",
     "export const getLocaleMessage = registry.getLocaleMessage;",
     ...(scope ? [
+      "export { getCurrentLocale };",
+      "export const load = registry.load;",
       "const lifetime = scopedLoader(registerLocaleLoader, registry.load);",
       "export const acquireLocaleLoader = lifetime.acquireLocaleLoader;",
       "if (import.meta.hot) import.meta.hot.dispose(lifetime.dispose);"

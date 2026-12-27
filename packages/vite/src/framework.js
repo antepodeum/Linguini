@@ -17,7 +17,7 @@ export function frameworkAdapter(value = ecmascript) {
     || !value.messageExports.every((name) => typeof name === "string" && name.length > 0)) {
     throw new TypeError("Linguini adapter.messageExports must be a non-empty string array");
   }
-  for (const key of ["localeHelper", "effectsHelper"]) {
+  for (const key of ["localeHelper", "effectsHelper", "localeObserver"]) {
     if (value[key] === undefined) continue;
     if (typeof value[key] !== "string" || !value[key]) {
       throw new TypeError(`Linguini adapter.${key} must be a non-empty string`);
@@ -48,7 +48,7 @@ export function frameworkAdapter(value = ecmascript) {
   if (!Array.isArray(extensions) || !extensions.every((extension) => typeof extension === "string" && /^\.[a-z][a-z0-9]*$/.test(extension))) {
     throw new TypeError("Linguini adapter.extensions must contain lowercase file extensions");
   }
-  for (const key of ["applicationScope", "findStaticLinks", "applyStaticLinks", "injectLocaleLoaderLifecycle"]) {
+  for (const key of ["applicationScope", "lazyImports", "findStaticLinks", "applyStaticLinks", "injectLocaleLoaderLifecycle"]) {
     if (value[key] !== undefined && typeof value[key] !== "function") {
       throw new TypeError(`Linguini adapter.${key} must be a function`);
     }

@@ -1,6 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createLocaleRegistry, scopedLoader } from "../src/locale-registry.js";
+import { createLocaleRegistry, prepareComponent, scopedLoader } from "../src/locale-registry.js";
+
+test("a cached component waits for every scope in the latest language", async () => {
+  const component = {};
+  const calls = [];
+  let locale = "fr";
+  const prepare = () => prepareComponent(component, () => locale,
+    async lang => { calls.push("a:" + lang); },
+    async lang => { calls.push("b:" + lang); locale = "de"; });
+  assert.equal(await prepare(), component);
+  assert.deepEqual(calls, ["a:fr", "b:fr", "a:de", "b:de"]);
+  const fail = async () => { throw new Error("offline"); };
+  await assert.rejects(prepareComponent(component, () => locale, fail), /offline/);
+});
 
 test("scopes share code but keep initial fallback, pending loads and failures local", async () => {
   let locale = "fr";
@@ -50,4 +63,33 @@ test("shared loader registers once, releases on last unmount and tolerates hot d
   scope.dispose();
   third();
   assert.deepEqual(events, ["mount", "unmount", "mount", "unmount"]);
+});
+
+test("a deferred scope starts one request on its first missing read and keeps the selected locale", async () => {
+  let locale = "en";
+  let loads = 0;
+  const watched = [];
+  let release;
+  const fr = new Promise(resolve => { release = resolve; });
+  const registry = createLocaleRegistry({
+    en: () => ({ messages: ["Title", name => "Hello " + name] }),
+    fr: () => { loads++; return fr; }
+  }, () => locale, "en", Array.isArray, task => watched.push(task));
+  await registry.ready;
+  assert.equal(registry.getLocaleMessage(0), "Title");
+  locale = "fr";
+  assert.equal(loads, 0);
+  assert.equal(registry.getLocaleMessage(0), "");
+  assert.equal(registry.getLocaleMessage(1)("Ada"), "");
+  assert.equal(loads, 1);
+  assert.equal(watched.length, 2);
+  assert.equal(watched[0], watched[1]);
+  locale = "en";
+  release({ messages: ["Titre", name => "Bonjour " + name] });
+  await watched[0];
+  assert.equal(registry.getLocaleMessage(1)("Ada"), "Hello Ada");
+  locale = "fr";
+  assert.equal(registry.getLocaleMessage(0), "Titre");
+  assert.equal(registry.getLocaleMessage(1)("Ada"), "Bonjour Ada");
+  assert.equal(loads, 1);
 });

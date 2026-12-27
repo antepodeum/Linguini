@@ -4,6 +4,13 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Returning to a lazy Svelte component
+
+With dynamic locale loading, a remounted component now fetches any missing
+messages for the current language. You can remove workarounds that reload the
+page after switching languages on a different route. Keep the Svelte and Vite
+adapters on matching versions.
+
 ## Route-selected catalogs
 
 The [React](../packages/react/README.md), [Solid](../packages/solid/README.md),
