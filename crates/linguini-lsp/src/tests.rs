@@ -1105,6 +1105,32 @@ fn parser_highlighting_preserves_quoting_blocks_unicode_and_recovery() {
 }
 
 #[test]
+fn semantic_tokens_keep_utf16_offsets_across_gaps_and_empty_lines() {
+    let pairs = "ж🙂{value}".repeat(120);
+    for newline in ["\n", "\r\n", "\r"] {
+        let source = format!("// 🍏\n\nname = raw\"\"\"\n\n  {pairs}\n\n🍏\n\"\"\"\n");
+        let document =
+            LinguiniDocument::new("linguini:columns", "lgl", source.replace('\n', newline));
+        let tokens = semantic_tokens(&document);
+        let line = tokens
+            .iter()
+            .filter(|token| token.line == 4)
+            .collect::<Vec<_>>();
+        assert_eq!(line.len(), 480);
+        for (index, group) in line.chunks_exact(4).enumerate() {
+            let brace = 2 + index as u32 * 10 + 3;
+            assert_eq!(group[0].start + group[0].length, brace);
+            assert_eq!((group[1].start, group[1].length), (brace, 1));
+            assert_eq!((group[2].start, group[2].length), (brace + 1, 5));
+            assert_eq!((group[3].start, group[3].length), (brace + 6, 1));
+        }
+        assert!(tokens
+            .iter()
+            .any(|token| (token.line, token.start, token.length) == (6, 0, 2)));
+    }
+}
+
+#[test]
 fn nesting_limits_ignore_text_but_count_code_during_recovery() {
     let opens = "(".repeat(300);
     for (language, source) in [

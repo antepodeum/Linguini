@@ -498,7 +498,7 @@ pub fn completion_candidates_with_workspace(
 
     if is_placeholder_context(&document.text, offset) {
         for occurrence in occurrences(document) {
-            let candidate = completion_from_semantic_key(occurrence.key);
+            let candidate = completion_from_semantic_key(&occurrence.key);
             if !matches!(
                 candidate.kind,
                 CompletionKind::Type | CompletionKind::EnumMember
@@ -541,7 +541,7 @@ pub fn completion_candidates_with_workspace(
         insert(completion_from_symbol(symbol));
     }
     for occurrence in occurrences(document) {
-        insert(completion_from_semantic_key(occurrence.key));
+        insert(completion_from_semantic_key(&occurrence.key));
     }
 
     items.into_values().collect()
@@ -573,20 +573,20 @@ fn completion_from_symbol(symbol: Symbol) -> CompletionCandidate {
     }
 }
 
-fn completion_from_semantic_key(key: SemanticKey) -> CompletionCandidate {
+fn completion_from_semantic_key(key: &SemanticKey) -> CompletionCandidate {
     match key {
-        SemanticKey::Message(label) => completion(&label, CompletionKind::Message, "message"),
-        SemanticKey::Type(label) => completion(&label, CompletionKind::Type, "type"),
-        SemanticKey::Variable(label) => completion(&label, CompletionKind::Variable, "variable"),
-        SemanticKey::Function(label) => completion(&label, CompletionKind::Function, "function"),
+        SemanticKey::Message(label) => completion(label, CompletionKind::Message, "message"),
+        SemanticKey::Type(label) => completion(label, CompletionKind::Type, "type"),
+        SemanticKey::Variable(label) => completion(label, CompletionKind::Variable, "variable"),
+        SemanticKey::Function(label) => completion(label, CompletionKind::Function, "function"),
         SemanticKey::EnumVariant { variant, .. } => {
-            completion(&variant, CompletionKind::EnumMember, "enum member")
+            completion(variant, CompletionKind::EnumMember, "enum member")
         }
         SemanticKey::FormAttribute { path, .. } => {
-            completion(&path, CompletionKind::Property, "form attribute")
+            completion(path, CompletionKind::Property, "form attribute")
         }
         SemanticKey::Parameter { name, .. } => {
-            completion(&name, CompletionKind::Variable, "parameter")
+            completion(name, CompletionKind::Variable, "parameter")
         }
     }
 }
@@ -820,17 +820,41 @@ pub fn semantic_tokens(document: &LinguiniDocument) -> Vec<LinguiniSemanticToken
     if !document.is_within_safety_limits() {
         return Vec::new();
     }
-    let mut raw = Vec::new();
-    for token in highlight_tokens(tokens(document), &occurrences(document)) {
-        raw.extend(semantic_tokens_for_span(
-            document,
-            token.span,
-            token.kind as u32,
-        ));
+    // Highlights follow the lexer's non-overlapping source order. Carry the UTF-16
+    // column forward across gaps instead of rescanning the line for each endpoint.
+    let highlights = highlight_tokens(tokens(document), occurrences(document));
+    let mut output = Vec::with_capacity(highlights.len());
+    let mut line = 0;
+    let mut cursor = 0;
+    let mut column = 0;
+    let mut end_of_line = line_end(&document.text, &document.line_starts, line);
+    for token in highlights {
+        loop {
+            let start = token.span.start.max(cursor);
+            let end = token.span.end.min(end_of_line);
+            if start < end {
+                column += utf16_len(&document.text[cursor..start]);
+                let length = utf16_len(&document.text[start..end]);
+                output.push(LinguiniSemanticToken {
+                    line: line as u32,
+                    start: column as u32,
+                    length: length as u32,
+                    token_type: token.kind as u32,
+                    modifiers: 0,
+                });
+                cursor = end;
+                column += length;
+            }
+            if token.span.end <= end_of_line {
+                break;
+            }
+            line += 1;
+            cursor = document.line_starts[line];
+            column = 0;
+            end_of_line = line_end(&document.text, &document.line_starts, line);
+        }
     }
-
-    raw.sort_by_key(|token| (token.line, token.start));
-    raw
+    output
 }
 
 pub fn format_document(
@@ -970,44 +994,6 @@ fn document_too_complex(document: &LinguiniDocument) -> bool {
                 linguini_syntax::locale_exceeds_nesting_limit(&document.text, MAX_NESTING_DEPTH)
             }
         })
-}
-
-fn semantic_tokens_for_span(
-    document: &LinguiniDocument,
-    span: Span,
-    token_type: u32,
-) -> Vec<LinguiniSemanticToken> {
-    let mut output = Vec::new();
-    let mut segment_start = span.start.min(document.text.len());
-    let span_end = span.end.min(document.text.len());
-    while segment_start < span_end {
-        let newline = document.text[segment_start..span_end]
-            .find(['\r', '\n'])
-            .map(|relative| segment_start + relative);
-        let segment_end = newline.unwrap_or(span_end);
-        if segment_end > segment_start {
-            let (line, start) = document.position(segment_start);
-            let (_, end) = document.position(segment_end);
-            output.push(LinguiniSemanticToken {
-                line,
-                start,
-                length: end.saturating_sub(start),
-                token_type,
-                modifiers: 0,
-            });
-        }
-        let Some(newline) = newline else {
-            break;
-        };
-        segment_start = newline + 1;
-        if document.text.as_bytes()[newline] == b'\r'
-            && segment_start < span_end
-            && document.text.as_bytes()[segment_start] == b'\n'
-        {
-            segment_start += 1;
-        }
-    }
-    output
 }
 
 fn locale_message_name_at(document: &LinguiniDocument, offset: usize) -> Option<String> {

@@ -38,7 +38,7 @@ impl NavigationDatabase {
         for (uri, document) in &documents {
             let Some(locale) = parsed_locale(document).and_then(|parsed| parsed.ast.as_ref())
             else {
-                occurrences_by_uri.insert(uri.clone(), occurrences(document));
+                occurrences_by_uri.insert(uri.clone(), occurrences(document).to_vec());
                 continue;
             };
             let sources = std::iter::once(document)
@@ -198,8 +198,9 @@ pub(super) fn occurrence_at(
     offset: usize,
 ) -> Option<SemanticOccurrence> {
     occurrences(document)
-        .into_iter()
+        .iter()
         .find(|occurrence| contains(occurrence.span, offset))
+        .cloned()
 }
 
 pub(super) fn resolved_occurrences(
@@ -312,7 +313,7 @@ pub(super) fn valid_identifier(value: &str) -> bool {
         )
 }
 
-pub(super) fn occurrences(document: &LinguiniDocument) -> Vec<SemanticOccurrence> {
+pub(super) fn occurrences(document: &LinguiniDocument) -> &[SemanticOccurrence] {
     document
         .semantic_occurrences
         .get_or_init(|| match document.kind {
@@ -325,7 +326,7 @@ pub(super) fn occurrences(document: &LinguiniDocument) -> Vec<SemanticOccurrence
                 .map(locale_occurrences)
                 .unwrap_or_default(),
         })
-        .clone()
+        .as_slice()
 }
 
 fn declaration_keys_conflict(left: &SemanticKey, right: &SemanticKey) -> bool {
