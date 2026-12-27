@@ -47,7 +47,7 @@ for (const strategy of modesFor(process.argv[2] ?? 'svelte')) {
   put('vite.config.ts', scoped ? vite : 'import linguini from ' + JSON.stringify(join(packageRoot, 'dist/vite.js')) + ';\n' +
     vite
       .replace('tailwindcss(), svelte()', `tailwindcss(), linguini({
-    buildOnStart: false,
+    buildOnStart: false,${strategy === 'dynamic' ? '\n    preloadLocale: "path",' : ''}
     localeGroup(source) {
       // App imports Home, NotFound and the layout eagerly. Shared lazy components stay independent.
       if (['src/pages/NotFound.svelte', 'src/components/Header.svelte',
@@ -73,7 +73,12 @@ for (const strategy of modesFor(process.argv[2] ?? 'svelte')) {
   for (const [file, source] of sources) put(join('src', file), source);
   const main = read(join(template, 'src/main.ts'));
   put('src/main.ts', 'import "./language";\n' + main);
-  put('src/language.ts', `import { initializeCurrentLocale, setLocale } from "$linguini/svelte-locale.svelte.js";
+  // Eager catalogs can update in the same reactive flush as the router.
+  put('src/language.ts', strategy === 'static' ? `import { setCurrentLocale } from "$linguini/svelte-locale.svelte.js";
+import { pathname } from "./lib/routerStore";
+
+pathname.subscribe(path => setCurrentLocale(path.split("/")[1] || "en"));
+` : `import { initializeCurrentLocale, setLocale } from "$linguini/svelte-locale.svelte.js";
 import { pathname } from "./lib/routerStore";
 
 let previous: string | undefined;

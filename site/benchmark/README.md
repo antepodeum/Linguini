@@ -94,6 +94,9 @@ on a route share its namespace. Layout components keep their own messages.
 **Dynamic** loads the selected language on demand. With **Per page** selected,
 it also limits the catalog to the current route. The Svelte application imports
 Home eagerly, so its text can count toward other pages on other routes.
+The dynamic Svelte fixture preloads the URL language for eager components.
+The inline hint adds HTML bytes, which the Page metric excludes. Compare
+`htmlGzipSize` and `totalGzipSize` in the raw page captures for the full cost.
 
 **Component** counts all chunks emitted when building an isolated component,
 including lazy imports. **Page** counts the JavaScript the browser actually
