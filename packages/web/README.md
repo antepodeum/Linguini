@@ -24,3 +24,26 @@ Ordinary `localizeHref` and `localizeUrl` remain available on routing objects an
 Client controls ignore superseded changes and invalidate pending changes on destruction.
 An optional `getRequestIdentity` callback also invalidates changes prepared for an older
 request; the SvelteKit adapter supplies this capability automatically.
+
+## Route-specific catalogs
+
+A generated entry can be passed directly to a framework adapter. For a route that
+uses only one namespace, import the compiled namespace modules on demand.
+
+```ts
+import { createCatalog, createLocaleStore } from "@antepodeum/linguini-web/catalog";
+
+const shop = createCatalog("en", {
+  en: () => import("./generated/locales/en/shop.js").then(m => m.shop),
+  fr: () => import("./generated/locales/fr/shop.js").then(m => m.shop),
+});
+
+await shop.prepareLinguini("fr");
+const store = createLocaleStore(shop, "fr");
+console.log(store.getSnapshot().l.title);
+await store.setLocale("en");
+```
+
+The catalog shares loaded modules and in-flight requests. Create the store inside
+each server request or application root. The current locale stays visible during
+loading. A failed switch rejects and leaves the previous messages available.
