@@ -1,3 +1,4 @@
+import { staticComponents } from './static-components.mjs';
 import { linkTanStack } from './tanstack-app.mjs';
 import { linkNext } from './next-app.mjs';
 import { probes } from './probes.mjs';
@@ -59,22 +60,30 @@ const targets = {
   'tanstack-start-react': ['paraglide-app', ['web', 'react', 'tanstack-start'], linkTanStack],
 };
 
-for (const target of process.argv.slice(2)) {
+export async function prepareHost(target, modes = modesFor(target.replace(/^vite-/, ''))) {
   const framework = target === 'react-page' ? 'vite-react' : target;
   assert.ok(Object.hasOwn(targets, framework), framework);
   const [template, adapters, link] = targets[framework];
-  for (const mode of modesFor(target.replace(/^vite-/, ''))) {
+  for (const mode of modes) {
     if (target === 'react-page') mkdirSync(join(root, framework + '-' + mode), { recursive: true });
     if (!existsSync(join(root, framework + '-' + mode))) continue;
     const app = copyApp(framework, mode, template, adapters);
     const catalogs = readCatalogs(join(app.template, adapters.includes('react') ? 'messages' : 'locales'));
-    const sources = link(app, catalogs.keys, mode);
-    const groups = mode.startsWith('scoped-') ? scopeKeys(catalogs.keys, sources) : {main: catalogs.keys};
+    const eager = mode === 'static' || mode === 'scoped-static';
+    const sources = link(app, catalogs.keys, eager ? 'static' : mode);
+    const groups = eager ? staticComponents(app, catalogs.keys, sources, target, mode === 'scoped-static')
+      : mode.startsWith('scoped-') ? scopeKeys(catalogs.keys, sources) : {main: catalogs.keys};
     await compileCatalogs(app.dir, catalogs, groups);
-    for (const [path, code] of catalogSource(Object.keys(catalogs.inputs), Object.keys(groups), mode)) {
-      app.put((link === linkNext ? 'i18n/' : 'src/') + path, code);
+    if (!eager) {
+      for (const [path, code] of catalogSource(Object.keys(catalogs.inputs), Object.keys(groups), mode)) {
+        app.put((link === linkNext ? 'i18n/' : 'src/') + path, code);
+      }
     }
     if (link === linkVite) probes(app, mode);
     console.log(framework, mode, Object.values(groups).map(keys => keys.length));
   }
+}
+
+if (import.meta.main) {
+  for (const target of process.argv.slice(2)) await prepareHost(target);
 }

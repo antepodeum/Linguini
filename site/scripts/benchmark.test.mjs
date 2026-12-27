@@ -7,6 +7,7 @@ import { checkSamples } from '../benchmark/samples.mjs';
 import { pages } from '../benchmark/catalog.mjs';
 import { libraryId, modesFor } from '../benchmark/hosts.mjs';
 import { probes } from '../benchmark/probes.mjs';
+import { staticComponents } from '../benchmark/static-components.mjs';
 
 const initial = { host: 'svelte', commit: 'abc', rows: [] };
 
@@ -154,4 +155,31 @@ test('Bloom probes must cover every route and all 15 samples in both languages',
     assert.throws(() => checkSamples(file => ({ ...read(file), ...file.endsWith('fr.json') && change }), 'app', '1'));
   }
   assert.throws(() => checkSamples(read, 'app', '2', true));
+});
+
+test('static components keep locale selection reactive and load only their declared namespace', () => {
+  const sources = new Map([
+    ['components/pages/about/AboutHeader.tsx', 'l.title'],
+    ['components/pages/about/AboutGrid.tsx', 'l.grid'],
+    ['components/pages/team/Team.tsx', 'l.staff'],
+    ['components/Footer.tsx', 'l.footer'],
+  ].map(([file, message]) => [file, `import { useLinguini } from "./bindings";
+const current = useLinguini();
+const locale = current().locale;
+const text = () => current().${message};`]));
+  for (const scoped of [false, true]) {
+    const files = new Map([['src/bindings.ts', 'const client = pageCatalog(pageKey("/en"));']]);
+    const app = { host: 'solid', read: path => files.get(path), put: (path, code) => files.set(path, code) };
+    const groups = staticComponents(app, ['title', 'grid', 'staff', 'footer'], sources, 'vite-solid', scoped);
+    const header = files.get('src/components/pages/about/AboutHeader.tsx');
+    const group = scoped ? 'about' : 'about_header';
+    assert.deepEqual(groups[group], scoped ? ['title', 'grid'] : ['title']);
+    assert.deepEqual(groups.footer, ['footer']);
+    assert.ok(header.includes('/catalogs/' + group + '.static.js'));
+    assert.ok(header.includes('current().locale;'));
+    assert.ok(header.includes('messages[current().locale].title'));
+    for (const file of ['src/bindings.ts', 'src/client.ts', 'src/messages.ts']) {
+      assert.doesNotMatch(files.get(file), /pageKey|catalogs\/|import\(/);
+    }
+  }
 });

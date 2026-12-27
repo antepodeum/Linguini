@@ -33,6 +33,14 @@ export function readCatalogs(folder) {
   return { inputs, keys };
 }
 
+export function usedMessages(code) {
+  const fields = new Set(Array.from(code.matchAll(/\bl\.(\w+)/g), match => match[1]));
+  if (code.includes('faq_list_q${i}')) {
+    for (let i = 1; i <= 8; i++) for (const k of ['q', 'a']) fields.add('faq_list_' + k + i);
+  }
+  return fields;
+}
+
 export function scopeKeys(keys, sources, { bareNotFound = false } = {}) {
   const groups = {};
   for (const page of [...pages, 'not_found']) {
@@ -44,10 +52,7 @@ export function scopeKeys(keys, sources, { bareNotFound = false } = {}) {
       if (file.startsWith('components/pages/') && !file.startsWith('components/pages/' + page + '/')) continue;
       if (file.startsWith('pages/NotFound') && page !== 'not_found') continue;
       if (file.startsWith('components/MockBanner') && !usesBanner) continue;
-      for (const match of code.matchAll(/\bl\.(\w+)/g)) used.add(match[1]);
-      if (code.includes('faq_list_q${i}')) {
-        for (let i = 1; i <= 8; i++) for (const k of ['q', 'a']) used.add('faq_list_' + k + i);
-      }
+      for (const field of usedMessages(code)) used.add(field);
     }
     groups[page] = keys.filter(key => used.has(identifier(key)));
     assert.ok(groups[page].length > 0 && groups[page].length < keys.length, page);
@@ -103,41 +108,25 @@ out = "generated"
 
 // Build explicit import edges so the bundler can see exactly which modules belong to a route.
 export function catalogSource(locales, groups, mode, root = '../generated') {
-  const dynamic = mode.endsWith('dynamic');
-  const scoped = mode.startsWith('scoped-');
-  const imports = [];
-  const records = [];
-  const put = (path, code) => records.push([path, code]);
-  for (const group of groups) {
-    const entries = [];
-    const eager = [];
-    for (const locale of locales) {
+  assert.ok(mode === 'dynamic' || mode === 'scoped-dynamic');
+  const scoped = mode === 'scoped-dynamic';
+  const imports = groups.map(group => {
+    const entries = locales.map(locale => {
       const path = JSON.stringify(root + '/locales/' + locale + '/' + group + '.js');
-      if (dynamic) entries.push(`${locale}: () => import(${path}).then(m => m.${group})`);
-      else {
-        eager.push(`import { ${group} as ${locale} } from ${path};`);
-        entries.push(locale);
-      }
-    }
-    if (!dynamic && scoped) {
-      put(group + '.ts', [...eager, `export default { ${entries.join(', ')} };`].join('\n'));
-      imports.push(`const ${group} = () => import("./${group}").then(m => m.default);`);
-    } else {
-      imports.push(...eager, `const ${group} = { ${entries.join(', ')} };`);
-    }
-  }
+      return `${locale}: () => import(${path}).then(m => m.${group})`;
+    });
+    return `const ${group} = { ${entries.join(', ')} };`;
+  });
   const route = scoped ? `const pages = { ${groups.join(', ')} };
 export function pageKey(path: string) {
   const slug = path.split("/")[2] || "home";
   return Object.hasOwn(pages, slug) ? slug as keyof typeof pages : "not_found";
 }` : 'export function pageKey(_path: string) { return "main" as const; }';
   const select = scoped ? 'pages[key]' : 'main';
-  const read = dynamic ? select + '[locale]()' : scoped ? '(await pages[key]())[locale]' : 'main[locale]';
-  put('messages.ts', [...imports, route,
+  return [['messages.ts', [...imports, route,
     `export const locales = ${JSON.stringify(locales)} as const;`,
     'export type Locale = typeof locales[number];',
     'export type Page = ReturnType<typeof pageKey>;',
-    `export ${mode === 'static' ? '' : 'async '}function messages(key: Page, locale: Locale) { return ${read}; }`,
-  ].join('\n'));
-  return records;
+    `export async function messages(key: Page, locale: Locale) { return ${select}[locale](); }`,
+  ].join('\n')]];
 }

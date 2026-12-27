@@ -29,7 +29,7 @@ pnpm --dir site benchmark react
 Bun 1.4.5 with Bloom’s frozen lockfile and installs headless Chromium. It prints
 the report as JSON. Set `BLOOM_OUTPUT` to an absolute path for a new directory to
 keep the report, individual measurements and paired baseline runs. Building the
-site reads the saved reports without running the benchmarks.
+site reads the [saved reports](../src/lib/benchmarks/data/) without running the benchmarks.
 
 ### Page loading in React and Svelte
 
@@ -84,10 +84,21 @@ rules as the other comparisons.
 [The Svelte fixture](prepare.mjs) and [the other fixtures](prepare-host.mjs)
 adapt Bloom’s Paraglide applications. They keep the markup, routes and lazy
 component boundaries and check the compiled translations against the catalog
-text. Static variants import translations eagerly. Dynamic variants import a
-locale on demand. Scoped variants separate the messages used on each route.
-The Svelte application imports Home eagerly, so its text can count toward other
-pages when visiting a different route.
+text.
+
+**Static** makes every language available when its component loads. Svelte
+selects messages through the Vite plugin. The [other static integrations](static-components.mjs)
+import a generated namespace per component. With **Per page** selected, components
+on a route share its namespace. Layout components keep their own messages.
+
+**Dynamic** loads the selected language on demand. With **Per page** selected,
+it also limits the catalog to the current route. The Svelte application imports
+Home eagerly, so its text can count toward other pages on other routes.
+
+**Component** counts all chunks emitted when building an isolated component,
+including lazy imports. **Page** counts the JavaScript the browser actually
+requests. A shared loader that references every route can increase the first
+measurement even when the browser fetches only one route.
 
 [The probes](measure.sh) visit ten routes in English and French. Each timing
 probe runs 15 iterations per language, with a fresh base run before each
