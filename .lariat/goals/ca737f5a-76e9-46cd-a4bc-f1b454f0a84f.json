@@ -1,0 +1,90 @@
+{
+  "id": "ca737f5a-76e9-46cd-a4bc-f1b454f0a84f",
+  "title": "Keep editor positions correct and highlighting responsive",
+  "acceptance": "Retain all valid highlights and nesting protections, bound position work for long text, keep cursor offsets safe at line boundaries. Inspect real host output and measure with the same compiler.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "9450b4fa-81d9-463d-b40b-8fb8ababac82",
+  "scope": {
+    "requirements": {
+      "cases": {
+        "id": "cases",
+        "acceptance": "Reproduce trailing and missing line positions, distinguish structural nesting from literal text, and capture old highlight output and scaling with multilingual lines.",
+        "task": "cases"
+      },
+      "columns": {
+        "id": "columns",
+        "acceptance": "Check original highlight tokens byte for byte on representative and partial input, verify UTF-16 spans across line endings, measure before/after scaling and run relevant suites.",
+        "task": "columns"
+      },
+      "limits": {
+        "id": "limits",
+        "acceptance": "Use the shared language lexer, preserve actual safety limits on arbitrarily malformed syntax, exercise literal comments, strings and escapes plus real nested cases.",
+        "task": "limits"
+      },
+      "offsets": {
+        "id": "offsets",
+        "acceptance": "Test empty, final, nonexistent, CR, CRLF and LF lines through protocol and local methods with non-BMP characters, preserve normal columns.",
+        "task": "offsets"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "cases",
+      "title": "Establish boundary behavior and performance",
+      "check": "Reproduce trailing and missing line positions, distinguish structural nesting from literal text, and capture old highlight output and scaling with multilingual lines."
+    },
+    {
+      "id": "offsets",
+      "title": "Make line positions total",
+      "check": "Test empty, final, nonexistent, CR, CRLF and LF lines through protocol and local methods with non-BMP characters, preserve normal columns.",
+      "after": [
+        "cases"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Distinguish literal punctuation from structural nesting",
+      "check": "Use the shared language lexer, preserve actual safety limits on arbitrarily malformed syntax, exercise literal comments, strings and escapes plus real nested cases.",
+      "after": [
+        "cases"
+      ]
+    },
+    {
+      "id": "columns",
+      "title": "Avoid redundant UTF-16 scans",
+      "check": "Check original highlight tokens byte for byte on representative and partial input, verify UTF-16 spans across line endings, measure before/after scaling and run relevant suites.",
+      "after": [
+        "limits",
+        "offsets"
+      ]
+    }
+  ],
+  "results": {
+    "cases": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "columns": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "limits": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "offsets": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
