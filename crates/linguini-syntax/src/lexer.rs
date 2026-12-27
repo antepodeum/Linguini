@@ -655,7 +655,11 @@ impl<'src> Lexer<'src> {
 
             let escape_start = cursor;
             cursor += 1;
-            let Some(escaped) = self.source[cursor..].chars().next() else {
+            let Some(escaped) = self.source[cursor..]
+                .chars()
+                .next()
+                .filter(|ch| !matches!(ch, '\r' | '\n'))
+            else {
                 return Err(LexError::new(
                     "unterminated string escape",
                     self.span(escape_start, cursor),
@@ -701,13 +705,15 @@ impl<'src> Lexer<'src> {
             ));
         }
         let digits_start = cursor + 1;
-        let Some(close_offset) = self.source[digits_start..].find('}') else {
+        let digits_end = self.scan_until(digits_start, |_, ch| {
+            matches!(ch, '}' | '"' | '\\' | '\r' | '\n')
+        });
+        if !self.source[digits_end..].starts_with('}') {
             return Err(LexError::new(
                 "unterminated Unicode escape",
-                self.span(escape_start, self.source.len()),
+                self.span(escape_start, digits_end),
             ));
-        };
-        let digits_end = digits_start + close_offset;
+        }
         let digits = &self.source[digits_start..digits_end];
         if digits.is_empty() || digits.len() > 6 || !digits.chars().all(|ch| ch.is_ascii_hexdigit())
         {
@@ -769,13 +775,31 @@ impl<'src> Lexer<'src> {
         self.brace_depth = self.brace_depth.saturating_sub(1);
     }
 
+    // Keep invalid quoted text opaque. A brace in it must not open a
+    // placeholder or change the parsing mode of the following line.
+    fn malformed_string_end(&self, start: usize) -> usize {
+        let mut escaped = false;
+        for (index, ch) in self.source[start + 1..].char_indices() {
+            match ch {
+                '\r' | '\n' => return start + 1 + index,
+                '"' if !escaped => return start + 2 + index,
+                _ => escaped = !escaped && ch == '\\',
+            }
+        }
+        self.source.len()
+    }
+
     fn recover(&mut self, error: LexError) {
         let start = self.offset;
         let Some(ch) = self.current_char() else {
             self.errors.push(error);
             return;
         };
-        let end = start + ch.len_utf8();
+        let end = if ch == '"' {
+            self.malformed_string_end(start)
+        } else {
+            start + ch.len_utf8()
+        };
         self.offset = end;
         self.errors.push(error);
         self.tokens.push(self.token(

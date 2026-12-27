@@ -11,6 +11,38 @@ fn complete(source: &str, language: &str) -> Vec<super::super::CompletionCandida
 }
 
 #[test]
+fn malformed_escapes_leave_the_next_formatter_editable() {
+    for (language, source) in [
+        (
+            "linguini-locale",
+            "bad = \"🍎\\u{41\"\r\nnext = {amount @currency(code = |)}\r\n",
+        ),
+        (
+            "linguini-schema",
+            concat!(
+                "type Bad = Date @date(skeleton = \"\\u{41\")\n",
+                "type Money = Number @currency(code = |)\n",
+            ),
+        ),
+    ] {
+        let items = complete(source, language);
+        assert!(items.iter().any(|item| item.label == "EUR"), "{source}");
+        let document = LinguiniDocument::new("linguini:error", language, source.replace('|', ""));
+        let errors = diagnostics(&document);
+        let error = errors
+            .iter()
+            .find(|d| d.message.contains("unterminated Unicode escape"))
+            .expect("escape diagnostic");
+        let span = error.source_span.unwrap();
+        assert_eq!(&source[span.start..span.end], "\\u{41");
+        let (line, start) = document.position(source.find("currency").unwrap());
+        assert!(semantic_tokens(&document)
+            .iter()
+            .any(|token| token.line == line && token.start == start && token.length == 8));
+    }
+}
+
+#[test]
 fn formatter_completion_uses_shared_domains_in_schema_and_locale_sources() {
     for source in ["root = {value @|}\n", "root = {value @nu|}\n"] {
         let labels = complete(source, "linguini-locale")

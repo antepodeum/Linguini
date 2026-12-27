@@ -302,6 +302,43 @@ fn decodes_string_escapes() {
 }
 
 #[test]
+fn malformed_strings_do_not_consume_following_declarations() {
+    for newline in ["\r", "\n", "\r\n"] {
+        for (text, invalid) in [
+            (r#""🍎\u{1F34""#, r"\u{1F34"),
+            (r#""\u{1F34"#, r"\u{1F34"),
+            (r#""\q \"{unfinished""#, r"\q"),
+            (r#""trailing\"#, "\\"),
+        ] {
+            let source = format!("bad = {text}{newline}next = {{name}}");
+            let output = lex_with_recovery(&source);
+            let start = source.find(invalid).unwrap();
+            assert_eq!(
+                output.errors[0].span,
+                Span::new(start, start + invalid.len())
+            );
+            assert_eq!(output.errors.len(), 1, "{source:?}");
+            assert!(output
+                .tokens
+                .iter()
+                .any(|t| t.kind == TokenKind::Error(text.into())));
+            assert!(output
+                .tokens
+                .iter()
+                .any(|t| t.kind == TokenKind::Ident("next".into())));
+            assert_eq!(
+                output
+                    .tokens
+                    .iter()
+                    .filter(|t| t.kind == TokenKind::LBrace)
+                    .count(),
+                1
+            );
+        }
+    }
+}
+
+#[test]
 fn escaped_braces_are_text_not_placeholders() {
     let tokens = lex("value = {{left}} and {{right}}\n").expect("source lexes");
     let kinds: Vec<_> = tokens.into_iter().map(|token| token.kind).collect();
