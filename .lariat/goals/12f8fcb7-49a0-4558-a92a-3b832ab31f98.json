@@ -1,0 +1,89 @@
+{
+  "id": "12f8fcb7-49a0-4558-a92a-3b832ab31f98",
+  "title": "Avoid suspending routed React trees for available catalogs",
+  "acceptance": "Reproduce first render behavior. Prove synchronous and pre-warmed routes render immediately, share in-flight imports and support retries and callable messages. Verify adapters, retain original benchmark inputs and report fresh measurements for changed apps regardless of outcome.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "397cb326-0f58-4759-8b22-ed9b23d55569",
+  "scope": {
+    "requirements": {
+      "evidence": {
+        "id": "evidence",
+        "acceptance": "Test sync, pre-warmed and cold loads through real React SSR with and without a router cache. Capture the original timing and code path.",
+        "task": "evidence"
+      },
+      "production": {
+        "id": "production",
+        "acceptance": "Exercise real package installs, production SSR, hydration and routing after the change. Verify generated page scopes and failed navigation behavior.",
+        "task": "production"
+      },
+      "ready": {
+        "id": "ready",
+        "acceptance": "Remove unnecessary suspension and duplicated work across the compiled catalog and adapter. Verify eager and warm SSR, genuinely deferred imports, concurrent requests, rejections and compatibility with other catalogs.",
+        "task": "ready"
+      },
+      "trials": {
+        "id": "trials",
+        "acceptance": "Identify which benchmark applications change. Repeat the same production probes in each changed application and retain all new readings, paired baselines, original data and content failures. Compare and integrate verified results without selecting winners.",
+        "task": "trials"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "evidence",
+      "title": "Reproduce unnecessary suspended renders",
+      "check": "Test sync, pre-warmed and cold loads through real React SSR with and without a router cache. Capture the original timing and code path."
+    },
+    {
+      "id": "ready",
+      "title": "Unify ready and pending route messages",
+      "check": "Remove unnecessary suspension and duplicated work across the compiled catalog and adapter. Verify eager and warm SSR, genuinely deferred imports, concurrent requests, rejections and compatibility with other catalogs.",
+      "after": [
+        "evidence"
+      ]
+    },
+    {
+      "id": "production",
+      "title": "Recheck production consumers",
+      "check": "Exercise real package installs, production SSR, hydration and routing after the change. Verify generated page scopes and failed navigation behavior.",
+      "after": [
+        "ready"
+      ]
+    },
+    {
+      "id": "trials",
+      "title": "Remeasure affected benchmark clients",
+      "check": "Identify which benchmark applications change. Repeat the same production probes in each changed application and retain all new readings, paired baselines, original data and content failures. Compare and integrate verified results without selecting winners.",
+      "after": [
+        "production"
+      ]
+    }
+  ],
+  "results": {
+    "evidence": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "production": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "ready": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "trials": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
