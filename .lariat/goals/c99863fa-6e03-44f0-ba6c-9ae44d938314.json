@@ -1,0 +1,71 @@
+{
+  "id": "c99863fa-6e03-44f0-ba6c-9ae44d938314",
+  "title": "Close the native language server on exit",
+  "acceptance": "Diagnose whether a real editor session hangs on normal shutdown. If confirmed, fix and test stdio shutdown without dropping responses or breaking in-memory and browser behavior.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "2c891e41-17bc-47f1-80ae-dd3583c6af01",
+  "scope": {
+    "requirements": {
+      "stopfix": {
+        "id": "stopfix",
+        "acceptance": "Resolve confirmed defects and add durable focused regression checks for actual affected behavior. Verify successful normal shutdown, no wait on an idle input pipe after exit, and disconnection handling.",
+        "task": "stopfix"
+      },
+      "stopintegration": {
+        "id": "stopintegration",
+        "acceptance": "Repeat the real diagnostic and completion case including shutdown. Verify other relevant LSP checks, CLI tests and host ownership remain intact.",
+        "task": "stopintegration"
+      },
+      "stoprepro": {
+        "id": "stoprepro",
+        "acceptance": "Isolate transport, client and parameter effects. Verify shutdown response, exit and closed stdin behavior with and without open documents. Identify actual root cause.",
+        "task": "stoprepro"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "stoprepro",
+      "title": "Reproduce shutdown behavior with a minimal client",
+      "check": "Isolate transport, client and parameter effects. Verify shutdown response, exit and closed stdin behavior with and without open documents. Identify actual root cause."
+    },
+    {
+      "id": "stopfix",
+      "title": "Verify termination of the affected stdio cases",
+      "check": "Resolve confirmed defects and add durable focused regression checks for actual affected behavior. Verify successful normal shutdown, no wait on an idle input pipe after exit, and disconnection handling.",
+      "after": [
+        "stoprepro"
+      ]
+    },
+    {
+      "id": "stopintegration",
+      "title": "Verify editing and host behavior together",
+      "check": "Repeat the real diagnostic and completion case including shutdown. Verify other relevant LSP checks, CLI tests and host ownership remain intact.",
+      "after": [
+        "stopfix"
+      ]
+    }
+  ],
+  "results": {
+    "stopfix": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "stopintegration": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "stoprepro": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

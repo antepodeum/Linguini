@@ -41,6 +41,7 @@ pub(crate) struct Backend {
     diagnostic_cache: Arc<RwLock<HashMap<Uri, DiagnosticSlot>>>,
     workspace_refresh_generation: Arc<AtomicU64>,
     versioned_edits: Arc<OnceLock<bool>>,
+    register_watchers: Arc<OnceLock<bool>>,
 }
 
 impl Backend {
@@ -54,6 +55,7 @@ impl Backend {
             diagnostic_cache: Arc::new(RwLock::new(HashMap::new())),
             workspace_refresh_generation: Arc::new(AtomicU64::new(0)),
             versioned_edits: Arc::new(OnceLock::new()),
+            register_watchers: Arc::new(OnceLock::new()),
         }
     }
 
@@ -285,6 +287,15 @@ impl LanguageServer for Backend {
                         == Some(true)
             });
         let _ = self.versioned_edits.set(versioned_edits);
+        let watching = params
+            .capabilities
+            .workspace
+            .as_ref()
+            .and_then(|workspace| workspace.did_change_watched_files.as_ref())
+            .and_then(|watchers| watchers.dynamic_registration);
+        let _ = self
+            .register_watchers
+            .set(self.host.dynamic_watching() && watching == Some(true));
         self.set_workspace_roots(workspace_roots_from_initialize(&params));
         let _ = self.refresh_workspace_index().await;
 
@@ -353,7 +364,7 @@ impl LanguageServer for Backend {
     }
 
     async fn initialized(&self, _: InitializedParams) {
-        if self.host.dynamic_watching() {
+        if self.register_watchers.get() == Some(&true) {
             let watch_options = DidChangeWatchedFilesRegistrationOptions {
                 watchers: vec![FileSystemWatcher {
                     glob_pattern: GlobPattern::String("**/{linguini.toml,*.lgs,*.lgl}".to_owned()),
@@ -365,14 +376,24 @@ impl LanguageServer for Backend {
                 method: "workspace/didChangeWatchedFiles".to_owned(),
                 register_options: serde_json::to_value(watch_options).ok(),
             };
-            if let Err(error) = self.client.register_capability(vec![registration]).await {
-                self.client
-                    .log_message(
-                        MessageType::WARNING,
-                        format!("client rejected Linguini file watcher registration: {error}"),
-                    )
-                    .await;
-            }
+            // A disconnect can leave this request unanswered. It must not hold
+            // the initialized notification open while the transport drains.
+            let client = self.client.clone();
+            self.host.spawn_after(
+                Duration::ZERO,
+                Box::pin(async move {
+                    if let Err(error) = client.register_capability(vec![registration]).await {
+                        client
+                            .log_message(
+                                MessageType::WARNING,
+                                format!(
+                                    "client rejected Linguini file watcher registration: {error}"
+                                ),
+                            )
+                            .await;
+                    }
+                }),
+            );
         }
         self.client
             .log_message(MessageType::INFO, "Linguini language server initialized")
