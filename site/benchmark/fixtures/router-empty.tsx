@@ -1,9 +1,9 @@
 "use client";
-import { createNextClient } from "@antepodeum/linguini-next/client";
+import { createRouterAdapter } from "@antepodeum/linguini-ROUTER";
 import { createCatalog } from "@antepodeum/linguini-web/catalog";
 
 const catalog = createCatalog("en", { en: () => ({ home: "Home" }) });
-const { LinguiniProvider, useLinguini } = createNextClient(catalog);
+const { LinguiniProvider, useLinguini } = createRouterAdapter(catalog);
 
 function Example() {
   return <>{useLinguini().l.home}</>;

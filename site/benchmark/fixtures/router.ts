@@ -1,9 +1,9 @@
 "use client";
-import { createNextClient } from "@antepodeum/linguini-next/client";
+import { createRouterAdapter } from "@antepodeum/linguini-ROUTER";
 import { pageCatalog } from "./client";
 import { pageKey } from "./messages";
 
-const client = createNextClient(pageCatalog(pageKey("/en")));
+const client = createRouterAdapter(pageCatalog(pageKey("/en")));
 export const LinguiniProvider = client.LinguiniProvider;
 
 // Each page is compiled from its own component references and the shared layout.

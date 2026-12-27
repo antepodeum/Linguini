@@ -1,3 +1,4 @@
+import { linkTanStack } from './tanstack-app.mjs';
 import { linkNext } from './next-app.mjs';
 import { probes } from './probes.mjs';
 import assert from 'node:assert/strict';
@@ -68,23 +69,28 @@ function copyApp(framework, mode, templateName, adapters) {
   return { dir, template, read, put, host: framework.slice(5) };
 }
 
+const targets = {
+  'vite-react': ['paraglide-app', ['web', 'react'], linkVite],
+  'vite-solid': ['paraglide-js-app', ['web', 'solid'], linkVite],
+  'vite-vue': ['paraglide-js-app', ['web', 'vue'], linkVite],
+  nextjs: ['paraglide-next-app', ['web', 'react', 'next'], linkNext],
+  'tanstack-start-react': ['paraglide-app', ['web', 'react', 'tanstack-start'], linkTanStack],
+};
+
 for (const framework of process.argv.slice(2)) {
-  const next = framework === 'nextjs';
-  const host = next ? 'react' : framework.slice(5);
-  assert.ok(['react', 'solid', 'vue'].includes(host));
-  const react = host === 'react';
+  assert.ok(Object.hasOwn(targets, framework), framework);
+  const [template, adapters, link] = targets[framework];
   for (const mode of ['static', 'dynamic', 'scoped-static', 'scoped-dynamic']) {
     if (!existsSync(join(root, framework + '-' + mode))) continue;
-    const template = next ? 'paraglide-next-app' : react ? 'paraglide-app' : 'paraglide-js-app';
-    const app = copyApp(framework, mode, template, next ? ['web', 'react', 'next'] : ['web', host]);
-    const catalogs = readCatalogs(join(app.template, react ? 'messages' : 'locales'));
-    const sources = next ? linkNext(app, catalogs.keys, mode) : linkVite(app, catalogs.keys);
+    const app = copyApp(framework, mode, template, adapters);
+    const catalogs = readCatalogs(join(app.template, adapters.includes('react') ? 'messages' : 'locales'));
+    const sources = link(app, catalogs.keys, mode);
     const groups = mode.startsWith('scoped-') ? scopeKeys(catalogs.keys, sources) : {main: catalogs.keys};
     await compileCatalogs(app.dir, catalogs, groups);
     for (const [path, code] of catalogSource(Object.keys(catalogs.inputs), Object.keys(groups), mode)) {
-      app.put((next ? 'i18n/' : 'src/') + path, code);
+      app.put((link === linkNext ? 'i18n/' : 'src/') + path, code);
     }
-    if (!next) probes(app);
+    if (link === linkVite) probes(app);
     console.log(framework, mode, Object.values(groups).map(keys => keys.length));
   }
 }
