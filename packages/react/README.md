@@ -29,3 +29,12 @@ A locale change publishes the new messages together after loading succeeds.
 For router integration, pass a request-local `store` instead of `locale`.
 Use a [route-specific catalog](../web/README.md#route-specific-catalogs) to
 keep unrelated pages out of the bundle.
+
+## Router-owned locales
+
+With React 19, import `createRouterLinguini` from `@antepodeum/linguini-react/router`.
+Pass the catalog once, then render the returned provider with the route's
+`locale` and a `setLocale` callback that navigates. The provider suspends while
+loading the active language. Call `prepare(locale)` from a route loader to start
+the same request earlier. Use the Next.js or TanStack Start integration when
+those frameworks handle navigation.

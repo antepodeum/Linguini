@@ -5,6 +5,10 @@ export interface Catalog<Locale extends string, Messages> {
   prepareLinguini?(locale: Locale): Promise<Messages>;
 }
 
+export interface RoutedCatalog<Locale extends string, Messages> extends Catalog<Locale, Messages> {
+  readonly locales: readonly Locale[];
+}
+
 export interface Translation<Locale extends string, Messages> {
   readonly locale: Locale;
   readonly l: Messages;
@@ -21,7 +25,7 @@ export interface LocaleStore<Locale extends string, Messages> {
 export function createCatalog<Locale extends string, Messages extends object>(
   baseLocale: NoInfer<Locale>,
   sources: Record<Locale, () => Messages | Promise<Messages>>,
-): Catalog<Locale, Messages> & { prepareLinguini(locale: Locale): Promise<Messages> } {
+): RoutedCatalog<Locale, Messages> & { prepareLinguini(locale: Locale): Promise<Messages> } {
   const loaded = new Map<Locale, Messages>();
   const pending = new Map<Locale, Promise<Messages>>();
 
@@ -43,6 +47,7 @@ export function createCatalog<Locale extends string, Messages extends object>(
 
   return {
     baseLocale,
+    locales: Object.keys(sources) as Locale[],
     prepareLinguini,
     createLinguini(locale) {
       const messages = loaded.get(locale);
