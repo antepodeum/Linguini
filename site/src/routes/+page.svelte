@@ -5,7 +5,9 @@
   import Integrations from '$lib/components/Integrations.svelte';
   import Benchmark from '$lib/components/Benchmark.svelte';
   import Button from '$lib/components/button.svelte';
-  import CodeBlock from '$lib/components/code-block.svelte';
+  import ExampleLanguage from '$lib/components/ExampleLanguage.svelte';
+  import { frameworks } from '$lib/benchmarks/libraries';
+  import { filename } from '$lib/integrations';
   import FruitIcon from '$lib/components/Fruit.svelte';
   import LocaleMenu from '$lib/components/LocaleMenu.svelte';
   import { linguini } from '$lib/linguini';
@@ -17,8 +19,11 @@
 
   const repo = 'https://github.com/antepodeum/Linguini';
   const docs = repo + '/blob/dev/docs/';
-  const files = { schema: 'main.lgs', locale: 'en.lgl', consumer: 'cart.ts' };
-  let file = $state<keyof typeof files>('schema');
+  let language = $state('ts');
+  let selected = $state('svelte');
+  const vue = $derived(selected === 'vue' || selected === 'nuxt');
+  const svelte = $derived(selected === 'svelte' || selected === 'sveltekit');
+  const prefix = $derived(selected === 'solid' ? 'current().' : vue || selected === 'svelte' ? 'current.' : '');
   let quantity = $state<number | undefined>(3);
   let count = $derived(Math.trunc(Math.max(0, Math.min(999, quantity ?? 0))));
   let fruit = $state<Fruit>('apple');
@@ -39,6 +44,24 @@
     <img src="{base}/icons/favicon.svg?v=2" alt="" width="40" height="40" />
     {l.main.hero.title}
   </a>
+{/snippet}
+
+{#snippet fruitControls(id: string)}
+  <div>
+    <label for={id}>{l.main.playground.count_label}</label>
+    <div class="stepper">
+      <button aria-label={'−1 ' + l.main.playground.count_label} disabled={!count} onclick={() => quantity = count - 1}><Minus size={16}/></button>
+      <input id={id} type="number" min="0" max="999" bind:value={quantity} onblur={() => quantity = count} />
+      <button aria-label={'+1 ' + l.main.playground.count_label} disabled={count >= 999} onclick={() => quantity = count + 1}><Plus size={16}/></button>
+    </div>
+  </div>
+  <label>{l.main.playground.fruit_label}
+    <select bind:value={fruit}>
+      <option value="apple">{l.main.playground.fruit_apple_label}</option>
+      <option value="pear">{l.main.playground.fruit_pear_label}</option>
+      <option value="orange">{l.main.playground.fruit_orange_label}</option>
+    </select>
+  </label>
 {/snippet}
 
 <header id="top" class="frame">
@@ -68,36 +91,37 @@
 
     <div class="editor">
       <div class="file">
-        <span><b>TS</b> cart.ts</span>
-        <span class="live">{l.main.playground.kicker}</span>
+        <ExampleLanguage bind:language />
+        <select aria-label={l.main.comparison.framework} bind:value={selected}>
+          {#each Object.entries(frameworks) as [id, label] (id)}
+            <option value={id}>{label}</option>
+          {/each}
+        </select>
+        <span>{filename(selected, language)}</span>
       </div>
-      <code class="call"><span>import</span> {'{ l }'} <span>from</span> <em>'$linguini'</em>;<br/>
-        l.main.playground.<strong>cart_summary</strong>(<i>{count}</i>, <em>'{fruit}'</em>);</code>
+      {#key selected}
+        <code class="call reveal">
+          {#if selected === 'sveltekit'}
+            <span>import</span> {'{ l }'} <span>from</span> <em>'$linguini'</em>;
+          {:else}
+            <span>const</span> {prefix ? 'current' : '{ l }'} = <strong>useLinguini</strong>();
+          {/if}
+          <br/>{vue ? '{{ ' : svelte ? '{' : selected === 'solid' ? '() => ' : 'return '}{prefix}l.main.playground.<strong>cart_summary</strong>(<b><i>{count}</i>, <em>'{fruit}'</em></b>){vue ? ' }}' : svelte ? '}' : ';'}
+        </code>
+      {/key}
 
       <div class="preview">
         <div class="result">
-          <div class="fruit"><FruitIcon {fruit}/></div>
+          {#key fruit}<div class="fruit reveal"><FruitIcon {fruit}/></div>{/key}
           <div>
-            <span class="caption">{l.main.site.output} · {linguini.locale}</span>
-            <output aria-live="polite">{l.main.playground.cart_summary(count, fruit)}</output>
+            <span class="caption live">{l.main.site.output} · {linguini.locale}</span>
+            <output aria-live="polite">
+              {#key fruit + linguini.locale}<span class="reveal">{l.main.playground.cart_summary(count, fruit)}</span>{/key}
+            </output>
           </div>
         </div>
         <div class="controls">
-          <div>
-            <label for="quantity">{l.main.playground.count_label}</label>
-            <div class="stepper">
-              <button aria-label={'−1 ' + l.main.playground.count_label} disabled={!count} onclick={() => quantity = count - 1}><Minus size={16}/></button>
-              <input id="quantity" type="number" min="0" max="999" bind:value={quantity} onblur={() => quantity = count} />
-              <button aria-label={'+1 ' + l.main.playground.count_label} disabled={count >= 999} onclick={() => quantity = count + 1}><Plus size={16}/></button>
-            </div>
-          </div>
-          <label>{l.main.playground.fruit_label}
-            <select bind:value={fruit}>
-              <option value="apple">{l.main.playground.fruit_apple_label}</option>
-              <option value="pear">{l.main.playground.fruit_pear_label}</option>
-              <option value="orange">{l.main.playground.fruit_orange_label}</option>
-            </select>
-          </label>
+          {@render fruitControls('quantity')}
         </div>
       </div>
     </div>
@@ -105,27 +129,7 @@
 
   <Benchmark report={data.benchmark} method={repo + '/blob/dev/site/benchmark/README.md'} />
 
-  <section id="codegen" class="split">
-    <div>
-      <div class="caption">{l.main.site.how}</div>
-      <h2>{l.main.codegen.title}</h2>
-      <p>{codegenIntroduction()}</p>
-      <h3>{l.main.codegen.ts_title}</h3>
-      <p>{l.main.codegen.ts_desc}</p>
-      <h3>{l.main.codegen.adapters_title}</h3>
-      <p>{l.main.codegen.adapters_desc}</p>
-      <h3>{l.main.codegen.planned_title}</h3>
-      <p>Rust · Kotlin · Swift · Go · Python · C#</p>
-    </div>
-    <div class="editor">
-      <div class="switches">
-        {#each Object.entries(files) as [key, name] (key)}
-          <button aria-pressed={file === key} onclick={() => file = key as keyof typeof files}>{name}</button>
-        {/each}
-      </div>
-      <CodeBlock html={data.codeBlocks[file]} />
-    </div>
-  </section>
+  <Integrations {repo} introduction={codegenIntroduction()} blocks={data.codeBlocks} bind:language bind:selected />
 
   <section id="playground" class="split">
     <div>
@@ -133,6 +137,7 @@
       <h2>{l.main.site.one_call}</h2>
       <p>{l.main.site.adjust}</p>
       <div class="fields">
+        {@render fruitControls('playground-quantity')}
         <label>{l.main.playground.size_label}
           <select bind:value={size}>
             <option value="small">{l.main.playground.size_small_label}</option>
@@ -145,7 +150,9 @@
     </div>
     <div class="examples" aria-live="polite">
       {#if date}
-        <p>{l.main.playground.sentence({ fruit, size, count, amount, date })}</p>
+        {#key fruit + size + linguini.locale}
+          <p class="reveal">{l.main.playground.sentence({ fruit, size, count, amount, date })}</p>
+        {/key}
       {/if}
       <ul>
         <li>{l.main.playground.size_line(size)}</li>
@@ -159,7 +166,6 @@
     </div>
   </section>
 
-  <Integrations {repo} />
 </main>
 
 <footer class="frame">

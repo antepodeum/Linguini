@@ -64,6 +64,22 @@
     .filter((_, i) => (table || metric === i) && !ranking.ranked[i])
     .map(item => item.label));
 
+  function rankingViewport(node: HTMLElement) {
+    $effect(() => {
+      if (ranking.rows.length) node.scrollTop = 0;
+      function update() {
+        const scrollable = node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth;
+        if (scrollable) node.tabIndex = 0;
+        else node.removeAttribute('tabindex');
+      }
+      const observer = new ResizeObserver(update);
+      observer.observe(node);
+      for (const child of node.children) observer.observe(child);
+      update();
+      return () => observer.disconnect();
+    });
+  }
+
   function revealColumn(column: HTMLTableCellElement) {
     const table = column.closest('table')!;
     const viewport = table.parentElement!;
@@ -110,7 +126,7 @@
     </p>
   {/if}
   <div class="metrics" role="group" aria-labelledby="comparison">
-    {#each metrics as item, i (item.label)}
+    {#each metrics as item, i (i)}
       <button aria-pressed={metric === i} onclick={() => metric = i}>{item.label}</button>
     {/each}
   </div>
@@ -161,12 +177,12 @@
   {/snippet}
 
   {#if table}
-    <div class="scroll" role="region" aria-label={l.main.comparison.table}>
+    <div {@attach rankingViewport} class="scroll reveal" role="region" aria-label={l.main.comparison.table}>
       <table data-report={report.host}>
         <thead>
           <tr>
             <th scope="col">{frameworks[report.host]}</th>
-            {#each metrics as item, i (item.label)}
+            {#each metrics as item, i (i)}
               <th scope="col" class={{ selected: metric === i }} aria-sort={!report.ssr && metric === i ? 'other' : undefined}
                 {@attach metric === i ? revealColumn : undefined}>
                 <button aria-pressed={metric === i} onclick={() => metric = i}>{item.label} <small>{item.unit}</small></button>
@@ -189,16 +205,16 @@
       </table>
     </div>
   {:else}
-    <ol data-report={report.host} class={{ dense: report.ssr || rows.length > 8 }} aria-live="polite" aria-label={metrics[metric].label}>
+    <ol {@attach rankingViewport} data-report={report.host} class={["reveal", { dense: report.ssr || rows.length > 8 }]} aria-live="polite" aria-label={metrics[metric].label}>
       {#each rows as row (row.id)}
         {@const value = row.values[metric]}
         <li data-library={row.id} style:--color={libraries[row.id].color}>
-          <div class="column">
+          <div class="column" style:--fraction={(value?.[0] ?? 0) / maximum}>
             <span class={['reading', { best: ranking.wins(row, metric) }]}>
               {#if ranking.wins(row, metric)}{@render trophy()}{/if}<span>{value ? value[0] + ' ' + metrics[metric].unit : '—'}</span>
               <small>{#if noisy(row, metric)}{@render variation()}{/if}{value && value[2] !== value[1] ? value[1] + '–' + value[2] : ''}</small>
             </span>
-            <div class="bar" style:--fraction={(value?.[0] ?? 0) / maximum}></div>
+            <div class="bar"></div>
           </div>
           {@render name(row)}
         </li>
@@ -239,7 +255,7 @@
   .heading, .controls-row, .toggle, .notes {
     display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap;
   }
-  .metrics { display: grid; grid-template-columns: repeat(8, 1fr); margin: 1rem 0 1.5rem; }
+  .metrics { grid-auto-rows: 1fr; display: grid; grid-template-columns: repeat(8, 1fr); margin: 1rem 0 1.5rem; }
   button { font-size: .9rem; font-weight: 480; min-height: 44px; }
   .metrics button {
     border-bottom: 2px solid var(--line); padding: .8rem .35rem; color: var(--quiet);
@@ -251,7 +267,24 @@
   .strategy button { border-radius: 7px; padding: .35rem .85rem; }
   .strategy button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
   .toggle { padding: .4rem; border-radius: 6px; }
-  ol { margin-block: 2rem; }
+  ol, .scroll {
+    height: 34rem; overflow: auto; margin-block: 1.5rem;
+    background:
+      linear-gradient(var(--paper), transparent) top / 100% 3rem local,
+      linear-gradient(transparent, var(--paper)) bottom / 100% 3rem local,
+      linear-gradient(#0009, transparent) top / 100% 1rem scroll,
+      linear-gradient(transparent, #0009) bottom / 100% 1rem scroll;
+    background-repeat: no-repeat;
+    scrollbar-width: thin; scrollbar-color: var(--quiet) transparent;
+  }
+  thead { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+  .controls-row { min-height: 52px; }
+  .legend { min-height: 3.8em; align-content: start; }
+  @media (prefers-reduced-motion: no-preference) {
+    section:not(:has(button:focus-visible)) :is(.reading, .bar) {
+      transition: transform 230ms cubic-bezier(.22, 1, .36, 1);
+    }
+  }
   section ol li {
     display: grid; grid-template-columns: 33% 1fr 7.6rem; align-items: center;
     padding: .7rem 0; border: 0; border-bottom: 1px solid var(--line);
@@ -263,7 +296,8 @@
   .reading { grid-area: 1 / 3; text-align: right; font: .9rem/1.5 var(--mono); white-space: nowrap; }
   .reading small { display: flex; align-items: center; justify-content: end; gap: .35rem; }
   .bar {
-    grid-area: 1 / 2; background: var(--color); width: calc(100% * var(--fraction));
+    grid-area: 1 / 2; background: var(--color); width: 100%;
+    transform-origin: left; transform: scaleX(var(--fraction));
     height: 9px; border-radius: 0 3px 3px 0;
   }
   .best { color: #ffda84; font-weight: 650; }
@@ -279,7 +313,7 @@
   .name { min-width: 0; font-size: .87rem; font-weight: 510; overflow-wrap: anywhere; }
   .icon.dark img { filter: invert(1); }
   small { display: block; font: .74rem/1.5 var(--mono); color: var(--quiet); }
-  .scroll { overflow-x: auto; margin-block: 1.5rem; scroll-padding-inline-start: 11rem; }
+  .scroll { scroll-padding-inline-start: 11rem; }
   table { width: 100%; font-size: .94rem; }
   tr { border-bottom: 1px solid var(--line); }
   th, td { padding: .7rem; text-align: right; }
@@ -320,13 +354,16 @@
     .legend { gap: .45rem 1rem; }
   }
   @media (max-width: 500px) {
-    .scope { order: 1; flex-basis: 100%; padding-inline: 0; font-size: .82rem; }
-    .controls-row { row-gap: .2rem; }
+    .scope { padding-inline: 0; font-size: .82rem; }
+    .controls-row { gap: .3rem; }
+    .toggle span { display: none; }
+    .toggle { min-width: 44px; justify-content: center; }
   }
   @media (max-width: 1120px) {
     .metrics { grid-template-columns: repeat(4,1fr); }
   }
   @media (min-width: 1121px) {
+    ol, .scroll { height: 24rem; }
     ol:not(.dense) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); }
     ol:not(.dense) li { display: flex; flex-direction: column; align-items: stretch; padding: 0; border: 0; text-align: center; }
     ol:not(.dense) li[data-library="base"] { border-inline-start: 1px solid var(--line); margin-top: 0; }
@@ -334,9 +371,9 @@
       height: 255px; display: flex; flex-direction: column; justify-content: end;
       align-items: center; border-bottom: 1px solid var(--line);
     }
-    ol:not(.dense) .reading { text-align: center; padding-bottom: .65rem; }
+    ol:not(.dense) .reading { transform: translateY(calc((1 - var(--fraction)) * 195px)); text-align: center; padding-bottom: .65rem; }
     ol:not(.dense) .reading small { min-height: 1.5em; justify-content: center; }
-    ol:not(.dense) .bar { width: min(52%, 6rem); height: calc(var(--fraction) * 195px); border-radius: 5px 5px 0 0; }
+    ol:not(.dense) .bar { width: min(52%, 6rem); height: 195px; transform-origin: bottom; transform: scaleY(var(--fraction)); border-radius: 5px 5px 0 0; }
     ol:not(.dense) .identity { flex-direction: column; padding: .85rem .22rem 0; }
     .dense li { grid-template-columns: 23% 1fr 15rem; padding-block: .4rem; }
     .dense .reading { display: flex; align-items: center; justify-content: end; }
@@ -344,12 +381,14 @@
     .dense .bar { height: 13px; }
   }
   @media (max-width: 600px) {
+    ol, .scroll { height: 39rem; }
     .heading { display: block; }
     .heading h2 { margin-bottom: .4rem; }
     .metrics { margin-bottom: 1rem; grid-template-columns: repeat(2, 1fr); }
     .metrics button { font-size: .85rem; padding: .6rem .15rem; }
     .strategy button, .toggle { font-size: .81rem; padding-inline: .5rem; }
-    ol { margin-block: 1.2rem; }
+    .legend { min-height: 6.8em; }
+    .metadata { flex-direction: column; align-items: start; }
     section ol li { grid-template-columns: minmax(0,1fr) 7rem; row-gap: .55rem; }
     li .identity { gap: .4rem; }
     .reading { grid-column: 2; font-size: .82rem; }
@@ -363,8 +402,6 @@
     th .identity { gap: .4rem; }
   }
   @media (max-width: 410px) {
-    .toggle { min-width: 44px; justify-content: center; }
-    .toggle span { display: none; }
     .scroll { container-type: inline-size; }
     th:not(:first-child) { min-width: calc(100cqw - 8.8rem); }
   }

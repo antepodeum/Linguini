@@ -190,26 +190,62 @@ test('each framework exposes only its measured modes and ranks verified results'
 test('each integration shows its own consumer, adapter and setup guide', async context => {
   const { page, origin } = await openBenchmarks(context);
   const { integrations } = await import('../src/lib/integrations.ts');
+  const { examples } = await import('../examples/checkout.mjs');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(origin + '/en/', { waitUntil: 'networkidle' });
   const guide = page.locator('#web');
   assert.equal(await guide.locator('[data-host]').count(), 8);
+  assert.equal(await guide.locator('pre').textContent(), examples['svelte-ts'].source);
   for (const width of [1440, 760, 375]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const [id, example] of Object.entries(integrations)) {
-      const button = guide.locator('[data-host="' + id + '"]');
-      await button.press('Enter');
-      assert.equal(await button.getAttribute('aria-pressed'), 'true');
-      assert.equal(await button.evaluate(el => el === document.activeElement), true);
-      assert.equal(await button.locator('svg, img').count(), 1);
-      const code = guide.locator('pre');
-      assert.equal(await code.textContent(), example.source);
-      assert.equal(await code.evaluate(el => el.scrollWidth <= el.clientWidth), true, id + ' at ' + width);
-      const link = await guide.locator('.guide').getAttribute('href');
-      const path = id === 'sveltekit' ? 'docs/web-sveltekit.md' : 'packages/' + example.adapter + '/README.md';
-      assert.ok(link.endsWith('/' + path));
-      assert.ok(await readFile('../' + path, 'utf8'));
-      assert.ok((await guide.locator('.binding').textContent()).includes(example.setup));
+    const height = (await guide.boundingBox()).height;
+    for (const language of ['js', 'ts']) {
+      await guide.locator('.languages button').nth(Number(language === 'ts')).press('Space');
+      for (const [id, example] of Object.entries(integrations)) {
+        const button = guide.locator('[data-host="' + id + '"]');
+        await button.press('Enter');
+        assert.equal(await button.getAttribute('aria-pressed'), 'true');
+        assert.equal(await button.evaluate(el => el === document.activeElement), true);
+        assert.equal(await button.locator('svg, img').count(), 1);
+        const code = guide.locator('pre');
+        assert.equal(await code.textContent(), examples[id + '-' + language].source);
+        assert.ok(await code.locator('span[style]').count() > 5);
+        const file = language === 'js' ? example.file.replace('.tsx', '.jsx') : example.file;
+        assert.equal(await guide.locator('.switches [aria-pressed=true]').textContent(), file);
+        assert.equal(await page.locator('.hero .file select').inputValue(), id);
+        assert.equal(await code.evaluate(el => el.scrollWidth <= el.clientWidth), true, id + ' at ' + width);
+        const link = await guide.locator('.guide').getAttribute('href');
+        const path = id === 'sveltekit' ? 'docs/web-sveltekit.md' : 'packages/' + example.adapter + '/README.md';
+        assert.ok(link.endsWith('/' + path));
+        assert.ok(await readFile('../' + path, 'utf8'));
+        assert.ok((await guide.locator('.binding').textContent()).includes(example.setup));
+        assert.equal((await guide.boundingBox()).height, height, id + ' at ' + width);
+      }
     }
+  }
+});
+
+test('benchmark switches keep the baseline visible and reset scrolled rankings', async context => {
+  const { page, panel, origin } = await openBenchmarks(context);
+  await page.goto(origin + '/en/', { waitUntil: 'networkidle' });
+  for (const width of [1440, 820, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await panel.locator('[data-host="svelte"]').press('Enter');
+    await panel.locator('ol[data-report="svelte"]').waitFor();
+    await panel.locator('.metrics button').nth(2).press('Space');
+    const chart = panel.locator('ol');
+    assert.ok(await chart.evaluate(node => node.lastElementChild.getBoundingClientRect().bottom
+      <= node.getBoundingClientRect().bottom + 1), 'base app at ' + width);
+    const height = (await panel.boundingBox()).height;
+    await panel.locator('[data-host="nextjs"]').press('Enter');
+    await panel.locator('ol[data-report="nextjs"]').waitFor();
+    assert.equal((await panel.boundingBox()).height, height);
+    await panel.locator('.toggle').press('Enter');
+    const viewport = panel.locator('.scroll');
+    await viewport.evaluate(node => { node.scrollTop = node.scrollHeight; });
+    assert.ok(await viewport.evaluate(node => node.tabIndex === 0 && node.scrollTop > 0));
+    await panel.locator('.metrics button').first().press('Enter');
+    assert.equal(await viewport.evaluate(node => node.scrollTop), 0);
+    await panel.locator('.toggle').press('Enter');
   }
 });

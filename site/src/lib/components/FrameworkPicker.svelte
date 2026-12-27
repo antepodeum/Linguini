@@ -14,8 +14,8 @@
   {#each Object.entries(frameworks) as [id, label] (id)}
     <button data-host={id} aria-pressed={selected === id} aria-busy={loading === id}
       onclick={() => select(id)}>
-      {#if id === 'tanstack'}
-        <img src="{base}/icons/tanstack.png" alt="" width="18" height="18" />
+      {#if id === 'tanstack' || id === 'nextjs' || id === 'solid'}
+        <img src="{base}/icons/{id}.{id === 'tanstack' ? 'png' : 'svg'}" alt="" width="18" height="18" />
       {:else}
         <svg width="18" height="18" aria-hidden="true">
           <use href="{base}/icons/frameworks.svg#{id === 'sveltekit' ? 'svelte' : id}" />
@@ -33,10 +33,14 @@
     font-size: .88rem; font-weight: 480; min-height: 44px;
     padding: .3rem .72rem; border-radius: 7px; color: var(--quiet);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    button :is(img, svg) { transition: transform 200ms cubic-bezier(.22, 1, .36, 1); }
+    button:is(:hover, :focus-visible) :is(img, svg) { transform: translateY(-2px); }
+  }
   button:hover { color: var(--ink); }
   button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
   button[aria-busy=true] { text-decoration: underline; text-underline-offset: .3em; }
-  [data-host=nextjs] svg { background: white; border-radius: 50%; border: 1px solid white; }
+  [data-host=nextjs] img { background: white; border-radius: 50%; border: 1px solid white; }
   [aria-pressed=true]:is([data-host=react],[data-host=nuxt]) svg { filter: brightness(.58); }
   @media (max-width: 1190px) {
     .hosts { width: 100%; }

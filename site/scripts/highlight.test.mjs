@@ -29,7 +29,7 @@ test('site highlighting generates fresh tokens and renders ignored build output 
   const { spawnSync } = await import('node:child_process');
   const { readFileSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
-  const { examples } = await import('../src/lib/server/examples.mjs');
+  const { examples } = await import('../examples/checkout.mjs');
   const siteRoot = fileURLToPath(new URL('../', import.meta.url));
   const generated = spawnSync(process.execPath,['scripts/generate-highlights.mjs'],{cwd:siteRoot,encoding:'utf8'});
   assert.equal(generated.status,0,generated.stderr + generated.stdout);
@@ -44,4 +44,31 @@ test('site highlighting generates fresh tokens and renders ignored build output 
     assert.match(html, /<pre\b/);
     assert.match(html, /<span\b/);
   }
+});
+
+test('development renders the latest examples without reading a production artifact', async context => {
+  const { createServer } = await import('vite');
+  const { examples } = await import('../examples/checkout.mjs');
+  const server = await createServer({
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+    plugins: [{
+      name: 'edited-example',
+      transform(code, id) {
+        if (id.endsWith('/examples/checkout.mjs')) {
+          return code.replace('enum Fruit', 'enum BasketFruit').replace('total: 1234', 'total: 7733');
+        }
+      }
+    }]
+  });
+  context.after(() => server.close());
+  const { highlightedExamples } = await server.ssrLoadModule('/src/lib/server/highlight.ts');
+  const pending = highlightedExamples();
+  assert.equal(highlightedExamples(), pending);
+  const blocks = await pending;
+  assert.deepEqual(Object.keys(blocks), Object.keys(examples));
+  assert.match(blocks.schema, /BasketFruit/);
+  assert.match(blocks['svelte-js'], /7733/);
+  assert.doesNotMatch(blocks['react-ts'], /1234/);
 });

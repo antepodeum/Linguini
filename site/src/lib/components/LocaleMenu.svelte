@@ -49,6 +49,12 @@
 </details>
 
 <style>
+  @media (prefers-reduced-motion: no-preference) {
+    details[open]::details-content { animation: open-menu 180ms ease-out; }
+    summary :global(svg:last-child) { transition: transform 180ms; }
+    details[open] summary :global(svg:last-child) { transform: rotate(180deg); }
+    @keyframes open-menu { from { opacity: 0; transform: translateY(-5px); } }
+  }
   .language { position: relative; }
   summary {
     list-style: none; display: flex; align-items: center; gap: .45rem;
