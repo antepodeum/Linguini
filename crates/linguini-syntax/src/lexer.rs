@@ -125,6 +125,18 @@ pub fn lex_schema_with_recovery_in(source: &str, source_id: SourceId) -> LexOutp
         .lex()
 }
 
+/// Check editor limits without retaining tokens for a rejected document.
+pub fn locale_exceeds_nesting_limit(source: &str, limit: usize) -> bool {
+    Lexer::new(source, SourceId::default()).exceeds_nesting_limit(limit)
+}
+
+/// Schema assignments, unlike locale assignments, keep the lexer in code mode.
+pub fn schema_exceeds_nesting_limit(source: &str, limit: usize) -> bool {
+    Lexer::new(source, SourceId::default())
+        .with_text_assignments(false)
+        .exceeds_nesting_limit(limit)
+}
+
 #[cfg(test)]
 pub(crate) fn reset_lexer_invocation_count() {
     LEX_INVOCATIONS.set(0);
@@ -171,22 +183,51 @@ impl<'src> Lexer<'src> {
         self
     }
 
+    fn scan_token(&mut self) -> Option<Token> {
+        let result = match self.mode {
+            Mode::Code => self.next_code(),
+            Mode::SingleLineText(style) => self.next_single_line_text(style),
+            Mode::Multiline(mode) => self.next_multiline_text(mode),
+            Mode::Expression(mode) => self.next_expression(mode),
+            Mode::InlineBranchText(mode) => self.next_inline_branch_text(mode),
+        };
+        match result {
+            Ok(token) => Some(token),
+            Err(error) => self.recover(error),
+        }
+    }
+
+    fn exceeds_nesting_limit(mut self, limit: usize) -> bool {
+        // Most snippets cannot exceed the limit even if every opener is structural.
+        if self.source.match_indices(['{', '(']).nth(limit).is_none() {
+            return false;
+        }
+        let mut braces = 0usize;
+        while self.offset < self.source.len() {
+            // Count recovered braces beyond the grammar's own depth limit too.
+            if let Some(token) = self.scan_token() {
+                match token.kind {
+                    TokenKind::LBrace => braces += 1,
+                    TokenKind::Error(text) if text == "{" => braces += 1,
+                    TokenKind::RBrace => braces = braces.saturating_sub(1),
+                    _ => {}
+                }
+            }
+            if braces + self.paren_depth > limit {
+                return true;
+            }
+            self.errors.clear();
+        }
+        false
+    }
+
     fn lex(mut self) -> LexOutput {
         #[cfg(test)]
         LEX_INVOCATIONS.set(LEX_INVOCATIONS.get() + 1);
 
         while self.offset < self.source.len() {
-            let result = match self.mode {
-                Mode::Code => self.next_code(),
-                Mode::SingleLineText(style) => self.next_single_line_text(style),
-                Mode::Multiline(mode) => self.next_multiline_text(mode),
-                Mode::Expression(mode) => self.next_expression(mode),
-                Mode::InlineBranchText(mode) => self.next_inline_branch_text(mode),
-            };
-
-            match result {
-                Ok(token) => self.tokens.push(token),
-                Err(error) => self.recover(error),
+            if let Some(token) = self.scan_token() {
+                self.tokens.push(token);
             }
         }
 
@@ -789,11 +830,11 @@ impl<'src> Lexer<'src> {
         self.source.len()
     }
 
-    fn recover(&mut self, error: LexError) {
+    fn recover(&mut self, error: LexError) -> Option<Token> {
         let start = self.offset;
         let Some(ch) = self.current_char() else {
             self.errors.push(error);
-            return;
+            return None;
         };
         let end = if ch == '"' {
             self.malformed_string_end(start)
@@ -802,11 +843,11 @@ impl<'src> Lexer<'src> {
         };
         self.offset = end;
         self.errors.push(error);
-        self.tokens.push(self.token(
+        Some(self.token(
             TokenKind::Error(self.source[start..end].to_owned()),
             start,
             end,
-        ));
+        ))
     }
 
     fn invalid_current<T>(&self, message: &str) -> Result<T, LexError> {

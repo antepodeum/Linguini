@@ -1105,6 +1105,38 @@ fn parser_highlighting_preserves_quoting_blocks_unicode_and_recovery() {
 }
 
 #[test]
+fn nesting_limits_ignore_text_but_count_code_during_recovery() {
+    let opens = "(".repeat(300);
+    for (language, source) in [
+        ("lgs", format!("// {opens}\nname\n")),
+        (
+            "lgs",
+            format!("type Price = Decimal @currency(code = \"{opens}\")\n"),
+        ),
+        ("lgl", format!("name = {opens}\n")),
+        ("lgl", format!("name = \"{opens}\"\n")),
+        ("lgl", format!("name = raw\"\"\"\n{opens}\n\"\"\"\n")),
+        ("lgl", format!("name = {}\n", "{{".repeat(300))),
+    ] {
+        let document = LinguiniDocument::new("linguini:literal", language, &source);
+        assert!(document.is_within_safety_limits(), "{source}");
+        assert!(!semantic_tokens(&document).is_empty());
+    }
+
+    for (language, source) in [
+        ("lgs", format!("type Price = {opens}")),
+        ("lgs", "group {".repeat(257)),
+        ("lgl", format!("name = {{call{opens}")),
+        ("lgs", "(}".repeat(257)),
+    ] {
+        assert!(
+            crate::highlight_source(language, &source).is_none(),
+            "{source}"
+        );
+    }
+}
+
+#[test]
 fn cursor_offsets_clamp_to_the_current_line_or_end_of_file() {
     let empty = LinguiniDocument::new("linguini:empty", "lgl", "");
     assert_eq!(empty.offset(0, 0), 0);

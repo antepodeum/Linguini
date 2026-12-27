@@ -17,7 +17,8 @@ pub use ast::{
 };
 pub use lexer::{
     lex, lex_in, lex_schema, lex_schema_in, lex_schema_with_recovery, lex_schema_with_recovery_in,
-    lex_with_recovery, lex_with_recovery_in, LexError, LexOutput,
+    lex_with_recovery, lex_with_recovery_in, locale_exceeds_nesting_limit,
+    schema_exceeds_nesting_limit, LexError, LexOutput,
 };
 pub use parser::{
     parse_locale, parse_locale_in, parse_locale_with_recovery, parse_locale_with_recovery_in,
