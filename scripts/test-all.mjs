@@ -12,6 +12,11 @@ export const PROJECTS = Object.freeze([
   Object.freeze({ id: "web", path: "packages/web", manager: "pnpm", aliases: ["packages/web"] }),
   Object.freeze({ id: "svelte", path: "packages/svelte", manager: "pnpm", aliases: ["packages/svelte"] }),
   Object.freeze({ id: "vue", path: "packages/vue", manager: "pnpm", aliases: ["packages/vue"] }),
+  Object.freeze({ id: "react", path: "packages/react", manager: "pnpm", aliases: ["packages/react"] }),
+  Object.freeze({ id: "solid", path: "packages/solid", manager: "pnpm", aliases: ["packages/solid"] }),
+  Object.freeze({ id: "next", path: "packages/next", manager: "pnpm", aliases: ["packages/next"] }),
+  Object.freeze({ id: "tanstack-start", path: "packages/tanstack-start", manager: "pnpm", aliases: ["packages/tanstack-start"] }),
+  Object.freeze({ id: "nuxt", path: "packages/nuxt", manager: "pnpm", aliases: ["packages/nuxt"] }),
   Object.freeze({ id: "sveltekit", path: "packages/sveltekit", manager: "pnpm", aliases: ["packages/sveltekit"] }),
   Object.freeze({ id: "tsc", path: "packages/tsc", manager: "pnpm", aliases: ["packages/tsc"] }),
   Object.freeze({ id: "vite", path: "packages/vite", manager: "pnpm", aliases: ["packages/vite"] }),
@@ -113,6 +118,10 @@ export const TASKS = Object.freeze([
     id: "vue:test", project: "vue", label: "Vue adapter and native compiler boundaries",
     command: "pnpm", args: ["test"], profiles: ["quick", "full"], tools: ["pnpm", "cargo"], requiresNodeModules: true,
   }),
+  ...["react", "solid", "next", "tanstack-start", "nuxt"].map(project => nodeTask({
+    id: project + ":test", project, label: "TypeScript integration for " + project,
+    command: "pnpm", args: ["test"], profiles: ["quick", "full"], tools: ["pnpm"], requiresNodeModules: true,
+  })),
   nodeTask({
     id: "sveltekit:test",
     project: "sveltekit",
@@ -357,6 +366,11 @@ export const TASKS = Object.freeze([
     profiles: ["quick", "full"],
     tools: [],
     requiresNodeModules: false,
+  }),
+  nodeTask({
+    id: "repo:packed-adapters", project: "rust", label: "Production SSR and hydration from installed npm archives",
+    command: "node", args: ["packages/scripts/check-packed-adapters.mjs"], profiles: ["full"],
+    tools: ["pnpm", "cargo"], requiresNodeModules: false,
   }),
   nodeTask({
     id: "vscode:test",

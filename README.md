@@ -13,10 +13,15 @@ No more JSON archaeology, string-key roulette, and runtime localization surprise
 
 > Linguini is in a very early stage of development. APIs, generated output, and package boundaries can change quickly while the core model is still being hardened.
 
-The current web release is SvelteKit-first and ESM-only. It also emits a
-framework-agnostic JavaScript runtime with TypeScript declarations. Svelte/SvelteKit adapters
-own their framework behavior; Vue and React have base-locale Vite integration. Request-selected
-Vue/React locale hosts and CommonJS output remain outside the current release scope.
+Linguini generates JavaScript ES modules with TypeScript declarations. Use them
+directly or connect your framework's rendering and navigation through an adapter.
+
+| UI | Server rendering and routing |
+| --- | --- |
+| [React](./packages/react/README.md) | [Next.js App Router](./packages/next/README.md) · [TanStack Start](./packages/tanstack-start/README.md) |
+| [Vue](./packages/vue/README.md) | [Nuxt](./packages/nuxt/README.md) |
+| [Svelte](./packages/svelte/README.md) | [SvelteKit](./docs/web-sveltekit.md) |
+| [Solid](./packages/solid/README.md) | [Solid SSR](./packages/solid/README.md) |
 
 **[Why Linguini](./docs/why.md)** · **[v0.1 Specification](./docs/language-v0.1.md)** · **[Language Reference](./docs/reference.md)** · **[Getting Started](./docs/getting-started.md)** · **[Web/SvelteKit](./docs/web-sveltekit.md)**
 
@@ -230,10 +235,10 @@ before using the root runner. Build the local TypeScript runtime packages before
 site dependencies (published packages already contain their compiled output):
 
 ```bash
-node packages/scripts/prepare-runtime-packages.mjs
-node packages/scripts/install-project-dependencies.mjs packages/vue
+node packages/scripts/prepare-runtime-packages.mjs --all
 node packages/scripts/install-project-dependencies.mjs site
-pnpm --dir site exec playwright install chromium  # production browser tests
+pnpm --dir site exec playwright install chromium  # site browser tests
+pnpm --dir packages/nuxt exec playwright install chromium  # packed adapter tests
 ```
 
 The repository installer refreshes local package files from the frozen dependency graph.

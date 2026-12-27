@@ -1,10 +1,12 @@
+import {runtimes} from './adapters.mjs';
 import {fileURLToPath} from 'node:url';
 import {installProjectDependencies} from './install-project-dependencies.mjs';
 import {runPnpm} from './pnpm-command.mjs';
 
 // Repository setup only. Published packages already contain dist/ output.
 // Build dependencies before pnpm snapshots them into the next local package.
-for (const name of ['web', 'svelte', 'sveltekit']) {
+const packages = process.argv.includes('--all') ? runtimes : ['web', 'svelte', 'sveltekit'];
+for (const name of packages) {
   const cwd = fileURLToPath(new URL(`../${name}/`, import.meta.url));
   installProjectDependencies(cwd);
   const result=runPnpm(['build'],cwd);

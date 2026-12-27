@@ -1,27 +1,17 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { serve } from '../../site/scripts/browser-host.mjs';
 import { test } from 'node:test';
 import { join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { runCompiler } from '../../site/scripts/compiler.mjs';
-import { installAdapter } from '../../site/benchmark/workspace.mjs';
+import { project } from './adapter-project.mjs';
 
-const fixture = fileURLToPath(new URL('../fixtures/providers/', import.meta.url));
 for (const name of ['react', 'solid', 'vue']) test(name + ' production SSR and hydration', async t => {
-  const dir = mkdtempSync(join(process.env.BLOOM, name + '-provider-'));
-  t.after(() => rmSync(dir, {recursive: true, force: true}));
-  const template = join(process.env.BLOOM, 'apps-benchmark/vite-' + name + '-base-app');
-  installAdapter(dir, template, ['web', name]);
-  for (const file of ['linguini.toml', 'schema', 'locales', 'catalog.ts']) {
-    cpSync(join(fixture, file), join(dir, file), { recursive: true });
-  }
-  cpSync(join(fixture, name), dir, { recursive: true });
+  const dir = project(t, name);
   const put = (file, value) => writeFileSync(join(dir, file), value);
   const ext = name === 'vue' ? 'ts' : 'tsx';
-  put('package.json', '{"type":"module"}');
   put('tsconfig.json', JSON.stringify({
     compilerOptions: { strict: true, noEmit: true, module: 'ESNext', moduleResolution: 'bundler',
       target: 'ES2022', types: ['node'], jsx: name === 'solid' ? 'preserve' : 'react-jsx',
@@ -31,7 +21,6 @@ for (const name of ['react', 'solid', 'vue']) test(name + ' production SSR and h
   put('index.html', '<!DOCTYPE html><html lang="LANG"><head><meta charset="utf-8"></head><body><main>SSR</main><script>window.original=document.querySelector("button")</script>' +
     '<script type="module" src="/client.' + ext + '"></script></body></html>');
   if (name === 'solid') put('vite.config.ts', 'import solid from "vite-plugin-solid"; export default { plugins: [solid({ ssr: true })] };');
-  runCompiler(['build', '--no-bundler'], { cwd: dir });
   function run(tool, ...args) {
     execFileSync(join(dir, 'node_modules/.bin', tool), args, { cwd: dir, stdio: 'inherit' });
   }

@@ -50,12 +50,14 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           native=(darwin-arm64 darwin-x64 linux-arm64 linux-x64 win32-arm64 win32-x64)
-          names=(linguini linguini-project linguini-web linguini-vite linguini-svelte linguini-vue linguini-tsc linguini-sveltekit)
+          names=(linguini linguini-project)
+          adapters=$(node ../packages/scripts/adapters.mjs)
+          for name in $adapters; do names+=("linguini-$name"); done
           for platform in "${native[@]}"; do names+=("linguini-$platform"); done
           packages=(*.tgz)
           vsixes=(*.vsix)
           if (( ${#packages[@]} != ${#names[@]} || ${#vsixes[@]} != 7 )); then
-            echo 'Expected all 14 npm archives and 7 VSIX archives before signing.' >&2
+            echo "Expected ${#names[@]} npm archives and 7 VSIX archives before signing." >&2
             exit 1
           fi
           for name in "${names[@]}"; do
@@ -191,7 +193,8 @@ jobs:
             npm publish "$package" --access public --provenance
           done
           npm publish "${launcher[0]}" --access public --provenance
-          for name in web vite svelte vue tsc sveltekit; do
+          adapters=$(node packages/scripts/adapters.mjs)
+          for name in $adapters; do
             packages=(release-assets/antepodeum-linguini-"$name"-*.tgz)
             if (( ${#packages[@]} != 1 )); then
               printf 'Expected 1 %s package, found %s.\n' "$name" "${#packages[@]}" >&2

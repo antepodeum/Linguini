@@ -4,6 +4,17 @@ This file records required application changes when a public Linguini contract c
 contract gate requires source changes to public configuration, CLI, generated API, Vite, LSP, or
 editor boundaries to update this file, public documentation, and executable tests together.
 
+## Route-selected catalogs
+
+The [React](../packages/react/README.md), [Solid](../packages/solid/README.md)
+and [Vue](../packages/vue/README.md) providers accept generated catalogs.
+The Vue build plugin remains at `@antepodeum/linguini-vue/vite`. Import Vue
+provider bindings from the package root.
+
+For apps that import compiled modules directly, `linguini build --no-bundler`
+skips the Vite message graph and retires its previously generated files.
+Run a normal `linguini build` when switching back to the Linguini Vite plugin.
+
 ## Excluded switch paths
 
 Keep the switch endpoint outside `routes.exclude`. Excluded endpoints now
@@ -1816,9 +1827,8 @@ Svelte package when using its build integration; runtime-only use keeps Vite opt
 
 Vue uses `@antepodeum/linguini-vue/vite` with the official Vue Vite plugin; React uses
 `@antepodeum/linguini-vite` directly with its compiler. These representative integrations
-link the compiled base-locale `lgl` leaves. Request-selected Vue/React locale hosts remain
-under remediation. The framework adapters are TypeScript sources in their owning packages;
-only builds emit their JavaScript, declarations, and maps. The Vite core owns shared planning,
+link compiled base-locale `lgl` leaves. To choose the language per request, use the
+[Vue](../packages/vue/README.md) or [React](../packages/react/README.md) provider. The Vite core owns shared planning,
 watching, and exact linking and has no framework exports or production dependencies.
 
 ## Gregorian quarter fields

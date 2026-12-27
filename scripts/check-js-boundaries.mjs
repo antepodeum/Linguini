@@ -1,10 +1,14 @@
+import { adapters } from "../packages/scripts/adapters.mjs";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const expectedManager = "pnpm@11.1.0";
-const projects = [".", "packages/project", "packages/cli", "packages/web", "packages/svelte", "packages/sveltekit", "packages/vite", "packages/vue", "packages/tsc", "site", "editors/vscode"];
+const projects = [
+  ".", "packages/project", "packages/cli", ...adapters.map(name => "packages/" + name),
+  "site", "editors/vscode",
+];
 
 for (const project of projects) {
   const manifestPath = join(root, project, "package.json");

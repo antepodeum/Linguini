@@ -1,3 +1,4 @@
+import { adapters } from "./adapters.mjs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,12 +15,7 @@ const manifests = [
   "packages/cli-win32-arm64/package.json",
   "packages/cli-win32-x64/package.json",
   "packages/project/package.json",
-  "packages/web/package.json",
-  "packages/svelte/package.json",
-  "packages/sveltekit/package.json",
-  "packages/vite/package.json",
-  "packages/vue/package.json",
-  "packages/tsc/package.json",
+  ...adapters.map(name => `packages/${name}/package.json`),
   "editors/vscode/package.json",
   "site/package.json"
 ];

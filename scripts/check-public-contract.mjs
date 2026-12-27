@@ -16,7 +16,7 @@ const PUBLIC_CONTRACT_PATTERNS = [
   /^crates\/linguini-syntax\/src\/(?:ast|lib|parser)\.rs$/,
   /^editors\/vscode\/src\//,
   /^packages\/cli\/(?:bin|lib)\//,
-  /^packages\/(?:vite|tsc|web|sveltekit|svelte|vue)\/(?:src|bin)\//,
+  /^packages\/(?:vite|tsc|web|sveltekit|svelte|vue|react|solid|next|tanstack-start|nuxt)\/(?:src|bin)\//,
 ];
 
 export function contractEvidence(paths) {

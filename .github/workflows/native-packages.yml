@@ -140,9 +140,9 @@ jobs:
       - name: Build and pack runtime and build adapters
         if: matrix.platform == 'linux-x64'
         run: |
-          node packages/scripts/prepare-runtime-packages.mjs
-          pnpm --dir packages/vue install --frozen-lockfile
-          for package in web vite svelte vue tsc sveltekit; do
+          node packages/scripts/prepare-runtime-packages.mjs --all
+          adapters=$(node packages/scripts/adapters.mjs)
+          for package in $adapters; do
             (cd "packages/$package" && npm pack --pack-destination ../../release)
           done
       - name: Pack launcher npm package

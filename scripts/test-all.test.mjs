@@ -1,5 +1,6 @@
+import { adapters, runtimes } from "../packages/scripts/adapters.mjs";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PACKAGED_RUNTIME_CRATES, packagedWorkspaceCrates, verifyPackagedDependencies, workspacePackageMetadata } from "./docs-packaged.mjs";
 import test from "node:test";
@@ -164,6 +165,25 @@ test("documentation syntax fences distinguish standalone examples and registered
   );
 });
 
+test("the release inventory includes every adapter in dependency order", () => {
+  const packages = resolve(REPOSITORY_ROOT, "packages");
+  const expected = readdirSync(packages).filter(name =>
+    name !== "project" && !/^cli(?:-|$)/.test(name) && existsSync(resolve(packages, name, "package.json"))
+  );
+  assert.deepEqual([...adapters].sort(), expected.sort());
+  const available = new Set(["@antepodeum/linguini-project", "@antepodeum/linguini"]);
+  for (const name of adapters) {
+    const pkg = JSON.parse(readFileSync(resolve(packages, name, "package.json"), "utf8"));
+    assert.equal(pkg.name, "@antepodeum/linguini-" + name);
+    for (const dependency of Object.keys(pkg.dependencies ?? {})) {
+      if (dependency.startsWith("@antepodeum/linguini")) {
+        assert.ok(available.has(dependency), pkg.name + " must follow " + dependency);
+      }
+    }
+    available.add(pkg.name);
+  }
+});
+
 test("registry is explicit and ordered across repository projects", () => {
   assert.deepEqual(
     TASKS.map((task) => task.id),
@@ -174,9 +194,14 @@ test("registry is explicit and ordered across repository projects", () => {
       "repo:js-boundaries",
       "repo:local-dependencies",
       "project:test",
-    "web:test",
-    "svelte:test",
-    "vue:test",
+      "web:test",
+      "svelte:test",
+      "vue:test",
+      "react:test",
+      "solid:test",
+      "next:test",
+      "tanstack-start:test",
+      "nuxt:test",
       "sveltekit:test",
       "rust:fmt",
       "codegen:schema-js",
@@ -189,9 +214,9 @@ test("registry is explicit and ordered across repository projects", () => {
       "codegen:locale-runtime",
       "codegen:project-js",
       "codegen:project-runtime",
-    "codegen:complete-project-js",
-    "codegen:complete-project-ts",
-    "codegen:complete-project-runtime",
+      "codegen:complete-project-js",
+      "codegen:complete-project-ts",
+      "codegen:complete-project-runtime",
       "codegen:highlight",
       "rust:test",
       "rust:clippy",
@@ -203,6 +228,7 @@ test("registry is explicit and ordered across repository projects", () => {
       "vite:test",
       "tsc:test",
       "cli:test",
+      "repo:packed-adapters",
       "vscode:test",
       "vscode:wasm",
       "site:generate",
@@ -213,7 +239,7 @@ test("registry is explicit and ordered across repository projects", () => {
       "site:browser",
     ],
   );
-  assert.deepEqual(PROJECTS.map((project) => project.id), ["rust", "project", "web", "svelte", "vue", "sveltekit", "tsc", "vite", "cli", "vscode", "site"]);
+  assert.deepEqual(PROJECTS.map((project) => project.id), ["rust", "project", "web", "svelte", "vue", "react", "solid", "next", "tanstack-start", "nuxt", "sveltekit", "tsc", "vite", "cli", "vscode", "site"]);
 });
 
 test("runtime fixture tasks name existing exact files instead of discovery filters", () => {
@@ -240,7 +266,12 @@ test("profiles select the expected ordered task groups", () => {
     "web:test",
     "svelte:test",
     "vue:test",
-      "sveltekit:test",
+    "react:test",
+    "solid:test",
+    "next:test",
+    "tanstack-start:test",
+    "nuxt:test",
+    "sveltekit:test",
     "rust:fmt",
     "codegen:schema-js",
     "codegen:runtime-js",
@@ -342,7 +373,12 @@ test("task execution continues after a failure and aggregates exit status", () =
     "web:test",
     "svelte:test",
     "vue:test",
-      "sveltekit:test",
+    "react:test",
+    "solid:test",
+    "next:test",
+    "tanstack-start:test",
+    "nuxt:test",
+    "sveltekit:test",
     "rust:fmt",
     "codegen:schema-js",
     "codegen:runtime-js",
@@ -388,10 +424,12 @@ test("message codegen and typed runtime adapters retain independent ownership", 
   for (const owner of [ecma,vite,svelte]) assert.doesNotMatch(owner,/linguini-codegen-(?:ecmascript-web|sveltekit)\s*=/);
   for (const owner of [ecma,vite]) assert.doesNotMatch(owner,/linguini-codegen-svelte\s*=/);
   for (const retired of ["linguini-codegen-ecmascript-web","linguini-codegen-sveltekit"]) assert(!PACKAGED_RUNTIME_CRATES.includes(retired));
-  for (const name of ["web","svelte","sveltekit","vue"]) {
+  for (const name of runtimes) {
     const manifest=JSON.parse(readFileSync(resolve(REPOSITORY_ROOT,"packages",name,"package.json"),"utf8"));
     assert.equal(manifest.name,"@antepodeum/linguini-"+name);
     assert.match(manifest.scripts.build,/tsc/);
     assert.ok(manifest.files.includes("dist"));
+    assert.equal(isBuildArtifact(`packages/${name}/dist/index.js`), true);
+    assert.throws(() => validateContractEvidence([`packages/${name}/src/index.ts`]), /public documentation/);
   }
 });

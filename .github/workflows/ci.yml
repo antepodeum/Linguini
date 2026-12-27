@@ -84,6 +84,12 @@ jobs:
             packages/svelte/pnpm-lock.yaml
             packages/web/pnpm-lock.yaml
             packages/sveltekit/pnpm-lock.yaml
+            packages/vue/pnpm-lock.yaml
+            packages/react/pnpm-lock.yaml
+            packages/solid/pnpm-lock.yaml
+            packages/next/pnpm-lock.yaml
+            packages/tanstack-start/pnpm-lock.yaml
+            packages/nuxt/pnpm-lock.yaml
       - name: Test locked local dependency refresh
         run: node --test packages/scripts/install-project-dependencies.test.mjs
       - name: Install and test TypeScript web runtime
@@ -95,6 +101,29 @@ jobs:
       - name: Install and test TypeScript SvelteKit hooks and packages
         working-directory: packages/sveltekit
         run: node ../scripts/install-project-dependencies.mjs && pnpm test
+
+      - name: Test providers and router integrations
+        if: matrix.node == 24
+        run: |
+          for package in react solid vue next tanstack-start nuxt; do
+            node packages/scripts/install-project-dependencies.mjs "packages/$package"
+            if [[ "$package" == vue ]]; then
+              pnpm --dir packages/vue build
+              node --test packages/vue/test/provider.test.mjs
+            else
+              pnpm --dir "packages/$package" test
+            fi
+          done
+      - uses: dtolnay/rust-toolchain@2c7215f132e9ebf062739d9130488b56d53c060c # master
+        if: matrix.node == 24
+        with:
+          toolchain: stable
+      - name: Verify production apps from packed adapters
+        if: matrix.node == 24
+        run: |
+          cargo build --locked -p linguini-cli
+          pnpm --dir packages/nuxt exec playwright install --with-deps chromium
+          node packages/scripts/check-packed-adapters.mjs
 
   rust:
     name: Rust workspace
@@ -302,6 +331,8 @@ jobs:
           toolchain: stable
       - name: Test core and framework adapters against real Vite
         run: |
+          node packages/scripts/install-project-dependencies.mjs packages/web
+          pnpm --dir packages/web build
           for package in vite svelte vue; do
             node packages/scripts/install-project-dependencies.mjs "packages/$package"
             pnpm --dir "packages/$package" add --save-dev --lockfile=false "vite@^${{ matrix.vite }}.0.0"
@@ -311,8 +342,6 @@ jobs:
         env:
           LINGUINI_TEST_VITE_MAJOR: ${{ matrix.vite }}
         run: |
-          node packages/scripts/install-project-dependencies.mjs packages/web
-          pnpm --dir packages/web build
           node packages/scripts/install-project-dependencies.mjs packages/sveltekit
           pnpm --dir packages/sveltekit add --save-dev --lockfile=false \
             "vite@^${{ matrix.vite }}.0.0" "@sveltejs/vite-plugin-svelte@^${{ matrix.svelte_plugin }}.0.0"

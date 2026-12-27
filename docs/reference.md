@@ -113,11 +113,20 @@ the application and its ordinary frontend module graph.
 Framework build adapters live with their owning npm packages: Svelte uses
 `@antepodeum/linguini-svelte/vite`, SvelteKit uses `@antepodeum/linguini-sveltekit/vite`,
 and Vue uses `@antepodeum/linguini-vue/vite`. React's TSX compiler composes the generic
-`@antepodeum/linguini-vite` entry directly. The Vite core has no framework production dependency or
-framework export. The Vue adapter uses Vue's compiler to locate script scopes; its initial
-integration and generic React output use compiled base-locale `lgl` leaves. Request-selected
-Vue/React locale hosts remain under remediation. Real parent/child compiler boundaries and
-client/SSR builds are covered separately from the existing SvelteKit page-runtime guarantees.
+`@antepodeum/linguini-vite` entry directly. The Vue and React Vite integrations select base-locale
+`lgl` leaves. The runtime adapters also support a locale selected per request.
+
+For [React](../packages/react/README.md), [Solid](../packages/solid/README.md)
+and [Vue](../packages/vue/README.md), the provider accepts the generated entry
+or a catalog created with `@antepodeum/linguini-web/catalog`. Supply one loader
+per locale for the namespaces used by a page. Prepare the active locale before
+rendering and again before hydration. Compiled messages can be cached across
+requests. Each request owns its locale and subscriptions.
+
+[Next.js](../packages/next/README.md), [TanStack Start](../packages/tanstack-start/README.md)
+and [Nuxt](../packages/nuxt/README.md) read the locale from the route. Switching
+language preserves the other route parameters, query and fragment. Scope the
+catalog imports to the current page to keep unrelated messages out of its payload.
 
 `linguini-codegen-vite::VitePlan` owns physical message/semantic leaves and manifest generation.
 The host compiler supplies validated application usage and explicit runtime-helper descriptors;

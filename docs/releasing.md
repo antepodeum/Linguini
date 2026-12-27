@@ -9,7 +9,7 @@ verify, and attest archives without publishing them. Version tags and explicitly
 publication inputs use the same verified artifacts. Open VSX requires the repository's
 `OVSX_PAT`; npm publishing uses its configured trusted publisher and retains `--provenance`.
 
-The release job checks the complete inventory of fourteen npm archives and seven VSIX files,
+The release job checks the complete inventory of nineteen npm archives and seven VSIX files,
 verifies the VSIX SHA-256 sidecars, and creates `SHA256SUMS` for all archives. A pinned
 `actions/attest` step generates Sigstore build-provenance attestations for the archives and the
 checksum manifest. The `linguini-provenance` artifact contains that manifest and

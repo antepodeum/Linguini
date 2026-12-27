@@ -1,35 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fileURLToPath } from 'node:url';
-import { installAdapter } from '../../site/benchmark/workspace.mjs';
-import { runCompiler } from '../../site/scripts/compiler.mjs';
-
-const fixture = fileURLToPath(new URL('../fixtures/providers/', import.meta.url));
-
-function project(t, name, templateName, adapters) {
-  const dir = mkdtempSync(join(process.env.BLOOM ?? tmpdir(), 'linguini-' + name + '-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const template = templateName
-    ? join(process.env.BLOOM, 'apps-benchmark', templateName)
-    : fileURLToPath(new URL('../../packages/nuxt/', import.meta.url));
-  installAdapter(dir, template, adapters);
-  const pkg = JSON.parse(readFileSync(join(template, 'package.json')));
-  writeFileSync(join(dir, 'package.json'), JSON.stringify({ ...pkg, name: 'linguini-' + name }));
-  for (const file of ['linguini.toml', 'schema', 'locales', 'catalog.ts']) {
-    cpSync(join(fixture, file), join(dir, file), { recursive: true });
-  }
-  cpSync(join(fixture, name), dir, { recursive: true });
-  runCompiler(['build', '--no-bundler'], { cwd: dir });
-  return dir;
-}
+import { project } from './adapter-project.mjs';
 
 async function start(t, cwd, args) {
   const slot = createServer().listen(0, '127.0.0.1');
@@ -125,7 +102,7 @@ async function navigation(t, dir, origin, {
 }
 
 test('Next App Router renders server and client messages and navigates by locale', async t => {
-  const dir = project(t, 'next', 'nextjs-base-app', ['web', 'react', 'next']);
+  const dir = project(t, 'next');
   const next = 'node_modules/next/dist/bin/next';
   execFileSync(process.execPath, [next, 'build'], {
     cwd: dir, stdio: 'inherit', env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' },
@@ -143,7 +120,7 @@ test('Next App Router renders server and client messages and navigates by locale
 });
 
 test('TanStack Start loads the locale per request and navigates with the router', async t => {
-  const dir = project(t, 'tanstack', 'tanstack-start-react-base-app', ['web', 'react', 'tanstack-start']);
+  const dir = project(t, 'tanstack');
   const vite = 'node_modules/vite/bin/vite.js';
   execFileSync(process.execPath, [vite, 'build'], { cwd: dir, stdio: 'inherit' });
   execFileSync(join(dir, 'node_modules/.bin/tsc'), ['--noEmit'], { cwd: dir, stdio: 'inherit' });
@@ -153,7 +130,7 @@ test('TanStack Start loads the locale per request and navigates with the router'
 });
 
 test('Nuxt prepares only the current route and hydrates callable messages', async t => {
-  const dir = project(t, 'nuxt', null, ['web', 'vue', 'nuxt']);
+  const dir = project(t, 'nuxt');
   const env = { ...process.env, NUXT_TELEMETRY_DISABLED: '1' };
   const cli = join(dir, 'node_modules/.bin/nuxt');
   for (const command of ['typecheck', 'build']) {
