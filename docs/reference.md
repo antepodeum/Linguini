@@ -429,6 +429,13 @@ source maps and configured declarations. Use it when your app imports compiled m
 directly. It skips application scanning and removes previously generated Vite artifacts
 from the full output roots. Run a normal build before using the Linguini Vite plugin.
 
+Each top-level message namespace also has an independent loader under
+`catalogs/`. For a page using `shop`, import `shop.js` from that directory
+and pass its default export to [`createPageCatalog`](../packages/web/README.md#route-specific-catalogs).
+The language list follows the generated project. Calling
+`await catalog.prepareLinguini("fr")` imports the French shop module and
+its dependencies. Direct imports of `index.js` keep their existing behavior.
+
 `linguini build --emit-declaration-dir DIRECTORY` updates only `.d.ts` artifacts and their maps
 in an additional output root. It retains existing owned runtime artifacts there, removes stale
 owned declarations, and preserves unowned files. This lets a compiler integration prepare types

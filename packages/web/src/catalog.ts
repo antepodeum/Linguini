@@ -21,11 +21,46 @@ export interface LocaleStore<Locale extends string, Messages> {
   setLocale(locale: Locale): Promise<Locale>;
 }
 
+interface PageModules<Locale extends string, Messages> {
+  readonly baseLocale: NoInfer<Locale>;
+  readonly sources: Record<Locale, () => Promise<{ default: Messages }>>;
+}
+
+export interface PreparedCatalog<Locale extends string, Messages> extends RoutedCatalog<Locale, Messages> {
+  prepareLinguini(locale: Locale): Promise<Messages>;
+}
+
+/** Bind a generated namespace entry, with an optional projection for a shared component API. */
+export function createPageCatalog<Locale extends string, Messages extends object>(
+  page: PageModules<Locale, Messages>,
+): PreparedCatalog<Locale, Messages>;
+export function createPageCatalog<Locale extends string, Messages extends object, Selected extends object>(
+  page: PageModules<Locale, Messages>,
+  select: (messages: Messages) => Selected,
+): PreparedCatalog<Locale, Selected>;
+export function createPageCatalog<Locale extends string, Messages extends object, Selected extends object>(
+  { baseLocale, sources }: PageModules<Locale, Messages>,
+  select?: (messages: Messages) => Selected,
+) {
+  const loaders = Object.create(null) as Record<Locale, () => Promise<Messages | Selected>>;
+  for (const locale of Object.keys(sources) as Locale[]) {
+    loaders[locale] = async () => {
+      const { default: messages } = await sources[locale]();
+      const value = select ? select(messages) : messages;
+      if ("then" in value && typeof value.then === "function") {
+        throw new TypeError("Keep callable then messages inside their namespace");
+      }
+      return value;
+    };
+  }
+  return createCatalog(baseLocale, loaders);
+}
+
 /** Share only compiled modules. Create a separate store per request or mounted tree. */
 export function createCatalog<Locale extends string, Messages extends object>(
   baseLocale: NoInfer<Locale>,
   sources: Record<Locale, () => Messages | Promise<Messages>>,
-): RoutedCatalog<Locale, Messages> & { prepareLinguini(locale: Locale): Promise<Messages> } {
+): PreparedCatalog<Locale, Messages> {
   const loaded = new Map<Locale, Messages>();
   const pending = new Map<Locale, Promise<Messages>>();
 

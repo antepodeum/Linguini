@@ -1,6 +1,45 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createCatalog, createLocaleStore} from '../dist/catalog.js';
+import {createCatalog, createLocaleStore, createPageCatalog} from '../dist/catalog.js';
+
+test('a generated page exposes its own locales and only loads the selected namespace', async () => {
+  const calls = [];
+  const page = {
+    baseLocale: 'fr-CA',
+    sources: {
+      en: async () => { calls.push('en'); return { default: { shop: { title: 'Shop' } } }; },
+      'fr-CA': async () => {
+        calls.push('fr-CA');
+        if (calls.length === 1) throw Error('offline');
+        return { default: { shop: { title: 'Boutique' } } };
+      },
+    },
+  };
+  const catalog = createPageCatalog(page);
+  assert.equal(catalog.baseLocale, 'fr-CA');
+  assert.deepEqual(catalog.locales, ['en', 'fr-CA']);
+  await assert.rejects(catalog.prepareLinguini('__proto__'), RangeError);
+  assert.deepEqual(calls, []);
+  await assert.rejects(catalog.prepareLinguini('fr-CA'), /offline/);
+  const request = catalog.prepareLinguini('fr-CA');
+  assert.equal(request, catalog.prepareLinguini('fr-CA'));
+  assert.equal((await request).shop.title, 'Boutique');
+  assert.equal(createLocaleStore(catalog).getSnapshot().l.shop.title, 'Boutique');
+  assert.deepEqual(calls, ['fr-CA', 'fr-CA']);
+  const compact = createPageCatalog(page, messages => messages.shop);
+  assert.equal((await compact.prepareLinguini('en')).title, 'Shop');
+  assert.deepEqual(calls, ['fr-CA', 'fr-CA', 'en']);
+});
+
+test('a message named then cannot accidentally become the page promise callback', async () => {
+  const page = { baseLocale: 'en', sources: {
+    en: async () => ({ default: { group: { then: name => 'Hello ' + name } } }),
+  } };
+  const catalog = createPageCatalog(page);
+  assert.equal((await catalog.prepareLinguini('en')).group.then('Lee'), 'Hello Lee');
+  const unsafe = createPageCatalog(page, messages => messages.group);
+  await assert.rejects(unsafe.prepareLinguini('en'), /inside their namespace/);
+});
 
 test('route loaders share work, preserve functions and retry a failed switch', async () => {
   let loads = 0;

@@ -27,23 +27,26 @@ request; the SvelteKit adapter supplies this capability automatically.
 
 ## Route-specific catalogs
 
-A generated entry can be passed directly to a framework adapter. For a route that
-uses only one namespace, import the compiled namespace modules on demand.
+Run `linguini build --no-bundler` and import the namespace used by your page.
+The loader uses the project's base locale and includes every configured language.
 
 ```ts
-import { createCatalog, createLocaleStore } from "@antepodeum/linguini-web/catalog";
+import { createPageCatalog, createLocaleStore } from "@antepodeum/linguini-web/catalog";
+import page from "./generated/catalogs/shop.js";
 
-const shop = createCatalog("en", {
-  en: () => import("./generated/locales/en/shop.js").then(m => m.shop),
-  fr: () => import("./generated/locales/fr/shop.js").then(m => m.shop),
-});
+const shop = createPageCatalog(page);
 
 await shop.prepareLinguini("fr");
 const store = createLocaleStore(shop, "fr");
-console.log(store.getSnapshot().l.title);
+console.log(store.getSnapshot().l.shop.title);
 await store.setLocale("en");
 ```
 
 The catalog shares loaded modules and in-flight requests. Create the store inside
 each server request or application root. The current locale stays visible during
 loading. A failed switch rejects and leaves the previous messages available.
+
+Use `createPageCatalog(page, l => l.shop)` to expose the namespace's members
+directly. Keep the namespace if it has a function called `then`, which JavaScript
+would treat as a promise callback. Use `createCatalog(baseLocale, sources)`
+for custom loaders, including pages that compose several namespaces.
