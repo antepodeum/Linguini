@@ -1,6 +1,7 @@
 mod context;
 mod form_fields;
 mod formatting;
+mod placeholder;
 mod plural_hover;
 mod semantic;
 mod symbols;
@@ -26,7 +27,7 @@ use self::semantic::{
     SemanticKey,
 };
 use self::symbols::symbols;
-use self::tokens::{base_keywords, is_placeholder_context, prefix_at_boundary, tokens};
+use self::tokens::{base_keywords, prefix_at_boundary, tokens};
 
 const MAX_DOCUMENT_BYTES: usize = 4 * 1024 * 1024;
 const MAX_NESTING_DEPTH: usize = 256;
@@ -494,9 +495,13 @@ pub fn completion_candidates_with_workspace(
         return items.into_values().collect();
     }
 
-    if is_placeholder_context(&document.text, offset) {
-        for occurrence in occurrences(document) {
-            let candidate = completion_from_semantic_key(&occurrence.key);
+    if let Some(scope) = placeholder::at(document, offset) {
+        let database = scope.message.as_ref().map(|_| schema_database(&schemas));
+        let signature = database
+            .as_ref()
+            .and_then(|db| db.symbols().messages().get(scope.message.as_ref()?));
+        for key in scope.keys(signature.is_some()) {
+            let candidate = completion_from_semantic_key(key);
             if !matches!(
                 candidate.kind,
                 CompletionKind::Type | CompletionKind::EnumMember
@@ -504,17 +509,14 @@ pub fn completion_candidates_with_workspace(
                 insert(candidate);
             }
         }
-        if let Some(path) = locale_message_path_containing(document, offset) {
-            let database = schema_database(&schemas);
-            if let Some(message) = database.symbols().messages().get(&path) {
-                for parameter in message.parameters() {
-                    insert(CompletionCandidate {
-                        label: parameter.name().to_owned(),
-                        kind: CompletionKind::Variable,
-                        detail: Some(format!("parameter: {}", parameter.ty())),
-                        edit: None,
-                    });
-                }
+        if let Some(message) = signature {
+            for parameter in message.parameters() {
+                insert(CompletionCandidate {
+                    label: parameter.name().to_owned(),
+                    kind: CompletionKind::Variable,
+                    detail: Some(format!("parameter: {}", parameter.ty())),
+                    edit: None,
+                });
             }
         }
         return items.into_values().collect();
@@ -539,6 +541,9 @@ pub fn completion_candidates_with_workspace(
         insert(completion_from_symbol(symbol));
     }
     for occurrence in occurrences(document) {
+        if matches!(occurrence.key, SemanticKey::Parameter { .. }) {
+            continue;
+        }
         insert(completion_from_semantic_key(&occurrence.key));
     }
 
@@ -606,7 +611,7 @@ fn schema_type_context(document: &LinguiniDocument, offset: usize) -> bool {
 }
 
 fn locale_dispatch_key_context(document: &LinguiniDocument, offset: usize) -> bool {
-    if document.kind != SourceKind::Locale || is_placeholder_context(&document.text, offset) {
+    if document.kind != SourceKind::Locale {
         return false;
     }
     let before = prefix_at_boundary(&document.text, offset);
@@ -1002,8 +1007,7 @@ fn locale_message_name_at(document: &LinguiniDocument, offset: usize) -> Option<
     None
 }
 
-fn locale_message_path_containing(document: &LinguiniDocument, offset: usize) -> Option<String> {
-    let locale = parsed_locale(document)?.ast.as_ref()?;
+fn locale_message_path_containing(locale: &LocaleFile, offset: usize) -> Option<String> {
     for declaration in locale.declarations() {
         if let Some(path) = locale_declaration_message_containing(declaration, None, offset) {
             return Some(path);

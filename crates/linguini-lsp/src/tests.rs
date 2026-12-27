@@ -9,6 +9,7 @@ use linguini_syntax::SourceId;
 mod fallback_navigation;
 mod form_fields;
 mod formatting;
+mod placeholder;
 
 #[test]
 fn diagnostics_report_schema_parse_errors() {

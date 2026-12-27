@@ -26,17 +26,6 @@ pub(super) fn base_keywords(kind: SourceKind) -> Vec<String> {
     }
 }
 
-pub(super) fn is_placeholder_context(source: &str, offset: usize) -> bool {
-    let before = prefix_at_boundary(source, offset);
-    let Some(open) = before
-        .rfind('{')
-        .filter(|open| Some(*open) > before.rfind('}'))
-    else {
-        return false;
-    };
-    !before[open + 1..].contains(['\r', '\n'])
-}
-
 pub(super) fn prefix_at_boundary(source: &str, offset: usize) -> &str {
     let mut boundary = offset.min(source.len());
     while !source.is_char_boundary(boundary) {
