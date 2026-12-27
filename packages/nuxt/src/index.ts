@@ -1,4 +1,4 @@
-import { addRouteMiddleware, createError, useHead, useRouter } from "nuxt/app";
+import { addRouteMiddleware, createError, useHead, useRoute, useRouter } from "nuxt/app";
 import type { Plugin } from "nuxt/app";
 import { computed } from "vue";
 import { createVueLinguini } from "@antepodeum/linguini-vue";
@@ -44,16 +44,20 @@ export function createNuxtLinguini<Locale extends string, Messages>(
       to.meta[key] = { locale, l, setLocale } satisfies Value;
     }, { global: true });
 
-    const active = computed(() => current.value.meta[key] as Value | undefined);
+    const active = useRoute();
     useHead(() => {
-      const locale = active.value?.locale;
+      const locale = (active.meta[key] as Value | undefined)?.locale;
       return locale ? { htmlAttrs: { lang: locale, dir: options.direction?.(locale) } } : {};
     });
-    installLinguini(app.vueApp, computed(() => {
-      const value = active.value;
-      if (!value) throw new Error(`useLinguini requires a [${param}] route`);
-      return value;
-    }));
+    installLinguini(app.vueApp, () => {
+      // Nuxt keeps the outgoing page mounted while the incoming page resolves.
+      const route = useRoute();
+      return computed(() => {
+        const value = route.meta[key] as Value | undefined;
+        if (!value) throw new Error(`useLinguini requires a [${param}] route`);
+        return value;
+      });
+    });
   };
 
   return { plugin, useLinguini };

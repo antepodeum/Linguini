@@ -5,7 +5,8 @@ import type { Catalog, LocaleStore, Translation } from "@antepodeum/linguini-web
 
 export function createVueLinguini<Locale extends string, Messages>(catalog: Catalog<Locale, Messages>) {
   type State = Readonly<ShallowRef<Translation<Locale, Messages>>>;
-  const key: InjectionKey<State> = Symbol("Linguini");
+  type Binding = State | (() => State);
+  const key: InjectionKey<Binding> = Symbol("Linguini");
 
   function provideLinguini(
     source: MaybeRefOrGetter<Locale | LocaleStore<Locale, Messages>> = catalog.baseLocale,
@@ -24,10 +25,11 @@ export function createVueLinguini<Locale extends string, Messages>(catalog: Cata
   function useLinguini(): State {
     const state = inject(key);
     if (!state) throw new Error("useLinguini requires provideLinguini in an ancestor");
-    return state;
+    return typeof state === "function" ? state() : state;
   }
 
-  function installLinguini(app: App, state: State) {
+  /** A factory resolves page-scoped injections in the consuming component's setup. */
+  function installLinguini(app: App, state: Binding) {
     app.provide(key, state);
   }
 

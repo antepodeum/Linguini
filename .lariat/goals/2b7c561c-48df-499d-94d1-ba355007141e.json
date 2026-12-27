@@ -1,0 +1,69 @@
+{
+  "id": "2b7c561c-48df-499d-94d1-ba355007141e",
+  "title": "Verify Nuxt transitions across catalog boundaries",
+  "acceptance": "Verify same-locale page changes and unlocalized route transitions in actual production Nuxt. Fix any issues, keep tests and verify the packed app including existing behavior.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "e950a425-e782-4b06-80e8-e6fc83559c41",
+  "scope": {
+    "requirements": {
+      "crossroute": {
+        "id": "crossroute",
+        "acceptance": "Use real client links, delayed setup and DOM observation to verify page and language stay paired when leaving and returning across two distinct catalogs. Confirm correct initial payload and newly loaded translations, no full reload, hydration warnings or stale text.",
+        "task": "crossroute"
+      },
+      "nucomplete": {
+        "id": "nucomplete",
+        "acceptance": "Repeat both paths on the final code with the packed production adapter, Vue typecheck, concurrent requests, rejection of unsupported locales, locale switch, nested parameters, query, fragment and history across English and French.",
+        "task": "nucomplete"
+      },
+      "unlocalized": {
+        "id": "unlocalized",
+        "acceptance": "Verify direct requests and client navigation to and from an unlocalized route work, including no language error during teardown, a usable destination and correct state after returning.",
+        "task": "unlocalized"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "crossroute",
+      "title": "Visit two localized pages in the same language",
+      "check": "Use real client links, delayed setup and DOM observation to verify page and language stay paired when leaving and returning across two distinct catalogs. Confirm correct initial payload and newly loaded translations, no full reload, hydration warnings or stale text."
+    },
+    {
+      "id": "unlocalized",
+      "title": "Leave localized routes for a page without a locale",
+      "check": "Verify direct requests and client navigation to and from an unlocalized route work, including no language error during teardown, a usable destination and correct state after returning."
+    },
+    {
+      "id": "nucomplete",
+      "title": "Confirm the final Nuxt integration",
+      "check": "Repeat both paths on the final code with the packed production adapter, Vue typecheck, concurrent requests, rejection of unsupported locales, locale switch, nested parameters, query, fragment and history across English and French.",
+      "after": [
+        "crossroute",
+        "unlocalized"
+      ]
+    }
+  ],
+  "results": {
+    "crossroute": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nucomplete": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "unlocalized": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

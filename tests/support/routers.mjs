@@ -32,6 +32,29 @@ async function start(t, cwd, args) {
   throw new Error('Production server failed to start');
 }
 
+async function launchBrowser(t, dir) {
+  const runner = createRequire(join(dir, 'package.json')).resolve('@playwright/test');
+  const { chromium } = createRequire(runner)('playwright');
+  const browser = await chromium.launch({ headless: true });
+  t.after(() => browser.close());
+  return browser;
+}
+
+async function openPage(browser) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(7500);
+  const errors = [];
+  const payloads = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => {
+    if (['error', 'warning'].includes(m.type()) && !m.text().includes('favicon')) errors.push(m.text());
+  });
+  page.on('response', r => {
+    if (r.request().resourceType() === 'script') payloads.push(r.text());
+  });
+  return { page, errors, payloads };
+}
+
 async function navigation(t, dir, origin, {
   path = '', words = { en: 'Hello', fr: 'Bonjour' }, absent, direction,
 } = {}) {
@@ -50,22 +73,9 @@ async function navigation(t, dir, origin, {
     assert.doesNotMatch(html, /HIDDEN_EN|HIDDEN_FR/);
   }
   assert.equal((await fetch(origin + '/de')).status, 404);
-  const runner = createRequire(join(dir, 'package.json')).resolve('@playwright/test');
-  const { chromium } = createRequire(runner)('playwright');
-  const browser = await chromium.launch({ headless: true });
-  t.after(() => browser.close());
+  const browser = await launchBrowser(t, dir);
   for (const locale of locales) {
-    const page = await browser.newPage();
-    page.setDefaultTimeout(7500);
-    const errors = [];
-    const payloads = [];
-    page.on('pageerror', e => errors.push(e.message));
-    page.on('console', m => {
-      if (['error', 'warning'].includes(m.type()) && !m.text().includes('favicon')) errors.push(m.text());
-    });
-    page.on('response', r => {
-      if (r.request().resourceType() === 'script') payloads.push(r.text());
-    });
+    const { page, errors, payloads } = await openPage(browser);
     await page.addInitScript(() => {
       const observer = new MutationObserver(() => {
         const button = document.querySelector("button");
@@ -137,8 +147,55 @@ test('Nuxt prepares only the current route and hydrates callable messages', asyn
     execFileSync(cli, [command], { cwd: dir, stdio: 'inherit', env });
   }
   const origin = await start(t, dir, ['.output/server/index.mjs']);
+  await nuxtTransitions(t, dir, origin);
   await navigation(t, dir, origin, { absent: /Product |Produit /, direction: 'ltr' });
   await navigation(t, dir, origin, {
     path: '/products/Ada', words: { en: 'Product', fr: 'Produit' }, absent: /Hello |Bonjour /, direction: 'ltr',
   });
 });
+
+async function nuxtTransitions(t, dir, origin) {
+  const browser = await launchBrowser(t, dir);
+  async function visit(t, path) {
+    const { page, errors, payloads } = await openPage(browser);
+    t.after(() => page.close());
+    await page.goto(origin + path, { waitUntil: 'networkidle' });
+    const main = page.locator('main p');
+    const start = await page.evaluate(() => performance.timeOrigin);
+    const follow = name => page.getByRole('link', { name, exact: true }).press('Enter');
+    const verify = async () => {
+      assert.equal(await page.evaluate(() => performance.timeOrigin), start);
+      assert.deepEqual(errors, []);
+    };
+    return { page, main, follow, payloads, verify };
+  }
+
+  await t.test('the outgoing page keeps its own messages until the new page is ready', async t => {
+    const { page, main, follow, payloads, verify } = await visit(t, '/fr');
+    assert.equal(await main.innerText(), 'Bonjour Ada');
+    assert.doesNotMatch((await Promise.all(payloads.splice(0))).join(''), /Product |Produit /);
+    await follow('Product');
+    await page.waitForSelector('html[data-pending=product]');
+    assert.equal(await main.innerText(), 'Bonjour Ada');
+    await page.evaluate(() => window.dispatchEvent(new Event('show-product')));
+    await page.getByText('Produit Ada', { exact: true }).first().waitFor();
+    const loaded = (await Promise.all(payloads)).join('');
+    assert.match(loaded, /Produit /);
+    assert.doesNotMatch(loaded, /Product /);
+    await follow('Home');
+    await page.getByText('Bonjour Ada', { exact: true }).first().waitFor();
+    await verify();
+  });
+
+  await t.test('unlocalized pages work on direct visits and client transitions', async t => {
+    const response = await fetch(origin + '/plain');
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /<p>Plain page<\/p>/);
+    const { page, follow, verify } = await visit(t, '/en');
+    await follow('Plain');
+    await page.getByText('Plain page', { exact: true }).waitFor();
+    await follow('Home');
+    await page.getByText('Bonjour Ada', { exact: true }).first().waitFor();
+    await verify();
+  });
+}
