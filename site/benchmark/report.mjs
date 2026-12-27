@@ -66,7 +66,7 @@ const rows = inventory.map(({ name, mode, path }) => {
   let version = read(directory + '/rendering-en.json').packages[id] ?? global.version;
   if (id === 'linguini') {
     const versions = read(directory + '/components-size.json').packages;
-    version = versions['@antepodeum/linguini-' + (host === 'svelte' ? 'svelte' : 'web')];
+    version = versions['@antepodeum/linguini-' + (runtime === 'svelte' ? 'svelte' : 'web')];
     assert.equal(data.components.count, componentCount, name);
     assert.equal(failed, false, name);
     assert.ok(version && values.every(value => value !== null), name);

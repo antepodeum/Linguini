@@ -33,8 +33,8 @@ git -C "$BLOOM" checkout --quiet --detach "$revision"
   "apps-benchmark/$framework-base-app/node_modules/.bin/playwright" install --only-shell chromium
 )
 node component-probe.mjs
-if [[ $host == svelte ]]; then
-  node prepare.mjs
+if [[ $host == svelte || $host == svelte-page ]]; then
+  node prepare.mjs "$host"
 elif [[ $host == react-page ]]; then
   node prepare-host.mjs react-page
 else

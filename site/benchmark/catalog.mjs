@@ -33,6 +33,28 @@ export function readCatalogs(folder) {
   return { inputs, keys };
 }
 
+export function scopeKeys(keys, sources, { bareNotFound = false } = {}) {
+  const groups = {};
+  for (const page of [...pages, 'not_found']) {
+    const used = new Set();
+    const usesBanner = [...sources].some(([file, code]) =>
+      file.startsWith('components/pages/' + page + '/') && code.includes('<MockBanner'));
+    for (const [file, code] of sources) {
+      if (bareNotFound && page === 'not_found' && !file.startsWith('pages/NotFound')) continue;
+      if (file.startsWith('components/pages/') && !file.startsWith('components/pages/' + page + '/')) continue;
+      if (file.startsWith('pages/NotFound') && page !== 'not_found') continue;
+      if (file.startsWith('components/MockBanner') && !usesBanner) continue;
+      for (const match of code.matchAll(/\bl\.(\w+)/g)) used.add(match[1]);
+      if (code.includes('faq_list_q${i}')) {
+        for (let i = 1; i <= 8; i++) for (const k of ['q', 'a']) used.add('faq_list_' + k + i);
+      }
+    }
+    groups[page] = keys.filter(key => used.has(identifier(key)));
+    assert.ok(groups[page].length > 0 && groups[page].length < keys.length, page);
+  }
+  return groups;
+}
+
 const parameter = value => value.match(/\{(\w+)\}/)?.[1];
 
 export async function compileCatalogs(dir, {inputs}, groups) {

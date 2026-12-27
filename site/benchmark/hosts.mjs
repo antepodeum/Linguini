@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 export const hosts = {
   svelte: ['vite-svelte', 'svelte'],
+  'svelte-page': ['vite-svelte', 'svelte'],
   react: ['vite-react', 'react'],
   'react-page': ['vite-react', 'react'],
   vue: ['vite-vue', 'vue'],
@@ -14,11 +15,11 @@ export const hosts = {
 
 export const modes = ['static', 'dynamic', 'scoped-static', 'scoped-dynamic'];
 
-// The pinned React comparison has no route-scoped peers. Keep the extra
+// The pinned React and Svelte comparison has no route-scoped peers. Keep the extra
 // experiment independent even if both sets of apps share a checkout.
 export function modesFor(host) {
-  if (host === 'react-page') return ['scoped-dynamic'];
-  if (host === 'react') return ['static', 'dynamic'];
+  if (host === 'react-page' || host === 'svelte-page') return ['scoped-dynamic'];
+  if (host === 'react' || host === 'svelte') return ['static', 'dynamic'];
   return modes;
 }
 

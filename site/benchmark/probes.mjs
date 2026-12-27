@@ -1,5 +1,16 @@
 export function probes({host, put, read}, mode) {
   const example = `const catalog = {baseLocale: "en", createLinguini: () => ({ home: "Home" })};`;
+  if (host === 'svelte') {
+    put('scripts/EmptyComponent.svelte', `<script lang="ts">
+  import { createSvelteLinguini } from "@antepodeum/linguini-svelte";
+  ${example}
+  const { provideLinguini } = createSvelteLinguini(catalog);
+  const current = provideLinguini();
+</script>
+{current.l.home}
+`);
+    return;
+  }
   if (host === 'vue') {
     put('scripts/Wrapper.vue', `<script setup lang="ts">
 import { provideLinguini } from "../src/bindings";

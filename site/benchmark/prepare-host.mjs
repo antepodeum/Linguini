@@ -4,34 +4,13 @@ import { probes } from './probes.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { catalogSource, compileCatalogs, identifier, pages, readCatalogs } from './catalog.mjs';
+import { catalogSource, compileCatalogs, readCatalogs, scopeKeys } from './catalog.mjs';
 import { installAdapter } from './workspace.mjs';
 import { linkVite } from './vite-app.mjs';
 import { modesFor } from './hosts.mjs';
 
 const root = join(process.env.BLOOM, 'apps-benchmark');
 const version = JSON.parse(readFileSync(new URL('../../packages/web/package.json', import.meta.url))).version;
-
-function scopeKeys(keys, sources) {
-  const groups = {};
-  for (const page of [...pages, 'not_found']) {
-    const used = new Set();
-    const usesBanner = [...sources].some(([file, code]) =>
-      file.startsWith('components/pages/' + page + '/') && code.includes('<MockBanner'));
-    for (const [file, code] of sources) {
-      if (file.startsWith('components/pages/') && !file.startsWith('components/pages/' + page + '/')) continue;
-      if (file.startsWith('pages/NotFound') && page !== 'not_found') continue;
-      if (file.startsWith('components/MockBanner') && !usesBanner) continue;
-      for (const match of code.matchAll(/\bl\.(\w+)/g)) used.add(match[1]);
-      if (code.includes('faq_list_q${i}')) {
-        for (let i = 1; i <= 8; i++) for (const k of ['q', 'a']) used.add('faq_list_' + k + i);
-      }
-    }
-    groups[page] = keys.filter(key => used.has(identifier(key)));
-    assert.ok(groups[page].length > 0 && groups[page].length < keys.length, page);
-  }
-  return groups;
-}
 
 function copyApp(framework, mode, templateName, adapters) {
   const template = join(root, framework + '-static', templateName);

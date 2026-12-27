@@ -3,6 +3,8 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'nod
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runCompiler } from '../scripts/compiler.mjs';
+import { modesFor } from './hosts.mjs';
+import { preparePage } from './svelte-page.mjs';
 import { installAdapter } from './workspace.mjs';
 
 const root = resolve(process.env.BLOOM, 'apps-benchmark');
@@ -57,7 +59,8 @@ function catalogs(dir) {
   return locales;
 }
 
-for (const strategy of ['static', 'dynamic']) {
+for (const strategy of modesFor(process.argv[2] ?? 'svelte')) {
+  const scoped = strategy === 'scoped-dynamic';
   const category = 'vite-svelte-' + strategy;
   const dir = join(root, category, 'linguini-app');
   mkdirSync(dir, { recursive: true });
@@ -78,10 +81,15 @@ for (const strategy of ['static', 'dynamic']) {
   delete pkg.devDependencies['@inlang/plugin-message-format'];
   delete pkg.devDependencies['@inlang/paraglide-vite'];
   pkg.dependencies['@antepodeum/linguini-svelte'] = version;
+  if (scoped) {
+    pkg.dependencies['@antepodeum/linguini-web'] = version;
+    pkg.scripts['test:content'] += ' navigation.test.ts';
+  }
   put('package.json', JSON.stringify(pkg, null, 2));
   installAdapter(dir, template, ['svelte', 'web']);
-  put('vite.config.ts', 'import linguini from ' + JSON.stringify(join(packageRoot, 'dist/vite.js')) + ';\n' +
-    read(join(root, 'vite-svelte-static/svelte-i18n-app/vite.config.ts'))
+  const vite = read(join(root, 'vite-svelte-static/svelte-i18n-app/vite.config.ts'));
+  put('vite.config.ts', scoped ? vite : 'import linguini from ' + JSON.stringify(join(packageRoot, 'dist/vite.js')) + ';\n' +
+    vite
       .replace('tailwindcss(), svelte()', `tailwindcss(), linguini({
     buildOnStart: false,
     localeGroup(source) {
@@ -91,12 +99,22 @@ for (const strategy of ['static', 'dynamic']) {
       if (source.startsWith('src/components/pages/')) return source.split('/')[3];
     }
   }), svelte()`));
+  const sources = new Map();
   for (const file of readdirSync(join(dir, 'src'), { recursive: true })) {
     if (!file.endsWith('.svelte')) continue;
     const source = component(read(join(dir, 'src', file)));
     assert.doesNotMatch(source, /paraglide|\bm\[|\bm\./i);
-    put(join('src', file), source);
+    sources.set(file.replaceAll('\\', '/'), source);
   }
+  for (const script of ['pages.test.ts', 'reactivity.test.ts', 'rendering.test.ts',
+    'scripts/measure-svelte-components.ts', 'scripts/measure-lib-size.ts']) {
+    put(script, read(join(template, script)).replaceAll('vite-svelte-static', category));
+  }
+  if (scoped) {
+    await preparePage({ dir, template, put, sources });
+    continue;
+  }
+  for (const [file, source] of sources) put(join('src', file), source);
   const main = read(join(template, 'src/main.ts'));
   put('src/main.ts', 'import "./language";\n' + main);
   put('src/language.ts', `import { initializeCurrentLocale, setLocale } from "$linguini/svelte-locale.svelte.js";
@@ -110,10 +128,6 @@ pathname.subscribe(path => {
   previous = locale;
 });
 `);
-  for (const script of ['pages.test.ts', 'reactivity.test.ts', 'rendering.test.ts',
-    'scripts/measure-svelte-components.ts', 'scripts/measure-lib-size.ts']) {
-    put(script, read(join(template, script)).replaceAll('vite-svelte-static', category));
-  }
   put('scripts/EmptyComponent.svelte', `<script lang="ts">
   import { l } from "$linguini";
 </script>

@@ -6,6 +6,7 @@ import { compare, reports } from '../src/lib/benchmarks/report.ts';
 import { checkSamples } from '../benchmark/samples.mjs';
 import { pages } from '../benchmark/catalog.mjs';
 import { libraryId, modesFor } from '../benchmark/hosts.mjs';
+import { probes } from '../benchmark/probes.mjs';
 
 const initial = { host: 'svelte', commit: 'abc', rows: [] };
 
@@ -39,10 +40,20 @@ test('the six published reports cover every strategy and have distinct identitie
   assert.equal(revisions.size, 1);
 });
 
-test('the supplemental React workload stays outside the pinned comparison', () => {
+test('supplemental React and Svelte workloads stay outside the pinned comparison', () => {
   assert.deepEqual(modesFor('react'), ['static', 'dynamic']);
   assert.deepEqual(modesFor('react-page'), ['scoped-dynamic']);
+  assert.deepEqual(modesFor('svelte-page'), ['scoped-dynamic']);
+  assert.deepEqual(modesFor('svelte'), ['static', 'dynamic']);
   assert.deepEqual(modesFor('vue'), ['static', 'dynamic', 'scoped-static', 'scoped-dynamic']);
+});
+
+test('the empty Svelte probe exercises the provider without bundling application catalogs', () => {
+  const files = new Map();
+  probes({ host: 'svelte', put: (file, code) => files.set(file, code) }, 'scoped-dynamic');
+  const source = files.get('scripts/EmptyComponent.svelte');
+  assert.match(source, /provideLinguini\(\)/);
+  assert.deepEqual([...source.matchAll(/from "([^"]+)"/g)].map(m => m[1]), ['@antepodeum/linguini-svelte']);
 });
 
 test('unavailable builds keep the same library identities as measured categories', () => {
