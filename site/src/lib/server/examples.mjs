@@ -33,30 +33,25 @@ form SizeWord(Size) {
 
 checkout = {count} {SizeWord(size)} {fruit.nom(count)}, {total}`;
 
-const sveltekitExample = `<script lang="ts">
-  import { l, setLocale, locales } from '$linguini';
-</script>
+const consumer = `import { createPageCatalog } from
+  '@antepodeum/linguini-web/catalog';
+import main from './generated/catalogs/main.js';
+import type { Locale } from './generated/locale.js';
 
-<p>
-  {l.main.checkout({
+const catalog = createPageCatalog(main);
+
+export async function cart(locale: Locale) {
+  const l = await catalog.prepareLinguini(locale);
+  return l.main.checkout({
     count: 3,
     fruit: "apple",
     size: "big",
     total: 1234
-  })}
-</p>
-
-{#each locales as locale (locale)}
-  <button
-    type="button"
-    onclick={() => setLocale(locale)}
-  >
-    {locale}
-  </button>
-{/each}`;
+  });
+}`;
 
 export const examples = {
   schema: { source: schemaExample, language: 'linguini-schema' },
   locale: { source: localeExample, language: 'linguini-locale' },
-  sveltekit: { source: sveltekitExample, language: 'svelte' }
+  consumer: { source: consumer, language: 'typescript' }
 };

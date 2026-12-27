@@ -44,7 +44,7 @@ hero {
   eyebrow = 面向产品团队的类型化本地化
   title = Linguini
   tagline = 编译时类型安全的国际化。
-  copy = 按每种语言的语法编写译文。Linguini 将译文编译成类型安全的函数。SvelteKit 只加载当前页面需要的消息。
+  copy = 按每种语言的语法编写译文。Linguini 将译文编译成带类型的函数，每个页面都可以只加载需要的消息。
   term = /lɪŋˈɡwiːni/
   term_kind = 名词
   term_hint = 细长扁平的意式面
@@ -62,8 +62,8 @@ codegen {
   intro = Linguini 分析 .lgs 契约与 .lgl 语言逻辑，再编译消息模块，包含专用的 CLDR 格式化代码和复数选择器。
   ts_title = JavaScript + .d.ts
   ts_desc = 生成适用于严格 TypeScript 的 ESM 和 .d.ts；Vite 为每个页面选择其使用的消息及依赖。
-  svelte_title = Svelte 5 + SvelteKit
-  svelte_desc = 可复用的 Svelte 状态与 SvelteKit 请求钩子；路由和持久化策略在应用代码中配置。
+  adapters_title = 框架适配器
+  adapters_desc = 客户端组件和服务端共用消息类型。应用负责路由和语言偏好设置。
   planned_title = 计划中的目标
   planned_intro = 路线图刻意保持宽广：Linguini 计划支持所有实用的 runtime、语言和 Web 框架。
   rust = Rust
@@ -77,14 +77,9 @@ codegen {
 }
 
 web {
-  kicker = SvelteKit
-  title = 无需手写 i18n 粘合代码的本地化 SvelteKit
-  intro = Write normal SvelteKit routes and generated message calls. Linguini keeps the active locale and updates messages reactively. Generated message signatures let TypeScript report invalid arguments when the app runs type checking.
-  routing = 使用普通站内链接；SvelteKit 运行时适配器负责处理本地化 URL。
-  cookie = 通过应用代码中的运行时策略配置 cookie 和浏览器存储。
-  fallback = 构建时按消息解析缺失翻译的回退。
-  reactivity = 切换语言时，先准备所需消息，再更新响应式界面。
-  links = 不需要本地化的链接可以保留原始 URL。
+  kicker = 框架
+  title = 一个购物车，八种集成方式
+  intro = 选择框架，查看组件如何显示订单总额。接入指南介绍如何配置提供器，并在渲染前加载消息。
 }
 
 playground {
@@ -100,8 +95,6 @@ playground {
   size_big_label = 大
   amount_label = 金额
   date_label = 日期
-  localized_path_label = 本地化路由
-  cookie_label = Cookie
   route_label = 路由前缀
   sentence = 已配送 {count} 个 {SizeWord(size)} {fruit.nom(count)}。总计 {amount @currency(code = "CNY")}；日期 {date}.
   cart_summary = 购物车中有 {count} 个 {fruit.nom(count)}

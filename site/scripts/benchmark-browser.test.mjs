@@ -171,3 +171,30 @@ test('each framework exposes only its measured modes and ranks verified results'
     }
   }
 });
+
+test('each integration shows its own consumer, adapter and setup guide', async context => {
+  const { page, origin } = await openBenchmarks(context);
+  const { integrations } = await import('../src/lib/integrations.ts');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(origin + '/en/', { waitUntil: 'networkidle' });
+  const guide = page.locator('#web');
+  assert.equal(await guide.locator('[data-host]').count(), 8);
+  for (const width of [1440, 760, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [id, example] of Object.entries(integrations)) {
+      const button = guide.locator('[data-host="' + id + '"]');
+      await button.press('Enter');
+      assert.equal(await button.getAttribute('aria-pressed'), 'true');
+      assert.equal(await button.evaluate(el => el === document.activeElement), true);
+      assert.equal(await button.locator('svg, img').count(), 1);
+      const code = guide.locator('pre');
+      assert.equal(await code.textContent(), example.source);
+      assert.equal(await code.evaluate(el => el.scrollWidth <= el.clientWidth), true, id + ' at ' + width);
+      const link = await guide.locator('.guide').getAttribute('href');
+      const path = id === 'sveltekit' ? 'docs/web-sveltekit.md' : 'packages/' + example.adapter + '/README.md';
+      assert.ok(link.endsWith('/' + path));
+      assert.ok(await readFile('../' + path, 'utf8'));
+      assert.ok((await guide.locator('.binding').textContent()).includes(example.setup));
+    }
+  }
+});

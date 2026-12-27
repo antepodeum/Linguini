@@ -47,7 +47,7 @@ hero {
   eyebrow = Typed localization for product teams
   title = Linguini
   tagline = Type-safe i18n, compiled.
-  copy = Write translations in their own grammar. Linguini compiles them into typed functions. SvelteKit loads just the messages your page uses.
+  copy = Write translations in the grammar of each language. Linguini compiles them into typed functions and lets each page load just the messages it uses.
   term = /lɪŋˈɡwiːni/
   term_kind = NOUN
   term_hint = long, narrow ribbons of pasta
@@ -65,8 +65,8 @@ codegen {
   intro = Linguini analyzes .lgs contracts and .lgl locale logic, then compiles message modules with specialized CLDR formatters and plural selectors.
   ts_title = JavaScript + .d.ts
   ts_desc = Generated ESM and .d.ts for strict TypeScript; Vite selects each page's used messages and dependencies.
-  svelte_title = Svelte 5 + SvelteKit
-  svelte_desc = Reusable Svelte state and SvelteKit request hooks; routing and persistence are configured in application code.
+  adapters_title = Framework adapters
+  adapters_desc = Use the same message types in client components and on the server. Your application controls routing and language preferences.
   planned_title = Planned targets
   planned_intro = The roadmap is intentionally broad: Linguini is planned to reach every practical runtime, language, and web framework.
   rust = Rust
@@ -80,14 +80,9 @@ codegen {
 }
 
 web {
-  kicker = SvelteKit
-  title = Ship localized SvelteKit without handwritten i18n wiring
-  intro = Write normal SvelteKit routes and generated message calls. Linguini keeps the active locale and updates messages reactively. Generated message signatures let TypeScript report invalid arguments when the app runs type checking.
-  routing = Use ordinary internal links; the SvelteKit runtime adapter handles localized URLs.
-  cookie = Configure cookies and browser storage through application-owned runtime policy.
-  fallback = Missing translations resolve per message during builds.
-  reactivity = Locale changes prepare the required messages before updating reactive UI.
-  links = Individual links can keep their original URL when localization is not wanted.
+  kicker = Frameworks
+  title = One checkout, eight integrations
+  intro = Choose a framework to see the same checkout message in a component. The setup guide shows how to connect the provider and load messages before rendering.
 }
 
 playground {
@@ -103,8 +98,6 @@ playground {
   size_big_label = full-size
   amount_label = Amount
   date_label = Date
-  localized_path_label = Localized route
-  cookie_label = Cookie
   route_label = Route prefix
   sentence = Delivered {count} {SizeWord(size)} {fruit.nom(count)}. Total {amount}; ship date {date}.
   cart_summary = {fn(fruit, Plural(count)) {

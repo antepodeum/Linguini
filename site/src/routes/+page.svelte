@@ -2,6 +2,7 @@
   import { base } from '$app/paths';
   import { ArrowRight, ArrowUpRight, ChevronDown, Minus, Plus } from '@lucide/svelte';
   import { codegenIntroduction } from '$lib/chunk-lab-copy.js';
+  import Integrations from '$lib/components/Integrations.svelte';
   import Benchmark from '$lib/components/Benchmark.svelte';
   import Button from '$lib/components/button.svelte';
   import CodeBlock from '$lib/components/code-block.svelte';
@@ -16,7 +17,7 @@
 
   const repo = 'https://github.com/antepodeum/Linguini';
   const docs = repo + '/blob/dev/docs/';
-  const files = { schema: 'main.lgs', locale: 'en.lgl', sveltekit: '+page.svelte' };
+  const files = { schema: 'main.lgs', locale: 'en.lgl', consumer: 'cart.ts' };
   let file = $state<keyof typeof files>('schema');
   let quantity = $state<number | undefined>(3);
   let count = $derived(Math.trunc(Math.max(0, Math.min(999, quantity ?? 0))));
@@ -45,7 +46,7 @@
   <nav>
     <a href="#codegen">{l.main.site.how}</a>
     <a href="#benchmarks">{l.main.site.benchmarks}</a>
-    <a href="#web">SvelteKit</a>
+    <a href="#web">{l.main.web.kicker}</a>
   </nav>
   <div class="tools">
     <a href={repo}>GitHub <ArrowUpRight size={16}/></a>
@@ -111,8 +112,8 @@
       <p>{codegenIntroduction()}</p>
       <h3>{l.main.codegen.ts_title}</h3>
       <p>{l.main.codegen.ts_desc}</p>
-      <h3>{l.main.codegen.svelte_title}</h3>
-      <p>{l.main.codegen.svelte_desc}</p>
+      <h3>{l.main.codegen.adapters_title}</h3>
+      <p>{l.main.codegen.adapters_desc}</p>
       <h3>{l.main.codegen.planned_title}</h3>
       <p>Rust · Kotlin · Swift · Go · Python · C#</p>
     </div>
@@ -158,27 +159,7 @@
     </div>
   </section>
 
-  <section id="web" class="split">
-    <div>
-      <div class="caption">{l.main.web.kicker}</div>
-      <h2>{l.main.web.title}</h2>
-      <a class="guide" href={docs + 'web-sveltekit.md'}>{l.main.hero.primary_cta} <ArrowUpRight size={17}/></a>
-    </div>
-    <div>
-      <p>{l.main.web.intro}</p>
-      <ul>
-        <li>{l.main.web.routing}</li>
-        <li>{l.main.web.cookie}</li>
-        <li>{l.main.web.fallback}</li>
-        <li>{l.main.web.reactivity}</li>
-        <li>{l.main.web.links}</li>
-      </ul>
-      <div class="metadata">
-        <span>{l.main.playground.localized_path_label} <code>{linguini.localizeHref('/')}</code></span>
-        <span>{l.main.playground.cookie_label} <code>LINGUINI_SITE_LOCALE={linguini.locale}</code></span>
-      </div>
-    </div>
-  </section>
+  <Integrations {repo} />
 </main>
 
 <footer class="frame">

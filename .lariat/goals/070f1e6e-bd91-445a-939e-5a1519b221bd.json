@@ -1,0 +1,96 @@
+{
+  "id": "070f1e6e-bd91-445a-939e-5a1519b221bd",
+  "title": "Expose every supported framework on the homepage",
+  "acceptance": "Correct the Svelte-only presentation and show first-class framework-specific hooks, usage and framework icons throughout the site.",
+  "initiative": "Developer experience",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "94d5eccc-6675-4311-807c-244a2b855b94",
+  "scope": {
+    "requirements": {
+      "frameworkdocs": {
+        "id": "frameworkdocs",
+        "acceptance": "Provide accurate, runnable consumer examples and paths to the provider and SSR instructions for all eight integrations. Verify examples against actual implementation. Surface the full scope in all nine locales.",
+        "task": "frameworkdocs"
+      },
+      "scopehooks": {
+        "id": "scopehooks",
+        "acceptance": "Check current homepage explanations, localized copy, setup docs, real API and supported hooks for all eight frameworks. Capture before renders.",
+        "task": "scopehooks"
+      },
+      "sitefinish": {
+        "id": "sitefinish",
+        "acceptance": "Verify SSR, behavior across languages, all hosts, examples, focus, layout at desktop, narrow and mobile, reduced motion and review actual renders independently.",
+        "task": "sitefinish"
+      },
+      "switcher": {
+        "id": "switcher",
+        "acceptance": "Make all eight choices recognizable by logo and name in integration examples and benchmark controls, with keyboard selection, responsive behavior and legible contrast.",
+        "task": "switcher"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "scopehooks",
+      "title": "Inventory integration APIs and site",
+      "check": "Check current homepage explanations, localized copy, setup docs, real API and supported hooks for all eight frameworks. Capture before renders."
+    },
+    {
+      "id": "frameworkdocs",
+      "title": "Teach all supported integrations",
+      "check": "Provide accurate, runnable consumer examples and paths to the provider and SSR instructions for all eight integrations. Verify examples against actual implementation. Surface the full scope in all nine locales.",
+      "after": [
+        "scopehooks"
+      ]
+    },
+    {
+      "id": "switcher",
+      "title": "Framework selection and icons",
+      "check": "Make all eight choices recognizable by logo and name in integration examples and benchmark controls, with keyboard selection, responsive behavior and legible contrast.",
+      "after": [
+        "scopehooks"
+      ],
+      "requires": [
+        "before",
+        "after",
+        "visual",
+        "interaction"
+      ]
+    },
+    {
+      "id": "sitefinish",
+      "title": "Verify integrated site",
+      "check": "Verify SSR, behavior across languages, all hosts, examples, focus, layout at desktop, narrow and mobile, reduced motion and review actual renders independently.",
+      "after": [
+        "frameworkdocs",
+        "switcher"
+      ]
+    }
+  ],
+  "results": {
+    "frameworkdocs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "scopehooks": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "sitefinish": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "switcher": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

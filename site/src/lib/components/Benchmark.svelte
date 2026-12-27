@@ -1,4 +1,5 @@
 <script lang="ts">
+  import FrameworkPicker from './FrameworkPicker.svelte';
   import { base } from '$app/paths';
   import { Activity, ArrowUpRight, Box, ChartColumn, Square, SquareCheck, Table2, TriangleAlert, Trophy } from '@lucide/svelte';
   import { l } from '$linguini';
@@ -90,12 +91,7 @@
 <section id="benchmarks" aria-labelledby="comparison">
   <div class="heading">
     <h2 id="comparison">{l.main.site.benchmarks}</h2>
-    <div class="hosts" role="group" aria-label={l.main.comparison.framework}>
-      {#each Object.entries(frameworks) as [id, label] (id)}
-        <button data-host={id} aria-pressed={report.host === id}
-          aria-busy={loading === id} onclick={() => selectHost(id)}>{label}</button>
-      {/each}
-    </div>
+    <FrameworkPicker selected={report.host} {loading} select={selectHost} />
   </div>
   <div class="metadata">
     <span>Benchmark Bloom · {report.date}</span>
@@ -298,12 +294,7 @@
   summary { width: fit-content; cursor: pointer; font-size: .95rem; padding-block: .75rem; }
   details p, .notes p { font-size: .9rem; }
   .notes { margin-top: 1rem; font-size: .94rem; gap: 1.2rem; }
-  .hosts {
-    display: flex; padding: 3px; border-radius: 10px; background: var(--wash);
-  }
-  .hosts button { padding: .3rem .85rem; border-radius: 7px; color: var(--quiet); }
-  .hosts button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
-  .hosts button[aria-busy=true], [role=alert] button { text-decoration: underline; text-underline-offset: .3em; }
+  [role=alert] button { text-decoration: underline; text-underline-offset: .3em; }
   [role=alert] button { margin-left: .4rem; color: var(--ink); }
   .metadata { display: flex; justify-content: space-between; gap: .3rem; flex-wrap: wrap; margin-block: 1.2rem; }
   .scope { display: flex; align-items: center; gap: .45rem; color: var(--quiet); padding-inline: .5rem; border-radius: 6px; }
@@ -322,12 +313,8 @@
   .notes details { max-width: 71ch; }
   @media (max-width: 1190px) {
     .heading { align-items: flex-start; flex-direction: column; }
-    .hosts { width: 100%; }
-    .hosts button { flex: auto; }
   }
   @media (max-width: 850px) {
-    .hosts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .75rem; }
-    .hosts button { padding-inline: .1rem; font-size: .82rem; }
     .metadata { font-size: .75rem; margin-block: .85rem; }
     .notes { gap: .4rem; }
     .legend { gap: .45rem 1rem; }
@@ -335,7 +322,6 @@
   @media (max-width: 500px) {
     .scope { order: 1; flex-basis: 100%; padding-inline: 0; font-size: .82rem; }
     .controls-row { row-gap: .2rem; }
-    .hosts button { font-size: .82rem; }
   }
   @media (max-width: 1120px) {
     .metrics { grid-template-columns: repeat(4,1fr); }
@@ -377,7 +363,6 @@
     th .identity { gap: .4rem; }
   }
   @media (max-width: 410px) {
-    .hosts button { font-size: .76rem; }
     .toggle { min-width: 44px; justify-content: center; }
     .toggle span { display: none; }
     .scroll { container-type: inline-size; }

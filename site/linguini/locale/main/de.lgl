@@ -74,7 +74,7 @@ hero {
   eyebrow = Typisierte Lokalisierung für Produktteams
   title = Linguini
   tagline = Typisiert und übersetzt.
-  copy = Jede Sprache hat ihre eigene Grammatik. Linguini kompiliert Übersetzungen in typisierte Funktionen. SvelteKit lädt nur die Texte der jeweiligen Seite.
+  copy = Schreibe Übersetzungen nach den Regeln jeder Sprache. Linguini erzeugt typisierte Funktionen. Jede Seite kann gezielt die benötigten Texte laden.
   term = /lɪŋˈɡwiːni/
   term_kind = NOMEN
   term_hint = lange, schmale Pastabänder
@@ -92,8 +92,8 @@ codegen {
   intro = Linguini analysiert .lgs-Verträge und .lgl-Locale-Logik und kompiliert Nachrichtenmodule mit spezialisierten CLDR-Formatierern und Plural-Selektoren.
   ts_title = JavaScript + .d.ts
   ts_desc = Generierte ESM- und .d.ts-Dateien für striktes TypeScript; Vite wählt die verwendeten Nachrichten und Abhängigkeiten pro Seite.
-  svelte_title = Svelte 5 + SvelteKit
-  svelte_desc = Wiederverwendbarer Svelte-Zustand und SvelteKit-Request-Hooks; Routing und Persistenz werden im Anwendungscode konfiguriert.
+  adapters_title = Framework-Adapter
+  adapters_desc = Client und Server nutzen dieselben Nachrichtentypen. Deine Anwendung steuert das Routing und die Sprachauswahl.
   planned_title = Geplante Targets
   planned_intro = Die Roadmap ist bewusst breit: Linguini soll alle praktischen Runtimes, Sprachen und Web-Frameworks erreichen.
   rust = Rust
@@ -107,14 +107,9 @@ codegen {
 }
 
 web {
-  kicker = SvelteKit
-  title = Lokalisierter SvelteKit ohne handgeschriebene i18n-Verdrahtung
-  intro = Write normal SvelteKit routes and generated message calls. Linguini keeps the active locale and updates messages reactively. Generated message signatures let TypeScript report invalid arguments when the app runs type checking.
-  routing = Verwenden Sie normale interne Links; der SvelteKit-Runtime-Adapter verarbeitet lokalisierte URLs.
-  cookie = Cookies und Browser-Speicher werden über die Runtime-Konfiguration der Anwendung eingerichtet.
-  fallback = Fehlende Übersetzungen werden beim Build pro Nachricht aufgelöst.
-  reactivity = Beim Locale-Wechsel werden die benötigten Nachrichten vor der Aktualisierung der reaktiven UI vorbereitet.
-  links = Einzelne Links können ihre ursprüngliche URL behalten, wenn keine Lokalisierung gewünscht ist.
+  kicker = Frameworks
+  title = Ein Warenkorb, acht Integrationen
+  intro = Wähle ein Framework und sieh dir die Bestellsumme in einer Komponente an. Die Anleitung zeigt, wie du den Provider einbindest und die Texte vor dem Rendern lädst.
 }
 
 playground {
@@ -130,8 +125,6 @@ playground {
   size_big_label = groß
   amount_label = Betrag
   date_label = Datum
-  localized_path_label = Lokalisierte Route
-  cookie_label = Cookie
   route_label = Route-Präfix
   sentence = Geliefert {count} {SizeAdj(size, count, fruit.Gender)} {fruit.nom(count)}. Summe {amount @currency(code = "EUR")}; Datum {date}.
   cart_summary = Warenkorb enthält {count} {fruit.nom(count)}

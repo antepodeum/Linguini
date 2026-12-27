@@ -36,8 +36,8 @@ codegen {
   intro
   ts_title
   ts_desc
-  svelte_title
-  svelte_desc
+  adapters_title
+  adapters_desc
   planned_title
   planned_intro
   rust
@@ -54,11 +54,6 @@ web {
   kicker
   title
   intro
-  routing
-  cookie
-  fallback
-  reactivity
-  links
 }
 
 playground {
@@ -74,8 +69,6 @@ playground {
   size_big_label
   amount_label
   date_label
-  localized_path_label
-  cookie_label
   route_label
   sentence(fruit: Fruit, size: Size, count: Number, amount: Money, date: ShortDate)
   cart_summary(count: Number, fruit: Fruit)

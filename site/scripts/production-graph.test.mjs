@@ -401,6 +401,8 @@ for (const locale of effectiveLocales) {
 const mainExpectedMessages = [...new Set([
   ...generatedManifest.applications['src/routes/+page.svelte'].references.map(reference => reference.message),
   ...generatedManifest.applications['src/lib/components/Benchmark.svelte'].references.map(reference => reference.message),
+  ...generatedManifest.applications['src/lib/components/FrameworkPicker.svelte'].references.map(reference => reference.message),
+  ...generatedManifest.applications['src/lib/components/Integrations.svelte'].references.map(reference => reference.message),
   'main.codegen.intro'
 ])];
 const messageLabExpectedMessages = ['main.hero.title','main.hero.tagline','main.playground.number_format','main.playground.currency_format','message_lab.fallback','message_lab.skeleton_date'];

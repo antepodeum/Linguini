@@ -10,7 +10,7 @@ const output = join(siteRoot, '.svelte-kit/linguini');
 mkdirSync(output, { recursive: true });
 const highlights = {};
 for (const [name, example] of Object.entries(examples)) {
-  if (example.language === 'svelte') continue;
+  if (example.language === 'typescript') continue;
   const path = join(output, `${name}.${example.language === 'linguini-schema' ? 'lgs' : 'lgl'}`);
   writeFileSync(path, example.source);
   const result = runCompiler(['highlight', path], {

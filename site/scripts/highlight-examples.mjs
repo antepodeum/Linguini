@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
-import svelteGrammar from 'shiki/langs/svelte.mjs';
+import typescriptGrammar from 'shiki/langs/typescript.mjs';
 import darkPlusTheme from 'shiki/themes/dark-plus.mjs';
 import { examples } from '../src/lib/server/examples.mjs';
 import { examplesHash, renderHighlight } from '../src/lib/server/highlight-render.mjs';
@@ -16,13 +16,13 @@ if (native.version !== 1 || native.sourceHash !== examplesHash(examples)) {
   throw new Error('Native highlight artifacts are stale. Run pnpm highlight:build.');
 }
 const shiki = await createHighlighterCore({
-  engine: createJavaScriptRegexEngine(), themes: [darkPlusTheme], langs: [svelteGrammar]
+  engine: createJavaScriptRegexEngine(), themes: [darkPlusTheme], langs: [typescriptGrammar]
 });
 const codeBlocks = {};
 try {
   for (const [name, example] of Object.entries(examples)) {
-    if (example.language === 'svelte') {
-      codeBlocks[name] = shiki.codeToHtml(example.source, { lang: 'svelte', theme: 'dark-plus' });
+    if (example.language === 'typescript') {
+      codeBlocks[name] = shiki.codeToHtml(example.source, { lang: 'typescript', theme: 'dark-plus' });
       continue;
     }
     codeBlocks[name] = renderHighlight(example.source, native.highlights[name]);

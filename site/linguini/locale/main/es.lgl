@@ -91,7 +91,7 @@ hero {
   eyebrow = Localización tipada para equipos de producto
   title = Linguini
   tagline = Traducciones tipadas.
-  copy = Cada idioma tiene su gramática. Linguini compila traducciones en funciones tipadas. SvelteKit carga solo los mensajes que usa la página.
+  copy = Traduce según la gramática de cada idioma. Linguini genera funciones tipadas y permite que cada página cargue solo los mensajes que usa.
   term = /lɪŋˈɡwiːni/
   term_kind = SUST.
   term_hint = tiras largas y estrechas de pasta
@@ -109,8 +109,8 @@ codegen {
   intro = Linguini analiza contratos .lgs y lógica .lgl, y compila módulos de mensajes con formato CLDR especializado y selectores de plural.
   ts_title = JavaScript + .d.ts
   ts_desc = ESM y .d.ts generados para TypeScript estricto; Vite selecciona los mensajes y dependencias usados por cada página.
-  svelte_title = Svelte 5 + SvelteKit
-  svelte_desc = Estado Svelte reutilizable y hooks de solicitudes SvelteKit; rutas y persistencia se configuran en el código de la aplicación.
+  adapters_title = Adaptadores
+  adapters_desc = Usa los mismos tipos de mensajes en el cliente y en el servidor. Tu aplicación controla las rutas y las preferencias de idioma.
   planned_title = Targets planificados
   planned_intro = La hoja de ruta es amplia a propósito: Linguini planea cubrir todo runtime, lenguaje y framework web práctico.
   rust = Rust
@@ -124,14 +124,9 @@ codegen {
 }
 
 web {
-  kicker = SvelteKit
-  title = SvelteKit localizado sin cableado i18n manual
-  intro = Write normal SvelteKit routes and generated message calls. Linguini keeps the active locale and updates messages reactively. Generated message signatures let TypeScript report invalid arguments when the app runs type checking.
-  routing = Usa enlaces internos normales; el adaptador runtime de SvelteKit procesa las URL localizadas.
-  cookie = Configura cookies y almacenamiento del navegador mediante la política runtime de la aplicación.
-  fallback = Las traducciones ausentes se resuelven por mensaje durante el build.
-  reactivity = El cambio de locale prepara los mensajes necesarios antes de actualizar la interfaz reactiva.
-  links = Algunos enlaces pueden conservar su URL original cuando no deben localizarse.
+  kicker = Frameworks
+  title = Un carrito, ocho integraciones
+  intro = Elige un framework para ver cómo mostrar el total del pedido en un componente. La guía explica cómo conectar el proveedor y cargar los mensajes antes de renderizar.
 }
 
 playground {
@@ -147,8 +142,6 @@ playground {
   size_big_label = grande
   amount_label = Importe
   date_label = Fecha
-  localized_path_label = Ruta localizada
-  cookie_label = Cookie
   route_label = Prefijo de ruta
   sentence = {Delivered(count, fruit.Gender)} {count} {SizeAdj(size, count, fruit.Gender)} {fruit.nom(count)}. Total {amount @currency(code = "EUR")}; fecha {date}.
   cart_summary = El carrito tiene {count} {fruit.nom(count)}
