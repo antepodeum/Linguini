@@ -1,0 +1,53 @@
+{
+  "id": "f5124282-b1f8-4903-8bfb-511b6184d0dc",
+  "title": "Preserve Vite asset imports during page message analysis",
+  "acceptance": "Production site builds and registered files remain owned by the outer bundle. Real URL import integration exercises static and lazy message analysis without copying report bytes into translations.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "d3183edf-b8bd-42c5-9c0f-6eb067909d73",
+  "scope": {
+    "requirements": {
+      "fix": {
+        "id": "fix",
+        "acceptance": "Exercise eager and deferred URLs, unrelated message elimination and URL preservation through a real outer build. Run Vite integration checks and production site graph.",
+        "task": "fix"
+      },
+      "reproduce": {
+        "id": "reproduce",
+        "acceptance": "Confirm the failed build and isolate the cause in the analysis-only import path with a real Vite fixture.",
+        "task": "reproduce"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "reproduce",
+      "title": "Isolate nested asset resolution",
+      "check": "Confirm the failed build and isolate the cause in the analysis-only import path with a real Vite fixture."
+    },
+    {
+      "id": "fix",
+      "title": "Handle asset URLs without altering published code",
+      "check": "Exercise eager and deferred URLs, unrelated message elimination and URL preservation through a real outer build. Run Vite integration checks and production site graph.",
+      "after": [
+        "reproduce"
+      ]
+    }
+  ],
+  "results": {
+    "fix": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reproduce": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
