@@ -1,0 +1,71 @@
+{
+  "id": "ea3d93b0-ceae-4b68-a4e2-c7b9986009ab",
+  "title": "Stop Nuxt from prefetching unused translation modules",
+  "acceptance": "Prevent speculative language or page loads while preserving the original application's unrelated optimizations. Verify loaded requests and public packed Nuxt SSR adapter in production.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "5a2559d9-0bd4-47be-8064-9a4278917350",
+  "scope": {
+    "requirements": {
+      "diagnose": {
+        "id": "diagnose",
+        "acceptance": "Use production HTML and network evidence plus Nuxt's host hooks to identify attribution and target only Linguini resources.",
+        "task": "diagnose"
+      },
+      "fix": {
+        "id": "fix",
+        "acceptance": "Fix the public adapter. Verify native catalog recognition, no path or project-specific assumptions, preserved app prefetch, and no global disable. Check all preloads and script delivery on the matched application.",
+        "task": "fix"
+      },
+      "packed": {
+        "id": "packed",
+        "acceptance": "Cover prefetch in the packed public adapter tests with actual generated namespaces and unrelated application imports. Run tests for Nuxt SSR, navigation, errors, TypeScript, hydration, other hosts and active language loading.",
+        "task": "packed"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "diagnose",
+      "title": "Map the extra requests",
+      "check": "Use production HTML and network evidence plus Nuxt's host hooks to identify attribution and target only Linguini resources."
+    },
+    {
+      "id": "fix",
+      "title": "Scope prefetch without disabling application behavior",
+      "check": "Fix the public adapter. Verify native catalog recognition, no path or project-specific assumptions, preserved app prefetch, and no global disable. Check all preloads and script delivery on the matched application.",
+      "after": [
+        "diagnose"
+      ]
+    },
+    {
+      "id": "packed",
+      "title": "Verify production transitions",
+      "check": "Cover prefetch in the packed public adapter tests with actual generated namespaces and unrelated application imports. Run tests for Nuxt SSR, navigation, errors, TypeScript, hydration, other hosts and active language loading.",
+      "after": [
+        "fix"
+      ]
+    }
+  ],
+  "results": {
+    "diagnose": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "fix": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "packed": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
