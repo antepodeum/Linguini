@@ -1,3 +1,4 @@
+import { linkNext } from './next-app.mjs';
 import { probes } from './probes.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -38,7 +39,7 @@ function copyApp(framework, mode, templateName, adapters) {
   const put = (path, code) => writeFileSync(join(dir, path), code);
   const pkg = JSON.parse(readFileSync(join(template, 'package.json')));
   const name = framework + '-linguini-' + mode;
-  for (const file of ['src', 'scripts', 'public', 'index.html', 'vite.config.ts', 'playwright.config.ts',
+  for (const file of ['src', 'app', 'components', 'hooks', 'i18n', 'next.config.ts', 'postcss.config.mjs', 'scripts', 'public', 'index.html', 'vite.config.ts', 'playwright.config.ts',
     'tsconfig.json', 'tsconfig.node.json', 'tsconfig.app.json', 'content-consistency.test.ts',
     'pages.test.ts', 'reactivity.test.ts', 'rendering.test.ts']) {
     if (!existsSync(join(template, file))) continue;
@@ -51,11 +52,12 @@ function copyApp(framework, mode, templateName, adapters) {
     'scripts/measure-components.ts', 'scripts/measure-lib-size.ts']) {
     put(file, read(file).replaceAll(framework + '-static', framework + '-' + mode));
   }
-  put('vite.config.ts', read('vite.config.ts').replaceAll(pkg.name, name)
+  if (existsSync(join(dir, 'vite.config.ts'))) put('vite.config.ts', read('vite.config.ts').replaceAll(pkg.name, name)
     .replace(/import .*from "@inlang\/[^"]+";\n/g, '')
     .replace(/    paraglideVitePlugin\(\{[^]*?\}\),\n/, ''));
   pkg.name = name;
   delete pkg.scripts['compile:paraglide'];
+  delete pkg.scripts.extract;
   pkg.scripts.build = pkg.scripts.build.split(' && ').at(-1);
   for (const dependencies of [pkg.dependencies, pkg.devDependencies]) {
     for (const key of Object.keys(dependencies)) if (key.startsWith('@inlang/')) delete dependencies[key];
@@ -67,20 +69,22 @@ function copyApp(framework, mode, templateName, adapters) {
 }
 
 for (const framework of process.argv.slice(2)) {
-  const host = framework.slice(5);
+  const next = framework === 'nextjs';
+  const host = next ? 'react' : framework.slice(5);
   assert.ok(['react', 'solid', 'vue'].includes(host));
   const react = host === 'react';
   for (const mode of ['static', 'dynamic', 'scoped-static', 'scoped-dynamic']) {
     if (!existsSync(join(root, framework + '-' + mode))) continue;
-    const app = copyApp(framework, mode, react ? 'paraglide-app' : 'paraglide-js-app', ['web', host]);
+    const template = next ? 'paraglide-next-app' : react ? 'paraglide-app' : 'paraglide-js-app';
+    const app = copyApp(framework, mode, template, next ? ['web', 'react', 'next'] : ['web', host]);
     const catalogs = readCatalogs(join(app.template, react ? 'messages' : 'locales'));
-    const sources = linkVite(app, catalogs.keys);
+    const sources = next ? linkNext(app, catalogs.keys, mode) : linkVite(app, catalogs.keys);
     const groups = mode.startsWith('scoped-') ? scopeKeys(catalogs.keys, sources) : {main: catalogs.keys};
     await compileCatalogs(app.dir, catalogs, groups);
     for (const [path, code] of catalogSource(Object.keys(catalogs.inputs), Object.keys(groups), mode)) {
-      app.put('src/' + path, code);
+      app.put((next ? 'i18n/' : 'src/') + path, code);
     }
-    probes(app);
+    if (!next) probes(app);
     console.log(framework, mode, Object.values(groups).map(keys => keys.length));
   }
 }
