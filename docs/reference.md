@@ -1374,8 +1374,10 @@ declaration and implementation may appear in either order. Other top-level
 declarations must have distinct names.
 
 A text field named after an enum or an alias of that enum takes a literal
-variant. For example, `Gender = neuter` requires `neuter` in `Gender`. When
-adding a missing variant, review any category values copied from its neighbor.
+variant. Both `Gender = neuter` and `Gender = "neuter"` require `neuter` in
+`Gender`. Interpolation is invalid here. Put comments on their own lines
+because `//` is part of an unquoted value. When adding a missing variant,
+review any category values copied from its neighbor.
 
 ```lgl
 enum Gender { masculine, feminine, neuter, other }
@@ -1414,18 +1416,11 @@ impl Fruit {
 }
 ```
 
-**Enum-valued properties** use `TypeName = value`. When the PascalCase key
-resolves to an enum or a chain of enum aliases, locale-expression analysis treats property
-access as the underlying enum type. For example, with `type Tone = Gender`, `fruit.Tone`
-can be passed to a function expecting `Gender` or another alias of that enum. This also
-applies to inherited forms and captured inline bindings. The current analyzer does not yet
-validate the property's text value
-against the enum variants.
-
-```lgl fragment=property-declarations
-Gender = neuter   // property access is inferred as Gender
-emoji  = 🍎       // plain string property
-```
+**Enum-valued properties** keep their underlying enum type in expressions.
+For example, with `type Tone = Gender`, you can pass `fruit.Tone` to a
+function expecting `Gender` or another alias of that enum. This also applies
+to inherited forms and captured inline bindings. In the example above,
+`fruit.Gender` has type `Gender` and `fruit.emoji` is a string.
 
 **Accessing fields and forms in templates:**
 

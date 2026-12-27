@@ -93,10 +93,9 @@ impl Item {
 }
 ```
 
-When the analyzer resolves `Gender` as an enum, `item.Gender` is treated as an
-enum-valued property in locale expressions. The property value itself is not
-yet checked against the enum variants. `item.acc(amount)` calls an inflection
-form, keeping the grammatical lookup with the word.
+If `Gender` is an enum, the compiler checks that it declares `feminine`.
+You can then pass `item.Gender` directly to a function expecting `Gender`.
+`item.acc(amount)` selects the inflected form for the given amount.
 
 **Forms nest by grammatical category.**
 
