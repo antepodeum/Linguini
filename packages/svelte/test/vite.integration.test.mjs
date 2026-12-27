@@ -1089,4 +1089,28 @@ export function unusedHelper() { return 'FORBIDDEN_HELPER'; }
   await shared.setLocale("en");
   assert.equal(shared.tiny(), "EN_TITLE");
   assert.deepEqual(shared.large(), ["EN_TITLE", "EN_ITEMS:2:DEPENDENCY"]);
+
+  await writeFile(path.join(root, "index.html"),
+    '<head><meta charset="UTF-8"><script>performance.mark("start")</script></head>' +
+    '<script type="module" src="/start.js"></script>');
+  await writeFile(path.join(root, "start.js"), [
+    'import {render} from "./tiny.js";',
+    'document.title = render();',
+    'window.more = () => import("./large.js");'
+  ].join("\n"));
+  const client = await build({
+    root, base: "/shop/", logLevel: "silent", html: { cspNonce: "fixture" },
+    plugins: [linguini({ root, buildOnStart: false, preloadLocale: "path" })],
+    build: { write: false }
+  });
+  const html = client.output.find(item => item.fileName === "index.html").source;
+  assert.match(html, /performance\.mark\("start"\)[\s\S]*<script [^>]*nonce="fixture"[^>]*>if\(location\.pathname/);
+  for (const file of ["tiny.js", "large.js"]) {
+    const scope = Buffer.from(file).toString("hex");
+    const payloads = client.output.filter(item => item.facadeModuleId?.includes(`/locale/${scope}/`));
+    assert.equal(payloads.length, 2);
+    for (const payload of payloads) {
+      assert.equal(html.includes("/shop/" + payload.fileName), file === "tiny.js");
+    }
+  }
 });

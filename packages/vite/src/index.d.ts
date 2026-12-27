@@ -56,6 +56,8 @@ export interface LinguiniViteOptions {
   /** Group components that always load together in dynamic client builds.
    * Return undefined to keep the project-relative source in its own scope. */
   localeGroup?: (source: string) => string | undefined;
+  /** Preload eager components' dynamic catalogs for an exact locale prefix after the Vite base. */
+  preloadLocale?: "path";
   command?: string;
   args?: string[];
   buildOnStart?: boolean;

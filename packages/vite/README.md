@@ -90,6 +90,14 @@ message calls. When an adapter selects `localeHelper`, `locale_loading = "dynami
 targets are preserved and must support top-level await. Eager locale loading and direct
 base-locale `lgl` imports retain Vite’s default target.
 
+For a client app whose URLs start with an exact locale after the Vite base,
+use `linguini({ preloadLocale: "path" })`. With a base of `/shop/`, a visit to
+`/shop/fr/products` starts fetching the entry components’ French translations
+while the application script downloads. Lazy routes still load on demand.
+This adds an inline script to the production HTML. It requires a root-relative
+base and module preloading. Omit it if a cookie or another setting can override
+the URL language.
+
 In a dynamic client build, group components that load together to fetch one translation
 file per locale for that group. For example, a router that loads each page directory
 as a unit can use

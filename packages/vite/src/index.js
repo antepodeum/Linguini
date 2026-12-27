@@ -9,6 +9,7 @@ import { readEcmascriptProject, validateLocaleLoading, isDynamicMessagePath } fr
 import { sourceOffsets } from "./source-offsets.js";
 import { lazyComponents } from "./lazy-components.js";
 import { localeBuildConfig } from "./build-target.js";
+import { localePreload } from "./locale-preload.js";
 import { frameworkAdapter,validatePageRuntime } from "./framework.js";
 import { compilePagePayloads, compilePageBundles, pageMessageIndex } from "./page-payloads.js";
 import {
@@ -39,6 +40,9 @@ function isLinguiniImport(id) {
 }
 
 export function linguini(options = {}) {
+  if (options.preloadLocale !== undefined && options.preloadLocale !== "path") {
+    throw new TypeError('preloadLocale must be "path"');
+  }
   if (options.localeGroup !== undefined && typeof options.localeGroup !== "function") {
     throw new TypeError("localeGroup must be a function");
   }
@@ -348,6 +352,16 @@ export function linguini(options = {}) {
       }
     },
     enforce: "pre",
+    transformIndexHtml: options.preloadLocale && {
+      order: "post",
+      handler(_html, context) {
+        return localePreload(context, viteConfig, id => {
+          if (id?.startsWith(RESOLVED_VIRTUAL_LOCALE_PREFIX)) {
+            return decodeScopedVirtualParts(id.slice(RESOLVED_VIRTUAL_LOCALE_PREFIX.length), "locale").value;
+          }
+        });
+      }
+    },
     async config(config) {
       const root = path.resolve(options.root ?? config.root ?? process.cwd());
       const projectLayout = await readProjectLayout(root, options.configFile);
