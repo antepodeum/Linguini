@@ -1,0 +1,71 @@
+{
+  "id": "926b2b36-1af8-4460-af7a-587edaf09bd8",
+  "title": "Verify development benchmark hydration after restart",
+  "acceptance": "Usable benchmark controls following a cold server start. No reliance on a prewarmed user session.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "b25a8219-9092-4d61-82ba-f7f3e8b7153e",
+  "scope": {
+    "requirements": {
+      "hydrate": {
+        "id": "hydrate",
+        "acceptance": "Fix demonstrated project-owned cause, if present. Verify responsive selection of all 8 hosts after startup with no uncaught error, including cold optimizer.",
+        "task": "hydrate"
+      },
+      "protect": {
+        "id": "protect",
+        "acceptance": "Cover actual development hydration in site browser checks and verify production still loads results.",
+        "task": "protect"
+      },
+      "reproduce": {
+        "id": "reproduce",
+        "acceptance": "Capture actual Vite module, URL, launch conditions and exception from a fresh page. Compare to default local dev launch.",
+        "task": "reproduce"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "reproduce",
+      "title": "Isolate failed client startup",
+      "check": "Capture actual Vite module, URL, launch conditions and exception from a fresh page. Compare to default local dev launch."
+    },
+    {
+      "id": "hydrate",
+      "title": "Verify real dev hydration",
+      "check": "Fix demonstrated project-owned cause, if present. Verify responsive selection of all 8 hosts after startup with no uncaught error, including cold optimizer.",
+      "after": [
+        "reproduce"
+      ]
+    },
+    {
+      "id": "protect",
+      "title": "Guard the dev scenario",
+      "check": "Cover actual development hydration in site browser checks and verify production still loads results.",
+      "after": [
+        "hydrate"
+      ]
+    }
+  ],
+  "results": {
+    "hydrate": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "protect": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reproduce": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { serve } from './browser-host.mjs';
 
-async function openBenchmarks(context) {
-  const origin = await serve(context);
+async function openBenchmarks(context, origin) {
+  origin ??= await serve(context);
   const browser = await chromium.launch();
   context.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -23,10 +23,25 @@ test('the dev server serves every selected report without a locale redirect', as
   });
   context.after(() => server.close());
   await server.listen();
+  const { page, panel, origin } = await openBenchmarks(context, server.resolvedUrls.local[0]);
+  // The client entry and universal hooks load concurrently. Exercise hooks first.
+  const hooks = page.waitForResponse(
+    response => new URL(response.url()).pathname.endsWith('/src/hooks.ts'),
+    { timeout: 90000 }
+  );
+  await page.route('**/runtime/client/entry.js*', async route => {
+    await hooks;
+    await route.continue();
+  });
+  await page.goto(origin.replace(/[/]?$/, '/en/'), { waitUntil: 'networkidle', timeout: 90000 });
+  for (const host of ['solid', 'react', 'svelte']) {
+    await panel.locator('[data-host="' + host + '"]').press('Enter');
+    await panel.locator('ol[data-report="' + host + '"]').waitFor();
+  }
   const { assets } = await server.ssrLoadModule('/src/lib/benchmarks/assets.ts');
   assert.equal(Object.keys(assets).length, 7);
   for (const [file, url] of Object.entries(assets)) {
-    const response = await fetch(new URL(url, server.resolvedUrls.local[0]), { redirect: 'manual' });
+    const response = await fetch(new URL(url, origin), { redirect: 'manual' });
     assert.equal(response.status, 200, url);
     assert.deepEqual(await response.json(), JSON.parse(await readFile('src/lib/benchmarks/' + file, 'utf8')));
   }

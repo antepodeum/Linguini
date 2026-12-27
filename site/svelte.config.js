@@ -1,7 +1,6 @@
 import { linguiniAliases } from '@antepodeum/linguini-sveltekit/vite';
 import adapter from '@sveltejs/adapter-static';
-
-const basePath = normalizeBasePath(process.env.BASE_PATH ?? '');
+import { basePath } from './scripts/base-path.mjs';
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
@@ -17,11 +16,5 @@ const config = {
 		}
 	}
 };
-
-function normalizeBasePath(value) {
-	const trimmed = value.trim();
-	if (!trimmed || trimmed === '/') return '';
-	return `/${trimmed.replace(/^\/+|\/+$/g, '')}`;
-}
 
 export default config;
