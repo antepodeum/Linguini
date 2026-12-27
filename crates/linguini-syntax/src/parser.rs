@@ -1,5 +1,6 @@
 use chumsky::{input::ValueInput, prelude::*};
 
+mod block;
 mod locale_parser;
 #[cfg(test)]
 mod locale_tests;

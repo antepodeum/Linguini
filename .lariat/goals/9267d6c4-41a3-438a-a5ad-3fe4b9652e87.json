@@ -1,0 +1,71 @@
+{
+  "id": "9267d6c4-41a3-438a-a5ad-3fe4b9652e87",
+  "title": "Reduce multiline parser allocations",
+  "acceptance": "Measure and remove unnecessary per-character allocation while preserving exact syntax, diagnostic locations and formatting.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "d892f125-1601-45f4-b0d9-60af5c7f4ec0",
+  "scope": {
+    "requirements": {
+      "blockcost": {
+        "id": "blockcost",
+        "acceptance": "Measure parser time and peak resident memory on a large multiline message under the existing toolchain and profile. Locate the dominant data structures and keep a reproducible input for comparison.",
+        "task": "blockcost"
+      },
+      "blockperf": {
+        "id": "blockperf",
+        "acceptance": "Repeat the same parser measurement under identical settings and compare time and peak memory. Verify ordinary short block behavior and retain only supported improvements.",
+        "task": "blockperf"
+      },
+      "blocksyntax": {
+        "id": "blocksyntax",
+        "acceptance": "If the measured cost warrants reducing allocations, compare dedented output, spans and placeholder positions with the original implementation across mixed whitespace, line endings, Unicode, escaped braces and nested expressions. Verify raw blocks and formatter behavior.",
+        "task": "blocksyntax"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "blockcost",
+      "title": "Measure multiline parsing cost",
+      "check": "Measure parser time and peak resident memory on a large multiline message under the existing toolchain and profile. Locate the dominant data structures and keep a reproducible input for comparison."
+    },
+    {
+      "id": "blocksyntax",
+      "title": "Preserve multiline syntax and diagnostic positions",
+      "check": "If the measured cost warrants reducing allocations, compare dedented output, spans and placeholder positions with the original implementation across mixed whitespace, line endings, Unicode, escaped braces and nested expressions. Verify raw blocks and formatter behavior.",
+      "after": [
+        "blockcost"
+      ]
+    },
+    {
+      "id": "blockperf",
+      "title": "Check parsing cost after the change",
+      "check": "Repeat the same parser measurement under identical settings and compare time and peak memory. Verify ordinary short block behavior and retain only supported improvements.",
+      "after": [
+        "blocksyntax"
+      ]
+    }
+  ],
+  "results": {
+    "blockcost": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "blockperf": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "blocksyntax": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

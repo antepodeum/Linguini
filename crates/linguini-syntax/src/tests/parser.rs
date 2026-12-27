@@ -589,6 +589,46 @@ fn parses_dedented_and_raw_multiline_patterns() {
 }
 
 #[test]
+fn dedent_keeps_source_spans_across_multibyte_indents_and_escaped_braces() {
+    let source = concat!(
+        "label = \"\"\"\r\n",
+        "\u{2003}\t🍎 {{fruit}} {name}\r\n",
+        "\u{2003}  \r",
+        "\u{2003}\t{count} left\r\n",
+        "  \"\"\"\n",
+    );
+    let locale = parse_locale(source).unwrap();
+    let LocaleDeclaration::Message(message) = &locale.declarations[0] else {
+        panic!("expected message");
+    };
+    let parts = &message.value.parts;
+    assert_eq!(
+        render_pattern(&message.value),
+        "🍎 {fruit} {name}\n  \n{count} left"
+    );
+    let spans = parts
+        .iter()
+        .map(|part| {
+            let span = match part {
+                TextPart::Text(text) => text.span,
+                TextPart::Placeholder(placeholder) => placeholder.span,
+            };
+            &source[span.start..span.end]
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        spans,
+        [
+            "🍎 {{fruit}} ",
+            "{name}",
+            "\r\n\u{2003}  \r",
+            "{count}",
+            " left"
+        ]
+    );
+}
+
+#[test]
 fn supports_empty_one_line_and_quote_rich_multiline_blocks() {
     let locale = parse_locale(
         "empty = \"\"\"\"\"\"\none = \"\"\"hello\"\"\"\nquotes = \"\"\"a \"\" b\"\"\"\n",
