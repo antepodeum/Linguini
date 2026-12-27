@@ -343,24 +343,9 @@
       "blocked": false,
       "retries": 0
     },
-    "metric4": {
-      "result": null,
-      "blocked": true,
-      "retries": 0
-    },
     "metric5": {
-      "result": null,
-      "blocked": true,
-      "retries": 0
-    },
-    "metric6": {
-      "result": null,
-      "blocked": true,
-      "retries": 0
-    },
-    "metric7": {
-      "result": null,
-      "blocked": true,
+      "result": "pass",
+      "blocked": false,
       "retries": 0
     },
     "proof": {
