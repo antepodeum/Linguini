@@ -27,12 +27,10 @@ If you render Svelte yourself, create bindings once for the page's
 ```ts
 // bindings.ts
 import { createSvelteLinguini } from "@antepodeum/linguini-svelte";
-import { createCatalog } from "@antepodeum/linguini-web/catalog";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+import page from "./generated/catalogs/shop.js";
 
-export const catalog = createCatalog("en", {
-  en: () => import("./generated/locales/en/shop.js").then(m => m.shop),
-  fr: () => import("./generated/locales/fr/shop.js").then(m => m.shop),
-});
+export const catalog = createPageCatalog(page);
 export const { provideLinguini, useLinguini } = createSvelteLinguini(catalog);
 ```
 
@@ -61,7 +59,7 @@ intact so Svelte tracks reads when the language changes.
   const current = useLinguini();
 </script>
 
-<h1>{current.l.title}</h1>
+<h1>{current.l.shop.title}</h1>
 <button onclick={() => current.setLocale("fr")}>Français</button>
 ```
 

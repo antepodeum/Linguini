@@ -1,13 +1,17 @@
-import { createCatalog } from "@antepodeum/linguini-web/catalog";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+import page from "./generated/catalogs/greeting.js";
 
-export const catalog = createCatalog("en", {
-  en: () => import("./generated/locales/en/greeting.js").then(m => m.greeting),
-  fr: () => import("./generated/locales/fr/greeting.js").then(m => m.greeting),
-});
+export const catalog = createPageCatalog(page, l => l.greeting);
 
 export type Locale = typeof catalog.baseLocale;
 
 function check(locale: Locale) {
+  const full = createPageCatalog(page);
+  full.createLinguini(locale).greeting.hello("Ada");
+  // @ts-expect-error No other namespace can be loaded by this page.
+  full.createLinguini(locale).other.unused;
+  // @ts-expect-error Only generated languages can be prepared.
+  full.prepareLinguini("de");
   const greeting = catalog.createLinguini(locale);
   greeting.hello({name: "Ada"});
   // @ts-expect-error The selected page cannot access another namespace.

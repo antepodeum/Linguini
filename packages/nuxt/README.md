@@ -14,12 +14,10 @@ export default defineNuxtConfig({
 ```ts
 // app/i18n.ts
 import { createNuxtLinguini } from "@antepodeum/linguini-nuxt";
-import { createCatalog } from "@antepodeum/linguini-web/catalog";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+import page from "../generated/catalogs/greeting.js";
 
-const catalog = createCatalog("en", {
-  en: () => import("../generated/locales/en/greeting.js").then(m => m.greeting),
-  fr: () => import("../generated/locales/fr/greeting.js").then(m => m.greeting),
-});
+const catalog = createPageCatalog(page);
 
 export const { plugin, useLinguini } = createNuxtLinguini(catalog);
 ```
@@ -36,7 +34,7 @@ const current = useLinguini();
 
 <template>
   <button @click="current.setLocale(current.locale === 'fr' ? 'en' : 'fr')">
-    {{ current.l.hello("Ada") }}
+    {{ current.l.greeting.hello("Ada") }}
   </button>
 </template>
 ```

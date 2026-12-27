@@ -1,5 +1,6 @@
 import { createLinguini } from "./plain/javascript/index.js";
 import type { Linguini, Locale } from "./plain/javascript/index.js";
+import section from "./plain/javascript/catalogs/section.js";
 
 const locale: Locale = "fr";
 const messages: Linguini = createLinguini(locale);
@@ -15,3 +16,15 @@ messages.hello({ name: "Name", extra: true });
 // @ts-expect-error Locale names remain finite.
 createLinguini("de");
 void [greeting, title];
+
+async function loadSection(language: Locale) {
+  const base: "en" = section.baseLocale;
+  const { default: selected } = await section.sources[language]();
+  const text: string = selected.section.title;
+  // @ts-expect-error The selected namespace cannot read root messages.
+  selected.hello("Ada");
+  // @ts-expect-error Only generated locales have loaders.
+  section.sources.de();
+  void [base, text];
+}
+void loadSection;

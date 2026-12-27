@@ -10,12 +10,10 @@ For a page using the `greeting` namespace, load only its compiled messages.
 
 ```ts
 // catalog.ts
-import { createCatalog } from "@antepodeum/linguini-web/catalog";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+import page from "./generated/catalogs/greeting.js";
 
-export const catalog = createCatalog("en", {
-  en: () => import("./generated/locales/en/greeting.js").then(m => m.greeting),
-  fr: () => import("./generated/locales/fr/greeting.js").then(m => m.greeting),
-});
+export const catalog = createPageCatalog(page);
 ```
 
 ```tsx
@@ -28,7 +26,7 @@ export { generateStaticParams };
 
 export default async function Page({ params }: PageProps<"/[locale]">) {
   const { l } = await getLinguini(params);
-  return <h1>{l.hello("Ada")}</h1>;
+  return <h1>{l.greeting.hello("Ada")}</h1>;
 }
 ```
 
@@ -51,7 +49,7 @@ const { LinguiniProvider, useLinguini } = createNextClient(catalog);
 function Button() {
   const { l, locale, setLocale } = useLinguini();
   return <button onClick={() => setLocale(locale === "fr" ? "en" : "fr")}>
-    {l.hello({ name: "Ada" })}
+    {l.greeting.hello({ name: "Ada" })}
   </button>;
 }
 

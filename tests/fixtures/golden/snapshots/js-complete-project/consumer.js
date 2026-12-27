@@ -1,5 +1,16 @@
 import { createLinguini as js } from "./plain/javascript/index.js";
 import { createLinguini as sourceJs } from "./source-only/javascript/index.js";
+import page from "./source-only/javascript/catalogs/section.js";
+
+async function loadSection() {
+  const { default: messages } = await page.sources.fr();
+  messages.section.title.toUpperCase();
+  // @ts-expect-error Only the selected namespace is loaded.
+  messages.hello("Ada");
+  // @ts-expect-error Only generated locales have loaders.
+  page.sources.de();
+}
+void loadSection;
 /** @type {string} */
 const greeting = js("fr").hello("Name");
 sourceJs("fr").hello({ name: "Name" });

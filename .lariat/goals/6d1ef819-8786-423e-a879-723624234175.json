@@ -1,0 +1,237 @@
+{
+  "id": "6d1ef819-8786-423e-a879-723624234175",
+  "title": "Reduce repeated locale wiring in typed framework adapters",
+  "acceptance": "Make a page-specific generated catalog usable without repeating imports for all locales, preserve function types and automatic selection of the active language, exercise production app and SSR boundaries and document real imports.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "ac653077-2e0a-4dd6-90a0-b3e73bd6e0c7",
+  "scope": {
+    "requirements": {
+      "audit": {
+        "id": "audit",
+        "acceptance": "Verify manifests, CLI and TypeScript contracts and generated output alongside public examples. Ensure no checked-in generated app artifacts or silent bundle regressions.",
+        "task": "audit"
+      },
+      "design": {
+        "id": "design",
+        "acceptance": "Trace provider setup, generated namespace paths, declarations, project modes, code size and import boundaries. Select a minimal typed route catalog design compatible with existing custom loaders.",
+        "task": "design"
+      },
+      "emit": {
+        "id": "emit",
+        "acceptance": "Compile namespace loaders from validated generated paths and configured locales. Preserve declarations, JS checkability, source maps, filters and collision handling. Validate actual runtime selection, unsupported locales, compile costs and eager root isolation.",
+        "task": "emit"
+      },
+      "examples": {
+        "id": "examples",
+        "acceptance": "Search examples, fixtures and framework READMEs for all remaining manual language imports including Nuxt products. Identify intentional custom loaders separately.",
+        "task": "examples"
+      },
+      "next": {
+        "id": "next",
+        "acceptance": "Use automatic catalog bindings in the production next app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+        "task": "next"
+      },
+      "nuxt": {
+        "id": "nuxt",
+        "acceptance": "Use automatic catalog bindings in the production nuxt app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces. Check both greeting and products route bindings.",
+        "task": "nuxt"
+      },
+      "pages": {
+        "id": "pages",
+        "acceptance": "Verify real adapter builds using the generated bindings in React, Vue, Svelte, Solid, Next, Nuxt and TanStack Start. Check active locale requests, no unrelated namespace, hydration and switches. Preserve SvelteKit page compilation and the benchmark method.",
+        "task": "pages"
+      },
+      "react": {
+        "id": "react",
+        "acceptance": "Use automatic catalog bindings in the production react app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+        "task": "react"
+      },
+      "solid": {
+        "id": "solid",
+        "acceptance": "Use automatic catalog bindings in the production solid app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+        "task": "solid"
+      },
+      "svelte": {
+        "id": "svelte",
+        "acceptance": "Use automatic catalog bindings in the production svelte app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+        "task": "svelte"
+      },
+      "tanstack": {
+        "id": "tanstack",
+        "acceptance": "Use automatic catalog bindings in the production tanstack app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+        "task": "tanstack"
+      },
+      "vue": {
+        "id": "vue",
+        "acceptance": "Use automatic catalog bindings in the production vue app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+        "task": "vue"
+      },
+      "web": {
+        "id": "web",
+        "acceptance": "Accept generated loaders through the shared catalog API without hand-maintaining the list of languages. Keep explicit custom loaders and caching, recover from failures, preserve strong locale and message typing. Document working usage.",
+        "task": "web"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "design",
+      "title": "Trace namespace selection and runtime requirements",
+      "check": "Trace provider setup, generated namespace paths, declarations, project modes, code size and import boundaries. Select a minimal typed route catalog design compatible with existing custom loaders."
+    },
+    {
+      "id": "emit",
+      "title": "Derive typed lazy namespace loaders",
+      "check": "Compile namespace loaders from validated generated paths and configured locales. Preserve declarations, JS checkability, source maps, filters and collision handling. Validate actual runtime selection, unsupported locales, compile costs and eager root isolation.",
+      "after": [
+        "design"
+      ]
+    },
+    {
+      "id": "web",
+      "title": "Share typed consumption across adapters",
+      "check": "Accept generated loaders through the shared catalog API without hand-maintaining the list of languages. Keep explicit custom loaders and caching, recover from failures, preserve strong locale and message typing. Document working usage.",
+      "after": [
+        "emit"
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "Verify production bindings, page selection and SSR",
+      "check": "Verify real adapter builds using the generated bindings in React, Vue, Svelte, Solid, Next, Nuxt and TanStack Start. Check active locale requests, no unrelated namespace, hydration and switches. Preserve SvelteKit page compilation and the benchmark method.",
+      "after": [
+        "web"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Review the namespace loader contract",
+      "check": "Verify manifests, CLI and TypeScript contracts and generated output alongside public examples. Ensure no checked-in generated app artifacts or silent bundle regressions.",
+      "after": [
+        "pages"
+      ]
+    },
+    {
+      "id": "react",
+      "title": "Test generated bindings in react",
+      "check": "Use automatic catalog bindings in the production react app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+      "parent": "pages"
+    },
+    {
+      "id": "solid",
+      "title": "Test generated bindings in solid",
+      "check": "Use automatic catalog bindings in the production solid app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+      "parent": "pages"
+    },
+    {
+      "id": "svelte",
+      "title": "Test generated bindings in svelte",
+      "check": "Use automatic catalog bindings in the production svelte app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+      "parent": "pages"
+    },
+    {
+      "id": "vue",
+      "title": "Test generated bindings in vue",
+      "check": "Use automatic catalog bindings in the production vue app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+      "parent": "pages"
+    },
+    {
+      "id": "next",
+      "title": "Test generated bindings in next",
+      "check": "Use automatic catalog bindings in the production next app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+      "parent": "pages"
+    },
+    {
+      "id": "nuxt",
+      "title": "Test generated bindings in nuxt",
+      "check": "Use automatic catalog bindings in the production nuxt app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces. Check both greeting and products route bindings.",
+      "parent": "pages"
+    },
+    {
+      "id": "tanstack",
+      "title": "Test generated bindings in tanstack",
+      "check": "Use automatic catalog bindings in the production tanstack app. Verify SSR, hydration, switch, active language and absence of unrelated namespaces.",
+      "parent": "pages"
+    },
+    {
+      "id": "examples",
+      "title": "Account for manual language imports",
+      "check": "Search examples, fixtures and framework READMEs for all remaining manual language imports including Nuxt products. Identify intentional custom loaders separately.",
+      "after": [
+        "audit"
+      ]
+    }
+  ],
+  "results": {
+    "audit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "design": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "emit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "examples": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "next": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nuxt": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "pages": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "web": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

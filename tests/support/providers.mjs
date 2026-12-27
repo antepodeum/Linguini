@@ -25,7 +25,17 @@ for (const name of ['react', 'solid', 'vue', 'svelte']) test(name + ' production
     execFileSync(join(dir, 'node_modules/.bin', tool), args, { cwd: dir, stdio: 'inherit' });
   }
   if (name === 'svelte') run('svelte-check', '--tsconfig', './tsconfig.json');
-  else run('tsc');
+  else if (name === 'react') {
+    run('tsc', '--noEmit', 'false', '--declaration', '--emitDeclarationOnly', '--outDir', 'types');
+    put('consumer.ts', `import { catalog, type Locale } from "./types/catalog.js";
+const locales: readonly Locale[] = ["en", "fr"];
+const expected: readonly ("en" | "fr")[] = catalog.locales;
+for (const locale of locales) catalog.createLinguini(locale).hello({ name: "Ada" });
+// @ts-expect-error Declarations must preserve callable message parameters.
+catalog.createLinguini("fr").hello(false);
+`);
+    run('tsc');
+  } else run('tsc');
   run('vite', 'build', '--outDir', 'client');
   run('vite', 'build', '--ssr', 'server.' + ext, '--outDir', 'server');
   const { render } = await import(pathToFileURL(join(dir, 'server/server.js')));
