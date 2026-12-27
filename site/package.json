@@ -14,7 +14,7 @@
     "test:production": "pnpm linguini:build && pnpm build:generated && node scripts/production-graph.test.mjs",
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo ''",
-    "test": "node --test scripts/generated-runtime.test.mjs scripts/build-output.test.mjs scripts/highlight.test.mjs",
+    "test": "node --test scripts/generated-runtime.test.mjs scripts/build-output.test.mjs scripts/highlight.test.mjs scripts/benchmark.test.mjs",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "highlight:build": "node scripts/generate-highlights.mjs && node scripts/highlight-examples.mjs",

@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { compare, reports } from '../src/lib/benchmarks/report.ts';
+import { checkSamples } from '../benchmark/samples.mjs';
+import { pages } from '../benchmark/catalog.mjs';
+import { libraryId } from '../benchmark/hosts.mjs';
+
+const initial = { host: 'svelte', commit: 'abc', rows: [] };
+
+test('unavailable builds keep the same library identities as measured categories', () => {
+  assert.equal(libraryId('vue', 'static', 'vite-vue-intlayer-static'), 'intlayer');
+  assert.equal(libraryId('svelte', 'dynamic', 'vite-svelte-i18n-dynamic'), 'svelte-i18n');
+  assert.equal(libraryId('solid', 'scoped-static', 'vite-solid-primitives-i18n-scoped-static'), 'primitives-i18n');
+  assert.equal(libraryId('react', 'static', 'vite-react-intlayer-compat-i18next-static'), '@intlayer/i18next');
+  assert.equal(libraryId('nextjs', 'static', 'nextjs-static-lingo.dev-app'), 'lingo.dev');
+  assert.equal(libraryId('tanstack', 'scoped-dynamic', 'tanstack-scoped-dynamic-lingui-app'), 'lingui');
+  assert.throws(() => libraryId('vue', 'dynamic', 'vite-vue-intlayer-static'));
+});
+
+test('only requested reports load and concurrent selections share one request', async () => {
+  const urls = { '/benchmark/solid.json': '/x.json', '/benchmark/react.json': '/y.json' };
+  const requests = [];
+  const load = reports(initial, urls, async url => {
+    requests.push(url);
+    return Response.json({ ...initial, host: url === '/x.json' ? 'solid' : 'react' });
+  });
+  assert.equal(load('svelte'), initial);
+  assert.deepEqual(requests, []);
+  const first = load('solid');
+  assert.equal(load('solid'), first);
+  assert.equal((await first).host, 'solid');
+  assert.deepEqual(requests, ['/x.json']);
+  assert.equal((await load('react')).host, 'react');
+  assert.equal(load('solid'), first);
+  assert.deepEqual(requests, ['/x.json', '/y.json']);
+});
+
+test('missing, corrupt and mismatched reports reject and can be retried', async () => {
+  const vue = { ...initial, host: 'vue' };
+  const replies = [new Response(null, {status: 404}), new Response('invalid'), Response.json(initial),
+    Response.json({...vue, commit:'other'}), Response.json(vue)];
+  const load = reports(initial, { '/benchmark/vue.json': '/vue.json' }, () => replies.shift());
+  await assert.rejects(load('unknown'), /Unknown benchmark/);
+  for (let i = 0; i < 4; i++) await assert.rejects(load('vue'));
+  assert.deepEqual(await load('vue'), vue);
+});
+
+test('rank only comparable, validated measurements and keep missing cells distinct from zero', () => {
+  const entry = (id, value, mode = 'dynamic') => ({ id, mode, values: [value == null ? null : [value], [0]] });
+  const rows = [entry('base', 0, 'base'), entry('linguini', 0, 'static'), entry('missing', null),
+    entry('a', 1.1), entry('b', 1.1), { ...entry('invalid', 0), failed: true }];
+  const ranked = compare({ rows }, 'dynamic', 0);
+  assert.deepEqual(ranked.rows.map(row => row.id), ['invalid', 'a', 'b', 'missing', 'base']);
+  assert.deepEqual(ranked.rows.filter(row => ranked.wins(row, 0)).map(row => row.id), ['a', 'b']);
+  assert.deepEqual(ranked.rows.filter(row => ranked.wins(row, 1)).map(row => row.id), ['a', 'b', 'missing']);
+  const alone = compare({ rows }, 'static', 0);
+  assert.ok(alone.rows.every(row => !alone.wins(row, 0)));
+});
+
+test('Bloom probes must cover every route and all 15 samples in both languages', () => {
+  const metric = { raw: Array(15).fill(1), cv: 0 };
+  const read = file => ({
+    results: pages.map(page => ({ page })), locale: file.slice(-7, -5),
+    iterations: 15, environment: { browserVersion: '1' },
+    e2ePageLoad: metric, e2e: metric, hydration: { ...metric, cv: .16 }
+  });
+  assert.deepEqual(checkSamples(read, 'app', '1'), ['hydration']);
+  for (const change of [{ results: [] }, { results: pages.map(() => ({ page: 'about' })) },
+    { iterations: 14 }, { e2e: { raw: [] } }, { hydration: { raw: Array(15).fill(null) } }]) {
+    assert.throws(() => checkSamples(file => ({ ...read(file), ...file.endsWith('fr.json') && change }), 'app', '1'));
+  }
+  assert.throws(() => checkSamples(read, 'app', '2', true));
+});

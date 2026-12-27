@@ -2,6 +2,15 @@
 # Keep the benchmark toolchain and Bloom's checked-in example results out of site builds.
 set -euo pipefail
 cd "$(dirname "$0")"
+host=${1:-svelte}
+framework=$(node --input-type=module -e '
+  import { hosts } from "./hosts.mjs";
+  const host = process.argv[1];
+  if (!Object.hasOwn(hosts, host)) {
+    console.error("Choose " + Object.keys(hosts).join(", "));
+    process.exit(1);
+  }
+  console.log(hosts[host][0]);' -- "$host")
 revision=3e4a14302e6d8e2ee625326b9c4b989d11bea07a
 export BLOOM
 BLOOM=$(mktemp -d)
@@ -16,24 +25,35 @@ git -C "$BLOOM" init --quiet
 git -C "$BLOOM" remote add origin https://github.com/intlayer-org/benchmark-i18n.git
 git -C "$BLOOM" fetch -q --depth 1 --filter=blob:none origin "$revision"
 git -C "$BLOOM" sparse-checkout init --cone
-git -C "$BLOOM" sparse-checkout set apps-benchmark/vite-svelte-{base-app,static,dynamic} test-utils report/scripts
+git -C "$BLOOM" sparse-checkout set apps-benchmark test-utils report/scripts
 git -C "$BLOOM" checkout --quiet --detach "$revision"
 (
   cd "$BLOOM"
-  bun install --frozen-lockfile --filter 'vite-svelte-*' --filter test-utils
-  apps-benchmark/vite-svelte-base-app/node_modules/.bin/playwright install --only-shell chromium
+  bun install --frozen-lockfile --filter 'vite-*' --filter 'nextjs-*' --filter 'tanstack-*' --filter test-utils
+  "apps-benchmark/$framework-base-app/node_modules/.bin/playwright" install --only-shell chromium
 )
-node prepare.mjs
-bash measure.sh vite-svelte-base-app \
-  vite-svelte-static/{svelte-intlayer,linguini,svelte-i18n,paraglide-js,tolgee,wuchale,intlayer-compat-svelte-i18n}-app \
-  vite-svelte-dynamic/{linguini,svelte-intlayer,svelte-i18n,tolgee}-app
-(
-  cd "$BLOOM"
-  bun report/scripts/summarize.ts --framework vite-svelte --out "$BLOOM/bloom"
-)
-node report.mjs
+node component-probe.mjs
+if [[ $host == svelte ]]; then
+  node prepare.mjs
+else
+  node prepare-host.mjs "$framework"
+fi
+node --input-type=module -e '
+  import { applications } from "./hosts.mjs";
+  for (const app of applications(process.argv[1])) console.log(app.path, app.name);
+' "$host" > "$BLOOM/queue"
+while read -r app name; do
+  if ! bash measure.sh "$app"; then
+    if [[ $app == *-base-app || $app == */linguini-app ]]; then exit 1; fi
+    echo "$name unavailable" >&2
+    mkdir -p "$BLOOM/results/$name"
+    touch "$BLOOM/results/$name/run-failed"
+  fi
+done < "$BLOOM/queue"
+node report.mjs "$host" > "$BLOOM/$host.json"
+cat "$BLOOM/$host.json"
 if [[ -n ${BLOOM_OUTPUT:-} ]]; then
   mkdir "$BLOOM_OUTPUT"
-  cp "$BLOOM"/bloom-vite_svelte-*.json "$BLOOM_OUTPUT/"
-  cp -R "$BLOOM/results" "$BLOOM_OUTPUT/"
+  cp "$BLOOM/$host.json" "$BLOOM_OUTPUT/"
+  cp -R "$BLOOM/results" "$BLOOM/paired-baselines" "$BLOOM_OUTPUT/"
 fi

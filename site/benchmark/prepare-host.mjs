@@ -39,7 +39,9 @@ function copyApp(framework, mode, templateName, adapters) {
   const read = path => readFileSync(join(dir, path), 'utf8');
   const put = (path, code) => writeFileSync(join(dir, path), code);
   const pkg = JSON.parse(readFileSync(join(template, 'package.json')));
-  const name = framework + '-linguini-' + mode;
+  const name = framework.startsWith('vite-')
+    ? framework + '-linguini-' + mode
+    : framework.split('-')[0] + '-' + mode + '-linguini-app';
   for (const file of ['src', 'app', 'components', 'hooks', 'i18n', 'next.config.ts', 'postcss.config.mjs', 'scripts', 'public', 'index.html', 'vite.config.ts', 'playwright.config.ts',
     'tsconfig.json', 'tsconfig.node.json', 'tsconfig.app.json', 'content-consistency.test.ts',
     'pages.test.ts', 'reactivity.test.ts', 'rendering.test.ts']) {

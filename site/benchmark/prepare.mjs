@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runCompiler } from '../scripts/compiler.mjs';
+import { installAdapter } from './workspace.mjs';
 
 const root = resolve(process.env.BLOOM, 'apps-benchmark');
 const template = join(root, 'vite-svelte-static/paraglide-js-app');
@@ -78,16 +79,7 @@ for (const strategy of ['static', 'dynamic']) {
   delete pkg.devDependencies['@inlang/paraglide-vite'];
   pkg.dependencies['@antepodeum/linguini-svelte'] = version;
   put('package.json', JSON.stringify(pkg, null, 2));
-  // Resolve the exact same workspace dependencies as the fixture, including Svelte.
-  const modules = join(dir, 'node_modules');
-  mkdirSync(join(modules, '@antepodeum'), { recursive: true });
-  for (const name of readdirSync(join(template, 'node_modules'))) {
-    if (name.startsWith('.vite') || name === '@inlang') continue;
-    const target = join(modules, name);
-    if (!readdirSync(modules).includes(name)) symlinkSync(join(template, 'node_modules', name), target, 'dir');
-  }
-  const adapter = join(modules, '@antepodeum/linguini-svelte');
-  for (const item of ['dist', 'package.json']) cpSync(join(packageRoot, item), join(adapter, item), { recursive: true });
+  installAdapter(dir, template, ['svelte', 'web']);
   put('vite.config.ts', 'import linguini from ' + JSON.stringify(join(packageRoot, 'dist/vite.js')) + ';\n' +
     read(join(root, 'vite-svelte-static/svelte-i18n-app/vite.config.ts'))
       .replace('tailwindcss(), svelte()', `tailwindcss(), linguini({

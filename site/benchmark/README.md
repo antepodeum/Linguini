@@ -1,50 +1,59 @@
-# Svelte translation benchmark
+# Translation benchmarks
 
-The comparison runs Linguini alongside the Vite + Svelte applications from
-[Benchmark Bloom](https://github.com/intlayer-org/benchmark-i18n/tree/3e4a14302e6d8e2ee625326b9c4b989d11bea07a).
-It follows [Intlayer’s Svelte benchmark](https://intlayer.org/doc/benchmark/svelte)
-and its [metric definitions](https://github.com/aymericzip/intlayer/blob/f5e2b7ee1ef7bfd46713eb592ae900942386915e/apps/website/src/components/I18nBenchmark/benchmarkMetrics.ts).
-All measurements come from one local comparison. Different machines and browser
-versions can give different results.
+These comparisons use the [Benchmark Bloom applications](https://github.com/intlayer-org/benchmark-i18n/tree/3e4a14302e6d8e2ee625326b9c4b989d11bea07a)
+and [Intlayer’s metric definitions](https://github.com/aymericzip/intlayer/blob/f5e2b7ee1ef7bfd46713eb592ae900942386915e/apps/website/src/components/I18nBenchmark/benchmarkMetrics.ts).
+Compare libraries within the same framework and loading strategy. The applications
+use different routers, renderers and component trees. Hardware and browser versions
+also affect timing.
 
-## Reproduce the comparison
+## Reproduce a comparison
 
 Use Bash, Git, Node 24, npm, pnpm and a host with Chromium’s system dependencies.
-Build the [workspace compiler](../README.md) and install the workspace package
-dependencies first. From the repository root, run
+Build the [workspace compiler](../README.md) first. Then run from the repository root
 
 ```sh
-pnpm --dir packages/svelte build
-pnpm --dir site benchmark
+node packages/scripts/prepare-runtime-packages.mjs --all
+pnpm --dir site benchmark react
 ```
 
-[The runner](run.sh) fetches the pinned revision, uses Bun 1.4.5 with Bloom’s frozen
-lockfile and installs headless Chromium in a temporary directory. It prints one
-JSON record per application. To keep the raw results, set `BLOOM_OUTPUT` to an
-absolute path for a new directory. Running the site build alone uses the recorded
-[measurements](svelte.json).
+| Argument | Application | Loading strategies |
+| --- | --- | --- |
+| `svelte` (default) | Vite + Svelte | Static, dynamic |
+| `react` | Vite + React | Static, dynamic |
+| `vue` | Vite + Vue | Static, dynamic, scoped static, scoped dynamic |
+| `solid` | Vite + Solid | Static, dynamic, scoped static, scoped dynamic |
+| `nextjs` | Next.js | Static, dynamic, scoped static, scoped dynamic |
+| `tanstack` | TanStack Start with React | Static, dynamic, scoped static, scoped dynamic |
+
+[The runner](run.sh) fetches the pinned revision into a temporary directory, uses
+Bun 1.4.5 with Bloom’s frozen lockfile and installs headless Chromium. It prints
+the report as JSON. Set `BLOOM_OUTPUT` to an absolute path for a new directory to
+keep the report, individual measurements and paired baseline runs. Building the
+site reads the saved reports without running the benchmarks.
 
 ## Workload
 
-[Preparation](prepare.mjs) adapts Bloom’s Paraglide Svelte application for Linguini,
-preserving its markup, router and lazy components. Both modes compile 267 messages
-in ten languages. The adapter compares every compiled message with the source.
-Static mode loads translations eagerly. Dynamic mode groups components by their
-loading boundary and requests only the active language.
-Bloom imports Home on every route, so its text counts toward other pages on
-visits to the nine remaining routes.
+[The Svelte fixture](prepare.mjs) and [the other fixtures](prepare-host.mjs)
+adapt Bloom’s Paraglide applications. They keep the markup, routes and lazy
+component boundaries and check the compiled translations against the catalog
+text. Static variants import translations eagerly. Dynamic variants import a
+locale on demand. Scoped variants separate the messages used on each route.
+The Svelte application imports Home eagerly, so its text can count toward other
+pages when visiting a different route.
 
-[The probes](measure.sh) cover the base application, seven static implementations
-and four dynamic implementations. Each visits ten routes in English and French.
-Timing probes use 15 iterations and a fresh base run before each library.
-This is a client-rendered Vite application. SvelteKit server rendering and
-page-specific translation chunks are outside this comparison.
+[The probes](measure.sh) visit ten routes in English and French. Each timing
+probe runs 15 iterations per language, with a fresh base run before each
+library. The [component probe](component-probe.mjs) uses Rolldown’s comment
+ranges to preserve strings such as React Router’s `"/*"` path. Bloom’s original
+comment removal truncated that string and dropped four component builds.
+The same correction applies to every library and the base application.
 
 ## Reading the chart
 
 Each bar shows the reported value with its observed minimum and maximum underneath.
-A trophy marks the lowest displayed value among libraries measured in that mode.
-Ties share the marker. Each mode lists only libraries measured in that mode.
+A trophy marks the lowest displayed value among applications that passed
+the content checks. Ties share the marker. At least two valid readings are
+needed to compare a metric. An asterisk flags a content mismatch.
 The base app has no translation library and appears last for reference.
 A dash means no measurement.
 
@@ -54,20 +63,24 @@ is a triple of value, minimum and maximum in the following column order.
 | Metric | Measurement |
 | --- | --- |
 | Library | Gzipped JavaScript for a minimal component using the library |
-| Component | Mean gzipped JavaScript per isolated component across 33 components |
+| Component | Mean gzipped JavaScript per isolated component, summing all emitted chunks |
 | Page | Mean gzipped JavaScript requested on a route |
 | Unused locales | Matches for the inactive language divided by all matched English and French phrases |
 | Other pages | Matches for other routes divided by all matched route-specific phrases |
 | Page load | Navigation start to the browser load event |
-| Hydration | Client startup to mount in this Svelte fixture |
+| Hydration | Time between the application’s startup and mount markers |
 | Locale switch | Changing the locale selector to the document's lang attribute updating |
 
-Sizes use 1,024 bytes per KB. Bloom reports one library size per framework,
-using the [first successful library probe](https://github.com/intlayer-org/benchmark-i18n/blob/3e4a14302e6d8e2ee625326b9c4b989d11bea07a/report/scripts/summarize.ts#L1398-L1401)
-for both loading modes. Component and page sizes are measured separately in each mode.
+Sizes use 1,024 bytes per KB. Each strategy is summarized separately so the
+[library probe](https://github.com/intlayer-org/benchmark-i18n/blob/3e4a14302e6d8e2ee625326b9c4b989d11bea07a/report/scripts/summarize.ts#L1398-L1401)
+can only use that strategy’s result. A missing dynamic application stays absent
+even if Bloom supplies a static fallback. A failed application has no readings.
+Bloom also omits individual metrics when a probe cannot reliably identify a
+library’s content.
 
-Timings use milliseconds. The two percentages count
-distinct text matches. On the Linguini static homepage, Bloom found 18 English and
+Timings use the mean of the English and French medians, in milliseconds.
+The two percentages count
+distinct text matches. On the static Linguini Svelte homepage, Bloom found 18 English and
 19 French phrases in the same JavaScript on both visits. The inactive fractions
 were 19/37 and 18/37, averaging 50%. Dynamic loading had zero inactive matches.
 The [matching algorithm](https://github.com/intlayer-org/benchmark-i18n/blob/3e4a14302e6d8e2ee625326b9c4b989d11bea07a/test-utils/src/pages-test.ts#L242-L272)
@@ -76,9 +89,8 @@ does not measure wasted bytes or check every language in the catalog.
 Bloom watches the document language, which can change before the visible text.
 The Linguini adapter waits for the selected messages before publishing the language.
 
-Eleven of the twelve apps had at least one timing probe with a coefficient of variation above 15%.
-Treat timing differences cautiously. In both modes the Intlayer fixture matched
-79% of the expected English About text, below Bloom’s 90% threshold. Its values
-remain visible with an asterisk. Both Linguini variants passed all 20 content checks.
+A timing probe with a coefficient of variation above 15% is marked as noisy.
+The timing intervals show the observed minimum and maximum across languages.
+Small differences between runs can change the order.
 
 [Library marks and attribution](../static/icons/benchmark/NOTICE.txt)
