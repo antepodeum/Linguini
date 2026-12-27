@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import MagicString from "magic-string";
 import { DEFAULT_CONFIG_FILE, DEFAULT_PATHS, resolveProjectPath as resolveWithin } from "@antepodeum/linguini-project";
 import { readEcmascriptProject, validateLocaleLoading, isDynamicMessagePath } from "@antepodeum/linguini-project/ecmascript";
+import { sourceOffsets } from "./source-offsets.js";
 import { lazyComponents } from "./lazy-components.js";
 import { localeBuildConfig } from "./build-target.js";
 import { frameworkAdapter,validatePageRuntime } from "./framework.js";
@@ -1668,21 +1669,17 @@ async function transformApplication(
       `Linguini application manifest is stale for ${stripQueryAndHash(id)}; rebuild generated output`
     );
   }
-  const byteToUtf16 = createByteToUtf16Map(code, application.byteLength);
+  const toUtf16 = sourceOffsets(bytes, code, application.relative);
   for (const reference of application.references) {
-    byteOffset(byteToUtf16, reference.start, application.relative);
-    byteOffset(byteToUtf16, reference.end, application.relative);
+    toUtf16(reference.start);
+    toUtf16(reference.end);
   }
   for (const reference of application.dynamicReferences) {
-    const start = byteOffset(byteToUtf16, reference.span.start, application.relative);
-    const end = byteOffset(byteToUtf16, reference.span.end, application.relative);
-    const receiverEnd = byteOffset(
-      byteToUtf16,
-      reference.receiverSpan.end,
-      application.relative
-    );
-    const keyStart = byteOffset(byteToUtf16, reference.keySpan.start, application.relative);
-    const keyEnd = byteOffset(byteToUtf16, reference.keySpan.end, application.relative);
+    const start = toUtf16(reference.span.start);
+    const end = toUtf16(reference.span.end);
+    const receiverEnd = toUtf16(reference.receiverSpan.end);
+    const keyStart = toUtf16(reference.keySpan.start);
+    const keyEnd = toUtf16(reference.keySpan.end);
     if (code.slice(receiverEnd, keyStart) !== "[" || code.slice(keyEnd, end) !== "]") {
       throw new Error(
         `Linguini dynamic reference has invalid computed-key boundaries in ${application.relative}`
@@ -1707,7 +1704,7 @@ async function transformApplication(
       binding.localStart,
       binding.localEnd
     ]) {
-      byteOffset(byteToUtf16, offset, application.relative);
+      toUtf16(offset);
     }
   }
 
@@ -1801,11 +1798,7 @@ async function transformApplication(
     let scopeKey = bindingScopes.get(operation.bindingId);
     const binding = acceptedBindings.get(operation.bindingId);
     if (!scopeKey) {
-      const declarationStart = byteOffset(
-        byteToUtf16,
-        binding.declarationStart,
-        application.relative
-      );
+      const declarationStart = toUtf16(binding.declarationStart);
       const scopeInfo = adapter.applicationScope?.(code, declarationStart, application.relative)
         ?? { key: "module", insertionByte: 0 };
       scopeKey = scopeInfo.key;
@@ -1850,8 +1843,8 @@ async function transformApplication(
   const readValue = alias => fixedPage ? `(${alias}_direct ? ${alias} : ${alias}())` : `${alias}()`;
   for (const operation of operations) {
     const scope = scopes.get(bindingScopes.get(operation.bindingId));
-    const start = byteOffset(byteToUtf16, operation.start, application.relative);
-    const end = byteOffset(byteToUtf16, operation.end, application.relative);
+    const start = toUtf16(operation.start);
+    const end = toUtf16(operation.end);
     if (operation.type === "static") {
       const alias = messageAlias(scope, operation.reference.message);
       magic.overwrite(
@@ -1881,16 +1874,8 @@ async function transformApplication(
         };
         scope.dispatches.set(dispatchKey, dispatch);
       }
-      const keyStart = byteOffset(
-        byteToUtf16,
-        operation.reference.keySpan.start,
-        application.relative
-      );
-      const keyEnd = byteOffset(
-        byteToUtf16,
-        operation.reference.keySpan.end,
-        application.relative
-      );
+      const keyStart = toUtf16(operation.reference.keySpan.start);
+      const keyEnd = toUtf16(operation.reference.keySpan.end);
       magic.overwrite(start, end, `${dispatch.alias}[${code.slice(keyStart, keyEnd)}]`);
     }
     transformedCounts.set(
@@ -1914,12 +1899,12 @@ async function transformApplication(
       !binding.retainImport &&
       transformedCounts.get(binding.bindingId) === manifestUseCounts.get(binding.bindingId)
   );
-  const deletions = importDeletions(code, activeBindings, byteToUtf16, application.relative);
+  const deletions = importDeletions(code, activeBindings, toUtf16, application.relative);
   for (const [start, end] of deletions) {
     magic.remove(start, end);
   }
   for (const scope of scopes.values()) {
-    const insertion = byteOffset(byteToUtf16, scope.insertionByte, application.relative);
+    const insertion = toUtf16(scope.insertionByte);
     const imports = [...scope.imports]
       .map(([message,alias]) => {
         const flag = fixedPage && !manifest.messages.get(message).arity ? `, direct as ${alias}_direct` : "";
@@ -1986,7 +1971,7 @@ function injectLocaleLoaderLifecycle(magic, code, application, scope, allocateAl
   magic.prepend(prelude + `if (import.meta.hot) import.meta.hot.dispose(${release});\n`);
 }
 
-function importDeletions(code, bindings, byteToUtf16, sourceName) {
+function importDeletions(code, bindings, toUtf16, sourceName) {
   const byDeclaration = new Map();
   for (const binding of bindings) {
     const key = `${binding.declarationStart}:${binding.declarationEnd}`;
@@ -1996,13 +1981,13 @@ function importDeletions(code, bindings, byteToUtf16, sourceName) {
   }
   const deletions = [];
   for (const group of byDeclaration.values()) {
-    const declarationStart = byteOffset(byteToUtf16, group[0].declarationStart, sourceName);
-    const declarationEnd = byteOffset(byteToUtf16, group[0].declarationEnd, sourceName);
+    const declarationStart = toUtf16(group[0].declarationStart);
+    const declarationEnd = toUtf16(group[0].declarationEnd);
     let remaining = code.slice(declarationStart, declarationEnd);
     const relativeRemovals = group
       .map((binding) => [
-        byteOffset(byteToUtf16, binding.removalStart, sourceName) - declarationStart,
-        byteOffset(byteToUtf16, binding.removalEnd, sourceName) - declarationStart
+        toUtf16(binding.removalStart) - declarationStart,
+        toUtf16(binding.removalEnd) - declarationStart
       ])
       .sort((left, right) => right[0] - left[0]);
     for (const [start, end] of relativeRemovals) {
@@ -2013,8 +1998,8 @@ function importDeletions(code, bindings, byteToUtf16, sourceName) {
     } else {
       for (const binding of group) {
         deletions.push([
-          byteOffset(byteToUtf16, binding.removalStart, sourceName),
-          byteOffset(byteToUtf16, binding.removalEnd, sourceName)
+          toUtf16(binding.removalStart),
+          toUtf16(binding.removalEnd)
         ]);
       }
     }
@@ -2223,29 +2208,6 @@ function renderDynamicVirtualMessageModule(manifest, canonical, message, scope) 
       : `export function message(...args) { return getLocaleMessage(${key})(...args); }`,
     ""
   ].join("\n");
-}
-
-function createByteToUtf16Map(source, byteLength) {
-  const map = new Map([[0, 0]]);
-  let byte = 0;
-  let utf16 = 0;
-  for (const scalar of source) {
-    byte += Buffer.byteLength(scalar, "utf8");
-    utf16 += scalar.length;
-    map.set(byte, utf16);
-  }
-  if (byte !== byteLength) {
-    throw new Error("Linguini application byte length changed during transform");
-  }
-  return map;
-}
-
-function byteOffset(map, offset, sourceName) {
-  const converted = map.get(offset);
-  if (converted === undefined) {
-    throw new Error(`Linguini byte span does not end on a UTF-8 boundary in ${sourceName}`);
-  }
-  return converted;
 }
 
 function virtualLocaleId(locale, scope) {
