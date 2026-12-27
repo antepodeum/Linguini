@@ -22,7 +22,9 @@ pnpm test:site
 That command regenerates Linguini output, runs runtime tests and Svelte checks, builds the
 production site, and validates its bundle graph.
 
-## Svelte benchmark
+## Framework benchmarks
 
-The [benchmark guide](benchmark/README.md) explains the eight metrics, the test
-applications and how to reproduce the measurements with Benchmark Bloom.
+The [benchmark guide](benchmark/README.md) explains how to reproduce the library
+comparisons for Svelte, React, Vue, Solid, Next.js and TanStack Start. It also
+covers the SvelteKit and Nuxt measurements against the same app without a
+translation library.

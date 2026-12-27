@@ -162,6 +162,10 @@ comparison {
   base_app = Base app
   caveat = Content check failed. Excluded from rankings.
   variance = Timing variation exceeded 15%.
+  files = JS files
+  html_desc = Mean gzipped size of the initial HTML document across 10 routes in English and French.
+  files_desc = Average number of JavaScript files loaded per page, including the framework and app.
+  baseline = Linguini and the same app without a translation library. No ranking.
   library_desc = Gzipped JS for a minimal component using this library.
   component_desc = Mean gzipped JS across {count} isolated components, including all their async chunks.
   page_desc = Average gzipped JavaScript requested on 10 routes in English and French.

@@ -10,11 +10,16 @@ import { probes } from '../benchmark/probes.mjs';
 
 const initial = { host: 'svelte', commit: 'abc', rows: [] };
 
-test('the six published reports cover every strategy and have distinct identities in each chart', () => {
+const comparisons = ['nextjs', 'react', 'solid', 'svelte', 'tanstack', 'vue'];
+const serverRuns = ['nuxt', 'sveltekit'];
+const published = host => JSON.parse(readFileSync(new URL('../benchmark/' + host + '.json', import.meta.url)));
+
+test('the six ranked reports cover every strategy and have distinct identities in each chart', () => {
   const revisions = new Set();
-  assert.deepEqual(Object.keys(frameworks).sort(), ['nextjs', 'react', 'solid', 'svelte', 'tanstack', 'vue']);
-  for (const host of Object.keys(frameworks)) {
-    const report = JSON.parse(readFileSync(new URL('../benchmark/' + host + '.json', import.meta.url)));
+  assert.deepEqual(Object.keys(frameworks).sort(), [...comparisons, ...serverRuns].sort());
+  for (const host of comparisons) {
+    const report = published(host);
+    assert.equal(report.ssr, undefined);
     assert.equal(report.host, host);
     revisions.add(report.commit);
     const modes = new Set(report.rows.map(row => row.mode));
@@ -38,6 +43,34 @@ test('the six published reports cover every strategy and have distinct identitie
     }
   }
   assert.equal(revisions.size, 1);
+});
+
+test('server reports compare one page-scoped adapter with its own baseline without awarding a rank', () => {
+  for (const host of serverRuns) {
+    const report = published(host);
+    assert.equal(report.host, host);
+    assert.equal(report.ssr, true);
+    assert.equal(report.commit, published('svelte').commit);
+    assert.equal(report.componentCount, undefined);
+    assert.match(report.runtime, /^\d+\.\d+\.\d+/);
+    const { rows, ranked } = compare(report, 'scoped-dynamic', 0);
+    assert.equal(report.rows.length, 2);
+    assert.deepEqual(rows.map(row => [row.id, row.mode]), [['linguini', 'scoped-dynamic'], ['base', 'base']]);
+    assert.deepEqual(ranked, Array(8).fill(false));
+    for (const row of rows) {
+      assert.equal(row.values.length, 8);
+      for (const [index, range] of row.values.entries()) {
+        if (row.id === 'base' && [3, 4].includes(index)) {
+          assert.equal(range, null);
+          continue;
+        }
+        assert.equal(range.length, 3);
+        const [value, min, max] = range;
+        assert.ok(range.every(Number.isFinite) && min >= 0 && min <= value && value <= max);
+        if (index < 3) assert.ok(min > 0);
+      }
+    }
+  }
 });
 
 test('supplemental React and Svelte workloads stay outside the pinned comparison', () => {

@@ -147,6 +147,10 @@ comparison {
   base_app = 基础应用
   caveat = 内容检查未通过，不参与排名。
   variance = 耗时的变异系数超过 15%。
+  files = JS 文件
+  html_desc = 英语和法语各十个路由的初始 HTML 文档经 gzip 压缩后的平均大小。
+  files_desc = 每个页面加载的 JavaScript 文件的平均数量，包括框架和应用代码。
+  baseline = 仅对比使用 Linguini 和未使用翻译库的同一应用，不参与排名。
   library_desc = 使用该库的最小组件经 gzip 压缩后的 JS 大小。
   component_desc = {count} 个独立组件经 gzip 压缩后的平均 JS 大小，包含所有异步代码块。
   page_desc = 英语和法语共 10 个路由请求的 JS 经 gzip 压缩后的平均大小。

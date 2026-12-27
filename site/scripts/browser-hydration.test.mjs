@@ -249,7 +249,7 @@ test('phone playground preserves inputs on language change and displays the meas
   await page.waitForURL('**/ru/');
   await page.getByText('В корзине 2 груши', {exact:true}).waitFor();
   const chart = page.locator('#benchmarks');
-  const units = ['KB','KB','KB','%','%','ms','ms','ms'];
+  const units = ['KiB','KiB','KiB','%','%','ms','ms','ms'];
   const colors = new Map();
   for (const [index,mode] of ['static','dynamic'].entries()) {
     await chart.locator('.strategy button').nth(index).press('Enter');

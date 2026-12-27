@@ -1,0 +1,71 @@
+{
+  "id": "8f1da0f6-3303-4840-aee1-09112cdf0d2f",
+  "title": "Show separate Nuxt and SvelteKit server measurements on the benchmark site",
+  "acceptance": "Expose real SSR measurements separately for both hosts, preserving six existing rankings, localizations, performance and accessibility.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "b248e33f-9a61-4bdc-942b-0121dfaf9d37",
+  "scope": {
+    "requirements": {
+      "browser": {
+        "id": "browser",
+        "acceptance": "Wait for actual verified reports from both supplemental SSR runners. Verify production, SSR, lazy requests, payload isolation, all metric controls and table values, no winner for SSR pair, accessibility, mobile and desktop, before/after review and independent visual review. Keep open if unverified.",
+        "task": "browser"
+      },
+      "contract": {
+        "id": "contract",
+        "acceptance": "Check upstream byte and timing definitions and the comparison UI. Plan separate labels and valid control states, optional metadata, no trophy, dynamic-only and no invented readings. Capture before views.",
+        "task": "contract"
+      },
+      "controls": {
+        "id": "controls",
+        "acceptance": "Preserve existing chart and table behavior. Support the two server hosts with only relevant metrics, new labels and localized hints and a clear baseline-only distinction, no synthetic reports in the site. Review source, Svelte diagnostics and localization.",
+        "task": "controls"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "contract",
+      "title": "Confirm server data and display contract",
+      "check": "Check upstream byte and timing definitions and the comparison UI. Plan separate labels and valid control states, optional metadata, no trophy, dynamic-only and no invented readings. Capture before views."
+    },
+    {
+      "id": "controls",
+      "title": "Adapt comparison controls, labels and styles",
+      "check": "Preserve existing chart and table behavior. Support the two server hosts with only relevant metrics, new labels and localized hints and a clear baseline-only distinction, no synthetic reports in the site. Review source, Svelte diagnostics and localization.",
+      "after": [
+        "contract"
+      ]
+    },
+    {
+      "id": "browser",
+      "title": "Verify all eight real hosts in production",
+      "check": "Wait for actual verified reports from both supplemental SSR runners. Verify production, SSR, lazy requests, payload isolation, all metric controls and table values, no winner for SSR pair, accessibility, mobile and desktop, before/after review and independent visual review. Keep open if unverified.",
+      "after": [
+        "controls"
+      ]
+    }
+  ],
+  "results": {
+    "browser": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "contract": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "controls": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

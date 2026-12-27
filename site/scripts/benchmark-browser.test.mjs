@@ -60,25 +60,32 @@ test('the first chart is server-rendered and framework reports load once on dema
   await select('react');
   await current('react');
   assert.deepEqual(requests, ['vue', 'react', 'solid', 'solid']);
+  for (const host of ['sveltekit', 'nuxt', 'sveltekit', 'nuxt', 'svelte']) {
+    await select(host);
+    await current(host);
+  }
+  assert.deepEqual(requests, ['vue', 'react', 'solid', 'solid', 'sveltekit', 'nuxt']);
 });
 
 test('each framework exposes only its measured modes and ranks verified results', { timeout: 45_000 }, async context => {
   const { page, origin, panel } = await openBenchmarks(context);
   await page.goto(origin + '/en/', { waitUntil: 'networkidle' });
-  for (const host of ['svelte', 'vue', 'react', 'solid', 'tanstack', 'nextjs']) {
+  for (const host of ['svelte', 'sveltekit', 'vue', 'nuxt', 'react', 'solid', 'tanstack', 'nextjs']) {
     const report = JSON.parse(await readFile(new URL('../benchmark/' + host + '.json', import.meta.url)));
     await panel.locator('[data-host="' + host + '"]').press('Enter');
     await panel.locator('ol[data-report="' + host + '"]').waitFor();
     assert.equal(await panel.locator('.hosts [aria-pressed=true]').getAttribute('data-host'), host);
-    const supportsScope = report.rows.some(row => row.mode.startsWith('scoped-'));
+    const supportsScope = !report.ssr && report.rows.some(row => row.mode.startsWith('scoped-'));
     const scope = panel.locator('.scope');
     assert.equal(await scope.count(), Number(supportsScope));
+    assert.equal(await panel.locator('.strategy button').count(), report.ssr ? 0 : 2);
+    if (report.ssr) assert.equal(await panel.locator('.delivery').textContent(), 'SSR · Per page · Dynamic');
     for (const mode of new Set(report.rows.map(row => row.mode))) {
       if (mode === 'base') continue;
       if (supportsScope && mode.startsWith('scoped-') !== (await scope.getAttribute('aria-pressed') === 'true')) {
         await scope.press('Space');
       }
-      await panel.locator('.strategy button').nth(Number(mode.endsWith('dynamic'))).press('Enter');
+      if (!report.ssr) await panel.locator('.strategy button').nth(Number(mode.endsWith('dynamic'))).press('Enter');
       const rows = report.rows.filter(row => row.mode === mode || row.id === 'base');
       const winners = rows[0].values.map((_, index) => {
         const eligible = rows.filter(row => row.id !== 'base' && !row.failed && !row.unavailable && row.values[index]);
@@ -95,8 +102,24 @@ test('each framework exposes only its measured modes and ranks verified results'
       assert.equal(await panel.locator('.legend .winner').count(), Number(winners.some(ids => ids.length)));
       const metricLabels = await panel.locator('.metrics button').allTextContents();
       const legend = await panel.locator('.legend').textContent();
-      for (const [i, ids] of winners.entries()) {
-        if (!ids.length) assert.ok(legend.includes(metricLabels[i]), legend);
+      const active = panel.locator('thead button[aria-pressed=true]');
+      assert.equal(await active.count(), 1);
+      assert.ok((await active.textContent()).startsWith(metricLabels[0]));
+      if (report.ssr) {
+        assert.equal(await panel.locator('th[aria-sort]').count(), 0);
+        await panel.locator('thead button').nth(1).press('Space');
+        assert.equal((await active.textContent()).trim(), 'JS files');
+        assert.equal(await panel.locator('th[aria-sort]').count(), 0);
+        assert.deepEqual(await panel.locator('tbody tr').evaluateAll(rows => rows.map(row => row.dataset.library)),
+          ['linguini', 'base']);
+        assert.deepEqual(metricLabels.slice(0, 3), ['HTML', 'JS files', 'JavaScript']);
+        assert.match(legend, /without a translation library\. No ranking\./);
+        assert.equal(await panel.locator('table .winner').count(), 0);
+      } else {
+        assert.equal(await panel.locator('th[aria-sort=other] button[aria-pressed=true]').count(), 1);
+        for (const [i, ids] of winners.entries()) {
+          if (!ids.length) assert.ok(legend.includes(metricLabels[i]), legend);
+        }
       }
       const results = await panel.locator('tbody tr').evaluateAll(entries => entries.map(row => [
         row.dataset.library, !!row.querySelector('.warning'), Array.from(row.querySelectorAll('td'), cell => [
@@ -121,6 +144,12 @@ test('each framework exposes only its measured modes and ranks verified results'
         if (expected.length) assert.ok(expected.includes(order[0]));
         const medals = await panel.locator('li:has(.winner)').evaluateAll(items => items.map(item => item.dataset.library).sort());
         assert.deepEqual(medals, expected, [host, mode, i].join('/'));
+        const readings = await panel.locator('li .reading > span:last-of-type').allTextContents();
+        const unit = i < 3 ? (report.ssr && i === 1 ? '' : ' KiB') : i < 5 ? ' %' : ' ms';
+        assert.deepEqual(readings.map(value => value.trim()), order.map(id => {
+          const value = rows.find(row => row.id === id).values[i];
+          return value ? value[0] + unit : '—';
+        }), [host, mode, i].join('/'));
       }
     }
   }

@@ -8,16 +8,15 @@ export interface Measurement {
   noisy?: string[];
 }
 
-export interface Report {
+export type Report = {
   host: string;
   date: string;
   commit: string;
   runtime: string;
   vite?: string;
   chromium: string;
-  componentCount: number;
   rows: Measurement[];
-}
+} & ({ ssr?: false; componentCount: number } | { ssr: true });
 
 export function reports(initial: Report, urls: Record<string, string>, request = fetch) {
   const pending = new Map<string, Promise<Report>>();

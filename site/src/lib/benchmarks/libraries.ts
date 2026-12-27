@@ -1,8 +1,10 @@
 export const frameworks: Record<string, string> = {
   svelte: 'Svelte',
+  sveltekit: 'SvelteKit',
   react: 'React',
   nextjs: 'Next.js',
   vue: 'Vue',
+  nuxt: 'Nuxt',
   solid: 'Solid',
   tanstack: 'TanStack Start'
 };

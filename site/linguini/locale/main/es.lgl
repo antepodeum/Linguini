@@ -194,6 +194,10 @@ comparison {
   base_app = Sin biblioteca
   caveat = Contenido incorrecto. Fuera de la clasificación.
   variance = Los tiempos variaron más de un 15 %.
+  files = Archivos JS
+  html_desc = Tamaño medio del HTML inicial comprimido con gzip en diez rutas en inglés y francés.
+  files_desc = Promedio de archivos JavaScript cargados por página, incluidos los del framework y la aplicación.
+  baseline = Linguini y la misma aplicación sin biblioteca de traducción. Sin clasificación.
   library_desc = Tamaño gzip del JS de un componente mínimo con esta biblioteca.
   component_desc = Tamaño gzip medio del JS de {count} componentes aislados, incluidos los módulos asíncronos.
   page_desc = Media de JS con gzip en 10 rutas en inglés y francés.

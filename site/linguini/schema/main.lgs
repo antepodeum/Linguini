@@ -122,6 +122,10 @@ comparison {
   variance
   solo
   best
+  files
+  html_desc
+  files_desc
+  baseline
   library_desc
   component_desc(count: Number)
   page_desc

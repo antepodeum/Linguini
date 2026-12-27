@@ -18,8 +18,9 @@
   let loading = $state('');
   let error = $state('');
   const runtime = $derived(frameworks[report.host] + ' ' + report.runtime);
-  const scopeAvailable = $derived(report.rows.some(row => row.mode.startsWith('scoped-')));
-  const mode = $derived((scopeAvailable && scoped ? 'scoped-' : '') + (dynamic ? 'dynamic' : 'static'));
+  const scopeAvailable = $derived(!report.ssr && report.rows.some(row => row.mode.startsWith('scoped-')));
+  const mode = $derived(report.ssr ? 'scoped-dynamic'
+    : (scopeAvailable && scoped ? 'scoped-' : '') + (dynamic ? 'dynamic' : 'static'));
   const ranking = $derived(compare(report, mode, metric));
   const rows = $derived(ranking.rows);
   const maximum = $derived(Math.max(1, ...rows.map(row => row.values[metric]?.[0] ?? 0)));
@@ -44,9 +45,14 @@
   }
 
   const metrics = $derived([
-    { label: l.main.comparison.library, unit: 'KB', help: l.main.comparison.library_desc },
-    { label: l.main.comparison.component, unit: 'KB', help: l.main.comparison.component_desc({ count: report.componentCount }) },
-    { label: l.main.comparison.page, unit: 'KB', help: l.main.comparison.page_desc },
+    ...report.ssr ? [
+      { label: 'HTML', unit: 'KiB', help: l.main.comparison.html_desc },
+      { label: l.main.comparison.files, unit: '', help: l.main.comparison.files_desc }
+    ] : [
+      { label: l.main.comparison.library, unit: 'KiB', help: l.main.comparison.library_desc },
+      { label: l.main.comparison.component, unit: 'KiB', help: l.main.comparison.component_desc({ count: report.componentCount }) }
+    ],
+    { label: report.ssr ? 'JavaScript' : l.main.comparison.page, unit: 'KiB', help: l.main.comparison.page_desc },
     { label: l.main.comparison.unused, unit: '%', help: l.main.comparison.unused_desc },
     { label: l.main.comparison.other_pages, unit: '%', help: l.main.comparison.pages_desc },
     { label: l.main.comparison.load, unit: 'ms', help: l.main.comparison.load_desc },
@@ -113,10 +119,14 @@
     {/each}
   </div>
   <div class="controls-row">
-    <div class="strategy" role="group" aria-label={l.main.comparison.strategy}>
-      <button aria-pressed={!dynamic} onclick={() => dynamic = false}>{l.main.comparison.eager}</button>
-      <button aria-pressed={dynamic} onclick={() => dynamic = true}>{l.main.comparison.lazy}</button>
-    </div>
+    {#if report.ssr}
+      <span class="delivery">SSR · {l.main.comparison.scoped} · {l.main.comparison.lazy}</span>
+    {:else}
+      <div class="strategy" role="group" aria-label={l.main.comparison.strategy}>
+        <button aria-pressed={!dynamic} onclick={() => dynamic = false}>{l.main.comparison.eager}</button>
+        <button aria-pressed={dynamic} onclick={() => dynamic = true}>{l.main.comparison.lazy}</button>
+      </div>
+    {/if}
     {#if scopeAvailable}
       <button class="scope" aria-pressed={scoped} onclick={() => scoped = !scoped}>
         {#if scoped}<SquareCheck size={17}/>{:else}<Square size={17}/>{/if}
@@ -161,9 +171,9 @@
           <tr>
             <th scope="col">{frameworks[report.host]}</th>
             {#each metrics as item, i (item.label)}
-              <th scope="col" class={{ selected: metric === i }} aria-sort={metric === i ? 'ascending' : undefined}
+              <th scope="col" class={{ selected: metric === i }} aria-sort={!report.ssr && metric === i ? 'other' : undefined}
                 {@attach metric === i ? revealColumn : undefined}>
-                <button onclick={() => metric = i}>{item.label} <small>{item.unit}</small></button>
+                <button aria-pressed={metric === i} onclick={() => metric = i}>{item.label} <small>{item.unit}</small></button>
               </th>
             {/each}
           </tr>
@@ -183,7 +193,7 @@
       </table>
     </div>
   {:else}
-    <ol data-report={report.host} class={{ dense: rows.length > 8 }} aria-live="polite" aria-label={metrics[metric].label}>
+    <ol data-report={report.host} class={{ dense: report.ssr || rows.length > 8 }} aria-live="polite" aria-label={metrics[metric].label}>
       {#each rows as row (row.id)}
         {@const value = row.values[metric]}
         <li data-library={row.id} style:--color={libraries[row.id].color}>
@@ -203,7 +213,9 @@
     {#if hasWinner}
       <span class="best">{@render trophy()} {l.main.comparison.best}</span>
     {/if}
-    {#if unranked.length}
+    {#if report.ssr}
+      <span>{l.main.comparison.baseline}</span>
+    {:else if unranked.length}
       <span>{unranked.join(', ')} · {l.main.comparison.solo}</span>
     {/if}
     {#if rows.some(row => row.failed)}
@@ -296,6 +308,7 @@
   .metadata { display: flex; justify-content: space-between; gap: .3rem; flex-wrap: wrap; margin-block: 1.2rem; }
   .scope { display: flex; align-items: center; gap: .45rem; color: var(--quiet); padding-inline: .5rem; border-radius: 6px; }
   .scope[aria-pressed=true] { color: var(--ink); }
+  .delivery { font-size: .88rem; color: var(--quiet); }
   .toggle { margin-left: auto; }
   td .noisy { margin-right: .35rem; }
   .name .warning, .legend :global(svg.lucide-triangle-alert) { color: #ffba89; }
@@ -307,13 +320,13 @@
   .notes { align-items: baseline; }
   .notes a { white-space: nowrap; }
   .notes details { max-width: 71ch; }
-  @media (max-width: 1040px) {
+  @media (max-width: 1190px) {
     .heading { align-items: flex-start; flex-direction: column; }
     .hosts { width: 100%; }
     .hosts button { flex: auto; }
   }
-  @media (max-width: 720px) {
-    .hosts { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: .75rem; }
+  @media (max-width: 850px) {
+    .hosts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .75rem; }
     .hosts button { padding-inline: .1rem; font-size: .82rem; }
     .metadata { font-size: .75rem; margin-block: .85rem; }
     .notes { gap: .4rem; }
@@ -364,6 +377,7 @@
     th .identity { gap: .4rem; }
   }
   @media (max-width: 410px) {
+    .hosts button { font-size: .76rem; }
     .toggle { min-width: 44px; justify-content: center; }
     .toggle span { display: none; }
     .scroll { container-type: inline-size; }
