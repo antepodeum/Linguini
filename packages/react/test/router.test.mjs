@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createElement as h } from "react";
-import { renderToReadableStream } from "react-dom/server";
+import { renderToReadableStream, renderToString } from "react-dom/server";
 import { createCatalog } from "@antepodeum/linguini-web/catalog";
 import { createRouterLinguini } from "../dist/router.js";
 
@@ -40,4 +40,20 @@ test("route catalogs with the same locale cannot reuse each other's messages", a
   assert.equal(prepare("en"), prepare("en", home));
   assert.equal((await prepare("en", about)).title, "About");
   assert.equal((await prepare("en")).title, "Home");
+});
+
+test("ready routes render without entering Suspense on first use", async () => {
+  const home = createCatalog("en", { en: async () => ({ title: "Home" }) });
+  const about = createCatalog("en", { en: async () => ({ title: "About" }) });
+  const { LinguiniProvider, useLinguini, prepare } = createRouterLinguini(home);
+  function Title() {
+    return useLinguini().l.title;
+  }
+  const render = source => renderToString(
+    h(LinguiniProvider, { locale: "en", setLocale() {}, source }, h(Title)),
+  );
+  await Promise.all([prepare("en"), prepare("en", about)]);
+  assert.equal(render(), "Home");
+  assert.equal(render(about), "About");
+  assert.equal(render({ locales: ["en"], createLinguini: () => ({ title: "Inline" }) }), "Inline");
 });

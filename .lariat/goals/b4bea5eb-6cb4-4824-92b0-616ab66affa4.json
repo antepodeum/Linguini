@@ -1,0 +1,85 @@
+{
+  "id": "b4bea5eb-6cb4-4824-92b0-616ab66affa4",
+  "title": "Avoid suspending prepared routes in React",
+  "acceptance": "Demonstrate the problem, optimize the public provider for ready catalogs without losing request isolation and validate downstream navigation.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "48a06c6c-699c-41c3-83a2-1fbfaefee909",
+  "scope": {
+    "requirements": {
+      "nextreload": {
+        "id": "nextreload",
+        "acceptance": "Verify the packed Next consumer with no router preload still serves and hydrates English and French with correct page and navigation. Refresh all four pending Next benchmarks.",
+        "task": "nextreload"
+      },
+      "routedapps": {
+        "id": "routedapps",
+        "acceptance": "Verify the packed consumers for Next and TanStack still serve and hydrate both languages with the correct page and navigation. Refresh the unmeasured applications using the changed code.",
+        "task": "routedapps"
+      },
+      "startreload": {
+        "id": "startreload",
+        "acceptance": "Verify the packed Start application renders and hydrates English and French, locale navigation and the preloaded path. Refresh the four pending Start benchmarks.",
+        "task": "startreload"
+      },
+      "syncroute": {
+        "id": "syncroute",
+        "acceptance": "Reproduce suspension after awaiting prepare in the public React router. Verify the repaired server render synchronously consumes the same messages including scoped sources and fully synchronous catalogs. Keep cold async suspension, concurrent identity, invalid locale and failure retry intact.",
+        "task": "syncroute"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "syncroute",
+      "title": "Render prepared React routes synchronously",
+      "check": "Reproduce suspension after awaiting prepare in the public React router. Verify the repaired server render synchronously consumes the same messages including scoped sources and fully synchronous catalogs. Keep cold async suspension, concurrent identity, invalid locale and failure retry intact."
+    },
+    {
+      "id": "routedapps",
+      "title": "Exercise the changed adapter through the packed router hosts",
+      "check": "Verify the packed consumers for Next and TanStack still serve and hydrate both languages with the correct page and navigation. Refresh the unmeasured applications using the changed code.",
+      "after": [
+        "syncroute"
+      ]
+    },
+    {
+      "id": "nextreload",
+      "title": "Exercise Next.js client and server navigation",
+      "check": "Verify the packed Next consumer with no router preload still serves and hydrates English and French with correct page and navigation. Refresh all four pending Next benchmarks.",
+      "parent": "routedapps"
+    },
+    {
+      "id": "startreload",
+      "title": "Exercise TanStack Start with loader preparation",
+      "check": "Verify the packed Start application renders and hydrates English and French, locale navigation and the preloaded path. Refresh the four pending Start benchmarks.",
+      "parent": "routedapps"
+    }
+  ],
+  "results": {
+    "nextreload": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "routedapps": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "startreload": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "syncroute": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
