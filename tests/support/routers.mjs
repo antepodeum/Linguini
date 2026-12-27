@@ -5,6 +5,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
@@ -14,9 +15,11 @@ import { runCompiler } from '../../site/scripts/compiler.mjs';
 const fixture = fileURLToPath(new URL('../fixtures/providers/', import.meta.url));
 
 function project(t, name, templateName, adapters) {
-  const dir = mkdtempSync(join(process.env.BLOOM, 'linguini-' + name + '-'));
+  const dir = mkdtempSync(join(process.env.BLOOM ?? tmpdir(), 'linguini-' + name + '-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const template = join(process.env.BLOOM, 'apps-benchmark', templateName);
+  const template = templateName
+    ? join(process.env.BLOOM, 'apps-benchmark', templateName)
+    : fileURLToPath(new URL('../../packages/nuxt/', import.meta.url));
   installAdapter(dir, template, adapters);
   const pkg = JSON.parse(readFileSync(join(template, 'package.json')));
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ ...pkg, name: 'linguini-' + name }));
@@ -52,9 +55,11 @@ async function start(t, cwd, args) {
   throw new Error('Production server failed to start');
 }
 
-async function navigation(t, dir, origin, path = '') {
+async function navigation(t, dir, origin, {
+  path = '', words = { en: 'Hello', fr: 'Bonjour' }, absent, direction,
+} = {}) {
   const locales = ['en', 'fr'];
-  const greeting = { en: 'Hello Ada', fr: 'Bonjour Ada' };
+  const greeting = { en: words.en + ' Ada', fr: words.fr + ' Ada' };
   const reverse = { en: 'fr', fr: 'en' };
   const response = await Promise.all([...locales, ...locales].map(locale => fetch(origin + '/' + locale + path)));
   for (const [i, res] of response.entries()) {
@@ -68,7 +73,8 @@ async function navigation(t, dir, origin, path = '') {
     assert.doesNotMatch(html, /HIDDEN_EN|HIDDEN_FR/);
   }
   assert.equal((await fetch(origin + '/de')).status, 404);
-  const { chromium } = createRequire(join(dir, 'package.json'))('@playwright/test');
+  const runner = createRequire(join(dir, 'package.json')).resolve('@playwright/test');
+  const { chromium } = createRequire(runner)('playwright');
   const browser = await chromium.launch({ headless: true });
   t.after(() => browser.close());
   for (const locale of locales) {
@@ -100,8 +106,10 @@ async function navigation(t, dir, origin, path = '') {
     assert.equal(await button.innerText(), greeting[locale]);
     const initial = (await Promise.all(payloads)).join('\n');
     assert.doesNotMatch(initial, /HIDDEN_EN|HIDDEN_FR/);
-    assert.ok(initial.includes(locale === 'fr' ? 'Bonjour' : 'Hello'));
-    assert.ok(!initial.includes(locale === 'fr' ? 'Hello ' : 'Bonjour '));
+    assert.ok(initial.includes(words[locale] + ' '));
+    assert.ok(!initial.includes(words[reverse[locale]] + ' '));
+    if (absent) assert.doesNotMatch(initial, absent);
+    if (direction) assert.equal(await page.locator('html').getAttribute('dir'), direction);
     await button.press('Enter');
     const next = reverse[locale];
     await page.waitForURL(origin + '/' + next + suffix);
@@ -141,5 +149,19 @@ test('TanStack Start loads the locale per request and navigates with the router'
   execFileSync(join(dir, 'node_modules/.bin/tsc'), ['--noEmit'], { cwd: dir, stdio: 'inherit' });
   const origin = await start(t, dir, [vite, 'preview', '--host', '127.0.0.1', '--port', 'PORT', '--strictPort']);
   await navigation(t, dir, origin);
-  await navigation(t, dir, origin, '/products/Ada');
+  await navigation(t, dir, origin, { path: '/products/Ada' });
+});
+
+test('Nuxt prepares only the current route and hydrates callable messages', async t => {
+  const dir = project(t, 'nuxt', null, ['web', 'vue', 'nuxt']);
+  const env = { ...process.env, NUXT_TELEMETRY_DISABLED: '1' };
+  const cli = join(dir, 'node_modules/.bin/nuxt');
+  for (const command of ['typecheck', 'build']) {
+    execFileSync(cli, [command], { cwd: dir, stdio: 'inherit', env });
+  }
+  const origin = await start(t, dir, ['.output/server/index.mjs']);
+  await navigation(t, dir, origin, { absent: /Product |Produit /, direction: 'ltr' });
+  await navigation(t, dir, origin, {
+    path: '/products/Ada', words: { en: 'Product', fr: 'Produit' }, absent: /Hello |Bonjour /, direction: 'ltr',
+  });
 });

@@ -33,3 +33,18 @@ test("concurrent Vue renders keep locale and function messages request-local", a
     '<p lang="fr">Salut Ada</p>', '<p lang="en">Hi Ada</p>',
   ]);
 });
+
+test("app providers keep each server request's reactive value isolated", async () => {
+  const { installLinguini, useLinguini } = createVueLinguini({ baseLocale: "en" });
+  async function render(locale) {
+    const app = createSSRApp({
+      setup() {
+        const current = useLinguini();
+        return () => h("p", current.value.locale);
+      },
+    });
+    installLinguini(app, { value: { locale } });
+    return renderToString(app);
+  }
+  assert.deepEqual(await Promise.all(["en", "fr"].map(render)), ["<p>en</p>", "<p>fr</p>"]);
+});

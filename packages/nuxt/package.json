@@ -1,0 +1,54 @@
+{
+  "name": "@antepodeum/linguini-nuxt",
+  "version": "0.1.0-alpha.4",
+  "description": "Nuxt integration for Linguini",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": false,
+  "packageManager": "pnpm@11.1.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/antepodeum/Linguini.git",
+    "directory": "packages/nuxt"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./module": {
+      "types": "./dist/module.d.ts",
+      "default": "./dist/module.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "test": "pnpm build && node --test",
+    "check": "tsc --project tsconfig.json --noEmit",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@antepodeum/linguini-vue": "0.1.0-alpha.4",
+    "@antepodeum/linguini-web": "0.1.0-alpha.4",
+    "@nuxt/kit": "^4.0.0"
+  },
+  "peerDependencies": {
+    "nuxt": "^4.0.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "@types/node": "24.12.4",
+    "vue": "3.5.46",
+    "nuxt": "4.7.1",
+    "vue-tsc": "3.2.6",
+    "@playwright/test": "1.65.2"
+  }
+}

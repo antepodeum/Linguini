@@ -1,5 +1,5 @@
 import { inject, provide, shallowRef, toValue, watchEffect } from "vue";
-import type { InjectionKey, MaybeRefOrGetter, ShallowRef } from "vue";
+import type { App, InjectionKey, MaybeRefOrGetter, ShallowRef } from "vue";
 import { createLocaleStore } from "@antepodeum/linguini-web/catalog";
 import type { Catalog, LocaleStore, Translation } from "@antepodeum/linguini-web/catalog";
 
@@ -27,5 +27,9 @@ export function createVueLinguini<Locale extends string, Messages>(catalog: Cata
     return state;
   }
 
-  return { provideLinguini, useLinguini };
+  function installLinguini(app: App, state: State) {
+    app.provide(key, state);
+  }
+
+  return { provideLinguini, installLinguini, useLinguini };
 }
