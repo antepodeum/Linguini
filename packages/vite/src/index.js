@@ -1855,11 +1855,13 @@ async function transformApplication(
   const transformedCounts = new Map();
   const directValues = usesDirectValues(manifest, dynamicClient, pageMessages);
   const scopedRegistry = dynamicClient && manifest.localeLoading === "dynamic" && !directValues && !pageMessages;
+  // A sibling can renumber a group's slots while the watcher reuses this transform.
+  // Keep the named import boundary for HMR and watched groups.
+  const directSlots = building && scopedRegistry && (scopeId === sourceScope || !this.meta?.watchMode);
   const fixedPage = pageMessages && dynamicClient && manifest.inlineSingleLocale;
   const expression = (scope, message, readText) => {
     if (!readText) return messageAlias(scope, message);
-    // HMR needs the individual module boundary. Production reads the slot directly.
-    if (building && scopedRegistry) {
+    if (directSlots) {
       scope.reader ??= allocateMessageAlias();
       const index = messagesForScope(manifest, scopeId).get(message);
       if (index === undefined) throw new Error(`Unknown Linguini message ${message} in ${application.relative}`);

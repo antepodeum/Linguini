@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -810,12 +810,11 @@ test("real dynamic client graph shares one locale registry across message facade
   assert.match(chunks.map((chunk) => chunk.code).join("\n"), /EN_ITEMS|FR_ITEMS/);
 });
 
-test("real two-app build folds sparse fallback and owns the transitive locale closure", async (context) => {
+async function scopedLocaleProject(context) {
   const root = await mkdtemp(path.join(tmpdir(), "linguini-vite-scoped-locales-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const generated = path.join(root, "generated/linguini");
   await writeFile(path.join(root, "package.json"), '{"type":"module"}');
-  context.after(() => { delete globalThis.__linguiniPayloadLoads; });
   await mkdir(path.join(generated, "bundler/messages/main/title"), { recursive: true });
   await mkdir(path.join(generated, "bundler/messages/main/items"), { recursive: true });
   await mkdir(path.join(generated, "bundler/messages/main/unused"), { recursive: true });
@@ -976,6 +975,59 @@ export function unusedHelper() { return 'FORBIDDEN_HELPER'; }
     await mkdir(path.join(generated, `locales/${locale}`), { recursive: true });
     await writeFile(path.join(generated, `locales/${locale}/_runtime.js`), "export {};\n");
   }
+  return { root, generated, sources };
+}
+
+test("a production watch rebuild updates slots in untouched members of a locale group", { timeout: 15000 }, async (context) => {
+  const { root, generated, sources } = await scopedLocaleProject(context);
+  const entry = path.join(root, "pair.js");
+  await writeFile(entry, 'export {render as tiny} from "./tiny.js"; export {render as large} from "./large.js";');
+  const watcher = await build({
+    root, logLevel: "silent",
+    plugins: [linguini({ root, buildOnStart: false, localeGroup: () => "pair" })],
+    build: {
+      watch: {},
+      rollupOptions: { input: entry, preserveEntrySignatures: "strict", output: { entryFileNames: "pair.js" } }
+    }
+  });
+  function nextBuild() {
+    return new Promise((resolve, reject) => {
+      function handle(event) {
+        if (event.code !== "END" && event.code !== "ERROR") return;
+        watcher.off("event", handle);
+        if (event.code === "ERROR") reject(event.error);
+        else resolve();
+      }
+      watcher.on("event", handle);
+    });
+  }
+  try {
+    await nextBuild();
+    const url = pathToFileURL(path.join(root, "dist/pair.js")).href;
+    const before = await import(url);
+    assert.equal(before.tiny(), "FR_TITLE");
+    assert.deepEqual(before.large(), ["FR_TITLE", "EN_ITEMS:2:DEPENDENCY"]);
+
+    // Removing items moves title from slot 1 to 0 without changing tiny.js.
+    const file = path.join(generated, "bundler/manifest.json");
+    const manifest = JSON.parse(await readFile(file, "utf8"));
+    const apps = manifest.applications;
+    apps["large.js"] = { ...apps["tiny.js"], source_id: apps["large.js"].source_id };
+    const rebuilt = nextBuild();
+    await writeFile(file, JSON.stringify(manifest));
+    await writeFile(path.join(root, "large.js"), sources["tiny.js"]);
+    await rebuilt;
+    const after = await import(url + "?rebuilt");
+    assert.equal(after.large(), "FR_TITLE");
+    assert.equal(after.tiny(), "FR_TITLE");
+  } finally {
+    await watcher.close();
+  }
+});
+
+test("real two-app build folds sparse fallback and owns the transitive locale closure", async (context) => {
+  const { root, sources } = await scopedLocaleProject(context);
+  context.after(() => { delete globalThis.__linguiniPayloadLoads; });
 
   const result = await build({
     root,
