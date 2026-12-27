@@ -147,6 +147,12 @@ comparison {
   load = Page load
   hydration = Hydration
   switch_time = Locale switch
+  framework = Framework
+  scoped = Per page
+  loading = Loading results
+  failed = Couldn’t load the results
+  retry = Retry
+  unavailable = No measurement
   strategy = Loading strategy
   eager = Static
   lazy = Dynamic
@@ -154,15 +160,16 @@ comparison {
   plot = Chart
   details = About this metric
   base_app = Base app
-  caveat = Intlayer matched 79% of the English About page. Bloom requires 90%.
-  variance = Timing variation exceeded 15% in 11 of 12 apps. Lower values are better.
-  library_desc = Gzipped JS for a minimal component using the library. Bloom reports one library size for both loading modes.
-  component_desc = Average gzipped JS per isolated component across 33 components.
+  caveat = Content check failed. Excluded from rankings.
+  variance = Timing variation exceeded 15%.
+  library_desc = Gzipped JS for a minimal component using this library.
+  component_desc = Mean gzipped JS across {count} isolated components, including all their async chunks.
   page_desc = Average gzipped JavaScript requested on 10 routes in English and French.
-  best = Lowest in this mode
+  solo = Too few verified results to rank
+  best = Lowest verified value in this mode
   unused_desc = Bloom counts distinct English and French phrases in the download. It divides matches in the other language by all matches. Loading both languages on both visits averages 50%.
-  pages_desc = Share of text fingerprints from other routes found in the page bundle. Bloom loads the homepage code on every route.
+  pages_desc = Share of matched route-specific phrases that belong to other pages.
   load_desc = Browser navigation start to the load event, including subresources.
-  hydration_desc = Time between Bloom’s client startup and mount marks. Svelte mounts a client app here.
+  hydration_desc = Time between Bloom’s client startup and mount markers.
   switch_desc = From selecting a language to the document’s lang attribute changing.
 }

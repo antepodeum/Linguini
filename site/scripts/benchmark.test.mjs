@@ -1,11 +1,43 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { existsSync, readFileSync } from 'node:fs';
+import { frameworks, libraries } from '../src/lib/benchmarks/libraries.ts';
 import { compare, reports } from '../src/lib/benchmarks/report.ts';
 import { checkSamples } from '../benchmark/samples.mjs';
 import { pages } from '../benchmark/catalog.mjs';
 import { libraryId, modesFor } from '../benchmark/hosts.mjs';
 
 const initial = { host: 'svelte', commit: 'abc', rows: [] };
+
+test('the six published reports cover every strategy and have distinct identities in each chart', () => {
+  const revisions = new Set();
+  assert.deepEqual(Object.keys(frameworks).sort(), ['nextjs', 'react', 'solid', 'svelte', 'tanstack', 'vue']);
+  for (const host of Object.keys(frameworks)) {
+    const report = JSON.parse(readFileSync(new URL('../benchmark/' + host + '.json', import.meta.url)));
+    assert.equal(report.host, host);
+    revisions.add(report.commit);
+    const modes = new Set(report.rows.map(row => row.mode));
+    assert.deepEqual(modes, new Set(['base', 'static', 'dynamic', ...(
+      host === 'svelte' || host === 'react' ? [] : ['scoped-static', 'scoped-dynamic']
+    )]));
+    for (const mode of modes) {
+      if (mode === 'base') continue;
+      const { rows } = compare(report, mode, 2);
+      assert.equal(rows.filter(row => row.id === 'linguini').length, 1);
+      assert.equal(rows.filter(row => row.id === 'base').length, 1);
+      assert.equal(new Set(rows.map(row => libraries[row.id].color)).size, rows.length);
+      for (const row of rows) {
+        assert.equal(row.values.length, 8);
+        if (row.id === 'base') continue;
+        const { icon } = libraries[row.id];
+        assert.ok(icon && existsSync(new URL('../static/icons/' + icon, import.meta.url)), row.id);
+        if (row.unavailable) assert.ok(row.values.every(value => value === null));
+        else assert.match(row.version, /^\d+\.\d+\.\d+/);
+      }
+    }
+  }
+  assert.equal(revisions.size, 1);
+});
 
 test('the supplemental React workload stays outside the pinned comparison', () => {
   assert.deepEqual(modesFor('react'), ['static', 'dynamic']);
@@ -56,10 +88,12 @@ test('rank only comparable, validated measurements and keep missing cells distin
   const rows = [entry('base', 0, 'base'), entry('linguini', 0, 'static'), entry('missing', null),
     entry('a', 1.1), entry('b', 1.1), { ...entry('invalid', 0), failed: true }];
   const ranked = compare({ rows }, 'dynamic', 0);
-  assert.deepEqual(ranked.rows.map(row => row.id), ['invalid', 'a', 'b', 'missing', 'base']);
+  assert.deepEqual(ranked.rows.map(row => row.id), ['a', 'b', 'missing', 'invalid', 'base']);
+  assert.deepEqual(ranked.ranked, [true, true]);
   assert.deepEqual(ranked.rows.filter(row => ranked.wins(row, 0)).map(row => row.id), ['a', 'b']);
   assert.deepEqual(ranked.rows.filter(row => ranked.wins(row, 1)).map(row => row.id), ['a', 'b', 'missing']);
   const alone = compare({ rows }, 'static', 0);
+  assert.deepEqual(alone.ranked, [false, false]);
   assert.ok(alone.rows.every(row => !alone.wins(row, 0)));
 });
 

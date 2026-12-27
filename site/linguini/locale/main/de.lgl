@@ -162,6 +162,12 @@ comparison {
   load = Ladezeit
   hydration = Hydration
   switch_time = Sprachwechsel
+  framework = Framework
+  scoped = Pro Seite
+  loading = Ergebnisse werden geladen
+  failed = Ergebnisse konnten nicht geladen werden
+  retry = Erneut versuchen
+  unavailable = Kein Messwert
   strategy = Ladestrategie
   eager = Statisch
   lazy = Dynamisch
@@ -169,15 +175,16 @@ comparison {
   plot = Diagramm
   details = Über die Metrik
   base_app = Basis-App
-  caveat = Intlayer erreichte auf der englischen About-Seite 79% Übereinstimmung. Bloom verlangt 90%.
-  variance = Bei 11 von 12 Apps schwankte die Laufzeit um mehr als 15 %. Kleinere Werte sind besser.
-  library_desc = JS einer minimalen Komponente mit Bibliothek nach gzip. Bloom gibt für beide Lademodi dieselbe Bibliotheksgröße an.
-  component_desc = Mittlere JS-Größe nach gzip für 33 einzeln gebaute Komponenten.
+  caveat = Inhaltsprüfung fehlgeschlagen. Außer Konkurrenz.
+  variance = Die Zeitmessungen schwankten um mehr als 15 %.
+  library_desc = JS eines minimalen Bausteins mit dieser Bibliothek nach gzip-Komprimierung.
+  component_desc = Mittlere JS-Größe von {count} isolierten Komponenten nach gzip, inklusive asynchroner Chunks.
   page_desc = Mittlere JS-Größe nach gzip für zehn Routen auf Englisch und Französisch.
-  best = Niedrigster Wert im Modus
+  solo = Zu wenige bestätigte Ergebnisse für eine Rangliste
+  best = Niedrigster bestätigter Wert in diesem Modus
   unused_desc = Bloom sucht im Download nach eindeutigen englischen und französischen Texten. Der Anteil der Treffer in der jeweils anderen Sprache beträgt im Mittel 50 %, wenn beide Besuche beide Sprachen laden.
-  pages_desc = Anteil der Textmuster anderer Seiten im Seitenpaket. Bloom lädt den Code der Startseite auf jeder Route.
+  pages_desc = Anteil der erkannten seitenspezifischen Texte, die zu anderen Seiten gehören.
   load_desc = Von Beginn der Navigation bis zum load-Ereignis, einschließlich Ressourcen.
-  hydration_desc = Zeit zwischen Start und Montage im Browser. Bloom misst hier eine clientseitige Svelte-App.
+  hydration_desc = Zeit zwischen den Bloom-Markierungen für Start und Mount des Clients.
   switch_desc = Zeit von der Sprachwahl bis zur Änderung des lang-Attributs im Dokument.
 }

@@ -61,12 +61,20 @@ The same correction applies to every library and the base application.
 
 ## Reading the chart
 
-Each bar shows the reported value with its observed minimum and maximum underneath.
+Select a framework and a loading strategy. **Per page** selects Bloom’s scoped
+comparison when the framework has one. Svelte and React have two unscoped
+comparisons each. The site includes the Svelte report in the server response
+and fetches other reports on first selection.
+
+Each bar shows the reported value and the observed range when it varies.
 A trophy marks the lowest displayed value among applications that passed
 the content checks. Ties share the marker. At least two valid readings are
-needed to compare a metric. An asterisk flags a content mismatch.
+needed to compare a metric. A warning triangle flags a content mismatch.
+Apps that failed validation appear after the verified entries and cannot win.
 The base app has no translation library and appears last for reference.
-A dash means no measurement.
+A dash means no measurement. In the December 27 run, the two Vue Intlayer
+builds failed during initialization and the static Lingo.dev apps for Next.js
+and TanStack Start required credentials. Those rows have no measurements.
 
 [The report](report.mjs) uses Bloom’s summaries. Each measurement in the data file
 is a triple of value, minimum and maximum in the following column order.
@@ -100,7 +108,8 @@ does not measure wasted bytes or check every language in the catalog.
 Bloom watches the document language, which can change before the visible text.
 The Linguini adapter waits for the selected messages before publishing the language.
 
-A timing probe with a coefficient of variation above 15% is marked as noisy.
+A pulse icon marks a timing probe with a coefficient of variation above 15%
+in either language.
 The timing intervals show the observed minimum and maximum across languages.
 Small differences between runs can change the order.
 

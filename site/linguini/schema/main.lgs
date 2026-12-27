@@ -105,6 +105,12 @@ comparison {
   load
   hydration
   switch_time
+  framework
+  scoped
+  loading
+  failed
+  retry
+  unavailable
   strategy
   eager
   lazy
@@ -114,9 +120,10 @@ comparison {
   base_app
   caveat
   variance
+  solo
   best
   library_desc
-  component_desc
+  component_desc(count: Number)
   page_desc
   unused_desc
   pages_desc

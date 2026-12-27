@@ -179,6 +179,12 @@ comparison {
   load = Caricamento
   hydration = Idratazione
   switch_time = Cambio lingua
+  framework = Framework
+  scoped = Per pagina
+  loading = Caricamento dei risultati
+  failed = Impossibile caricare i risultati
+  retry = Riprova
+  unavailable = Nessuna misura
   strategy = Caricamento
   eager = Statico
   lazy = Dinamico
@@ -186,15 +192,16 @@ comparison {
   plot = Grafico
   details = Informazioni sulla metrica
   base_app = App di base
-  caveat = Intlayer ha riprodotto il 79% della pagina About inglese. Bloom richiede il 90%.
-  variance = In 11 app su 12 la variazione dei tempi ha superato il 15%. Valori più bassi sono migliori.
-  library_desc = JS dopo gzip per un componente minimo con la libreria. Bloom riporta la stessa dimensione per entrambe le modalità di caricamento.
-  component_desc = Dimensione media del JS dopo gzip per 33 componenti isolati.
+  caveat = Contenuto non conforme. Fuori classifica.
+  variance = I tempi sono variati di oltre il 15%.
+  library_desc = Dimensione gzip del JS di un componente minimo con questa libreria.
+  component_desc = Dimensione gzip media del JS di {count} componenti isolati, inclusi i moduli asincroni.
   page_desc = Media del JS dopo gzip per 10 percorsi in inglese e francese.
-  best = Minimo in questa modalità
+  solo = Risultati verificati insufficienti per la classifica
+  best = Valore verificato più basso in questa modalità
   unused_desc = Bloom cerca frasi univoche in inglese e francese e divide le corrispondenze nell’altra lingua per il totale. Se entrambe le visite caricano entrambe le lingue, la media è del 50%.
-  pages_desc = Quota dei frammenti di altre pagine nel codice della pagina. Bloom carica il codice della pagina iniziale su ogni percorso.
+  pages_desc = Quota di frasi specifiche delle singole pagine che appartengono ad altre pagine.
   load_desc = Dall’inizio della navigazione all’evento load, risorse comprese.
-  hydration_desc = Fra i marcatori di avvio e montaggio di Bloom. Svelte monta l’app nel browser.
+  hydration_desc = Tempo tra i marcatori di avvio e montaggio del client in Bloom.
   switch_desc = Dalla scelta della lingua all’aggiornamento dell’attributo lang del documento.
 }

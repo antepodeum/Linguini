@@ -258,13 +258,15 @@ test('phone playground preserves inputs on language change and displays the meas
       if (row.mode === mode || row.id === 'base') apps.set(row.id, row);
     }
     assert.equal(apps.size, mode === 'static' ? 8 : 5);
-    const order = i => [...apps.values()].filter(row => row.id !== 'base')
-      .sort((a,b) => (a.values[i]?.[0] ?? Infinity) - (b.values[i]?.[0] ?? Infinity))
-      .concat(apps.get('base'));
+    const order = i => {
+      const sorted = [...apps.values()].filter(row => row.id !== 'base')
+        .sort((a,b) => (a.values[i]?.[0] ?? Infinity) - (b.values[i]?.[0] ?? Infinity));
+      return [...sorted.filter(row => !row.failed), ...sorted.filter(row => row.failed), apps.get('base')];
+    };
     const winners = units.map((_, i) => {
-      const ranked = report.rows.filter(row => row.mode === mode && row.id !== 'base' && row.values[i])
+      const ranked = report.rows.filter(row => row.mode === mode && row.id !== 'base' && !row.failed && !row.unavailable && row.values[i])
         .sort((a,b) => a.values[i][0] - b.values[i][0]);
-      return ranked.filter(row => row.values[i][0] === ranked[0].values[i][0]).map(row => row.id).sort();
+      return ranked.length < 2 ? [] : ranked.filter(row => row.values[i][0] === ranked[0].values[i][0]).map(row => row.id).sort();
     });
     for (const [i,unit] of units.entries()) {
       await chart.locator('.metrics button').nth(i).press('Space');
@@ -277,7 +279,7 @@ test('phone playground preserves inputs on language change and displays the meas
         node.querySelector('.winner')?.getAttribute('aria-label')
       ]));
       assert.deepEqual(readings.map(row => row[0]), order(i).map(row => row.id));
-      assert.ok(readings[0][5], 'the first bar is a winner in the selected mode');
+      assert.ok(!winners[i].length || readings[0][5], 'the lowest verified bar wins');
       assert.deepEqual(readings.filter(row => row[5]).map(row => row[0]).sort(), winners[i]);
       for (const [id,label,range,version,color] of readings) {
         if (!colors.has(id)) colors.set(id, color);
@@ -286,7 +288,7 @@ test('phone playground preserves inputs on language change and displays the meas
         const value = row.values[i];
         assert.equal(label, value ? value[0] + ' ' + unit : '—');
         assert.equal(range, value && value[2] !== value[1] ? value[1] + '–' + value[2] : '');
-        assert.equal(version, row.version ?? 'Svelte ' + report.svelte);
+        assert.equal(version, row.version ?? 'Svelte ' + report.runtime);
       }
     }
     assert.equal(new Set(colors.values()).size, 8);

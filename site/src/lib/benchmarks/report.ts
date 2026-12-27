@@ -50,15 +50,18 @@ export function reports(initial: Report, urls: Record<string, string>, request =
 export function compare(report: Report, mode: string, metric: number) {
   const competitors = report.rows.filter(row => row.mode === mode && row.id !== 'base');
   const score = (row: Measurement) => row.values[metric]?.[0] ?? Infinity;
-  const rows = competitors.toSorted((a, b) => score(a) - score(b))
-    .concat(report.rows.filter(row => row.id === 'base'));
-  const verified = competitors.filter(row => !row.failed && !row.unavailable);
+  const excluded = (row: Measurement) => !!(row.failed || row.unavailable);
+  const verified = competitors.filter(row => !excluded(row));
+  const rows = competitors.toSorted((a, b) =>
+    Number(excluded(a)) - Number(excluded(b)) || score(a) - score(b)
+  ).concat(report.rows.filter(row => row.id === 'base'));
   const lowest = competitors[0]?.values.map((_, i) => {
     const scores = verified.flatMap(row => row.values[i]?.slice(0, 1) ?? []);
     return scores.length > 1 ? Math.min(...scores) : undefined;
   });
   return {
     rows,
+    ranked: lowest?.map(value => value != null) ?? [],
     wins(row: Measurement, i: number) {
       return lowest?.[i] != null && verified.includes(row) && row.values[i]?.[0] === lowest[i];
     }

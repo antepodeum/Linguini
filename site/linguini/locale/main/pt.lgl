@@ -179,6 +179,12 @@ comparison {
   load = Carregamento
   hydration = Hidratação
   switch_time = Mudar idioma
+  framework = Framework
+  scoped = Por página
+  loading = A carregar resultados
+  failed = Não foi possível carregar os resultados
+  retry = Tentar novamente
+  unavailable = Sem medição
   strategy = Carregamento
   eager = Estático
   lazy = Dinâmico
@@ -186,15 +192,16 @@ comparison {
   plot = Gráfico
   details = Sobre a métrica
   base_app = Aplicação base
-  caveat = O Intlayer reproduziu 79% da página About em inglês. O Bloom exige 90%.
-  variance = A variação dos tempos ultrapassou 15% em 11 das 12 aplicações. Quanto menor, melhor.
-  library_desc = JS após gzip de um componente mínimo com a biblioteca. O Bloom usa o mesmo valor para os dois modos de carregamento.
-  component_desc = Tamanho médio do JS após gzip de 33 componentes isolados.
+  caveat = O conteúdo não passou na verificação. Fora da classificação.
+  variance = Os tempos variaram mais de 15%.
+  library_desc = Tamanho gzip do JS de um componente mínimo com esta biblioteca.
+  component_desc = Tamanho gzip médio do JS de {count} componentes isolados, incluindo os módulos assíncronos.
   page_desc = Média de JS após gzip em 10 rotas em inglês e francês.
-  best = Mínimo neste modo
+  solo = Faltam resultados verificados para comparar
+  best = Menor valor verificado neste modo
   unused_desc = O Bloom procura frases distintas em inglês e francês e divide as correspondências no outro idioma pelo total. Se as duas visitas carregarem ambos os idiomas, a média é de 50%.
-  pages_desc = Proporção de trechos de outras páginas no código da página. O Bloom carrega o código da página inicial em todas as rotas.
+  pages_desc = Proporção das frases específicas de cada página que pertencem a outras páginas.
   load_desc = Do início da navegação ao evento load, incluindo recursos.
-  hydration_desc = Entre o início e a montagem registados pelo Bloom. O Svelte monta a aplicação no navegador.
+  hydration_desc = Tempo entre as marcas de arranque e montagem do cliente no Bloom.
   switch_desc = Da seleção do idioma à atualização do atributo lang do documento.
 }

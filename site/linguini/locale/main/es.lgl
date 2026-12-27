@@ -179,6 +179,12 @@ comparison {
   load = Carga
   hydration = Hidratación
   switch_time = Cambio de idioma
+  framework = Framework
+  scoped = Por página
+  loading = Cargando resultados
+  failed = No se pudieron cargar los resultados
+  retry = Reintentar
+  unavailable = Sin medición
   strategy = Carga de traducciones
   eager = Estática
   lazy = Dinámica
@@ -186,15 +192,16 @@ comparison {
   plot = Gráfico
   details = Sobre esta métrica
   base_app = Sin biblioteca
-  caveat = Intlayer coincidió con el 79 % de la página About en inglés. Bloom exige el 90 %.
-  variance = Los tiempos variaron más del 15 % en 11 de las 12 aplicaciones. Menos es mejor.
-  library_desc = JS comprimido con gzip para un componente mínimo con la biblioteca. Bloom indica el mismo tamaño para ambos modos de carga.
-  component_desc = Tamaño medio de JS con gzip de 33 componentes aislados.
+  caveat = Contenido incorrecto. Fuera de la clasificación.
+  variance = Los tiempos variaron más de un 15 %.
+  library_desc = Tamaño gzip del JS de un componente mínimo con esta biblioteca.
+  component_desc = Tamaño gzip medio del JS de {count} componentes aislados, incluidos los módulos asíncronos.
   page_desc = Media de JS con gzip en 10 rutas en inglés y francés.
-  best = Mínimo en este modo
+  solo = No hay suficientes resultados verificados para comparar
+  best = Valor verificado más bajo en este modo
   unused_desc = Bloom busca frases únicas en inglés y francés y divide las coincidencias en el otro idioma entre el total. Si ambas visitas descargan los dos idiomas, la media es del 50 %.
-  pages_desc = Proporción de fragmentos de otras páginas en el código de la página. Bloom carga el código de la página de inicio en todas las rutas.
+  pages_desc = Proporción de frases específicas de una página que pertenecen a otras páginas.
   load_desc = Desde el inicio de la navegación hasta el evento load, incluidos los recursos.
-  hydration_desc = Entre el inicio y el montaje en Bloom. Svelte monta la aplicación en el navegador.
+  hydration_desc = Tiempo entre las marcas de inicio y montaje del cliente en Bloom.
   switch_desc = Desde la selección de idioma hasta que cambia el atributo lang del documento.
 }

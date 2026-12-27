@@ -1,4 +1,4 @@
-Paraglide, Svelte i18n, Tolgee and Wuchale marks from Intlayer’s benchmark.
+Library marks from Intlayer’s benchmark (WebP files).
 https://github.com/aymericzip/intlayer/tree/f5e2b7ee1ef7bfd46713eb592ae900942386915e/apps/website/src/components/I18nBenchmark/logo
 Intlayer mark redrawn with rounded strokes.
 
