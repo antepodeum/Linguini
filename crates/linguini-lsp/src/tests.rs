@@ -1131,6 +1131,21 @@ fn semantic_tokens_keep_utf16_offsets_across_gaps_and_empty_lines() {
 }
 
 #[test]
+fn nesting_checks_use_the_current_text_and_kind_of_each_document() {
+    let source = format!("text = {}", "(".repeat(300));
+    let locale = LinguiniDocument::new("linguini:literal", "lgl", &source);
+    let mut copy = locale.clone();
+    assert!(locale.is_within_safety_limits());
+    copy.kind = linguini_format::SourceKind::Schema;
+    assert!(!copy.is_within_safety_limits());
+    copy.text = "title".to_owned();
+    assert!(copy.is_within_safety_limits());
+    copy.text = "(".repeat(300);
+    assert!(!copy.is_within_safety_limits());
+    assert!(locale.is_within_safety_limits());
+}
+
+#[test]
 fn nesting_limits_ignore_text_but_count_code_during_recovery() {
     let opens = "(".repeat(300);
     for (language, source) in [

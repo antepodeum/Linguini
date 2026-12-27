@@ -52,7 +52,6 @@ pub struct LinguiniDocument {
     pub(crate) locale_fallbacks: Vec<String>,
     pub version: Option<i32>,
     line_starts: Vec<usize>,
-    excessive_nesting: Arc<OnceLock<bool>>,
     parsed: Arc<OnceLock<ParsedDocument>>,
     token_cache: Arc<OnceLock<Vec<Token>>>,
     semantic_occurrences: Arc<OnceLock<Vec<semantic::SemanticOccurrence>>>,
@@ -147,7 +146,6 @@ impl LinguiniDocument {
             locale_fallbacks: Vec::new(),
             version: None,
             line_starts,
-            excessive_nesting: Arc::default(),
             parsed: Arc::new(OnceLock::new()),
             token_cache: Arc::new(OnceLock::new()),
             semantic_occurrences: Arc::new(OnceLock::new()),
@@ -984,16 +982,14 @@ fn document_too_complex(document: &LinguiniDocument) -> bool {
     if document.text.len() > MAX_DOCUMENT_BYTES {
         return true;
     }
-    *document
-        .excessive_nesting
-        .get_or_init(|| match document.kind {
-            SourceKind::Schema => {
-                linguini_syntax::schema_exceeds_nesting_limit(&document.text, MAX_NESTING_DEPTH)
-            }
-            SourceKind::Locale => {
-                linguini_syntax::locale_exceeds_nesting_limit(&document.text, MAX_NESTING_DEPTH)
-            }
-        })
+    match document.kind {
+        SourceKind::Schema => {
+            linguini_syntax::schema_exceeds_nesting_limit(&document.text, MAX_NESTING_DEPTH)
+        }
+        SourceKind::Locale => {
+            linguini_syntax::locale_exceeds_nesting_limit(&document.text, MAX_NESTING_DEPTH)
+        }
+    }
 }
 
 fn locale_message_name_at(document: &LinguiniDocument, offset: usize) -> Option<String> {
