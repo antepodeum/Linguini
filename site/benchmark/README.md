@@ -168,8 +168,16 @@ were 19/37 and 18/37, averaging 50%. Dynamic loading had zero inactive matches.
 The [matching algorithm](https://github.com/intlayer-org/benchmark-i18n/blob/3e4a14302e6d8e2ee625326b9c4b989d11bea07a/test-utils/src/pages-test.ts#L242-L272)
 does not measure wasted bytes or check every language in the catalog.
 
-Bloom watches the document language, which can change before the visible text.
-The Linguini adapter waits for the selected messages before publishing the language.
+For **Other pages**, two bundles can contain the same unrelated text and score
+differently. On the French contact route, Bloom matched 17 Home phrases in both
+Svelte bundles. It matched one contact phrase for Linguini and two for Intlayer,
+so the shares were 17/18 (94.4%) and 17/19 (89.5%).
+
+**Hydration** ends at the application's mount marker. A component can mount
+while its translations are still loading. **Locale switch** ends when
+`<html lang>` changes, which can also happen before the translated text appears.
+The Linguini Svelte example waits for the selected messages before updating
+the document language.
 
 A pulse icon marks a timing probe with a coefficient of variation above 15%
 in either language.
