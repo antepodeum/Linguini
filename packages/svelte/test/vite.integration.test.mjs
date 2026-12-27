@@ -1043,7 +1043,13 @@ export function unusedHelper() { return 'FORBIDDEN_HELPER'; }
     }
     const entry = chunks.find((chunk) => chunk.isEntry && chunk.name === relative.slice(0, -3));
     assert.ok(entry);
-    assert.ok(Object.keys(entry.modules).some((id) => id.includes(`/message/${scope}/`)));
+    const modules = Object.keys(entry.modules);
+    assert.ok(modules.includes(`\0virtual:linguini/locale-registry/${scope}`));
+    const facades = modules.filter(id => id.includes(`/message/${scope}/`));
+    // Text is a direct registry read. Callable messages retain their live binding.
+    assert.deepEqual(facades, relative === "tiny.js" ? [] : [
+      `\0virtual:linguini/message/${scope}/${Buffer.from("main.items").toString("hex")}`
+    ]);
     assert.deepEqual(new Set(entry.dynamicImports), new Set(owned.map((chunk) => chunk.fileName)));
   }
   const output = path.join(root, "dist");

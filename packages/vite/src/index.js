@@ -487,7 +487,7 @@ export function linguini(options = {}) {
         id.slice(RESOLVED_VIRTUAL_MESSAGE_PREFIX.length),
         "message"
       );
-      if (scope && !messagesForScope(bundlerManifest, scope).includes(message)) {
+      if (scope && !messagesForScope(bundlerManifest, scope).has(message)) {
         throw new Error(`Linguini application scope ${scope} does not use message ${message}`);
       }
       const dynamicClient = shouldUseDynamicLocaleLoading(this,options);
@@ -539,7 +539,7 @@ export function linguini(options = {}) {
         dynamic,
         linkModule,
         adapter,
-        viteConfig?.command === "build" && Boolean(adapter.pageMessages),
+        viteConfig?.command === "build",
         edits
       );
     }
@@ -919,7 +919,7 @@ function validateManifest(raw, layout, manifestPath, adapter, build, localeGroup
       throw new Error(`${context}.applications has duplicate normalized path ${relative}`);
     }
     applicationSourceIds.add(rawApplication.source_id);
-    applicationScopes.set(scope, applicationMessageNames(application));
+    applicationScopes.set(scope, messageSlots(application));
     applicationsByFile.set(key, application);
     applicationFiles.push(file);
   }
@@ -1673,9 +1673,10 @@ async function transformApplication(
   dynamicClient = false,
   linkModule,
   adapter,
-  pageMessages = false,
+  building = false,
   edits
 ) {
+  const pageMessages = building && Boolean(adapter.pageMessages);
   const bytes = Buffer.from(code, "utf8");
   const digest = createHash("sha256").update(bytes).digest("hex");
   if (bytes.length !== application.byteLength || digest !== application.sha256) {
@@ -1853,19 +1854,28 @@ async function transformApplication(
 
   const transformedCounts = new Map();
   const directValues = usesDirectValues(manifest, dynamicClient, pageMessages);
+  const scopedRegistry = dynamicClient && manifest.localeLoading === "dynamic" && !directValues && !pageMessages;
   const fixedPage = pageMessages && dynamicClient && manifest.inlineSingleLocale;
-  const readValue = alias => fixedPage ? `(${alias}_direct ? ${alias} : ${alias}())` : `${alias}()`;
+  const expression = (scope, message, readText) => {
+    if (!readText) return messageAlias(scope, message);
+    // HMR needs the individual module boundary. Production reads the slot directly.
+    if (building && scopedRegistry) {
+      scope.reader ??= allocateMessageAlias();
+      const index = messagesForScope(manifest, scopeId).get(message);
+      if (index === undefined) throw new Error(`Unknown Linguini message ${message} in ${application.relative}`);
+      return `${scope.reader}(${index})`;
+    }
+    const alias = messageAlias(scope, message);
+    return fixedPage ? `(${alias}_direct ? ${alias} : ${alias}())` : `${alias}()`;
+  };
   for (const operation of operations) {
     const scope = scopes.get(bindingScopes.get(operation.bindingId));
     const start = toUtf16(operation.start);
     const end = toUtf16(operation.end);
     if (operation.type === "static") {
-      const alias = messageAlias(scope, operation.reference.message);
-      magic.overwrite(
-        start,
-        end,
-        operation.reference.kind === "value" && operation.reference.arity === 0 && !directValues ? readValue(alias) : alias
-      );
+      const { message, kind, arity } = operation.reference;
+      const readText = kind === "value" && arity === 0 && !directValues;
+      magic.overwrite(start, end, expression(scope, message, readText));
     } else {
       const signature = JSON.stringify(
         operation.reference.messages.map(({ message, key, arity }) => [message, key, arity])
@@ -1879,12 +1889,10 @@ async function transformApplication(
       if (!dispatch) {
         dispatch = {
           alias: allocateDispatchAlias(),
-          entries: operation.reference.messages.map(({ message, key, arity }) => ({
-            message,
-            key,
-            arity,
-            alias: messageAlias(scope, message)
-          }))
+          entries: operation.reference.messages.map(({ message, key, arity }) => {
+            const getter = arity === 0 && !directValues;
+            return { key, getter, value: expression(scope, message, getter) };
+          })
         };
         scope.dispatches.set(dispatchKey, dispatch);
       }
@@ -1919,6 +1927,9 @@ async function transformApplication(
   }
   for (const scope of scopes.values()) {
     const insertion = toUtf16(scope.insertionByte);
+    const reader = scope.reader
+      ? `import { getLocaleMessage as ${scope.reader} } from ${JSON.stringify(virtualLocaleRegistryId(scopeId))};\n`
+      : "";
     const imports = [...scope.imports]
       .map(([message,alias]) => {
         const flag = fixedPage && !manifest.messages.get(message).arity ? `, direct as ${alias}_direct` : "";
@@ -1926,14 +1937,14 @@ async function transformApplication(
       })
       .join("");
     const dispatches = [...scope.dispatches.values()]
-      .map((dispatch) => renderDynamicDispatch(dispatch.alias, dispatch.entries, directValues, readValue))
+      .map((dispatch) => renderDynamicDispatch(dispatch.alias, dispatch.entries))
       .join("");
-    magic.prependLeft(insertion, `${imports}${dispatches}`);
+    magic.prependLeft(insertion, `${reader}${imports}${dispatches}`);
   }
   if (linkOperations.length > 0) {
     adapter.applyStaticLinks(magic, code, application.relative, generatedRoot, linkOperations, linkModule);
   }
-  if (dynamicClient && manifest.localeLoading === "dynamic" && !directValues && !pageMessages) {
+  if (scopedRegistry) {
     injectLocaleLoaderLifecycle(magic, code, application, scopeId, allocateAlias, adapter);
   }
   return transformedSource(magic, id);
@@ -1959,14 +1970,11 @@ function transformStaticLinks(code, id, generatedRoot, adapter, linkModule, edit
   return transformedSource(magic, id);
 }
 
-function renderDynamicDispatch(alias, entries, directValues, readValue) {
+function renderDynamicDispatch(alias, entries) {
   const descriptors = entries
-    .map(({ key, arity, alias: messageAlias }) => {
-      const value =
-        arity === 0 && !directValues
-          ? `{ enumerable: true, get: () => ${readValue(messageAlias)} }`
-          : `{ enumerable: true, value: ${messageAlias} }`;
-      return `[${JSON.stringify(key)}]: ${value}`;
+    .map(({ key, getter, value }) => {
+      const field = getter ? `get: () => ${value}` : `value: ${value}`;
+      return `[${JSON.stringify(key)}]: { enumerable: true, ${field} }`;
     })
     .join(", ");
   return `const ${alias} = Object.freeze(Object.defineProperties(Object.create(null), { ${descriptors} }));\n`;
@@ -2104,12 +2112,12 @@ function renderVirtualLocaleModule(manifest, locale, scope) {
   const imports = [];
   const entries = [];
   const messages = scope
-    ? messagesForScope(manifest, scope)
+    ? messagesForScope(manifest, scope).keys()
     : bundledMessageNames(manifest);
-  for (const [index, canonical] of messages.entries()) {
+  for (const canonical of messages) {
     const message = manifest.messages.get(canonical);
     const entry = message.locales.get(locale) ?? message.locales.get(manifest.baseLocale);
-    const local = `__linguini_locale_message_${scope ? index : entries.length}`;
+    const local = `__linguini_locale_message_${entries.length}`;
     imports.push(
       `import { message as ${local} } from ${JSON.stringify(
         scopedPhysicalModuleId(entry.module, scope, locale)
@@ -2150,12 +2158,16 @@ function bundledMessageNames(manifest) {
   return used.size > 0 ? [...used].sort(comparePaths) : [...manifest.messages.keys()];
 }
 
-function applicationMessageNames(application) {
+function messageSlots(application) {
   const used = new Set(application.references.map((reference) => reference.message));
   for (const reference of application.dynamicReferences) {
     for (const message of reference.messages) used.add(message.message);
   }
-  return [...used].sort(comparePaths);
+  return sortedSlots(used);
+}
+
+function sortedSlots(names) {
+  return new Map([...names].sort(comparePaths).map((name, index) => [name, index]));
 }
 
 function isResolvedScopedVirtualId(id) {
@@ -2213,7 +2225,7 @@ function renderVirtualLocaleRegistryModule(manifest, scope, observer) {
 
 function renderDynamicVirtualMessageModule(manifest, canonical, message, scope) {
   const key = scope
-    ? messagesForScope(manifest, scope).indexOf(canonical)
+    ? messagesForScope(manifest, scope).get(canonical)
     : JSON.stringify(canonical);
   return [
     `import { getLocaleMessage } from ${JSON.stringify(virtualLocaleRegistryId(scope))};`,
@@ -2250,7 +2262,7 @@ function groupLocaleScopes(applicationScopes, localeGroup) {
   const groupedScopes = new Map();
   const groups = new Map();
   for (const [scope, names] of applicationScopes) {
-    if (!names.length) continue;
+    if (!names.size) continue;
     const source = decodeScopeId(scope);
     const group = localeGroup(source);
     if (group === undefined) continue;
@@ -2259,9 +2271,9 @@ function groupLocaleScopes(applicationScopes, localeGroup) {
     const id = Buffer.from("\0" + group).toString("hex");
     groupedScopes.set(scope, id);
     if (!groups.has(id)) groups.set(id, new Set());
-    for (const name of names) groups.get(id).add(name);
+    for (const name of names.keys()) groups.get(id).add(name);
   }
-  for (const [id, names] of groups) applicationScopes.set(id, [...names].sort(comparePaths));
+  for (const [id, names] of groups) applicationScopes.set(id, sortedSlots(names));
   return groupedScopes;
 }
 
