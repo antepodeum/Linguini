@@ -53,19 +53,9 @@ import { LinguiniProvider } from "./bindings";
       .replace('createRoot(document', 'const store = await pageStore(location.pathname);\ncreateRoot(document')
       .replace('<App />', '<LinguiniProvider store={store}><App /></LinguiniProvider>'));
   } else {
-    put('src/App.tsx', `import { useLocation } from "@solidjs/router";
-import { createResource, Show } from "solid-js";
-import { pageStore } from "./client";
-import { LinguiniProvider } from "./bindings";
-
-function RouteProvider(props) {
-  const location = useLocation();
-  const [store] = createResource(() => location.pathname, pageStore);
-  return <Show when={store()}>{ready =>
-    <LinguiniProvider store={ready()}>{props.children}</LinguiniProvider>
-  }</Show>;
-}
-` + read('src/App.tsx').replace('<Router>', '<Router root={RouteProvider}>'));
+    put('src/route-provider.tsx', fixture('solid-page.tsx'));
+    put('src/App.tsx', 'import { RouteProvider } from "./route-provider";\n' +
+      read('src/App.tsx').replace('<Router>', '<Router root={RouteProvider}>'));
   }
 }
 

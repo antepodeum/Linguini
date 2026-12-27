@@ -26,3 +26,8 @@ For SSR, await `catalog.prepareLinguini(locale)` before rendering
 in the browser. Each provider has its own state. Pass a request-local `store`
 for external navigation or use a
 [route-specific catalog](../web/README.md#route-specific-catalogs).
+
+When using Solid Router with a different catalog per page, read the store
+resource inside a `Suspense` boundary in the router's root component. This
+keeps the previous page visible until the next page's messages are ready.
+See the [Solid Router example](../../site/benchmark/fixtures/solid-page.tsx).

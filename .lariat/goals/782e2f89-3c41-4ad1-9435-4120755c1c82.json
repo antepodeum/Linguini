@@ -1,0 +1,69 @@
+{
+  "id": "782e2f89-3c41-4ad1-9435-4120755c1c82",
+  "title": "Check route-scoped delivery during client navigation in Solid and Vue",
+  "acceptance": "Inspect real client route changes with delayed page catalogs. Keep each active page's content and selected locale correct. Repair proven defects, preserving upstream metrics and generation, and verify any touched applications before measuring.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "4c76588a-8396-45c4-af62-20fb47338387",
+  "scope": {
+    "requirements": {
+      "solidnav": {
+        "id": "solidnav",
+        "acceptance": "Exercise dynamic page-to-page navigation with a delayed translation response, switch locale, revisit a cached route, verify active content and requests and catch rendering failures. Fix confirmed defects with maintainable shared logic.",
+        "task": "solidnav"
+      },
+      "vsready": {
+        "id": "vsready",
+        "acceptance": "Check the final code and route-specific outputs, verify any affected additional modes, and ensure the benchmark inventory and probes stay equivalent. Document limitations and keep real production probes in the main comparison.",
+        "task": "vsready"
+      },
+      "vuenav": {
+        "id": "vuenav",
+        "acceptance": "Rebuild with the changed Vue runtime, exercise delayed route and language changes, browser history and cached return. Inspect content and requests, and fix confirmed defects.",
+        "task": "vuenav"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "solidnav",
+      "title": "Verify Solid route and language transitions",
+      "check": "Exercise dynamic page-to-page navigation with a delayed translation response, switch locale, revisit a cached route, verify active content and requests and catch rendering failures. Fix confirmed defects with maintainable shared logic."
+    },
+    {
+      "id": "vuenav",
+      "title": "Verify Vue navigation with the current adapter",
+      "check": "Rebuild with the changed Vue runtime, exercise delayed route and language changes, browser history and cached return. Inspect content and requests, and fix confirmed defects."
+    },
+    {
+      "id": "vsready",
+      "title": "Reconcile the apps against upcoming probes",
+      "check": "Check the final code and route-specific outputs, verify any affected additional modes, and ensure the benchmark inventory and probes stay equivalent. Document limitations and keep real production probes in the main comparison.",
+      "after": [
+        "solidnav",
+        "vuenav"
+      ]
+    }
+  ],
+  "results": {
+    "solidnav": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vsready": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vuenav": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
