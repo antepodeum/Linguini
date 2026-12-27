@@ -48,7 +48,7 @@ for app in "$@"; do
     else
       log=$(mktemp "$BLOOM/components.XXXXXX")
       bun run test:components 2>&1 | tee "$log"
-      if grep -q 'Failed to build ' "$log" || [[ ! -s $BLOOM/results/$name/components-size.json ]]; then
+      if grep -Eq 'Failed to build |✗ ' "$log" || [[ ! -s $BLOOM/results/$name/components-size.json ]]; then
         echo "$name has incomplete component measurements" >&2
         touch "$BLOOM/results/$name/components-failed"
         [[ $name != *linguini* ]] || exit 1
