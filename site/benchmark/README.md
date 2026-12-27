@@ -31,6 +31,17 @@ the report as JSON. Set `BLOOM_OUTPUT` to an absolute path for a new directory t
 keep the report, individual measurements and paired baseline runs. Building the
 site reads the saved reports without running the benchmarks.
 
+### React page loading
+
+Run `pnpm --dir site benchmark react-page` to measure the same React application
+with a catalog per page and language. The [route provider](fixtures/react-page.tsx)
+prepares the initial catalog before rendering. Subsequent visits reuse prepared
+messages. The pinned React suite has no scoped competitors, so this run reports
+only Linguini and the base application. Compare it with the dynamic row from
+`pnpm --dir site benchmark react` to see the cost of splitting the catalog.
+Page size measures downloaded JavaScript. The component probe includes the
+router wrapper and all emitted chunks, including those for other routes.
+
 ## Workload
 
 [The Svelte fixture](prepare.mjs) and [the other fixtures](prepare-host.mjs)

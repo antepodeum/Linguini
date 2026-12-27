@@ -24,7 +24,7 @@ function layout(code, host) {
     .replace(/    const loc = params.locale[^]*?setParaglideLocale.*\n/, '    document.documentElement.lang = current().locale;\n');
 }
 
-function wireRouter({ host, put, read }) {
+function wireRouter({ host, put, read }, mode) {
   if (host === 'vue') {
     put('src/router/index.ts', 'import { pageStore } from "../client";\n' +
       read('src/router/index.ts').replace('export default router;', `router.beforeResolve(async to => {
@@ -40,6 +40,12 @@ provideLinguini(() => route.meta.i18n);
 ` + read('src/App.vue'));
     put('src/main.ts', read('src/main.ts').replace('createApp(App).use(router).mount("#app");',
       'const app = createApp(App).use(router);\nawait router.isReady();\napp.mount("#app");'));
+  } else if (host === 'react' && mode === 'scoped-dynamic') {
+    put('src/bindings.tsx', fixture('react-page.tsx'));
+    put('src/main.tsx', 'import { prepareRoute } from "./bindings";\n' +
+      read('src/main.tsx').replace('createRoot(document', 'await prepareRoute(location.pathname);\ncreateRoot(document'));
+    put('src/App.tsx', 'import { RouteProvider } from "./bindings";\n' +
+      read('src/App.tsx').replace('element={<Layout />}', 'element={<RouteProvider><Layout /></RouteProvider>}'));
   } else if (host === 'react') {
     put('src/main.tsx', `import { pageStore } from "./client";
 import { LinguiniProvider } from "./bindings";
@@ -63,12 +69,15 @@ function RouteProvider(props) {
   }
 }
 
-export function linkVite(app, keys) {
+export function linkVite(app, keys, mode) {
   const {dir, host, put, read} = app;
   const title = host[0].toUpperCase() + host.slice(1);
   put('src/client.ts', fixture('client.ts'));
-  put('src/bindings.ts', fixture('bindings.ts').replaceAll('HOST', title)
-    .replace('ADAPTER', host).replace('PROVIDER', host === 'vue' ? 'provideLinguini' : 'LinguiniProvider'));
+  const scopedReact = host === 'react' && mode === 'scoped-dynamic';
+  if (!scopedReact) {
+    put('src/bindings.ts', fixture('bindings.ts').replaceAll('HOST', title)
+      .replace('ADAPTER', host).replace('PROVIDER', host === 'vue' ? 'provideLinguini' : 'LinguiniProvider'));
+  }
   const sources = new Map();
   for (const file of readdirSync(join(dir, 'src'), { recursive: true })) {
     if (!/\.(tsx|vue)$/.test(file)) continue;
@@ -77,10 +86,20 @@ export function linkVite(app, keys) {
     if (file.startsWith('components/Layout.')) code = layout(code, host);
     else code = linkComponent(code, host, keys)
       .replace('from "../paraglide/runtime"', 'from "../messages"');
+    if (scopedReact && file === 'components/Layout.tsx') {
+      code = code.replace(/  const \{ locale = "en" \}[^]*?\[locale, setLocale\]\);/,
+        '  const { locale: active } = useLinguini();');
+    }
+    if (scopedReact && file === 'components/LocaleSwitcher.tsx') {
+      code = code.replace(/import .*from "react-router-dom";/, 'import { useLinguini } from "../bindings";')
+        .replace(/  const \{ locale = "en" \}[^]*?useLocation\(\);/, '  const { locale, setLocale } = useLinguini();')
+        .replace(/  const handleLocaleChange[^]*?\n  \};\n/, '')
+        .replace('handleLocaleChange(e.target.value)', 'setLocale(e.target.value as typeof locale)');
+    }
     assert.doesNotMatch(code, /paraglide|\bm\["|\bm\.\w+\(/i, file);
     put(filename, code);
     sources.set(file, code);
   }
-  wireRouter(app);
+  wireRouter(app, mode);
   return sources;
 }

@@ -1,0 +1,93 @@
+{
+  "id": "07bd06e8-1fc0-4381-9e64-1aef0acd3813",
+  "title": "Measure page-specific React delivery separately",
+  "acceptance": "Reproduce React page-specific delivery, test actual navigation, measure its impact against the verified dynamic run with complete evidence, and publish no unsupported comparative claims.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "prerequisites": [
+    "b4bea5eb-6cb4-4824-92b0-616ab66affa4"
+  ],
+  "inputs": "00be925742205f42f2000fd6fe39330afc14c1742aafc61aee825e4a5c8d9c06",
+  "generation": "0bfdf00f-31bc-4fe5-9b11-bac90be1641a",
+  "scope": {
+    "requirements": {
+      "compare": {
+        "id": "compare",
+        "acceptance": "Check the actual build, CLI steps, controls and reproducible evidence, and ensure the main inventory and report match the earlier version. Keep the separate result available without misleading users.",
+        "task": "compare"
+      },
+      "fixture": {
+        "id": "fixture",
+        "acceptance": "Keep the pinned upstream static and dynamic comparisons unchanged. Use the same React application, templates, languages, routes and probes in a separate page-specific dynamic trial. Verify exact message selection in compiled sources.",
+        "task": "fixture"
+      },
+      "measure": {
+        "id": "measure",
+        "acceptance": "After functional parity, run all production probes and a fresh baseline with the same machine limits. Recalculate metrics, isolate changes and disclose losses, variance and gaps. Keep the extra result outside the official comparative ranking.",
+        "task": "measure"
+      },
+      "navigate": {
+        "id": "navigate",
+        "acceptance": "Exercise production cold visits, an in-app page change, a locale change, and a return in both languages. Check selected language and page payloads, content and errors, and avoid reloading previously prepared scopes.",
+        "task": "navigate"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "fixture",
+      "title": "Use route-scoped catalogs in a second React workload",
+      "check": "Keep the pinned upstream static and dynamic comparisons unchanged. Use the same React application, templates, languages, routes and probes in a separate page-specific dynamic trial. Verify exact message selection in compiled sources."
+    },
+    {
+      "id": "navigate",
+      "title": "Verify browser delivery on nested navigation",
+      "check": "Exercise production cold visits, an in-app page change, a locale change, and a return in both languages. Check selected language and page payloads, content and errors, and avoid reloading previously prepared scopes.",
+      "after": [
+        "fixture"
+      ]
+    },
+    {
+      "id": "measure",
+      "title": "Measure page-level savings transparently",
+      "check": "After functional parity, run all production probes and a fresh baseline with the same machine limits. Recalculate metrics, isolate changes and disclose losses, variance and gaps. Keep the extra result outside the official comparative ranking.",
+      "after": [
+        "navigate"
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Provide a reproducible React setup and independent artifact",
+      "check": "Check the actual build, CLI steps, controls and reproducible evidence, and ensure the main inventory and report match the earlier version. Keep the separate result available without misleading users.",
+      "after": [
+        "measure"
+      ]
+    }
+  ],
+  "results": {
+    "compare": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "fixture": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "measure": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "navigate": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

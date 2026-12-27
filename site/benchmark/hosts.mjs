@@ -5,6 +5,7 @@ import { join } from 'node:path';
 export const hosts = {
   svelte: ['vite-svelte', 'svelte'],
   react: ['vite-react', 'react'],
+  'react-page': ['vite-react', 'react'],
   vue: ['vite-vue', 'vue'],
   solid: ['vite-solid', 'solid-js'],
   nextjs: ['nextjs', 'next'],
@@ -12,6 +13,14 @@ export const hosts = {
 };
 
 export const modes = ['static', 'dynamic', 'scoped-static', 'scoped-dynamic'];
+
+// The pinned React comparison has no route-scoped peers. Keep the extra
+// experiment independent even if both sets of apps share a checkout.
+export function modesFor(host) {
+  if (host === 'react-page') return ['scoped-dynamic'];
+  if (host === 'react') return ['static', 'dynamic'];
+  return modes;
+}
 
 // Bloom derives its library IDs from package names. Keep the same IDs for
 // failed builds, where no summary exists and the folder can have another name.
@@ -37,7 +46,7 @@ export function applications(host) {
     inventory.push({ mode, name, path });
   }
   add('base', framework + '-base-app');
-  for (const mode of modes) {
+  for (const mode of modesFor(host)) {
     const dir = framework + '-' + mode;
     if (!existsSync(join(root, dir))) continue;
     for (const app of readdirSync(join(root, dir)).sort()) {

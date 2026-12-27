@@ -3,9 +3,15 @@ import test from 'node:test';
 import { compare, reports } from '../src/lib/benchmarks/report.ts';
 import { checkSamples } from '../benchmark/samples.mjs';
 import { pages } from '../benchmark/catalog.mjs';
-import { libraryId } from '../benchmark/hosts.mjs';
+import { libraryId, modesFor } from '../benchmark/hosts.mjs';
 
 const initial = { host: 'svelte', commit: 'abc', rows: [] };
+
+test('the supplemental React workload stays outside the pinned comparison', () => {
+  assert.deepEqual(modesFor('react'), ['static', 'dynamic']);
+  assert.deepEqual(modesFor('react-page'), ['scoped-dynamic']);
+  assert.deepEqual(modesFor('vue'), ['static', 'dynamic', 'scoped-static', 'scoped-dynamic']);
+});
 
 test('unavailable builds keep the same library identities as measured categories', () => {
   assert.equal(libraryId('vue', 'static', 'vite-vue-intlayer-static'), 'intlayer');

@@ -1,4 +1,4 @@
-export function probes({host, put, read}) {
+export function probes({host, put, read}, mode) {
   const example = `const catalog = {baseLocale: "en", createLinguini: () => ({ home: "Home" })};`;
   if (host === 'vue') {
     put('scripts/Wrapper.vue', `<script setup lang="ts">
@@ -15,6 +15,27 @@ const current = provideLinguini();
 </script>
 <template>{{ current.l.home }}</template>`);
     return;
+  }
+  if (host === 'react') {
+    put('scripts/LibWrapper.tsx', 'export default function Wrapper({ children }) { return <>{children}</>; }');
+    if (mode === 'scoped-dynamic') {
+      put('scripts/Wrapper.tsx', `import { BrowserRouter } from "react-router-dom";
+import { prepareRoute, RouteProvider } from "../src/bindings";
+await prepareRoute(location.pathname);
+export default function Wrapper({ children }) {
+  return <BrowserRouter><RouteProvider>{children}</RouteProvider></BrowserRouter>;
+}`);
+      put('scripts/EmptyComponent.tsx', `import { createRouterLinguini } from "@antepodeum/linguini-react/router";
+${example}
+const { LinguiniProvider, useLinguini } = createRouterLinguini({ ...catalog, locales: ["en"] });
+function Example() {
+  return <>{useLinguini().l.home}</>;
+}
+export default function EmptyComponent() {
+  return <LinguiniProvider locale="en" setLocale={() => {}}><Example /></LinguiniProvider>;
+}`);
+      return;
+    }
   }
   const fn = host === 'react' ? 'createReactLinguini' : 'createSolidLinguini';
   put('scripts/EmptyComponent.tsx', `import { ${fn} } from "@antepodeum/linguini-${host}";
@@ -33,9 +54,7 @@ const store = await pageStore(location.pathname);
 export default function Wrapper(props) {
   return <LinguiniProvider store={store}>{props.children}</LinguiniProvider>;
 }`);
-  if (host === 'react') {
-    put('scripts/LibWrapper.tsx', 'export default function Wrapper({ children }) { return <>{children}</>; }');
-  } else {
+  if (host === 'solid') {
     const script = 'scripts/measure-components.ts';
     put(script, read(script).replace('  additionalExternalPackages:', `  wrapperTemplate: component => \`
     import Component from '\${component}';

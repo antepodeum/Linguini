@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { catalogSource, compileCatalogs, identifier, pages, readCatalogs } from './catalog.mjs';
 import { installAdapter } from './workspace.mjs';
 import { linkVite } from './vite-app.mjs';
+import { modesFor } from './hosts.mjs';
 
 const root = join(process.env.BLOOM, 'apps-benchmark');
 const version = JSON.parse(readFileSync(new URL('../../packages/web/package.json', import.meta.url))).version;
@@ -79,10 +80,12 @@ const targets = {
   'tanstack-start-react': ['paraglide-app', ['web', 'react', 'tanstack-start'], linkTanStack],
 };
 
-for (const framework of process.argv.slice(2)) {
+for (const target of process.argv.slice(2)) {
+  const framework = target === 'react-page' ? 'vite-react' : target;
   assert.ok(Object.hasOwn(targets, framework), framework);
   const [template, adapters, link] = targets[framework];
-  for (const mode of ['static', 'dynamic', 'scoped-static', 'scoped-dynamic']) {
+  for (const mode of modesFor(target.replace(/^vite-/, ''))) {
+    if (target === 'react-page') mkdirSync(join(root, framework + '-' + mode), { recursive: true });
     if (!existsSync(join(root, framework + '-' + mode))) continue;
     const app = copyApp(framework, mode, template, adapters);
     const catalogs = readCatalogs(join(app.template, adapters.includes('react') ? 'messages' : 'locales'));
@@ -92,7 +95,7 @@ for (const framework of process.argv.slice(2)) {
     for (const [path, code] of catalogSource(Object.keys(catalogs.inputs), Object.keys(groups), mode)) {
       app.put((link === linkNext ? 'i18n/' : 'src/') + path, code);
     }
-    if (link === linkVite) probes(app);
+    if (link === linkVite) probes(app, mode);
     console.log(framework, mode, Object.values(groups).map(keys => keys.length));
   }
 }

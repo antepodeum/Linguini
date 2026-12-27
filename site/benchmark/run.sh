@@ -35,6 +35,8 @@ git -C "$BLOOM" checkout --quiet --detach "$revision"
 node component-probe.mjs
 if [[ $host == svelte ]]; then
   node prepare.mjs
+elif [[ $host == react-page ]]; then
+  node prepare-host.mjs react-page
 else
   node prepare-host.mjs "$framework"
 fi
