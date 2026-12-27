@@ -34,7 +34,9 @@ keep unrelated pages out of the bundle.
 
 With React 19, import `createRouterLinguini` from `@antepodeum/linguini-react/router`.
 Pass the catalog once, then render the returned provider with the route's
-`locale` and a `setLocale` callback that navigates. The provider suspends while
-loading the active language. Call `prepare(locale)` from a route loader to start
-the same request earlier. Use the Next.js or TanStack Start integration when
-those frameworks handle navigation.
+`locale` and a `setLocale` callback that navigates. The provider renders eager
+messages immediately and suspends while an import is pending. Call
+`prepare(locale)` from a route loader to start loading earlier. Catalogs built
+with `createCatalog` or `createPageCatalog` also reuse messages prepared with
+`catalog.prepareLinguini(locale)`. Use the Next.js or TanStack Start integration
+when those frameworks handle navigation.

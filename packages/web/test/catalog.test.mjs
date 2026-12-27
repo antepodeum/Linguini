@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {createCatalog, createLocaleStore, createPageCatalog} from '../dist/catalog.js';
+import {runInNewContext} from 'node:vm';
+import {createCatalog, createCatalogReader, createLocaleStore, createPageCatalog} from '../dist/catalog.js';
 
 test('a generated page exposes its own locales and only loads the selected namespace', async () => {
   const calls = [];
@@ -39,6 +40,35 @@ test('a message named then cannot accidentally become the page promise callback'
   assert.equal((await catalog.prepareLinguini('en')).group.then('Lee'), 'Hello Lee');
   const unsafe = createPageCatalog(page, messages => messages.group);
   await assert.rejects(unsafe.prepareLinguini('en'), /inside their namespace/);
+  const direct = createCatalog('en', { en: () => ({ then: name => 'Hello ' + name }) });
+  await assert.rejects(direct.prepareLinguini('en'), /inside their namespace/);
+});
+
+test('a foreign promise shares its resolved messages with synchronous readers', async () => {
+  const catalog = createCatalog('en', {
+    en: () => runInNewContext('Promise.resolve({ title: "Page" })'),
+  });
+  const read = createCatalogReader(catalog);
+  const pending = read('en');
+  assert.ok(!('messages' in pending));
+  assert.throws(() => catalog.createLinguini('en'), /Prepare/);
+  const messages = await catalog.prepareLinguini('en');
+  assert.equal(messages.title, 'Page');
+  assert.equal(catalog.createLinguini('en'), messages);
+  assert.equal(read('en').messages, messages);
+  assert.equal(read('en').promise, pending.promise);
+});
+
+test('a synchronous loader failure rejects preparation without poisoning its cache', async () => {
+  let calls = 0;
+  const catalog = createCatalog('en', { en() {
+    if (++calls === 1) throw Error('unavailable');
+    return { title: 'Ready' };
+  } });
+  await assert.rejects(catalog.prepareLinguini('en'), /unavailable/);
+  assert.equal(createCatalogReader(catalog)('en').messages.title, 'Ready');
+  assert.equal((await catalog.prepareLinguini('en')).title, 'Ready');
+  assert.equal(calls, 2);
 });
 
 test('route loaders share work, preserve functions and retry a failed switch', async () => {

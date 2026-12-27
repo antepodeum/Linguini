@@ -1,6 +1,6 @@
 import { createContext, createElement, use, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
-import type { RoutedCatalog } from "@antepodeum/linguini-web/catalog";
+import { createCatalogReader, type RoutedCatalog } from "@antepodeum/linguini-web/catalog";
 
 type Navigation<Locale extends string> = {
   locale: Locale;
@@ -12,33 +12,17 @@ export function createRouterLinguini<Locale extends string, Messages>(catalog: R
   type Value = Navigation<Locale> & { l: Messages };
   const Context = createContext<Value | undefined>(undefined);
   type Source = RoutedCatalog<Locale, Messages>;
-  type Pending = { promise: Promise<Messages> };
-  type Resource = Pending | (Pending & { messages: Messages });
-  const catalogs = new WeakMap<Source, Map<Locale, Resource>>();
+  type Reader = ReturnType<typeof createCatalogReader<Locale, Messages>>;
+  const readers = new WeakMap<Source, Reader>();
 
-  function resourceFor(locale: Locale, source: Source = catalog): Resource {
-    let resources = catalogs.get(source);
-    if (!resources) {
-      resources = new Map();
-      catalogs.set(source, resources);
-    }
-    const cached = resources.get(locale);
-    if (cached) return cached;
+  function resourceFor(locale: Locale, source: Source = catalog) {
     if (!source.locales.includes(locale)) throw new RangeError(`Unknown locale: ${locale}`);
-    let resource: Resource;
-    if (source.prepareLinguini) {
-      const promise = source.prepareLinguini(locale);
-      resource = { promise };
-      promise.then(
-        messages => resources.set(locale, { promise, messages }),
-        () => resources.delete(locale),
-      );
-    } else {
-      const messages = source.createLinguini(locale);
-      resource = { messages, promise: Promise.resolve(messages) };
+    let read = readers.get(source);
+    if (!read) {
+      read = createCatalogReader(source);
+      readers.set(source, read);
     }
-    resources.set(locale, resource);
-    return resource;
+    return read(locale);
   }
 
   function prepare(locale: Locale, source?: Source) {

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createElement as h } from "react";
+import { createElement as h, Suspense } from "react";
 import { renderToReadableStream, renderToString } from "react-dom/server";
-import { createCatalog } from "@antepodeum/linguini-web/catalog";
+import { createCatalog, createPageCatalog } from "@antepodeum/linguini-web/catalog";
 import { createRouterLinguini } from "../dist/router.js";
 
 test("routed renders share compiled modules without sharing the active route", async () => {
@@ -56,4 +56,44 @@ test("ready routes render without entering Suspense on first use", async () => {
   assert.equal(render(), "Home");
   assert.equal(render(about), "About");
   assert.equal(render({ locales: ["en"], createLinguini: () => ({ title: "Inline" }) }), "Inline");
+  const custom = {
+    locales: ["en"],
+    async prepareLinguini() { return { title: "Custom" }; },
+  };
+  assert.equal(prepare("en", custom), prepare("en", custom));
+  await prepare("en", custom);
+  assert.equal(render(custom), "Custom");
+});
+
+test("the first server render only suspends for a pending import", async () => {
+  const calls = [];
+  const catalog = createCatalog("en", {
+    en: () => { calls.push("en"); return { hello: name => "Hello " + name }; },
+    fr: async () => { calls.push("fr"); return { hello: name => "Bonjour " + name }; },
+  });
+  let release;
+  const page = createPageCatalog({
+    baseLocale: "en",
+    sources: { en: () => new Promise(resolve => {
+      calls.push("page");
+      release = () => resolve({ default: { hello: name => "Welcome " + name } });
+    }) },
+  });
+  await catalog.prepareLinguini("fr");
+  const { LinguiniProvider, useLinguini, prepare } = createRouterLinguini(catalog);
+  function Greeting() {
+    return useLinguini().l.hello("Ada");
+  }
+  const render = (locale, source) => renderToString(h(Suspense, { fallback: "Loading" },
+    h(LinguiniProvider, { locale, source, setLocale() {} }, h(Greeting)),
+  ));
+  assert.match(render("fr"), /Bonjour Ada/);
+  assert.match(render("en"), /Hello Ada/);
+  assert.match(render("en", page), /Loading/);
+  const request = page.prepareLinguini("en");
+  assert.equal(prepare("en", page), request);
+  release();
+  await request;
+  assert.match(render("en", page), /Welcome Ada/);
+  assert.deepEqual(calls, ["fr", "en", "page"]);
 });
