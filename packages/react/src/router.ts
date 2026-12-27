@@ -15,25 +15,31 @@ export function createRouterLinguini<Locale extends string, Messages>(catalog: R
   type Reader = ReturnType<typeof createCatalogReader<Locale, Messages>>;
   const readers = new WeakMap<Source, Reader>();
 
-  function resourceFor(locale: Locale, source: Source = catalog) {
+  function readerFor(locale: Locale, source: Source = catalog) {
     if (!source.locales.includes(locale)) throw new RangeError(`Unknown locale: ${locale}`);
     let read = readers.get(source);
     if (!read) {
       read = createCatalogReader(source);
       readers.set(source, read);
     }
-    return read(locale);
+    return read;
   }
 
   function prepare(locale: Locale, source?: Source) {
-    return resourceFor(locale, source).promise;
+    const read = readerFor(locale, source);
+    try {
+      return read(locale).promise;
+    } catch (error) {
+      return Promise.reject(error);
+    }
   }
 
   function LinguiniProvider(
     { locale, setLocale, source, children }: Navigation<Locale> & { source?: Source; children?: ReactNode },
   ) {
     // React can suspend on first seeing a promise that a route loader already awaited.
-    const resource = resourceFor(locale, source);
+    const read = readerFor(locale, source);
+    const resource = read(locale);
     const l = "messages" in resource ? resource.messages : use(resource.promise);
     const value = useMemo(() => ({ locale, l, setLocale }), [locale, l, setLocale]);
     return createElement(Context.Provider, { value }, children);

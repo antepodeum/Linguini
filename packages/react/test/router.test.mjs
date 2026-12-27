@@ -31,6 +31,24 @@ test("routed renders share compiled modules without sharing the active route", a
   assert.equal(tries, 2);
 });
 
+test("prepare rejects synchronous loader errors and allows a retry", async () => {
+  const failure = new RangeError("Missing catalog");
+  let tries = 0;
+  const catalog = createCatalog("en", {
+    en() {
+      if (++tries === 1) throw failure;
+      return { title: "Home" };
+    },
+  });
+  const { prepare } = createRouterLinguini(catalog);
+  assert.throws(() => prepare("de"), RangeError);
+  assert.equal(await prepare("en").catch(error => error), failure);
+  const request = prepare("en");
+  assert.equal(request, prepare("en"));
+  assert.equal((await request).title, "Home");
+  assert.equal(tries, 2);
+});
+
 test("route catalogs with the same locale cannot reuse each other's messages", async () => {
   const page = title => createCatalog("en", { en: () => ({ title }) });
   const home = page("Home");
