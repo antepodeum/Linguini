@@ -1,0 +1,71 @@
+{
+  "id": "cc22abd7-a3e5-4f1e-a471-a4a2f41d765e",
+  "title": "Complete enum-valued locale fields in the editor",
+  "acceptance": "On a locale enum field provide only its variants, including incomplete editing and workspace types. Preserve other contexts. Reconcile documentation with independent diagnostic and build evidence.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "6b52ea83-baf5-44c9-ad64-194fb0fd9b9a",
+  "scope": {
+    "requirements": {
+      "field": {
+        "id": "field",
+        "acceptance": "Verify empty, partial and middle-of-token values use only declared members of the correct schema enum, type alias, local or fallback enum in actual impl entries including nested and overridden declarations. Check replacement spans, Unicode boundaries, unrelated namespaces, ordinary text, and non-field completion contexts.",
+        "task": "field"
+      },
+      "protocol": {
+        "id": "protocol",
+        "acceptance": "Verify the LSP response through its protocol conversion, apply an edit and confirm diagnostics clear. Check existing LSP coverage, syntax, CLI examples and docs after the final change.",
+        "task": "protocol"
+      },
+      "rules": {
+        "id": "rules",
+        "acceptance": "Exercise real check and build on direct, alias and local enum fields, valid literals, invalid variants and interpolation. Update inconsistent documentation to the actual rules.",
+        "task": "rules"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "rules",
+      "title": "Verify compiler behavior and correct the field documentation",
+      "check": "Exercise real check and build on direct, alias and local enum fields, valid literals, invalid variants and interpolation. Update inconsistent documentation to the actual rules."
+    },
+    {
+      "id": "field",
+      "title": "Offer targeted member edits inside enum assignments",
+      "check": "Verify empty, partial and middle-of-token values use only declared members of the correct schema enum, type alias, local or fallback enum in actual impl entries including nested and overridden declarations. Check replacement spans, Unicode boundaries, unrelated namespaces, ordinary text, and non-field completion contexts.",
+      "after": [
+        "rules"
+      ]
+    },
+    {
+      "id": "protocol",
+      "title": "Verify editor completion and diagnostics together",
+      "check": "Verify the LSP response through its protocol conversion, apply an edit and confirm diagnostics clear. Check existing LSP coverage, syntax, CLI examples and docs after the final change.",
+      "after": [
+        "field"
+      ]
+    }
+  ],
+  "results": {
+    "field": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "protocol": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "rules": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

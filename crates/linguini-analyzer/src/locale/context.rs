@@ -114,15 +114,31 @@ fn is_global(declaration: &LocaleDeclaration) -> bool {
     }
 }
 
-pub(crate) fn schema_types(
-    schemas: &[SchemaFile],
+/// Resolve the same enum domains for locale expressions and editor suggestions.
+pub fn locale_types<'a, 'b>(
+    schemas: impl IntoIterator<Item = &'a SchemaFile>,
+    locale: &'b LocaleFile,
+    inherited: impl IntoIterator<Item = &'b LocaleDeclaration>,
 ) -> (
-    linguini_core::TypeAliases<'_>,
+    linguini_core::TypeAliases<'a>,
+    BTreeMap<String, Vec<NamedSpan>>,
+) {
+    let (aliases, mut enums) = schema_types(schemas);
+    for declaration in locale.declarations().iter().chain(inherited) {
+        extend_locale_enum_context(declaration, &mut enums);
+    }
+    (aliases, enums)
+}
+
+pub(crate) fn schema_types<'a>(
+    schemas: impl IntoIterator<Item = &'a SchemaFile>,
+) -> (
+    linguini_core::TypeAliases<'a>,
     BTreeMap<String, Vec<NamedSpan>>,
 ) {
     let mut enums = BTreeMap::new();
     let mut aliases = Vec::new();
-    for declaration in schemas.iter().flat_map(|schema| schema.declarations()) {
+    for declaration in schemas.into_iter().flat_map(|schema| schema.declarations()) {
         match declaration {
             SchemaDeclaration::Enum(item) => {
                 enums.entry(item.name.value.clone()).or_insert_with(|| {

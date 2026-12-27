@@ -1,4 +1,5 @@
 mod context;
+mod form_fields;
 mod formatting;
 mod plural_hover;
 mod semantic;
@@ -451,6 +452,9 @@ pub fn completion_candidates_with_workspace(
     }
     let workspace = workspace.into_iter().collect::<Vec<_>>();
     let schemas = matching_schema_documents(document, workspace.clone());
+    if let Some(items) = form_fields::completions(document, offset, &schemas, &workspace) {
+        return items;
+    }
     let mut items = BTreeMap::<String, CompletionCandidate>::new();
     let mut insert = |candidate: CompletionCandidate| {
         items

@@ -299,14 +299,8 @@ pub(crate) fn analyze_project_expressions_with_globals(
             collect_schema_messages(declaration, None, &mut schema_messages);
         }
     }
-    let (type_aliases, mut enum_variants) = crate::locale::context::schema_types(schemas);
-    for declaration in locale
-        .declarations()
-        .iter()
-        .chain(inherited.iter().copied())
-    {
-        crate::locale::context::extend_locale_enum_context(declaration, &mut enum_variants);
-    }
+    let (type_aliases, enum_variants) =
+        crate::locale_types(schemas, locale, inherited.iter().copied());
     let enum_names = enum_variants.keys().cloned().collect::<BTreeSet<_>>();
 
     let mut input = ExpressionAnalysis {

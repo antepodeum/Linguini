@@ -30,8 +30,9 @@ pub use locale::{
     analyze_locale_message_coverage, analyze_locale_message_coverage_with_options,
     analyze_locale_project_coverage, analyze_locale_project_coverage_with_options,
     analyze_locale_project_with_fallbacks, inherited_locale_globals, locale_message_stub_edits,
-    locale_public_messages, schema_public_messages, schema_public_messages_from_files,
-    ImplementedLocaleMessage, InheritedLocaleGlobal, LocaleCoverageOptions, RequiredLocaleMessage,
+    locale_public_messages, locale_types, schema_public_messages,
+    schema_public_messages_from_files, ImplementedLocaleMessage, InheritedLocaleGlobal,
+    LocaleCoverageOptions, RequiredLocaleMessage,
 };
 pub use message_coverage::{analyze_message_coverage, PublicMessage};
 pub use reference::{detect_reference_cycles, ReferenceNode};

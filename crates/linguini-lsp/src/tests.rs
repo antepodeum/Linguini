@@ -7,6 +7,7 @@ use super::{
 use linguini_syntax::SourceId;
 
 mod fallback_navigation;
+mod form_fields;
 mod formatting;
 
 #[test]

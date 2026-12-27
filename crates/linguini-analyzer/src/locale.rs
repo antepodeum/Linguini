@@ -11,7 +11,7 @@ mod stubs;
 
 pub use stubs::locale_message_stub_edits;
 
-pub use context::{inherited_locale_globals, InheritedLocaleGlobal};
+pub use context::{inherited_locale_globals, locale_types, InheritedLocaleGlobal};
 
 use self::branches::analyze_locale_branch_coverage;
 use self::messages::{format_name_list, locale_message_map, pluralize, schema_message_map};
