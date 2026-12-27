@@ -1,0 +1,71 @@
+{
+  "id": "319e43ff-1408-4d84-8f2e-42cb22a8eee8",
+  "title": "Complete message arguments while typing a placeholder",
+  "acceptance": "Offer parameters in the current locale message when a placeholder is newly opened or partly typed, use actual syntax for context and preserve ordinary formatter and dispatch completions.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "5b1ae562-3ae2-4390-b237-3dc1b310d61c",
+  "scope": {
+    "requirements": {
+      "context": {
+        "id": "context",
+        "acceptance": "Fix confirmed gaps using the existing syntax and schema model. Verify nested groups, incomplete and closed placeholders, escaped braces, text, comments and quoted delimiters. Preserve other contexts.",
+        "task": "context"
+      },
+      "probe": {
+        "id": "probe",
+        "acceptance": "Record real completions on valid, partial, missing and escaped delimiters, with nested group and control cases. Distinguish schema parameters from unrelated declarations.",
+        "task": "probe"
+      },
+      "protocol": {
+        "id": "protocol",
+        "acceptance": "Exercise completion over stdio on incremental editing and compare returned labels and parameter types to matching schema signatures. Run relevant suites and check formatting.",
+        "task": "protocol"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "probe",
+      "title": "Reproduce completion while editing locale messages",
+      "check": "Record real completions on valid, partial, missing and escaped delimiters, with nested group and control cases. Distinguish schema parameters from unrelated declarations."
+    },
+    {
+      "id": "context",
+      "title": "Resolve actual placeholder context and expected message",
+      "check": "Fix confirmed gaps using the existing syntax and schema model. Verify nested groups, incomplete and closed placeholders, escaped braces, text, comments and quoted delimiters. Preserve other contexts.",
+      "after": [
+        "probe"
+      ]
+    },
+    {
+      "id": "protocol",
+      "title": "Verify editor completions in live documents",
+      "check": "Exercise completion over stdio on incremental editing and compare returned labels and parameter types to matching schema signatures. Run relevant suites and check formatting.",
+      "after": [
+        "context"
+      ]
+    }
+  ],
+  "results": {
+    "context": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "probe": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "protocol": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
