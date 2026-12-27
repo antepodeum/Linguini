@@ -107,6 +107,18 @@ ranges to preserve strings such as React Router’s `"/*"` path. Bloom’s origi
 comment removal truncated that string and dropped four component builds.
 The same correction applies to every library and the base application.
 
+### Content checks
+
+The [fixture corrections](align-content.mjs) run in the temporary Bloom checkout
+before measurement. Svelte and Vue use Bloom’s reference About text. Vue
+Intlayer uses explicit dictionaries with automatic extraction disabled because
+the compiler rewrote a performance marker before the translation binding existed.
+
+The Next.js and TanStack Start fixtures share the missing career listings,
+product labels and settings text with their corresponding translated examples.
+The affected Intlayer adapters use the route locale during rendering. The
+original reference files, language checks and scoring thresholds stay unchanged.
+
 ## Reading the chart
 
 Select a framework and a loading strategy. **Per page** selects Bloom’s scoped
@@ -120,9 +132,8 @@ the content checks. Ties share the marker. At least two valid readings are
 needed to compare a metric. A warning triangle flags a content mismatch.
 Apps that failed validation appear after the verified entries and cannot win.
 The base app has no translation library and appears last for reference.
-A dash means no measurement. In the December 27 run, the two Vue Intlayer
-builds failed during initialization and the static Lingo.dev apps for Next.js
-and TanStack Start required credentials. Those rows have no measurements.
+A dash means no measurement. The static Lingo.dev apps for Next.js and
+TanStack Start require credentials and have no measurements in this run.
 
 [The report](report.mjs) uses Bloom’s summaries. Each measurement in the data file
 is a triple of value, minimum and maximum in the following column order.

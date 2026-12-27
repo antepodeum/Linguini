@@ -38,6 +38,7 @@ git -C "$BLOOM" checkout --quiet --detach "$revision"
 )
 compare() {
   node component-probe.mjs
+  node align-content.mjs "$host"
   if [[ $host == svelte || $host == svelte-page ]]; then
     node prepare.mjs "$host"
   elif [[ $host == react-page ]]; then
