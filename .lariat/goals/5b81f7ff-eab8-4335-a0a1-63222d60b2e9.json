@@ -1,0 +1,479 @@
+{
+  "id": "5b81f7ff-eab8-4335-a0a1-63222d60b2e9",
+  "title": "Switch the checkout example between frameworks",
+  "acceptance": "The example itself has an accessible framework switcher and opens on Svelte. Existing demo, translation files and integration guides stay available.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "f0f82370-96c3-40c7-b87c-1df6629ffe60",
+  "scope": {
+    "requirements": {
+      "checkout": {
+        "id": "checkout",
+        "acceptance": "Switch frameworks from the file area with language-specific code and filenames, schema and locale preserved.",
+        "task": "checkout"
+      },
+      "colors": {
+        "id": "colors",
+        "acceptance": "All eight consumer files render highlighted with appropriate source grammars and preserve exact displayed code. No Shiki in browser.",
+        "task": "colors"
+      },
+      "controls": {
+        "id": "controls",
+        "acceptance": "Both controls reuse the existing state and options with distinct accessible labels and work in both directions. Verify sizes, amount and date continue to work.",
+        "task": "controls"
+      },
+      "default": {
+        "id": "default",
+        "acceptance": "Verify the first consumer shown uses Svelte source and filename on SSR and hydration, preserving the original translation schema, locale, example inputs and demo.",
+        "task": "default"
+      },
+      "desktop": {
+        "id": "desktop",
+        "acceptance": "Verify desktop interaction and layout for all choices and both locations, plus lower playground controls.",
+        "task": "desktop"
+      },
+      "dev_refresh": {
+        "id": "dev_refresh",
+        "acceptance": "Run one real dev session through native and JS component edits and restoration. Verify valid updates without HTTP 500s, stale markup or manual rebuilds, and handle subsequent edits after a failure.",
+        "task": "dev_refresh"
+      },
+      "dev_start": {
+        "id": "dev_start",
+        "acceptance": "Start the Vite dev server without generated highlight JSON and render all site examples. Preserve production artifact verification and keep Shiki outside the client.",
+        "task": "dev_start"
+      },
+      "hero": {
+        "id": "hero",
+        "acceptance": "Direct switching changes the live code and filename with count and fruit intact.",
+        "task": "hero"
+      },
+      "keyboard": {
+        "id": "keyboard",
+        "acceptance": "Verify keyboard interaction and layout for all choices and both locations, plus lower playground controls.",
+        "task": "keyboard"
+      },
+      "language": {
+        "id": "language",
+        "acceptance": "Select JS or TS before framework. Preserve both across file changes. Inspect JS and TS variants for each of the eight integrations.",
+        "task": "language"
+      },
+      "locale": {
+        "id": "locale",
+        "acceptance": "Verify opening, dismissing and switching locale, keyboard focus, motion and reduced motion.",
+        "task": "locale"
+      },
+      "manifest": {
+        "id": "manifest",
+        "acceptance": "Refresh ordinary application sources while SSR is running. Ensure the transform uses the matching completed manifest and keeps the existing digest validation for production.",
+        "task": "manifest"
+      },
+      "motion": {
+        "id": "motion",
+        "acceptance": "Inspect smooth interruptible switching of editor, demo and benchmark results, including hover and focus.",
+        "task": "motion"
+      },
+      "navigation": {
+        "id": "navigation",
+        "acceptance": "Inspect focus, hover and navigation to active sections, including reduced motion.",
+        "task": "navigation"
+      },
+      "nextjs": {
+        "id": "nextjs",
+        "acceptance": "Inspect nextjs filename, syntax, imports and reactive values independently for the live demo and checkout consumer.",
+        "task": "nextjs"
+      },
+      "nuxt": {
+        "id": "nuxt",
+        "acceptance": "Inspect nuxt filename, syntax, imports and reactive values independently for the live demo and checkout consumer.",
+        "task": "nuxt"
+      },
+      "output": {
+        "id": "output",
+        "acceptance": "Verify lower output changes on rapid input, avoiding distracting animation during typing.",
+        "task": "output"
+      },
+      "phone": {
+        "id": "phone",
+        "acceptance": "Verify phone interaction and layout for all choices and both locations, plus lower playground controls.",
+        "task": "phone"
+      },
+      "react": {
+        "id": "react",
+        "acceptance": "Inspect react filename, syntax, imports and reactive values independently for the live demo and checkout consumer.",
+        "task": "react"
+      },
+      "reduced": {
+        "id": "reduced",
+        "acceptance": "Check reduced-motion switching without animations, maintain keyboard focus.",
+        "task": "reduced"
+      },
+      "selector": {
+        "id": "selector",
+        "acceptance": "Verify all eight adapters use correct imports, reactive access, and filenames. Verify the selector, schema and locale tabs, keyboard, desktop and narrow viewport layouts and no runtime highlighter cost.",
+        "task": "selector"
+      },
+      "single": {
+        "id": "single",
+        "acceptance": "One framework selector controls consumer, schema and locale with guides. Keep the hero as a short live expression, without a duplicate editor. Preserve the codegen and web navigation destinations.",
+        "task": "single"
+      },
+      "solid": {
+        "id": "solid",
+        "acceptance": "Inspect solid filename, syntax, imports and reactive values independently for the live demo and checkout consumer.",
+        "task": "solid"
+      },
+      "stable": {
+        "id": "stable",
+        "acceptance": "Rapid framework, language, file and benchmark changes keep controls and section bounds stationary at desktop, narrow and phone widths.",
+        "task": "stable"
+      },
+      "svelte": {
+        "id": "svelte",
+        "acceptance": "Inspect svelte filename, syntax, imports and reactive values independently for the live demo and checkout consumer.",
+        "task": "svelte"
+      },
+      "sveltekit": {
+        "id": "sveltekit",
+        "acceptance": "Inspect sveltekit filename, syntax, imports and reactive values independently for the live demo and checkout consumer.",
+        "task": "sveltekit"
+      },
+      "tanstack": {
+        "id": "tanstack",
+        "acceptance": "Inspect tanstack filename, syntax, imports and reactive values independently for the live demo and checkout consumer.",
+        "task": "tanstack"
+      },
+      "vue": {
+        "id": "vue",
+        "acceptance": "Inspect vue filename, syntax, imports and reactive values independently for the live demo and checkout consumer.",
+        "task": "vue"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "default",
+      "title": "Show the Svelte consumer by default",
+      "check": "Verify the first consumer shown uses Svelte source and filename on SSR and hydration, preserving the original translation schema, locale, example inputs and demo."
+    },
+    {
+      "id": "selector",
+      "title": "Switch the example file between supported frameworks",
+      "check": "Verify all eight adapters use correct imports, reactive access, and filenames. Verify the selector, schema and locale tabs, keyboard, desktop and narrow viewport layouts and no runtime highlighter cost."
+    },
+    {
+      "id": "svelte",
+      "title": "Verify svelte demo and checkout",
+      "check": "Inspect svelte filename, syntax, imports and reactive values independently for the live demo and checkout consumer."
+    },
+    {
+      "id": "sveltekit",
+      "title": "Verify sveltekit demo and checkout",
+      "check": "Inspect sveltekit filename, syntax, imports and reactive values independently for the live demo and checkout consumer."
+    },
+    {
+      "id": "react",
+      "title": "Verify react demo and checkout",
+      "check": "Inspect react filename, syntax, imports and reactive values independently for the live demo and checkout consumer."
+    },
+    {
+      "id": "nextjs",
+      "title": "Verify nextjs demo and checkout",
+      "check": "Inspect nextjs filename, syntax, imports and reactive values independently for the live demo and checkout consumer."
+    },
+    {
+      "id": "solid",
+      "title": "Verify solid demo and checkout",
+      "check": "Inspect solid filename, syntax, imports and reactive values independently for the live demo and checkout consumer."
+    },
+    {
+      "id": "vue",
+      "title": "Verify vue demo and checkout",
+      "check": "Inspect vue filename, syntax, imports and reactive values independently for the live demo and checkout consumer."
+    },
+    {
+      "id": "nuxt",
+      "title": "Verify nuxt demo and checkout",
+      "check": "Inspect nuxt filename, syntax, imports and reactive values independently for the live demo and checkout consumer."
+    },
+    {
+      "id": "tanstack",
+      "title": "Verify tanstack demo and checkout",
+      "check": "Inspect tanstack filename, syntax, imports and reactive values independently for the live demo and checkout consumer."
+    },
+    {
+      "id": "hero",
+      "title": "Live hero framework file",
+      "check": "Direct switching changes the live code and filename with count and fruit intact."
+    },
+    {
+      "id": "checkout",
+      "title": "Checkout framework file",
+      "check": "Switch frameworks from the file area with language-specific code and filenames, schema and locale preserved."
+    },
+    {
+      "id": "controls",
+      "title": "Expose quantity and fruit in the lower playground",
+      "check": "Both controls reuse the existing state and options with distinct accessible labels and work in both directions. Verify sizes, amount and date continue to work."
+    },
+    {
+      "id": "desktop",
+      "title": "Inspect desktop example behavior",
+      "check": "Verify desktop interaction and layout for all choices and both locations, plus lower playground controls.",
+      "after": [
+        "svelte",
+        "sveltekit",
+        "react",
+        "nextjs",
+        "solid",
+        "vue",
+        "nuxt",
+        "tanstack",
+        "hero",
+        "checkout",
+        "controls"
+      ]
+    },
+    {
+      "id": "phone",
+      "title": "Inspect phone example behavior",
+      "check": "Verify phone interaction and layout for all choices and both locations, plus lower playground controls.",
+      "after": [
+        "svelte",
+        "sveltekit",
+        "react",
+        "nextjs",
+        "solid",
+        "vue",
+        "nuxt",
+        "tanstack",
+        "hero",
+        "checkout",
+        "controls"
+      ]
+    },
+    {
+      "id": "keyboard",
+      "title": "Inspect keyboard example behavior",
+      "check": "Verify keyboard interaction and layout for all choices and both locations, plus lower playground controls.",
+      "after": [
+        "svelte",
+        "sveltekit",
+        "react",
+        "nextjs",
+        "solid",
+        "vue",
+        "nuxt",
+        "tanstack",
+        "hero",
+        "checkout",
+        "controls"
+      ]
+    },
+    {
+      "id": "single",
+      "title": "Use one checkout editor",
+      "check": "One framework selector controls consumer, schema and locale with guides. Keep the hero as a short live expression, without a duplicate editor. Preserve the codegen and web navigation destinations."
+    },
+    {
+      "id": "colors",
+      "title": "Highlight framework code at build time",
+      "check": "All eight consumer files render highlighted with appropriate source grammars and preserve exact displayed code. No Shiki in browser."
+    },
+    {
+      "id": "language",
+      "title": "Language first",
+      "check": "Select JS or TS before framework. Preserve both across file changes. Inspect JS and TS variants for each of the eight integrations."
+    },
+    {
+      "id": "stable",
+      "title": "Stable geometry",
+      "check": "Rapid framework, language, file and benchmark changes keep controls and section bounds stationary at desktop, narrow and phone widths."
+    },
+    {
+      "id": "motion",
+      "title": "Content transitions",
+      "check": "Inspect smooth interruptible switching of editor, demo and benchmark results, including hover and focus."
+    },
+    {
+      "id": "reduced",
+      "title": "Reduced motion",
+      "check": "Check reduced-motion switching without animations, maintain keyboard focus."
+    },
+    {
+      "id": "navigation",
+      "title": "Navigation feedback",
+      "check": "Inspect focus, hover and navigation to active sections, including reduced motion."
+    },
+    {
+      "id": "locale",
+      "title": "Locale menu feedback",
+      "check": "Verify opening, dismissing and switching locale, keyboard focus, motion and reduced motion."
+    },
+    {
+      "id": "output",
+      "title": "Playground feedback",
+      "check": "Verify lower output changes on rapid input, avoiding distracting animation during typing."
+    },
+    {
+      "id": "dev_start",
+      "title": "Startup without prebuilt highlights",
+      "check": "Start the Vite dev server without generated highlight JSON and render all site examples. Preserve production artifact verification and keep Shiki outside the client."
+    },
+    {
+      "id": "dev_refresh",
+      "title": "Live development refresh",
+      "check": "Run one real dev session through native and JS component edits and restoration. Verify valid updates without HTTP 500s, stale markup or manual rebuilds, and handle subsequent edits after a failure."
+    },
+    {
+      "id": "manifest",
+      "title": "Prevent a dev transform racing a compiler refresh",
+      "check": "Refresh ordinary application sources while SSR is running. Ensure the transform uses the matching completed manifest and keeps the existing digest validation for production."
+    }
+  ],
+  "results": {
+    "checkout": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "colors": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "controls": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "default": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "desktop": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "dev_refresh": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "dev_start": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "hero": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "keyboard": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "language": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locale": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "manifest": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "motion": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "navigation": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nuxt": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "output": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "phone": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "reduced": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "selector": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "single": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "stable": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "sveltekit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
