@@ -22,7 +22,7 @@ export function reports(initial: Report, urls: Record<string, string>, request =
   const pending = new Map<string, Promise<Report>>();
 
   async function load(host: string) {
-    const url = urls['/benchmark/' + host + '.json'];
+    const url = urls['./data/' + host + '.json'];
     if (!url) throw new Error('Unknown benchmark ' + host);
     const response = await request(url);
     if (!response.ok) throw new Error('Benchmark unavailable ' + response.status);

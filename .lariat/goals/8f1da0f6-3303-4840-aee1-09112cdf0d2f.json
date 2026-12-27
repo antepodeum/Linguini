@@ -7,7 +7,7 @@
   "bucket": "active",
   "review": false,
   "accepted": false,
-  "generation": "b248e33f-9a61-4bdc-942b-0121dfaf9d37",
+  "generation": "b0eda0a5-fcac-404a-a7f2-f1c61784e743",
   "scope": {
     "requirements": {
       "browser": {
@@ -24,6 +24,21 @@
         "id": "controls",
         "acceptance": "Preserve existing chart and table behavior. Support the two server hosts with only relevant metrics, new labels and localized hints and a clear baseline-only distinction, no synthetic reports in the site. Review source, Svelte diagnostics and localization.",
         "task": "controls"
+      },
+      "devfix": {
+        "id": "devfix",
+        "acceptance": "Run a regression against the broken loader then verify all seven real alternate reports in development, no eager download, no error, cache on return.",
+        "task": "devfix"
+      },
+      "devprod": {
+        "id": "devprod",
+        "acceptance": "Confirm production hashed assets, SSR, lazy requests, failure and retry and matching values across all eight hosts. Verify base path behavior.",
+        "task": "devprod"
+      },
+      "devrequest": {
+        "id": "devrequest",
+        "acceptance": "Inspect the browser request URL and body for the reported React error, compare with production and distinguish the cause from a missing report.",
+        "task": "devrequest"
       }
     },
     "discovery": []
@@ -49,6 +64,27 @@
       "after": [
         "controls"
       ]
+    },
+    {
+      "id": "devrequest",
+      "title": "Reproduce framework selection on the live development site",
+      "check": "Inspect the browser request URL and body for the reported React error, compare with production and distinguish the cause from a missing report."
+    },
+    {
+      "id": "devfix",
+      "title": "Repair lazy report loading across framework tabs",
+      "check": "Run a regression against the broken loader then verify all seven real alternate reports in development, no eager download, no error, cache on return.",
+      "after": [
+        "devrequest"
+      ]
+    },
+    {
+      "id": "devprod",
+      "title": "Retest deployment and selection",
+      "check": "Confirm production hashed assets, SSR, lazy requests, failure and retry and matching values across all eight hosts. Verify base path behavior.",
+      "after": [
+        "devfix"
+      ]
     }
   ],
   "results": {
@@ -63,6 +99,21 @@
       "retries": 0
     },
     "controls": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "devfix": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "devprod": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "devrequest": {
       "result": "pass",
       "blocked": false,
       "retries": 0

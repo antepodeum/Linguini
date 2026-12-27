@@ -1,4 +1,4 @@
-import benchmark from '../../benchmark/svelte.json';
+import benchmark from '$lib/benchmarks/data/svelte.json';
 import { highlightedExamples } from '$lib/server/highlight';
 
 export function load() {

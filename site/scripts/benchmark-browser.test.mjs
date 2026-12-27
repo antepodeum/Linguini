@@ -15,6 +15,23 @@ async function openBenchmarks(context) {
   return { origin, page, panel: page.locator('#benchmarks') };
 }
 
+test('the dev server serves every selected report without a locale redirect', async context => {
+  const { createServer } = await import('vite');
+  const server = await createServer({
+    cacheDir: 'node_modules/.vite-report-test',
+    server: { host: '127.0.0.1', port: 0, watch: null, hmr: false },
+  });
+  context.after(() => server.close());
+  await server.listen();
+  const { assets } = await server.ssrLoadModule('/src/lib/benchmarks/assets.ts');
+  assert.equal(Object.keys(assets).length, 7);
+  for (const [file, url] of Object.entries(assets)) {
+    const response = await fetch(new URL(url, server.resolvedUrls.local[0]), { redirect: 'manual' });
+    assert.equal(response.status, 200, url);
+    assert.deepEqual(await response.json(), JSON.parse(await readFile('src/lib/benchmarks/' + file, 'utf8')));
+  }
+});
+
 test('the first chart is server-rendered and framework reports load once on demand', async context => {
   const { page, origin, panel } = await openBenchmarks(context);
   const response = await fetch(origin + '/en/');
@@ -71,7 +88,7 @@ test('each framework exposes only its measured modes and ranks verified results'
   const { page, origin, panel } = await openBenchmarks(context);
   await page.goto(origin + '/en/', { waitUntil: 'networkidle' });
   for (const host of ['svelte', 'sveltekit', 'vue', 'nuxt', 'react', 'solid', 'tanstack', 'nextjs']) {
-    const report = JSON.parse(await readFile(new URL('../benchmark/' + host + '.json', import.meta.url)));
+    const report = JSON.parse(await readFile(new URL('../src/lib/benchmarks/data/' + host + '.json', import.meta.url)));
     await panel.locator('[data-host="' + host + '"]').press('Enter');
     await panel.locator('ol[data-report="' + host + '"]').waitFor();
     assert.equal(await panel.locator('.hosts [aria-pressed=true]').getAttribute('data-host'), host);

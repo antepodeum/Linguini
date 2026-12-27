@@ -237,7 +237,7 @@ test('phone playground preserves inputs on language change and displays the meas
     if (path.includes('/assets/linguini/')) requests.push(path);
   });
   const {payloads} = await import('../.svelte-kit/output/server/linguini-page-manifest.js');
-  const {default:report} = await import('../benchmark/svelte.json', {with:{type:'json'}});
+  const {default:report} = await import('../src/lib/benchmarks/data/svelte.json', {with:{type:'json'}});
   await page.goto(origin + '/en/', {waitUntil:'networkidle'});
   const bounds = await page.locator('.controls select').boundingBox();
   assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= 844);

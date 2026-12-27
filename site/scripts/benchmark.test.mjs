@@ -12,7 +12,7 @@ const initial = { host: 'svelte', commit: 'abc', rows: [] };
 
 const comparisons = ['nextjs', 'react', 'solid', 'svelte', 'tanstack', 'vue'];
 const serverRuns = ['nuxt', 'sveltekit'];
-const published = host => JSON.parse(readFileSync(new URL('../benchmark/' + host + '.json', import.meta.url)));
+const published = host => JSON.parse(readFileSync(new URL('../src/lib/benchmarks/data/' + host + '.json', import.meta.url)));
 
 test('the six ranked reports cover every strategy and have distinct identities in each chart', () => {
   const revisions = new Set();
@@ -100,7 +100,7 @@ test('unavailable builds keep the same library identities as measured categories
 });
 
 test('only requested reports load and concurrent selections share one request', async () => {
-  const urls = { '/benchmark/solid.json': '/x.json', '/benchmark/react.json': '/y.json' };
+  const urls = { './data/solid.json': '/x.json', './data/react.json': '/y.json' };
   const requests = [];
   const load = reports(initial, urls, async url => {
     requests.push(url);
@@ -121,7 +121,7 @@ test('missing, corrupt and mismatched reports reject and can be retried', async 
   const vue = { ...initial, host: 'vue' };
   const replies = [new Response(null, {status: 404}), new Response('invalid'), Response.json(initial),
     Response.json({...vue, commit:'other'}), Response.json(vue)];
-  const load = reports(initial, { '/benchmark/vue.json': '/vue.json' }, () => replies.shift());
+  const load = reports(initial, { './data/vue.json': '/vue.json' }, () => replies.shift());
   await assert.rejects(load('unknown'), /Unknown benchmark/);
   for (let i = 0; i < 4; i++) await assert.rejects(load('vue'));
   assert.deepEqual(await load('vue'), vue);
