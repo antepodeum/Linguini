@@ -68,7 +68,7 @@ async function watcher(context, build) {
     },
   });
   const ignored = (await plugin.config({ root })).server.watch.ignored[0];
-  await plugin.configResolved({ root });
+  await plugin.configResolved({ root, command: "serve" });
   await plugin.configureServer(server);
   assert.ok(!watched.has(config));
   async function configure(source, out) {
@@ -152,4 +152,28 @@ test("config changes move source watches and invalidation even without a bundler
     file("first/api.js"), file("next/api.js"), pathToFileURL(file("next/api.js")).href + "?import"
   ]));
   assert.ok(!events.some((event) => event.type === "error"));
+});
+
+test("SSR transforms wait for a pending application rebuild", async context => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let started;
+  const ready = new Promise(resolve => { started = resolve; });
+  const { file, handlers, plugin } = await watcher(context, () => { started(); return gate; });
+  await mkdir(file("src"));
+  await writeFile(file("linguini.toml"), '[targets.ts.bundler]\nsources = ["src"]\n');
+  const update = handlers.get("add")(file("linguini.toml"));
+  await ready;
+  let transformed = false;
+  const render = plugin.transform("export default 1", file("src/entry.js"), { ssr: true })
+    .then(() => { transformed = true; });
+  try {
+    await plugin.transform("export default 2", file("unrelated.js"), { ssr: true });
+    assert.equal(transformed, false);
+  } finally {
+    release();
+  }
+  await update;
+  await render;
+  assert.equal(transformed, true);
 });

@@ -507,10 +507,15 @@ export function linguini(options = {}) {
       );
     },
     async transform(code, id, transformOptions) {
-      if (!bundlerManifest || !isRawApplicationModule(id, adapter)) {
-        return undefined;
-      }
+      if (!isRawApplicationModule(id, adapter)) return undefined;
       const file = normalizeResolvedFileId(id);
+      // SSR can request the edited file during the watcher's debounce or build.
+      // Its reference offsets must come from the same revision as the source.
+      if (pendingBuild && viteConfig?.command === "serve" && file &&
+          isBundlerApplicationSource(file, layout, adapter)) {
+        await pendingBuild;
+      }
+      if (!bundlerManifest) return undefined;
       if (adapter.entrySideEffects === false
         && file === fileKey(path.resolve(layout.generatedRoot, adapter.entry))) {
         return {code,moduleSideEffects:false};
