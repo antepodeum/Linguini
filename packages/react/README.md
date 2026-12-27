@@ -40,3 +40,26 @@ messages immediately and suspends while an import is pending. Call
 with `createCatalog` or `createPageCatalog` also reuse messages prepared with
 `catalog.prepareLinguini(locale)`. Use the Next.js or TanStack Start integration
 when those frameworks handle navigation.
+
+## Component messages with React 19
+
+Bind a generated catalog once at module scope. Render the component inside a
+Suspense boundary. The hook loads the selected language on first use and
+shares its pending import with other renders.
+
+```tsx
+import { createPageHook } from "@antepodeum/linguini-react/router";
+import cart from "./generated/catalogs/cart.js";
+import { useLinguini } from "./i18n.js";
+
+const useCart = createPageHook(cart);
+
+export function CartTitle() {
+  const { locale } = useLinguini();
+  const { cart } = useCart(locale);
+  return <h1>{cart.title}</h1>;
+}
+```
+
+Use a provider with just the shared messages for the surrounding layout.
+Importing the whole catalog there also loads the cart before it is rendered.

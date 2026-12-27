@@ -18,6 +18,10 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
+    "./catalog-groups": {
+      "types": "./src/catalog-groups.d.ts",
+      "default": "./src/catalog-groups.js"
+    },
     "./ecmascript": {
       "types": "./src/ecmascript.d.ts",
       "default": "./src/ecmascript.js"

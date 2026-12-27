@@ -3,7 +3,33 @@ import test from "node:test";
 import { createElement as h, Suspense } from "react";
 import { renderToReadableStream, renderToString } from "react-dom/server";
 import { createCatalog, createPageCatalog } from "@antepodeum/linguini-web/catalog";
-import { createRouterLinguini } from "../dist/router.js";
+import { createPageHook, createRouterLinguini } from "../dist/router.js";
+
+test("page hooks suspend only for the rendered namespace and share concurrent server loads", async () => {
+  const calls = [];
+  function page(name) {
+    const source = locale => async () => {
+      calls.push(name + locale);
+      return { default: { title: value => name + locale + value } };
+    };
+    return { baseLocale: "en", sources: { en: source("en"), fr: source("fr") } };
+  }
+  const useShop = createPageHook(page("shop"));
+  const useHelp = createPageHook(page("help"));
+  function Shop({ locale }) {
+    return h("p", null, useShop(locale).title("!"));
+  }
+  async function render(locale) {
+    const stream = await renderToReadableStream(h(Shop, { locale }));
+    return new Response(stream).text();
+  }
+  assert.deepEqual(await Promise.all(["fr", "en", "fr"].map(render)), [
+    "<p>shopfr!</p>", "<p>shopen!</p>", "<p>shopfr!</p>"
+  ]);
+  assert.equal(renderToString(h(Shop, { locale: "fr" })), "<p>shopfr!</p>");
+  assert.deepEqual(calls.sort(), ["shopen", "shopfr"]);
+  assert.throws(() => renderToString(h(() => useHelp("__proto__"))), RangeError);
+});
 
 test("routed renders share compiled modules without sharing the active route", async () => {
   let tries = 0;

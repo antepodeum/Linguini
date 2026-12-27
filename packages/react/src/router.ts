@@ -1,6 +1,16 @@
 import { createContext, createElement, use, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
-import { createCatalogReader, type RoutedCatalog } from "@antepodeum/linguini-web/catalog";
+import { createCatalogReader, createPageCatalog, type PageModules, type RoutedCatalog } from "@antepodeum/linguini-web/catalog";
+
+/** Bind a generated namespace at module scope. Only the rendered locale suspends. */
+export function createPageHook<Locale extends string, Messages extends object>(
+  page: PageModules<Locale, Messages>,
+) {
+  const read = createCatalogReader(createPageCatalog(page));
+  return function usePageMessages(locale: Locale) {
+    return use(read(locale).promise);
+  };
+}
 
 type Navigation<Locale extends string> = {
   locale: Locale;

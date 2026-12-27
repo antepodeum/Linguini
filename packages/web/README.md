@@ -50,3 +50,27 @@ Use `createPageCatalog(page, l => l.shop)` to expose the namespace's members
 directly. Keep the namespace if it has a function called `then`, which JavaScript
 would treat as a promise callback. Use `createCatalog(baseLocale, sources)`
 for custom loaders, including pages that compose several namespaces.
+
+## Loading related namespaces together
+
+If a page always renders the same set of components, you can group their
+generated catalogs at build time. Run this after generating the catalogs.
+
+```js
+import { groupCatalogModules } from "@antepodeum/linguini-project/catalog-groups";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { baseLocale, locales } from "./generated/locale.js";
+
+const files = groupCatalogModules({ checkout: ["cart", "totals"] }, locales, baseLocale);
+for (const [file, source] of files) {
+  const path = join("generated", file);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, source);
+}
+```
+
+Import `./generated/grouped/cart.js` and `./generated/grouped/totals.js`
+as page catalogs. Both imports use the same dynamic entry for each language.
+The bundler determines the final chunk boundaries. Keep optional panels
+separate so opening the page does not load their messages.

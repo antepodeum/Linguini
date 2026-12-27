@@ -26,7 +26,7 @@ export interface LocaleStore<Locale extends string, Messages> {
   setLocale(locale: Locale): Promise<Locale>;
 }
 
-interface PageModules<Locale extends string, Messages> {
+export interface PageModules<Locale extends string, Messages> {
   readonly baseLocale: NoInfer<Locale>;
   readonly sources: Record<Locale, () => Promise<{ default: Messages }>>;
 }
@@ -47,18 +47,14 @@ export function createPageCatalog<Locale extends string, Messages extends object
   { baseLocale, sources }: PageModules<Locale, Messages>,
   select?: (messages: Messages) => Selected,
 ) {
-  const loaders = Object.create(null) as Record<Locale, () => Promise<Messages | Selected>>;
-  for (const locale of Object.keys(sources) as Locale[]) {
-    loaders[locale] = async () => {
-      const { default: messages } = await sources[locale]();
-      const value = select ? select(messages) : messages;
-      if (hasCallableThen(value)) {
-        throw new TypeError("Keep callable then messages inside their namespace");
-      }
-      return value;
-    };
-  }
-  return createCatalog(baseLocale, loaders);
+  return cachedCatalog<Locale, Messages | Selected>(baseLocale, sources, async locale => {
+    const { default: messages } = await sources[locale]();
+    const value = select ? select(messages) : messages;
+    if (hasCallableThen(value)) {
+      throw new TypeError("Keep callable then messages inside their namespace");
+    }
+    return value;
+  });
 }
 
 function hasCallableThen(value: unknown) {
@@ -112,9 +108,17 @@ export function createCatalog<Locale extends string, Messages extends object>(
   baseLocale: NoInfer<Locale>,
   sources: Record<Locale, () => Messages | Promise<Messages>>,
 ): PreparedCatalog<Locale, Messages> {
+  return cachedCatalog(baseLocale, sources, locale => sources[locale]());
+}
+
+function cachedCatalog<Locale extends string, Messages>(
+  baseLocale: Locale,
+  sources: Record<Locale, unknown>,
+  load: (locale: Locale) => Messages | Promise<Messages>,
+): PreparedCatalog<Locale, Messages> {
   const { cache, read } = resources((locale: Locale) => {
     if (!Object.hasOwn(sources, locale)) throw new RangeError(`Unknown locale: ${locale}`);
-    return sources[locale]();
+    return load(locale);
   });
 
   return {
