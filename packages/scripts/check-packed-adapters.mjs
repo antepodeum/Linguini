@@ -20,7 +20,7 @@ const consumer = mkdtempSync(join(tmpdir(), 'linguini-adapters-'));
 try {
   const overrides = {};
   const store = pnpm(['store', 'path'], join(root, 'nuxt'));
-  for (const name of ['project', 'web', 'vite', 'react', 'solid', 'vue', 'next', 'tanstack-start', 'nuxt']) {
+  for (const name of ['project', 'web', 'vite', 'svelte', 'react', 'solid', 'vue', 'next', 'tanstack-start', 'nuxt']) {
     const archive = join(consumer, name + '.tgz');
     pnpm(['pack', '--out', archive], join(root, name));
     overrides[manifest(name).name] = 'file:./' + name + '.tgz';
@@ -30,6 +30,9 @@ try {
   const dependencies = {
     ...overrides, ...reactTools, react, 'react-dom': dom, vue, nuxt, 'vue-tsc': vueTsc,
     '@playwright/test': playwright,
+    svelte: manifest('svelte').devDependencies.svelte,
+    '@sveltejs/vite-plugin-svelte': '7.1.2',
+    'svelte-check': '4.4.8',
     'solid-js': manifest('solid').devDependencies['solid-js'],
     next: manifest('next').devDependencies.next,
     '@tanstack/react-router': manifest('tanstack-start').devDependencies['@tanstack/react-router'],

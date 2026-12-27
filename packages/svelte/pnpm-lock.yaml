@@ -7,6 +7,7 @@ settings:
 overrides:
   '@antepodeum/linguini-vite': file:../vite
   '@antepodeum/linguini-project': file:../project
+  '@antepodeum/linguini-web': file:../web
 
 importers:
 
@@ -15,6 +16,9 @@ importers:
       '@antepodeum/linguini-vite':
         specifier: file:../vite
         version: file:../vite(vite@7.3.3(@types/node@24.12.4))
+      '@antepodeum/linguini-web':
+        specifier: file:../web
+        version: file:../web
     devDependencies:
       '@types/node':
         specifier: 24.12.4
@@ -43,6 +47,10 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       vite: ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0
+
+  '@antepodeum/linguini-web@file:../web':
+    resolution: {directory: ../web, type: directory}
+    engines: {node: '>=20'}
 
   '@esbuild/aix-ppc64@0.27.7':
     resolution: {integrity: sha512-EKX3Qwmhz1eMdEJokhALr0YiD0lhQNwDqkPYyPhiSwKrh7/4KRjQc04sZ8db+5DVVnZ1LmbNDI1uAMPEUBnQPg==}
@@ -534,6 +542,8 @@ snapshots:
       '@antepodeum/linguini-project': file:../project
       magic-string: 0.30.21
       vite: 7.3.3(@types/node@24.12.4)
+
+  '@antepodeum/linguini-web@file:../web': {}
 
   '@esbuild/aix-ppc64@0.27.7':
     optional: true

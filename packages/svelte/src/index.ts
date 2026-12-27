@@ -1,3 +1,4 @@
+export { createSvelteLinguini } from "./context.svelte.js";
 import type {MessageRuntime,LocaleState,LinguiniRune,LinguiniRuneOptions} from './types.js';
 import {createLocaleSetter} from './locale-change.js';
 export {createLocaleSetter} from './locale-change.js';

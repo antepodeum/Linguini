@@ -6,7 +6,8 @@ editor boundaries to update this file, public documentation, and executable test
 
 ## Route-selected catalogs
 
-The [React](../packages/react/README.md), [Solid](../packages/solid/README.md)
+The [React](../packages/react/README.md), [Solid](../packages/solid/README.md),
+[Svelte](../packages/svelte/README.md#server-rendering-with-a-page-catalog)
 and [Vue](../packages/vue/README.md) providers accept generated catalogs.
 The Vue build plugin remains at `@antepodeum/linguini-vue/vite`. Import Vue
 provider bindings from the package root.

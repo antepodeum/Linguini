@@ -8,15 +8,15 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { project } from './adapter-project.mjs';
 
-for (const name of ['react', 'solid', 'vue']) test(name + ' production SSR and hydration', async t => {
+for (const name of ['react', 'solid', 'vue', 'svelte']) test(name + ' production SSR and hydration', async t => {
   const dir = project(t, name);
   const put = (file, value) => writeFileSync(join(dir, file), value);
-  const ext = name === 'vue' ? 'ts' : 'tsx';
+  const ext = ['vue', 'svelte'].includes(name) ? 'ts' : 'tsx';
   put('tsconfig.json', JSON.stringify({
     compilerOptions: { strict: true, noEmit: true, module: 'ESNext', moduleResolution: 'bundler',
       target: 'ES2022', types: ['node'], jsx: name === 'solid' ? 'preserve' : 'react-jsx',
       jsxImportSource: name === 'solid' ? 'solid-js' : undefined },
-    include: ['*.ts', '*.tsx'],
+    include: ['*.ts', '*.tsx', '*.svelte'],
   }));
   put('index.html', '<!DOCTYPE html><html lang="LANG"><head><meta charset="utf-8"></head><body><main>SSR</main><script>window.original=document.querySelector("button")</script>' +
     '<script type="module" src="/client.' + ext + '"></script></body></html>');
@@ -24,7 +24,8 @@ for (const name of ['react', 'solid', 'vue']) test(name + ' production SSR and h
   function run(tool, ...args) {
     execFileSync(join(dir, 'node_modules/.bin', tool), args, { cwd: dir, stdio: 'inherit' });
   }
-  run('tsc');
+  if (name === 'svelte') run('svelte-check', '--tsconfig', './tsconfig.json');
+  else run('tsc');
   run('vite', 'build', '--outDir', 'client');
   run('vite', 'build', '--ssr', 'server.' + ext, '--outDir', 'server');
   const { render } = await import(pathToFileURL(join(dir, 'server/server.js')));

@@ -1148,6 +1148,7 @@ snapshots:
 
   '@antepodeum/linguini-svelte@file:../packages/svelte(@antepodeum/linguini-vite@file:../packages/vite(vite@8.0.13(@types/node@24.12.4)(jiti@1.21.7)))(svelte@5.55.8)(vite@8.0.13(@types/node@24.12.4)(jiti@1.21.7))':
     dependencies:
+      '@antepodeum/linguini-web': file:../packages/web
       svelte: 5.55.8
     optionalDependencies:
       '@antepodeum/linguini-vite': file:../packages/vite(vite@8.0.13(@types/node@24.12.4)(jiti@1.21.7))

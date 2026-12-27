@@ -3,3 +3,4 @@ allowBuilds:
 overrides:
   '@antepodeum/linguini-vite': file:../vite
   '@antepodeum/linguini-project': file:../project
+  '@antepodeum/linguini-web': file:../web

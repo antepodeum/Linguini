@@ -116,7 +116,8 @@ and Vue uses `@antepodeum/linguini-vue/vite`. React's TSX compiler composes the 
 `@antepodeum/linguini-vite` entry directly. The Vue and React Vite integrations select base-locale
 `lgl` leaves. The runtime adapters also support a locale selected per request.
 
-For [React](../packages/react/README.md), [Solid](../packages/solid/README.md)
+For [React](../packages/react/README.md), [Solid](../packages/solid/README.md),
+[standalone Svelte](../packages/svelte/README.md#server-rendering-with-a-page-catalog)
 and [Vue](../packages/vue/README.md), the provider accepts the generated entry
 or a catalog created with `@antepodeum/linguini-web/catalog`. Supply one loader
 per locale for the namespaces used by a page. Prepare the active locale before

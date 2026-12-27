@@ -35,6 +35,9 @@
     "check": "tsc --project tsconfig.json --noEmit",
     "prepack": "pnpm build"
   },
+  "dependencies": {
+    "@antepodeum/linguini-web": "0.1.0-alpha.4"
+  },
   "devDependencies": {
     "typescript": "6.0.3",
     "svelte": "5.55.8",

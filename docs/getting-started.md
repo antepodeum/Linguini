@@ -187,7 +187,8 @@ For SvelteKit, install `@antepodeum/linguini-sveltekit`, `@antepodeum/linguini-w
 generated Svelte facade. The integration prepares message dependencies for components.
 See the complete [SvelteKit setup](./web-sveltekit.md).
 
-For [React](../packages/react/README.md), [Vue](../packages/vue/README.md) or
+For [React](../packages/react/README.md), [Vue](../packages/vue/README.md),
+[standalone Svelte SSR](../packages/svelte/README.md#server-rendering-with-a-page-catalog) or
 [Solid](../packages/solid/README.md), bind the compiled catalog to a provider in
 the application root. For localized routes, follow the
 [Next.js](../packages/next/README.md), [TanStack Start](../packages/tanstack-start/README.md)

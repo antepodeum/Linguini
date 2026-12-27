@@ -19,9 +19,53 @@ The `Locale` type and `locales` tuple reflect the languages configured for your 
 For editor support, use the [TypeScript paths](../vite/README.md) with the Svelte entry.
 For SvelteKit use the [Kit adapter](../sveltekit/README.md) instead.
 
-TypeScript rune state and typed message providers. Svelte compiles the built `.svelte.js`
-module for the consuming application. Server locale reads use request context; mutable
-client locale state is never used to select a server request locale.
+## Server rendering with a page catalog
+
+If you render Svelte yourself, create bindings once for the page's
+[catalog](../web/README.md). Each loader imports only the page's messages.
+
+```ts
+// bindings.ts
+import { createSvelteLinguini } from "@antepodeum/linguini-svelte";
+import { createCatalog } from "@antepodeum/linguini-web/catalog";
+
+export const catalog = createCatalog("en", {
+  en: () => import("./generated/locales/en/shop.js").then(m => m.shop),
+  fr: () => import("./generated/locales/fr/shop.js").then(m => m.shop),
+});
+export const { provideLinguini, useLinguini } = createSvelteLinguini(catalog);
+```
+
+Call `await catalog.prepareLinguini(initial)` before server rendering and again
+before hydration. Pass the same locale to the root component in both places.
+
+```svelte
+<script lang="ts">
+  import { untrack } from "svelte";
+  import { provideLinguini } from "./bindings";
+  import Shop from "./Shop.svelte";
+
+  let { initial }: { initial: "en" | "fr" } = $props();
+  provideLinguini(untrack(() => initial));
+</script>
+
+<Shop />
+```
+
+Each component tree owns its locale. In `Shop.svelte`, keep the context object
+intact so Svelte tracks reads when the language changes.
+
+```svelte
+<script lang="ts">
+  import { useLinguini } from "./bindings";
+  const current = useLinguini();
+</script>
+
+<h1>{current.l.title}</h1>
+<button onclick={() => current.setLocale("fr")}>Français</button>
+```
+
+## Locale state
 
 Message-provider `setLocale` ignores earlier changes that finish late. The optional third
 `createLinguiniRune` argument accepts `getRequestIdentity` to invalidate preparation after
