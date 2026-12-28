@@ -256,7 +256,7 @@ export default function Example() {
         assert.match(header, /createPageResource\(useLinguini\(\), catalog\)/);
         assert.ok(files.get('src/client.ts').includes('value?.route === route ? value.session : undefined'));
       }
-      if (host === 'vue') assert.match(header, /await catalog.prepareLinguini\(locale\)/);
+      if (host === 'vue') assert.match(header, /await usePageMessages\(useLinguini\(\), catalog\)/);
     }
   }
 });
@@ -281,6 +281,7 @@ test('Vite library probes include both layout preparation and the lazy reader', 
     assert.match(source, /await catalog\.prepareLinguini/);
     assert.match(source, host === 'react' ? /createMountedPageHook/ : /createPageCatalog/);
     if (host === 'solid') assert.ok(source.includes('createPageResource(current, page)'));
+    if (host === 'vue') assert.ok(source.includes('await usePageMessages(current, page)'));
     assert.doesNotMatch(source, /generated\//);
   }
 });

@@ -8,6 +8,7 @@ export const fixture = file => readFileSync(new URL('./fixtures/' + file, import
 function layout(code, host, mode) {
   if (host === 'vue') {
     return code.replace(/import .*paraglide\/runtime.*\n/, '')
+      .replace('<div :key="locale" class="contents">', '<div class="contents">')
       .replace(/\/\/ Paraglide messages[^]*?\n\}\);/, 'const locale = computed(() => route.meta.i18n.getSnapshot().locale);');
   }
   if (host === 'react' && mode === 'static') {

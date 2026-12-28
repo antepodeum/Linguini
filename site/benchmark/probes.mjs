@@ -13,15 +13,13 @@ const title = catalog.include(${page});
 await catalog.prepareLinguini("en");`;
   if (host === 'vue') {
     put('scripts/EmptyComponent.vue', `<script setup lang="ts">
-import { onScopeDispose } from "vue";
-import { createVueLinguini } from "@antepodeum/linguini-vue";
+import { createVueLinguini, usePageMessages } from "@antepodeum/linguini-vue";
 import { createPageCatalog, createPageSession } from "@antepodeum/linguini-web/catalog";
 ${layout}
 const { provideLinguini } = createVueLinguini(createPageSession(catalog));
 const current = provideLinguini();
 const page = createPageCatalog(${page});
-onScopeDispose(current.value.l.mount(page.prepareLinguini));
-const messages = await page.prepareLinguini(current.value.locale);
+const messages = await usePageMessages(current, page);
 </script>
 <template>{{ title(current.locale).home }}{{ messages.home }}</template>`);
     return;

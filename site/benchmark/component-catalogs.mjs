@@ -88,13 +88,11 @@ export function componentCatalogs(app, keys, sources, target, { scoped, dynamic,
         .replace(/current\.value\.l\b/g, 'messages(current.value.locale).' + name)
         .replace(/current\.l\b/g, 'messages(current.locale).' + name);
     } else if (dynamic && vue) {
-      // The keyed Vue layout remounts setup for each locale.
       source = source
-        .replace('const current = useLinguini();', `import { onScopeDispose } from "vue";
-const { locale, l } = useLinguini().value;
-onScopeDispose(l.mount(catalog.prepareLinguini));
-const messages = await catalog.prepareLinguini(locale);`)
-        .replace(/current(?:\.value)?\.l\b/g, 'messages.' + name);
+        .replace('const current = useLinguini();', `import { usePageMessages } from "@antepodeum/linguini-vue";
+const messages = await usePageMessages(useLinguini(), catalog);`)
+        .replace(/current\.value\.l\b/g, 'messages.value.' + name)
+        .replace(/current\.l\b/g, 'messages.' + name);
     } else if (dynamic && solid) {
       source = solidConsumer(source, name);
     } else if (dynamic) {

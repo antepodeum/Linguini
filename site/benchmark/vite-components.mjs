@@ -26,6 +26,10 @@ export function linkComponent(source, host, keys) {
   if (host === 'react') return reactMessages(code, keys);
   if (vue) {
     code = code.replace(/import \{ useLinguini \} from ".*";/, '$&\nconst current = useLinguini();');
+    // The Paraglide fixtures rebuild setup-time lists by remounting the entire layout.
+    code = code.replace(/\/\/ Explicit calls keep[^\n]*\n\/\/ tree remounts[^\n]*\n(const \w+ = )(\[[^]*?\n\](?: as const)?);/,
+      'import { computed as translatedList } from "vue";\n$1translatedList(() => $2);');
+    assert.doesNotMatch(code, /tree remounts/);
   } else {
     code = code.replace(/export default function [A-Z]\w*\([^)]*\) \{/, '$&\n  const current = useLinguini();')
       .replace('const faqs = faqNums.map', 'const faqs = () => faqNums.map')
