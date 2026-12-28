@@ -3,7 +3,19 @@ import test from "node:test";
 import { createElement as h, Suspense } from "react";
 import { renderToReadableStream, renderToString } from "react-dom/server";
 import { createCatalog, createPageCatalog } from "@antepodeum/linguini-web/catalog";
-import { createMountedPageHook, createPageHook, createRouterLinguini } from "../dist/router.js";
+import { createMessageContext, createMountedPageHook, createPageHook, createRouterLinguini } from "../dist/router.js";
+
+test("server messages follow the nearest route, including nested layouts", () => {
+  const { MessagesProvider, useMessages } = createMessageContext();
+  function Title() {
+    return h("p", null, useMessages().title);
+  }
+  const route = (title, ...children) => h(MessagesProvider, { value: { title } }, ...children);
+  assert.equal(renderToString(route("Shop", h(Title), route("Cart", h(Title)), h(Title))),
+    "<p>Shop</p><p>Cart</p><p>Shop</p>");
+  assert.equal(renderToString(route("Panier", h(Title))), "<p>Panier</p>");
+  assert.throws(() => renderToString(h(Title)), /MessagesProvider/);
+});
 
 test("page hooks suspend only for the rendered namespace and share concurrent server loads", async () => {
   const calls = [];

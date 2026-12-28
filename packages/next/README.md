@@ -34,6 +34,30 @@ Use `getLocale(params)` in a layout to set `<html lang={...}>` without loading
 messages. Both server helpers return a 404 for unsupported languages. Omit
 `generateStaticParams` for routes rendered on demand.
 
+## Switching languages on a server-rendered page
+
+If the server renders the translations, a client control only needs the
+locale list and the router. It can switch languages without loading a catalog.
+
+```tsx
+"use client";
+import { useNextLocale } from "@antepodeum/linguini-next/client";
+import { locales, type Locale } from "./generated/locale.js";
+
+export function Language() {
+  const { locale, setLocale } = useNextLocale(locales);
+  return <select value={locale} onChange={event => setLocale(event.target.value as Locale)}>
+    {locales.map(code => <option key={code}>{code}</option>)}
+  </select>;
+}
+```
+
+For static generation, import `./generated/catalogs/greeting.static.js`
+in the server page and select `greeting[await getLocale(params)]`.
+Pass the rendered strings as props or through a
+[message context](../react/README.md#server-rendered-strings).
+Importing a static catalog in a client component bundles every language.
+
 ## Interactive components
 
 Keep the provider and its consumers in a client module. Importing the same

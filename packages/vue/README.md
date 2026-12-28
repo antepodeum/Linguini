@@ -5,12 +5,17 @@ Use a generated Linguini catalog in Vue 3.5. Create the bindings once.
 ```ts
 // i18n.ts
 import { createVueLinguini } from "@antepodeum/linguini-vue";
-import * as catalog from "./generated/index.js";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+import main from "./generated/catalogs/main.js";
+
+export const catalog = createPageCatalog(main);
 
 export const { provideLinguini, useLinguini } = createVueLinguini(catalog);
 ```
 
-Call `provideLinguini()` in the root component’s setup. Descendants receive
+Before mounting or hydrating, call `await catalog.prepareLinguini(locale)` with
+the locale selected by your router. Call `provideLinguini(locale)` in the
+root component’s setup. Descendants receive
 a shallow ref with the current locale, typed messages and locale setter.
 
 ```vue

@@ -5,7 +5,11 @@ types, including function parameters and named arguments.
 
 ```tsx
 import { createReactLinguini } from "@antepodeum/linguini-react";
-import * as catalog from "./generated/index.js";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+import main from "./generated/catalogs/main.js";
+import type { Locale } from "./generated/locale.js";
+
+export const catalog = createPageCatalog(main);
 
 export const { LinguiniProvider, useLinguini } = createReactLinguini(catalog);
 
@@ -16,10 +20,14 @@ function Greeting() {
   </button>;
 }
 
-export function App() {
-  return <LinguiniProvider><Greeting /></LinguiniProvider>;
+export function App({ locale }: { locale: Locale }) {
+  return <LinguiniProvider locale={locale}><Greeting /></LinguiniProvider>;
 }
 ```
+
+Call `await catalog.prepareLinguini(locale)` before mounting the app. This
+loads only the selected language of the `main` namespace. Use a separate
+namespace for messages that belong to another route.
 
 For SSR, resolve the locale for each request and await
 `catalog.prepareLinguini(locale)` before rendering
@@ -29,6 +37,26 @@ A locale change publishes the new messages together after loading succeeds.
 For router integration, pass a request-local `store` instead of `locale`.
 Use a [route-specific catalog](../web/README.md#route-specific-catalogs) to
 keep unrelated pages out of the bundle.
+
+## Server-rendered strings
+
+Pass a small set of strings from a server page or loader to several
+components through one provider. Define the bindings in a client module.
+
+```tsx
+"use client";
+import { createMessageContext } from "@antepodeum/linguini-react/router";
+
+export const { MessagesProvider, useMessages } = createMessageContext<{ title: string }>();
+
+export function Title() {
+  return <h1>{useMessages().title}</h1>;
+}
+```
+
+Render `<MessagesProvider value={{ title: l.main.greet("Ada") }}><Title /></MessagesProvider>`
+in the server page. The client receives the greeting as text. Use a page
+catalog instead when the client needs to call the function with new arguments.
 
 ## Router-owned locales
 

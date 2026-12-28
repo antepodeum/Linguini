@@ -62,3 +62,27 @@ const router = createTanStackLinguini(catalog);
 export const { loader } = router;
 export const { LinguiniProvider, useLinguini, createPageHook } = withPageNavigation(router);
 ```
+
+## Server-rendered strings
+
+When the server knows all arguments, keep the static namespace in a server
+module. In a Start server function, validate the route locale with the generated
+`isLocale`, select that language and return the strings the route renders.
+
+```ts
+// greeting.server.ts
+import greeting from "../generated/catalogs/greeting.static.js";
+import { isLocale } from "../generated/locale.js";
+
+export function greetingText(locale: string) {
+  if (!isLocale(locale)) throw new RangeError("Unknown locale");
+  return { title: greeting[locale].hello("Ada") };
+}
+```
+
+Call the server function from the route loader. Read the result through
+`Route.useLoaderData()` and pass it as props or through a
+[message context](../react/README.md#server-rendered-strings).
+Start includes the initial result in the document. Later navigations fetch
+the new route data. Keep client-side formatters in a page catalog if the
+user can change their inputs.

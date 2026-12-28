@@ -1,0 +1,167 @@
+{
+  "id": "7d9c079c-a30d-4958-8e91-5e36354a0a5a",
+  "title": "Default to selected-locale delivery for client builds",
+  "acceptance": "Omitting locale_loading should not opt into an all-language client payload. Honor explicit eager, verify native and npm config parity, SSR and ordinary usage.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "db5f98e6-ad29-455c-a91c-b205b8926c15",
+  "scope": {
+    "requirements": {
+      "built": {
+        "id": "built",
+        "acceptance": "Build production Vite/Svelte with omitted policy. Check selected language, subsequent switches, and SSR with matching native manifest. Preserve explicit eager behavior.",
+        "task": "built"
+      },
+      "guides": {
+        "id": "guides",
+        "acceptance": "Verify React, Vue, Solid and Svelte usage follows prepared per-namespace imports, SSR docs cover TanStack/Next.js, describe eager opt-in and target implications.",
+        "task": "guides"
+      },
+      "isolation": {
+        "id": "isolation",
+        "acceptance": "Check real Vite/Svelte production builds with omitted policy on a non-base route. Trace requested payloads to exclude a unique unused same-language page and an inactive language. Check locale and lazy route switches and SSR output plus explicit eager.",
+        "task": "isolation"
+      },
+      "js": {
+        "id": "js",
+        "acceptance": "Exercise sync, async and packed project reader, omitted setting and explicit overrides. Check compatibility of existing manifests.",
+        "task": "js"
+      },
+      "kit": {
+        "id": "kit",
+        "acceptance": "Check omitted policy in SvelteKit SSR and client payload delivery. Assert active strings and exclude unrelated and foreign-locale strings, including language/page changes.",
+        "task": "kit"
+      },
+      "prepared_react": {
+        "id": "prepared_react",
+        "acceptance": "Use generated page catalogs for react as in the guides. Inspect actual non-base initial client imports, SSR and hydration, ensuring no unused page, base or foreign language markers. Verify language and page changes load the new namespace.",
+        "task": "prepared_react"
+      },
+      "prepared_solid": {
+        "id": "prepared_solid",
+        "acceptance": "Use generated page catalogs for solid as in the guides. Inspect actual non-base initial client imports, SSR and hydration, ensuring no unused page, base or foreign language markers. Verify language and page changes load the new namespace.",
+        "task": "prepared_solid"
+      },
+      "prepared_vue": {
+        "id": "prepared_vue",
+        "acceptance": "Use generated page catalogs for vue as in the guides. Inspect actual non-base initial client imports, SSR and hydration, ensuring no unused page, base or foreign language markers. Verify language and page changes load the new namespace.",
+        "task": "prepared_vue"
+      },
+      "rust": {
+        "id": "rust",
+        "acceptance": "Config tests, schema and real CLI output agree on dynamic when omitted, explicit eager remains accepted, both map exhaustively into Vite.",
+        "task": "rust"
+      }
+    },
+    "discovery": []
+  },
+  "tasks": [
+    {
+      "id": "rust",
+      "title": "Select the requested locale by default in native config",
+      "check": "Config tests, schema and real CLI output agree on dynamic when omitted, explicit eager remains accepted, both map exhaustively into Vite."
+    },
+    {
+      "id": "js",
+      "title": "Use the same loading policy in JS hosts",
+      "check": "Exercise sync, async and packed project reader, omitted setting and explicit overrides. Check compatibility of existing manifests."
+    },
+    {
+      "id": "built",
+      "title": "Check real client and server bundles",
+      "check": "Build production Vite/Svelte with omitted policy. Check selected language, subsequent switches, and SSR with matching native manifest. Preserve explicit eager behavior.",
+      "after": [
+        "rust",
+        "js"
+      ]
+    },
+    {
+      "id": "guides",
+      "title": "Use selected locale in adapter quick starts",
+      "check": "Verify React, Vue, Solid and Svelte usage follows prepared per-namespace imports, SSR docs cover TanStack/Next.js, describe eager opt-in and target implications."
+    },
+    {
+      "id": "isolation",
+      "title": "Check client payload isolation",
+      "check": "Check real Vite/Svelte production builds with omitted policy on a non-base route. Trace requested payloads to exclude a unique unused same-language page and an inactive language. Check locale and lazy route switches and SSR output plus explicit eager.",
+      "after": [
+        "rust",
+        "js"
+      ]
+    },
+    {
+      "id": "kit",
+      "title": "Verify the SvelteKit pageMessages path",
+      "check": "Check omitted policy in SvelteKit SSR and client payload delivery. Assert active strings and exclude unrelated and foreign-locale strings, including language/page changes.",
+      "after": [
+        "rust",
+        "js"
+      ]
+    },
+    {
+      "id": "prepared_react",
+      "title": "Verify prepared namespaces in react",
+      "check": "Use generated page catalogs for react as in the guides. Inspect actual non-base initial client imports, SSR and hydration, ensuring no unused page, base or foreign language markers. Verify language and page changes load the new namespace."
+    },
+    {
+      "id": "prepared_solid",
+      "title": "Verify prepared namespaces in solid",
+      "check": "Use generated page catalogs for solid as in the guides. Inspect actual non-base initial client imports, SSR and hydration, ensuring no unused page, base or foreign language markers. Verify language and page changes load the new namespace."
+    },
+    {
+      "id": "prepared_vue",
+      "title": "Verify prepared namespaces in vue",
+      "check": "Use generated page catalogs for vue as in the guides. Inspect actual non-base initial client imports, SSR and hydration, ensuring no unused page, base or foreign language markers. Verify language and page changes load the new namespace."
+    }
+  ],
+  "results": {
+    "built": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "guides": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "isolation": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "js": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "kit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "prepared_react": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "prepared_solid": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "prepared_vue": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "rust": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

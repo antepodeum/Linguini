@@ -5,7 +5,11 @@ or another reactive computation so reads follow locale changes.
 
 ```tsx
 import { createSolidLinguini } from "@antepodeum/linguini-solid";
-import * as catalog from "./generated/index.js";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+import main from "./generated/catalogs/main.js";
+import type { Locale } from "./generated/locale.js";
+
+export const catalog = createPageCatalog(main);
 
 const { LinguiniProvider, useLinguini } = createSolidLinguini(catalog);
 
@@ -16,10 +20,14 @@ function Greeting() {
   </button>;
 }
 
-export function App() {
-  return <LinguiniProvider><Greeting /></LinguiniProvider>;
+export function App({ locale }: { locale: Locale }) {
+  return <LinguiniProvider locale={locale}><Greeting /></LinguiniProvider>;
 }
 ```
+
+Call `await catalog.prepareLinguini(locale)` before mounting the app. This
+loads only the selected language of the `main` namespace. Use a separate
+namespace for messages that belong to another route.
 
 For SSR, await `catalog.prepareLinguini(locale)` before rendering
 `<LinguiniProvider locale={locale}>` and again before hydrating the same locale

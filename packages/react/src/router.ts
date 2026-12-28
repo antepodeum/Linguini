@@ -3,6 +3,19 @@ import type { Navigation } from "./navigation.js";
 import type { ReactNode } from "react";
 import { createCatalogReader, createPageCatalog, type ActivePages, type PageModules, type RoutedCatalog, type Translation } from "@antepodeum/linguini-web/catalog";
 
+/** Pass a route's rendered strings through hydration without importing its catalogs on the client. */
+export function createMessageContext<Messages extends Record<string, string>>() {
+  const Context = createContext<Messages | undefined>(undefined);
+
+  function useMessages(): Messages {
+    const messages = useContext(Context);
+    if (!messages) throw new Error("useMessages requires a MessagesProvider");
+    return messages;
+  }
+
+  return { MessagesProvider: Context.Provider, useMessages };
+}
+
 /** Bind a generated namespace at module scope. Only the rendered locale suspends. */
 export function createPageHook<Locale extends string, Messages extends object>(
   page: PageModules<Locale, Messages>,
@@ -73,4 +86,5 @@ export function createRouterLinguini<Locale extends string, Messages>(catalog: R
   return { LinguiniProvider, prepare, useLinguini };
 }
 
+export type { Navigation } from "./navigation.js";
 export { withPageNavigation } from "./page-navigation.js";
