@@ -9,7 +9,7 @@ import { readEcmascriptProject, validateLocaleLoading, isDynamicMessagePath } fr
 import { sourceOffsets } from "./source-offsets.js";
 import { lazyComponents } from "./lazy-components.js";
 import { localeBuildConfig } from "./build-target.js";
-import { localePreload } from "./locale-preload.js";
+import { catalogLocale, layoutCatalogs, localePreload } from "./locale-preload.js";
 import { frameworkAdapter,validatePageRuntime } from "./framework.js";
 import { compilePagePayloads, compilePageBundles, pageMessageIndex } from "./page-payloads.js";
 import {
@@ -40,9 +40,7 @@ function isLinguiniImport(id) {
 }
 
 export function linguini(options = {}) {
-  if (options.preloadLocale !== undefined && options.preloadLocale !== "path") {
-    throw new TypeError('preloadLocale must be "path"');
-  }
+  const catalogs = layoutCatalogs(options.preloadLocale);
   if (options.localeGroup !== undefined && typeof options.localeGroup !== "function") {
     throw new TypeError("localeGroup must be a function");
   }
@@ -359,6 +357,7 @@ export function linguini(options = {}) {
           if (id?.startsWith(RESOLVED_VIRTUAL_LOCALE_PREFIX)) {
             return decodeScopedVirtualParts(id.slice(RESOLVED_VIRTUAL_LOCALE_PREFIX.length), "locale").value;
           }
+          if (catalogs) return catalogLocale(layout.generatedRoot, catalogs, id);
         });
       }
     },

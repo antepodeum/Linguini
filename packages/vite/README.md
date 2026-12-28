@@ -98,6 +98,21 @@ This adds an inline script to the production HTML. It requires a root-relative
 base and module preloading. Omit it if a cookie or another setting can override
 the URL language.
 
+If you import generated catalogs directly, list the namespaces that every
+page needs. For example, a layout that always shows a header and footer can use
+
+```js
+linguini({
+  preloadLocale: { from: "path", catalogs: ["header", "footer"] }
+})
+```
+
+Use the file names under `catalogs/` without the `.js` extension. Only
+catalogs reachable from the HTML entry through static imports get a hint.
+The browser can fetch their shared helpers at the same time. Leave optional
+panels and page-specific messages out of this list. Each additional catalog
+adds URLs to the HTML for every supported language.
+
 In a dynamic client build, group components that load together to fetch one translation
 file per locale for that group. For example, a router that loads each page directory
 as a unit can use
