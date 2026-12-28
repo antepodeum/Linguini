@@ -19,6 +19,14 @@ Client builds load the selected locale by default. Set the initial locale
 before importing the root component when your router chooses the language.
 Load other routes with `import()` so their messages stay out of the first page.
 
+If you import a component eagerly but render it conditionally, use
+`linguini({ deferLocaleUntilMount: true })` with dynamic locale loading.
+Enable `compilerOptions.experimental.async` in `svelte.config.js`. The
+component waits for its messages during setup. You can show a pending
+snippet in a surrounding `<svelte:boundary>` while they load.
+Keep message reads in the instance script or markup. Module scripts run
+on import. This option cannot be combined with `preloadLocale: "path"`.
+
 The `Locale` type and `locales` tuple reflect the languages configured for your project.
 For editor support, use the [TypeScript paths](../vite/README.md) with the Svelte entry.
 For SvelteKit use the [Kit adapter](../sveltekit/README.md) instead.

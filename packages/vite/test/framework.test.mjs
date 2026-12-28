@@ -21,6 +21,7 @@ test("published framework boundary is explicit and validates complete adapter co
   for (const invalid of [
     null,
     { ...adapter, inlineSingleLocale: "always" },
+    { ...adapter, awaitLocaleInScope: "always" },
     { ...adapter, inlineSingleLocale: true, pageMessages: {module:"host",export:"getMessage"} },
     { ...adapter, entry: "../escape.js" },
     { ...adapter, entry: "C:/escape.js" },

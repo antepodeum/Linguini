@@ -1571,6 +1571,35 @@ test("keeps deduped dynamic helpers inside Svelte script scope", async (context)
   assert.equal(beforeClose.split(titleId).length - 1, 1);
 });
 
+test("async components await their own locale before reading messages", async (context) => {
+  const data = await dynamicBundlerFixture({ applicationName: "optional.svelte" });
+  context.after(() => rm(data.root, { recursive: true, force: true }));
+  data.manifest.locale_loading = "dynamic";
+  await writeFile(path.join(data.root, "linguini.toml"),
+    '[targets.ts]\nout = "build/custom-linguini"\n[targets.ts.bundler]\nsources = ["src"]\nlocale_loading = "dynamic"\n');
+  await writeFile(path.join(data.generated, "bundler/manifest.json"), JSON.stringify(data.manifest));
+  assert.throws(() => linguini({ deferLocaleUntilMount: "false" }), /boolean/);
+  assert.throws(() => linguini({ deferLocaleUntilMount: true, preloadLocale: "path" }), /preload/);
+  const plugin = linguini({ root: data.root, buildOnStart: false, deferLocaleUntilMount: true });
+  await plugin.configResolved({ root: data.root });
+  await plugin.buildStart.call({ addWatchFile() {} });
+  const transform = ssr => plugin.transform.call(
+    { resolve: async () => ({ id: path.join(data.generated, "svelte.js") }) },
+    data.code, data.application, { ssr },
+  );
+  const { code } = await transform(false);
+  const wait = code.indexOf("await __linguini_prepare_locale_");
+  const cleanup = code.search(/__linguini_on_destroy_\d+\(/);
+  assert.ok(cleanup >= 0 && wait > cleanup && wait < code.indexOf("export const fixed"), code);
+  assert.equal(code.match(/await __linguini_prepare_locale_/g).length, 1);
+  assert.match(code, /const \[__linguini_message_.*\] = await __linguini_prepare_locale_\d+\(\[/);
+  const scope = Buffer.from(data.applicationKey).toString("hex");
+  const registry = plugin.load.call({}, await plugin.resolveId("virtual:linguini/locale-registry/" + scope));
+  assert.doesNotMatch(registry, /await registry.ready/);
+  assert.match(registry, /export const prepareLocale/);
+  assert.doesNotMatch((await transform(true)).code, /await __linguini_prepare_locale_/);
+});
+
 test("strictly validates dynamic manifest contracts", async (context) => {
   const data = await dynamicBundlerFixture({ applicationName: "malformed.ts" });
   context.after(() => rm(data.root, { recursive: true, force: true }));

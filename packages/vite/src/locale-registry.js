@@ -43,7 +43,8 @@ export function createLocaleRegistry(loaders, getCurrentLocale, base, valid, obs
     return typeof original === "function" ? pendingText : "";
   }
 
-  return { load, getLocaleMessage, ready: load(fallback) };
+  // An import alone does not mean that a component will be rendered.
+  return { load, getLocaleMessage, get ready() { return load(fallback); } };
 }
 
 function pendingText() {

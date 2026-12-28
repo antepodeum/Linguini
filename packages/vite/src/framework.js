@@ -29,6 +29,9 @@ export function frameworkAdapter(value = ecmascript) {
   if (value.inlineSingleLocale !== undefined && typeof value.inlineSingleLocale !== 'boolean') {
     throw new TypeError('Linguini adapter.inlineSingleLocale must be boolean');
   }
+  if (value.awaitLocaleInScope !== undefined && typeof value.awaitLocaleInScope !== 'boolean') {
+    throw new TypeError('Linguini adapter.awaitLocaleInScope must be boolean');
+  }
   if (value.pageMessages !== undefined) {
     if (value.inlineSingleLocale && !value.pageMessages.resolve) {
       throw new TypeError('Linguini adapter.inlineSingleLocale requires pageMessages.resolve for page delivery');

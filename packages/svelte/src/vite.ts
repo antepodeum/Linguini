@@ -23,10 +23,25 @@ export const svelteAdapter: Readonly<LinguiniFrameworkAdapter> = Object.freeze({
   injectLocaleLoaderLifecycle,
 });
 
-export function linguini(options: Omit<LinguiniViteOptions, "adapter"> = {}): LinguiniVitePlugin {
+export interface SvelteLinguiniOptions extends Omit<LinguiniViteOptions, "adapter"> {
+  /** Prepare dynamic translations in component setup. Requires Svelte async expressions. */
+  deferLocaleUntilMount?: boolean;
+}
+
+export function linguini(options: SvelteLinguiniOptions = {}): LinguiniVitePlugin {
+  const { deferLocaleUntilMount, ...vite } = options;
+  if (deferLocaleUntilMount !== undefined && typeof deferLocaleUntilMount !== "boolean") {
+    throw new TypeError("deferLocaleUntilMount must be boolean");
+  }
+  if (deferLocaleUntilMount && options.preloadLocale === "path") {
+    throw new TypeError("deferLocaleUntilMount cannot preload statically imported components");
+  }
   const args = [...(options.args ?? ["build"])];
   if (args.includes("build") && !args.includes("--svelte")) args.push("--svelte");
-  return viteLinguini({ ...options, args, adapter: svelteAdapter });
+  const adapter = deferLocaleUntilMount
+    ? { ...svelteAdapter, awaitLocaleInScope: true }
+    : svelteAdapter;
+  return viteLinguini({ ...vite, args, adapter });
 }
 export default linguini;
 

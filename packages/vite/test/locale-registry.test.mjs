@@ -2,6 +2,36 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createLocaleRegistry, prepareComponent, scopedLoader } from "../src/locale-registry.js";
 
+test("importing an unused scope loads nothing, including across language changes", async () => {
+  const reads = [];
+  let locale = "en";
+  const registry = createLocaleRegistry({
+    en: () => { reads.push("en"); return { messages: ["Hello"] }; },
+    fr: () => { reads.push("fr"); return { messages: ["Bonjour"] }; },
+  }, () => locale, "en", Array.isArray);
+  locale = "fr";
+  assert.deepEqual(reads, []);
+  await Promise.all([1, 2].map(() => prepareComponent(undefined, () => locale, registry.load)));
+  assert.deepEqual(reads, ["fr"]);
+  assert.equal(registry.getLocaleMessage(0), "Bonjour");
+});
+
+test("failed preparation rejects before exposing a reader and releases the request for retry", async () => {
+  let attempts = 0;
+  const current = () => "en";
+  const registry = createLocaleRegistry({
+    en: () => {
+      if (++attempts === 1) throw new Error("offline");
+      return { messages: [name => "Hello " + name] };
+    },
+  }, current, "en", Array.isArray);
+  const prepare = () => prepareComponent(registry.getLocaleMessage, current, registry.load);
+  await assert.rejects(prepare(), /offline/);
+  const read = await prepare();
+  assert.equal(read(0)("Ada"), "Hello Ada");
+  assert.equal(attempts, 2);
+});
+
 test("a cached component waits for every scope in the latest language", async () => {
   const component = {};
   const calls = [];

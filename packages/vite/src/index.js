@@ -355,6 +355,7 @@ export function linguini(options = {}) {
       handler(_html, context) {
         return localePreload(context, viteConfig, id => {
           if (id?.startsWith(RESOLVED_VIRTUAL_LOCALE_PREFIX)) {
+            if (adapter.awaitLocaleInScope) return;
             return decodeScopedVirtualParts(id.slice(RESOLVED_VIRTUAL_LOCALE_PREFIX.length), "locale").value;
           }
           if (catalogs) return catalogLocale(layout.generatedRoot, catalogs, id);
@@ -480,7 +481,7 @@ export function linguini(options = {}) {
         decodeScopeId(scope);
         messagesForScope(bundlerManifest, scope);
         const observer = bundlerManifest.effectiveLocales.length > 1 ? adapter.localeObserver : undefined;
-        return renderVirtualLocaleRegistryModule(bundlerManifest, scope, observer);
+        return renderVirtualLocaleRegistryModule(bundlerManifest, scope, observer, adapter.awaitLocaleInScope);
       }
       const { scope, value: message } = decodeScopedVirtualParts(
         id.slice(RESOLVED_VIRTUAL_MESSAGE_PREFIX.length),
@@ -522,7 +523,7 @@ export function linguini(options = {}) {
       const application = bundlerManifest.applicationsByFile.get(file);
       const dynamic = shouldUseDynamicLocaleLoading(this, transformOptions);
       let edits;
-      if (dynamic && viteConfig?.command === "build" && adapter.lazyImports && !adapter.pageMessages
+      if (dynamic && viteConfig?.command === "build" && adapter.lazyImports && !adapter.pageMessages && !adapter.awaitLocaleInScope
         && bundlerManifest.localeLoading === "dynamic" && !bundlerManifest.inlineSingleLocale
         && isBundlerApplicationSource(file, layout, adapter)) {
         edits = await lazy.rewrite(this, code, id, adapter.lazyImports(code, file), layout.projectRoot);
@@ -1933,19 +1934,36 @@ async function transformApplication(
   }
   for (const scope of scopes.values()) {
     const insertion = toUtf16(scope.insertionByte);
+    // Svelte can evaluate independent expressions before an earlier await.
+    // Bind every reader to the result so the first render waits for its messages.
+    const deferred = scopedRegistry && adapter.awaitLocaleInScope;
+    const readers = new Map();
+    const imported = alias => {
+      if (!deferred) return alias;
+      const source = allocateMessageAlias();
+      readers.set(alias, source);
+      return source;
+    };
     const reader = scope.reader
-      ? `import { getLocaleMessage as ${scope.reader} } from ${JSON.stringify(virtualLocaleRegistryId(scopeId))};\n`
+      ? `import { getLocaleMessage as ${imported(scope.reader)} } from ${JSON.stringify(virtualLocaleRegistryId(scopeId))};\n`
       : "";
     const imports = [...scope.imports]
       .map(([message,alias]) => {
         const flag = fixedPage && !manifest.messages.get(message).arity ? `, direct as ${alias}_direct` : "";
-        return `import { message as ${alias}${flag} } from ${JSON.stringify(virtualMessageId(message, scopeId))};\n`;
+        return `import { message as ${imported(alias)}${flag} } from ${JSON.stringify(virtualMessageId(message, scopeId))};\n`;
       })
       .join("");
     const dispatches = [...scope.dispatches.values()]
       .map((dispatch) => renderDynamicDispatch(dispatch.alias, dispatch.entries))
       .join("");
-    magic.prependLeft(insertion, `${reader}${imports}${dispatches}`);
+    let prepare = "";
+    if (deferred) {
+      const alias = allocateAlias("__linguini_prepare_locale_", () => nextMessageAlias++);
+      const bindings = values => readers.size === 1 ? values.next().value : `[${[...values].join(", ")}]`;
+      prepare = `import { prepareLocale as ${alias} } from ${JSON.stringify(virtualLocaleRegistryId(scopeId))};\n` +
+        `const ${bindings(readers.keys())} = await ${alias}(${bindings(readers.values())});\n`;
+    }
+    magic.prependLeft(insertion, `${reader}${imports}${prepare}${dispatches}`);
   }
   if (linkOperations.length > 0) {
     adapter.applyStaticLinks(magic, code, application.relative, generatedRoot, linkOperations, linkModule);
@@ -2187,7 +2205,7 @@ function isResolvedScopedVirtualId(id) {
   return false;
 }
 
-function renderVirtualLocaleRegistryModule(manifest, scope, observer) {
+function renderVirtualLocaleRegistryModule(manifest, scope, observer, awaitInScope) {
   const imports = [
     `import { getCurrentLocale, registerLocaleLoader } from ${JSON.stringify(
       toVitePath(manifest.localeHelper.file)
@@ -2206,14 +2224,18 @@ function renderVirtualLocaleRegistryModule(manifest, scope, observer) {
       )})`
   );
   const runtime = toVitePath(fileURLToPath(new URL("./locale-registry.js", import.meta.url)));
-  const helpers = scope ? "createLocaleRegistry, scopedLoader" : "createLocaleRegistry";
+  const helpers = ["createLocaleRegistry"];
+  if (scope) helpers.push("scopedLoader");
+  if (awaitInScope) helpers.push("prepareComponent");
   const valid = scope ? "Array.isArray" : 'messages => messages && typeof messages === "object"';
   return [
     ...imports,
-    `import { ${helpers} } from ${JSON.stringify(runtime)};`,
+    `import { ${helpers.join(", ")} } from ${JSON.stringify(runtime)};`,
     `const loaders = { __proto__: null, ${loaders.join(", ")} };`,
     `const registry = createLocaleRegistry(loaders, getCurrentLocale, ${JSON.stringify(manifest.baseLocale)}, ${valid}${observer ? ", createObserver()" : ""});`,
-    "await registry.ready;",
+    awaitInScope
+      ? "export const prepareLocale = readers => prepareComponent(readers, getCurrentLocale, registry.load);"
+      : "await registry.ready;",
     "export const getLocaleMessage = registry.getLocaleMessage;",
     ...(scope ? [
       "export { getCurrentLocale };",

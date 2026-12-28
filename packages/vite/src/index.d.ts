@@ -17,6 +17,8 @@ export interface LinguiniFrameworkAdapter {
   readonly localeHelper?: string;
   /** Absolute path to a module whose default factory tracks deferred reads on remount. */
   readonly localeObserver?: string;
+  /** Await dynamic messages inside each source scope, including component setup. */
+  readonly awaitLocaleInScope?: boolean;
   lazyImports?(code: string, filename: string): readonly { start: number; end: number; source: string }[];
   /** Allow production builds with one effective locale to bypass reactive locale reads. */
   readonly inlineSingleLocale?: boolean;
