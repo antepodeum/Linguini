@@ -1,0 +1,3127 @@
+{
+  "id": "04268688-5211-44b4-a184-66d177397496",
+  "title": "Optimize Linguini across all ranked framework comparisons",
+  "acceptance": "All eligible modes and metrics checked, real product improvements available to users, all misses explicitly retained, no workload changes or unverified wins.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "scope": {
+    "requirements": {
+      "delivery": {
+        "id": "delivery",
+        "acceptance": "Show consumer-visible reduction in production output with unchanged content, route semantics, config and SSR. Verify language transitions, failure, stale loads and caching.",
+        "task": "delivery"
+      },
+      "final_coverage": {
+        "id": "final_coverage",
+        "acceptance": "Verify every final comparison uses both shared changes, inspect output, config and constraints, invalidate stale results. Hold all measured mode tasks and public until delivery and runtime both pass.",
+        "task": "final_coverage"
+      },
+      "nextjs_dynamic": {
+        "id": "nextjs_dynamic",
+        "acceptance": "Verify pinned nextjs dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "nextjs_dynamic"
+      },
+      "nextjs_dynamic_0": {
+        "id": "nextjs_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+        "task": "nextjs_dynamic_0"
+      },
+      "nextjs_dynamic_1": {
+        "id": "nextjs_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 69 vs 6.4.",
+        "task": "nextjs_dynamic_1"
+      },
+      "nextjs_dynamic_2": {
+        "id": "nextjs_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 155.3 vs 145.2.",
+        "task": "nextjs_dynamic_2"
+      },
+      "nextjs_dynamic_3": {
+        "id": "nextjs_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "nextjs_dynamic_3"
+      },
+      "nextjs_dynamic_4": {
+        "id": "nextjs_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 89.8 vs 0.",
+        "task": "nextjs_dynamic_4"
+      },
+      "nextjs_dynamic_5": {
+        "id": "nextjs_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 19.8 vs 19.3.",
+        "task": "nextjs_dynamic_5"
+      },
+      "nextjs_dynamic_6": {
+        "id": "nextjs_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 26.4 vs 10.8.",
+        "task": "nextjs_dynamic_6"
+      },
+      "nextjs_dynamic_7": {
+        "id": "nextjs_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 14.6 vs 12.3.",
+        "task": "nextjs_dynamic_7"
+      },
+      "nextjs_scoped_dynamic": {
+        "id": "nextjs_scoped_dynamic",
+        "acceptance": "Verify pinned nextjs scoped-dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "nextjs_scoped_dynamic"
+      },
+      "nextjs_scoped_dynamic_0": {
+        "id": "nextjs_scoped_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+        "task": "nextjs_scoped_dynamic_0"
+      },
+      "nextjs_scoped_dynamic_1": {
+        "id": "nextjs_scoped_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 98.3 vs 12.",
+        "task": "nextjs_scoped_dynamic_1"
+      },
+      "nextjs_scoped_dynamic_2": {
+        "id": "nextjs_scoped_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 151.3 vs 146.4.",
+        "task": "nextjs_scoped_dynamic_2"
+      },
+      "nextjs_scoped_dynamic_3": {
+        "id": "nextjs_scoped_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "nextjs_scoped_dynamic_3"
+      },
+      "nextjs_scoped_dynamic_4": {
+        "id": "nextjs_scoped_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "nextjs_scoped_dynamic_4"
+      },
+      "nextjs_scoped_dynamic_5": {
+        "id": "nextjs_scoped_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 20.1 vs 20.1.",
+        "task": "nextjs_scoped_dynamic_5"
+      },
+      "nextjs_scoped_dynamic_6": {
+        "id": "nextjs_scoped_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 26 vs 10.8.",
+        "task": "nextjs_scoped_dynamic_6"
+      },
+      "nextjs_scoped_dynamic_7": {
+        "id": "nextjs_scoped_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 15.5 vs 15.3.",
+        "task": "nextjs_scoped_dynamic_7"
+      },
+      "nextjs_scoped_static": {
+        "id": "nextjs_scoped_static",
+        "acceptance": "Verify pinned nextjs scoped-static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "nextjs_scoped_static"
+      },
+      "nextjs_scoped_static_0": {
+        "id": "nextjs_scoped_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+        "task": "nextjs_scoped_static_0"
+      },
+      "nextjs_scoped_static_1": {
+        "id": "nextjs_scoped_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.8 vs 8.8.",
+        "task": "nextjs_scoped_static_1"
+      },
+      "nextjs_scoped_static_2": {
+        "id": "nextjs_scoped_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 158.5 vs 146.4.",
+        "task": "nextjs_scoped_static_2"
+      },
+      "nextjs_scoped_static_3": {
+        "id": "nextjs_scoped_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 49.7 vs 0.",
+        "task": "nextjs_scoped_static_3"
+      },
+      "nextjs_scoped_static_4": {
+        "id": "nextjs_scoped_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "nextjs_scoped_static_4"
+      },
+      "nextjs_scoped_static_5": {
+        "id": "nextjs_scoped_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 21.9 vs 18.8.",
+        "task": "nextjs_scoped_static_5"
+      },
+      "nextjs_scoped_static_6": {
+        "id": "nextjs_scoped_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 13.3 vs 13.3.",
+        "task": "nextjs_scoped_static_6"
+      },
+      "nextjs_scoped_static_7": {
+        "id": "nextjs_scoped_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.3 vs 8.3.",
+        "task": "nextjs_scoped_static_7"
+      },
+      "nextjs_static": {
+        "id": "nextjs_static",
+        "acceptance": "Verify pinned nextjs static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "nextjs_static"
+      },
+      "nextjs_static_0": {
+        "id": "nextjs_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+        "task": "nextjs_static_0"
+      },
+      "nextjs_static_1": {
+        "id": "nextjs_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 5 vs 5.",
+        "task": "nextjs_static_1"
+      },
+      "nextjs_static_2": {
+        "id": "nextjs_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 158.8 vs 145.2.",
+        "task": "nextjs_static_2"
+      },
+      "nextjs_static_3": {
+        "id": "nextjs_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 49.7 vs 0.",
+        "task": "nextjs_static_3"
+      },
+      "nextjs_static_4": {
+        "id": "nextjs_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "nextjs_static_4"
+      },
+      "nextjs_static_5": {
+        "id": "nextjs_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 19.9 vs 19.4.",
+        "task": "nextjs_static_5"
+      },
+      "nextjs_static_6": {
+        "id": "nextjs_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 10.9 vs 10.9.",
+        "task": "nextjs_static_6"
+      },
+      "nextjs_static_7": {
+        "id": "nextjs_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 7 vs 7.",
+        "task": "nextjs_static_7"
+      },
+      "profile": {
+        "id": "profile",
+        "acceptance": "Map all 160 client metric cells to entries, imports and component probes. Separate unavailable and non-comparable SSR baselines. Preserve upstream defaults and paired observations.",
+        "task": "profile"
+      },
+      "public": {
+        "id": "public",
+        "acceptance": "Regenerate reports, verify charts, data, timings, attribution and provenance with complete production site checks. Preserve losses and avoid ranking server-only controls.",
+        "task": "public"
+      },
+      "react_dynamic": {
+        "id": "react_dynamic",
+        "acceptance": "Verify pinned react dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "react_dynamic"
+      },
+      "react_dynamic_0": {
+        "id": "react_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.7 vs .",
+        "task": "react_dynamic_0"
+      },
+      "react_dynamic_1": {
+        "id": "react_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 69.9 vs 8.",
+        "task": "react_dynamic_1"
+      },
+      "react_dynamic_2": {
+        "id": "react_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 103.4 vs 99.8.",
+        "task": "react_dynamic_2"
+      },
+      "react_dynamic_3": {
+        "id": "react_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "react_dynamic_3"
+      },
+      "react_dynamic_4": {
+        "id": "react_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 89.9 vs 0.",
+        "task": "react_dynamic_4"
+      },
+      "react_dynamic_5": {
+        "id": "react_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 14.2 vs 9.1.",
+        "task": "react_dynamic_5"
+      },
+      "react_dynamic_6": {
+        "id": "react_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 9.3 vs 9.3.",
+        "task": "react_dynamic_6"
+      },
+      "react_dynamic_7": {
+        "id": "react_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 6.8 vs 6.3.",
+        "task": "react_dynamic_7"
+      },
+      "react_static": {
+        "id": "react_static",
+        "acceptance": "Verify pinned react static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "react_static"
+      },
+      "react_static_0": {
+        "id": "react_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.7 vs 0.7.",
+        "task": "react_static_0"
+      },
+      "react_static_1": {
+        "id": "react_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 5.9 vs 5.9.",
+        "task": "react_static_1"
+      },
+      "react_static_2": {
+        "id": "react_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 106.8 vs 105.1.",
+        "task": "react_static_2"
+      },
+      "react_static_3": {
+        "id": "react_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+        "task": "react_static_3"
+      },
+      "react_static_4": {
+        "id": "react_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "react_static_4"
+      },
+      "react_static_5": {
+        "id": "react_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 10.9 vs 8.3.",
+        "task": "react_static_5"
+      },
+      "react_static_6": {
+        "id": "react_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 6 vs 5.4.",
+        "task": "react_static_6"
+      },
+      "react_static_7": {
+        "id": "react_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 3.9 vs 2.8.",
+        "task": "react_static_7"
+      },
+      "runtime": {
+        "id": "runtime",
+        "acceptance": "Compare startup and switch execution for active-only languages and loaded languages. Verify translated output before publication, isolation and no hidden locale prefetch.",
+        "task": "runtime"
+      },
+      "solid_dynamic": {
+        "id": "solid_dynamic",
+        "acceptance": "Verify pinned solid dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "solid_dynamic"
+      },
+      "solid_dynamic_0": {
+        "id": "solid_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.6 vs 0.6.",
+        "task": "solid_dynamic_0"
+      },
+      "solid_dynamic_1": {
+        "id": "solid_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 65.6 vs 9.1.",
+        "task": "solid_dynamic_1"
+      },
+      "solid_dynamic_2": {
+        "id": "solid_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 29.1 vs 29.1.",
+        "task": "solid_dynamic_2"
+      },
+      "solid_dynamic_3": {
+        "id": "solid_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "solid_dynamic_3"
+      },
+      "solid_dynamic_4": {
+        "id": "solid_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 90 vs 0.",
+        "task": "solid_dynamic_4"
+      },
+      "solid_dynamic_5": {
+        "id": "solid_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.6 vs 8.6.",
+        "task": "solid_dynamic_5"
+      },
+      "solid_dynamic_6": {
+        "id": "solid_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 5.5 vs 4.",
+        "task": "solid_dynamic_6"
+      },
+      "solid_dynamic_7": {
+        "id": "solid_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 3.1 vs 3.1.",
+        "task": "solid_dynamic_7"
+      },
+      "solid_scoped_dynamic": {
+        "id": "solid_scoped_dynamic",
+        "acceptance": "Verify pinned solid scoped-dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "solid_scoped_dynamic"
+      },
+      "solid_scoped_dynamic_0": {
+        "id": "solid_scoped_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.6 vs .",
+        "task": "solid_scoped_dynamic_0"
+      },
+      "solid_scoped_dynamic_1": {
+        "id": "solid_scoped_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 89.6 vs 18.2.",
+        "task": "solid_scoped_dynamic_1"
+      },
+      "solid_scoped_dynamic_2": {
+        "id": "solid_scoped_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 26.3 vs 26.3.",
+        "task": "solid_scoped_dynamic_2"
+      },
+      "solid_scoped_dynamic_3": {
+        "id": "solid_scoped_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "solid_scoped_dynamic_3"
+      },
+      "solid_scoped_dynamic_4": {
+        "id": "solid_scoped_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "solid_scoped_dynamic_4"
+      },
+      "solid_scoped_dynamic_5": {
+        "id": "solid_scoped_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.9 vs 8.9.",
+        "task": "solid_scoped_dynamic_5"
+      },
+      "solid_scoped_dynamic_6": {
+        "id": "solid_scoped_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 5.7 vs 4.8.",
+        "task": "solid_scoped_dynamic_6"
+      },
+      "solid_scoped_dynamic_7": {
+        "id": "solid_scoped_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 3.1 vs 3.1.",
+        "task": "solid_scoped_dynamic_7"
+      },
+      "solid_scoped_static": {
+        "id": "solid_scoped_static",
+        "acceptance": "Verify pinned solid scoped-static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "solid_scoped_static"
+      },
+      "solid_scoped_static_0": {
+        "id": "solid_scoped_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.6 vs .",
+        "task": "solid_scoped_static_0"
+      },
+      "solid_scoped_static_1": {
+        "id": "solid_scoped_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 7.5 vs 7.5.",
+        "task": "solid_scoped_static_1"
+      },
+      "solid_scoped_static_2": {
+        "id": "solid_scoped_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 32.8 vs 32.8.",
+        "task": "solid_scoped_static_2"
+      },
+      "solid_scoped_static_3": {
+        "id": "solid_scoped_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+        "task": "solid_scoped_static_3"
+      },
+      "solid_scoped_static_4": {
+        "id": "solid_scoped_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0 vs 0.",
+        "task": "solid_scoped_static_4"
+      },
+      "solid_scoped_static_5": {
+        "id": "solid_scoped_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 25.2 vs 14.7.",
+        "task": "solid_scoped_static_5"
+      },
+      "solid_scoped_static_6": {
+        "id": "solid_scoped_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 9.1 vs 4.3.",
+        "task": "solid_scoped_static_6"
+      },
+      "solid_scoped_static_7": {
+        "id": "solid_scoped_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 1.6 vs 1.5.",
+        "task": "solid_scoped_static_7"
+      },
+      "solid_static": {
+        "id": "solid_static",
+        "acceptance": "Verify pinned solid static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "solid_static"
+      },
+      "solid_static_0": {
+        "id": "solid_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0.6 vs 0.6.",
+        "task": "solid_static_0"
+      },
+      "solid_static_1": {
+        "id": "solid_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.1 vs 4.1.",
+        "task": "solid_static_1"
+      },
+      "solid_static_2": {
+        "id": "solid_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 33.2 vs 33.2.",
+        "task": "solid_static_2"
+      },
+      "solid_static_3": {
+        "id": "solid_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+        "task": "solid_static_3"
+      },
+      "solid_static_4": {
+        "id": "solid_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "solid_static_4"
+      },
+      "solid_static_5": {
+        "id": "solid_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 19.3 vs 16.3.",
+        "task": "solid_static_5"
+      },
+      "solid_static_6": {
+        "id": "solid_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 4.8 vs 4.4.",
+        "task": "solid_static_6"
+      },
+      "solid_static_7": {
+        "id": "solid_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 1 vs 0.8.",
+        "task": "solid_static_7"
+      },
+      "svelte_dynamic": {
+        "id": "svelte_dynamic",
+        "acceptance": "Verify pinned svelte dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "svelte_dynamic"
+      },
+      "svelte_dynamic_0": {
+        "id": "svelte_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+        "task": "svelte_dynamic_0"
+      },
+      "svelte_dynamic_1": {
+        "id": "svelte_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.5 vs 4.5.",
+        "task": "svelte_dynamic_1"
+      },
+      "svelte_dynamic_2": {
+        "id": "svelte_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 37.4 vs 37.4.",
+        "task": "svelte_dynamic_2"
+      },
+      "svelte_dynamic_3": {
+        "id": "svelte_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "svelte_dynamic_3"
+      },
+      "svelte_dynamic_4": {
+        "id": "svelte_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 60.3 vs 59.9.",
+        "task": "svelte_dynamic_4"
+      },
+      "svelte_dynamic_5": {
+        "id": "svelte_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 11.2 vs 11.2.",
+        "task": "svelte_dynamic_5"
+      },
+      "svelte_dynamic_6": {
+        "id": "svelte_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 7.5 vs 5.4.",
+        "task": "svelte_dynamic_6"
+      },
+      "svelte_dynamic_7": {
+        "id": "svelte_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 3 vs 1.1.",
+        "task": "svelte_dynamic_7"
+      },
+      "svelte_static": {
+        "id": "svelte_static",
+        "acceptance": "Verify pinned svelte static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "svelte_static"
+      },
+      "svelte_static_0": {
+        "id": "svelte_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.6 vs 0.6.",
+        "task": "svelte_static_0"
+      },
+      "svelte_static_1": {
+        "id": "svelte_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.1 vs 4.1.",
+        "task": "svelte_static_1"
+      },
+      "svelte_static_2": {
+        "id": "svelte_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 57.8 vs 57.8.",
+        "task": "svelte_static_2"
+      },
+      "svelte_static_3": {
+        "id": "svelte_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+        "task": "svelte_static_3"
+      },
+      "svelte_static_4": {
+        "id": "svelte_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 60.3 vs 59.9.",
+        "task": "svelte_static_4"
+      },
+      "svelte_static_5": {
+        "id": "svelte_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 14.8 vs 14.8.",
+        "task": "svelte_static_5"
+      },
+      "svelte_static_6": {
+        "id": "svelte_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.1 vs 4.1.",
+        "task": "svelte_static_6"
+      },
+      "svelte_static_7": {
+        "id": "svelte_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 1.1 vs 0.8.",
+        "task": "svelte_static_7"
+      },
+      "tanstack_dynamic": {
+        "id": "tanstack_dynamic",
+        "acceptance": "Verify pinned tanstack dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "tanstack_dynamic"
+      },
+      "tanstack_dynamic_0": {
+        "id": "tanstack_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 1.4 vs .",
+        "task": "tanstack_dynamic_0"
+      },
+      "tanstack_dynamic_1": {
+        "id": "tanstack_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 68.5 vs 7.2.",
+        "task": "tanstack_dynamic_1"
+      },
+      "tanstack_dynamic_2": {
+        "id": "tanstack_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 126.6 vs 121.8.",
+        "task": "tanstack_dynamic_2"
+      },
+      "tanstack_dynamic_3": {
+        "id": "tanstack_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "tanstack_dynamic_3"
+      },
+      "tanstack_dynamic_4": {
+        "id": "tanstack_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 89.8 vs 0.",
+        "task": "tanstack_dynamic_4"
+      },
+      "tanstack_dynamic_5": {
+        "id": "tanstack_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 22.7 vs 17.8.",
+        "task": "tanstack_dynamic_5"
+      },
+      "tanstack_dynamic_6": {
+        "id": "tanstack_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 24.7 vs 12.7.",
+        "task": "tanstack_dynamic_6"
+      },
+      "tanstack_dynamic_7": {
+        "id": "tanstack_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 7.6 vs 2.5.",
+        "task": "tanstack_dynamic_7"
+      },
+      "tanstack_scoped_dynamic": {
+        "id": "tanstack_scoped_dynamic",
+        "acceptance": "Verify pinned tanstack scoped-dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "tanstack_scoped_dynamic"
+      },
+      "tanstack_scoped_dynamic_0": {
+        "id": "tanstack_scoped_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 1.4 vs .",
+        "task": "tanstack_scoped_dynamic_0"
+      },
+      "tanstack_scoped_dynamic_1": {
+        "id": "tanstack_scoped_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 98 vs 7.2.",
+        "task": "tanstack_scoped_dynamic_1"
+      },
+      "tanstack_scoped_dynamic_2": {
+        "id": "tanstack_scoped_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 121.2 vs 121.2.",
+        "task": "tanstack_scoped_dynamic_2"
+      },
+      "tanstack_scoped_dynamic_3": {
+        "id": "tanstack_scoped_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "tanstack_scoped_dynamic_3"
+      },
+      "tanstack_scoped_dynamic_4": {
+        "id": "tanstack_scoped_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "tanstack_scoped_dynamic_4"
+      },
+      "tanstack_scoped_dynamic_5": {
+        "id": "tanstack_scoped_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 19.4 vs 19.4.",
+        "task": "tanstack_scoped_dynamic_5"
+      },
+      "tanstack_scoped_dynamic_6": {
+        "id": "tanstack_scoped_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 17 vs 16.",
+        "task": "tanstack_scoped_dynamic_6"
+      },
+      "tanstack_scoped_dynamic_7": {
+        "id": "tanstack_scoped_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 5.4 vs 2.5.",
+        "task": "tanstack_scoped_dynamic_7"
+      },
+      "tanstack_scoped_static": {
+        "id": "tanstack_scoped_static",
+        "acceptance": "Verify pinned tanstack scoped-static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "tanstack_scoped_static"
+      },
+      "tanstack_scoped_static_0": {
+        "id": "tanstack_scoped_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 1.4 vs .",
+        "task": "tanstack_scoped_static_0"
+      },
+      "tanstack_scoped_static_1": {
+        "id": "tanstack_scoped_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.7 vs 8.7.",
+        "task": "tanstack_scoped_static_1"
+      },
+      "tanstack_scoped_static_2": {
+        "id": "tanstack_scoped_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 130.6 vs 121.9.",
+        "task": "tanstack_scoped_static_2"
+      },
+      "tanstack_scoped_static_3": {
+        "id": "tanstack_scoped_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 49.7 vs 0.",
+        "task": "tanstack_scoped_static_3"
+      },
+      "tanstack_scoped_static_4": {
+        "id": "tanstack_scoped_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "tanstack_scoped_static_4"
+      },
+      "tanstack_scoped_static_5": {
+        "id": "tanstack_scoped_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 36.2 vs 20.3.",
+        "task": "tanstack_scoped_static_5"
+      },
+      "tanstack_scoped_static_6": {
+        "id": "tanstack_scoped_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 25.9 vs 14.5.",
+        "task": "tanstack_scoped_static_6"
+      },
+      "tanstack_scoped_static_7": {
+        "id": "tanstack_scoped_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.5 vs 4.5.",
+        "task": "tanstack_scoped_static_7"
+      },
+      "tanstack_static": {
+        "id": "tanstack_static",
+        "acceptance": "Verify pinned tanstack static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "tanstack_static"
+      },
+      "tanstack_static_0": {
+        "id": "tanstack_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+        "task": "tanstack_static_0"
+      },
+      "tanstack_static_1": {
+        "id": "tanstack_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.7 vs 4.7.",
+        "task": "tanstack_static_1"
+      },
+      "tanstack_static_2": {
+        "id": "tanstack_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 131.1 vs 130.9.",
+        "task": "tanstack_static_2"
+      },
+      "tanstack_static_3": {
+        "id": "tanstack_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 49.7 vs 49.7.",
+        "task": "tanstack_static_3"
+      },
+      "tanstack_static_4": {
+        "id": "tanstack_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "tanstack_static_4"
+      },
+      "tanstack_static_5": {
+        "id": "tanstack_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 19.9 vs 18.4.",
+        "task": "tanstack_static_5"
+      },
+      "tanstack_static_6": {
+        "id": "tanstack_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 13.9 vs 13.9.",
+        "task": "tanstack_static_6"
+      },
+      "tanstack_static_7": {
+        "id": "tanstack_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 3.8 vs 2.4.",
+        "task": "tanstack_static_7"
+      },
+      "vue_dynamic": {
+        "id": "vue_dynamic",
+        "acceptance": "Verify pinned vue dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "vue_dynamic"
+      },
+      "vue_dynamic_0": {
+        "id": "vue_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.8 vs 0.8.",
+        "task": "vue_dynamic_0"
+      },
+      "vue_dynamic_1": {
+        "id": "vue_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 65.8 vs 21.1.",
+        "task": "vue_dynamic_1"
+      },
+      "vue_dynamic_2": {
+        "id": "vue_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 53.7 vs 53.7.",
+        "task": "vue_dynamic_2"
+      },
+      "vue_dynamic_3": {
+        "id": "vue_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "vue_dynamic_3"
+      },
+      "vue_dynamic_4": {
+        "id": "vue_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 90 vs 90.",
+        "task": "vue_dynamic_4"
+      },
+      "vue_dynamic_5": {
+        "id": "vue_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 14.2 vs 10.5.",
+        "task": "vue_dynamic_5"
+      },
+      "vue_dynamic_6": {
+        "id": "vue_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 13.4 vs 7.5.",
+        "task": "vue_dynamic_6"
+      },
+      "vue_dynamic_7": {
+        "id": "vue_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 5.4 vs 2.9.",
+        "task": "vue_dynamic_7"
+      },
+      "vue_scoped_dynamic": {
+        "id": "vue_scoped_dynamic",
+        "acceptance": "Verify pinned vue scoped-dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "vue_scoped_dynamic"
+      },
+      "vue_scoped_dynamic_0": {
+        "id": "vue_scoped_dynamic_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.8 vs .",
+        "task": "vue_scoped_dynamic_0"
+      },
+      "vue_scoped_dynamic_1": {
+        "id": "vue_scoped_dynamic_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 90.3 vs 27.9.",
+        "task": "vue_scoped_dynamic_1"
+      },
+      "vue_scoped_dynamic_2": {
+        "id": "vue_scoped_dynamic_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 50 vs 50.",
+        "task": "vue_scoped_dynamic_2"
+      },
+      "vue_scoped_dynamic_3": {
+        "id": "vue_scoped_dynamic_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "vue_scoped_dynamic_3"
+      },
+      "vue_scoped_dynamic_4": {
+        "id": "vue_scoped_dynamic_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+        "task": "vue_scoped_dynamic_4"
+      },
+      "vue_scoped_dynamic_5": {
+        "id": "vue_scoped_dynamic_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 11.1 vs 10.1.",
+        "task": "vue_scoped_dynamic_5"
+      },
+      "vue_scoped_dynamic_6": {
+        "id": "vue_scoped_dynamic_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 10.3 vs 10.3.",
+        "task": "vue_scoped_dynamic_6"
+      },
+      "vue_scoped_dynamic_7": {
+        "id": "vue_scoped_dynamic_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.5 vs 4.5.",
+        "task": "vue_scoped_dynamic_7"
+      },
+      "vue_scoped_static": {
+        "id": "vue_scoped_static",
+        "acceptance": "Verify pinned vue scoped-static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "vue_scoped_static"
+      },
+      "vue_scoped_static_0": {
+        "id": "vue_scoped_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.8 vs .",
+        "task": "vue_scoped_static_0"
+      },
+      "vue_scoped_static_1": {
+        "id": "vue_scoped_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 7.7 vs 7.7.",
+        "task": "vue_scoped_static_1"
+      },
+      "vue_scoped_static_2": {
+        "id": "vue_scoped_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 57.5 vs 57.5.",
+        "task": "vue_scoped_static_2"
+      },
+      "vue_scoped_static_3": {
+        "id": "vue_scoped_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+        "task": "vue_scoped_static_3"
+      },
+      "vue_scoped_static_4": {
+        "id": "vue_scoped_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0 vs 0.",
+        "task": "vue_scoped_static_4"
+      },
+      "vue_scoped_static_5": {
+        "id": "vue_scoped_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 19.3 vs 19.3.",
+        "task": "vue_scoped_static_5"
+      },
+      "vue_scoped_static_6": {
+        "id": "vue_scoped_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 8.9 vs 7.8.",
+        "task": "vue_scoped_static_6"
+      },
+      "vue_scoped_static_7": {
+        "id": "vue_scoped_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 3.6 vs 2.5.",
+        "task": "vue_scoped_static_7"
+      },
+      "vue_static": {
+        "id": "vue_static",
+        "acceptance": "Verify pinned vue static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+        "task": "vue_static"
+      },
+      "vue_static_0": {
+        "id": "vue_static_0",
+        "acceptance": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.8 vs 0.8.",
+        "task": "vue_static_0"
+      },
+      "vue_static_1": {
+        "id": "vue_static_1",
+        "acceptance": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.3 vs 4.3.",
+        "task": "vue_static_1"
+      },
+      "vue_static_2": {
+        "id": "vue_static_2",
+        "acceptance": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 58.1 vs 58.1.",
+        "task": "vue_static_2"
+      },
+      "vue_static_3": {
+        "id": "vue_static_3",
+        "acceptance": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+        "task": "vue_static_3"
+      },
+      "vue_static_4": {
+        "id": "vue_static_4",
+        "acceptance": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0 vs 0.",
+        "task": "vue_static_4"
+      },
+      "vue_static_5": {
+        "id": "vue_static_5",
+        "acceptance": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 17.5 vs 15.8.",
+        "task": "vue_static_5"
+      },
+      "vue_static_6": {
+        "id": "vue_static_6",
+        "acceptance": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 8.3 vs 5.4.",
+        "task": "vue_static_6"
+      },
+      "vue_static_7": {
+        "id": "vue_static_7",
+        "acceptance": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 2.8 vs 2.8.",
+        "task": "vue_static_7"
+      }
+    },
+    "discovery": [],
+    "constraints": {
+      "final_build": {
+        "id": "final_build",
+        "acceptance": "HOLD until both delivery and runtime have passed. Verify final revision, no asymmetric chunk config, rerun affected cells after shared changes.",
+        "targets": [
+          "nextjs_dynamic",
+          "nextjs_scoped_dynamic",
+          "nextjs_scoped_static",
+          "nextjs_static",
+          "public",
+          "react_dynamic",
+          "react_static",
+          "solid_dynamic",
+          "solid_scoped_dynamic",
+          "solid_scoped_static",
+          "solid_static",
+          "svelte_dynamic",
+          "svelte_static",
+          "tanstack_dynamic",
+          "tanstack_scoped_dynamic",
+          "tanstack_scoped_static",
+          "tanstack_static",
+          "vue_dynamic",
+          "vue_scoped_dynamic",
+          "vue_scoped_static",
+          "vue_static"
+        ],
+        "report": false
+      }
+    }
+  },
+  "tasks": [
+    {
+      "id": "profile",
+      "title": "Trace lost comparisons to runtime and delivery costs",
+      "check": "Map all 160 client metric cells to entries, imports and component probes. Separate unavailable and non-comparable SSR baselines. Preserve upstream defaults and paired observations."
+    },
+    {
+      "id": "delivery",
+      "title": "Reduce dynamic translation dependencies in shared adapters",
+      "check": "Show consumer-visible reduction in production output with unchanged content, route semantics, config and SSR. Verify language transitions, failure, stale loads and caching.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "runtime",
+      "title": "Remove measured costs from switching and initialization",
+      "check": "Compare startup and switch execution for active-only languages and loaded languages. Verify translated output before publication, isolation and no hidden locale prefetch.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "svelte_static",
+      "title": "Verify svelte static delivery and timing",
+      "check": "Verify pinned svelte static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "svelte_static_0",
+      "title": "svelte static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.6 vs 0.6.",
+      "after": [
+        "svelte_static"
+      ]
+    },
+    {
+      "id": "svelte_static_1",
+      "title": "svelte static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.1 vs 4.1.",
+      "after": [
+        "svelte_static"
+      ]
+    },
+    {
+      "id": "svelte_static_2",
+      "title": "svelte static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 57.8 vs 57.8.",
+      "after": [
+        "svelte_static"
+      ]
+    },
+    {
+      "id": "svelte_static_3",
+      "title": "svelte static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+      "after": [
+        "svelte_static"
+      ]
+    },
+    {
+      "id": "svelte_static_4",
+      "title": "svelte static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 60.3 vs 59.9.",
+      "after": [
+        "svelte_static"
+      ]
+    },
+    {
+      "id": "svelte_static_5",
+      "title": "svelte static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 14.8 vs 14.8.",
+      "after": [
+        "svelte_static"
+      ]
+    },
+    {
+      "id": "svelte_static_6",
+      "title": "svelte static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.1 vs 4.1.",
+      "after": [
+        "svelte_static"
+      ]
+    },
+    {
+      "id": "svelte_static_7",
+      "title": "svelte static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 1.1 vs 0.8.",
+      "after": [
+        "svelte_static"
+      ]
+    },
+    {
+      "id": "svelte_dynamic",
+      "title": "Verify svelte dynamic delivery and timing",
+      "check": "Verify pinned svelte dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "svelte_dynamic_0",
+      "title": "svelte dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+      "after": [
+        "svelte_dynamic"
+      ]
+    },
+    {
+      "id": "svelte_dynamic_1",
+      "title": "svelte dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.5 vs 4.5.",
+      "after": [
+        "svelte_dynamic"
+      ]
+    },
+    {
+      "id": "svelte_dynamic_2",
+      "title": "svelte dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 37.4 vs 37.4.",
+      "after": [
+        "svelte_dynamic"
+      ]
+    },
+    {
+      "id": "svelte_dynamic_3",
+      "title": "svelte dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "svelte_dynamic"
+      ]
+    },
+    {
+      "id": "svelte_dynamic_4",
+      "title": "svelte dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 60.3 vs 59.9.",
+      "after": [
+        "svelte_dynamic"
+      ]
+    },
+    {
+      "id": "svelte_dynamic_5",
+      "title": "svelte dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 11.2 vs 11.2.",
+      "after": [
+        "svelte_dynamic"
+      ]
+    },
+    {
+      "id": "svelte_dynamic_6",
+      "title": "svelte dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 7.5 vs 5.4.",
+      "after": [
+        "svelte_dynamic"
+      ]
+    },
+    {
+      "id": "svelte_dynamic_7",
+      "title": "svelte dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 3 vs 1.1.",
+      "after": [
+        "svelte_dynamic"
+      ]
+    },
+    {
+      "id": "react_static",
+      "title": "Verify react static delivery and timing",
+      "check": "Verify pinned react static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "react_static_0",
+      "title": "react static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.7 vs 0.7.",
+      "after": [
+        "react_static"
+      ]
+    },
+    {
+      "id": "react_static_1",
+      "title": "react static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 5.9 vs 5.9.",
+      "after": [
+        "react_static"
+      ]
+    },
+    {
+      "id": "react_static_2",
+      "title": "react static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 106.8 vs 105.1.",
+      "after": [
+        "react_static"
+      ]
+    },
+    {
+      "id": "react_static_3",
+      "title": "react static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+      "after": [
+        "react_static"
+      ]
+    },
+    {
+      "id": "react_static_4",
+      "title": "react static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "react_static"
+      ]
+    },
+    {
+      "id": "react_static_5",
+      "title": "react static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 10.9 vs 8.3.",
+      "after": [
+        "react_static"
+      ]
+    },
+    {
+      "id": "react_static_6",
+      "title": "react static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 6 vs 5.4.",
+      "after": [
+        "react_static"
+      ]
+    },
+    {
+      "id": "react_static_7",
+      "title": "react static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 3.9 vs 2.8.",
+      "after": [
+        "react_static"
+      ]
+    },
+    {
+      "id": "react_dynamic",
+      "title": "Verify react dynamic delivery and timing",
+      "check": "Verify pinned react dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "react_dynamic_0",
+      "title": "react dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.7 vs .",
+      "after": [
+        "react_dynamic"
+      ]
+    },
+    {
+      "id": "react_dynamic_1",
+      "title": "react dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 69.9 vs 8.",
+      "after": [
+        "react_dynamic"
+      ]
+    },
+    {
+      "id": "react_dynamic_2",
+      "title": "react dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 103.4 vs 99.8.",
+      "after": [
+        "react_dynamic"
+      ]
+    },
+    {
+      "id": "react_dynamic_3",
+      "title": "react dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "react_dynamic"
+      ]
+    },
+    {
+      "id": "react_dynamic_4",
+      "title": "react dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 89.9 vs 0.",
+      "after": [
+        "react_dynamic"
+      ]
+    },
+    {
+      "id": "react_dynamic_5",
+      "title": "react dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 14.2 vs 9.1.",
+      "after": [
+        "react_dynamic"
+      ]
+    },
+    {
+      "id": "react_dynamic_6",
+      "title": "react dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 9.3 vs 9.3.",
+      "after": [
+        "react_dynamic"
+      ]
+    },
+    {
+      "id": "react_dynamic_7",
+      "title": "react dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 6.8 vs 6.3.",
+      "after": [
+        "react_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_static",
+      "title": "Verify nextjs static delivery and timing",
+      "check": "Verify pinned nextjs static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "nextjs_static_0",
+      "title": "nextjs static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+      "after": [
+        "nextjs_static"
+      ]
+    },
+    {
+      "id": "nextjs_static_1",
+      "title": "nextjs static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 5 vs 5.",
+      "after": [
+        "nextjs_static"
+      ]
+    },
+    {
+      "id": "nextjs_static_2",
+      "title": "nextjs static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 158.8 vs 145.2.",
+      "after": [
+        "nextjs_static"
+      ]
+    },
+    {
+      "id": "nextjs_static_3",
+      "title": "nextjs static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 49.7 vs 0.",
+      "after": [
+        "nextjs_static"
+      ]
+    },
+    {
+      "id": "nextjs_static_4",
+      "title": "nextjs static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "nextjs_static"
+      ]
+    },
+    {
+      "id": "nextjs_static_5",
+      "title": "nextjs static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 19.9 vs 19.4.",
+      "after": [
+        "nextjs_static"
+      ]
+    },
+    {
+      "id": "nextjs_static_6",
+      "title": "nextjs static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 10.9 vs 10.9.",
+      "after": [
+        "nextjs_static"
+      ]
+    },
+    {
+      "id": "nextjs_static_7",
+      "title": "nextjs static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 7 vs 7.",
+      "after": [
+        "nextjs_static"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic",
+      "title": "Verify nextjs dynamic delivery and timing",
+      "check": "Verify pinned nextjs dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic_0",
+      "title": "nextjs dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+      "after": [
+        "nextjs_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic_1",
+      "title": "nextjs dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 69 vs 6.4.",
+      "after": [
+        "nextjs_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic_2",
+      "title": "nextjs dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 155.3 vs 145.2.",
+      "after": [
+        "nextjs_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic_3",
+      "title": "nextjs dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "nextjs_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic_4",
+      "title": "nextjs dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 89.8 vs 0.",
+      "after": [
+        "nextjs_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic_5",
+      "title": "nextjs dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 19.8 vs 19.3.",
+      "after": [
+        "nextjs_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic_6",
+      "title": "nextjs dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 26.4 vs 10.8.",
+      "after": [
+        "nextjs_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_dynamic_7",
+      "title": "nextjs dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 14.6 vs 12.3.",
+      "after": [
+        "nextjs_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static",
+      "title": "Verify nextjs scoped-static delivery and timing",
+      "check": "Verify pinned nextjs scoped-static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static_0",
+      "title": "nextjs scoped-static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+      "after": [
+        "nextjs_scoped_static"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static_1",
+      "title": "nextjs scoped-static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.8 vs 8.8.",
+      "after": [
+        "nextjs_scoped_static"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static_2",
+      "title": "nextjs scoped-static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 158.5 vs 146.4.",
+      "after": [
+        "nextjs_scoped_static"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static_3",
+      "title": "nextjs scoped-static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 49.7 vs 0.",
+      "after": [
+        "nextjs_scoped_static"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static_4",
+      "title": "nextjs scoped-static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "nextjs_scoped_static"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static_5",
+      "title": "nextjs scoped-static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 21.9 vs 18.8.",
+      "after": [
+        "nextjs_scoped_static"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static_6",
+      "title": "nextjs scoped-static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 13.3 vs 13.3.",
+      "after": [
+        "nextjs_scoped_static"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_static_7",
+      "title": "nextjs scoped-static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.3 vs 8.3.",
+      "after": [
+        "nextjs_scoped_static"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic",
+      "title": "Verify nextjs scoped-dynamic delivery and timing",
+      "check": "Verify pinned nextjs scoped-dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic_0",
+      "title": "nextjs scoped-dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+      "after": [
+        "nextjs_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic_1",
+      "title": "nextjs scoped-dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 98.3 vs 12.",
+      "after": [
+        "nextjs_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic_2",
+      "title": "nextjs scoped-dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 151.3 vs 146.4.",
+      "after": [
+        "nextjs_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic_3",
+      "title": "nextjs scoped-dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "nextjs_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic_4",
+      "title": "nextjs scoped-dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "nextjs_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic_5",
+      "title": "nextjs scoped-dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 20.1 vs 20.1.",
+      "after": [
+        "nextjs_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic_6",
+      "title": "nextjs scoped-dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 26 vs 10.8.",
+      "after": [
+        "nextjs_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "nextjs_scoped_dynamic_7",
+      "title": "nextjs scoped-dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 15.5 vs 15.3.",
+      "after": [
+        "nextjs_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "solid_static",
+      "title": "Verify solid static delivery and timing",
+      "check": "Verify pinned solid static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "solid_static_0",
+      "title": "solid static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0.6 vs 0.6.",
+      "after": [
+        "solid_static"
+      ]
+    },
+    {
+      "id": "solid_static_1",
+      "title": "solid static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.1 vs 4.1.",
+      "after": [
+        "solid_static"
+      ]
+    },
+    {
+      "id": "solid_static_2",
+      "title": "solid static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 33.2 vs 33.2.",
+      "after": [
+        "solid_static"
+      ]
+    },
+    {
+      "id": "solid_static_3",
+      "title": "solid static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+      "after": [
+        "solid_static"
+      ]
+    },
+    {
+      "id": "solid_static_4",
+      "title": "solid static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "solid_static"
+      ]
+    },
+    {
+      "id": "solid_static_5",
+      "title": "solid static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 19.3 vs 16.3.",
+      "after": [
+        "solid_static"
+      ]
+    },
+    {
+      "id": "solid_static_6",
+      "title": "solid static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 4.8 vs 4.4.",
+      "after": [
+        "solid_static"
+      ]
+    },
+    {
+      "id": "solid_static_7",
+      "title": "solid static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 1 vs 0.8.",
+      "after": [
+        "solid_static"
+      ]
+    },
+    {
+      "id": "solid_dynamic",
+      "title": "Verify solid dynamic delivery and timing",
+      "check": "Verify pinned solid dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "solid_dynamic_0",
+      "title": "solid dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.6 vs 0.6.",
+      "after": [
+        "solid_dynamic"
+      ]
+    },
+    {
+      "id": "solid_dynamic_1",
+      "title": "solid dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 65.6 vs 9.1.",
+      "after": [
+        "solid_dynamic"
+      ]
+    },
+    {
+      "id": "solid_dynamic_2",
+      "title": "solid dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 29.1 vs 29.1.",
+      "after": [
+        "solid_dynamic"
+      ]
+    },
+    {
+      "id": "solid_dynamic_3",
+      "title": "solid dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "solid_dynamic"
+      ]
+    },
+    {
+      "id": "solid_dynamic_4",
+      "title": "solid dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 90 vs 0.",
+      "after": [
+        "solid_dynamic"
+      ]
+    },
+    {
+      "id": "solid_dynamic_5",
+      "title": "solid dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.6 vs 8.6.",
+      "after": [
+        "solid_dynamic"
+      ]
+    },
+    {
+      "id": "solid_dynamic_6",
+      "title": "solid dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 5.5 vs 4.",
+      "after": [
+        "solid_dynamic"
+      ]
+    },
+    {
+      "id": "solid_dynamic_7",
+      "title": "solid dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 3.1 vs 3.1.",
+      "after": [
+        "solid_dynamic"
+      ]
+    },
+    {
+      "id": "solid_scoped_static",
+      "title": "Verify solid scoped-static delivery and timing",
+      "check": "Verify pinned solid scoped-static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "solid_scoped_static_0",
+      "title": "solid scoped-static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.6 vs .",
+      "after": [
+        "solid_scoped_static"
+      ]
+    },
+    {
+      "id": "solid_scoped_static_1",
+      "title": "solid scoped-static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 7.5 vs 7.5.",
+      "after": [
+        "solid_scoped_static"
+      ]
+    },
+    {
+      "id": "solid_scoped_static_2",
+      "title": "solid scoped-static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 32.8 vs 32.8.",
+      "after": [
+        "solid_scoped_static"
+      ]
+    },
+    {
+      "id": "solid_scoped_static_3",
+      "title": "solid scoped-static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+      "after": [
+        "solid_scoped_static"
+      ]
+    },
+    {
+      "id": "solid_scoped_static_4",
+      "title": "solid scoped-static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0 vs 0.",
+      "after": [
+        "solid_scoped_static"
+      ]
+    },
+    {
+      "id": "solid_scoped_static_5",
+      "title": "solid scoped-static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 25.2 vs 14.7.",
+      "after": [
+        "solid_scoped_static"
+      ]
+    },
+    {
+      "id": "solid_scoped_static_6",
+      "title": "solid scoped-static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 9.1 vs 4.3.",
+      "after": [
+        "solid_scoped_static"
+      ]
+    },
+    {
+      "id": "solid_scoped_static_7",
+      "title": "solid scoped-static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 1.6 vs 1.5.",
+      "after": [
+        "solid_scoped_static"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic",
+      "title": "Verify solid scoped-dynamic delivery and timing",
+      "check": "Verify pinned solid scoped-dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic_0",
+      "title": "solid scoped-dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.6 vs .",
+      "after": [
+        "solid_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic_1",
+      "title": "solid scoped-dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 89.6 vs 18.2.",
+      "after": [
+        "solid_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic_2",
+      "title": "solid scoped-dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 26.3 vs 26.3.",
+      "after": [
+        "solid_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic_3",
+      "title": "solid scoped-dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "solid_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic_4",
+      "title": "solid scoped-dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "solid_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic_5",
+      "title": "solid scoped-dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.9 vs 8.9.",
+      "after": [
+        "solid_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic_6",
+      "title": "solid scoped-dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 5.7 vs 4.8.",
+      "after": [
+        "solid_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "solid_scoped_dynamic_7",
+      "title": "solid scoped-dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 3.1 vs 3.1.",
+      "after": [
+        "solid_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "vue_static",
+      "title": "Verify vue static delivery and timing",
+      "check": "Verify pinned vue static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "vue_static_0",
+      "title": "vue static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.8 vs 0.8.",
+      "after": [
+        "vue_static"
+      ]
+    },
+    {
+      "id": "vue_static_1",
+      "title": "vue static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.3 vs 4.3.",
+      "after": [
+        "vue_static"
+      ]
+    },
+    {
+      "id": "vue_static_2",
+      "title": "vue static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 58.1 vs 58.1.",
+      "after": [
+        "vue_static"
+      ]
+    },
+    {
+      "id": "vue_static_3",
+      "title": "vue static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+      "after": [
+        "vue_static"
+      ]
+    },
+    {
+      "id": "vue_static_4",
+      "title": "vue static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0 vs 0.",
+      "after": [
+        "vue_static"
+      ]
+    },
+    {
+      "id": "vue_static_5",
+      "title": "vue static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 17.5 vs 15.8.",
+      "after": [
+        "vue_static"
+      ]
+    },
+    {
+      "id": "vue_static_6",
+      "title": "vue static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 8.3 vs 5.4.",
+      "after": [
+        "vue_static"
+      ]
+    },
+    {
+      "id": "vue_static_7",
+      "title": "vue static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 2.8 vs 2.8.",
+      "after": [
+        "vue_static"
+      ]
+    },
+    {
+      "id": "vue_dynamic",
+      "title": "Verify vue dynamic delivery and timing",
+      "check": "Verify pinned vue dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "vue_dynamic_0",
+      "title": "vue dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0.8 vs 0.8.",
+      "after": [
+        "vue_dynamic"
+      ]
+    },
+    {
+      "id": "vue_dynamic_1",
+      "title": "vue dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 65.8 vs 21.1.",
+      "after": [
+        "vue_dynamic"
+      ]
+    },
+    {
+      "id": "vue_dynamic_2",
+      "title": "vue dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 53.7 vs 53.7.",
+      "after": [
+        "vue_dynamic"
+      ]
+    },
+    {
+      "id": "vue_dynamic_3",
+      "title": "vue dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "vue_dynamic"
+      ]
+    },
+    {
+      "id": "vue_dynamic_4",
+      "title": "vue dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 90 vs 90.",
+      "after": [
+        "vue_dynamic"
+      ]
+    },
+    {
+      "id": "vue_dynamic_5",
+      "title": "vue dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 14.2 vs 10.5.",
+      "after": [
+        "vue_dynamic"
+      ]
+    },
+    {
+      "id": "vue_dynamic_6",
+      "title": "vue dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 13.4 vs 7.5.",
+      "after": [
+        "vue_dynamic"
+      ]
+    },
+    {
+      "id": "vue_dynamic_7",
+      "title": "vue dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 5.4 vs 2.9.",
+      "after": [
+        "vue_dynamic"
+      ]
+    },
+    {
+      "id": "vue_scoped_static",
+      "title": "Verify vue scoped-static delivery and timing",
+      "check": "Verify pinned vue scoped-static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "vue_scoped_static_0",
+      "title": "vue scoped-static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.8 vs .",
+      "after": [
+        "vue_scoped_static"
+      ]
+    },
+    {
+      "id": "vue_scoped_static_1",
+      "title": "vue scoped-static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 7.7 vs 7.7.",
+      "after": [
+        "vue_scoped_static"
+      ]
+    },
+    {
+      "id": "vue_scoped_static_2",
+      "title": "vue scoped-static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 57.5 vs 57.5.",
+      "after": [
+        "vue_scoped_static"
+      ]
+    },
+    {
+      "id": "vue_scoped_static_3",
+      "title": "vue scoped-static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 50 vs 50.",
+      "after": [
+        "vue_scoped_static"
+      ]
+    },
+    {
+      "id": "vue_scoped_static_4",
+      "title": "vue scoped-static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 0 vs 0.",
+      "after": [
+        "vue_scoped_static"
+      ]
+    },
+    {
+      "id": "vue_scoped_static_5",
+      "title": "vue scoped-static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 19.3 vs 19.3.",
+      "after": [
+        "vue_scoped_static"
+      ]
+    },
+    {
+      "id": "vue_scoped_static_6",
+      "title": "vue scoped-static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 8.9 vs 7.8.",
+      "after": [
+        "vue_scoped_static"
+      ]
+    },
+    {
+      "id": "vue_scoped_static_7",
+      "title": "vue scoped-static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 3.6 vs 2.5.",
+      "after": [
+        "vue_scoped_static"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic",
+      "title": "Verify vue scoped-dynamic delivery and timing",
+      "check": "Verify pinned vue scoped-dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic_0",
+      "title": "vue scoped-dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 0.8 vs .",
+      "after": [
+        "vue_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic_1",
+      "title": "vue scoped-dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 90.3 vs 27.9.",
+      "after": [
+        "vue_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic_2",
+      "title": "vue scoped-dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 50 vs 50.",
+      "after": [
+        "vue_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic_3",
+      "title": "vue scoped-dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "vue_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic_4",
+      "title": "vue scoped-dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "vue_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic_5",
+      "title": "vue scoped-dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 11.1 vs 10.1.",
+      "after": [
+        "vue_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic_6",
+      "title": "vue scoped-dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 10.3 vs 10.3.",
+      "after": [
+        "vue_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "vue_scoped_dynamic_7",
+      "title": "vue scoped-dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.5 vs 4.5.",
+      "after": [
+        "vue_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_static",
+      "title": "Verify tanstack static delivery and timing",
+      "check": "Verify pinned tanstack static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "tanstack_static_0",
+      "title": "tanstack static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 1.4 vs 1.4.",
+      "after": [
+        "tanstack_static"
+      ]
+    },
+    {
+      "id": "tanstack_static_1",
+      "title": "tanstack static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.7 vs 4.7.",
+      "after": [
+        "tanstack_static"
+      ]
+    },
+    {
+      "id": "tanstack_static_2",
+      "title": "tanstack static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 131.1 vs 130.9.",
+      "after": [
+        "tanstack_static"
+      ]
+    },
+    {
+      "id": "tanstack_static_3",
+      "title": "tanstack static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 49.7 vs 49.7.",
+      "after": [
+        "tanstack_static"
+      ]
+    },
+    {
+      "id": "tanstack_static_4",
+      "title": "tanstack static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "tanstack_static"
+      ]
+    },
+    {
+      "id": "tanstack_static_5",
+      "title": "tanstack static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 19.9 vs 18.4.",
+      "after": [
+        "tanstack_static"
+      ]
+    },
+    {
+      "id": "tanstack_static_6",
+      "title": "tanstack static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 13.9 vs 13.9.",
+      "after": [
+        "tanstack_static"
+      ]
+    },
+    {
+      "id": "tanstack_static_7",
+      "title": "tanstack static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 3.8 vs 2.4.",
+      "after": [
+        "tanstack_static"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic",
+      "title": "Verify tanstack dynamic delivery and timing",
+      "check": "Verify pinned tanstack dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic_0",
+      "title": "tanstack dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 1.4 vs .",
+      "after": [
+        "tanstack_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic_1",
+      "title": "tanstack dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 68.5 vs 7.2.",
+      "after": [
+        "tanstack_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic_2",
+      "title": "tanstack dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 126.6 vs 121.8.",
+      "after": [
+        "tanstack_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic_3",
+      "title": "tanstack dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "tanstack_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic_4",
+      "title": "tanstack dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 89.8 vs 0.",
+      "after": [
+        "tanstack_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic_5",
+      "title": "tanstack dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 22.7 vs 17.8.",
+      "after": [
+        "tanstack_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic_6",
+      "title": "tanstack dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 24.7 vs 12.7.",
+      "after": [
+        "tanstack_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_dynamic_7",
+      "title": "tanstack dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 7.6 vs 2.5.",
+      "after": [
+        "tanstack_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static",
+      "title": "Verify tanstack scoped-static delivery and timing",
+      "check": "Verify pinned tanstack scoped-static builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static_0",
+      "title": "tanstack scoped-static Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 1.4 vs .",
+      "after": [
+        "tanstack_scoped_static"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static_1",
+      "title": "tanstack scoped-static Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 8.7 vs 8.7.",
+      "after": [
+        "tanstack_scoped_static"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static_2",
+      "title": "tanstack scoped-static Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 130.6 vs 121.9.",
+      "after": [
+        "tanstack_scoped_static"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static_3",
+      "title": "tanstack scoped-static Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 49.7 vs 0.",
+      "after": [
+        "tanstack_scoped_static"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static_4",
+      "title": "tanstack scoped-static Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "tanstack_scoped_static"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static_5",
+      "title": "tanstack scoped-static Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 36.2 vs 20.3.",
+      "after": [
+        "tanstack_scoped_static"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static_6",
+      "title": "tanstack scoped-static Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 25.9 vs 14.5.",
+      "after": [
+        "tanstack_scoped_static"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_static_7",
+      "title": "tanstack scoped-static Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 4.5 vs 4.5.",
+      "after": [
+        "tanstack_scoped_static"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic",
+      "title": "Verify tanstack scoped-dynamic delivery and timing",
+      "check": "Verify pinned tanstack scoped-dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
+      "after": [
+        "profile"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic_0",
+      "title": "tanstack scoped-dynamic Library KiB",
+      "check": "Verify Library KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline unranked 1.4 vs .",
+      "after": [
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic_1",
+      "title": "tanstack scoped-dynamic Component KiB",
+      "check": "Verify Component KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 98 vs 7.2.",
+      "after": [
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic_2",
+      "title": "tanstack scoped-dynamic Page JS KiB",
+      "check": "Verify Page JS KiB against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 121.2 vs 121.2.",
+      "after": [
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic_3",
+      "title": "tanstack scoped-dynamic Unused locales %",
+      "check": "Verify Unused locales % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic_4",
+      "title": "tanstack scoped-dynamic Other pages %",
+      "check": "Verify Other pages % against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline tie 0 vs 0.",
+      "after": [
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic_5",
+      "title": "tanstack scoped-dynamic Page load ms",
+      "check": "Verify Page load ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline first 19.4 vs 19.4.",
+      "after": [
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic_6",
+      "title": "tanstack scoped-dynamic Hydration ms",
+      "check": "Verify Hydration ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 17 vs 16.",
+      "after": [
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "tanstack_scoped_dynamic_7",
+      "title": "tanstack scoped-dynamic Locale switch ms",
+      "check": "Verify Locale switch ms against all valid peers with unchanged scoring. Require first or tied first, leave actual losses open. For unavailable rankings require verified absence of enough peers. Baseline behind 5.4 vs 2.5.",
+      "after": [
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "public",
+      "title": "Publish measured changes with honest rankings",
+      "check": "Regenerate reports, verify charts, data, timings, attribution and provenance with complete production site checks. Preserve losses and avoid ranking server-only controls.",
+      "after": [
+        "svelte_static",
+        "svelte_dynamic",
+        "react_static",
+        "react_dynamic",
+        "nextjs_static",
+        "nextjs_dynamic",
+        "nextjs_scoped_static",
+        "nextjs_scoped_dynamic",
+        "solid_static",
+        "solid_dynamic",
+        "solid_scoped_static",
+        "solid_scoped_dynamic",
+        "vue_static",
+        "vue_dynamic",
+        "vue_scoped_static",
+        "vue_scoped_dynamic",
+        "tanstack_static",
+        "tanstack_dynamic",
+        "tanstack_scoped_static",
+        "tanstack_scoped_dynamic"
+      ]
+    },
+    {
+      "id": "final_coverage",
+      "title": "Confirm final build coverage across all adapters",
+      "check": "Verify every final comparison uses both shared changes, inspect output, config and constraints, invalidate stale results. Hold all measured mode tasks and public until delivery and runtime both pass.",
+      "after": [
+        "delivery",
+        "runtime",
+        "public"
+      ]
+    }
+  ],
+  "results": {
+    "delivery": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "final_coverage": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_dynamic_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_dynamic_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_static_6": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_static_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_static_6": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_static_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "profile": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "public": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_dynamic_6": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "runtime": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_dynamic_5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_dynamic_5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_dynamic_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_static_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_scoped_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_static_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "solid_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_dynamic_5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_static_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_static_5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "svelte_static_6": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_dynamic_5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_static_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_static_6": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_dynamic": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_dynamic_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_dynamic_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_dynamic_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_static_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_scoped_static_5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_static": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_static_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_static_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_static_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "vue_static_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}
