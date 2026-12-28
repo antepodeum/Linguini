@@ -2993,16 +2993,6 @@
       "blocked": false,
       "retries": 0
     },
-    "svelte_static_5": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
-    "svelte_static_6": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
     "tanstack_dynamic": {
       "result": "pass",
       "blocked": false,
