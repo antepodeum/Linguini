@@ -88,8 +88,14 @@ test('the empty Svelte probe exercises the provider without bundling application
   const files = new Map();
   probes({ host: 'svelte', put: (file, code) => files.set(file, code) }, 'scoped-dynamic');
   const source = files.get('scripts/EmptyComponent.svelte');
-  assert.match(source, /provideLinguini\(\)/);
-  assert.deepEqual([...source.matchAll(/from "([^"]+)"/g)].map(m => m[1]), ['@antepodeum/linguini-svelte']);
+  const router = files.get('scripts/router.ts');
+  const imports = code => [...code.matchAll(/from "([^"]+)"/g)].map(m => m[1]);
+  assert.match(fixture('svelte-page.ts'), /createRouteLinguini\(pathname,/);
+  assert.match(router, /await createRouteLinguini\(path,/);
+  assert.match(source, /provideLinguini\(store\(\)\)/);
+  assert.deepEqual(imports(source), ['@antepodeum/linguini-svelte', './router']);
+  assert.deepEqual(imports(router), ['svelte/store', '@antepodeum/linguini-svelte', '@antepodeum/linguini-web/catalog']);
+  assert.doesNotMatch(router, /import\(|generated\//);
 });
 
 test('unavailable builds keep the same library identities as measured categories', () => {

@@ -39,8 +39,10 @@ prepares the initial catalog before rendering. Subsequent visits reuse prepared
 messages.
 
 Run `pnpm --dir site benchmark svelte-page` for the Svelte equivalent. The
-[router](fixtures/svelte-page.ts) prepares each page’s messages before publishing
-the route. The layout stays mounted during navigation. Each page keeps its own
+[router](fixtures/svelte-page.ts) uses [`createRouteLinguini`](../../packages/svelte/README.md#client-side-routing)
+to prepare each page’s messages before publishing the route. Home stays
+eagerly imported, but its translations load only on a visit to Home.
+The layout stays mounted during navigation. Each page keeps its own
 translations until Svelte replaces it.
 
 The pinned React and Svelte suites have no scoped competitors. These runs

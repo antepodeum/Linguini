@@ -78,11 +78,22 @@ function Example() {`)
 export function probes({host, put, read}, mode) {
   const example = `const catalog = {baseLocale: "en" as const, createLinguini: () => ({ home: "Home" })};`;
   if (host === 'svelte') {
+    put('scripts/router.ts', `import { writable } from "svelte/store";
+import { createRouteLinguini } from "@antepodeum/linguini-svelte";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+const path = writable("en");
+export const catalog = createPageCatalog({
+  baseLocale: "en", sources: { en: async () => ({ default: { home: "Home" } }) },
+});
+export const { store } = await createRouteLinguini(path, {
+  resolve: route => ({ route, locale: "en" as const, catalog }),
+  navigate: (_, locale) => path.set(locale),
+});`);
     put('scripts/EmptyComponent.svelte', `<script lang="ts">
   import { createSvelteLinguini } from "@antepodeum/linguini-svelte";
-  ${example}
+  import { catalog, store } from "./router";
   const { provideLinguini } = createSvelteLinguini(catalog);
-  const current = provideLinguini();
+  const current = provideLinguini(store());
 </script>
 {current.l.home}
 `);

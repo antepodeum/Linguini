@@ -22,6 +22,10 @@ function bind(file, code) {
 }
 
 export async function preparePage({ dir, template, put, sources }) {
+  const tsconfig = JSON.parse(readFileSync(join(template, 'tsconfig.app.json'), 'utf8'));
+  tsconfig.compilerOptions.paths['$lib/*'] = ['./src/lib/*'];
+  tsconfig.compilerOptions.strict = true;
+  put('tsconfig.app.json', JSON.stringify(tsconfig, null, 2) + '\n');
   const catalogs = readCatalogs(join(template, 'locales'));
   const references = new Map([...sources].map(([file, code]) => [file, code.replaceAll('l.main.', 'l.')]));
   // Bloom renders its Svelte 404 outside the layout.
