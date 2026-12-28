@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {createCatalog, createCatalogReader, createLocaleStore, createPageCatalog} from '../dist/catalog.js';
+import {createCatalog, createCatalogReader, createLayoutCatalog, createLocaleStore, createPageCatalog} from '../dist/catalog.js';
 
 test('a generated page exposes its own locales and only loads the selected namespace', async () => {
   const calls = [];
@@ -109,4 +109,48 @@ test('returning to the current locale cancels an older import', async () => {
   resolve({locale: 'fr'});
   assert.equal(await slow, 'en');
   assert.equal(store.getSnapshot().l.locale, 'en');
+});
+
+test('layout components load together and publish only a completely prepared locale', async () => {
+  const calls = [];
+  let resolveFooter;
+  const footer = new Promise(resolve => { resolveFooter = resolve; });
+  const layout = createLayoutCatalog({ baseLocale: 'en', locales: ['en', 'fr'] });
+  const title = layout.include({ baseLocale: 'en', sources: {
+    en: async () => ({ default: { text: 'Home' } }),
+    fr: async () => { calls.push('title'); return { default: { text: 'Accueil' } }; },
+  } });
+  let offline = true;
+  const links = layout.include({ baseLocale: 'en', sources: {
+    en: async () => ({ default: { text: 'About' } }),
+    fr: async () => {
+      calls.push('links');
+      if (offline) throw Error('offline');
+      return footer;
+    },
+  } });
+
+  await layout.prepareLinguini('en');
+  assert.deepEqual(calls, []);
+  assert.throws(() => layout.include({}), /before preparing/);
+  const store = createLocaleStore(layout);
+  const other = createLocaleStore(layout);
+  const render = ({ locale }) => [title(locale).text, links(locale).text];
+  const updates = [];
+  store.subscribe(() => updates.push(render(store.getSnapshot())));
+  await assert.rejects(store.setLocale('de'), RangeError);
+  await assert.rejects(store.setLocale('fr'), /offline/);
+  assert.deepEqual(calls, ['title', 'links']);
+  offline = false;
+  const pending = store.setLocale('fr');
+  assert.equal(layout.prepareLinguini('fr'), layout.prepareLinguini('fr'));
+  assert.deepEqual(render(store.getSnapshot()), ['Home', 'About']);
+  assert.deepEqual(updates, []);
+  resolveFooter({ default: { text: 'À propos' } });
+  await pending;
+  assert.deepEqual(updates, [['Accueil', 'À propos']]);
+  assert.deepEqual(render(other.getSnapshot()), ['Home', 'About']);
+  await store.setLocale('en');
+  await store.setLocale('fr');
+  assert.deepEqual(calls, ['title', 'links', 'links']);
 });

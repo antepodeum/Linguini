@@ -51,6 +51,42 @@ directly. Keep the namespace if it has a function called `then`, which JavaScrip
 would treat as a promise callback. Use `createCatalog(baseLocale, sources)`
 for custom loaders, including pages that compose several namespaces.
 
+## Preparing the layout
+
+For components that always render together, create one layout per application
+entry and call `include` in each statically imported component module.
+
+```ts
+// layout.ts
+import { createLayoutCatalog } from "@antepodeum/linguini-web/catalog";
+import { baseLocale, locales } from "./generated/locale.js";
+
+export const layout = createLayoutCatalog({ baseLocale, locales });
+```
+
+```ts
+// header.ts
+import { layout } from "./layout.js";
+import page from "./generated/catalogs/header.js";
+
+export const header = layout.include(page);
+```
+
+```ts
+// app.ts
+import { createLocaleStore } from "@antepodeum/linguini-web/catalog";
+import { header } from "./header.js";
+import { layout } from "./layout.js";
+
+await layout.prepareLinguini("en");
+const store = createLocaleStore(layout, "en");
+console.log(header(store.getSnapshot().locale).header.title);
+```
+
+The first preparation fixes the set of components. A locale switch loads all
+their namespaces in parallel before updating the store. Read each namespace
+through its component accessor. Keep lazy routes on separate page catalogs.
+
 ## Loading related namespaces together
 
 If a page always renders the same set of components, you can group their

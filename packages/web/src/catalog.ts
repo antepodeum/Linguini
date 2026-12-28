@@ -103,6 +103,28 @@ export function createCatalogReader<Locale extends string, Messages>(source: Rou
     : source.createLinguini(locale)).read;
 }
 
+/** Prepare statically mounted components in parallel before publishing a locale. */
+export function createLayoutCatalog<Locale extends string>(
+  { baseLocale, locales }: { baseLocale: NoInfer<Locale>; locales: readonly Locale[] },
+) {
+  const loaders: Array<(locale: Locale) => Promise<unknown>> = [];
+  let sealed = false;
+  const supported = Object.fromEntries(locales.map(locale => [locale, true])) as Record<Locale, true>;
+  const catalog = cachedCatalog(baseLocale, supported, async locale => {
+    sealed = true;
+    await Promise.all(loaders.map(load => load(locale)));
+  });
+
+  function include<Messages extends object>(page: PageModules<Locale, Messages>) {
+    if (sealed) throw new Error("Include layout catalogs before preparing the first locale");
+    const component = createPageCatalog(page);
+    loaders.push(component.prepareLinguini);
+    return component.createLinguini;
+  }
+
+  return { ...catalog, include };
+}
+
 /** Share only compiled modules. Create a separate store per request or mounted tree. */
 export function createCatalog<Locale extends string, Messages extends object>(
   baseLocale: NoInfer<Locale>,
