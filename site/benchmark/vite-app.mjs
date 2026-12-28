@@ -72,7 +72,8 @@ import { LinguiniProvider } from "./bindings";
       .replace('createRoot(document', 'const store = await pageStore(location.pathname);\ncreateRoot(document')
       .replace('<App />', '<LinguiniProvider store={store}><App /></LinguiniProvider>'));
   } else {
-    put('src/route-provider.tsx', fixture('solid-page.tsx'));
+    const provider = fixture('solid-page.tsx');
+    put('src/route-provider.tsx', mode === 'component' ? provider.replaceAll('pageStore', 'routeStore') : provider);
     put('src/App.tsx', 'import { RouteProvider } from "./route-provider";\n' +
       read('src/App.tsx').replace('<Router>', '<Router root={RouteProvider}>'));
   }
@@ -89,7 +90,7 @@ export function linkVite(app, keys, mode) {
   } else {
     const bindings = fixture('bindings.ts').replaceAll('HOST', title)
       .replace('ADAPTER', host).replace('PROVIDER', host === 'vue' ? 'provideLinguini' : 'LinguiniProvider');
-    put('src/bindings.ts', (host === 'react' || host === 'vue') && mode === 'component'
+    put('src/bindings.ts', mode === 'component'
       ? 'import { createPageSession } from "@antepodeum/linguini-web/catalog";\n' +
         bindings.replace('pageCatalog()', 'createPageSession(pageCatalog())')
       : bindings);

@@ -44,13 +44,16 @@ export default function EmptyComponent() {
   }
   const source = read(file);
   if (host === 'solid') {
-    const probe = source.replace(/const catalog = .*;/, layout).replace('function Example() {', `import { createResource, Show } from "solid-js";
-import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+    const probe = source.replace(/const catalog = .*;/, layout)
+      .replace('createSolidLinguini(catalog)', 'createSolidLinguini(createPageSession(catalog))')
+      .replace('function Example() {', `import { Show } from "solid-js";
+import { createPageResource } from "@antepodeum/linguini-solid";
+import { createPageCatalog, createPageSession } from "@antepodeum/linguini-web/catalog";
 const page = createPageCatalog(${page});
 function Example() {`)
-      .replace('return <>{current().l.home}</>;', `const [messages] = createResource(() => current().locale, page.prepareLinguini);
+      .replace('return <>{current().l.home}</>;', `const messages = createPageResource(current, page);
   return <>{title(current().locale).home}<Show when={messages()} keyed>{ready => ready.home}</Show></>;`);
-    assert.match(probe, /page\.prepareLinguini/);
+    assert.match(probe, /createPageResource\(current, page\)/);
     put(file, probe);
     return;
   }

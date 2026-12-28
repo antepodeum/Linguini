@@ -115,7 +115,7 @@ documents in all four modes across ten languages after measurement.
 In **Dynamic** mode, the Vite apps for React, Vue and
 Solid prepare the layout before rendering. Lazy components load their own
 namespaces through a mounted React hook, Vue setup or a Solid resource.
-React and Vue also prepare the visible namespaces on a language switch.
+All three prepare the visible namespaces alongside the layout on a language switch.
 With **Per page** selected, components on a route share a catalog.
 
 The Svelte application imports

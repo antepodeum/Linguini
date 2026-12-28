@@ -246,7 +246,10 @@ export default function Example() {
       assert.match(footer, vite ? /pageCatalog\(\)\.include/ : /createPageHook/);
       const store = target === 'tanstack-start-react' ? 'page-store' : 'client';
       assert.doesNotMatch(files.get(bindings + store + '.ts'), /catalogs\/|messages-|import\(/);
-      if (host === 'solid') assert.match(header, /createResource\(\(\) => current\(\)\.locale, catalog.prepareLinguini\)/);
+      if (host === 'solid') {
+        assert.match(header, /createPageResource\(useLinguini\(\), catalog\)/);
+        assert.ok(files.get('src/client.ts').includes('value?.route === route ? value.session : undefined'));
+      }
       if (host === 'vue') assert.match(header, /await catalog.prepareLinguini\(locale\)/);
     }
   }
@@ -271,6 +274,7 @@ test('Vite library probes include both layout preparation and the lazy reader', 
     assert.match(source, /catalog\.include\(/);
     assert.match(source, /await catalog\.prepareLinguini/);
     assert.match(source, host === 'react' ? /createMountedPageHook/ : /createPageCatalog/);
+    if (host === 'solid') assert.ok(source.includes('createPageResource(current, page)'));
     assert.doesNotMatch(source, /generated\//);
   }
 });

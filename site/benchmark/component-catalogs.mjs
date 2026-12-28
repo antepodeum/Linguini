@@ -9,10 +9,10 @@ import { fixture } from './vite-app.mjs';
 function solidConsumer(code, name) {
   const match = /export default function (\w+)\(\) \{\n  const current = useLinguini\(\);/.exec(code);
   assert.ok(match, name);
-  return code.replace(match[0], `import { createResource, Show as WhenReady } from "solid-js";
+  return code.replace(match[0], `import { Show as WhenReady } from "solid-js";
+import { createPageResource } from "@antepodeum/linguini-solid";
 export default function ${match[1]}() {
-  const current = useLinguini();
-  const [messages] = createResource(() => current().locale, catalog.prepareLinguini);
+  const messages = createPageResource(useLinguini(), catalog);
   return <WhenReady when={messages()} keyed>{render}</WhenReady>;
 }
 
@@ -23,11 +23,9 @@ function render(messages: Awaited<ReturnType<typeof catalog.prepareLinguini>>) {
 
 function layoutClient(target) {
   const layout = fixture('layout.ts');
-  const vue = target === 'vite-vue';
-  const store = fixture(vue ? 'vue-store.ts' : 'layout-store.ts');
-  if (target === 'vite-solid') return layout + '\n' + store;
-  return layout.replace('import { createLocaleStore,', 'import { createPageSession, createLocaleStore,') +
-    '\n' + (vue ? store : store.replace('createLocaleStore(source, locale)', 'createLocaleStore(createPageSession(source), locale)'));
+  const store = fixture(target === 'vite-react' ? 'layout-store.ts' : 'route-store.ts');
+  const route = target === 'vite-solid' ? '\n' + fixture('solid-store.ts') : '';
+  return layout + '\n' + store + route;
 }
 
 // Keep each dictionary on the same import edge as the component that renders it.
