@@ -67,6 +67,39 @@ intact so Svelte tracks reads when the language changes.
 <button onclick={() => current.setLocale("fr")}>Français</button>
 ```
 
+## Client-side routing
+
+If your router exposes a Svelte store, `createRouteLinguini` can load a
+page's translations independently of when its component is imported.
+Return the same catalog instance for each visit to a page. Include any
+shared layout messages in that catalog.
+
+```ts
+import { createRouteLinguini } from "@antepodeum/linguini-svelte";
+import { pathname, navigate, match, localizedPath } from "./router";
+import { catalogs } from "./catalogs";
+
+export const router = await createRouteLinguini(pathname, {
+  resolve(path) {
+    const route = match(path);
+    return { route, locale: route.locale, catalog: catalogs[route.page] };
+  },
+  navigate(path, locale) {
+    navigate(localizedPath(path, locale));
+  },
+});
+```
+
+Render from the `router.route` store. In the layout, call
+`provideLinguini(router.store("layout"))`. In each page, call
+`provideLinguini(router.store())`. The layout follows the active route
+while an outgoing page keeps its own messages until it unmounts. Return
+`layout: false` for routes that render outside the layout.
+
+The initial load rejects on failure. For later failures, use the
+`onError(error, path)` option to show a retry action that calls
+`router.retry()`. Call `router.destroy()` when disposing the router.
+
 ## Locale state
 
 Message-provider `setLocale` ignores earlier changes that finish late. The optional third
