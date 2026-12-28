@@ -138,8 +138,14 @@ including lazy imports. **Page** counts the JavaScript the browser actually
 requests. A shared loader that references every route can increase the first
 measurement even when the browser fetches only one route.
 
-[The probes](measure.sh) visit ten routes in English and French. Each timing
-probe runs 15 iterations per language, with a fresh base run before each
+[The probes](measure.sh) visit ten routes in English and French. The
+[Vite delivery check](check-locales.mjs) matches downloaded scripts to their
+source modules across all ten languages. It can distinguish identical text
+in separate catalogs, including Bloom’s English and Korean fixtures.
+Dynamic builds must deliver only the requested language. Static Vite builds
+must include all ten. The chart uses Bloom’s two-language phrase counts.
+
+Each timing probe runs 15 iterations per language, with a fresh base run before each
 library. The [component probe](component-probe.mjs) uses Rolldown’s comment
 ranges to preserve strings such as React Router’s `"/*"` path. Bloom’s original
 comment removal truncated that string and dropped four component builds.

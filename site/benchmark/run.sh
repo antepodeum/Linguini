@@ -46,6 +46,9 @@ compare() {
   else
     node prepare-host.mjs "$framework"
   fi
+  if [[ $framework == vite-* ]]; then
+    node check-locales.mjs "$host" --record
+  fi
   node --input-type=module -e '
   import { applications } from "./hosts.mjs";
   for (const app of applications(process.argv[1])) console.log(app.path, app.name);
@@ -67,6 +70,8 @@ else
   compare
   if [[ $host == nextjs || $host == tanstack ]]; then
     node ssr/check-documents.mjs "$host"
+  else
+    node check-locales.mjs "$host"
   fi
   node report.mjs "$host" > "$BLOOM/$host.json"
 fi
