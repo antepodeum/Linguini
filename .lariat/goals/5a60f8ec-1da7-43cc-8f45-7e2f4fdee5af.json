@@ -348,11 +348,6 @@
       "blocked": true,
       "retries": 0
     },
-    "metric5": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
     "metric6": {
       "result": null,
       "blocked": true,
