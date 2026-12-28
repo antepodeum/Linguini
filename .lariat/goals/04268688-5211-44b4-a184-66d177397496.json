@@ -2963,6 +2963,11 @@
       "blocked": false,
       "retries": 0
     },
+    "svelte_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "svelte_static": {
       "result": "pass",
       "blocked": false,
