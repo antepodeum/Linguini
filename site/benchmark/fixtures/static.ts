@@ -1,7 +1,7 @@
 import { createLocaleStore } from "@antepodeum/linguini-web/catalog";
 import { baseLocale, isLocale, locales, type Locale } from "../generated/locale.js";
 
-// The provider owns the locale. The components import their own static messages.
+// The provider owns the locale. The components import their own messages.
 const source = {
   baseLocale,
   locales,

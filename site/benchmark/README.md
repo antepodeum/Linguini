@@ -87,12 +87,18 @@ component boundaries and check the compiled translations against the catalog
 text.
 
 **Static** makes every language available when its component loads. Svelte
-selects messages through the Vite plugin. The [other static integrations](static-components.mjs)
+selects messages through the Vite plugin. The [other static integrations](component-catalogs.mjs)
 import a generated namespace per component. With **Per page** selected, components
 on a route share its namespace. Layout components keep their own messages.
 
-**Dynamic** loads the selected language on demand. With **Per page** selected,
-it also limits the catalog to the current route. The Svelte application imports
+**Dynamic** loads the selected language on demand. Next.js and TanStack Start
+use `createPageHook` for component catalogs. The Vite apps for React, Vue and
+Solid prepare the layout before rendering. Lazy components load their own
+namespaces through a mounted React hook, Vue setup or a Solid resource.
+React and Vue also prepare the visible namespaces on a language switch.
+With **Per page** selected, components on a route share a catalog.
+
+The Svelte application imports
 Home eagerly, so its text can count toward other pages on other routes.
 The dynamic Svelte fixture preloads the URL language for eager components.
 The inline hint adds HTML bytes, which the Page metric excludes. Compare
@@ -172,6 +178,10 @@ For **Other pages**, two bundles can contain the same unrelated text and score
 differently. On the French contact route, Bloom matched 17 Home phrases in both
 Svelte bundles. It matched one contact phrase for Linguini and two for Intlayer,
 so the shares were 17/18 (94.4%) and 17/19 (89.5%).
+
+**Page load** measures the browser’s load event. A dynamic import can start
+after that event, so a localized page can record a shorter load time than the
+base app even when the translated heading appears later.
 
 **Hydration** ends at the application's mount marker. A component can mount
 while its translations are still loading. **Locale switch** ends when

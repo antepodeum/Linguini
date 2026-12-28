@@ -1,21 +1,19 @@
 import assert from 'node:assert/strict';
 import { linkRouterComponents } from './router-components.mjs';
 
-export function linkTanStack(app, keys, mode) {
-  const sources = linkRouterComponents(app, keys, mode, 'tanstack');
+export function linkTanStack(app, keys) {
+  const sources = linkRouterComponents(app, keys, 'tanstack');
   const { read, put } = app;
   const root = 'src/routes/__root.tsx';
   const code = read(root)
-    .replace(/import \{ setLocale \}[^]*?paraglide\/messages";/, `import { useLocation } from "@tanstack/react-router";
-import { LinguiniProvider, useLinguini } from "../bindings";
-import { pageCatalog } from "../page-store";
-import { pageKey } from "../messages";`)
+    .replace(/import \{ setLocale \}[^]*?paraglide\/messages";/, `import { LinguiniProvider, useLinguini } from "../bindings";
+import { pageCatalog } from "../page-store";`)
     .replace('notFoundComponent: () => {', `notFoundComponent: function NotFound() {
-    const { l } = useLinguini${mode.startsWith('scoped-') ? '<"not_found">' : ''}();`)
+    const { l } = useLinguini();`)
     .replace('m["route.oopsPageNotFound"]()', 'l.route_oops_page_not_found')
     .replace('m["route.returnToHome"]()', 'l.route_return_to_home')
     .replace(/  \/\/ Set the language tag[^]*?setLocale.*\n/,
-      '  const source = pageCatalog(pageKey(useLocation().pathname));\n')
+      '  const source = pageCatalog();\n')
     .replace('          <Header />', '        <LinguiniProvider source={source}>\n          <Header />')
     .replace('          <Footer />', '          <Footer />\n        </LinguiniProvider>');
   assert.doesNotMatch(code, /paraglide|\bm\["/i);

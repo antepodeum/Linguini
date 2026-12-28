@@ -6,8 +6,9 @@ import { compare, reports } from '../src/lib/benchmarks/report.ts';
 import { checkSamples } from '../benchmark/samples.mjs';
 import { pages } from '../benchmark/catalog.mjs';
 import { libraryId, modesFor } from '../benchmark/hosts.mjs';
-import { probes } from '../benchmark/probes.mjs';
-import { staticComponents } from '../benchmark/static-components.mjs';
+import { includePageReader, probes } from '../benchmark/probes.mjs';
+import { fixture } from '../benchmark/vite-app.mjs';
+import { componentCatalogs } from '../benchmark/component-catalogs.mjs';
 
 const initial = { host: 'svelte', commit: 'abc', rows: [] };
 
@@ -168,9 +169,9 @@ const current = useLinguini();
 const locale = current().locale;
 const text = () => current().${message};`]));
   for (const scoped of [false, true]) {
-    const files = new Map([['src/bindings.ts', 'const client = pageCatalog(pageKey("/en"));']]);
+    const files = new Map([['src/bindings.ts', fixture('bindings.ts')]]);
     const app = { host: 'solid', read: path => files.get(path), put: (path, code) => files.set(path, code) };
-    const groups = staticComponents(app, ['title', 'grid', 'staff', 'footer'], sources, 'vite-solid', scoped);
+    const groups = componentCatalogs(app, ['title', 'grid', 'staff', 'footer'], sources, 'vite-solid', scoped);
     const header = files.get('src/components/pages/about/AboutHeader.tsx');
     const group = scoped ? 'about' : 'about_header';
     assert.deepEqual(groups[group], scoped ? ['title', 'grid'] : ['title']);
@@ -181,5 +182,63 @@ const text = () => current().${message};`]));
     for (const file of ['src/bindings.ts', 'src/client.ts', 'src/messages.ts']) {
       assert.doesNotMatch(files.get(file), /pageKey|catalogs\/|import\(/);
     }
+  }
+});
+
+test('dynamic components own their import edges and share only scoped page readers', () => {
+  for (const target of ['vite-react', 'vite-vue', 'vite-solid', 'nextjs', 'tanstack-start-react']) {
+    const vite = target.startsWith('vite-');
+    const host = target.slice(5);
+    const react = !vite || host === 'react';
+    const extension = host === 'vue' ? '.vue' : '.tsx';
+    const base = target === 'nextjs' ? '' : 'src/';
+    const bindings = target === 'nextjs' ? 'i18n/' : base;
+    const files = new Map();
+    const app = { host, read: path => files.get(path), put: (path, code) => files.set(path, code) };
+    const sources = new Map([
+      ['pages/about/AboutHeader', 'title'], ['pages/about/AboutGrid', 'grid'],
+      ['pages/team/Team', 'staff'], ['Footer', 'footer'],
+    ].map(([file, message]) => {
+      const field = react ? 'l' : host === 'vue' ? 'current.l' : 'current().l';
+      return ['components/' + file + extension, `import { useLinguini } from "./bindings";
+export default function Example() {
+  const ${react ? '{ l }' : 'current'} = useLinguini();
+  return ${field}.${message};
+}`];
+    }));
+    for (const scoped of [false, true]) {
+      files.clear();
+      const groups = componentCatalogs(app, ['title', 'grid', 'staff', 'footer'], sources, target, scoped, true);
+      const group = scoped ? 'about' : 'about_header';
+      assert.deepEqual(groups[group], scoped ? ['title', 'grid'] : ['title']);
+      const header = files.get(base + 'components/pages/about/AboutHeader' + extension);
+      assert.ok(header.includes('messages-' + group));
+      assert.doesNotMatch(header, /\.l\.|\bteam\b|\.static\.js/);
+      const reader = files.get(bindings + 'messages-' + group + '.ts');
+      assert.ok(reader.includes('generated/catalogs/' + group + '.js'));
+      assert.match(reader, target === 'vite-react' ? /createMountedPageHook/ : react ? /createPageHook/ : /createPageCatalog/);
+      assert.equal(files.has(bindings + 'messages-about_grid.ts'), !scoped);
+      const footer = files.get(bindings + 'messages-footer.ts');
+      assert.match(footer, vite ? /pageCatalog\(\)\.include/ : /createPageHook/);
+      const store = target === 'tanstack-start-react' ? 'page-store' : 'client';
+      assert.doesNotMatch(files.get(bindings + store + '.ts'), /catalogs\/|messages-|import\(/);
+      if (host === 'solid') assert.match(header, /createResource\(\(\) => current\(\)\.locale, catalog.prepareLinguini\)/);
+      if (host === 'vue') assert.match(header, /await catalog.prepareLinguini\(locale\)/);
+    }
+  }
+});
+
+test('Vite library probes include both layout preparation and the lazy reader', () => {
+  for (const host of ['solid', 'vue', 'react']) {
+    const files = new Map();
+    const app = { host, read: path => files.get(path) ?? '', put: (path, code) => files.set(path, code) };
+    probes(app, 'dynamic');
+    includePageReader(app);
+    const source = files.get('scripts/EmptyComponent.' + (host === 'vue' ? 'vue' : 'tsx'));
+    assert.match(source, /createLayoutCatalog/);
+    assert.match(source, /catalog\.include\(/);
+    assert.match(source, /await catalog\.prepareLinguini/);
+    assert.match(source, host === 'react' ? /createMountedPageHook/ : /createPageCatalog/);
+    assert.doesNotMatch(source, /generated\//);
   }
 });

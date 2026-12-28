@@ -1,5 +1,69 @@
+import assert from 'node:assert/strict';
+
+// Count the same lazy catalog reader in the library probe as in the components.
+export function includePageReader({ host, read, put }) {
+  const file = 'scripts/EmptyComponent.tsx';
+  const page = `{
+  baseLocale: "en",
+  sources: { en: async () => ({ default: { home: "Home" } }) },
+}`;
+  const layout = `import { createLayoutCatalog } from "@antepodeum/linguini-web/catalog";
+const catalog = createLayoutCatalog({ baseLocale: "en", locales: ["en"] as const });
+const title = catalog.include(${page});
+await catalog.prepareLinguini("en");`;
+  if (host === 'vue') {
+    put('scripts/EmptyComponent.vue', `<script setup lang="ts">
+import { onScopeDispose } from "vue";
+import { createVueLinguini } from "@antepodeum/linguini-vue";
+import { createPageCatalog, createPageSession } from "@antepodeum/linguini-web/catalog";
+${layout}
+const { provideLinguini } = createVueLinguini(createPageSession(catalog));
+const current = provideLinguini();
+const page = createPageCatalog(${page});
+onScopeDispose(current.value.l.mount(page.prepareLinguini));
+const messages = await page.prepareLinguini(current.value.locale);
+</script>
+<template>{{ title(current.locale).home }}{{ messages.home }}</template>`);
+    return;
+  }
+  if (host === 'react') {
+    put(file, `import { createReactLinguini } from "@antepodeum/linguini-react";
+import { createMountedPageHook } from "@antepodeum/linguini-react/router";
+import { createPageSession } from "@antepodeum/linguini-web/catalog";
+${layout}
+const { LinguiniProvider, useLinguini } = createReactLinguini(createPageSession(catalog));
+const useMessages = createMountedPageHook(${page});
+function Example() {
+  const current = useLinguini();
+  return <>{title(current.locale).home}{useMessages(current).home}</>;
+}
+export default function EmptyComponent() {
+  return <LinguiniProvider><Example /></LinguiniProvider>;
+}`);
+    return;
+  }
+  const source = read(file);
+  if (host === 'solid') {
+    const probe = source.replace(/const catalog = .*;/, layout).replace('function Example() {', `import { createResource, Show } from "solid-js";
+import { createPageCatalog } from "@antepodeum/linguini-web/catalog";
+const page = createPageCatalog(${page});
+function Example() {`)
+      .replace('return <>{current().l.home}</>;', `const [messages] = createResource(() => current().locale, page.prepareLinguini);
+  return <>{title(current().locale).home}<Show when={messages()} keyed>{ready => ready.home}</Show></>;`);
+    assert.match(probe, /page\.prepareLinguini/);
+    put(file, probe);
+    return;
+  }
+  const probe = source.replace('function Example() {', `import { createPageHook } from "@antepodeum/linguini-react/router";
+const useMessages = createPageHook(${page});
+function Example() {`)
+    .replace('useLinguini().l.home', 'useMessages(useLinguini().locale).home');
+  assert.match(probe, /useMessages\(.*\.locale\)/);
+  put(file, probe);
+}
+
 export function probes({host, put, read}, mode) {
-  const example = `const catalog = {baseLocale: "en", createLinguini: () => ({ home: "Home" })};`;
+  const example = `const catalog = {baseLocale: "en" as const, createLinguini: () => ({ home: "Home" })};`;
   if (host === 'svelte') {
     put('scripts/EmptyComponent.svelte', `<script lang="ts">
   import { createSvelteLinguini } from "@antepodeum/linguini-svelte";

@@ -29,19 +29,26 @@ function layout(code, host) {
 
 function wireRouter({ host, put, read }, mode) {
   if (host === 'vue') {
+    const resolve = mode === 'component'
+      ? `router.beforeResolve(async (to, from) => {
+  const samePage = to.matched.at(-1) === from.matched.at(-1);
+  to.meta.i18n = await pageStore(to.path, samePage ? from.meta.i18n?.session : undefined);
+});`
+      : `router.beforeResolve(async to => {
+  to.meta.i18n = await pageStore(to.path);
+});`;
     put('src/router/index.ts', 'import { pageStore } from "../client";\n' +
       'declare module "vue-router" { interface RouteMeta { i18n: Awaited<ReturnType<typeof pageStore>> } }\n' +
-      read('src/router/index.ts').replace('export default router;', `router.beforeResolve(async to => {
-  to.meta.i18n = await pageStore(to.path);
-});
-export default router;`));
+      read('src/router/index.ts').replace('export default router;', resolve + '\nexport default router;'));
     put('src/App.vue', `<script setup lang="ts">
 import { useRoute } from "vue-router";
 import { provideLinguini } from "./bindings";
 const route = useRoute();
 provideLinguini(() => route.meta.i18n);
 </script>
-` + read('src/App.vue'));
+` + (mode === 'component'
+      ? read('src/App.vue').replace('<router-view />', '<Suspense><router-view /></Suspense>')
+      : read('src/App.vue')));
     put('src/main.ts', read('src/main.ts').replace('createApp(App).use(router).mount("#app");',
       'const app = createApp(App).use(router);\nawait router.isReady();\napp.mount("#app");'));
   } else if (host === 'react' && mode === 'scoped-dynamic') {
@@ -66,13 +73,18 @@ import { LinguiniProvider } from "./bindings";
 export function linkVite(app, keys, mode) {
   const {dir, host, put, read} = app;
   const title = host[0].toUpperCase() + host.slice(1);
-  put('src/client.ts', fixture('client.ts'));
   const scopedReact = host === 'react' && mode === 'scoped-dynamic';
-  if (!scopedReact) {
-    put('src/bindings.ts', fixture('bindings.ts').replaceAll('HOST', title)
-      .replace('ADAPTER', host).replace('PROVIDER', host === 'vue' ? 'provideLinguini' : 'LinguiniProvider'));
+  if (scopedReact) {
+    put('src/client.ts', fixture('client.ts'));
+  } else {
+    const bindings = fixture('bindings.ts').replaceAll('HOST', title)
+      .replace('ADAPTER', host).replace('PROVIDER', host === 'vue' ? 'provideLinguini' : 'LinguiniProvider');
+    put('src/bindings.ts', (host === 'react' || host === 'vue') && mode === 'component'
+      ? 'import { createPageSession } from "@antepodeum/linguini-web/catalog";\n' +
+        bindings.replace('pageCatalog()', 'createPageSession(pageCatalog())')
+      : bindings);
   }
-  if (mode === 'scoped-dynamic') put('src/scope.ts', fixture('scope.ts'));
+  if (scopedReact) put('src/scope.ts', fixture('scope.ts'));
   const sources = new Map();
   for (const file of readdirSync(join(dir, 'src'), { recursive: true })) {
     if (!/\.(tsx|vue)$/.test(file)) continue;
@@ -92,16 +104,14 @@ export function linkVite(app, keys, mode) {
         .replace(/  const handleLocaleChange[^]*?\n  \};\n/, '')
         .replace('handleLocaleChange(e.target.value)', 'setLocale(e.target.value as typeof locale)');
     }
-    if (mode === 'scoped-dynamic' && code.includes('useLinguini()')) {
+    if (scopedReact && code.includes('useLinguini()')) {
       const page = file.startsWith('components/MockBanner.') ? 'banner'
         : file.startsWith('pages/NotFound.') ? 'not_found' : file.match(/^components\/pages\/(\w+)\//)?.[1];
       if (page) {
         const scope = `{ l: Scope["${page}"] }`;
-        const state = host === 'solid' ? `(() => ${scope})`
-          : host === 'vue' ? `import("vue").ShallowRef<${scope}>` : scope;
         code = code.replace(/import \{ useLinguini \} from "(.*)bindings";/,
           '$&\nimport type { Scope } from "$1scope";')
-          .replace('useLinguini();', `useLinguini() as ${state} & ReturnType<typeof useLinguini>;`);
+          .replace('useLinguini();', `useLinguini() as ${scope} & ReturnType<typeof useLinguini>;`);
       }
     }
     assert.doesNotMatch(code, /paraglide|\bm\["|\bm\.\w+\(/i, file);

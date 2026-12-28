@@ -1,7 +1,7 @@
-import { staticComponents } from './static-components.mjs';
+import { componentCatalogs } from './component-catalogs.mjs';
 import { linkTanStack } from './tanstack-app.mjs';
 import { linkNext } from './next-app.mjs';
-import { probes } from './probes.mjs';
+import { includePageReader, probes } from './probes.mjs';
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -70,16 +70,19 @@ export async function prepareHost(target, modes = modesFor(target.replace(/^vite
     const app = copyApp(framework, mode, template, adapters);
     const catalogs = readCatalogs(join(app.template, adapters.includes('react') ? 'messages' : 'locales'));
     const eager = mode === 'static' || mode === 'scoped-static';
-    const sources = link(app, catalogs.keys, eager ? 'static' : mode);
-    const groups = eager ? staticComponents(app, catalogs.keys, sources, target, mode === 'scoped-static')
-      : mode.startsWith('scoped-') ? scopeKeys(catalogs.keys, sources) : {main: catalogs.keys};
+    const route = target === 'react-page';
+    const sources = link(app, catalogs.keys, route ? mode : eager ? 'static' : 'component');
+    const groups = route
+      ? scopeKeys(catalogs.keys, sources)
+      : componentCatalogs(app, catalogs.keys, sources, target, mode.startsWith('scoped-'), !eager);
     await compileCatalogs(app.dir, catalogs, groups);
-    if (!eager) {
+    if (route) {
       for (const [path, code] of catalogSource(Object.keys(catalogs.inputs), Object.keys(groups), mode)) {
-        app.put((link === linkNext ? 'i18n/' : 'src/') + path, code);
+        app.put('src/' + path, code);
       }
     }
     if (link === linkVite) probes(app, mode);
+    if (!route && !eager) includePageReader(app);
     console.log(framework, mode, Object.values(groups).map(keys => keys.length));
   }
 }

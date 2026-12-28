@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fixture } from './vite-app.mjs';
 import { linkComponent } from './vite-components.mjs';
 
-export function linkRouterComponents({dir, put, read}, keys, mode, router) {
+export function linkRouterComponents({dir, put, read}, keys, router) {
   const next = router === 'next';
   const base = next ? '' : 'src/';
   const module = next ? 'i18n/' : '';
@@ -13,7 +13,6 @@ export function linkRouterComponents({dir, put, read}, keys, mode, router) {
     .replace('linguini-ROUTER', next ? 'linguini-next/client' : 'linguini-tanstack-start');
   // TanStack Start reserves src/client.ts for the hydration entry.
   const store = next ? 'client' : 'page-store';
-  put(base + module + store + '.ts', fixture('client.ts'));
   put(base + module + 'bindings.ts', render('router.ts').replace('./client', './' + store));
   put('scripts/EmptyComponent.tsx', render('router-empty.tsx'));
   put('scripts/LibWrapper.tsx', 'export default function Wrapper({children}: {children: React.ReactNode}) {return <>{children}</>}');
@@ -32,10 +31,6 @@ import { locales, type Locale } from "../${module}messages";`)
         .replace('handleLocaleChange(e.target.value)', 'setLocale(e.target.value as Locale)');
     } else {
       code = linkComponent(code, 'react', keys).replace('/bindings"', '/' + module + 'bindings"');
-      const scope = file === 'MockBanner.tsx' ? 'banner' : file.match(/^pages\/(\w+)\//)?.[1];
-      if (mode.startsWith('scoped-') && scope) {
-        code = code.replace('useLinguini()', 'useLinguini<"' + scope + '">()');
-      }
     }
     assert.doesNotMatch(code, /paraglide|\bm\["/, file);
     put(base + filename, code);
