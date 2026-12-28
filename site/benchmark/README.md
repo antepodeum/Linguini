@@ -136,6 +136,10 @@ comparison when the framework has one. Svelte and React have two unscoped
 comparisons each. The site includes the Svelte report in the server response
 and fetches other reports on first selection.
 
+The dates span the first and last browser measurements in the comparison (UTC).
+Libraries can be measured on different days. Each timing probe has its own
+paired base run, so the standalone base bar can differ from that control.
+
 Each bar shows the reported value and the observed range when it varies.
 A trophy marks the lowest displayed value among applications that passed
 the content checks. Ties share the marker. At least two valid readings are

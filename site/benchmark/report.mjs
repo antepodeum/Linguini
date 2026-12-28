@@ -37,11 +37,17 @@ const inventory = applications(host);
 const [framework, runtime] = hosts[host];
 const summaries = summarize(host, new Set(inventory.map(app => app.mode)));
 const base = inventory[0].name;
-const { packages, environment, timestamp } = read('results/' + base + '/rendering-en.json');
+const { packages, environment } = read('results/' + base + '/rendering-en.json');
 const { browserVersion: chromium } = environment;
 const componentCount = summaries.get(base).data.components.count;
 assert.ok(componentCount && chromium && packages[runtime]);
 const exists = file => existsSync(join(process.env.BLOOM, file));
+const dates = new Set();
+function readSample(file) {
+  const sample = read(file);
+  if (sample.timestamp) dates.add(new Date(sample.timestamp).toISOString().slice(0, 10));
+  return sample;
+}
 
 const rows = inventory.map(({ name, mode, path }) => {
   const directory = 'results/' + name;
@@ -56,7 +62,7 @@ const rows = inventory.map(({ name, mode, path }) => {
   assert.equal(id, mode === 'base' ? 'base' : libraryId(host, mode, name), name);
   assert.equal(data.measuredCategory, mode, name);
   assert.equal(id === 'linguini', path.endsWith('/linguini-app'), name);
-  const noisy = checkSamples(read, directory, chromium);
+  const noisy = checkSamples(readSample, directory, chromium);
   if (mode !== 'base') checkSamples(read, 'paired-baselines/' + name, chromium, true);
   const values = measurements(global, data);
   if (exists(directory + '/components-failed')) values[1] = null;
@@ -78,8 +84,10 @@ const rows = inventory.map(({ name, mode, path }) => {
 });
 
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: process.env.BLOOM, encoding: 'utf8' }).trim();
+const days = [...dates].sort();
+assert.ok(days.length, 'Missing benchmark dates');
 const metadata = {
-  host, date: timestamp.slice(0, 10), commit, chromium, componentCount,
+  host, date: days.length === 1 ? days[0] : days[0] + ' – ' + days.at(-1), commit, chromium, componentCount,
   runtime: packages[runtime], ...(framework !== 'nextjs' && { vite: packages.vite }),
 };
 console.log(JSON.stringify(metadata, null, 2).slice(0, -2) + ',\n  "rows": [\n' +
