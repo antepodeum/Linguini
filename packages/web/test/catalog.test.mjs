@@ -155,6 +155,37 @@ test('layout components load together and publish only a completely prepared loc
   assert.deepEqual(calls, ['title', 'links', 'links']);
 });
 
+test('preparing a route selection shares pending imports without publishing a locale', async () => {
+  const calls = [];
+  let resolvePage;
+  const pending = new Promise(resolve => { resolvePage = resolve; });
+  const layout = createLayoutCatalog({ baseLocale: 'en', locales: ['en', 'fr'] });
+  layout.include({ baseLocale: 'en', sources: {
+    en: async () => ({ default: {} }),
+    fr: async () => { calls.push('layout'); return { default: {} }; },
+  } });
+  await layout.prepareLinguini('en');
+  const page = createPageCatalog({ baseLocale: 'en', sources: {
+    en: async () => ({ default: {} }),
+    fr: () => { calls.push('page'); return pending; },
+  } });
+  const session = createPageSession(layout);
+  const store = createLocaleStore(session);
+  const release = store.getSnapshot().l.mount(page.prepareLinguini);
+  const preparing = session.prepareLinguini('fr');
+  assert.deepEqual(calls, ['layout', 'page']);
+  const switching = store.setLocale('fr');
+  assert.equal(store.getSnapshot().locale, 'en');
+  await store.setLocale('en');
+  resolvePage({ default: {} });
+  await preparing;
+  assert.equal(await switching, 'en');
+  assert.equal(store.getSnapshot().locale, 'en');
+  assert.equal(await store.setLocale('fr'), 'fr');
+  assert.deepEqual(calls, ['layout', 'page']);
+  release();
+});
+
 test('page sessions wait for mounted namespaces, release them individually and isolate stores', async () => {
   const layout = createLayoutCatalog({ baseLocale: 'en', locales: ['en', 'fr'] });
   await layout.prepareLinguini('en');

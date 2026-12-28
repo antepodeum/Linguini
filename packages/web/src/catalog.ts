@@ -135,7 +135,7 @@ export interface ActivePages<Locale extends string> {
 /** Create one session per mounted tree. A switch waits for its visible namespaces. */
 export function createPageSession<Locale extends string>(
   layout: PreparedCatalog<Locale, void>,
-): Catalog<Locale, ActivePages<Locale>> {
+): Required<Catalog<Locale, ActivePages<Locale>>> {
   const active = new Map<object, PageLoader<Locale>>();
   function mount(load: PageLoader<Locale>) {
     const owner = {};

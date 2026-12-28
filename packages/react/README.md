@@ -167,3 +167,11 @@ function CartTitle() {
 Await `layout.prepareLinguini(locale)` before rendering the provider. For multiple
 roots or server requests, pass each provider its own
 `createLocaleStore(createPageSession(layout), locale)` as the `store` prop.
+
+If your router updates the store from a route effect, start loading on
+selection. Keep the session that you passed to `createLocaleStore` and call
+`session.prepareLinguini(nextLocale)` before navigating. This starts the
+layout and mounted component imports together. The route effect can call
+`store.setLocale(nextLocale)` while those imports are in flight. It reuses
+them and publishes the new language only when the messages are ready.
+Handle rejected preparations and switches in your navigation error handler.
