@@ -30,6 +30,8 @@ const VIRTUAL_MESSAGE_PREFIX = "virtual:linguini/message/";
 const RESOLVED_VIRTUAL_MESSAGE_PREFIX = `\0${VIRTUAL_MESSAGE_PREFIX}`;
 const VIRTUAL_LOCALE_PREFIX = "virtual:linguini/locale/";
 const RESOLVED_VIRTUAL_LOCALE_PREFIX = `\0${VIRTUAL_LOCALE_PREFIX}`;
+const VIRTUAL_LOCALE_INDEX_ID = "virtual:linguini/locale-index";
+const RESOLVED_VIRTUAL_LOCALE_INDEX_ID = `\0${VIRTUAL_LOCALE_INDEX_ID}`;
 const VIRTUAL_LOCALE_REGISTRY_ID = "virtual:linguini/locale-registry";
 const RESOLVED_VIRTUAL_LOCALE_REGISTRY_ID = `\0${VIRTUAL_LOCALE_REGISTRY_ID}`;
 const VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX = `${VIRTUAL_LOCALE_REGISTRY_ID}/`;
@@ -154,6 +156,7 @@ export function linguini(options = {}) {
       if (
         id.startsWith(RESOLVED_VIRTUAL_MESSAGE_PREFIX) ||
         id.startsWith(RESOLVED_VIRTUAL_LOCALE_PREFIX) ||
+        id === RESOLVED_VIRTUAL_LOCALE_INDEX_ID ||
         id === RESOLVED_VIRTUAL_LOCALE_REGISTRY_ID ||
         id.startsWith(RESOLVED_VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX)
       ) {
@@ -436,6 +439,7 @@ export function linguini(options = {}) {
       const dependency = await resolvePayloadDependency(id, importer, layout?.generatedRoot,
         (source, parent) => this.resolve(source, parent, { skipSelf: true }));
       if (dependency) return dependency;
+      if (id === VIRTUAL_LOCALE_INDEX_ID) return RESOLVED_VIRTUAL_LOCALE_INDEX_ID;
       if (id === VIRTUAL_LOCALE_REGISTRY_ID) {
         return RESOLVED_VIRTUAL_LOCALE_REGISTRY_ID;
       }
@@ -457,6 +461,7 @@ export function linguini(options = {}) {
       if (id.startsWith("\0") && lazy.has(id.slice(1))) return lazy.load(this, id.slice(1));
       if (
         !id.startsWith(RESOLVED_VIRTUAL_MESSAGE_PREFIX) &&
+        id !== RESOLVED_VIRTUAL_LOCALE_INDEX_ID &&
         id !== RESOLVED_VIRTUAL_LOCALE_REGISTRY_ID &&
         !id.startsWith(RESOLVED_VIRTUAL_SCOPED_LOCALE_REGISTRY_PREFIX) &&
         !id.startsWith(RESOLVED_VIRTUAL_LOCALE_PREFIX)
@@ -466,6 +471,7 @@ export function linguini(options = {}) {
       if (!bundlerManifest) {
         throw new Error("Linguini bundler manifest v1 is required for virtual messages");
       }
+      if (id === RESOLVED_VIRTUAL_LOCALE_INDEX_ID) return renderLocaleIndex(bundlerManifest);
       if (id.startsWith(RESOLVED_VIRTUAL_LOCALE_PREFIX)) {
         const { scope, value: locale } = decodeScopedVirtualParts(
           id.slice(RESOLVED_VIRTUAL_LOCALE_PREFIX.length),
@@ -2071,6 +2077,19 @@ function usesDirectValues(manifest, dynamicClient, pageMessages) {
   return !manifest.localeHelper || (manifest.inlineSingleLocale && !(dynamicClient && pageMessages));
 }
 
+// Eager messages share one locale order. Keep the reactive read inside the
+// accessor so switching locales and concurrent server requests remain isolated.
+function renderLocaleIndex({ effectiveLocales, baseLocale, localeHelper }) {
+  if (!localeHelper) throw new Error("Linguini locale index requires a locale helper");
+  const entries = effectiveLocales.map((locale, index) => `[${JSON.stringify(locale)}]: ${index}`);
+  return [
+    `import { getCurrentLocale } from ${JSON.stringify(toVitePath(localeHelper.file))};`,
+    `const indices = { __proto__: null, ${entries.join(", ")} };`,
+    `export function getLocaleIndex() { return indices[getCurrentLocale()] ?? ${effectiveLocales.indexOf(baseLocale)}; }`,
+    ""
+  ].join("\n");
+}
+
 function renderVirtualMessageModule(manifest, canonical, dynamicClient = false, scope, pageMessages) {
   const message = manifest.messages.get(canonical);
   if (!message) {
@@ -2103,28 +2122,34 @@ function renderVirtualMessageModule(manifest, canonical, dynamicClient = false, 
   if (dynamicClient && manifest.localeLoading === "dynamic") {
     return renderDynamicVirtualMessageModule(manifest, canonical, message, scope);
   }
-  const imports = [
-    `import { getCurrentLocale } from ${JSON.stringify(toVitePath(manifest.localeHelper.file))};`
-  ];
+  const imports = [`import { getLocaleIndex } from ${JSON.stringify(VIRTUAL_LOCALE_INDEX_ID)};`];
   if (manifest.effectsHelper) {
     imports.push(`import ${JSON.stringify(toVitePath(manifest.effectsHelper.file))};`);
   }
-  const entries = [];
-  let index = 0;
+  const locals = new Map();
   for (const [locale, localeEntry] of message.locales) {
-    const local = `__linguini_locale_${index}`;
+    const local = `__linguini_locale_${locals.size}`;
     imports.push(`import { message as ${local} } from ${JSON.stringify(toVitePath(localeEntry.module))};`);
-    entries.push(`${JSON.stringify(locale)}: ${local}`);
-    index += 1;
+    locals.set(locale, local);
   }
+  const entries = manifest.effectiveLocales.map(locale => locals.get(locale));
+  const sparse = entries.length !== locals.size;
+  const table = sparse
+    ? `{ ${entries.flatMap((local, i) => local ? [`${i}: ${local}`] : []).join(", ")} }`
+    : `[${entries.join(", ")}]`;
+  const selected = "__linguini_messages[getLocaleIndex()]" +
+    (sparse ? ` ?? ${locals.get(manifest.baseLocale)}` : "");
   return [
     ...imports,
-    `const __linguini_messages = { ${entries.join(", ")} };`,
-    `const __linguini_base = __linguini_messages[${JSON.stringify(manifest.baseLocale)}];`,
-    "export function message(...args) {",
-    "  const selected = __linguini_messages[getCurrentLocale()] ?? __linguini_base;",
-    message.arity === 0 ? "  return selected;" : "  return selected(...args);",
-    "}",
+    `const __linguini_messages = ${table};`,
+    ...(message.arity === 0 ? [
+      `export function message() { return ${selected}; }`
+    ] : [
+      "export function message(...args) {",
+      `  const selected = ${selected};`,
+      "  return selected(...args);",
+      "}"
+    ]),
     ""
   ].join("\n");
 }

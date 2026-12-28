@@ -1252,11 +1252,48 @@ test("transforms Unicode Svelte source and loads exact virtual module", async (c
   const resolved = await plugin.resolveId(publicId);
   assert.equal(resolved, `\0${publicId}`);
   const virtual = plugin.load(resolved);
-  assert.match(virtual, /getCurrentLocale/);
+  const index = plugin.load(await plugin.resolveId("virtual:linguini/locale-index"));
+  assert.match(index, /indices\[getCurrentLocale\(\)\]/);
+  assert.match(virtual, /from "virtual:linguini\/locale-index"/);
   assert.match(virtual, /svelte-effects\.svelte\.js/);
   assert.match(virtual, /bundler\/messages\/main\/title\/en\.js/);
   assert.doesNotMatch(virtual, /(?:^|\/)index(?:\.|["'])|\/svelte\.js["']/m);
-  assert.match(virtual, /__linguini_messages\[getCurrentLocale\(\)\]/);
+  assert.match(virtual, /__linguini_messages\[getLocaleIndex\(\)\]/);
+  assert.doesNotMatch(virtual, /\.\.\.args/);
+});
+
+test("eager values and functions share locale order and fall back without changing the selected locale", async context => {
+  for (const arity of [0, 1]) {
+    const data = await dynamicLocaleFixture({ messageArity: arity });
+    context.after(() => rm(data.root, { recursive: true, force: true }));
+    data.manifest.effective_locales = ["fr", "en"];
+    const { en } = data.manifest.messages["main.title"].locales;
+    data.manifest.messages["main.fallback"] = { arity, locales: { en } };
+    await writeFile(data.manifestPath, JSON.stringify(data.manifest));
+    const plugin = linguini({ root: data.root, buildOnStart: false });
+    await plugin.configResolved({ root: data.root });
+    await plugin.buildStart.call({ addWatchFile() {} });
+    const index = "virtual:linguini/locale-index";
+    const indexFile = path.join(data.root, "locale-index.mjs");
+    await writeFile(indexFile, plugin.load(await plugin.resolveId(index)));
+    const load = async key => {
+      const id = "virtual:linguini/message/" + Buffer.from("main." + key).toString("hex");
+      const source = plugin.load(await plugin.resolveId(id));
+      const file = path.join(data.root, key + ".mjs");
+      await writeFile(file, source.replace(JSON.stringify(index), JSON.stringify(indexFile)));
+      return (await import(pathToFileURL(file).href)).message;
+    };
+    const title = await load("title");
+    const fallback = await load("fallback");
+    const helper = await import(pathToFileURL(path.join(data.generated, "svelte-locale.js")).href);
+    for (const locale of ["en", "fr", "constructor", "fr"]) {
+      helper.setCurrentLocale(locale);
+      const suffix = arity ? ":Ada" : "";
+      assert.equal(title("Ada"), (locale === "fr" ? "FR" : "EN") + suffix);
+      assert.equal(fallback("Ada"), "EN" + suffix);
+      assert.equal(helper.getCurrentLocale(), locale);
+    }
+  }
 });
 
 test("transform link mode rewrites safe static Svelte anchors only", async (context) => {
