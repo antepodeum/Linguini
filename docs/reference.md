@@ -1708,7 +1708,7 @@ gitignore   = true                      # emit generated .gitignore
 
 [targets.ts.bundler]
 sources = ["src"]
-# locale_loading = "dynamic"           # eager is the default
+# locale_loading = "eager"             # dynamic is the default
 ```
 
 Use the `@antepodeum/linguini-sveltekit/vite` adapter for SvelteKit project bindings.
@@ -1793,7 +1793,8 @@ compact-exponent semantics without separate TypeScript and JavaScript implementa
 
 `locale_loading = "dynamic"` loads client locale modules on demand and waits
 for the selected locale chunk before switching locales. SSR keeps synchronous,
-static locale imports. Omit the field for eager loading.
+static locale imports. This is the default. Use `locale_loading = "eager"` to
+bundle all locales on the client.
 
 In standalone Svelte, unmounting the last component in a group releases its
 locale loader. In a production build, a literal `import("./Greeting.svelte")`

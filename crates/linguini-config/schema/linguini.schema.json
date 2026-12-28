@@ -69,7 +69,7 @@
       "properties": {
         "sources": { "$ref": "#/$defs/pathList" },
         "exclude": { "$ref": "#/$defs/pathList" },
-        "locale_loading": { "enum": ["eager", "dynamic"], "default": "eager" },
+        "locale_loading": { "enum": ["eager", "dynamic"], "default": "dynamic" },
         "dynamic": {
           "type": "object",
           "additionalProperties": false,

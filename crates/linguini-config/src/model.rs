@@ -69,7 +69,7 @@ pub struct TypeScriptBundlerConfig {
     pub(crate) exclude: Vec<String>,
     /// Controls how locale modules are selected by the bundler runtime.
     ///
-    /// The default is [`TypeScriptBundlerLocaleLoading::Eager`].
+    /// The default is [`TypeScriptBundlerLocaleLoading::Dynamic`].
     pub(crate) locale_loading: TypeScriptBundlerLocaleLoading,
     /// Controls how the bundler handles computed or otherwise dynamic message access.
     ///
@@ -83,9 +83,9 @@ pub struct TypeScriptBundlerConfig {
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 pub enum TypeScriptBundlerLocaleLoading {
     /// Include all generated locale modules in the bundle.
-    #[default]
     Eager,
     /// Load locale modules on demand at runtime.
+    #[default]
     Dynamic,
 }
 

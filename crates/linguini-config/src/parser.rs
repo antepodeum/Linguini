@@ -216,10 +216,11 @@ fn build_typescript_bundler(
             .into_iter()
             .map(normalize_project_path)
             .collect(),
-        locale_loading: match raw.locale_loading.as_deref().unwrap_or("eager") {
-            "eager" => TypeScriptBundlerLocaleLoading::Eager,
-            "dynamic" => TypeScriptBundlerLocaleLoading::Dynamic,
-            value => {
+        locale_loading: match raw.locale_loading.as_deref() {
+            None => TypeScriptBundlerLocaleLoading::default(),
+            Some("eager") => TypeScriptBundlerLocaleLoading::Eager,
+            Some("dynamic") => TypeScriptBundlerLocaleLoading::Dynamic,
+            Some(value) => {
                 return Err(ConfigError::InvalidString(format!(
                     "targets.ts.bundler.locale_loading = {value}"
                 )))
@@ -481,7 +482,7 @@ mod tests {
         assert_eq!(bundler.exclude, ["src/generated"]);
         assert_eq!(
             bundler.locale_loading,
-            TypeScriptBundlerLocaleLoading::Eager
+            TypeScriptBundlerLocaleLoading::Dynamic
         );
         assert_eq!(bundler.dynamic.mode, TypeScriptBundlerDynamicMode::Error);
         assert!(bundler.dynamic.allow.is_empty());

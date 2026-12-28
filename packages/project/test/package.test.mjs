@@ -46,7 +46,7 @@ console.log(JSON.stringify([project.configExists, sync.configExists, layout.targ
   pnpm(["exec", "tsc", "--project", "tsconfig.json"], root);
   const result = spawnSync(process.execPath, [path.join(root, "dist/consumer.js")], { cwd: root, encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr);
-  assert.deepEqual(JSON.parse(result.stdout), [true, true, true, "eager", true]);
+  assert.deepEqual(JSON.parse(result.stdout), [true, true, true, "dynamic", true]);
   const manifest = JSON.parse(readFileSync(path.join(root, "node_modules/@antepodeum/linguini-project/package.json"), "utf8"));
   assert.equal(manifest.dependencies["smol-toml"], "1.7.1");
 });

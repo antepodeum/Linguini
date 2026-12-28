@@ -14,7 +14,6 @@ gitignore = false
 
 [targets.ts.bundler]
 sources = ["src"]
-locale_loading = "dynamic"
 
 [targets.ts.bundler.dynamic]
 mode = "bundle"

@@ -21,7 +21,7 @@ test("sync and async hosts share defaults, configured paths, and closed layout p
   assert.equal(missing.schemaRoot, path.join(root, "linguini/schema"));
   assert.equal(missing.localeRoot, path.join(root, "linguini/locale"));
   assert.equal(missing.generatedRoot, path.join(root, "generated/linguini"));
-  assert.equal(missing.localeLoading, "eager");
+  assert.equal(missing.localeLoading, "dynamic");
   writeFileSync(path.join(root, "custom.toml"), `
 [paths]
 schema = "src/schema"
@@ -31,7 +31,7 @@ out = "src/generated"
 [targets.ts.bundler]
 sources = ["src", "components"]
 exclude = ["src/tests"]
-locale_loading = "dynamic"
+locale_loading = "eager"
 [targets.ts.bundler.dynamic]
 mode = "bundle"
 allow = ["main.title"]
@@ -46,7 +46,7 @@ allow = ["main.title"]
   assert.equal(selected.generatedRoot, path.join(root, "src/generated"));
   assert.deepEqual(selected.bundlerSourceRoots, [path.join(root, "src"), path.join(root, "components")]);
   assert.deepEqual(selected.bundlerExcludeRoots, [path.join(root, "src/generated"), path.join(root, "src/tests")]);
-  assert.equal(selected.localeLoading, "dynamic");
+  assert.equal(selected.localeLoading, "eager");
   assert(Object.isFrozen(selected));
   assert(Object.isFrozen(selected.bundlerSourceRoots));
   assert(Object.isFrozen(selected.bundlerExcludeRoots));

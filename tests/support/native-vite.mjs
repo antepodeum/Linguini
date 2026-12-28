@@ -36,7 +36,6 @@ locale = "locales"
 out = "generated"
 [targets.ts.bundler]
 sources = ["src"]
-locale_loading = "dynamic"
 `);
   await writeFile(path.join(root, "schema/main.lgs"), "title\nhello(name: String)\nunused\n");
   await writeFile(path.join(root, "locales/main/en.lgl"), `

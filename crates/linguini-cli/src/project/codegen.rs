@@ -12,7 +12,7 @@ use linguini_codegen_ecmascript::{
 };
 use linguini_config::{
     discover_application_source_files_with_fields, LinguiniConfig, TypeScriptBundlerConfig,
-    TypeScriptTargetConfig,
+    TypeScriptBundlerLocaleLoading, TypeScriptTargetConfig,
 };
 use linguini_syntax::SourceId;
 use sha2::{Digest, Sha256};
@@ -323,9 +323,9 @@ fn generate_bundler_files(
             runtime_helpers = linguini_codegen_svelte::runtime_helper_descriptors();
         }
         Some(ViteApplicationPlan {
-            locale_loading: match bundler.locale_loading().as_str() {
-                "dynamic" => LocaleLoading::Dynamic,
-                _ => LocaleLoading::Eager,
+            locale_loading: match bundler.locale_loading() {
+                TypeScriptBundlerLocaleLoading::Dynamic => LocaleLoading::Dynamic,
+                TypeScriptBundlerLocaleLoading::Eager => LocaleLoading::Eager,
             },
             applications,
             runtime_helpers,

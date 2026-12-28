@@ -45,7 +45,7 @@ async function fixture({ bundler = false } = {}) {
       "",
       "[targets.ts]",
       'out = "build/custom-linguini"',
-      ...(bundler ? ["[targets.ts.bundler]", 'sources = ["src"]'] : []),
+      ...(bundler ? ["[targets.ts.bundler]", 'sources = ["src"]', 'locale_loading = "eager"'] : []),
       ""
     ].join("\n")
   );
@@ -2225,6 +2225,7 @@ test("watches configured application roots so newly added modules rebuild manife
 
       "[targets.ts.bundler]",
       'sources = ["src/app"]',
+      'locale_loading = "eager"',
       ""
     ].join("\n")
   );

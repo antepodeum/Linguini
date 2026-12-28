@@ -355,6 +355,7 @@ for (const [mode, style] of ["stateful", "fixed", "stateless"].flatMap(mode =>
 
         "[targets.ts.bundler]",
         'sources = ["entry.js"]',
+        'locale_loading = "eager"',
         "[targets.ts.bundler.dynamic]",
         'mode = "bundle"',
         'allow = ["main.items", "main.title"]',
@@ -573,7 +574,7 @@ for (const [mode, style] of ["stateful", "fixed", "stateless"].flatMap(mode =>
   });
 }
 
-test("real dynamic client boundaries keep inactive locales out of entry and SSR stays static", async (context) => {
+test("default client boundaries keep inactive locales out of entry and SSR stays static", async (context) => {
   const root = await mkdtemp(path.join(tmpdir(), "linguini-vite-dynamic-"));
   context.after(() => rm(root, { recursive: true, force: true }));
   const generated = path.join(root, "generated/linguini");
@@ -587,7 +588,6 @@ test("real dynamic client boundaries keep inactive locales out of entry and SSR 
 
       "[targets.ts.bundler]",
       'sources = ["entry.js"]',
-      'locale_loading = "dynamic"',
       ""
     ].join("\n")
   );

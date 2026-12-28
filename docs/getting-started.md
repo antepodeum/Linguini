@@ -249,9 +249,9 @@ mode = "bundle"
 allow = ["main.title", "main.hello"]
 ```
 
-`locale_loading = "dynamic"` is optional under `[targets.ts.bundler]`; the
-default is eager locale loading. With dynamic loading, client locale chunks are
-loaded before a locale switch while SSR remains synchronous and static.
+Stateful Vite clients load the selected locale by default. Switching languages
+waits for the new locale chunks. SSR keeps synchronous, static imports. Set
+`locale_loading = "eager"` under `[targets.ts.bundler]` to bundle all languages.
 
 The generated runtime index keeps only the base locale available immediately.
 Before direct synchronous access to another locale, await

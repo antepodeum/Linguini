@@ -131,7 +131,7 @@ function validateBundlerDynamic(value) {
 
 export function validateLocaleLoading(value, field) {
   if (value === undefined) {
-    return "eager";
+    return "dynamic";
   }
   if (value !== "eager" && value !== "dynamic") {
     throw new TypeError(`Linguini config field ${field} must be "eager" or "dynamic"`);

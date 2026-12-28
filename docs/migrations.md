@@ -2686,3 +2686,11 @@ code-generation inputs. Runtime locale sources are explicit capabilities (`pathL
 `cookieLocale()`, `requestLanguage()`, `localStorageLocale()`). The SvelteKit server entry
 creates hooks and serialized request metadata without importing a generated message catalog.
 The site and native build integration use these runtime boundaries.
+
+## Client locale loading
+
+Stateful Vite adapters now load the active language by default. Regenerate
+the bundler manifest when upgrading the compiler and plugin. The dynamic
+client uses top-level await and requires an ES2022-compatible target.
+To keep all languages available synchronously, set `locale_loading = "eager"`
+in `[targets.ts.bundler]`. Explicit policies still take precedence.

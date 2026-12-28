@@ -15,6 +15,10 @@ Import messages, the locale list and the in-place language switcher from the sam
 import { l, setLocale, locales, type Locale } from "$linguini";
 ```
 
+Client builds load the selected locale by default. Set the initial locale
+before importing the root component when your router chooses the language.
+Load other routes with `import()` so their messages stay out of the first page.
+
 The `Locale` type and `locales` tuple reflect the languages configured for your project.
 For editor support, use the [TypeScript paths](../vite/README.md) with the Svelte entry.
 For SvelteKit use the [Kit adapter](../sveltekit/README.md) instead.

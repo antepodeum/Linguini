@@ -1446,7 +1446,7 @@ allow = ["main.title", "main.items"]
     let first_text = fs::read_to_string(&manifest_path).expect("manifest");
     let manifest: serde_json::Value = serde_json::from_str(&first_text).expect("JSON");
     assert_eq!(manifest["version"], 1);
-    assert_eq!(manifest["locale_loading"], "eager");
+    assert_eq!(manifest["locale_loading"], "dynamic");
     let source_ids = manifest["sources"]
         .as_array()
         .expect("source table")
@@ -1737,16 +1737,16 @@ allow = ["main.title", "main.items"]
         }
     }
 
-    let dynamic_config = fs::read_to_string(&config_path)
+    let eager_config = fs::read_to_string(&config_path)
         .expect("read config")
-        .replace("exclude = []", "exclude = []\nlocale_loading = \"dynamic\"");
-    fs::write(&config_path, dynamic_config).expect("dynamic locale config");
-    build_project(project.path()).expect("dynamic locale loading build");
-    let dynamic_manifest: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(&manifest_path).expect("dynamic manifest"))
-            .expect("dynamic manifest JSON");
-    assert_eq!(dynamic_manifest["version"], 1);
-    assert_eq!(dynamic_manifest["locale_loading"], "dynamic");
+        .replace("exclude = []", "exclude = []\nlocale_loading = \"eager\"");
+    fs::write(&config_path, eager_config).expect("eager locale config");
+    build_project(project.path()).expect("eager locale loading build");
+    let eager_manifest: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&manifest_path).expect("eager manifest"))
+            .expect("eager manifest JSON");
+    assert_eq!(eager_manifest["version"], 1);
+    assert_eq!(eager_manifest["locale_loading"], "eager");
 }
 
 #[test]
