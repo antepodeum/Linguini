@@ -54,6 +54,16 @@ function Example() {`)
     put(file, probe);
     return;
   }
+  if (source.includes('createTanStackLinguini')) {
+    const probe = source.replace('const { LinguiniProvider, useLinguini } = createTanStackLinguini(catalog);',
+      `import { withPageNavigation } from "@antepodeum/linguini-react/router";
+const { LinguiniProvider, createPageHook } = withPageNavigation(createTanStackLinguini(catalog));
+const useMessages = createPageHook(${page});`)
+      .replace('useLinguini().l.home', 'useMessages().home');
+    assert.match(probe, /withPageNavigation\(createTanStackLinguini/);
+    put(file, probe);
+    return;
+  }
   const probe = source.replace('function Example() {', `import { createPageHook } from "@antepodeum/linguini-react/router";
 const useMessages = createPageHook(${page});
 function Example() {`)

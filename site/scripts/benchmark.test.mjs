@@ -216,6 +216,11 @@ export default function Example() {
       assert.doesNotMatch(header, /\.l\.|\bteam\b|\.static\.js/);
       const reader = files.get(bindings + 'messages-' + group + '.ts');
       assert.ok(reader.includes('generated/catalogs/' + group + '.js'));
+      if (target === 'tanstack-start-react') {
+        assert.match(reader, /createPageHook \} from "\.\/bindings"/);
+        assert.match(header, /useMessages\(\)\./);
+        assert.doesNotMatch(header, /useLinguini/);
+      }
       assert.match(reader, target === 'vite-react' ? /createMountedPageHook/ : react ? /createPageHook/ : /createPageCatalog/);
       assert.equal(files.has(bindings + 'messages-about_grid.ts'), !scoped);
       const footer = files.get(bindings + 'messages-footer.ts');
@@ -226,6 +231,14 @@ export default function Example() {
       if (host === 'vue') assert.match(header, /await catalog.prepareLinguini\(locale\)/);
     }
   }
+});
+
+test('TanStack library probe counts the same navigation and mounted page hook as the app', () => {
+  let source = fixture('router-empty.tsx').replaceAll('createRouterAdapter', 'createTanStackLinguini');
+  includePageReader({ read: () => source, put: (_, code) => { source = code; } });
+  assert.match(source, /withPageNavigation\(createTanStackLinguini\(catalog\)\)/);
+  assert.match(source, /const useMessages = createPageHook\(/);
+  assert.match(source, /useMessages\(\)\.home/);
 });
 
 test('Vite library probes include both layout preparation and the lazy reader', () => {

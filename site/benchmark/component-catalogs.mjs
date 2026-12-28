@@ -39,6 +39,7 @@ export function componentCatalogs(app, keys, sources, target, scoped, dynamic = 
   const groups = new Map();
   const readers = new Map();
   const mounted = dynamic && target === 'vite-react';
+  const routed = dynamic && target === 'tanstack-start-react';
   const solid = target === 'vite-solid';
   const vue = target === 'vite-vue';
   const prepareLayout = dynamic && target.startsWith('vite-');
@@ -67,7 +68,11 @@ export function componentCatalogs(app, keys, sources, target, scoped, dynamic = 
       : relative(dirname(path), 'generated/catalogs/' + name + '.static.js');
     const binding = !dynamic || layout ? 'messages' : solid || vue ? 'catalog' : 'useMessages';
     const statement = 'import ' + binding + ' from "' + (catalog.startsWith('.') ? catalog : './' + catalog) + '";';
-    let source = code.replace(/import \{ [^}]*useLinguini[^}]* \} from [^;]+;/, '$&\n' + statement);
+    let source = code.replace(/import \{ [^}]*useLinguini[^}]* \} from [^;]+;/, (binding) => {
+      if (!routed) return binding + '\n' + statement;
+      if (binding.includes('LinguiniProvider')) return binding.replace(', useLinguini', '') + '\n' + statement;
+      return statement;
+    });
     assert.ok(source.includes(statement), path);
     if (layout) {
       source = source
@@ -86,7 +91,7 @@ const messages = await catalog.prepareLinguini(locale);`)
     } else if (dynamic && solid) {
       source = solidConsumer(source, name);
     } else if (dynamic) {
-      const state = mounted ? 'useLinguini()' : 'useLinguini().locale';
+      const state = routed ? '' : mounted ? 'useLinguini()' : 'useLinguini().locale';
       source = source.replace('const { l } = useLinguini();', `const l = useMessages(${state}).${name};`);
       assert.ok(source.includes('useMessages(' + state + ')'), path);
     } else if (app.host === 'vue') {
@@ -106,7 +111,7 @@ const messages = await catalog.prepareLinguini(locale);`)
       : solid || vue
         ? ['createPageCatalog', '@antepodeum/linguini-web/catalog']
         : [mounted ? 'createMountedPageHook' : 'createPageHook', '@antepodeum/linguini-react/router'];
-    app.put(bindings + 'messages-' + name + '.ts', `import { ${factory} } from "${module}";
+    app.put(bindings + 'messages-' + name + '.ts', `import { ${factory} } from "${routed ? './bindings' : module}";
 import page from "../generated/catalogs/${name}.js";
 export default ${layout ? 'pageCatalog().include' : factory}(page);
 `);

@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import { linkRouterComponents } from './router-components.mjs';
 
-export function linkTanStack(app, keys) {
+export function linkTanStack(app, keys, mode) {
   const sources = linkRouterComponents(app, keys, 'tanstack');
   const { read, put } = app;
+  if (mode === 'component') {
+    const bindings = 'src/bindings.ts';
+    put(bindings, read(bindings).replace('const client = createTanStackLinguini(pageCatalog());',
+      `import { withPageNavigation } from "@antepodeum/linguini-react/router";
+const client = withPageNavigation(createTanStackLinguini(pageCatalog()));
+export const createPageHook = client.createPageHook;`));
+  }
   const root = 'src/routes/__root.tsx';
   const code = read(root)
     .replace(/import \{ setLocale \}[^]*?paraglide\/messages";/, `import { LinguiniProvider, useLinguini } from "../bindings";

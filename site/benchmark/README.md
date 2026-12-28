@@ -92,7 +92,9 @@ import a generated namespace per component. With **Per page** selected, componen
 on a route share its namespace. Layout components keep their own messages.
 
 **Dynamic** loads the selected language on demand. Next.js and TanStack Start
-use `createPageHook` for component catalogs. The Vite apps for React, Vue and
+use `createPageHook` for component catalogs. The TanStack Start fixture uses
+`withPageNavigation` to prepare mounted components before the router replaces
+the document body on a locale change. The Vite apps for React, Vue and
 Solid prepare the layout before rendering. Lazy components load their own
 namespaces through a mounted React hook, Vue setup or a Solid resource.
 React and Vue also prepare the visible namespaces on a language switch.
