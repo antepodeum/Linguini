@@ -207,10 +207,12 @@ were 19/37 and 18/37, averaging 50%. Dynamic loading had zero inactive matches.
 The [matching algorithm](https://github.com/intlayer-org/benchmark-i18n/blob/3e4a14302e6d8e2ee625326b9c4b989d11bea07a/test-utils/src/pages-test.ts#L242-L272)
 does not measure wasted bytes or check every language in the catalog.
 
-For **Other pages**, two bundles can contain the same unrelated text and score
-differently. On the French contact route, Bloom matched 17 Home phrases in both
-Svelte bundles. It matched one contact phrase for Linguini and two for Intlayer,
-so the shares were 17/18 (94.4%) and 17/19 (89.5%).
+For **Other pages**, Bloom counts normalized lines of at least 20 characters.
+On the French Contact page, both Svelte apps include 17 Home phrases.
+Linguini’s “Idée de benchmark” falls below the threshold. Intlayer’s
+“Nouvelle idée de benchmark” counts, so the shares are 17/18 (94.4%) and
+17/19 (89.5%). The number of matching phrases on the active page also
+differs on the French Careers, Settings and Team pages.
 
 **Page load** measures the browser’s load event. A dynamic import can start
 after that event, so a localized page can record a shorter load time than the
