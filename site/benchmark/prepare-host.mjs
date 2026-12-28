@@ -7,7 +7,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync
 import { join } from 'node:path';
 import { catalogSource, compileCatalogs, readCatalogs, scopeKeys } from './catalog.mjs';
 import { installAdapter } from './workspace.mjs';
-import { linkVite } from './vite-app.mjs';
+import { fixture, linkVite } from './vite-app.mjs';
 import { modesFor } from './hosts.mjs';
 
 const root = join(process.env.BLOOM, 'apps-benchmark');
@@ -43,6 +43,10 @@ function copyApp(framework, mode, templateName, adapters) {
   delete pkg.scripts['compile:paraglide'];
   delete pkg.scripts.extract;
   pkg.scripts.build = pkg.scripts.build.split(' && ').at(-1);
+  if (framework === 'vite-react' && mode === 'dynamic') {
+    put('navigation.test.ts', fixture('react-navigation.test.ts'));
+    pkg.scripts['test:content'] += ' navigation.test.ts';
+  }
   for (const dependencies of [pkg.dependencies, pkg.devDependencies]) {
     for (const key of Object.keys(dependencies)) if (key.startsWith('@inlang/')) delete dependencies[key];
   }

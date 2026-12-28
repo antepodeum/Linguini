@@ -18,12 +18,26 @@ function layout(code, host, mode) {
         '      <LocaleProvider value={locale}>\n' + block.replace(/^/gm, '  ') + '\n      </LocaleProvider>');
   }
   if (host === 'react') {
+    const selection = mode === 'scoped-dynamic'
+      ? '  const { locale: active } = useLinguini();'
+      : `  const { locale: code } = useParams();
+  const locale = isLocale(code) ? code : baseLocale;
+  const { locale: active, setLocale } = useLinguini();
+  const navigate = useNavigate();
+  useEffect(() => {
+    let current = true;
+    setLocale(locale).catch(error => {
+      if (!current) return;
+      console.error(error);
+      navigate(location.pathname.replace(/^\\/[^/]+/, "/" + active) + location.search + location.hash, { replace: true });
+    });
+    return () => { current = false; };
+  }, [locale, setLocale, navigate, active]);`;
     return code.replace(/import .*paraglide\/runtime.*\n/, 'import { useLinguini } from "../bindings";\n')
-      .replace('const { locale = "en" } = useParams();',
-        'const { locale = "en" } = useParams<{ locale: import("../messages").Locale }>();')
-      .replace(/  \/\/ Paraglide messages.*\n  setLocale.*\n/, `  const { locale: active, setLocale } = useLinguini();
-  useEffect(() => { void setLocale(locale); }, [locale, setLocale]);
-`)
+      .replace('import { Outlet, useParams }', mode === 'scoped-dynamic'
+        ? 'import { Outlet }'
+        : 'import { baseLocale, isLocale } from "../messages";\nimport { Outlet, useNavigate, useParams }')
+      .replace(/  const \{ locale = "en" \} = useParams\(\);[^]*?\n  setLocale.*\n/, selection + '\n')
       .replace('document.documentElement.lang = locale;', 'document.documentElement.lang = active;')
       .replace('}, [locale]);', '}, [active]);')
       .replace('key={locale}', 'key={active}');
@@ -85,6 +99,12 @@ export function linkVite(app, keys, mode) {
   const scopedReact = host === 'react' && mode === 'scoped-dynamic';
   if (host === 'react' && mode === 'static') {
     put('src/bindings.ts', fixture('react-static.ts'));
+  } else if (host === 'react' && mode === 'component') {
+    put('src/bindings.ts', `import { createReactLinguini } from "@antepodeum/linguini-react";
+import { session } from "./client";
+
+export const { LinguiniProvider, useLinguini } = createReactLinguini(session);
+`);
   } else if (scopedReact) {
     put('src/client.ts', fixture('client.ts'));
   } else {
@@ -104,10 +124,12 @@ export function linkVite(app, keys, mode) {
     if (file.startsWith('components/Layout.')) code = layout(code, host, mode);
     else code = linkComponent(code, host, keys)
       .replace('from "../paraglide/runtime"', 'from "../messages"');
-    if (scopedReact && file === 'components/Layout.tsx') {
-      code = code.replace('import { Outlet, useParams }', 'import { Outlet }')
-        .replace(/  const \{ locale = "en" \}[^]*?\[locale, setLocale\]\);/,
-        '  const { locale: active } = useLinguini();');
+    if (host === 'react' && mode === 'component' && file === 'components/LocaleSwitcher.tsx') {
+      code = code.replace('import { locales }', 'import { session } from "../client";\nimport { isLocale, locales }')
+        .replace('    navigate(', `    if (!isLocale(newLocale)) return;
+    void session.prepareLinguini(newLocale).catch(console.error);
+    navigate(`);
+      assert.match(code, /session\.prepareLinguini\(newLocale\)/);
     }
     if (scopedReact && file === 'components/LocaleSwitcher.tsx') {
       code = code.replace(/import .*from "react-router-dom";/, 'import { useLinguini } from "../bindings";')
