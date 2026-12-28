@@ -34,6 +34,28 @@ hydration, then call `provideLinguini(locale)`. A ref or getter can select
 an already prepared route locale. You can also supply a request-local store
 from a [route-specific catalog](../web/README.md#route-specific-catalogs).
 
+## Lazy components
+
+For a layout shared across routes, pass `createPageSession(layout)` to
+`createVueLinguini` once per app or SSR request. Prepare the layout before
+rendering. In a component under `<Suspense>`, load its own catalog in setup.
+
+```vue
+<script setup lang="ts">
+import { usePageMessages } from "@antepodeum/linguini-vue";
+import { useLinguini } from "./i18n";
+import { checkout } from "./catalogs";
+
+const messages = await usePageMessages(useLinguini(), checkout);
+</script>
+
+<template>{{ messages.checkout.title }}</template>
+```
+
+Create `checkout` once with `createPageCatalog`. While the component is mounted,
+locale changes prepare its messages alongside the layout. Use `messages.value`
+inside computed properties. Vue unwraps the ref in templates.
+
 ## Fixed-locale Vite builds
 
 ```ts

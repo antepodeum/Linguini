@@ -1,7 +1,37 @@
 import { inject, provide, shallowRef, toValue, watchEffect } from "vue";
 import type { App, InjectionKey, MaybeRefOrGetter, ShallowRef } from "vue";
 import { createLocaleStore } from "@antepodeum/linguini-web/catalog";
-import type { Catalog, LocaleStore, Translation } from "@antepodeum/linguini-web/catalog";
+import type { ActivePages, Catalog, LocaleStore, PreparedCatalog, Translation } from "@antepodeum/linguini-web/catalog";
+
+/** Mount a lazy namespace in the current page session before awaiting its first render. */
+export async function usePageMessages<Locale extends string, Messages>(
+  current: Readonly<ShallowRef<Translation<Locale, ActivePages<Locale>>>>,
+  page: PreparedCatalog<Locale, Messages>,
+) {
+  const messages = shallowRef<Messages>();
+  let initializing = true;
+  watchEffect(onCleanup => {
+    const { l, locale } = current.value;
+    onCleanup(l.mount(page.prepareLinguini));
+    if (initializing) return;
+    const entry = page.readLinguini?.(locale);
+    if (entry && "messages" in entry) {
+      messages.value = entry.messages;
+      return;
+    }
+    // A component mounted after preparation started missed the session's snapshot.
+    return (entry?.promise ?? page.prepareLinguini(locale)).then(value => {
+      if (current.value.locale === locale) messages.value = value;
+    });
+  });
+  let locale: Locale;
+  do {
+    locale = current.value.locale;
+    messages.value = await page.prepareLinguini(locale);
+  } while (locale !== current.value.locale);
+  initializing = false;
+  return messages as Readonly<ShallowRef<Messages>>;
+}
 
 export function createVueLinguini<Locale extends string, Messages>(catalog: Catalog<Locale, Messages>) {
   type State = Readonly<ShallowRef<Translation<Locale, Messages>>>;
