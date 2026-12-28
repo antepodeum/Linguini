@@ -33,6 +33,12 @@ export function checkSamples(read, directory, browser, paired = false) {
 // Verify the raw fingerprint counts before rounding or comparing any scores.
 export function checkDelivery(row, { eagerLocales = false, eagerPages = [] } = {}) {
   const { path, locale, page, localeLeakage, pageLeakage } = row;
+  const scripts = new Set();
+  for (const { type, url } of row.bundleFiles) {
+    if (type !== 'js') continue;
+    assert.ok(!scripts.has(url), path + ' duplicate script download ' + url);
+    scripts.add(url);
+  }
   assert.ok(localeLeakage[locale]?.count > 0, path + ' missing active language');
   assert.ok(pageLeakage[page]?.count > 0, path + ' missing active page');
   for (const language of ['en', 'fr']) {

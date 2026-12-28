@@ -288,10 +288,13 @@ test('Vite library probes include both layout preparation and the lazy reader', 
 test('delivery checks require active fingerprints and reject leaks hidden by rounding', () => {
   const row = {
     path: '/fr/team', page: 'team', locale: 'fr', localeLeakagePercent: 0, pageLeakagePercent: 0,
+    bundleFiles: [{ type: 'js', url: '/assets/header-fr.js' }],
     localeLeakage: { en: { count: 0 }, fr: { count: 10 } },
     pageLeakage: Object.fromEntries(pages.map(page => [page, { count: page === 'team' ? 5 : 0 }])),
   };
   checkDelivery(row);
+  assert.throws(() => checkDelivery({ ...row, bundleFiles: [...row.bundleFiles, ...row.bundleFiles] }),
+    /duplicate script download .*header-fr/);
   assert.throws(() => checkDelivery(row, { eagerLocales: true }), /missing static language/);
   row.localeLeakage.en.count = 1;
   assert.throws(() => checkDelivery(row), /unexpected language en/);

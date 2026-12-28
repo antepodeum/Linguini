@@ -1,4 +1,4 @@
-import { componentCatalogs } from './component-catalogs.mjs';
+import { componentCatalogs, layoutCatalogs } from './component-catalogs.mjs';
 import { linkTanStack } from './tanstack-app.mjs';
 import { linkNext } from './next-app.mjs';
 import { includePageReader, probes } from './probes.mjs';
@@ -6,14 +6,28 @@ import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { catalogSource, compileCatalogs, readCatalogs, scopeKeys } from './catalog.mjs';
-import { installAdapter } from './workspace.mjs';
+import { installAdapter, linkVitePlugin } from './workspace.mjs';
 import { fixture, linkVite } from './vite-app.mjs';
 import { modesFor } from './hosts.mjs';
 
 const root = join(process.env.BLOOM, 'apps-benchmark');
 const version = JSON.parse(readFileSync(new URL('../../packages/web/package.json', import.meta.url))).version;
 
-function copyApp(framework, mode, templateName, adapters) {
+function preloadLayout({ dir, read, put }, pkg) {
+  const plugin = '@antepodeum/linguini-vite';
+  linkVitePlugin(dir);
+  pkg.devDependencies[plugin] = version;
+  const vite = read('vite.config.ts');
+  assert.match(vite, /  plugins: \[/);
+  put('vite.config.ts', `import linguini from "${plugin}";\n` +
+    vite.replace('  plugins: [', `  plugins: [
+    linguini({
+      buildOnStart: false,
+      preloadLocale: { from: "path", catalogs: ${JSON.stringify(layoutCatalogs)} },
+    }),`));
+}
+
+function copyApp(framework, mode, templateName, adapters, preload) {
   const template = join(root, framework + '-static', templateName);
   const dir = join(root, framework + '-' + mode, 'linguini-app');
   mkdirSync(dir);
@@ -51,8 +65,9 @@ function copyApp(framework, mode, templateName, adapters) {
     for (const key of Object.keys(dependencies)) if (key.startsWith('@inlang/')) delete dependencies[key];
   }
   for (const adapter of adapters) pkg.dependencies['@antepodeum/linguini-' + adapter] = version;
-  put('package.json', JSON.stringify(pkg, null, 2));
   installAdapter(dir, template, adapters);
+  if (preload) preloadLayout({ dir, read, put }, pkg);
+  put('package.json', JSON.stringify(pkg, null, 2));
   return { dir, template, read, put, host: framework.slice(5) };
 }
 
@@ -71,10 +86,10 @@ export async function prepareHost(target, modes = modesFor(target.replace(/^vite
   for (const mode of modes) {
     if (target === 'react-page') mkdirSync(join(root, framework + '-' + mode), { recursive: true });
     if (!existsSync(join(root, framework + '-' + mode))) continue;
-    const app = copyApp(framework, mode, template, adapters);
-    const catalogs = readCatalogs(join(app.template, adapters.includes('react') ? 'messages' : 'locales'));
     const eager = mode === 'static' || mode === 'scoped-static';
     const route = target === 'react-page';
+    const app = copyApp(framework, mode, template, adapters, link === linkVite && !eager && !route);
+    const catalogs = readCatalogs(join(app.template, adapters.includes('react') ? 'messages' : 'locales'));
     const server = link !== linkVite && (eager || !clientCatalogs);
     const delivery = server ? 'server' : eager ? 'static' : 'component';
     const sources = link(app, catalogs.keys, route ? mode : delivery);

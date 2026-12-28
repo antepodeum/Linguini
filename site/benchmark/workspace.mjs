@@ -4,6 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 const packages = fileURLToPath(new URL('../../packages/', import.meta.url));
 
+export function linkVitePlugin(dir) {
+  symlinkSync(join(packages, 'vite'), join(dir, 'node_modules/@antepodeum/linguini-vite'), 'junction');
+}
+
 // Resolve the adapter and the application against one copy of the host runtime.
 export function installAdapter(dir, template, adapters) {
   const modules = join(dir, 'node_modules');

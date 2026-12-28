@@ -120,6 +120,13 @@ namespaces through a mounted React hook, Vue setup or a Solid resource.
 All three prepare the visible namespaces alongside the layout on a language switch.
 With **Per page** selected, components on a route share a catalog.
 
+The dynamic React, Vue and Solid apps opt into the
+[Vite path hint](../../packages/vite/README.md) for the header, footer and
+theme toggle. The HTML lists their catalog URLs and static dependencies.
+The browser starts fetching the selected locale’s files while downloading
+the app. The JavaScript chunks stay the same. Compare
+`htmlGzipSize` and `totalGzipSize` in the page captures to include the hint.
+
 The Svelte application imports
 Home eagerly, so its text can count toward other pages on other routes.
 The dynamic Svelte fixture preloads the URL language for eager components.

@@ -4,6 +4,8 @@ import { identifier, usedMessages } from './catalog.mjs';
 import { serverCatalogs } from './server-catalogs.mjs';
 import { fixture } from './vite-app.mjs';
 
+export const layoutCatalogs = ['header', 'footer', 'theme_toggle'];
+
 // Solid components can read a translation while constructing a local array.
 // Run those initializers only once the selected namespace is available.
 function solidConsumer(code, name) {
@@ -66,7 +68,7 @@ export function componentCatalogs(app, keys, sources, target, { scoped, dynamic,
       app.put(path, server.component(file, name, page, code, used));
       continue;
     }
-    const layout = prepareLayout && /^components\/(Header|Footer|ThemeToggle)\.(tsx|vue)$/.test(file);
+    const layout = prepareLayout && dirname(file) === 'components' && layoutCatalogs.includes(component);
     if (dynamic) readers.set(name, layout);
     const catalog = dynamic
       ? relative(dirname(path), bindings + 'messages-' + name)
