@@ -34,6 +34,19 @@ Use `getLocale(params)` in a layout to set `<html lang={...}>` without loading
 messages. Both server helpers return a 404 for unsupported languages. Omit
 `generateStaticParams` for routes rendered on demand.
 
+Keep display-only components on the server. If a button needs a click
+handler, pass its translated label to the client component. Next.js includes
+the label in the page response so hydration can reuse it.
+
+```tsx
+// Inside the server page
+const { l } = await getLinguini(params);
+return <GreetingButton label={l.greeting.hello("Ada")} />;
+```
+
+For values the visitor edits in the browser, use a client catalog so the
+component can call the message with new arguments.
+
 ## Switching languages on a server-rendered page
 
 If the server renders the translations, a client control only needs the

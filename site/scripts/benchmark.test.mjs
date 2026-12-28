@@ -322,13 +322,21 @@ function checkServer(dynamic) {
       const base = next ? 'i18n/' : 'src/';
       const files = new Map();
       const app = {
-        read: path => files.get(path) ?? 'export default function Page() {\n  return (\n    <div/>\n  );\n}\n',
+        read(path) {
+          if (files.has(path)) return files.get(path);
+          if (path === 'scripts/measure-components.ts') return 'measureComponents({ wrapperTemplate: () => `<Component />` });';
+          const page = path.split('/').at(-2);
+          const name = page === '[locale]' ? 'home' : page;
+          return `export default function Page() {\n  return (\n    <${name}Part />\n  );\n}\n`;
+        },
         put: (path, code) => files.set(path, code),
       };
       const keys = ['header', 'toggle', 'banner', 'runs', ...pages];
-      const message = (key, extra = '') => `import { useLinguini } from "./bindings";
+      const message = (key, extra = '') => `"use client";
+import { useLinguini } from "./bindings";
 function Part() {
   const { l } = useLinguini();
+  ${key === 'home' ? 'usePerformanceMeasure("Hero");' : ''}
   return <>{l.${key}}${extra}</>;
 }`;
       const sources = new Map([
@@ -354,14 +362,26 @@ function Part() {
       }
       assert.doesNotMatch(pricing, /\b(?:home|header)\b/);
       const client = files.get(root + 'components/pages/pricing/pricingPart.tsx');
-      assert.match(client, /const l = useMessages\(\)/);
       assert.doesNotMatch(client, /catalogs\/|\.static\.js|\.runs\(|messages\.server/);
       assert.match(files.get('scripts/pricingPart.tsx.ts'), /generated\/locales\/en\//);
       assert.match(files.get('scripts/pricingPart.tsx.ts'), /mock_banner/);
+      const probe = files.get('scripts/measure-components.ts');
+      assert.ok(probe.includes('<MessagesProvider value={messages}><Component /></MessagesProvider>'));
+      assert.ok(probe.includes('wrapperTemplate: () => `${renderComponent(componentPath)}`'));
       if (next) {
         const pricingPage = files.get('app/[locale]/pricing/page.tsx');
-        assert.ok(pricingPage.includes('value={' + (dynamic ? 'await ' : '') + 'pageMessages.pricing(locale)}'));
+        assert.ok(pricingPage.includes('const messages = ' + (dynamic ? 'await ' : '') + 'pageMessages.pricing(locale)'));
+        assert.ok(pricingPage.includes('<pricingPart messages={messages} />'));
+        assert.doesNotMatch(client, /use client|useMessages/);
+        assert.ok(client.includes('<MockBanner messages={l} />'));
+        const home = files.get('components/pages/home/homePart.tsx');
+        assert.match(home, /"use client"/);
+        assert.ok(home.includes('usePerformanceMeasure("Hero")'));
+        assert.ok(files.get('app/[locale]/page.tsx').includes('<homePart messages={{ home: messages.home }} />'));
+        assert.ok(probe.includes('<Component messages={messages} />'));
+        assert.match(probe, /propComponents = new Set<string>\(\[.*"pricingPart.tsx"/);
       } else {
+        assert.match(client, /const l = useMessages\(\)/);
         const loader = files.get('src/messages.functions.ts');
         assert.match(loader, /createServerFn/);
         if (dynamic) assert.ok(loader.includes('await Promise.all([layoutMessages(locale), pageMessages[key](locale)])'));

@@ -95,13 +95,17 @@ Next.js and TanStack Start keep both kinds of imports on the server.
 In **Dynamic** mode, `createPageCatalog` loads only the selected locale for
 the current layout and page. With Next.js prerendering this happens during
 the build. TanStack Start loads the namespaces when the route is requested.
-Both pass the rendered strings for one language through the React provider.
-Next.js includes them in the server component payload. TanStack Start uses
-route loader data. The initial document carries those strings, and later
-navigations request new route data. The isolated component probe counts the
-English strings supplied to the component, including any nested banner or
-theme control. With **Per page** selected, components share a namespace for
-their route. Layout messages remain separate.
+Next.js renders display-only components on the server. Page components with
+hooks receive the strings they use as props. The layout uses a React provider
+for shared strings. The original lazy imports and timing hooks stay in place.
+TanStack Start passes the rendered strings through route loader data.
+The initial document carries those strings, and later navigations request
+new route data.
+
+The isolated component probe counts the component and the English text it
+receives through props or context, including any nested banner or theme
+control. With **Per page** selected, components share a namespace for their
+route. Layout messages remain separate.
 
 The [server check](ssr/check-documents.mjs) compares message keys with the
 original components, checks that static and dynamic strings match, and

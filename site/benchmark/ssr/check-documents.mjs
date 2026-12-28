@@ -52,6 +52,16 @@ async function verify(framework, mode) {
   const client = readdirSync(assets, { recursive: true })
     .filter(file => file.endsWith('.js')).map(file => read(join(assets, file))).join('\n');
   for (const phrase of phrases) assert.ok(!client.includes(phrase), 'Client embeds ' + phrase);
+  if (next) {
+    // The pinned fixture instruments Hero, AboutHeader and Header on mount.
+    // Server-only tables and pricing cards should leave no client-side reads.
+    for (const name of ['Hero', 'AboutHeader', 'Header']) {
+      assert.ok(client.includes(`"${name}"`), mode + ' missing ' + name + ' measurement');
+    }
+    for (const key of ['results_table_bundle_size', 'pricing_tiers_starter']) {
+      assert.ok(used.has(key) && !client.includes(key), mode + ' client reads ' + key);
+    }
+  }
   for (const [page, keys] of routes) {
     await Promise.all(Object.keys(inputs).map(async locale => {
       const path = '/' + locale + (page === 'home' ? '' : '/' + page);

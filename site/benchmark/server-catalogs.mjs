@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { basename } from 'node:path';
 import { pages } from './catalog.mjs';
+import { nextPages } from './next-pages.mjs';
 import { fixture } from './vite-app.mjs';
 
 // Catalogs stay on the server. Resolve calls with literal arguments there,
@@ -12,6 +13,7 @@ export function serverCatalogs(app, next, dynamic) {
   const calls = new Map();
   const components = new Map();
   const banners = new Set();
+  const routes = next ? nextPages() : null;
 
   function component(file, name, page, code, used) {
     const scope = page ?? (file.startsWith('pages/') ? 'not_found' : 'layout');
@@ -21,7 +23,7 @@ export function serverCatalogs(app, next, dynamic) {
     for (const field of used) fields.get(name).add(field);
     components.set(basename(file), [name]);
     if (code.includes('<MockBanner')) banners.add(file);
-    return code.replaceAll('useLinguini', 'useMessages')
+    const source = code.replaceAll('useLinguini', 'useMessages')
       .replace('const { l } = useMessages();', 'const l = useMessages();')
       .replace(/l\.(\w+)\((\{ \w+: "[^"]+" \})\)/g, (_, field, args) => {
         if (!calls.has(name)) calls.set(name, new Map());
@@ -29,6 +31,10 @@ export function serverCatalogs(app, next, dynamic) {
         calls.get(name).set(field, args);
         return 'l.' + field;
       });
+    if (routes && (page || file === 'components/MockBanner.tsx')) {
+      return routes.component(file, source, used);
+    }
+    return source;
   }
 
   function projection(names, locale) {
@@ -99,45 +105,19 @@ export function serverCatalogs(app, next, dynamic) {
       samples[file] = './scripts/' + file + '.ts';
     }
     const script = 'scripts/measure-components.ts';
+    const props = routes ? Array.from(routes.props.keys(), name => name + '.tsx') : [];
     const imports = fixture('server-probe.ts')
       .replace('SAMPLE_PATHS', JSON.stringify(samples))
+      .replace('PROP_COMPONENTS', JSON.stringify(props))
       .replace('BINDINGS', base + 'bindings');
     app.put(script, app.read(script)
-      .replace('measureComponents({', imports + '\nmeasureComponents({')
       .replace('import Component from', '${importMessages(componentPath)}\n    import Component from')
-      .replace('<Component />', '<MessagesProvider value={messages}><Component /></MessagesProvider>'));
-    if (next) linkServerPages(app, dynamic);
+      .replace('<Component />', '${renderComponent(componentPath)}')
+      .replace('measureComponents({', () => imports + '\nmeasureComponents({'));
+    if (routes) routes.link(app, dynamic);
     else linkServerLoader(app, dynamic);
   }
   return { component, finish };
-}
-
-function linkServerPages({read, put}, dynamic) {
-  const wait = dynamic ? 'await ' : '';
-  const layout = 'app/[locale]/layout.tsx';
-  put(layout, `import { MessagesProvider } from "../../i18n/bindings";
-import { layoutMessages } from "../../i18n/messages.server";
-` + read(layout)
-    .replace('<AppProviders>', `<AppProviders><MessagesProvider value={${wait}layoutMessages(locale)}>`)
-    .replace('</AppProviders>', '</MessagesProvider></AppProviders>'));
-  for (const page of pages) {
-    const home = page === 'home';
-    const path = 'app/[locale]/' + (home ? '' : page + '/') + 'page.tsx';
-    const root = home ? '../..' : '../../..';
-    const code = read(path).replace(/export default function (\w+)\(\) \{\s+return \(/,
-      `export default async function $1({ params }: { params: Promise<{ locale: string }> }) {
-  const locale = await getLocale(params);
-  return (
-    <MessagesProvider value={${wait}pageMessages.${page}(locale)}>`)
-      .replace(/\n  \);\s*}\s*$/, '\n    </MessagesProvider>\n  );\n}\n');
-    assert.match(code, /<\/MessagesProvider>/);
-    put(path, `import { createNextLinguini } from "@antepodeum/linguini-next";
-import { pageCatalog } from "${root}/i18n/client";
-import { MessagesProvider } from "${root}/i18n/bindings";
-import { pageMessages } from "${root}/i18n/messages.server";
-const { getLocale } = createNextLinguini(pageCatalog());
-` + code);
-  }
 }
 
 function linkServerLoader({read, put}, dynamic) {
