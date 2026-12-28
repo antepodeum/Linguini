@@ -1,6 +1,6 @@
-import { createContext, createElement, use, useContext, useMemo } from "react";
+import { createContext, createElement, use, useContext, useEffect, useMemo } from "react";
 import type { ReactNode } from "react";
-import { createCatalogReader, createPageCatalog, type PageModules, type RoutedCatalog } from "@antepodeum/linguini-web/catalog";
+import { createCatalogReader, createPageCatalog, type ActivePages, type PageModules, type RoutedCatalog, type Translation } from "@antepodeum/linguini-web/catalog";
 
 /** Bind a generated namespace at module scope. Only the rendered locale suspends. */
 export function createPageHook<Locale extends string, Messages extends object>(
@@ -9,6 +9,19 @@ export function createPageHook<Locale extends string, Messages extends object>(
   const read = createCatalogReader(createPageCatalog(page));
   return function usePageMessages(locale: Locale) {
     return use(read(locale).promise);
+  };
+}
+
+/** A mounted page participates in the provider's next locale switch. */
+export function createMountedPageHook<Locale extends string, Messages extends object>(
+  page: PageModules<Locale, Messages>,
+) {
+  const catalog = createPageCatalog(page);
+  return function usePageMessages({ locale, l }: Translation<Locale, ActivePages<Locale>>) {
+    const mount = l.mount;
+    useEffect(() => mount(catalog.prepareLinguini), [mount]);
+    if (l.has(catalog.prepareLinguini)) return catalog.createLinguini(locale);
+    return use(catalog.prepareLinguini(locale));
   };
 }
 

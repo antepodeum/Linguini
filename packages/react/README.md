@@ -63,3 +63,30 @@ export function CartTitle() {
 
 Use a provider with just the shared messages for the surrounding layout.
 Importing the whole catalog there also loads the cart before it is rendered.
+
+### Switching a mounted page
+
+When the locale store owns navigation, use a [layout catalog](../web/README.md#preparing-the-layout)
+and create one page session per mounted tree. A new component can suspend on
+its first render. A language switch waits for the layout and the components
+still mounted in that tree, so they can render the new text together.
+
+```tsx
+import { createReactLinguini } from "@antepodeum/linguini-react";
+import { createMountedPageHook } from "@antepodeum/linguini-react/router";
+import { createPageSession } from "@antepodeum/linguini-web/catalog";
+import { layout } from "./layout.js";
+import cart from "./generated/catalogs/cart.js";
+
+const { LinguiniProvider, useLinguini } = createReactLinguini(createPageSession(layout));
+const useCart = createMountedPageHook(cart);
+
+function CartTitle() {
+  const { cart } = useCart(useLinguini());
+  return <h1>{cart.title}</h1>;
+}
+```
+
+Await `layout.prepareLinguini(locale)` before rendering the provider. For multiple
+roots or server requests, pass each provider its own
+`createLocaleStore(createPageSession(layout), locale)` as the `store` prop.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {runInNewContext} from 'node:vm';
-import {createCatalog, createCatalogReader, createLayoutCatalog, createLocaleStore, createPageCatalog} from '../dist/catalog.js';
+import {createCatalog, createCatalogReader, createLayoutCatalog, createLocaleStore, createPageCatalog, createPageSession} from '../dist/catalog.js';
 
 test('a generated page exposes its own locales and only loads the selected namespace', async () => {
   const calls = [];
@@ -153,4 +153,38 @@ test('layout components load together and publish only a completely prepared loc
   await store.setLocale('en');
   await store.setLocale('fr');
   assert.deepEqual(calls, ['title', 'links', 'links']);
+});
+
+test('page sessions wait for mounted namespaces, release them individually and isolate stores', async () => {
+  const layout = createLayoutCatalog({ baseLocale: 'en', locales: ['en', 'fr'] });
+  await layout.prepareLinguini('en');
+  const first = createLocaleStore(createPageSession(layout));
+  const second = createLocaleStore(createPageSession(layout));
+  const calls = [];
+  let offline = true;
+  const load = async locale => {
+    calls.push(locale);
+    if (offline) throw Error('offline');
+  };
+  const { l } = first.getSnapshot();
+  const dispose = l.mount(load);
+  const disposeOther = l.mount(load);
+
+  await second.setLocale('fr');
+  await assert.rejects(first.setLocale('de'), RangeError);
+  assert.deepEqual(calls, []);
+  await assert.rejects(first.setLocale('fr'), /offline/);
+  assert.equal(first.getSnapshot().locale, 'en');
+  assert.deepEqual(calls, ['fr']);
+  dispose();
+  dispose();
+  offline = false;
+  await first.setLocale('fr');
+  assert.equal(first.getSnapshot().l.has(load), true);
+  assert.equal(second.getSnapshot().l.has(load), false);
+  assert.equal(l.has(load), false);
+  disposeOther();
+  await first.setLocale('en');
+  assert.deepEqual(calls, ['fr', 'fr']);
+  assert.equal(first.getSnapshot().l.has(load), false);
 });

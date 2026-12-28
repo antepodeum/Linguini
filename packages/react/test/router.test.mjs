@@ -3,7 +3,7 @@ import test from "node:test";
 import { createElement as h, Suspense } from "react";
 import { renderToReadableStream, renderToString } from "react-dom/server";
 import { createCatalog, createPageCatalog } from "@antepodeum/linguini-web/catalog";
-import { createPageHook, createRouterLinguini } from "../dist/router.js";
+import { createMountedPageHook, createPageHook, createRouterLinguini } from "../dist/router.js";
 
 test("page hooks suspend only for the rendered namespace and share concurrent server loads", async () => {
   const calls = [];
@@ -140,4 +140,29 @@ test("the first server render only suspends for a pending import", async () => {
   await request;
   assert.match(render("en", page), /Welcome Ada/);
   assert.deepEqual(calls, ["fr", "en", "page"]);
+});
+
+test("server renders suspend for new pages and use the exact namespace from a prepared switch", async () => {
+  const calls = [];
+  const source = locale => async () => {
+    calls.push(locale);
+    return { default: { title: locale === "fr" ? "Panier" : "Cart" } };
+  };
+  const useCart = createMountedPageHook({
+    baseLocale: "en", sources: { en: source("en"), fr: source("fr") },
+  });
+  let prepare;
+  const l = {
+    mount: () => assert.fail("SSR cannot register live pages"),
+    has(load) { prepare = load; return false; },
+  };
+  function Cart({ current }) {
+    return h("p", null, useCart(current).title);
+  }
+  const stream = await renderToReadableStream(h(Cart, { current: { locale: "en", l } }));
+  assert.equal(await new Response(stream).text(), "<p>Cart</p>");
+  await prepare("fr");
+  const current = { locale: "fr", l: { ...l, has: load => load === prepare } };
+  assert.equal(renderToString(h(Cart, { current })), "<p>Panier</p>");
+  assert.deepEqual(calls, ["en", "fr"]);
 });

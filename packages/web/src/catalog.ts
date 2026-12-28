@@ -125,6 +125,38 @@ export function createLayoutCatalog<Locale extends string>(
   return { ...catalog, include };
 }
 
+type PageLoader<Locale> = (locale: Locale) => Promise<unknown>;
+
+export interface ActivePages<Locale extends string> {
+  mount(load: PageLoader<Locale>): () => void;
+  has(load: PageLoader<Locale>): boolean;
+}
+
+/** Create one session per mounted tree. A switch waits for its visible namespaces. */
+export function createPageSession<Locale extends string>(
+  layout: PreparedCatalog<Locale, void>,
+): Catalog<Locale, ActivePages<Locale>> {
+  const active = new Map<object, PageLoader<Locale>>();
+  function mount(load: PageLoader<Locale>) {
+    const owner = {};
+    active.set(owner, load);
+    return () => { active.delete(owner); };
+  }
+  return {
+    baseLocale: layout.baseLocale,
+    createLinguini(locale) {
+      layout.createLinguini(locale);
+      return { mount, has: () => false };
+    },
+    async prepareLinguini(locale) {
+      if (!layout.locales.includes(locale)) throw new RangeError(`Unknown locale: ${locale}`);
+      const pages = new Set(active.values());
+      await Promise.all([layout.prepareLinguini(locale), ...Array.from(pages, load => load(locale))]);
+      return { mount, has: load => pages.has(load) };
+    },
+  };
+}
+
 /** Share only compiled modules. Create a separate store per request or mounted tree. */
 export function createCatalog<Locale extends string, Messages extends object>(
   baseLocale: NoInfer<Locale>,
