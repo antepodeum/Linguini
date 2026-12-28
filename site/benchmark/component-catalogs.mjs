@@ -32,7 +32,7 @@ function layoutClient(target) {
 
 // Keep each dictionary on the same import edge as the component that renders it.
 // The framework router decides when to load that component.
-export function componentCatalogs(app, keys, sources, target, scoped, dynamic = false) {
+export function componentCatalogs(app, keys, sources, target, { scoped, dynamic, server: renderOnServer }) {
   const next = target === 'nextjs';
   const base = next ? '' : 'src/';
   const bindings = next ? 'i18n/' : base;
@@ -40,7 +40,7 @@ export function componentCatalogs(app, keys, sources, target, scoped, dynamic = 
   const groups = new Map();
   const readers = new Map();
   const mounted = dynamic && target === 'vite-react';
-  const server = !dynamic && (next || target === 'tanstack-start-react') ? serverCatalogs(app, next) : null;
+  const server = renderOnServer ? serverCatalogs(app, next, dynamic) : null;
   const controlled = !dynamic && target === 'vite-react';
   const routed = dynamic && target === 'tanstack-start-react';
   const solid = target === 'vite-solid';

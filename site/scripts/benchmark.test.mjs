@@ -168,7 +168,7 @@ export default function AboutHeader() {
   const { l } = useLinguini();
   return l.title;
 }`]]);
-  componentCatalogs(app, ['title'], sources, 'vite-react', false);
+  componentCatalogs(app, ['title'], sources, 'vite-react', {});
   probes(app, 'static');
   assert.match(files.get('src/' + file), /messages\[useLocale\(\)\]/);
   assert.equal(files.has('src/client.ts'), false);
@@ -190,7 +190,7 @@ const text = () => current().${message};`]));
   for (const scoped of [false, true]) {
     const files = new Map([['src/bindings.ts', fixture('bindings.ts')]]);
     const app = { host: 'solid', read: path => files.get(path), put: (path, code) => files.set(path, code) };
-    const groups = componentCatalogs(app, ['title', 'grid', 'staff', 'footer'], sources, 'vite-solid', scoped);
+    const groups = componentCatalogs(app, ['title', 'grid', 'staff', 'footer'], sources, 'vite-solid', { scoped });
     const header = files.get('src/components/pages/about/AboutHeader.tsx');
     const group = scoped ? 'about' : 'about_header';
     assert.deepEqual(groups[group], scoped ? ['title', 'grid'] : ['title']);
@@ -227,7 +227,7 @@ export default function Example() {
     }));
     for (const scoped of [false, true]) {
       files.clear();
-      const groups = componentCatalogs(app, ['title', 'grid', 'staff', 'footer'], sources, target, scoped, true);
+      const groups = componentCatalogs(app, ['title', 'grid', 'staff', 'footer'], sources, target, { scoped, dynamic: true });
       const group = scoped ? 'about' : 'about_header';
       assert.deepEqual(groups[group], scoped ? ['title', 'grid'] : ['title']);
       const header = files.get(base + 'components/pages/about/AboutHeader' + extension);
@@ -311,7 +311,10 @@ test('required React message calls do not retain literal fallbacks for absent ex
   assert.match(branch, /l.title\s*\? l.other : "Alternative"/);
 });
 
-test('static SSR hands a route its own strings and resolves parameterized messages on the server', () => {
+test('static SSR hands a route its own strings and resolves calls on the server', () => checkServer(false));
+test('dynamic SSR loads only the locale and namespaces used by the route', () => checkServer(true));
+
+function checkServer(dynamic) {
   for (const target of ['nextjs', 'tanstack-start-react']) {
     for (const scoped of [false, true]) {
       const next = target === 'nextjs';
@@ -335,19 +338,35 @@ function Part() {
         ...pages.map(page => ['components/pages/' + page + '/' + page + 'Part.tsx',
           message(page, page === 'pricing' ? '<MockBanner />{l.runs({ count: "3" })}' : '')]),
       ]);
-      componentCatalogs(app, keys, sources, target, scoped);
+      componentCatalogs(app, keys, sources, target, { scoped, dynamic, server: true });
       const server = files.get(base + 'messages.server.ts');
-      const pricing = server.split('  pricing: (locale: Locale) => ({')[1].split('  }),')[0];
-      assert.match(pricing, /\.runs\(\{ count: "3" \}\)/);
-      assert.match(pricing, /mock_banner\[locale\]\.banner/);
-      assert.doesNotMatch(pricing, /\.home\b|\.header\b/);
+      const pricing = server.split('\n  pricing: ')[1].split('\n  products: ')[0];
+      if (dynamic) {
+        const group = scoped ? 'pricing' : 'pricing_part';
+        assert.ok(server.includes('import ' + group + 'Page from "../generated/catalogs/' + group + '.js"'));
+        assert.ok(server.includes(group + '.runs({ count: "3" })'));
+        assert.match(server, /mock_banner\.banner/);
+        assert.doesNotMatch(server, /\.static\.js/);
+        assert.ok(pricing.includes('Promise.all([' + group + '.prepareLinguini(locale), mock_banner.prepareLinguini(locale)])'));
+      } else {
+        assert.match(pricing, /\.runs\(\{ count: "3" \}\)/);
+        assert.match(pricing, /mock_banner\[locale\]\.banner/);
+      }
+      assert.doesNotMatch(pricing, /\b(?:home|header)\b/);
       const client = files.get(root + 'components/pages/pricing/pricingPart.tsx');
       assert.match(client, /const l = useMessages\(\)/);
-      assert.doesNotMatch(client, /\.static\.js|\.runs\(|messages\.server/);
+      assert.doesNotMatch(client, /catalogs\/|\.static\.js|\.runs\(|messages\.server/);
       assert.match(files.get('scripts/pricingPart.tsx.ts'), /generated\/locales\/en\//);
       assert.match(files.get('scripts/pricingPart.tsx.ts'), /mock_banner/);
-      if (next) assert.match(files.get('app/[locale]/pricing/page.tsx'), /pageMessages.pricing\(locale\)/);
-      else assert.match(files.get('src/messages.functions.ts'), /createServerFn/);
+      if (next) {
+        const pricingPage = files.get('app/[locale]/pricing/page.tsx');
+        assert.ok(pricingPage.includes('value={' + (dynamic ? 'await ' : '') + 'pageMessages.pricing(locale)}'));
+      } else {
+        const loader = files.get('src/messages.functions.ts');
+        assert.match(loader, /createServerFn/);
+        if (dynamic) assert.ok(loader.includes('await Promise.all([layoutMessages(locale), pageMessages[key](locale)])'));
+        else assert.ok(loader.includes('...layoutMessages(locale), ...pageMessages[key](locale)'));
+      }
     }
   }
-});
+}

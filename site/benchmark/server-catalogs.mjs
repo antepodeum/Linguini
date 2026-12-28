@@ -3,9 +3,9 @@ import { basename } from 'node:path';
 import { pages } from './catalog.mjs';
 import { fixture } from './vite-app.mjs';
 
-// Static imports stay on the server. Resolve calls with literal arguments there,
+// Catalogs stay on the server. Resolve calls with literal arguments there,
 // so no compiled function ever has to cross the serialization boundary.
-export function serverCatalogs(app, next) {
+export function serverCatalogs(app, next, dynamic) {
   const base = next ? 'i18n/' : 'src/';
   const fields = new Map();
   const scopes = new Map();
@@ -36,10 +36,24 @@ export function serverCatalogs(app, next) {
     for (const name of names) {
       for (const field of fields.get(name)) {
         const args = calls.get(name)?.get(field);
-        entries.set(field, `${field}: ${name}[${locale}].${field}${args ? '(' + args + ')' : ''}`);
+        const source = locale ? `${name}[${locale}]` : name;
+        entries.set(field, `${field}: ${source}.${field}${args ? '(' + args + ')' : ''}`);
       }
     }
     return [...entries.values()].join(',\n    ');
+  }
+
+  function reader(names) {
+    if (!dynamic) return `(locale: Locale) => ({
+    ${projection(names, 'locale')}
+  })`;
+    const loads = Array.from(names, name => `${name}.prepareLinguini(locale)`);
+    if (loads.length === 1) return `(locale: Locale) => ${loads[0]}`;
+    const parts = Array.from(names, name => name + 'Text');
+    return `async (locale: Locale) => {
+    const [${parts.join(', ')}] = await Promise.all([${loads.join(', ')}]);
+    return { ${parts.map(part => '...' + part).join(', ')} };
+  }`;
   }
 
   function finish() {
@@ -49,19 +63,22 @@ export function serverCatalogs(app, next) {
       components.get(basename(file)).push('mock_banner');
     }
     components.get('Header.tsx').push(...components.get('ThemeToggle.tsx'));
-    const layout = projection(scopes.get('layout'), 'locale');
+    const layout = reader(scopes.get('layout'));
     scopes.delete('layout');
     for (const page of pages) assert.ok(scopes.has(page), page);
     app.put(base + 'messages.server.ts', [
       'import type { Locale } from "../generated/locale.js";',
-      ...Array.from(fields.keys(), name => `import ${name} from "../generated/catalogs/${name}.static.js";`),
-      `export const layoutMessages = (locale: Locale) => ({
-    ${layout}
-});`,
+      ...(dynamic ? ['import { createPageCatalog } from "@antepodeum/linguini-web/catalog";'] : []),
+      ...Array.from(fields.keys(), name => dynamic
+        ? `import ${name}Page from "../generated/catalogs/${name}.js";`
+        : `import ${name} from "../generated/catalogs/${name}.static.js";`),
+      ...(dynamic ? Array.from(fields.keys(), name =>
+        `const ${name} = createPageCatalog(${name}Page, ({ ${name} }) => ({
+    ${projection([name])}
+}));`) : []),
+      `export const layoutMessages = ${layout};`,
       'export const pageMessages = {',
-      ...Array.from(scopes, ([page, names]) => `  ${page}: (locale: Locale) => ({
-    ${projection(names, 'locale')}
-  }),`),
+      ...Array.from(scopes, ([page, names]) => `  ${page}: ${reader(names)},`),
       '};',
     ].join('\n'));
     const bindings = base + 'bindings.ts';
@@ -89,18 +106,19 @@ export function serverCatalogs(app, next) {
       .replace('measureComponents({', imports + '\nmeasureComponents({')
       .replace('import Component from', '${importMessages(componentPath)}\n    import Component from')
       .replace('<Component />', '<MessagesProvider value={messages}><Component /></MessagesProvider>'));
-    if (next) linkServerPages(app);
-    else linkServerLoader(app);
+    if (next) linkServerPages(app, dynamic);
+    else linkServerLoader(app, dynamic);
   }
   return { component, finish };
 }
 
-function linkServerPages({read, put}) {
+function linkServerPages({read, put}, dynamic) {
+  const wait = dynamic ? 'await ' : '';
   const layout = 'app/[locale]/layout.tsx';
   put(layout, `import { MessagesProvider } from "../../i18n/bindings";
 import { layoutMessages } from "../../i18n/messages.server";
 ` + read(layout)
-    .replace('<AppProviders>', '<AppProviders><MessagesProvider value={layoutMessages(locale)}>')
+    .replace('<AppProviders>', `<AppProviders><MessagesProvider value={${wait}layoutMessages(locale)}>`)
     .replace('</AppProviders>', '</MessagesProvider></AppProviders>'));
   for (const page of pages) {
     const home = page === 'home';
@@ -110,7 +128,7 @@ import { layoutMessages } from "../../i18n/messages.server";
       `export default async function $1({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await getLocale(params);
   return (
-    <MessagesProvider value={pageMessages.${page}(locale)}>`)
+    <MessagesProvider value={${wait}pageMessages.${page}(locale)}>`)
       .replace(/\n  \);\s*}\s*$/, '\n    </MessagesProvider>\n  );\n}\n');
     assert.match(code, /<\/MessagesProvider>/);
     put(path, `import { createNextLinguini } from "@antepodeum/linguini-next";
@@ -122,8 +140,13 @@ const { getLocale } = createNextLinguini(pageCatalog());
   }
 }
 
-function linkServerLoader({read, put}) {
-  put('src/messages.functions.ts', fixture('tanstack-messages.ts'));
+function linkServerLoader({read, put}, dynamic) {
+  const loader = fixture('tanstack-messages.ts');
+  put('src/messages.functions.ts', dynamic ? loader
+    .replace('({ data }): Record<string, string>', 'async ({ data }): Promise<Record<string, string>>')
+    .replace('return { ...layoutMessages(locale), ...pageMessages[key](locale) };',
+      `const [layout, content] = await Promise.all([layoutMessages(locale), pageMessages[key](locale)]);
+    return { ...layout, ...content };`) : loader);
   const root = 'src/routes/__root.tsx';
   put(root, 'import { loadMessages } from "../messages.functions";\n' + read(root)
     .replace('LinguiniProvider, useMessages', 'LinguiniProvider, MessagesProvider, useMessages')

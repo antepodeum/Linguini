@@ -52,8 +52,10 @@ export function Language() {
 }
 ```
 
-For static generation, import `./generated/catalogs/greeting.static.js`
-in the server page and select `greeting[await getLocale(params)]`.
+The server page above loads one language on demand. To import every
+language eagerly on the server, use `./generated/catalogs/greeting.static.js`
+and select `greeting[await getLocale(params)]`. Either approach works with
+`generateStaticParams`.
 Pass the rendered strings as props or through a
 [message context](../react/README.md#server-rendered-strings).
 Importing a static catalog in a client component bundles every language.

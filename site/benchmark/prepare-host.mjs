@@ -60,7 +60,7 @@ const targets = {
   'tanstack-start-react': ['paraglide-app', ['web', 'react', 'tanstack-start'], linkTanStack],
 };
 
-export async function prepareHost(target, modes = modesFor(target.replace(/^vite-/, ''))) {
+export async function prepareHost(target, modes = modesFor(target.replace(/^vite-/, '')), { clientCatalogs = false } = {}) {
   const framework = target === 'react-page' ? 'vite-react' : target;
   assert.ok(Object.hasOwn(targets, framework), framework);
   const [template, adapters, link] = targets[framework];
@@ -71,10 +71,14 @@ export async function prepareHost(target, modes = modesFor(target.replace(/^vite
     const catalogs = readCatalogs(join(app.template, adapters.includes('react') ? 'messages' : 'locales'));
     const eager = mode === 'static' || mode === 'scoped-static';
     const route = target === 'react-page';
-    const sources = link(app, catalogs.keys, route ? mode : eager ? 'static' : 'component');
+    const server = link !== linkVite && (eager || !clientCatalogs);
+    const delivery = server ? 'server' : eager ? 'static' : 'component';
+    const sources = link(app, catalogs.keys, route ? mode : delivery);
     const groups = route
       ? scopeKeys(catalogs.keys, sources)
-      : componentCatalogs(app, catalogs.keys, sources, target, mode.startsWith('scoped-'), !eager);
+      : componentCatalogs(app, catalogs.keys, sources, target, {
+        scoped: mode.startsWith('scoped-'), dynamic: !eager, server,
+      });
     await compileCatalogs(app.dir, catalogs, groups);
     if (route) {
       for (const [path, code] of catalogSource(Object.keys(catalogs.inputs), Object.keys(groups), mode)) {
@@ -82,7 +86,7 @@ export async function prepareHost(target, modes = modesFor(target.replace(/^vite
       }
     }
     if (link === linkVite) probes(app, mode);
-    if (!route && !eager) includePageReader(app);
+    if (!route && !eager && !server) includePageReader(app);
     console.log(framework, mode, Object.values(groups).map(keys => keys.length));
   }
 }

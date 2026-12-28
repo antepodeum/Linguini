@@ -91,8 +91,11 @@ applications bundle those languages in the browser. Svelte selects messages
 through the Vite plugin. React reads the route with `createLocaleContext`.
 Vue, Solid and React import the generated namespaces directly.
 
-Next.js and TanStack Start keep the static imports on the server. They pass
-the layout and page strings for one language through the React provider.
+Next.js and TanStack Start keep both kinds of imports on the server.
+In **Dynamic** mode, `createPageCatalog` loads only the selected locale for
+the current layout and page. With Next.js prerendering this happens during
+the build. TanStack Start loads the namespaces when the route is requested.
+Both pass the rendered strings for one language through the React provider.
 Next.js includes them in the server component payload. TanStack Start uses
 route loader data. The initial document carries those strings, and later
 navigations request new route data. The isolated component probe counts the
@@ -100,16 +103,12 @@ English strings supplied to the component, including any nested banner or
 theme control. With **Per page** selected, components share a namespace for
 their route. Layout messages remain separate.
 
-The [server check](ssr/check-documents.mjs) compares the static message keys
-with the original components for each route. It checks the rendered documents
-in all four modes across ten languages and scans static client scripts for
-embedded translations. These checks run after measurement and leave Bloom’s
-scoring unchanged.
+The [server check](ssr/check-documents.mjs) compares message keys with the
+original components, checks that static and dynamic strings match, and
+scans the client scripts for embedded translations. It checks the rendered
+documents in all four modes across ten languages after measurement.
 
-**Dynamic** loads the selected language on demand. Next.js and TanStack Start
-use `createPageHook` for component catalogs. The TanStack Start fixture uses
-`withPageNavigation` to prepare mounted components before the router replaces
-the document body on a locale change. The Vite apps for React, Vue and
+In **Dynamic** mode, the Vite apps for React, Vue and
 Solid prepare the layout before rendering. Lazy components load their own
 namespaces through a mounted React hook, Vue setup or a Solid resource.
 React and Vue also prepare the visible namespaces on a language switch.

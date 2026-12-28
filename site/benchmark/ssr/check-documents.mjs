@@ -37,27 +37,30 @@ async function verify(framework, mode) {
   const template = join(apps, framework + '-static', next ? 'paraglide-next-app' : 'paraglide-app');
   const root = join(apps, framework + '-' + mode, 'linguini-app');
   const server = next ? undefined : (await load(join(root, 'dist/server/server.js'))).default;
-  // Both modes render the same messages. The static counterpart exposes the
-  // resolved strings, including calls with literal arguments, for comparison.
-  const reference = join(apps, framework + '-' + mode.replace('dynamic', 'static'), 'linguini-app');
-  const { pageMessages, layoutMessages } = await load(join(reference, next ? 'i18n' : 'src', 'messages.server.ts'));
+  const module = join(next ? 'i18n' : 'src', 'messages.server.ts');
+  const { pageMessages, layoutMessages } = await load(join(root, module));
+  const reference = mode.endsWith('dynamic')
+    ? await load(join(apps, framework + '-' + mode.replace('dynamic', 'static'), 'linguini-app', module))
+    : null;
   const { inputs } = readCatalogs(join(template, 'messages'));
   const routes = demand(template, next);
   const used = new Set([...routes.values()].flat());
   const phrases = new Set(Object.values(inputs).flatMap(locale => Object.entries(locale)
     .filter(([key]) => used.has(identifier(key))).map(([, text]) => text))
     .filter(text => text.length >= 18 && !text.includes('{')));
-  if (mode.endsWith('static')) {
-    const assets = join(root, next ? '.next/static' : 'dist/client');
-    const client = readdirSync(assets, { recursive: true })
-      .filter(file => file.endsWith('.js')).map(file => read(join(assets, file))).join('\n');
-    for (const phrase of phrases) assert.ok(!client.includes(phrase), 'Client embeds ' + phrase);
-  }
+  const assets = join(root, next ? '.next/static' : 'dist/client');
+  const client = readdirSync(assets, { recursive: true })
+    .filter(file => file.endsWith('.js')).map(file => read(join(assets, file))).join('\n');
+  for (const phrase of phrases) assert.ok(!client.includes(phrase), 'Client embeds ' + phrase);
   for (const [page, keys] of routes) {
     await Promise.all(Object.keys(inputs).map(async locale => {
       const path = '/' + locale + (page === 'home' ? '' : '/' + page);
-      const content = pageMessages[page](locale);
-      const strings = { ...layoutMessages(locale), ...content };
+      const [layout, content] = await Promise.all([layoutMessages(locale), pageMessages[page](locale)]);
+      if (reference) {
+        assert.deepEqual(layout, reference.layoutMessages(locale), path);
+        assert.deepEqual(content, reference.pageMessages[page](locale), path);
+      }
+      const strings = { ...layout, ...content };
       assert.deepEqual(Object.keys(strings).sort(), keys, path);
       const values = Object.values(strings);
       assert.ok(values.every(value => typeof value === 'string'), path);

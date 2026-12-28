@@ -18,7 +18,7 @@ const THEME_INIT_SCRIPT`)
   const providers = 'components/AppProviders.tsx';
   let provider = read(providers).replace('    setLocale(locale as any, { reload: false });\n', '');
   const runtime = 'import { setLocale } from "../paraglide/runtime";';
-  if (mode === 'static') {
+  if (mode === 'server') {
     provider = provider.replace(runtime, '');
   } else {
     provider = provider
