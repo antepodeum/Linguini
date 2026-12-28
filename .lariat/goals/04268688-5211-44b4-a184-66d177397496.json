@@ -2623,6 +2623,11 @@
       "blocked": false,
       "retries": 0
     },
+    "nextjs_dynamic_7": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "nextjs_scoped_dynamic": {
       "result": "pass",
       "blocked": false,
@@ -2638,12 +2643,27 @@
       "blocked": false,
       "retries": 0
     },
+    "nextjs_scoped_dynamic_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "nextjs_scoped_dynamic_3": {
       "result": "pass",
       "blocked": false,
       "retries": 0
     },
     "nextjs_scoped_dynamic_4": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_dynamic_5": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_dynamic_6": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -3044,6 +3064,11 @@
       "retries": 0
     },
     "tanstack_scoped_dynamic_0": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_dynamic_1": {
       "result": "pass",
       "blocked": false,
       "retries": 0
