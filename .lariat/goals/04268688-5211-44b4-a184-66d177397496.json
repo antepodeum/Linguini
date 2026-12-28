@@ -19,6 +19,46 @@
         "acceptance": "Verify every final comparison uses both shared changes, inspect output, config and constraints, invalidate stale results. Hold all measured mode tasks and public until delivery and runtime both pass.",
         "task": "final_coverage"
       },
+      "locales_nextjs": {
+        "id": "locales_nextjs",
+        "acceptance": "Keep static catalogs server-side, send only requested language and active namespaces. Verify serialized SSR, navigation, probes, full byte costs and both scope variants. Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead.",
+        "task": "locales_nextjs"
+      },
+      "locales_nuxt": {
+        "id": "locales_nuxt",
+        "acceptance": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead.",
+        "task": "locales_nuxt"
+      },
+      "locales_react": {
+        "id": "locales_react",
+        "acceptance": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead.",
+        "task": "locales_react"
+      },
+      "locales_solid": {
+        "id": "locales_solid",
+        "acceptance": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead.",
+        "task": "locales_solid"
+      },
+      "locales_svelte": {
+        "id": "locales_svelte",
+        "acceptance": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead.",
+        "task": "locales_svelte"
+      },
+      "locales_sveltekit": {
+        "id": "locales_sveltekit",
+        "acceptance": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead.",
+        "task": "locales_sveltekit"
+      },
+      "locales_tanstack": {
+        "id": "locales_tanstack",
+        "acceptance": "Keep static catalogs server-side, send only requested language and active namespaces. Verify serialized SSR, navigation, probes, full byte costs and both scope variants. Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead.",
+        "task": "locales_tanstack"
+      },
+      "locales_vue": {
+        "id": "locales_vue",
+        "acceptance": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead.",
+        "task": "locales_vue"
+      },
       "nextjs_dynamic": {
         "id": "nextjs_dynamic",
         "acceptance": "Verify pinned nextjs dynamic builds, content and paired observations for every previously ranked and missing metric, SSR when applicable, no extra locales or benchmark-only tuning. Record all eight independent outcomes.",
@@ -2465,6 +2505,46 @@
         "runtime",
         "public"
       ]
+    },
+    {
+      "id": "locales_nextjs",
+      "title": "Trace initial language and route payloads in nextjs",
+      "check": "Keep static catalogs server-side, send only requested language and active namespaces. Verify serialized SSR, navigation, probes, full byte costs and both scope variants. Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead."
+    },
+    {
+      "id": "locales_tanstack",
+      "title": "Trace initial language and route payloads in tanstack",
+      "check": "Keep static catalogs server-side, send only requested language and active namespaces. Verify serialized SSR, navigation, probes, full byte costs and both scope variants. Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead."
+    },
+    {
+      "id": "locales_react",
+      "title": "Trace initial language and route payloads in react",
+      "check": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead."
+    },
+    {
+      "id": "locales_vue",
+      "title": "Trace initial language and route payloads in vue",
+      "check": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead."
+    },
+    {
+      "id": "locales_solid",
+      "title": "Trace initial language and route payloads in solid",
+      "check": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead."
+    },
+    {
+      "id": "locales_svelte",
+      "title": "Trace initial language and route payloads in svelte",
+      "check": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead."
+    },
+    {
+      "id": "locales_sveltekit",
+      "title": "Trace initial language and route payloads in sveltekit",
+      "check": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead."
+    },
+    {
+      "id": "locales_nuxt",
+      "title": "Trace initial language and route payloads in nuxt",
+      "check": "Audit independent raw route captures for English and French in each supported strategy. Prove zero foreign language and page text on the selected-locale path. Identify and document any eager imports required by Bloom without changing comparison mode or hiding overhead."
     }
   ],
   "results": {
@@ -2474,6 +2554,46 @@
       "retries": 0
     },
     "final_coverage": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales_nextjs": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales_nuxt": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales_react": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales_solid": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales_svelte": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales_sveltekit": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales_tanstack": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "locales_vue": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -2499,11 +2619,6 @@
       "retries": 0
     },
     "nextjs_dynamic_4": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
-    "nextjs_dynamic_7": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -2553,6 +2668,16 @@
       "blocked": false,
       "retries": 0
     },
+    "nextjs_scoped_static_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_scoped_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "nextjs_scoped_static_4": {
       "result": "pass",
       "blocked": false,
@@ -2579,6 +2704,11 @@
       "retries": 0
     },
     "nextjs_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "nextjs_static_3": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -2654,6 +2784,11 @@
       "retries": 0
     },
     "react_static_1": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "react_static_2": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -2943,12 +3078,17 @@
       "blocked": false,
       "retries": 0
     },
-    "tanstack_scoped_static_4": {
+    "tanstack_scoped_static_2": {
       "result": "pass",
       "blocked": false,
       "retries": 0
     },
-    "tanstack_scoped_static_7": {
+    "tanstack_scoped_static_3": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
+    "tanstack_scoped_static_4": {
       "result": "pass",
       "blocked": false,
       "retries": 0
@@ -2968,17 +3108,17 @@
       "blocked": false,
       "retries": 0
     },
+    "tanstack_static_2": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    },
     "tanstack_static_3": {
       "result": "pass",
       "blocked": false,
       "retries": 0
     },
     "tanstack_static_4": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
-    "tanstack_static_6": {
       "result": "pass",
       "blocked": false,
       "retries": 0
