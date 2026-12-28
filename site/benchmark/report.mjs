@@ -77,7 +77,7 @@ const rows = inventory.map(({ name, mode, path }) => {
         assert.equal(row.locale, locale, row.path);
         checkDelivery(row, {
           eagerLocales: framework.startsWith('vite-') && mode.endsWith('static'),
-          eagerPages: host === 'svelte' ? ['home'] : [],
+          eagerPages: host === 'svelte' && mode === 'static' ? ['home'] : [],
         });
       }
     }

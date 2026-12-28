@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pages } from './catalog.mjs';
+import { identifier, pages, scopeKeys, usedMessages } from './catalog.mjs';
 import { hosts, modesFor } from './hosts.mjs';
 
 // The Korean and English fixtures can be byte-identical. Inspect the source
@@ -26,6 +26,32 @@ export function checkScripts(row, chunks, expected) {
     for (const locale of chunks.get(file.url)) locales.add(locale);
   }
   assert.deepEqual(locales, expected, row.path + ' script languages');
+}
+
+// Short strings can disappear from the module graph through inlining. Compare
+// the actual slots, including duplicates, against the original Bloom catalog.
+async function checkSvelteSlots(app, rows, chunks, locale) {
+  const src = join(app, 'src');
+  const sources = readdirSync(src, { recursive: true }).filter(file => file.endsWith('.svelte'))
+    .map(file => [file.replaceAll('\\', '/'), readFileSync(join(src, file), 'utf8').replaceAll('l.main.', 'l.')]);
+  const original = join(app, '../../vite-svelte-static/paraglide-js-app/locales', locale + '.json');
+  const catalog = JSON.parse(readFileSync(original, 'utf8'));
+  const keys = Object.keys(catalog);
+  const layout = sources.filter(([file]) => /^components\/(Header|Footer|ThemeToggle)\.svelte$/.test(file));
+  const content = sources.filter(entry => !layout.includes(entry));
+  const layoutFields = usedMessages(layout.map(([, code]) => code).join('\n'));
+  const shared = keys.filter(key => layoutFields.has(identifier(key)));
+  const routes = scopeKeys(keys, content);
+  for (const row of rows) {
+    const values = [];
+    for (const file of row.bundleFiles) {
+      if (file.type !== 'js' || !chunks.get(file.url)?.has(locale)) continue;
+      const { messages } = await import(pathToFileURL(join(app, 'dist', file.url)));
+      for (const value of messages) values.push(typeof value === 'function' ? value('auto') : value);
+    }
+    const expected = [...shared, ...routes[row.page]].map(key => catalog[key].replace('{mode}', 'auto'));
+    assert.deepEqual(values.sort(), expected.sort(), row.path + ' translation slots');
+  }
 }
 
 function instrument(app) {
@@ -63,6 +89,7 @@ if (import.meta.main) {
       assert.deepEqual(results.map(row => row.page).sort(), pages.toSorted(), file);
       const expected = mode.endsWith('static') ? languages : new Set([locale]);
       for (const row of results) checkScripts(row, chunks, expected);
+      if (host === 'svelte' && mode === 'dynamic') await checkSvelteSlots(app, results, chunks, locale);
       console.error(name, locale, results.length, 'routes checked against', languages.size, 'languages');
     }
     copyFileSync(manifest, join(directory, 'locale-modules.json'));

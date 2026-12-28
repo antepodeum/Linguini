@@ -37,9 +37,11 @@ for (const strategy of modesFor(process.argv[2] ?? 'svelte')) {
   delete pkg.devDependencies['@inlang/plugin-message-format'];
   delete pkg.devDependencies['@inlang/paraglide-vite'];
   pkg.dependencies['@antepodeum/linguini-svelte'] = version;
-  if (scoped) {
-    pkg.dependencies['@antepodeum/linguini-web'] = version;
-    pkg.scripts['test:content'] += ' navigation.test.ts';
+  if (scoped) pkg.dependencies['@antepodeum/linguini-web'] = version;
+  if (scoped || strategy === 'dynamic') pkg.scripts['test:content'] += ' navigation.test.ts';
+  if (strategy === 'dynamic') {
+    put('svelte.config.js', 'export default { compilerOptions: { experimental: { async: true } } };\n');
+    put('navigation.test.ts', read(new URL('./fixtures/svelte-mount.test.ts', import.meta.url)));
   }
   put('package.json', JSON.stringify(pkg, null, 2));
   installAdapter(dir, template, ['svelte', 'web']);
@@ -47,11 +49,10 @@ for (const strategy of modesFor(process.argv[2] ?? 'svelte')) {
   put('vite.config.ts', scoped ? vite : 'import linguini from ' + JSON.stringify(join(packageRoot, 'dist/vite.js')) + ';\n' +
     vite
       .replace('tailwindcss(), svelte()', `tailwindcss(), linguini({
-    buildOnStart: false,${strategy === 'dynamic' ? '\n    preloadLocale: "path",' : ''}
+    buildOnStart: false,${strategy === 'dynamic' ? '\n    deferLocaleUntilMount: true,' : ''}
     localeGroup(source) {
-      // App imports Home, NotFound and the layout eagerly. Shared lazy components stay independent.
-      if (['src/pages/NotFound.svelte', 'src/components/Header.svelte',
-        'src/components/Footer.svelte', 'src/components/ThemeToggle.svelte'].includes(source)) return 'home';
+      if (['src/components/Header.svelte', 'src/components/Footer.svelte',
+        'src/components/ThemeToggle.svelte'].includes(source)) return 'layout';
       if (source.startsWith('src/components/pages/')) return source.split('/')[3];
     }
   }), svelte()`));

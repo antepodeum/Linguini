@@ -127,11 +127,10 @@ The browser starts fetching the selected locale’s files while downloading
 the app. The JavaScript chunks stay the same. Compare
 `htmlGzipSize` and `totalGzipSize` in the page captures to include the hint.
 
-The Svelte application imports
-Home eagerly, so its text can count toward other pages on other routes.
-The dynamic Svelte fixture preloads the URL language for eager components.
-The inline hint adds HTML bytes, which the Page metric excludes. Compare
-`htmlGzipSize` and `totalGzipSize` in the raw page captures for the full cost.
+The Svelte application imports Home eagerly in both modes. Static builds
+include its text on other routes. Dynamic builds use Svelte’s async compiler
+and `deferLocaleUntilMount` to load Home’s messages only when Home renders.
+The layout and the visible page load their messages independently.
 
 **Component** counts all chunks emitted when building an isolated component,
 including lazy imports. **Page** counts the JavaScript the browser actually
@@ -214,7 +213,8 @@ The [matching algorithm](https://github.com/intlayer-org/benchmark-i18n/blob/3e4
 does not measure wasted bytes or check every language in the catalog.
 
 For **Other pages**, Bloom counts normalized lines of at least 20 characters.
-On the French Contact page, both Svelte apps include 17 Home phrases.
+On the French Contact page, the static Svelte builds of Linguini and Intlayer
+both include 17 Home phrases.
 Linguini’s “Idée de benchmark” falls below the threshold. Intlayer’s
 “Nouvelle idée de benchmark” counts, so the shares are 17/18 (94.4%) and
 17/19 (89.5%). The number of matching phrases on the active page also
