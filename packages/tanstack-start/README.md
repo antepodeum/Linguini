@@ -49,3 +49,16 @@ For page-specific catalogs, bind each loader and provider at the matching
 route. Use `useParams({ strict: false })` in the document shell to set the
 HTML language. Switching languages preserves nested parameters, search
 and fragment through TanStack Router.
+
+For lazy component catalogs, install `@antepodeum/linguini-react` and use
+[page navigation](../react/README.md#switching-languages-through-a-router)
+to prepare the visible components together before the locale route changes.
+Keep the loader on the original router.
+
+```ts
+import { withPageNavigation } from "@antepodeum/linguini-react/router";
+
+const router = createTanStackLinguini(catalog);
+export const { loader } = router;
+export const { LinguiniProvider, useLinguini, createPageHook } = withPageNavigation(router);
+```

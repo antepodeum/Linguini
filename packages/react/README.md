@@ -64,6 +64,29 @@ export function CartTitle() {
 Use a provider with just the shared messages for the surrounding layout.
 Importing the whole catalog there also loads the cart before it is rendered.
 
+### Switching languages through a router
+
+If changing the URL remounts the page, wrap your router bindings once with
+`withPageNavigation`. Use the provider and hooks from the same wrapper.
+
+```tsx
+import { withPageNavigation } from "@antepodeum/linguini-react/router";
+import { router } from "./i18n.js";
+import cart from "./generated/catalogs/cart.js";
+
+export const { LinguiniProvider, useLinguini, createPageHook } = withPageNavigation(router);
+const useCart = createPageHook(cart);
+
+export function CartTitle() {
+  const { cart } = useCart();
+  return <h1>{cart.title}</h1>;
+}
+```
+
+Calling `useLinguini().setLocale` loads the mounted components’ next translations
+in parallel before navigation. If loading fails, the promise rejects and the
+current page stays visible. Keep a Suspense boundary for the first visit.
+
 ### Switching a mounted page
 
 When the locale store owns navigation, use a [layout catalog](../web/README.md#preparing-the-layout)

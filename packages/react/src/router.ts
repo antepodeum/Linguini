@@ -1,4 +1,5 @@
 import { createContext, createElement, use, useContext, useEffect, useMemo } from "react";
+import type { Navigation } from "./navigation.js";
 import type { ReactNode } from "react";
 import { createCatalogReader, createPageCatalog, type ActivePages, type PageModules, type RoutedCatalog, type Translation } from "@antepodeum/linguini-web/catalog";
 
@@ -24,11 +25,6 @@ export function createMountedPageHook<Locale extends string, Messages extends ob
     return use(catalog.prepareLinguini(locale));
   };
 }
-
-type Navigation<Locale extends string> = {
-  locale: Locale;
-  setLocale(locale: Locale): void | Promise<void>;
-};
 
 /** React 19 routers own the locale. Only immutable compiled messages cross requests. */
 export function createRouterLinguini<Locale extends string, Messages>(catalog: RoutedCatalog<Locale, Messages>) {
@@ -76,3 +72,5 @@ export function createRouterLinguini<Locale extends string, Messages>(catalog: R
 
   return { LinguiniProvider, prepare, useLinguini };
 }
+
+export { withPageNavigation } from "./page-navigation.js";
