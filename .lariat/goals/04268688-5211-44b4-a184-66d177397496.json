@@ -3208,11 +3208,6 @@
       "blocked": false,
       "retries": 0
     },
-    "vue_scoped_static_5": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
     "vue_static": {
       "result": "pass",
       "blocked": false,
@@ -3239,11 +3234,6 @@
       "retries": 0
     },
     "vue_static_4": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
-    "vue_static_7": {
       "result": "pass",
       "blocked": false,
       "retries": 0
