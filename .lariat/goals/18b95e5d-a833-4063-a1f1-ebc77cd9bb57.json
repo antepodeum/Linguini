@@ -1,0 +1,25 @@
+{
+  "id": "18b95e5d-a833-4063-a1f1-ebc77cd9bb57",
+  "title": "Verify dynamic SSR documents alongside static reports",
+  "acceptance": "The post-measurement document check runs against all 800 Next.js and TanStack Start server pages including dynamic and scoped dynamic, rejects a foreign-language document with no scoring changes.",
+  "initiative": "General",
+  "cycle": "",
+  "bucket": "active",
+  "review": false,
+  "accepted": false,
+  "generation": "fb5d9571-485e-450a-b119-742bbae8fd79",
+  "tasks": [
+    {
+      "id": "work",
+      "title": "Verify dynamic SSR documents alongside static reports",
+      "check": "The post-measurement document check runs against all 800 Next.js and TanStack Start server pages including dynamic and scoped dynamic, rejects a foreign-language document with no scoring changes."
+    }
+  ],
+  "results": {
+    "work": {
+      "result": "pass",
+      "blocked": false,
+      "retries": 0
+    }
+  }
+}

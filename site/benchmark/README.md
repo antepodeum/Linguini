@@ -100,10 +100,11 @@ English strings supplied to the component, including any nested banner or
 theme control. With **Per page** selected, components share a namespace for
 their route. Layout messages remain separate.
 
-The [server check](ssr/check-static.mjs) compares the delivered keys with
-the original component sources for each route. It also checks the rendered
-documents and client scripts for translation text across all ten languages.
-These checks run after measurement and do not change Bloom’s scoring.
+The [server check](ssr/check-documents.mjs) compares the static message keys
+with the original components for each route. It checks the rendered documents
+in all four modes across ten languages and scans static client scripts for
+embedded translations. These checks run after measurement and leave Bloom’s
+scoring unchanged.
 
 **Dynamic** loads the selected language on demand. Next.js and TanStack Start
 use `createPageHook` for component catalogs. The TanStack Start fixture uses

@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { identifier, pages, readCatalogs } from '../catalog.mjs';
+import { hosts, modesFor } from '../hosts.mjs';
 
 // Check the actual server documents and client files independently of Bloom's
 // two-language score. The source components define which messages each page uses.
@@ -35,22 +36,28 @@ async function verify(framework, mode) {
   const apps = join(process.env.BLOOM, 'apps-benchmark');
   const template = join(apps, framework + '-static', next ? 'paraglide-next-app' : 'paraglide-app');
   const root = join(apps, framework + '-' + mode, 'linguini-app');
-  const assets = join(root, next ? '.next/static' : 'dist/client');
-  const client = readdirSync(assets, { recursive: true })
-    .filter(file => file.endsWith('.js')).map(file => read(join(assets, file))).join('\n');
   const server = next ? undefined : (await load(join(root, 'dist/server/server.js'))).default;
-  const { pageMessages, layoutMessages } = await load(join(root, next ? 'i18n' : 'src', 'messages.server.ts'));
+  // Both modes render the same messages. The static counterpart exposes the
+  // resolved strings, including calls with literal arguments, for comparison.
+  const reference = join(apps, framework + '-' + mode.replace('dynamic', 'static'), 'linguini-app');
+  const { pageMessages, layoutMessages } = await load(join(reference, next ? 'i18n' : 'src', 'messages.server.ts'));
   const { inputs } = readCatalogs(join(template, 'messages'));
   const routes = demand(template, next);
   const used = new Set([...routes.values()].flat());
   const phrases = new Set(Object.values(inputs).flatMap(locale => Object.entries(locale)
     .filter(([key]) => used.has(identifier(key))).map(([, text]) => text))
     .filter(text => text.length >= 18 && !text.includes('{')));
-  for (const phrase of phrases) assert.ok(!client.includes(phrase), 'Client embeds ' + phrase);
+  if (mode.endsWith('static')) {
+    const assets = join(root, next ? '.next/static' : 'dist/client');
+    const client = readdirSync(assets, { recursive: true })
+      .filter(file => file.endsWith('.js')).map(file => read(join(assets, file))).join('\n');
+    for (const phrase of phrases) assert.ok(!client.includes(phrase), 'Client embeds ' + phrase);
+  }
   for (const [page, keys] of routes) {
     await Promise.all(Object.keys(inputs).map(async locale => {
       const path = '/' + locale + (page === 'home' ? '' : '/' + page);
-      const strings = { ...layoutMessages(locale), ...pageMessages[page](locale) };
+      const content = pageMessages[page](locale);
+      const strings = { ...layoutMessages(locale), ...content };
       assert.deepEqual(Object.keys(strings).sort(), keys, path);
       const values = Object.values(strings);
       assert.ok(values.every(value => typeof value === 'string'), path);
@@ -64,7 +71,7 @@ async function verify(framework, mode) {
       const body = decode(html.replace(/<script[^>]*>[^]*?<\/script>/g, ''));
       assert.ok(body.includes('<html lang="' + locale + '"'), path);
       assert.match(body, /<h1[^>]*>.+?<\/h1>/s, path);
-      assert.ok(values.some(text => text.length >= 18 && body.includes(text)), path);
+      assert.ok(Object.values(content).some(text => text.length >= 18 && body.includes(text)), path);
       const payload = decode(html);
       for (const phrase of phrases) {
         if (payload.includes(phrase)) {
@@ -78,6 +85,4 @@ async function verify(framework, mode) {
 
 const host = process.argv[2];
 assert.ok(host === 'nextjs' || host === 'tanstack');
-for (const mode of ['static', 'scoped-static']) {
-  await verify(host === 'nextjs' ? host : 'tanstack-start-react', mode);
-}
+for (const mode of modesFor(host)) await verify(hosts[host][0], mode);

@@ -66,7 +66,7 @@ if [[ $host == sveltekit || $host == nuxt ]]; then
 else
   compare
   if [[ $host == nextjs || $host == tanstack ]]; then
-    node ssr/check-static.mjs "$host"
+    node ssr/check-documents.mjs "$host"
   fi
   node report.mjs "$host" > "$BLOOM/$host.json"
 fi
