@@ -1,9 +1,28 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createComponent } from "solid-js";
-import { renderToString } from "solid-js/web";
-import { createLocaleStore } from "@antepodeum/linguini-web/catalog";
-import { createSolidLinguini } from "@antepodeum/linguini-solid";
+import { renderToString, renderToStringAsync } from "solid-js/web";
+import { createLayoutCatalog, createLocaleStore, createPageCatalog, createPageSession } from "@antepodeum/linguini-web/catalog";
+import { createPageResource, createSolidLinguini } from "@antepodeum/linguini-solid";
+
+test("prepared functions render on the server without a serialized resource", async () => {
+  const layout = createLayoutCatalog({ baseLocale: "en", locales: ["en", "fr"] });
+  const page = createPageCatalog({
+    baseLocale: "en",
+    sources: {
+      en: () => assert.fail("unexpected English import"),
+      fr: async () => ({ default: { greet: name => "Salut " + name } }),
+    },
+  });
+  await Promise.all([layout.prepareLinguini("fr"), page.prepareLinguini("fr")]);
+  const { LinguiniProvider, useLinguini } = createSolidLinguini(createPageSession(layout));
+  const render = () => createComponent(LinguiniProvider, {
+    locale: "fr",
+    get children() { return createPageResource(useLinguini(), page)().greet("Ada"); },
+  });
+  assert.equal(renderToString(render), "Salut Ada");
+  assert.equal(await renderToStringAsync(render), "Salut Ada");
+});
 
 test("the server resolves messages under the owning Solid root", async () => {
   const catalog = {

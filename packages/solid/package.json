@@ -26,7 +26,7 @@
   },
   "scripts": {
     "build": "tsc --project tsconfig.json",
-    "test": "pnpm build && node --test",
+    "test": "pnpm build && node --test && node --conditions=browser --test browser/pages.mjs",
     "check": "tsc --project tsconfig.json --noEmit",
     "prepack": "pnpm build"
   },
