@@ -39,6 +39,7 @@ export function componentCatalogs(app, keys, sources, target, scoped, dynamic = 
   const groups = new Map();
   const readers = new Map();
   const mounted = dynamic && target === 'vite-react';
+  const controlled = !dynamic && target === 'vite-react';
   const routed = dynamic && target === 'tanstack-start-react';
   const solid = target === 'vite-solid';
   const vue = target === 'vite-vue';
@@ -94,6 +95,9 @@ const messages = await catalog.prepareLinguini(locale);`)
       const state = routed ? '' : mounted ? 'useLinguini()' : 'useLinguini().locale';
       source = source.replace('const { l } = useLinguini();', `const l = useMessages(${state}).${name};`);
       assert.ok(source.includes('useMessages(' + state + ')'), path);
+    } else if (controlled) {
+      source = source.replace('import { useLinguini }', 'import { useLocale }')
+        .replace('const { l } = useLinguini();', 'const l = messages[useLocale()];');
     } else if (app.host === 'vue') {
       source = source
         .replace(/current\.value\.l\b/g, 'messages[current.value.locale]')
@@ -116,7 +120,7 @@ import page from "../generated/catalogs/${name}.js";
 export default ${layout ? 'pageCatalog().include' : factory}(page);
 `);
   }
-  app.put(bindings + store + '.ts', prepareLayout ? layoutClient(target) : fixture('static.ts'));
+  if (!controlled) app.put(bindings + store + '.ts', prepareLayout ? layoutClient(target) : fixture('static.ts'));
   app.put(bindings + 'messages.ts', 'export * from "../generated/locale.js";\n');
   return Object.fromEntries(Array.from(groups, ([name, keys]) => [name, [...keys]]));
 }

@@ -103,6 +103,24 @@ const current = provideLinguini();
   }
   if (host === 'react') {
     put('scripts/LibWrapper.tsx', 'export default function Wrapper({ children }: React.PropsWithChildren) { return <>{children}</>; }');
+    if (mode === 'static') {
+      put('scripts/Wrapper.tsx', `import { LocaleProvider, resolveLocale } from "../src/bindings";
+export default function Wrapper({ children }: React.PropsWithChildren) {
+  return <LocaleProvider value={resolveLocale(location.pathname.split("/")[1])}>{children}</LocaleProvider>;
+}`);
+      put('scripts/EmptyComponent.tsx', `import { createLocaleContext } from "@antepodeum/linguini-react";
+const { LocaleProvider, resolveLocale, useLocale } = createLocaleContext({
+  baseLocale: "en", isLocale: (value): value is "en" => value === "en",
+});
+const messages = { en: { home: "Home" } };
+function Example() {
+  return <>{messages[useLocale()].home}</>;
+}
+export default function EmptyComponent() {
+  return <LocaleProvider value={resolveLocale(location.pathname.split("/")[1])}><Example /></LocaleProvider>;
+}`);
+      return;
+    }
     if (mode === 'scoped-dynamic') {
       put('scripts/Wrapper.tsx', `import { BrowserRouter } from "react-router-dom";
 import { prepareRoute, RouteProvider } from "../src/bindings";

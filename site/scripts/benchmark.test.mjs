@@ -158,6 +158,24 @@ test('Bloom probes must cover every route and all 15 samples in both languages',
   assert.throws(() => checkSamples(read, 'app', '2', true));
 });
 
+test('static React reads the route in the layout without starting a second locale store', () => {
+  const files = new Map();
+  const app = { host: 'react', put: (name, code) => files.set(name, code) };
+  const file = 'components/pages/about/AboutHeader.tsx';
+  const sources = new Map([[file, `import { useLinguini } from "../../../bindings";
+export default function AboutHeader() {
+  const { l } = useLinguini();
+  return l.title;
+}`]]);
+  componentCatalogs(app, ['title'], sources, 'vite-react', false);
+  probes(app, 'static');
+  assert.match(files.get('src/' + file), /messages\[useLocale\(\)\]/);
+  assert.equal(files.has('src/client.ts'), false);
+  assert.match(files.get('scripts/Wrapper.tsx'), /LocaleProvider value=\{resolveLocale/);
+  assert.match(files.get('scripts/EmptyComponent.tsx'), /messages\[useLocale\(\)\]/);
+  for (const code of files.values()) assert.doesNotMatch(code, /pageStore|useLinguini|await /);
+});
+
 test('static components keep locale selection reactive and load only their declared namespace', () => {
   const sources = new Map([
     ['components/pages/about/AboutHeader.tsx', 'l.title'],

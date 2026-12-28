@@ -5,10 +5,17 @@ import { linkComponent } from './vite-components.mjs';
 
 export const fixture = file => readFileSync(new URL('./fixtures/' + file, import.meta.url), 'utf8');
 
-function layout(code, host) {
+function layout(code, host, mode) {
   if (host === 'vue') {
     return code.replace(/import .*paraglide\/runtime.*\n/, '')
       .replace(/\/\/ Paraglide messages[^]*?\n\}\);/, 'const locale = computed(() => route.meta.i18n.getSnapshot().locale);');
+  }
+  if (host === 'react' && mode === 'static') {
+    return code.replace(/import .*paraglide\/runtime.*\n/, 'import { LocaleProvider, resolveLocale } from "../bindings";\n')
+      .replace(/  const \{ locale = "en" \} = useParams\(\);[^]*?\n  setLocale.*\n/,
+        '  const locale = resolveLocale(useParams().locale);\n')
+      .replace(/      <Profiler [^]*?<\/Profiler>/, block =>
+        '      <LocaleProvider value={locale}>\n' + block.replace(/^/gm, '  ') + '\n      </LocaleProvider>');
   }
   if (host === 'react') {
     return code.replace(/import .*paraglide\/runtime.*\n/, 'import { useLinguini } from "../bindings";\n')
@@ -28,6 +35,7 @@ function layout(code, host) {
 }
 
 function wireRouter({ host, put, read }, mode) {
+  if (host === 'react' && mode === 'static') return;
   if (host === 'vue') {
     const resolve = mode === 'component'
       ? `router.beforeResolve(async (to, from) => {
@@ -74,7 +82,9 @@ export function linkVite(app, keys, mode) {
   const {dir, host, put, read} = app;
   const title = host[0].toUpperCase() + host.slice(1);
   const scopedReact = host === 'react' && mode === 'scoped-dynamic';
-  if (scopedReact) {
+  if (host === 'react' && mode === 'static') {
+    put('src/bindings.ts', fixture('react-static.ts'));
+  } else if (scopedReact) {
     put('src/client.ts', fixture('client.ts'));
   } else {
     const bindings = fixture('bindings.ts').replaceAll('HOST', title)
@@ -90,7 +100,7 @@ export function linkVite(app, keys, mode) {
     if (!/\.(tsx|vue)$/.test(file)) continue;
     const filename = 'src/' + file;
     let code = read(filename);
-    if (file.startsWith('components/Layout.')) code = layout(code, host);
+    if (file.startsWith('components/Layout.')) code = layout(code, host, mode);
     else code = linkComponent(code, host, keys)
       .replace('from "../paraglide/runtime"', 'from "../messages"');
     if (scopedReact && file === 'components/Layout.tsx') {

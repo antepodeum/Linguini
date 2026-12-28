@@ -32,6 +32,32 @@ keep unrelated pages out of the bundle.
 
 ## Router-owned locales
 
+If the router already owns the locale and components use static catalogs,
+read the route once in the layout. No store or effect is needed.
+
+```tsx
+import { createLocaleContext } from "@antepodeum/linguini-react";
+import { Outlet, useParams } from "react-router-dom";
+import { baseLocale, isLocale } from "./generated/locale.js";
+import messages from "./generated/catalogs/cart.static.js";
+
+const { LocaleProvider, resolveLocale, useLocale } = createLocaleContext({ baseLocale, isLocale });
+
+export function Layout() {
+  const locale = resolveLocale(useParams().locale);
+  return <LocaleProvider value={locale}><Outlet /></LocaleProvider>;
+}
+
+export function CartTitle() {
+  const cart = messages[useLocale()];
+  return <h1>{cart.title}</h1>;
+}
+```
+
+`resolveLocale` uses the base locale for missing or unsupported route values.
+Change languages with the router's navigation API. A static catalog includes
+every configured language for its namespace.
+
 With React 19, import `createRouterLinguini` from `@antepodeum/linguini-react/router`.
 Pass the catalog once, then render the returned provider with the route's
 `locale` and a `setLocale` callback that navigates. The provider renders eager

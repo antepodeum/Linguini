@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { createLocaleStore } from "@antepodeum/linguini-web/catalog";
 import type { Catalog, LocaleStore, Translation } from "@antepodeum/linguini-web/catalog";
 
+export { createLocaleContext } from "./locale.js";
+
 type ProviderProps<Locale extends string, Messages> = { children?: ReactNode } & (
   | { locale?: Locale; store?: never }
   | { locale?: never; store: LocaleStore<Locale, Messages> }

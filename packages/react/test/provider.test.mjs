@@ -3,7 +3,24 @@ import test from "node:test";
 import { createElement as h } from "react";
 import { renderToString } from "react-dom/server";
 import { createLocaleStore } from "@antepodeum/linguini-web/catalog";
-import { createReactLinguini } from "@antepodeum/linguini-react";
+import { createLocaleContext, createReactLinguini } from "@antepodeum/linguini-react";
+
+test("a controlled route supplies the locale during render, including nested server trees", () => {
+  const { LocaleProvider, resolveLocale, useLocale } = createLocaleContext({
+    baseLocale: "en", isLocale: value => value === "en" || value === "fr",
+  });
+  const messages = { en: { title: "Cart" }, fr: { title: "Panier" } };
+  function Title() {
+    return h("p", null, messages[useLocale()].title);
+  }
+  const route = (value, ...children) => h(LocaleProvider, { value: resolveLocale(value) }, ...children);
+  assert.equal(renderToString(route("fr", h(Title), route("en", h(Title)), h(Title))),
+    "<p>Panier</p><p>Cart</p><p>Panier</p>");
+  for (const value of [undefined, "__proto__", ["fr"]]) {
+    assert.equal(renderToString(route(value, h(Title))), "<p>Cart</p>");
+  }
+  assert.throws(() => renderToString(h(Title)), /LocaleProvider/);
+});
 
 const catalog = {
   baseLocale: "en",

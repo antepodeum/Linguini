@@ -90,6 +90,8 @@ text.
 selects messages through the Vite plugin. The [other static integrations](component-catalogs.mjs)
 import a generated namespace per component. With **Per page** selected, components
 on a route share its namespace. Layout components keep their own messages.
+In Vite with React, the layout reads the locale from React Router and passes
+it to components through `createLocaleContext`.
 
 **Dynamic** loads the selected language on demand. Next.js and TanStack Start
 use `createPageHook` for component catalogs. The TanStack Start fixture uses
