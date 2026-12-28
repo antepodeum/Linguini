@@ -3,7 +3,7 @@ export function createLocaleRegistry(loaders, getCurrentLocale, base, valid, obs
   const initial = getCurrentLocale();
   const fallback = loaders[initial] ? initial : base;
   const prepared = new Map();
-  const pending = new Map();
+  let pending;
 
   async function fetchMessages(locale, loader) {
     const module = await loader();
@@ -12,18 +12,22 @@ export function createLocaleRegistry(loaders, getCurrentLocale, base, valid, obs
       throw new Error(`Linguini locale module for ${locale} does not export messages`);
     }
     prepared.set(locale, messages);
-    return messages;
   }
 
+  // Registered loaders signal readiness. Reads use the prepared messages directly.
   function load(locale) {
-    if (prepared.has(locale)) return Promise.resolve(prepared.get(locale));
+    if (prepared.has(locale)) return;
     const loader = loaders[locale];
-    if (!loader) return Promise.resolve();
-    let task = pending.get(locale);
-    if (!task) {
-      task = fetchMessages(locale, loader).finally(() => pending.delete(locale));
-      pending.set(locale, task);
+    if (!loader) return;
+    const request = pending?.get(locale);
+    if (request) return request;
+    const task = fetchMessages(locale, loader);
+    (pending ??= new Map()).set(locale, task);
+    function release() {
+      pending.delete(locale);
+      if (!pending.size) pending = undefined;
     }
+    task.then(release, release);
     return task;
   }
 

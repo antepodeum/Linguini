@@ -28,6 +28,7 @@ test("scopes share code but keep initial fallback, pending loads and failures lo
     en: () => ({ messages: ["Welcome"] })
   }, () => locale, "en", Array.isArray);
   await Promise.all([first.ready, second.ready]);
+  assert.equal(first.load("fr"), undefined);
   assert.equal(first.getLocaleMessage(0), "Bonjour");
   assert.equal(second.getLocaleMessage(0), "Welcome");
 
@@ -37,11 +38,39 @@ test("scopes share code but keep initial fallback, pending loads and failures lo
   await assert.rejects(request, /locale module for en does not export messages/);
   assert.equal(first.getLocaleMessage(0), "Bonjour");
   await first.load("en");
-  await first.load("en");
+  assert.equal(first.load("en"), undefined);
   assert.equal(attempts, 2);
   assert.equal(first.getLocaleMessage(0), "Hello");
   assert.equal(second.getLocaleMessage(0), "Welcome");
   assert.equal(await first.load("constructor"), undefined);
+});
+
+test("a throwing loader can be retried without retaining the rejected request", async () => {
+  let attempts = 0;
+  const registry = createLocaleRegistry({
+    en() {
+      if (++attempts === 1) throw new Error("offline");
+      return { messages: ["Hello"] };
+    }
+  }, () => "en", "en", Array.isArray);
+  await assert.rejects(registry.ready, /offline/);
+  await registry.load("en");
+  assert.equal(registry.getLocaleMessage(0), "Hello");
+});
+
+test("settling one language keeps other in-flight loads deduplicated", async () => {
+  let resolveFrench;
+  const registry = createLocaleRegistry({
+    en: () => ({ messages: ["Hello"] }),
+    fr: () => new Promise(resolve => { resolveFrench = resolve; })
+  }, () => "en", "en", Array.isArray);
+  const french = registry.load("fr");
+  await registry.ready;
+  assert.equal(registry.load("en"), undefined);
+  assert.equal(registry.load("fr"), french);
+  resolveFrench({ messages: ["Bonjour"] });
+  await french;
+  assert.equal(registry.load("fr"), undefined);
 });
 
 test("shared loader registers once, releases on last unmount and tolerates hot disposal", () => {
