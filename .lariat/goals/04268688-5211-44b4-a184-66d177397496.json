@@ -2868,16 +2868,6 @@
       "blocked": false,
       "retries": 0
     },
-    "solid_scoped_dynamic_5": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
-    "solid_scoped_dynamic_7": {
-      "result": "pass",
-      "blocked": false,
-      "retries": 0
-    },
     "solid_scoped_static": {
       "result": "pass",
       "blocked": false,
