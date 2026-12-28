@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { basename, dirname, relative } from 'node:path/posix';
 import { identifier, usedMessages } from './catalog.mjs';
+import { serverCatalogs } from './server-catalogs.mjs';
 import { fixture } from './vite-app.mjs';
 
 // Solid components can read a translation while constructing a local array.
@@ -39,6 +40,7 @@ export function componentCatalogs(app, keys, sources, target, scoped, dynamic = 
   const groups = new Map();
   const readers = new Map();
   const mounted = dynamic && target === 'vite-react';
+  const server = !dynamic && (next || target === 'tanstack-start-react') ? serverCatalogs(app, next) : null;
   const controlled = !dynamic && target === 'vite-react';
   const routed = dynamic && target === 'tanstack-start-react';
   const solid = target === 'vite-solid';
@@ -62,6 +64,10 @@ export function componentCatalogs(app, keys, sources, target, scoped, dynamic = 
     assert.equal(selected.length, used.size, path);
     if (!groups.has(name)) groups.set(name, new Set());
     for (const key of selected) groups.get(name).add(key);
+    if (server) {
+      app.put(path, server.component(file, name, page, code, used));
+      continue;
+    }
     const layout = prepareLayout && /^components\/(Header|Footer|ThemeToggle)\.(tsx|vue)$/.test(file);
     if (dynamic) readers.set(name, layout);
     const catalog = dynamic
@@ -109,6 +115,7 @@ const messages = await catalog.prepareLinguini(locale);`)
     }
     app.put(path, source);
   }
+  server?.finish();
   for (const [name, layout] of readers) {
     const [factory, module] = layout
       ? ['pageCatalog', './client']

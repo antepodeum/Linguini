@@ -3,11 +3,12 @@ import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { frameworks, libraries } from '../src/lib/benchmarks/libraries.ts';
 import { compare, reports } from '../src/lib/benchmarks/report.ts';
-import { checkSamples } from '../benchmark/samples.mjs';
+import { checkDelivery, checkSamples } from '../benchmark/samples.mjs';
 import { pages } from '../benchmark/catalog.mjs';
 import { libraryId, modesFor } from '../benchmark/hosts.mjs';
 import { includePageReader, probes } from '../benchmark/probes.mjs';
 import { fixture } from '../benchmark/vite-app.mjs';
+import { reactMessages } from '../benchmark/vite-components.mjs';
 import { componentCatalogs } from '../benchmark/component-catalogs.mjs';
 
 const initial = { host: 'svelte', commit: 'abc', rows: [] };
@@ -271,5 +272,82 @@ test('Vite library probes include both layout preparation and the lazy reader', 
     assert.match(source, /await catalog\.prepareLinguini/);
     assert.match(source, host === 'react' ? /createMountedPageHook/ : /createPageCatalog/);
     assert.doesNotMatch(source, /generated\//);
+  }
+});
+
+test('delivery checks require active fingerprints and reject leaks hidden by rounding', () => {
+  const row = {
+    path: '/fr/team', page: 'team', locale: 'fr', localeLeakagePercent: 0, pageLeakagePercent: 0,
+    localeLeakage: { en: { count: 0 }, fr: { count: 10 } },
+    pageLeakage: Object.fromEntries(pages.map(page => [page, { count: page === 'team' ? 5 : 0 }])),
+  };
+  checkDelivery(row);
+  assert.throws(() => checkDelivery(row, { eagerLocales: true }), /missing static language/);
+  row.localeLeakage.en.count = 1;
+  assert.throws(() => checkDelivery(row), /unexpected language en/);
+  checkDelivery(row, { eagerLocales: true });
+  row.localeLeakage.en.count = 0;
+  row.pageLeakage.home.count = 1;
+  assert.throws(() => checkDelivery(row), /unexpected page home/);
+  checkDelivery(row, { eagerPages: ['home'] });
+  row.pageLeakage.blog.count = 2;
+  assert.throws(() => checkDelivery(row, { eagerPages: ['home'] }), /unexpected page blog/);
+  row.pageLeakage.team.count = 0;
+  assert.throws(() => checkDelivery(row), /missing active page/);
+  row.localeLeakage.fr.count = 0;
+  assert.throws(() => checkDelivery(row), /missing active language/);
+});
+
+test('required React message calls do not retain literal fallbacks for absent exports', () => {
+  const component = reactMessages(`function Intro() {
+    return <p>{m["feature.title"]
+      ? m["feature.title"]()
+      : "This fallback is already in the English catalog."}</p>;
+  }`, ['feature.title']);
+  assert.match(component, /<p>\{l.feature_title\}<\/p>/);
+  assert.doesNotMatch(component, /fallback/);
+  const branch = reactMessages('function Intro() { return m["title"] ? m["other"]() : "Alternative"; }',
+    ['title', 'other']);
+  assert.match(branch, /l.title\s*\? l.other : "Alternative"/);
+});
+
+test('static SSR hands a route its own strings and resolves parameterized messages on the server', () => {
+  for (const target of ['nextjs', 'tanstack-start-react']) {
+    for (const scoped of [false, true]) {
+      const next = target === 'nextjs';
+      const root = next ? '' : 'src/';
+      const base = next ? 'i18n/' : 'src/';
+      const files = new Map();
+      const app = {
+        read: path => files.get(path) ?? 'export default function Page() {\n  return (\n    <div/>\n  );\n}\n',
+        put: (path, code) => files.set(path, code),
+      };
+      const keys = ['header', 'toggle', 'banner', 'runs', ...pages];
+      const message = (key, extra = '') => `import { useLinguini } from "./bindings";
+function Part() {
+  const { l } = useLinguini();
+  return <>{l.${key}}${extra}</>;
+}`;
+      const sources = new Map([
+        ['components/Header.tsx', message('header')],
+        ['components/ThemeToggle.tsx', message('toggle')],
+        ['components/MockBanner.tsx', message('banner')],
+        ...pages.map(page => ['components/pages/' + page + '/' + page + 'Part.tsx',
+          message(page, page === 'pricing' ? '<MockBanner />{l.runs({ count: "3" })}' : '')]),
+      ]);
+      componentCatalogs(app, keys, sources, target, scoped);
+      const server = files.get(base + 'messages.server.ts');
+      const pricing = server.split('  pricing: (locale: Locale) => ({')[1].split('  }),')[0];
+      assert.match(pricing, /\.runs\(\{ count: "3" \}\)/);
+      assert.match(pricing, /mock_banner\[locale\]\.banner/);
+      assert.doesNotMatch(pricing, /\.home\b|\.header\b/);
+      const client = files.get(root + 'components/pages/pricing/pricingPart.tsx');
+      assert.match(client, /const l = useMessages\(\)/);
+      assert.doesNotMatch(client, /\.static\.js|\.runs\(|messages\.server/);
+      assert.match(files.get('scripts/pricingPart.tsx.ts'), /generated\/locales\/en\//);
+      assert.match(files.get('scripts/pricingPart.tsx.ts'), /mock_banner/);
+      if (next) assert.match(files.get('app/[locale]/pricing/page.tsx'), /pageMessages.pricing\(locale\)/);
+      else assert.match(files.get('src/messages.functions.ts'), /createServerFn/);
+    }
   }
 });

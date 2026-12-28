@@ -3,6 +3,9 @@ import { identifier } from './catalog.mjs';
 
 export function reactMessages(source, keys) {
   const result = source
+    // The compiler fills missing locale entries from English. A known message
+    // always exists, so the component's second English copy is unreachable.
+    .replace(/\bm\["([^"]+)"\]\s*\?\s*m\["\1"\]\(\)\s*:\s*"(?:[^"\\]|\\.)*"/g, 'm["$1"]()')
     .replace('const MockBanner = () => (', 'function MockBanner() { return (')
     .replace(');\n\nexport default MockBanner;', '); }\n\nexport default MockBanner;')
     .replace(/((?:export default )?function [A-Z]\w*\([^)]*\) \{)/, '$1\n  const { l } = useLinguini();')

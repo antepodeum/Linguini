@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { applications, hosts, libraryId } from './hosts.mjs';
-import { checkSamples } from './samples.mjs';
+import { checkDelivery, checkSamples } from './samples.mjs';
 import { summarize } from './summary.mjs';
 
 const read = file => JSON.parse(readFileSync(join(process.env.BLOOM, file), 'utf8'));
@@ -71,6 +71,16 @@ const rows = inventory.map(({ name, mode, path }) => {
   // Bloom can report the manifest tag even when the probe resolved the package.
   let version = read(directory + '/rendering-en.json').packages[id] ?? global.version;
   if (id === 'linguini') {
+    for (const locale of ['en', 'fr']) {
+      const visits = read(directory + '/pages-bundle-' + locale + '.json').results;
+      for (const row of visits) {
+        assert.equal(row.locale, locale, row.path);
+        checkDelivery(row, {
+          eagerLocales: framework.startsWith('vite-') && mode.endsWith('static'),
+          eagerPages: host === 'svelte' ? ['home'] : [],
+        });
+      }
+    }
     const versions = read(directory + '/components-size.json').packages;
     version = versions['@antepodeum/linguini-' + (runtime === 'svelte' ? 'svelte' : 'web')];
     assert.equal(data.components.count, componentCount, name);

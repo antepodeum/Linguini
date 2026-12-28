@@ -86,12 +86,24 @@ adapt Bloom’s Paraglide applications. They keep the markup, routes and lazy
 component boundaries and check the compiled translations against the catalog
 text.
 
-**Static** makes every language available when its component loads. Svelte
-selects messages through the Vite plugin. The [other static integrations](component-catalogs.mjs)
-import a generated namespace per component. With **Per page** selected, components
-on a route share its namespace. Layout components keep their own messages.
-In Vite with React, the layout reads the locale from React Router and passes
-it to components through `createLocaleContext`.
+**Static** imports every language for each included namespace. The Vite
+applications bundle those languages in the browser. Svelte selects messages
+through the Vite plugin. React reads the route with `createLocaleContext`.
+Vue, Solid and React import the generated namespaces directly.
+
+Next.js and TanStack Start keep the static imports on the server. They pass
+the layout and page strings for one language through the React provider.
+Next.js includes them in the server component payload. TanStack Start uses
+route loader data. The initial document carries those strings, and later
+navigations request new route data. The isolated component probe counts the
+English strings supplied to the component, including any nested banner or
+theme control. With **Per page** selected, components share a namespace for
+their route. Layout messages remain separate.
+
+The [server check](ssr/check-static.mjs) compares the delivered keys with
+the original component sources for each route. It also checks the rendered
+documents and client scripts for translation text across all ten languages.
+These checks run after measurement and do not change Bloom’s scoring.
 
 **Dynamic** loads the selected language on demand. Next.js and TanStack Start
 use `createPageHook` for component catalogs. The TanStack Start fixture uses

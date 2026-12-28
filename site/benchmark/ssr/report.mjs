@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkSamples } from '../samples.mjs';
+import { checkDelivery, checkSamples } from '../samples.mjs';
 
 const host = process.argv[2];
 assert.ok(host === 'sveltekit' || host === 'nuxt');
@@ -34,10 +34,7 @@ function pages(directory, translated) {
     for (const row of data.results) {
       assert.equal(row.locale, locale);
       assert.ok(row.jsFileCount > 0 && row.htmlGzipSize > 0 && row.jsGzipSize > 0, row.path);
-      if (translated) {
-        // A missing fingerprint set would incorrectly look like zero leakage.
-        assert.ok(row.localeLeakage[locale].count > 0 && row.pageLeakage[row.page].count > 0, row.path);
-      }
+      if (translated) checkDelivery(row);
     }
     return data.results;
   });
